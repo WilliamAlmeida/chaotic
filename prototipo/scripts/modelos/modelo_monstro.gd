@@ -115,7 +115,7 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 
 
 func derrotar() -> void:
-	var tw := create_tween()
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.set_parallel(true)
 	tw.tween_property(self, "rotation_degrees:x", 85.0, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "position:y", 0.3, 0.6)

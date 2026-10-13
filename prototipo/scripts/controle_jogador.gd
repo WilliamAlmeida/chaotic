@@ -1,10 +1,17 @@
 class_name ControleJogador
 extends Node
 ## Lê o teclado/mouse/controle (ações do Mapa de Entrada) e repassa para o Lutador pai.
+## O movimento é lido a cada quadro de física; as ações (golpes, cartas, Cântico) chegam
+## como eventos em _unhandled_input, para a interface poder consumir cliques antes.
 
 var camera: CameraOrbita
 
 @onready var lutador: Lutador = get_parent()
+
+
+func _init() -> void:
+	# Roda antes do Lutador: a direção deste quadro já vale para o movimento dele.
+	process_physics_priority = -1
 
 
 func _physics_process(_delta: float) -> void:
@@ -24,23 +31,26 @@ func _physics_process(_delta: float) -> void:
 	lutador.direcao_movimento = (direita * entrada.x - frente * entrada.y).limit_length(1.0)
 
 
-func _process(_delta: float) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if not lutador.controles_ativos:
 		return
 	if lutador.cantando():
 		# Durante o Cântico, WASD/setas viram as "notas" da sequência.
 		for tecla in Cantico.TECLAS:
-			if Input.is_action_just_pressed(tecla):
+			if event.is_action_pressed(tecla):
 				lutador.cantico_tecla(tecla)
 		return
-	if Input.is_action_just_pressed("pular"):
+	if event.is_action_pressed("pular"):
 		lutador.pular()
-	if Input.is_action_just_pressed("esquivar"):
+	elif event.is_action_pressed("esquivar"):
 		lutador.esquivar(lutador.direcao_movimento)
-	if Input.is_action_just_pressed("ataque_basico") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		lutador.ataque_basico()
-	for i in MaoCartas.TAMANHO:
-		if Input.is_action_just_pressed("carta_%d" % (i + 1)):
-			lutador.usar_carta(i)
-	if Input.is_action_just_pressed("cantico"):
+	elif event.is_action_pressed("ataque_basico"):
+		# Com o mouse solto, o clique é da Batalha (recaptura), não um golpe.
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not event is InputEventMouseButton:
+			lutador.ataque_basico()
+	elif event.is_action_pressed("cantico"):
 		lutador.iniciar_cantico()
+	else:
+		for i in MaoCartas.TAMANHO:
+			if event.is_action_pressed("carta_%d" % (i + 1)):
+				lutador.usar_carta(i)

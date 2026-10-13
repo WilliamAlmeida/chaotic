@@ -20,9 +20,10 @@ var _combo_mostrado := 0
 var _combo_t := 0.0
 ## Relógio dos brilhos pulsantes.
 var _t := 0.0
+## Último estado desenhado de cada ornamento (Control -> chave): só redesenha quando muda.
+var _desenhado: Dictionary = {}
 
 @onready var _cartas: Array[CartaVisual] = [%Carta1, %Carta2, %Carta3]
-@onready var _animados: Array[Control] = [%Relogio, %PainelCantico, %Ritmo, %Status, %Combo]
 @onready var _banner: Label = %Banner
 @onready var _ajuda: Label = %Ajuda
 @onready var _resultado: Control = %Resultado
@@ -85,9 +86,7 @@ func _process(delta: float) -> void:
 			carta.definir("ataque", atk)
 		carta.progresso = jogador.mao.progresso_recarga(i) if atk == null else 1.0
 		carta.desabilitada = atk != null and (jogador.atordoado() or jogador.cantando())
-		carta.queue_redraw()
-	for controle in _animados:
-		controle.queue_redraw()
+	_atualizar_ornamentos()
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		_banner.modulate.a = clampf(_banner_t / 0.35, 0.0, 1.0)
@@ -98,15 +97,30 @@ func _process(delta: float) -> void:
 		_combo_t = maxf(0.0, _combo_t - delta)
 
 
+## Redesenha cada ornamento quando o que ele mostra muda, ou sempre enquanto anima.
+func _atualizar_ornamentos() -> void:
+	var cantico := jogador.cantico
+	var cantando := jogador.cantando()
+	_redesenhar(%Relogio, ceili(tempo_restante))
+	_redesenhar(%PainelCantico, cantico.cargas, cantico.cargas > 0)
+	_redesenhar(%Ritmo, [cantando, cantico.cargas, cantico.progresso], cantando)
+	var esquiva := snappedf(jogador.esquiva_recarga, 0.1)
+	_redesenhar(%Status, [jogador.mao.compra.size(), jogador.mao.descarte.size(), esquiva])
+	_redesenhar(%Combo, [_combo_t > 0.0, _combo_mostrado], _combo_t > 0.0)
+
+
+func _redesenhar(controle: Control, chave: Variant, animado := false) -> void:
+	if animado or _desenhado.get(controle) != chave:
+		_desenhado[controle] = chave
+		controle.queue_redraw()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	var tecla := event as InputEventKey
-	if tecla == null or not tecla.pressed or tecla.echo:
-		return
-	if tecla.physical_keycode == KEY_F1:
+	if event.is_action_pressed("ajuda"):
 		_ajuda.visible = not _ajuda.visible
-	elif _resultado.visible and tecla.physical_keycode == KEY_R:
+	elif _resultado.visible and event.is_action_pressed("revanche"):
 		revanche.emit()
-	elif _resultado.visible and tecla.physical_keycode == KEY_M:
+	elif _resultado.visible and event.is_action_pressed("menu"):
 		menu.emit()
 
 
@@ -131,7 +145,7 @@ func _desenhar_relogio(ci: Control) -> void:
 	if local == null:
 		return
 	Tema.texto(ci, Tema.fonte("titulo"), Vector2(0, 162), local.nome, 17, Tema.OURO_CLARO, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
-	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(0, 182), "Iniciativa: %s" % Dados.ATRIBUTOS.get(local.iniciativa, "-"), 14, Tema.TEXTO_SUAVE, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 3)
+	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(0, 182), "Iniciativa: %s" % Regras.ATRIBUTOS.get(local.iniciativa, "-"), 14, Tema.TEXTO_SUAVE, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 3)
 
 
 func _painel(ci: Control, cor_borda: Color) -> void:

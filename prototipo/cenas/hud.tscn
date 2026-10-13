@@ -7,6 +7,7 @@
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="5_osml6"]
 
 [node name="Hud" type="CanvasLayer" unique_id=1889108982]
+physics_interpolation_mode = 2
 script = ExtResource("1_jnuu4")
 
 [node name="Raiz" type="Control" parent="." unique_id=388767280]

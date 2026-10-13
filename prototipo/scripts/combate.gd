@@ -38,9 +38,11 @@ static func aplicar_ataque(ataque: AtaqueDados, atacante: Lutador, alvo: Lutador
 		if efeito == "dano_extra":
 			dano += valor_efeito
 
-	var resultado := atacante.modificar_dano_causado(dano, ataque)
-	var critico: bool = resultado[1]
-	var final := alvo.modificar_dano_recebido(float(resultado[0]), ataque)
+	dano = atacante.modificar_dano_causado(dano, ataque)
+	var critico := atacante.rolar_critico()
+	if critico:
+		dano *= 1.5
+	var final := alvo.modificar_dano_recebido(dano, ataque)
 	alvo.receber_dano(final, atacante)
 	atacante.registrar_acerto(ataque)
 	if final > 0.0:

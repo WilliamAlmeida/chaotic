@@ -1,6 +1,7 @@
 class_name Estado
 extends Node
 ## Um estado do Lutador (filho de MaquinaEstados). Só o estado atual roda fisica().
+## Estados que precisam de parâmetros têm um método tipado (preparar) chamado antes de ir().
 
 var lutador: Lutador
 var maquina: MaquinaEstados
@@ -8,7 +9,7 @@ var maquina: MaquinaEstados
 var usa_fisica := true
 
 
-func entrar(_dados: Dictionary) -> void:
+func entrar() -> void:
 	pass
 
 

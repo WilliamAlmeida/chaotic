@@ -1,3 +1,4 @@
+class_name EstadoEsquiva
 extends Estado
 ## Arrancada curta numa direção. A invulnerabilidade é contada à parte (Lutador.invulneravel_t).
 
@@ -8,8 +9,11 @@ var _direcao := Vector3.ZERO
 var _t := 0.0
 
 
-func entrar(dados: Dictionary) -> void:
-	_direcao = dados["direcao"]
+func preparar(direcao: Vector3) -> void:
+	_direcao = direcao
+
+
+func entrar() -> void:
 	_t = DURACAO
 
 

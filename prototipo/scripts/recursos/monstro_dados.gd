@@ -36,4 +36,4 @@ var id: String:
 
 
 func atributo(chave: String) -> float:
-	return float(get(chave)) if chave in Dados.ATRIBUTOS else 0.0
+	return float(get(chave)) if chave in Regras.ATRIBUTOS else 0.0

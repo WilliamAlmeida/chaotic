@@ -92,7 +92,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and em_andamento \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# Este clique só recaptura o mouse (o ControleJogador já o ignorou como golpe).
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------------
@@ -108,7 +110,7 @@ func _intro() -> void:
 	var attr := config.local.iniciativa
 	var jogador_primeiro := jogador.atributo(attr) >= inimigo.atributo(attr)
 	var quem := jogador.nome if jogador_primeiro else inimigo.nome
-	hud.banner("Iniciativa (%s): %s" % [Dados.ATRIBUTOS[attr], quem], 2.0)
+	hud.banner("Iniciativa (%s): %s" % [Regras.ATRIBUTOS[attr], quem], 2.0)
 	jogador.mao.iniciar(jogador.deck, 0.0 if jogador_primeiro else 2.5)
 	inimigo.mao.iniciar(inimigo.deck, 2.5 if jogador_primeiro else 0.0)
 	await _esperar(2.0)
@@ -165,8 +167,10 @@ func _criar_lutador(cfg: ConfigLutador, inicio: Marker3D, do_jogador: bool) -> L
 	l.name = "Jogador" if inicio.name == "InicioJogador" else "Inimigo"
 	l.e_jogador = do_jogador
 	l.local = config.local
+	l.arena = arena
 	add_child(l)
 	l.global_transform = inicio.global_transform
+	l.reset_physics_interpolation()
 	return l
 
 

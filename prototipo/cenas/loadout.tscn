@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/coluna_loadout.tscn" id="5_bpdws"]
 
 [node name="Loadout" type="Control" unique_id=1516331362]
+physics_interpolation_mode = 2
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0

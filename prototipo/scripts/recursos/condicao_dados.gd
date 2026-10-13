@@ -34,7 +34,7 @@ func avaliar(atacante: Lutador, alvo: Lutador) -> bool:
 
 
 func descrever() -> String:
-	var attr: String = Dados.ATRIBUTOS.get(atributo, atributo)
+	var attr: String = Regras.ATRIBUTOS.get(atributo, atributo)
 	var texto := ""
 	match tipo:
 		"desafio":

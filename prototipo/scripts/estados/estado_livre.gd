@@ -1,3 +1,4 @@
+class_name EstadoLivre
 extends Estado
 ## Andando livremente (ou parado antes da luta). Única situação em que o lutador pode agir.
 

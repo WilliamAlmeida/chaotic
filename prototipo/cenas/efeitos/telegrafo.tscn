@@ -13,6 +13,7 @@ inner_radius = 0.94
 rings = 48
 
 [node name="Telegrafo" type="Node3D" unique_id=1929766287]
+physics_interpolation_mode = 2
 script = ExtResource("1_kuqgg")
 
 [node name="Disco" type="MeshInstance3D" parent="." unique_id=359120197]

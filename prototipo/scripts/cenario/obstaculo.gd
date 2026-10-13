@@ -26,10 +26,10 @@ signal destruido(obstaculo: Obstaculo)
 
 var vida := 0.0
 var _montado := false
+var _tween: Tween
 
 
 func _ready() -> void:
-	add_to_group("obstaculos")
 	vida = 40.0 + altura * 12.0 + raio * 25.0
 	_montado = true
 	_montar()
@@ -48,18 +48,19 @@ func danificar(dano: float) -> void:
 	if vida <= 0.0:
 		return
 	vida -= dano
+	# Um tween de escala por vez (acertos seguidos não brigam com a queda).
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	if vida <= 0.0:
-		remove_from_group("obstaculos")
 		collision_layer = 0
 		Efeitos.explosao(get_parent(), global_position + Vector3(0, altura * 0.5, 0), Color(0.78, 0.68, 0.52), raio * 2.5, 0.5)
 		destruido.emit(self)
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector3(1.3, 0.05, 1.3), 0.35).set_ease(Tween.EASE_IN)
-		tw.tween_callback(queue_free)
+		_tween.tween_property(self, "scale", Vector3(1.3, 0.05, 1.3), 0.35).set_ease(Tween.EASE_IN)
+		_tween.tween_callback(queue_free)
 	else:
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector3(0.9, 1.0, 0.9), 0.05)
-		tw.tween_property(self, "scale", Vector3.ONE, 0.12)
+		_tween.tween_property(self, "scale", Vector3(0.9, 1.0, 0.9), 0.05)
+		_tween.tween_property(self, "scale", Vector3.ONE, 0.12)
 
 
 func _montar() -> void:

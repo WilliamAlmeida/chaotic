@@ -13,6 +13,3 @@ script = ExtResource("1_wj5pp")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_j4buw")
 
-[node name="Luz" type="OmniLight3D" parent="." unique_id=1053411536]
-light_energy = 1.5
-omni_range = 3.0

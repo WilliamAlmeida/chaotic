@@ -7,6 +7,8 @@ extends ModeloMonstro
 
 ## Duração (s) de cada ação do jogo, para acelerar a animação até caber nela.
 const DURACAO_ACOES := {"basico": 0.35, "projetil": 0.4, "area": 0.75, "investida": Lutador.DURACAO_INVESTIDA, "salto": 0.9}
+const PARAM_ESTADO := &"parameters/estado/transition_request"
+const PARAM_VELOCIDADE := &"parameters/velocidade/scale"
 const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "conjurar", "investida": "investida", "salto": "salto"}
 
 @export var arvore: AnimationTree
@@ -69,7 +71,7 @@ func derrotar() -> void:
 
 
 func _tocar(nome: String, reiniciar := false, velocidade := 1.0) -> void:
-	arvore.set("parameters/velocidade/scale", velocidade)
+	arvore.set(PARAM_VELOCIDADE, velocidade)
 	if nome != _atual or reiniciar:
-		arvore.set("parameters/estado/transition_request", nome)
+		arvore.set(PARAM_ESTADO, nome)
 		_atual = nome

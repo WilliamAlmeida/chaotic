@@ -15,10 +15,23 @@ const CENA_RETRATO := preload("res://cenas/ui/retrato_monstro.tscn")
 ## MonstroDados, EquipamentoDados, CanticoDados, LocalDados ou AtaqueDados.
 ## Local null = verso "Local sorteado"; Ataque null = espaço vazio da mão.
 var recurso: Resource
-var selecionada := false
-var desabilitada := false
+## Os estados redesenham a carta só quando mudam.
+var selecionada := false:
+	set(valor):
+		if valor != selecionada:
+			selecionada = valor
+			queue_redraw()
+var desabilitada := false:
+	set(valor):
+		if valor != desabilitada:
+			desabilitada = valor
+			queue_redraw()
 ## 0..1; abaixo de 1 mostra o estado "recarregando".
-var progresso := 1.0
+var progresso := 1.0:
+	set(valor):
+		if valor != progresso:
+			progresso = valor
+			queue_redraw()
 ## Contexto da luta (acende elementos e condições): o monstro que usa a carta e o alvo.
 var dono: Lutador
 var alvo: Lutador
@@ -30,12 +43,22 @@ var _hover := false
 var _pulso := 0.0
 var _retrato: RetratoMonstro
 var _base := BASE_RETRATO
+## Arte final (res://arte/cartas/<id>.png), resolvida em definir().
+var _arte: Texture2D
+
+## Cache de _ajustar_fonte: [texto, largura, máximo] -> tamanho.
+static var _tamanhos_fonte: Dictionary = {}
 
 
 func definir(novo_tipo: String, novo: Resource) -> void:
 	tipo = novo_tipo
 	recurso = novo
 	_base = BASE_ATAQUE if tipo == "ataque" else BASE_RETRATO
+	_arte = null
+	if recurso:
+		var caminho := "res://arte/cartas/%s.png" % recurso.get("id")
+		if ResourceLoader.exists(caminho):
+			_arte = load(caminho)
 	if recurso is MonstroDados:
 		if _retrato == null:
 			_retrato = CENA_RETRATO.instantiate()
@@ -57,8 +80,10 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## Só a carta selecionada anima (brilho pulsante). O retrato 3D é uma ViewportTexture:
+## ela se atualiza sozinha, sem redesenhar a carta.
 func _process(delta: float) -> void:
-	if selecionada or _retrato != null:
+	if selecionada:
 		_pulso += delta * 3.0
 		queue_redraw()
 
@@ -160,13 +185,13 @@ func _carta_equipamento() -> void:
 	var x := faixa.position.x + 10
 	var passivo := e.bonus_atributos
 	for chave in passivo:
-		if Dados.ATRIBUTOS.has(chave):
+		if Regras.ATRIBUTOS.has(chave):
 			Icones.atributo(self, str(chave), Vector2(x + 15, faixa.get_center().y), 14)
 			Tema.texto(self, Tema.fonte("numero"), Vector2(x + 32, faixa.get_center().y + 9), "+%d" % int(passivo[chave]), 24, Tema.TEXTO, -1, HORIZONTAL_ALIGNMENT_LEFT, 3)
 			x += 84
 	if el != "":
 		Icones.elemento(self, el, Vector2(x + 15, faixa.get_center().y), 14, true)
-		Tema.texto(self, Tema.fonte("texto_negrito"), Vector2(x + 34, faixa.get_center().y + 6), str(Dados.ELEMENTOS[el]["nome"]), 16, Tema.TEXTO, -1, HORIZONTAL_ALIGNMENT_LEFT, 3)
+		Tema.texto(self, Tema.fonte("texto_negrito"), Vector2(x + 34, faixa.get_center().y + 6), str(Regras.ELEMENTOS[el]["nome"]), 16, Tema.TEXTO, -1, HORIZONTAL_ALIGNMENT_LEFT, 3)
 
 	_caixa_texto(Rect2(14, 312, 252, 80), "", e.descricao + " Fica oculto até o início da luta.")
 	_rodape("Equipamento", "espada", cor, escura)
@@ -277,9 +302,9 @@ func _carta_ataque() -> void:
 		_carta_vazia()
 		return
 	var el := atk.elemento_principal()
-	var escura: Color = Dados.ELEMENTOS[el]["escura"] if el != "" else Tema.MOLDURA_NEUTRA[0]
-	var cor: Color = Dados.ELEMENTOS[el]["cor"] if el != "" else Tema.MOLDURA_NEUTRA[1]
-	var clara: Color = Dados.ELEMENTOS[el]["clara"] if el != "" else Tema.MOLDURA_NEUTRA[2]
+	var escura: Color = Regras.ELEMENTOS[el]["escura"] if el != "" else Tema.MOLDURA_NEUTRA[0]
+	var cor: Color = Regras.ELEMENTOS[el]["cor"] if el != "" else Tema.MOLDURA_NEUTRA[1]
+	var clara: Color = Regras.ELEMENTOS[el]["clara"] if el != "" else Tema.MOLDURA_NEUTRA[2]
 	_moldura(escura, cor, clara)
 	_faixa_nome(atk.nome, cor, 166, Rect2(10, 10, 220, 38))
 	_selo(str(atk.custo), escura, Vector2(210, 30), 21)
@@ -338,8 +363,7 @@ func _moldura(escura: Color, cor: Color, clara: Color) -> void:
 		tamanho_brilho = 10
 	draw_style_box(Tema.caixa(escura, cor, 5, 16, brilho, tamanho_brilho), r)
 	Tema.gradiente(self, r.grow(-9), Color(cor, 0.22), Color(0, 0, 0, 0.3))
-	var linha := Tema.caixa(Color(0, 0, 0, 0), Color(Tema.OURO, 0.7), 1, 12)
-	linha.draw_center = false
+	var linha := Tema.caixa(Color(0, 0, 0, 0), Color(Tema.OURO, 0.7), 1, 12, Color(0, 0, 0, 0), 0, false)
 	draw_style_box(linha, r.grow(-7))
 
 
@@ -375,12 +399,9 @@ func _fundo_arte(r: Rect2, topo: Color, base: Color, borda: Color) -> void:
 
 
 func _desenhar_arte_arquivo(r: Rect2) -> bool:
-	if recurso == null:
+	if _arte == null:
 		return false
-	var caminho := "res://arte/cartas/%s.png" % recurso.get("id")
-	if not ResourceLoader.exists(caminho):
-		return false
-	draw_texture_rect(load(caminho), r.grow(-2), false)
+	draw_texture_rect(_arte, r.grow(-2), false)
 	return true
 
 
@@ -555,9 +576,13 @@ func _tem_elemento(el: String) -> bool:
 
 
 func _ajustar_fonte(texto: String, f: Font, largura: float, maximo: int, minimo: int) -> int:
+	var chave := [texto, largura, maximo]
+	if _tamanhos_fonte.has(chave):
+		return _tamanhos_fonte[chave]
 	var tamanho := maximo
 	while tamanho > minimo and f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > largura:
 		tamanho -= 1
+	_tamanhos_fonte[chave] = tamanho
 	return tamanho
 
 

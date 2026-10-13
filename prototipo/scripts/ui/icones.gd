@@ -99,7 +99,7 @@ static func atributo(ci: CanvasItem, chave: String, c: Vector2, r: float, com_ch
 # ---------------------------------------------------------------------
 
 static func elemento(ci: CanvasItem, el: String, c: Vector2, r: float, aceso := true, com_chip := true) -> void:
-	var cor := Dados.cor_elemento(el)
+	var cor := Regras.cor_elemento(el)
 	if not aceso:
 		cor = Color(cor.lerp(Color(0.45, 0.47, 0.52), 0.75), 0.75)
 	if com_chip:

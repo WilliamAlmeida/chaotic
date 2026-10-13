@@ -65,11 +65,6 @@ func _ready() -> void:
 	_atualizar()
 
 
-func _process(_delta: float) -> void:
-	for barra in _barras:
-		barra.queue_redraw()
-
-
 func _draw() -> void:
 	# Fundo: gradiente noturno com octógonos ornamentais (o "salão" da Rede).
 	var r := Rect2(Vector2.ZERO, size)
@@ -155,7 +150,7 @@ func _atualizar() -> void:
 	_colunas["equipamento"].mostrar(_escolha("equipamento"), "Revelado no início da luta", Tema.MOLDURA_EQUIPAMENTO[1])
 	var bonus := "  •  +15%" if cantico.faccao == m.faccao else ""
 	_colunas["cantico"].mostrar(cantico, cantico.faccao.nome + bonus, cantico.faccao.cor.lightened(0.2))
-	var legenda_local := "Sorteado na luta" if local == null else "Iniciativa: " + str(Dados.ATRIBUTOS[local.iniciativa])
+	var legenda_local := "Sorteado na luta" if local == null else "Iniciativa: " + str(Regras.ATRIBUTOS[local.iniciativa])
 	_colunas["local"].mostrar(local, legenda_local, Tema.OURO)
 
 	# Elementos do monstro + equipamento acendem os bônus nas cartas de ataque.
@@ -166,18 +161,20 @@ func _atualizar() -> void:
 		carta.elementos_dono = elementos
 		carta.queue_redraw()
 
+	for barra in _barras:
+		barra.queue_redraw()
 	var custo := _custo_deck()
-	%CustoTotal.text = "%d/%d" % [custo, Dados.ORCAMENTO_DECK]
-	%CustoTotal.add_theme_color_override("font_color", Tema.VERMELHO if custo > Dados.ORCAMENTO_DECK else Tema.OURO)
-	%CustoRodape.text = "CUSTO DO DECK:  %d/%d" % [custo, Dados.ORCAMENTO_DECK]
-	%Contagem.text = "Cartas: %d (de %d a %d)" % [_deck.size(), Dados.DECK_MIN, Dados.DECK_MAX]
+	%CustoTotal.text = "%d/%d" % [custo, Regras.ORCAMENTO_DECK]
+	%CustoTotal.add_theme_color_override("font_color", Tema.VERMELHO if custo > Regras.ORCAMENTO_DECK else Tema.OURO)
+	%CustoRodape.text = "CUSTO DO DECK:  %d/%d" % [custo, Regras.ORCAMENTO_DECK]
+	%Contagem.text = "Cartas: %d (de %d a %d)" % [_deck.size(), Regras.DECK_MIN, Regras.DECK_MAX]
 	var problemas := PackedStringArray()
-	if custo > Dados.ORCAMENTO_DECK:
+	if custo > Regras.ORCAMENTO_DECK:
 		problemas.append("orçamento estourado")
-	if _deck.size() < Dados.DECK_MIN:
-		problemas.append("faltam cartas (mínimo %d)" % Dados.DECK_MIN)
-	if _deck.size() > Dados.DECK_MAX:
-		problemas.append("cartas demais (máximo %d)" % Dados.DECK_MAX)
+	if _deck.size() < Regras.DECK_MIN:
+		problemas.append("faltam cartas (mínimo %d)" % Regras.DECK_MIN)
+	if _deck.size() > Regras.DECK_MAX:
+		problemas.append("cartas demais (máximo %d)" % Regras.DECK_MAX)
 	%Lutar.disabled = not problemas.is_empty()
 	if problemas.is_empty():
 		%Dica.text = "DICA: monstros lutam, equipamentos os fortalecem, Cânticos mudam o curso da batalha e Locais transformam o campo. Bônus elementais acesos valem para o seu monstro."
@@ -197,7 +194,7 @@ func _on_lutar() -> void:
 
 func _barra_segmentada(ci: Control) -> void:
 	var valor := _custo_deck()
-	var segmentos := Dados.ORCAMENTO_DECK
+	var segmentos := Regras.ORCAMENTO_DECK
 	var largura := ci.size.x / segmentos
 	for i in segmentos:
 		var r := Rect2(i * largura + 1, 0, largura - 2, ci.size.y)

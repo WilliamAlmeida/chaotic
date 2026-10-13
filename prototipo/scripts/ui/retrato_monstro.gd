@@ -16,10 +16,13 @@ var _t := 0.0
 
 
 func definir(novo: MonstroDados) -> void:
+	if novo == monstro and is_node_ready() and _pivo.get_child_count() > 0:
+		return
 	monstro = novo
 	if not is_node_ready():
 		return
 	for filho in _pivo.get_children():
+		_pivo.remove_child(filho)
 		filho.queue_free()
 	var modelo: ModeloMonstro = monstro.cena.instantiate()
 	modelo.escala_base = monstro.escala

@@ -30,7 +30,11 @@ const ARQUIVOS_FONTE := {
 	"texto_negrito": "res://fontes/Exo2-Bold.woff2",
 }
 
+## Limite do cache de caixas (brilhos pulsantes geram muitas cores diferentes).
+const MAX_CAIXAS := 512
+
 static var _fontes: Dictionary = {}
+static var _caixas: Dictionary = {}
 
 
 static func fonte(nome: String) -> Font:
@@ -44,8 +48,16 @@ static func fonte(nome: String) -> Font:
 	return f
 
 
-static func caixa(fundo: Color, borda: Color, largura := 2, raio := 10, brilho := Color(0, 0, 0, 0), tamanho_brilho := 0) -> StyleBoxFlat:
+## Caixa arredondada para draw_style_box. Fica em cache e é compartilhada: não a altere
+## (use os parâmetros, como centro = false para só a borda).
+static func caixa(fundo: Color, borda: Color, largura := 2, raio := 10, brilho := Color(0, 0, 0, 0), tamanho_brilho := 0, centro := true) -> StyleBoxFlat:
+	var chave := [fundo, borda, largura, raio, brilho, tamanho_brilho, centro]
+	if _caixas.has(chave):
+		return _caixas[chave]
+	if _caixas.size() >= MAX_CAIXAS:
+		_caixas.clear()
 	var estilo := StyleBoxFlat.new()
+	estilo.draw_center = centro
 	estilo.bg_color = fundo
 	estilo.border_color = borda
 	estilo.set_border_width_all(largura)
@@ -54,6 +66,7 @@ static func caixa(fundo: Color, borda: Color, largura := 2, raio := 10, brilho :
 	if tamanho_brilho > 0:
 		estilo.shadow_color = brilho
 		estilo.shadow_size = tamanho_brilho
+	_caixas[chave] = estilo
 	return estilo
 
 

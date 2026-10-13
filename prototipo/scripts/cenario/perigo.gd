@@ -78,38 +78,51 @@ func _montar_mato() -> void:
 	mb.material_override = Efeitos.material_toon(Color("#2f5a24"), 0.0, false)
 	mb.position.y = 0.03
 	add_child(mb)
+	# Folhas: um MultiMesh por tom (4 draw calls por moita), todas a partir do mesmo cone.
 	var tons := [Color("#4f8f35"), Color("#5fa63f"), Color("#3f7a2c"), Color("#77b84a")]
+	var folha := CylinderMesh.new()
+	folha.top_radius = 0.0
+	folha.bottom_radius = 0.11
+	folha.height = 1.75
+	folha.radial_segments = 4
+	var por_tom: Array[Array] = [[], [], [], []]
 	var gerador := RandomNumberGenerator.new()
 	gerador.seed = semente
 	for i in int(raio * raio * 4.0):
 		var ang := gerador.randf() * TAU
 		var r := sqrt(gerador.randf()) * raio * 0.95
-		var folha := CylinderMesh.new()
-		folha.top_radius = 0.0
-		folha.bottom_radius = gerador.randf_range(0.08, 0.14)
-		folha.height = gerador.randf_range(1.4, 2.1)
-		folha.radial_segments = 4
-		var mf := MeshInstance3D.new()
-		mf.mesh = folha
-		mf.material_override = Efeitos.material_toon(tons[i % tons.size()], 0.0, false)
-		mf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mf.position = Vector3(cos(ang) * r, folha.height / 2.0, sin(ang) * r)
-		mf.rotation = Vector3(gerador.randf_range(-0.2, 0.2), 0.0, gerador.randf_range(-0.2, 0.2))
-		add_child(mf)
+		var largura := gerador.randf_range(0.08, 0.14)
+		var altura := gerador.randf_range(1.4, 2.1)
+		var inclinacao := Vector3(gerador.randf_range(-0.2, 0.2), 0.0, gerador.randf_range(-0.2, 0.2))
+		var base_folha := Basis.from_euler(inclinacao) * Basis.from_scale(Vector3(largura / 0.11, altura / 1.75, largura / 0.11))
+		por_tom[i % tons.size()].append(Transform3D(base_folha, Vector3(cos(ang) * r, altura / 2.0, sin(ang) * r)))
+	for t in tons.size():
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = folha
+		multi.instance_count = por_tom[t].size()
+		for k in por_tom[t].size():
+			multi.set_instance_transform(k, por_tom[t][k])
+		var mm := MultiMeshInstance3D.new()
+		mm.multimesh = multi
+		mm.material_override = Efeitos.material_toon(tons[t], 0.0, false)
+		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mm)
 
 
 func _montar_nevoa() -> void:
 	var gerador := RandomNumberGenerator.new()
 	gerador.seed = semente
+	var esfera := SphereMesh.new()
+	esfera.radius = 1.0
+	esfera.height = 2.0
+	var material := Efeitos.material(cor_nevoa, 0.2, 0.38, true)
 	for i in 7:
 		var ang := gerador.randf() * TAU
 		var r := gerador.randf() * raio * 0.6
-		var esfera := SphereMesh.new()
-		esfera.radius = 1.0
-		esfera.height = 2.0
 		var mn := MeshInstance3D.new()
 		mn.mesh = esfera
-		mn.material_override = Efeitos.material(cor_nevoa, 0.2, 0.38, true)
+		mn.material_override = material
 		mn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mn.position = Vector3(cos(ang) * r, gerador.randf_range(0.8, 1.6), sin(ang) * r)
 		mn.scale = Vector3(raio * 0.55, raio * 0.35, raio * 0.55) * gerador.randf_range(0.8, 1.2)
@@ -117,6 +130,6 @@ func _montar_nevoa() -> void:
 		var subir := gerador.randf_range(1.5, 2.5)
 		var descer := gerador.randf_range(1.5, 2.5)
 		if not Engine.is_editor_hint():
-			var tw := mn.create_tween().set_loops()
+			var tw := mn.create_tween().set_loops().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 			tw.tween_property(mn, "position:y", mn.position.y + 0.35, subir).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(mn, "position:y", mn.position.y, descer).set_trans(Tween.TRANS_SINE)

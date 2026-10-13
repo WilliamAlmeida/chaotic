@@ -1,25 +1,9 @@
 extends Node
 ## Autoload "Dados": dá acesso às cartas do catálogo (res://dados/catalogo.tres) por id
 ## e monta loadouts. Carta nova: crie o .tres em res://dados/<tipo>/ e adicione ao catálogo.
+## As constantes de regra (atributos, elementos, deck) ficam em Regras.
 
-
-## Paleta dos elementos (docs/gui-conceito.md). "escura"/"clara" pintam as cartas de Ataque.
-const ELEMENTOS := {
-	"brasa": {"nome": "Brasa", "cor": Color("#ff5a2a"), "escura": Color("#5a1410"), "clara": Color("#ffb38a")},
-	"tempestade": {"nome": "Tempestade", "cor": Color("#3fc8f0"), "escura": Color("#0f3446"), "clara": Color("#bff0ff")},
-	"pedra": {"nome": "Pedra", "cor": Color("#d08a3c"), "escura": Color("#3d2410"), "clara": Color("#f0c890")},
-	"mare": {"nome": "Maré", "cor": Color("#2f7fe0"), "escura": Color("#0e2a5c"), "clara": Color("#9fd4ff")},
-}
-const ATRIBUTOS := {"agilidade": "Agilidade", "forca": "Força", "mente": "Mente", "animo": "Ânimo"}
-
-## Regras de montagem do deck de ataques (herdadas do card game: 20 pontos de orçamento).
-const ORCAMENTO_DECK := 20
-const DECK_MIN := 6
-const DECK_MAX := 10
-
-## Todas as cartas. Carregado em _ready (um preload aqui criaria um ciclo:
-## o catálogo depende das classes de cartas, que usam este autoload).
-var catalogo: Catalogo
+const catalogo: Catalogo = preload("res://dados/catalogo.tres")
 
 ## id -> recurso, na ordem do catálogo.
 var monstros: Dictionary[String, MonstroDados] = {}
@@ -30,7 +14,6 @@ var locais: Dictionary[String, LocalDados] = {}
 
 
 func _ready() -> void:
-	catalogo = load("res://dados/catalogo.tres")
 	for m in catalogo.monstros:
 		monstros[m.id] = m
 	for a in catalogo.ataques:
@@ -43,12 +26,6 @@ func _ready() -> void:
 		locais[l.id] = l
 
 
-func cor_elemento(elemento: String) -> Color:
-	if ELEMENTOS.has(elemento):
-		return ELEMENTOS[elemento]["cor"]
-	return Color(0.95, 0.95, 0.95)
-
-
 ## Sugere um deck que combine com os elementos do monstro, respeitando o orçamento.
 func deck_sugerido(monstro: MonstroDados) -> Array[AtaqueDados]:
 	var candidatos: Array[AtaqueDados] = catalogo.ataques.duplicate()
@@ -56,17 +33,17 @@ func deck_sugerido(monstro: MonstroDados) -> Array[AtaqueDados]:
 	var deck: Array[AtaqueDados] = []
 	var custo := 0
 	for atk in candidatos:
-		if deck.size() >= DECK_MAX:
+		if deck.size() >= Regras.DECK_MAX:
 			break
-		if _nota_ataque(atk, monstro.elementos) > 0.0 and custo + atk.custo <= ORCAMENTO_DECK:
+		if _nota_ataque(atk, monstro.elementos) > 0.0 and custo + atk.custo <= Regras.ORCAMENTO_DECK:
 			deck.append(atk)
 			custo += atk.custo
-	if deck.size() < DECK_MIN:
+	if deck.size() < Regras.DECK_MIN:
 		candidatos.sort_custom(func(a, b): return a.custo < b.custo)
 		for atk in candidatos:
-			if deck.size() >= DECK_MIN:
+			if deck.size() >= Regras.DECK_MIN:
 				break
-			if not deck.has(atk) and custo + atk.custo <= ORCAMENTO_DECK:
+			if not deck.has(atk) and custo + atk.custo <= Regras.ORCAMENTO_DECK:
 				deck.append(atk)
 				custo += atk.custo
 	return deck

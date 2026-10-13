@@ -18,12 +18,13 @@ var _desviado := false
 var _arena: Arena
 
 @onready var _malha: MeshInstance3D = $Malha
-@onready var _luz: OmniLight3D = $Luz
 
 
 func _ready() -> void:
 	add_to_group("projeteis")
 	_arena = get_tree().get_first_node_in_group("arena")
+	# O núcleo é emissivo e sem luz própria: uma OmniLight por projétil custaria uma
+	# passada extra do shader toon em cada objeto iluminado (renderer Compatibility).
 	var esfera := _malha.mesh.duplicate() as SphereMesh
 	esfera.radius = raio
 	esfera.height = raio * 2.0
@@ -31,7 +32,6 @@ func _ready() -> void:
 	var nucleo := Efeitos.material(cor.lightened(0.35), 3.0, 1.0, true)
 	nucleo.next_pass = Efeitos.material_contorno(2.5)
 	_malha.material_override = nucleo
-	_luz.light_color = cor
 
 
 func _physics_process(delta: float) -> void:

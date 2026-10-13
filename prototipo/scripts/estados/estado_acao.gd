@@ -1,3 +1,4 @@
+class_name EstadoAcao
 extends Estado
 ## Executando um golpe: básico, projétil, área, investida ou salto. Cada um tem o seu
 ## instante de acerto e a sua duração; ao terminar, volta para Livre.
@@ -12,14 +13,18 @@ var _inicio := Vector3.ZERO
 var _destino := Vector3.ZERO
 
 
-func entrar(dados: Dictionary) -> void:
-	tipo = dados["tipo"]
-	ataque = dados["ataque"]
+## direcao: investida. inicio/destino: salto.
+func preparar(ataque_: AtaqueDados, direcao := Vector3.ZERO, inicio := Vector3.ZERO, destino := Vector3.ZERO) -> void:
+	ataque = ataque_
+	_direcao = direcao
+	_inicio = inicio
+	_destino = destino
+
+
+func entrar() -> void:
+	tipo = ataque.arquetipo
 	t = 0.0
 	_feito = false
-	_direcao = dados.get("direcao", Vector3.ZERO)
-	_inicio = dados.get("inicio", Vector3.ZERO)
-	_destino = dados.get("destino", Vector3.ZERO)
 	# O salto move o lutador por uma parábola, sem física.
 	usa_fisica = tipo != "salto"
 

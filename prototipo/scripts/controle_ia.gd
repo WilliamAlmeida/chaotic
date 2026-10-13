@@ -27,6 +27,11 @@ var _cobertura_t := 0.0
 @onready var lutador: Lutador = get_parent()
 
 
+func _init() -> void:
+	# Roda antes do Lutador: a direção decidida neste quadro já vale para o movimento dele.
+	process_physics_priority = -1
+
+
 func _physics_process(delta: float) -> void:
 	var alvo := lutador.alvo
 	if not lutador.controles_ativos or alvo == null or not lutador.vivo() or not alvo.vivo():

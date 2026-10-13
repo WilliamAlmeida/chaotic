@@ -1,3 +1,4 @@
+class_name EstadoCantando
 extends Estado
 ## Cantando: o jogador toca a sequência de notas (a IA conclui sozinha após 1,8 s).
 ## Dano, atordoamento ou erro interrompem e gastam a carga.
@@ -5,7 +6,7 @@ extends Estado
 const COR_NOME := Color(0.85, 0.65, 1.0)
 
 
-func entrar(_dados: Dictionary) -> void:
+func entrar() -> void:
 	var c := lutador.cantico
 	c.comecar(lutador.atributo("mente"))
 	lutador.mostrar_texto(c.dados.nome, COR_NOME, 44)

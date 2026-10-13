@@ -6,29 +6,33 @@ extends Node3D
 
 const RAIO := 20.0
 
-@onready var _obstaculos: Node3D = $Obstaculos
-@onready var _perigos: Node3D = $Perigos
+var _obstaculos: Array[Obstaculo] = []
+var _perigos: Array[Perigo] = []
 
 
 func _ready() -> void:
 	add_to_group("arena")
-
-
-func obstaculos() -> Array[Obstaculo]:
-	var lista: Array[Obstaculo] = []
-	for no in _obstaculos.get_children():
+	for no in $Obstaculos.get_children():
 		var o := no as Obstaculo
-		if o and o.vida > 0.0:
-			lista.append(o)
-	return lista
+		if o:
+			_obstaculos.append(o)
+			o.destruido.connect(_on_obstaculo_destruido)
+	for no in $Perigos.get_children():
+		if no is Perigo:
+			_perigos.append(no)
+
+
+func _on_obstaculo_destruido(o: Obstaculo) -> void:
+	_obstaculos.erase(o)
+
+
+## Obstáculos de pé (os destruídos saem da lista). Não altere a lista retornada.
+func obstaculos() -> Array[Obstaculo]:
+	return _obstaculos
 
 
 func perigos() -> Array[Perigo]:
-	var lista: Array[Perigo] = []
-	for no in _perigos.get_children():
-		if no is Perigo:
-			lista.append(no)
-	return lista
+	return _perigos
 
 
 func obstaculo_em(pos: Vector3) -> Obstaculo:
@@ -83,7 +87,8 @@ func esconderijo_proximo(de: Vector3, alcance := 12.0) -> Vector3:
 
 func danificar_area(pos: Vector3, raio: float, dano: float) -> void:
 	var plano := Vector2(pos.x, pos.z)
-	for o in obstaculos():
+	# Cópia: danificar() pode destruir o obstáculo e tirá-lo da lista.
+	for o in _obstaculos.duplicate():
 		if plano.distance_to(o.centro()) <= raio + o.raio:
 			o.danificar(dano)
 

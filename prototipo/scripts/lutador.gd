@@ -28,12 +28,13 @@ var dados: MonstroDados
 var equipamento: EquipamentoDados
 var deck: Array[AtaqueDados] = []
 ## Atributos já com o bônus do equipamento.
-var atributos: Dictionary = {}
+var atributos: Dictionary[String, float] = {}
 var elementos: Array[String] = []
 var equipamento_revelado := false
 
 var alvo: Lutador
 var local: LocalDados
+var arena: Arena
 var e_jogador := false
 var controles_ativos := false
 
@@ -83,6 +84,10 @@ var _modelo_equip: Node3D
 @onready var passivas: Passivas = $Passivas
 @onready var _energia: Energia = $Energia
 @onready var _estados: MaquinaEstados = $Estados
+@onready var _acao: EstadoAcao = $Estados/Acao
+@onready var _esquiva: EstadoEsquiva = $Estados/Esquiva
+@onready var _cantando: EstadoCantando = $Estados/Cantando
+@onready var _atordoado: EstadoAtordoado = $Estados/Atordoado
 @onready var _colisao: CollisionShape3D = $Colisao
 @onready var _escudo_visual: MeshInstance3D = $EscudoVisual
 
@@ -91,7 +96,7 @@ func _ready() -> void:
 	dados = config.monstro
 	equipamento = config.equipamento
 	deck = config.deck.duplicate()
-	for chave in Dados.ATRIBUTOS:
+	for chave in Regras.ATRIBUTOS:
 		atributos[chave] = dados.atributo(chave)
 	elementos = dados.elementos.duplicate()
 	if equipamento:
@@ -128,7 +133,7 @@ func _ready() -> void:
 # =====================================================================
 
 func atributo(chave: String) -> float:
-	return float(atributos.get(chave, 0.0))
+	return atributos.get(chave, 0.0)
 
 func velocidade_movimento() -> float:
 	return (4.0 + atributo("agilidade") * 0.05) * passivas.mult_velocidade()
@@ -167,26 +172,26 @@ func vivo() -> bool:
 	return energia > 0.0
 
 func pode_agir() -> bool:
-	return controles_ativos and vivo() and _estados.em(&"Livre")
+	return controles_ativos and vivo() and _estados.atual is EstadoLivre
 
 func invulneravel() -> bool:
 	return invulneravel_t > 0.0
 
 func atordoado() -> bool:
-	return _estados.em(&"Atordoado")
+	return _estados.atual == _atordoado
 
 func cantando() -> bool:
-	return _estados.em(&"Cantando")
+	return _estados.atual == _cantando
 
 func esquivando() -> bool:
-	return _estados.em(&"Esquiva")
+	return _estados.atual == _esquiva
 
 ## Tipo do golpe em andamento ("" fora de ações).
 func acao_atual() -> String:
-	return $Estados/Acao.tipo if _estados.em(&"Acao") else ""
+	return _acao.tipo
 
 func tempo_acao() -> float:
-	return $Estados/Acao.t
+	return _acao.t
 
 ## Voador subindo (Pular): fica no alto por DURACAO_SUBIDA segundos.
 func subindo() -> bool:
@@ -207,13 +212,13 @@ func raio_acerto() -> float:
 # Regras de combate (Combate chama estes ganchos)
 # =====================================================================
 
-## Retorna [dano, crítico].
-func modificar_dano_causado(valor: float, ataque: AtaqueDados) -> Array:
-	valor = passivas.dano_causado(valor, ataque)
-	var critico := randf() < chance_critico()
-	if critico:
-		valor *= 1.5
-	return [valor, critico]
+func modificar_dano_causado(valor: float, ataque: AtaqueDados) -> float:
+	return passivas.dano_causado(valor, ataque)
+
+
+## Ânimo alto = mais críticos (o Combate aplica o x1,5).
+func rolar_critico() -> bool:
+	return randf() < chance_critico()
 
 
 ## Retorna o dano que realmente chega à Energia (o escudo absorve primeiro).
@@ -313,7 +318,8 @@ func esquivar(dir: Vector3) -> void:
 	invulneravel_t = passivas.invulnerabilidade_esquiva()
 	esquiva_recarga = recarga_esquiva()
 	passivas.ao_esquivar()
-	_estados.ir(&"Esquiva", {"direcao": direcao})
+	_esquiva.preparar(direcao)
+	_estados.ir(&"Esquiva")
 
 
 func ataque_basico() -> void:
@@ -321,7 +327,8 @@ func ataque_basico() -> void:
 		return
 	basico_recarga = recarga_basico()
 	encarar_alvo()
-	_estados.ir(&"Acao", {"tipo": "basico", "ataque": AtaqueDados.basico(dano_basico())})
+	_acao.preparar(AtaqueDados.basico(dano_basico()))
+	_estados.ir(&"Acao")
 
 
 func usar_carta(indice: int) -> bool:
@@ -330,21 +337,20 @@ func usar_carta(indice: int) -> bool:
 	var atk := mao.usar(indice, mult_recarga())
 	passivas.ao_usar_carta(indice, atk)
 	encarar_alvo()
-	var acao := {"tipo": atk.arquetipo, "ataque": atk}
 	var cor := cor_ataque(atk)
 	match atk.arquetipo:
 		"investida":
-			acao["direcao"] = direcao_plana_para(alvo)
+			_acao.preparar(atk, direcao_plana_para(alvo))
 		"salto":
-			var destino := alvo.global_position - direcao_plana_para(alvo) * 1.4
-			var plano := Vector2(destino.x, destino.z).limit_length(RAIO_ARENA)
-			destino = Vector3(plano.x, 0.0, plano.y)
-			acao["inicio"] = global_position
-			acao["destino"] = destino
+			var destino := _destino_salto()
+			_acao.preparar(atk, Vector3.ZERO, global_position, destino)
 			Efeitos.telegrafo(get_parent(), destino, atk.raio(), cor, 0.7)
 		"area":
+			_acao.preparar(atk)
 			Efeitos.telegrafo(get_parent(), global_position, atk.raio(), cor, 0.5)
-	_estados.ir(&"Acao", acao)
+		_:
+			_acao.preparar(atk)
+	_estados.ir(&"Acao")
 	mostrar_texto(atk.nome, cor, 44)
 	return true
 
@@ -358,7 +364,23 @@ func iniciar_cantico() -> void:
 ## O jogador confirma cada nota da sequência do Cântico (mini-ritmo).
 func cantico_tecla(acao_nome: String) -> void:
 	if cantando():
-		$Estados/Cantando.tecla(acao_nome)
+		_cantando.tecla(acao_nome)
+
+
+## Pouso do salto: encostado no alvo (sem entrar na cápsula dele), dentro da arena
+## e fora dos obstáculos. Voadores pousam na altura de voo.
+func _destino_salto() -> Vector3:
+	var para_alvo := direcao_plana_para(alvo)
+	var distancia := maxf(1.4, raio_acerto() + alvo.raio_acerto())
+	var altura := ALTURA_VOO if dados.voa else 0.0
+	var destino := Vector3.ZERO
+	for i in 6:
+		var ponto := alvo.global_position - para_alvo * (distancia + i * 0.8)
+		var plano := Vector2(ponto.x, ponto.z).limit_length(RAIO_ARENA)
+		destino = Vector3(plano.x, altura, plano.y)
+		if arena == null or arena.obstaculo_em(destino + Vector3(0, 0.5, 0)) == null:
+			break
+	return destino
 
 
 func revelar_equipamento() -> void:
@@ -369,7 +391,7 @@ func revelar_equipamento() -> void:
 		return
 	_modelo_equip.visible = true
 	_modelo_equip.scale = Vector3.ONE * 0.01
-	var tw := create_tween()
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_property(_modelo_equip, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	Efeitos.explosao(get_parent(), centro(), equipamento.cor, 1.8, 0.5)
 	mostrar_texto(equipamento.nome, equipamento.cor, 48)
@@ -386,12 +408,12 @@ func disparar_projetil(atk: AtaqueDados) -> void:
 	p.cor = cor_ataque(atk)
 	get_parent().add_child(p)
 	p.global_position = centro() + frente() * 0.9 * escala
+	p.reset_physics_interpolation()
 	p.direcao = (alvo.centro() - p.global_position).normalized() if alvo else frente()
 
 
 ## Golpes de área e saltos também quebram obstáculos do cenário.
 func danificar_cenario(pos: Vector3, raio: float, dano: float) -> void:
-	var arena := get_tree().get_first_node_in_group("arena") as Arena
 	if arena:
 		arena.danificar_area(pos, raio, dano)
 
@@ -433,10 +455,11 @@ func atordoar(duracao: float) -> void:
 		return
 	var tempo := duracao * (1.0 - resistencia_atordoar())
 	if atordoado():
-		$Estados/Atordoado.prolongar(tempo)
+		_atordoado.preparar(tempo, true)
 	else:
 		_interromper_cantico("atordoado")
-		_estados.ir(&"Atordoado", {"duracao": tempo})
+		_atordoado.preparar(tempo, false)
+		_estados.ir(&"Atordoado")
 	mostrar_texto("Atordoado!", Color(1.0, 0.9, 0.3), 44)
 
 
@@ -476,9 +499,9 @@ func mostrar_texto(texto: String, cor: Color, tamanho := 60) -> void:
 func cor_ataque(atk: AtaqueDados) -> Color:
 	for el in atk.bonus_elemento:
 		if elementos.has(el):
-			return Dados.cor_elemento(el)
+			return Regras.cor_elemento(el)
 	for el in atk.bonus_elemento:
-		return Dados.cor_elemento(el)
+		return Regras.cor_elemento(el)
 	return Color(0.95, 0.95, 0.95)
 
 
@@ -527,6 +550,7 @@ func _limitar_arena() -> void:
 	if global_position.y < -5.0:
 		global_position.y = 1.0
 		velocity = Vector3.ZERO
+		reset_physics_interpolation()
 
 
 # =====================================================================
@@ -535,7 +559,7 @@ func _limitar_arena() -> void:
 
 func _interromper_cantico(motivo: String) -> void:
 	if cantando():
-		$Estados/Cantando.falhar(motivo)
+		_cantando.falhar(motivo)
 
 
 func _derrotar() -> void:

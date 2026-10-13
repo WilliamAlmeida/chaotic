@@ -11,6 +11,8 @@ const TAMANHO := Vector2(860, 170)
 var lutador: Lutador
 
 var _energia_rastro := 1.0
+## Estado do último desenho: só redesenha quando algo visível muda.
+var _desenhado: Array = []
 
 @onready var _retrato: RetratoMonstro = $Retrato
 
@@ -26,7 +28,13 @@ func _process(delta: float) -> void:
 	var fracao := lutador.energia / lutador.energia_max
 	# O rastro claro desce devagar até a Energia real (efeito clássico de jogo de luta).
 	_energia_rastro = maxf(fracao, move_toward(_energia_rastro, fracao, delta * 0.35))
-	queue_redraw()
+	var l := lutador
+	var estado := [l.energia, _energia_rastro, l.escudo, l.cantico.cargas, l.vivo(), l.atordoado(),
+		l.cantando(), l.no_alto(), l.escondido, l.equipamento_revelado]
+	# Energia baixa pisca: aí o painel anima a cada quadro.
+	if estado != _desenhado or fracao < 0.3:
+		_desenhado = estado
+		queue_redraw()
 
 
 func _x(x: float) -> float:

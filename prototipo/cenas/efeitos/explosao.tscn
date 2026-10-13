@@ -14,6 +14,7 @@ rings = 40
 ring_segments = 6
 
 [node name="Explosao" type="Node3D" unique_id=2011321776]
+physics_interpolation_mode = 2
 script = ExtResource("1_c12mh")
 
 [node name="Esfera" type="MeshInstance3D" parent="." unique_id=10231655]

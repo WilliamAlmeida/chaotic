@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/camera_orbita.gd" id="1_lkk8e"]
 
 [node name="CameraOrbita" type="Node3D" unique_id=795665568]
+physics_interpolation_mode = 2
 script = ExtResource("1_lkk8e")
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1768491812]
