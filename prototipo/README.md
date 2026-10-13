@@ -13,7 +13,7 @@ Protótipo jogável do conceito em [`../docs/conceito-jogo-3d.md`](../docs/conce
 
 ## Como rodar
 
-1. Instale o **Godot 4.3** ou mais novo (versão padrão, não precisa da versão .NET): <https://godotengine.org/download>
+1. Instale o **Godot 4.7** ou mais novo (versão padrão, não precisa da versão .NET): <https://godotengine.org/download>
 2. Abra o Godot → **Importar** → selecione `prototipo/project.godot`.
 3. Aperte **F5** (ou o botão ▶).
 
@@ -127,7 +127,7 @@ Roda partidas **IA contra IA** sem janela e imprime as vitórias de cada monstro
 
 ```
 prototipo/
-├── project.godot          # Godot 4.3, renderizador Compatibility, base 1920x1080
+├── project.godot          # Godot 4.7, renderizador Compatibility, base 1920x1080
 ├── main.tscn              # cena raiz; o resto é montado por código
 ├── data/*.json            # cartas e facções
 ├── fontes/                # Cinzel, Rajdhani e Exo 2 (licença OFL)
