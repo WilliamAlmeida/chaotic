@@ -29,7 +29,7 @@ Pense em implementação no Godot: painéis que funcionem em 9-slice (StyleBoxTe
 ## 2. Design do jogo (conteúdo em JSON)
 
 ```
-Você é game designer. Expanda o conteúdo de um jogo de ação 3D em que cartas são o loadout (estilo anime de card game, com nomes 100% originais, sem referências a franquias existentes). O protótipo já existe em Godot 4 e lê os dados de arquivos JSON. Respeite EXATAMENTE os formatos abaixo.
+Você é game designer. Expanda o conteúdo de um jogo de ação 3D em que cartas são o loadout (estilo anime de card game, com nomes 100% originais, sem referências a franquias existentes). O protótipo já existe em Godot 4 e guarda as cartas como Resources (.tres). Respeite EXATAMENTE os campos abaixo.
 
 Regras atuais:
 - Atributos 0–100: agilidade (velocidade/esquiva), forca (dano básico/resiste a empurrão), mente (recarga das cartas/força do Cântico), animo (crítico/resiste a atordoamento).
@@ -38,7 +38,7 @@ Regras atuais:
   {"tipo":"desafio","atributo":X,"margem":N} | {"tipo":"teste","atributo":X,"valor":N} | {"tipo":"falha","atributo":X,"valor":N}
   com efeito {"tipo": dano_extra|atordoar|empurrar|cura|roubar_carga, "valor": N}.
 
-Formatos: veja prototipo/data/*.json (monstros, ataques, equipamentos, canticos, locais).
+Formatos: veja as classes em prototipo/scripts/recursos/ e os exemplos em prototipo/dados/ (monstros, ataques, equipamentos, canticos, locais).
 
 Entregue:
 1. Lore curta (1 página): o mundo-fonte, a "Rede" onde os jogadores duelam, as 4 facções e uma 5ª facção invasora para uma futura expansão.
