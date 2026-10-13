@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/pirocanto.tscn" id="1_yx4j3"]
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_g7vgk"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_bsw6a"]
+
+[resource]
+script = ExtResource("3_bsw6a")
+nome = "Pirocanto"
+descricao = "Entidade cerimonial que transforma ressonância mental em combustão controlada."
+faccao = ExtResource("2_g7vgk")
+cena = ExtResource("1_yx4j3")
+escala = 1.02
+cor = Color(0.84705883, 0.23137255, 0.14901961, 1)
+cor_detalhe = Color(1, 0.8784314, 0.6039216, 1)
+agilidade = 52
+forca = 38
+mente = 94
+animo = 76
+energia = 275
+elementos = Array[String](["brasa", "tempestade"])
+cargas_cantico = 3
+passiva = "refrao_igneo"
+passiva_nome = "Refrão Ígneo"
+passiva_descricao = "Após usar um Cântico, o próximo ataque com bônus de Brasa recebe 20% de dano elemental adicional."

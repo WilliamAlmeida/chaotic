@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipamentoDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/equipamentos/cutelo_brasal.tscn" id="1_ufe8a"]
+[ext_resource type="Script" path="res://scripts/recursos/equipamento_dados.gd" id="2_hpjxg"]
+
+[resource]
+script = ExtResource("2_hpjxg")
+nome = "Cutelo Brasal"
+descricao = "Lâmina curta de metal poroso mantida permanentemente aquecida."
+cena = ExtResource("1_ufe8a")
+cor = Color(1, 0.3882353, 0.21960784, 1)
+bonus_atributos = Dictionary[String, int]({
+"forca": 10
+})
+elemento = "brasa"

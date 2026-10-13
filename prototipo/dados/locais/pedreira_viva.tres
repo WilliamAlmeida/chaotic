@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LocalDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/arenas/pedreira_viva.tscn" id="1_1dfd0"]
+[ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_i155h"]
+
+[resource]
+script = ExtResource("2_i155h")
+nome = "Pedreira Viva"
+descricao = "Campo mineral cercado por blocos elevados e colunas naturais de pedra."
+cena_arena = ExtResource("1_1dfd0")
+modificadores = Dictionary[String, int]({
+"pedra": 5
+})
+cor_chao = Color(0.3764706, 0.34509805, 0.28627452, 1)
+cor_ceu_topo = Color(0.34901962, 0.38039216, 0.42745098, 1)
+cor_ceu_horizonte = Color(0.7176471, 0.6627451, 0.5529412, 1)

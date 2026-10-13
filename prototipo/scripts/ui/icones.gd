@@ -284,9 +284,7 @@ static func simbolo_cantico(ci: CanvasItem, c: Vector2, r: float, cor: Color, ma
 
 
 ## Emblema da facção: chip octogonal com a marca dentro.
-static func emblema(ci: CanvasItem, f: Dictionary, c: Vector2, r: float) -> void:
-	var cor := Color(str(f.get("cor", "#8a97ab")))
-	chip(ci, c, r, Tema.OURO, Color(str(f.get("cor_escura", "#1e2936"))))
-	var m := str(f.get("marca", ""))
-	if m != "":
-		marca(ci, m, c, r * 0.62, cor.lightened(0.2))
+static func emblema(ci: CanvasItem, f: FaccaoDados, c: Vector2, r: float) -> void:
+	chip(ci, c, r, Tema.OURO, f.cor_escura)
+	if f.marca != "":
+		marca(ci, f.marca, c, r * 0.62, f.cor.lightened(0.2))

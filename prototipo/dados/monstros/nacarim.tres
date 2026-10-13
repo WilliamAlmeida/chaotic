@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/nacarim.tscn" id="1_sqikd"]
+[ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="2_mri1o"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_luucb"]
+
+[resource]
+script = ExtResource("3_luucb")
+nome = "Nacarim"
+descricao = "Oráculo marinho que manipula campos líquidos e padrões de energia acumulada."
+faccao = ExtResource("2_mri1o")
+cena = ExtResource("1_sqikd")
+cor = Color(0.3019608, 0.6627451, 0.78431374, 1)
+cor_detalhe = Color(0.89411765, 0.9843137, 1, 1)
+forca = 36
+mente = 96
+animo = 72
+energia = 272
+elementos = Array[String](["mare", "tempestade"])
+cargas_cantico = 3
+passiva = "memoria_das_ondas"
+passiva_nome = "Memória das Ondas"
+passiva_descricao = "Sempre que recupera Energia, reduz ligeiramente a recarga da carta há mais tempo indisponível."

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_fyxka"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_2q65o"]
+
+[sub_resource type="Resource" id="Resource_b2mkg"]
+script = ExtResource("1_fyxka")
+tipo = "falha"
+valor = 55
+efeito = "atordoar"
+efeito_valor = 1.0
+
+[resource]
+script = ExtResource("2_2q65o")
+nome = "Colapso Raso"
+custo = 3
+arquetipo = "area"
+dano_base = 9.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 6
+})
+tamanho = 2.1
+condicao = SubResource("Resource_b2mkg")

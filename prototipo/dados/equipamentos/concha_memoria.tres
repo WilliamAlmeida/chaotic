@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EquipamentoDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/equipamentos/concha_memoria.tscn" id="1_j6ips"]
+[ext_resource type="Script" path="res://scripts/recursos/equipamento_dados.gd" id="2_4yacm"]
+
+[resource]
+script = ExtResource("2_4yacm")
+nome = "Concha da Memória"
+descricao = "Relicário nacarado que amplifica padrões mentais repetidos."
+cena = ExtResource("1_j6ips")
+modelo = "amuleto"
+encaixe = "peito"
+cor = Color(0.7411765, 0.9372549, 1, 1)
+bonus_atributos = Dictionary[String, int]({
+"mente": 10
+})
+elemento = "mare"

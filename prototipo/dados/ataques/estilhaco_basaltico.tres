@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="1_pi5us"]
+
+[resource]
+script = ExtResource("1_pi5us")
+nome = "Estilhaço Basáltico"
+dano_base = 6.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 4
+})
+velocidade = 21.0
+tamanho = 0.34

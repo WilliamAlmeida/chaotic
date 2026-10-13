@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CanticoDados" format=3]
+
+[ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="1_uq4fp"]
+[ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_g5qb2"]
+
+[resource]
+script = ExtResource("2_g5qb2")
+nome = "Métrica da Maré Ascendente"
+descricao = "A ressonância cresce como uma onda e termina em uma descarga concentrada."
+faccao = ExtResource("1_uq4fp")
+tipo = "dano"
+valor = 42.0

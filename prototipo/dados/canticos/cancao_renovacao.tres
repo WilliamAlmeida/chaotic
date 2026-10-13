@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CanticoDados" format=3]
+
+[ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="1_0naoa"]
+[ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_ouuon"]
+
+[resource]
+script = ExtResource("2_ouuon")
+nome = "Canção da Renovação"
+descricao = "Uma sequência fluida recompõe gradualmente a estabilidade energética do Eco."
+faccao = ExtResource("1_0naoa")
+valor = 45.0

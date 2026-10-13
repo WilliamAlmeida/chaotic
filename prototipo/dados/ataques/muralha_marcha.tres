@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_e2jry"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_h66gk"]
+
+[sub_resource type="Resource" id="Resource_ay6gj"]
+script = ExtResource("1_e2jry")
+tipo = "desafio"
+atributo = "forca"
+margem = 8
+efeito = "empurrar"
+efeito_valor = 5.0
+
+[resource]
+script = ExtResource("2_h66gk")
+nome = "Muralha em Marcha"
+custo = 2
+arquetipo = "investida"
+dano_base = 8.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+velocidade = 13.0
+tamanho = 1.0
+condicao = SubResource("Resource_ay6gj")

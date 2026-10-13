@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/cinzalar.tscn" id="1_73qtr"]
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_bgy6x"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_e75a4"]
+
+[resource]
+script = ExtResource("3_e75a4")
+nome = "Cinzalar"
+descricao = "Serpe vulcânica que mergulha do céu envolta em brasas."
+faccao = ExtResource("2_bgy6x")
+cena = ExtResource("1_73qtr")
+escala = 1.05
+voa = true
+cor = Color(0.76862746, 0.22745098, 0.14117648, 1)
+cor_detalhe = Color(1, 0.7019608, 0.2784314, 1)
+agilidade = 76
+forca = 60
+animo = 70
+energia = 265
+elementos = Array[String](["brasa", "tempestade"])
+passiva = "mergulho_igneo"
+passiva_nome = "Mergulho Ígneo"
+passiva_descricao = "Voa. Ao descer do alto, sua próxima investida ou salto causa +6 de dano."

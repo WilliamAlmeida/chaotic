@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_re1i3"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_gev64"]
+
+[sub_resource type="Resource" id="Resource_67iug"]
+script = ExtResource("1_re1i3")
+valor = 65
+efeito_valor = 3.0
+
+[resource]
+script = ExtResource("2_gev64")
+nome = "Agulha de Siroco"
+bonus_elemento = Dictionary[String, int]({
+"tempestade": 4
+})
+velocidade = 30.0
+tamanho = 0.18
+condicao = SubResource("Resource_67iug")

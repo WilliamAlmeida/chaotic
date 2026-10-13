@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/braseonte.tscn" id="1_hmuc7"]
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_x127k"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_kwjv6"]
+
+[resource]
+script = ExtResource("3_kwjv6")
+nome = "Braseonte"
+descricao = "Colosso de minério queimado que avança lentamente enquanto absorve impactos."
+faccao = ExtResource("2_x127k")
+cena = ExtResource("1_hmuc7")
+escala = 1.18
+cor = Color(0.64705884, 0.1764706, 0.1254902, 1)
+cor_detalhe = Color(1, 0.6156863, 0.27058825, 1)
+agilidade = 38
+forca = 88
+mente = 42
+animo = 78
+energia = 320
+elementos = Array[String](["brasa", "pedra"])
+cargas_cantico = 1
+passiva = "crosta_termica"
+passiva_nome = "Crosta Térmica"
+passiva_descricao = "O primeiro dano recebido após quatro segundos sem sofrer ataques é reduzido em 35%."

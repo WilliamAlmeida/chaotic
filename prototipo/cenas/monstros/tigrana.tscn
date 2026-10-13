@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/modelos/modelo_glb.gd" id="1_ax66q"]
+[ext_resource type="PackedScene" path="res://modelos/tigrana/tigrana.glb" id="2_2shky"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dis5w"]
+animation = &"andar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6rig1"]
+animation = &"atacar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_elp6y"]
+animation = &"atordoado"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mepme"]
+animation = &"cantar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xfp8s"]
+animation = &"conjurar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sk7hd"]
+animation = &"correr"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hk2di"]
+animation = &"dano"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_05hv1"]
+animation = &"derrota"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3457d"]
+animation = &"esquiva"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_4rokk"]
+xfade_time = 0.12
+allow_transition_to_self = true
+input_0/name = "parado"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "andar"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "atacar"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "atordoado"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "cantar"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+input_5/name = "conjurar"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+input_6/name = "correr"
+input_6/auto_advance = false
+input_6/break_loop_at_end = false
+input_6/reset = true
+input_7/name = "dano"
+input_7/auto_advance = false
+input_7/break_loop_at_end = false
+input_7/reset = true
+input_8/name = "derrota"
+input_8/auto_advance = false
+input_8/break_loop_at_end = false
+input_8/reset = true
+input_9/name = "esquiva"
+input_9/auto_advance = false
+input_9/break_loop_at_end = false
+input_9/reset = true
+input_10/name = "investida"
+input_10/auto_advance = false
+input_10/break_loop_at_end = false
+input_10/reset = true
+input_11/name = "salto"
+input_11/auto_advance = false
+input_11/break_loop_at_end = false
+input_11/reset = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xttko"]
+animation = &"investida"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gynlp"]
+animation = &"parado"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e5uww"]
+animation = &"salto"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_m1uti"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_hi4ti"]
+nodes/parado/node = SubResource("AnimationNodeAnimation_gynlp")
+nodes/parado/position = Vector2(0, 0)
+nodes/andar/node = SubResource("AnimationNodeAnimation_dis5w")
+nodes/andar/position = Vector2(0, 120)
+nodes/atacar/node = SubResource("AnimationNodeAnimation_6rig1")
+nodes/atacar/position = Vector2(0, 240)
+nodes/atordoado/node = SubResource("AnimationNodeAnimation_elp6y")
+nodes/atordoado/position = Vector2(0, 360)
+nodes/cantar/node = SubResource("AnimationNodeAnimation_mepme")
+nodes/cantar/position = Vector2(0, 480)
+nodes/conjurar/node = SubResource("AnimationNodeAnimation_xfp8s")
+nodes/conjurar/position = Vector2(0, 600)
+nodes/correr/node = SubResource("AnimationNodeAnimation_sk7hd")
+nodes/correr/position = Vector2(0, 720)
+nodes/dano/node = SubResource("AnimationNodeAnimation_hk2di")
+nodes/dano/position = Vector2(0, 840)
+nodes/derrota/node = SubResource("AnimationNodeAnimation_05hv1")
+nodes/derrota/position = Vector2(0, 960)
+nodes/esquiva/node = SubResource("AnimationNodeAnimation_3457d")
+nodes/esquiva/position = Vector2(0, 1080)
+nodes/investida/node = SubResource("AnimationNodeAnimation_xttko")
+nodes/investida/position = Vector2(0, 1200)
+nodes/salto/node = SubResource("AnimationNodeAnimation_e5uww")
+nodes/salto/position = Vector2(0, 1320)
+nodes/estado/node = SubResource("AnimationNodeTransition_4rokk")
+nodes/estado/position = Vector2(400, 300)
+nodes/velocidade/node = SubResource("AnimationNodeTimeScale_m1uti")
+nodes/velocidade/position = Vector2(650, 300)
+node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"atacar", &"estado", 3, &"atordoado", &"estado", 4, &"cantar", &"estado", 5, &"conjurar", &"estado", 6, &"correr", &"estado", 7, &"dano", &"estado", 8, &"derrota", &"estado", 9, &"esquiva", &"estado", 10, &"investida", &"estado", 11, &"salto", &"velocidade", 0, &"estado"]
+
+[node name="Tigrana" type="Node3D" unique_id=207440510 node_paths=PackedStringArray("arvore", "animacoes", "encaixe_mao_dir", "encaixe_mao_esq", "encaixe_peito")]
+script = ExtResource("1_ax66q")
+arvore = NodePath("Animacoes")
+animacoes = NodePath("Malha/AnimationPlayer")
+encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir")
+encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
+encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
+distancia_retrato = 0.72
+altura_retrato = 1.08
+
+[node name="Malha" parent="." unique_id=202253312 instance=ExtResource("2_2shky")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="OssoMaoDir" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D" parent_id_path=PackedInt32Array(202253312, 286505598) index="1" unique_id=731834237]
+transform = Transform3D(0.9418011, -0.30409577, 0.14330633, -0.30600944, -0.95198554, -0.009034671, 0.13917293, -0.03534419, -0.98963684, -0.3242011, 1.1465684, 0.006197106)
+bone_name = "Hand.R"
+bone_idx = 8
+
+[node name="EncaixeMaoDir" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoDir" unique_id=310255481]
+transform = Transform3D(-0.9418008, -0.30600947, -0.13917288, 0.30409572, -0.9519853, 0.03534422, -0.14330618, -0.009034703, 0.98963726, 0.018637206, 0.06734585, 0.020425174)
+
+[node name="OssoMaoEsq" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D" parent_id_path=PackedInt32Array(202253312, 286505598) index="2" unique_id=496368940]
+transform = Transform3D(0.95047855, 0.2729416, -0.1486385, 0.27791744, -0.9605113, 0.013395101, -0.13911289, -0.05404099, -0.9888007, 0.3282764, 1.1478925, 0.0009674337)
+bone_name = "Hand.L"
+bone_idx = 12
+
+[node name="EncaixeMaoEsq" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoEsq" unique_id=263653096]
+transform = Transform3D(-0.9504784, 0.2779174, 0.13911301, -0.27294153, -0.96051157, 0.054041058, 0.14863856, 0.013395118, 0.9888009, -0.016671956, 0.06831663, 0.018838359)
+
+[node name="OssoPeito" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D" parent_id_path=PackedInt32Array(202253312, 286505598) index="3" unique_id=592976364]
+transform = Transform3D(-1, 0, 1.5099573e-07, -6.2860264e-09, 0.999133, -0.041630514, -1.5086476e-07, -0.041630507, -0.99913293, 8.6004147e-16, 1.3204001, -0.009999995)
+bone_name = "Chest"
+bone_idx = 2
+
+[node name="EncaixePeito" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoPeito" unique_id=1070093321]
+transform = Transform3D(1, -6.286029e-09, 6.344208e-08, 3.6394543e-09, 0.99913305, 0.041630518, -6.364875e-08, -0.04163052, 0.9991332, -1.0653615e-08, 0.073269755, -0.16319175)
+
+[node name="Animacoes" type="AnimationTree" parent="." unique_id=481497507]
+tree_root = SubResource("AnimationNodeBlendTree_hi4ti")
+anim_player = NodePath("../Malha/AnimationPlayer")
+parameters/estado/current_state = ""
+parameters/estado/transition_request = ""
+parameters/estado/current_index = -1
+parameters/velocidade/scale = 1.0
+
+[editable path="Malha"]

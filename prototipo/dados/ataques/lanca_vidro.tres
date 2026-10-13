@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_wece6"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_xfsq0"]
+
+[sub_resource type="Resource" id="Resource_f4uoi"]
+script = ExtResource("1_wece6")
+atributo = "mente"
+valor = 65
+efeito_valor = 6.0
+
+[resource]
+script = ExtResource("2_xfsq0")
+nome = "Lança de Vidro"
+custo = 4
+dano_base = 11.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 7
+})
+velocidade = 26.0
+tamanho = 0.38
+condicao = SubResource("Resource_f4uoi")

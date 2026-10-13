@@ -1,0 +1,34 @@
+class_name LocalDados
+extends Resource
+## Carta de Local: a arena (cena), quem tem a iniciativa e os bônus elementais.
+
+@export var nome := ""
+@export_multiline var descricao := ""
+## Cena da arena (raiz Arena): chão, céu, luz, obstáculos e perigos.
+@export var cena_arena: PackedScene
+@export_enum("agilidade", "forca", "mente", "animo") var iniciativa := "forca"
+## Dano extra para ataques do elemento (o atacante precisa ter o elemento).
+@export var modificadores: Dictionary[String, int] = {}
+## Rajadas de vento empurram os dois lutadores de tempos em tempos.
+@export var vento := false
+
+@export_group("Cores da carta")
+@export var cor_chao := Color("#443")
+@export var cor_ceu_topo := Color("#334")
+@export var cor_ceu_horizonte := Color("#889")
+
+var id: String:
+	get:
+		return resource_path.get_file().get_basename()
+
+var _resumo: Dictionary = {}
+
+
+## Obstáculos e perigos da arena, para a arte da carta e a descrição dos perigos.
+## {"obstaculos": [{posicao: Vector2, raio, altura, estilo}], "perigos": [{tipo, posicao: Vector2, raio}]}
+func resumo_arena() -> Dictionary:
+	if _resumo.is_empty() and cena_arena:
+		var arena: Arena = cena_arena.instantiate()
+		_resumo = arena.resumo()
+		arena.free()
+	return _resumo

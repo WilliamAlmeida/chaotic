@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipamentoDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/equipamentos/lamina_basalto.tscn" id="1_ejhi2"]
+[ext_resource type="Script" path="res://scripts/recursos/equipamento_dados.gd" id="2_owc0t"]
+
+[resource]
+script = ExtResource("2_owc0t")
+nome = "Lâmina de Basalto"
+descricao = "Arma pesada feita para transferir todo o peso do usuário ao impacto."
+cena = ExtResource("1_ejhi2")
+cor = Color(0.4, 0.34117648, 0.28627452, 1)
+bonus_atributos = Dictionary[String, int]({
+"forca": 10
+})
+elemento = "pedra"

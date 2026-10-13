@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CanticoDados" format=3]
+
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="1_4f3qg"]
+[ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_j2jol"]
+
+[resource]
+script = ExtResource("2_j2jol")
+nome = "Coro da Fornalha"
+descricao = "Uma cadência crescente concentra agressividade em uma descarga ofensiva."
+faccao = ExtResource("1_4f3qg")
+tipo = "dano"
+valor = 46.0

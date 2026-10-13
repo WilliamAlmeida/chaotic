@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/camera_orbita.gd" id="1_lkk8e"]
+
+[node name="CameraOrbita" type="Node3D" unique_id=795665568]
+script = ExtResource("1_lkk8e")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1768491812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 7.5)
+fov = 70.0

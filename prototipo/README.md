@@ -17,7 +17,7 @@ Protótipo jogável do conceito em [`../docs/conceito-jogo-3d.md`](../docs/conce
 2. Abra o Godot → **Importar** → selecione `prototipo/project.godot`.
 3. Aperte **F5** (ou o botão ▶).
 
-Os monstros e cenários são montados com formas primitivas em código, então não há assets para baixar. A interface tem base **1920x1080** e a janela abre em 1280x720 (redimensione à vontade).
+Os monstros, equipamentos e arenas são cenas feitas de formas primitivas (em `cenas/`), então não há assets para baixar. A interface tem base **1920x1080** e a janela abre em 1280x720 (redimensione à vontade).
 
 ## Controles
 
@@ -50,46 +50,48 @@ No loadout: setas ‹ › (ou clique na carta) trocam a carta. Clique nas cartas
 | **Local** | 6 arenas com bônus elemental, **iniciativa** (quem vence começa com a mão pronta), lava, água que deixa lento e rajadas de vento. Pode ser sorteado |
 | **Visual anime** | Shader de cel shading em 2 tons com sombra roxa e rim light, contorno de espessura constante, olhos grandes, contador de **combo** ("3 GOLPES – Boa Sequência!") |
 | **Interface** | Cartas desenhadas em código (estados normal, hover, selecionada, desabilitada e recarregando), retrato 3D do monstro dentro da carta e na HUD, ícones e símbolos vetoriais |
-| **Voo** | Monstros com `"voa": true` (Aerisca, Cinzalar) pairam acima do chão, ignoram lava e água e batem asas. Com Espaço sobem alto por ~2 s: lá em cima só **projéteis** os alcançam (Área, Investida, Salto e golpe básico erram) |
+| **Voo** | Monstros com `voa` ligado (Aerisca, Cinzalar) pairam acima do chão, ignoram lava e água e batem asas. Com Espaço sobem alto por ~2 s: lá em cima só **projéteis** os alcançam (Área, Investida, Salto e golpe básico erram) |
 | **Cenário** | Obstáculos **bloqueiam projéteis** (cobertura) e **quebram** com dano (projéteis, Área e Salto). **Capim alto** e **névoa** escondem quem não está atacando: projéteis não perseguem e a IA perde você de vista |
 | **IA** | Mantém a distância certa para as cartas da mão. Se o monstro dela é **mais rápido**, faz kiting (ataca de longe, recua, esquiva investidas e não se deixa encurralar). Espera recarga **atrás de obstáculos** ou no capim, não atira em pilar no caminho, caça quem se escondeu, sobe quando é voadora e contra voadores no alto usa só projéteis. Também interrompe Cânticos, usa escudo e evita lava |
 
+## Arquitetura
+
+O projeto segue os padrões de construção do Godot: **cenas** compostas por nós, **Resources** tipados para os dados e **sinais** para a comunicação.
+
+- **Cartas** são Resources em `dados/`, editáveis no Inspector: `MonstroDados`, `AtaqueDados` (com uma `CondicaoDados`), `EquipamentoDados`, `CanticoDados`, `LocalDados` e `FaccaoDados`. O `dados/catalogo.tres` lista as cartas na ordem do loadout; o autoload `Dados` dá acesso a elas por id.
+- **Lutador** (`cenas/lutador.tscn`): `CharacterBody3D` com componentes (`Energia`, `Mao`, `Cantico`, `Passivas`) e uma **máquina de estados** por nós (`Livre`, `Esquiva`, `Acao`, `Cantando`, `Atordoado`, `Derrotado`). O jogador e a IA são nós `Controle` filhos do lutador. O modelo 3D é a cena da carta de Monstro.
+- **Monstros** (`cenas/monstros/<id>.tscn`): raiz `ModeloMonstro` (animação procedural, asas, órbita e os `Marker3D` de encaixe do equipamento) ou `ModeloGlb` (modelo importado com `AnimationTree`).
+- **Arenas** (`cenas/arenas/<id>.tscn`): raiz `Arena` com céu, luz, chão e borda. Obstáculos (`cenas/cenario/obstaculo.tscn`) e perigos (`perigo.tscn`) são nós `@tool`: mude raio, altura, estilo ou tipo no Inspector e a malha se atualiza no editor.
+- **Interface**: `loadout.tscn` (com 4 `ui/coluna_loadout.tscn`), `hud.tscn` (com `ui/painel_lutador.tscn`), `ui/carta.tscn` e `ui/retrato_monstro.tscn`. Os ornamentos vetoriais são desenhados em `_draw` (ou pelo sinal `draw` dos nós da cena). O tema está em `ui/tema.tres` e os controles no **Mapa de Entrada** do projeto.
+- **Efeitos** (`cenas/efeitos/`): explosão, aviso no chão, imagem residual e texto flutuante.
+
 ## Criar ou alterar conteúdo
 
-Tudo fica em `data/*.json`, sem mexer em código:
+Tudo pelo editor, sem mexer em código:
 
-- `faccoes.json`: cores e marca (`chamas`, `onda`, `colmeia`, `sol`)
-- `monstros.json`: atributos, energia, elementos, `faccao`, `forma`, `voa` (opcional), `pecas` (silhueta) e `passiva`
-  - Peças disponíveis: `chifres`, `chifres_frente`, `crista`, `cauda`, `cauda_cones`, `barbatanas_ombro`, `barbatanas_braco`, `placas_costas`, `punhos`, `casco`, `ombreiras_cone`, `ombreiras_bloco`, `ombreiras_esfera`, `ombreiras_inclinadas`, `nucleo`, `ornamentos`, `nos_perola`, `cristais`, `laminas_laterais`, `aureola`, `manto` e `asas` (batem quando o monstro voa)
-- `ataques.json`: `custo`, `arquetipo`, `dano_base`, `bonus_elemento`, `velocidade`, `tamanho` (em Área e Salto, o raio é `tamanho` × 2,2) e `condicao`:
-  ```json
-  "condicao": {"tipo": "desafio", "atributo": "agilidade", "margem": 1,
-               "efeito": {"tipo": "atordoar", "valor": 0.6}}
-  ```
-  Efeitos: `dano_extra`, `atordoar` (segundos), `empurrar` (força de 1 a 10), `cura` e `roubar_carga`.
-- `equipamentos.json`, `canticos.json` (`cura`/`dano`/`escudo`) e `locais.json`
-  - `perigos` dos locais: `lava` (dano), `agua` (lentidão), `mato` (capim alto que esconde) e `nevoa` (névoa que esconde). Os `obstaculos` `[x, z, raio, altura]` viram cobertura destrutível
+- **Ataque**: duplique um `.tres` de `dados/ataques/` e edite custo, arquétipo, dano, `bonus_elemento`, velocidade e tamanho (em Área e Salto o raio é `tamanho` × 2,2). A `condicao` tem tipo (`desafio`, `teste`, `falha`), atributo, valor/margem e efeito: `dano_extra`, `atordoar` (segundos), `empurrar` (força de 1 a 10), `cura` ou `roubar_carga`.
+- **Monstro**: duplique uma cena de `cenas/monstros/` e ajuste as peças no editor 3D (asas e órbita são apontadas no Inspector da raiz; os encaixes do equipamento são os `Marker3D` `Encaixe*`). Depois duplique um `.tres` de `dados/monstros/` e aponte `cena` para a nova cena.
+- **Arena**: duplique uma cena de `cenas/arenas/`, mova ou acrescente obstáculos e perigos (`lava` dá dano, `agua` deixa lento, `mato` e `nevoa` escondem) e crie o `LocalDados` com `cena_arena`.
+- **Equipamento e Cântico**: o mesmo padrão em `dados/equipamentos/` (o modelo fica em `cenas/equipamentos/`) e `dados/canticos/`.
+
+Toda carta nova precisa entrar no `dados/catalogo.tres`.
 
 **Arte final das cartas:** salve `arte/cartas/<id>.png` e ela substitui a arte procedural automaticamente.
 
 ## Modelos 3D próprios (GLB riggado)
 
-Um monstro pode usar um modelo 3D no lugar das formas primitivas: basta o campo `"modelo"` no `monstros.json` (exemplo: a **Tigrana**, `modelos/tigrana/tigrana.glb`). O jogo:
+Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele tem raiz `ModeloGlb` e instancia o GLB (exemplo: a **Tigrana**, `cenas/monstros/tigrana.tscn` com `modelos/tigrana/tigrana.glb`). O modelo:
 
-- aplica o cel shading e o contorno usando as **cores de vértice** do modelo;
-- toca as animações conforme o estado: `parado`, `andar`, `correr`, `atacar` (golpe básico), `conjurar` (projétil e área), `investida`, `salto`, `esquiva`, `cantar`, `dano`, `atordoado` e `derrota`;
-- prende o equipamento nos ossos `Hand.R`, `Hand.L` e `Chest`;
-- mostra o modelo animado (respirando) na carta e no retrato da HUD.
+- recebe o cel shading e o contorno usando as **cores de vértice** do GLB;
+- anima por uma `AnimationTree`: um nó Transition `estado` escolhe o clipe conforme o estado do lutador (`parado`, `andar`, `correr`, `atacar`, `conjurar`, `investida`, `salto`, `esquiva`, `cantar`, `dano`, `atordoado` e `derrota`) e um TimeScale `velocidade` encaixa os golpes na duração da ação. Os clipes em loop estão marcados nas opções de importação do GLB;
+- prende o equipamento em `BoneAttachment3D` nos ossos `Hand.R`, `Hand.L` e `Chest`;
+- aparece animado (respirando) na carta e no retrato da HUD.
 
 | Animações da Tigrana | |
 |---|---|
 | ![](capturas/tigrana_animacoes_2.png) | ![](capturas/tigrana_animacoes.png) |
 
-Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), mapeie no JSON:
-```json
-"animacoes": {"parado": "Idle", "correr": "Running", "atacar": "Punch"},
-"ossos": {"mao_dir": "mixamorig:RightHand", "mao_esq": "mixamorig:LeftHand", "peito": "mixamorig:Spine2"}
-```
+Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
 ### Rig automático de um modelo gerado por IA
 
@@ -123,40 +125,46 @@ godot --headless --path prototipo --fixed-fps 60 -- --simular=96
 
 Roda partidas **IA contra IA** sem janela e imprime as vitórias de cada monstro. `--autoteste` roda só uma partida. As linhas `Parameter "m" is null` (mesh_storage.h) são ruído do renderizador vazio do modo headless e podem ser ignoradas.
 
+Para atualizar as capturas do loadout e de uma luta: `godot --path prototipo res://ferramentas/capturar_telas.tscn`.
+
 ## Estrutura
 
 ```
 prototipo/
-├── project.godot          # Godot 4.7, renderizador Compatibility, base 1920x1080
-├── main.tscn              # cena raiz; o resto é montado por código
-├── data/*.json            # cartas e facções
+├── project.godot          # Godot 4.7, Compatibility, base 1920x1080, Mapa de Entrada, tema
+├── main.tscn              # alterna loadout ↔ batalha; modo de simulação
+├── dados/                 # cartas (.tres) e catalogo.tres
+├── cenas/
+│   ├── loadout.tscn, batalha.tscn, hud.tscn, lutador.tscn, projetil.tscn, camera_orbita.tscn
+│   ├── monstros/          # um modelo por monstro (ModeloMonstro / ModeloGlb)
+│   ├── equipamentos/      # um modelo por equipamento
+│   ├── arenas/            # uma arena por Local
+│   ├── cenario/           # obstáculo e perigo (@tool)
+│   ├── efeitos/           # explosão, aviso, imagem residual, texto flutuante
+│   └── ui/                # carta, retrato, painel do lutador, coluna do loadout
+├── ui/tema.tres           # tema dos Controls (botões, barras, variações)
+├── modelos/               # GLBs importados (Tigrana)
 ├── fontes/                # Cinzel, Rajdhani e Exo 2 (licença OFL)
-├── shaders/
-│   ├── toon.gdshader      # cel shading de anime
-│   └── contorno.gdshader  # contorno por casco invertido
+├── shaders/               # toon.gdshader (cel shading) e contorno.gdshader
+├── ferramentas/           # rig de GLB, vistas para pintura e capturas de tela
 └── scripts/
-    ├── dados.gd           # autoload: JSON, facções, deck sugerido, controles e tema
-    ├── main.gd            # loadout ↔ batalha; modo de simulação
-    ├── loadout.gd         # tela "Carregamento de Combate"
-    ├── batalha.gd         # arena, perigos, intro, iniciativa, fim da partida
-    ├── lutador.gd         # o monstro: atributos, ações, passivas, Cântico, modelo
-    ├── mao_cartas.gd      # deck/mão de 3/descarte/recarga
-    ├── combate.gd         # dano, Desafio/Teste/Falha, efeitos
-    ├── projetil.gd, efeitos.gd, camera_orbita.gd
-    ├── controle_jogador.gd, controle_ia.gd
-    ├── hud.gd             # HUD da luta
-    └── ui/
-        ├── tema.gd            # paleta, fontes, estilos
-        ├── icones.gd          # atributos, elementos, símbolos de Cântico, emblemas
-        ├── carta_visual.gd    # a carta (todos os tipos e estados)
-        ├── retrato_monstro.gd # monstro 3D renderizado numa textura
-        ├── painel_lutador.gd  # barra de Energia com retrato
-        └── desenho.gd         # Control genérico que desenha via Callable
+    ├── dados.gd           # autoload: catálogo, deck sugerido, loadout da IA
+    ├── main.gd, loadout.gd, batalha.gd, hud.gd
+    ├── lutador.gd         # o monstro em combate: ações, atributos derivados, ganchos de dano
+    ├── combate.gd         # dano, condições e efeitos
+    ├── controle_jogador.gd, controle_ia.gd, camera_orbita.gd, projetil.gd, efeitos.gd
+    ├── componentes/       # energia, mão de cartas, Cântico, passivas
+    ├── estados/           # máquina de estados do lutador
+    ├── recursos/          # classes das cartas e das configurações de partida
+    ├── modelos/           # ModeloMonstro e ModeloGlb
+    ├── cenario/           # Arena, Obstaculo, Perigo
+    ├── efeitos/           # scripts das cenas de efeito
+    └── ui/                # carta, retrato, painel, coluna, ícones e paleta
 ```
 
 ## Exportar
 
-Em **Projeto → Exportar**, adicione `*.json` em *Filtros para exportar arquivos que não são recursos*. Sem isso, as cartas não entram no executável.
+Nada especial: cartas, cenas e tema são recursos do Godot e entram no executável normalmente.
 
 ## Próximos passos sugeridos
 

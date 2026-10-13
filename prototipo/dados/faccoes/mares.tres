@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FaccaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/faccao_dados.gd" id="1_lh7l3"]
+
+[resource]
+script = ExtResource("1_lh7l3")
+nome = "Reino das Marés"
+lema = "Fluxo • Equilíbrio • Profundidade"
+cor = Color(0.18431373, 0.49803922, 0.8784314, 1)
+cor_escura = Color(0.05490196, 0.16470589, 0.36078432, 1)
+cor_clara = Color(0.62352943, 0.83137256, 1, 1)
+marca = "onda"

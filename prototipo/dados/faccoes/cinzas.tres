@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FaccaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/faccao_dados.gd" id="1_wtqcp"]
+
+[resource]
+script = ExtResource("1_wtqcp")
+nome = "Clã das Cinzas"
+lema = "Fogo • Renovação • Resistência"
+cor = Color(0.8509804, 0.27058825, 0.16862746, 1)
+cor_escura = Color(0.3529412, 0.078431375, 0.0627451, 1)
+cor_clara = Color(1, 0.7019608, 0.5411765, 1)

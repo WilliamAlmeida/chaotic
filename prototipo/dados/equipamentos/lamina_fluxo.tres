@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipamentoDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/equipamentos/lamina_fluxo.tscn" id="1_qb2pd"]
+[ext_resource type="Script" path="res://scripts/recursos/equipamento_dados.gd" id="2_35c0k"]
+
+[resource]
+script = ExtResource("2_35c0k")
+nome = "Lâmina de Fluxo"
+descricao = "Arma curva equilibrada para acompanhar mudanças rápidas de direção."
+cena = ExtResource("1_qb2pd")
+cor = Color(0.27058825, 0.7254902, 0.8666667, 1)
+bonus_atributos = Dictionary[String, int]({
+"agilidade": 9
+})
+elemento = "mare"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="1_yt08o"]
+
+[resource]
+script = ExtResource("1_yt08o")
+nome = "Jato Laminar"
+dano_base = 6.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 4
+})
+velocidade = 25.0
+tamanho = 0.3

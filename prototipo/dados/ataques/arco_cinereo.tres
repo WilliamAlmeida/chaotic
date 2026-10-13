@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="1_drbfg"]
+
+[resource]
+script = ExtResource("1_drbfg")
+nome = "Arco Cinéreo"
+custo = 2
+arquetipo = "area"
+dano_base = 7.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+tamanho = 1.8

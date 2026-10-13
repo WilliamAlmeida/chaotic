@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="1_sf82x"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_5tmxg"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
+render_priority = 0
+shader = ExtResource("1_sf82x")
+shader_parameter/cor_contorno = null
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_okbqm"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_5tmxg")
+shader_parameter/cor = Color(0.9, 0.8, 0.4, 1)
+shader_parameter/cor_sombra = Color(0.54725, 0.52375, 0.604, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="TorusMesh" id="TorusMesh_7vt0i"]
+inner_radius = 0.12
+outer_radius = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_se7pi"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_5tmxg")
+shader_parameter/cor = Color(0.7411765, 0.9372549, 1, 1)
+shader_parameter/cor_sombra = Color(0.5234265, 0.5443382, 0.694, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(0.7411765, 0.9372549, 1, 1)
+shader_parameter/forca_emissao = 2.5
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_8rudh"]
+radius = 0.13
+height = 0.26
+
+[node name="ConchaMemoria" type="Node3D" unique_id=1143063424]
+
+[node name="Aro" type="MeshInstance3D" parent="." unique_id=754631996]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_okbqm")
+mesh = SubResource("TorusMesh_7vt0i")
+
+[node name="Gema" type="MeshInstance3D" parent="." unique_id=1792672307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+material_override = SubResource("ShaderMaterial_se7pi")
+mesh = SubResource("SphereMesh_8rudh")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/miralume.tscn" id="1_nn6pq"]
+[ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_gpmjg"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_275t8"]
+
+[resource]
+script = ExtResource("3_275t8")
+nome = "Miralume"
+descricao = "Entidade do horizonte quente que distorce distância e direção ao redor de seu corpo."
+faccao = ExtResource("2_gpmjg")
+cena = ExtResource("1_nn6pq")
+escala = 0.98
+cor = Color(0.7882353, 0.57254905, 0.29411766, 1)
+cor_detalhe = Color(0.4862745, 0.90588236, 0.88235295, 1)
+agilidade = 72
+forca = 38
+mente = 90
+animo = 70
+elementos = Array[String](["tempestade", "brasa"])
+cargas_cantico = 3
+passiva = "duplo_horizonte"
+passiva_nome = "Duplo Horizonte"
+passiva_descricao = "Após executar um salto, deixa brevemente uma imagem residual que dificulta a leitura de sua direção real."

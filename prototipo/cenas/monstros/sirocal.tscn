@@ -1,0 +1,490 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/modelos/modelo_monstro.gd" id="1_sdsaj"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="2_pa7re"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="3_aq2qe"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
+render_priority = 0
+shader = ExtResource("2_pa7re")
+shader_parameter/cor_contorno = null
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kaeht"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.8352941, 0.6313726, 0.24313726, 1)
+shader_parameter/cor_sombra = Color(0.53754413, 0.49845588, 0.58047056, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_mghrn"]
+radius = 0.4
+height = 1.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t301g"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.8352941, 0.6313726, 0.24313726, 1)
+shader_parameter/cor_sombra = Color(0.53754413, 0.49845588, 0.58047056, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_cm1xq"]
+radius = 0.34
+height = 0.68
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t6pph"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.62647057, 0.47352943, 0.18235295, 1)
+shader_parameter/cor_sombra = Color(0.5062206, 0.4747794, 0.57135296, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rwauf"]
+radius = 0.13
+height = 0.7
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0nc3b"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.62647057, 0.47352943, 0.18235295, 1)
+shader_parameter/cor_sombra = Color(0.5062206, 0.4747794, 0.57135296, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_bygru"]
+radius = 0.13
+height = 0.7
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mh0qm"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.7517647, 0.5682353, 0.21882352, 1)
+shader_parameter/cor_sombra = Color(0.5250147, 0.4889853, 0.57682353, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_h52tw"]
+radius = 0.1
+height = 0.65
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bdana"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.7517647, 0.5682353, 0.21882352, 1)
+shader_parameter/cor_sombra = Color(0.5250147, 0.4889853, 0.57682353, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_imveu"]
+radius = 0.1
+height = 0.65
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j53gw"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 0.9411765, 0.65882355, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.54492646, 0.6428235, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yb8sn"]
+top_radius = 0.0
+bottom_radius = 0.28
+height = 0.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5yv33"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 0.9411765, 0.65882355, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.54492646, 0.6428235, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_rk7cs"]
+size = Vector3(0.5, 0.12, 0.42)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_12w4k"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 0.9411765, 0.65882355, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.54492646, 0.6428235, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_uclu7"]
+size = Vector3(0.5, 0.12, 0.42)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u3gkb"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.5847059, 0.44196078, 0.17019607, 1)
+shader_parameter/cor_sombra = Color(0.49995586, 0.4700441, 0.5695294, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rswj6"]
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sv6bh"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.5847059, 0.44196078, 0.17019607, 1)
+shader_parameter/cor_sombra = Color(0.49995586, 0.4700441, 0.5695294, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tbo7n"]
+top_radius = 0.0
+bottom_radius = 0.17
+height = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_js1po"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 0.9411765, 0.65882355, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.54492646, 0.6428235, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(1, 0.9411765, 0.65882355, 1)
+shader_parameter/forca_emissao = 1.2
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sedxq"]
+top_radius = 0.0
+bottom_radius = 0.12
+height = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_06hkv"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.55375, 0.694, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_qprgu"]
+radius = 0.0918
+height = 0.1836
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4uea0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.08, 0.05, 0.12, 1)
+shader_parameter/cor_sombra = Color(0.42424998, 0.41125, 0.562, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_kafvy"]
+radius = 0.051
+height = 0.102
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_llwy5"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.55375, 0.694, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(1, 1, 1, 1)
+shader_parameter/forca_emissao = 2.0
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_2txf3"]
+radius = 0.017
+height = 0.034
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sl0xd"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.55375, 0.694, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_fi0gq"]
+radius = 0.0918
+height = 0.1836
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s1q4a"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(0.08, 0.05, 0.12, 1)
+shader_parameter/cor_sombra = Color(0.42424998, 0.41125, 0.562, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_o1vrc"]
+radius = 0.051
+height = 0.102
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w3t3r"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_aq2qe")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/cor_sombra = Color(0.56225, 0.55375, 0.694, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(1, 1, 1, 1)
+shader_parameter/forca_emissao = 2.0
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_bs3hu"]
+radius = 0.017
+height = 0.034
+
+[node name="Sirocal" type="Node3D" unique_id=777340559 node_paths=PackedStringArray("encaixe_mao_dir", "encaixe_mao_esq", "encaixe_peito")]
+script = ExtResource("1_sdsaj")
+encaixe_mao_dir = NodePath("EncaixeMaoDir")
+encaixe_mao_esq = NodePath("EncaixeMaoEsq")
+encaixe_peito = NodePath("EncaixePeito")
+
+[node name="Tronco" type="MeshInstance3D" parent="." unique_id=314397686]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, 1, 0)
+material_override = SubResource("ShaderMaterial_kaeht")
+mesh = SubResource("CapsuleMesh_mghrn")
+
+[node name="Cabeca" type="MeshInstance3D" parent="." unique_id=1208927106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -0.2)
+material_override = SubResource("ShaderMaterial_t301g")
+mesh = SubResource("SphereMesh_cm1xq")
+
+[node name="PernaDir" type="MeshInstance3D" parent="." unique_id=277371022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.3, 0)
+material_override = SubResource("ShaderMaterial_t6pph")
+mesh = SubResource("CapsuleMesh_rwauf")
+
+[node name="PernaEsq" type="MeshInstance3D" parent="." unique_id=437674400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.3, 0)
+material_override = SubResource("ShaderMaterial_0nc3b")
+mesh = SubResource("CapsuleMesh_bygru")
+
+[node name="BracoDir" type="MeshInstance3D" parent="." unique_id=2009453633]
+transform = Transform3D(0.9659258, -0.25881904, 0, 0.22414386, 0.83651626, 0.5, -0.12940952, -0.4829629, 0.8660254, 0.5, 1.05, -0.15)
+material_override = SubResource("ShaderMaterial_mh0qm")
+mesh = SubResource("CapsuleMesh_h52tw")
+
+[node name="BracoEsq" type="MeshInstance3D" parent="." unique_id=87657167]
+transform = Transform3D(0.9659258, 0.25881904, 0, -0.22414386, 0.83651626, 0.5, 0.12940952, -0.4829629, 0.8660254, -0.5, 1.05, -0.15)
+material_override = SubResource("ShaderMaterial_bdana")
+mesh = SubResource("CapsuleMesh_imveu")
+
+[node name="EncaixeMaoDir" type="Marker3D" parent="." unique_id=2050441073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.8, -0.4)
+
+[node name="EncaixeMaoEsq" type="Marker3D" parent="." unique_id=648311835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.95, -0.45)
+
+[node name="EncaixePeito" type="Marker3D" parent="." unique_id=1115035290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.45)
+
+[node name="Crista" type="MeshInstance3D" parent="." unique_id=1858437755]
+transform = Transform3D(0.3, 0, 0, 0, 0.76604444, -0.6427876, 0, 0.6427876, 0.76604444, 0, 2.106, -0.081)
+material_override = SubResource("ShaderMaterial_j53gw")
+mesh = SubResource("CylinderMesh_yb8sn")
+
+[node name="OmbreiraEsq" type="MeshInstance3D" parent="." unique_id=1417582726]
+transform = Transform3D(0.88294756, -0.46947157, 0, 0.46947157, 0.88294756, 0, 0, 0, 1, -0.5, 1.57, 0)
+material_override = SubResource("ShaderMaterial_5yv33")
+mesh = SubResource("BoxMesh_rk7cs")
+
+[node name="OmbreiraDir" type="MeshInstance3D" parent="." unique_id=1426703138]
+transform = Transform3D(0.88294756, 0.46947157, 0, -0.46947157, 0.88294756, 0, 0, 0, 1, 0.5, 1.57, 0)
+material_override = SubResource("ShaderMaterial_12w4k")
+mesh = SubResource("BoxMesh_uclu7")
+
+[node name="Cauda1" type="MeshInstance3D" parent="." unique_id=1330089173]
+transform = Transform3D(1, 0, 0, 0, -0.1736482, -0.9848077, 0, 0.9848077, -0.1736482, 0, 0.8, 0.6)
+material_override = SubResource("ShaderMaterial_u3gkb")
+mesh = SubResource("CylinderMesh_rswj6")
+
+[node name="Cauda2" type="MeshInstance3D" parent="." unique_id=1585359053]
+transform = Transform3D(1, 0, 0, 0, -0.1736482, -0.9848077, 0, 0.9848077, -0.1736482, 0, 0.75, 0.91999996)
+material_override = SubResource("ShaderMaterial_sv6bh")
+mesh = SubResource("CylinderMesh_tbo7n")
+
+[node name="Cauda3" type="MeshInstance3D" parent="." unique_id=1624049300]
+transform = Transform3D(1, 0, 0, 0, -0.1736482, -0.9848077, 0, 0.9848077, -0.1736482, 0, 0.7, 1.24)
+material_override = SubResource("ShaderMaterial_js1po")
+mesh = SubResource("CylinderMesh_sedxq")
+
+[node name="OlhoEsq" type="MeshInstance3D" parent="." unique_id=1419296178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1428, 1.851, -0.472)
+material_override = SubResource("ShaderMaterial_06hkv")
+mesh = SubResource("SphereMesh_qprgu")
+
+[node name="PupilaEsq" type="MeshInstance3D" parent="." unique_id=82317113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1428, 1.841, -0.5298)
+material_override = SubResource("ShaderMaterial_4uea0")
+mesh = SubResource("SphereMesh_kafvy")
+
+[node name="BrilhoEsq" type="MeshInstance3D" parent="." unique_id=1255092031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1628, 1.8909999, -0.574)
+material_override = SubResource("ShaderMaterial_llwy5")
+mesh = SubResource("SphereMesh_2txf3")
+
+[node name="OlhoDir" type="MeshInstance3D" parent="." unique_id=290580587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1428, 1.851, -0.472)
+material_override = SubResource("ShaderMaterial_sl0xd")
+mesh = SubResource("SphereMesh_fi0gq")
+
+[node name="PupilaDir" type="MeshInstance3D" parent="." unique_id=968870230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1428, 1.841, -0.5298)
+material_override = SubResource("ShaderMaterial_s1q4a")
+mesh = SubResource("SphereMesh_o1vrc")
+
+[node name="BrilhoDir" type="MeshInstance3D" parent="." unique_id=382671478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1628, 1.8909999, -0.574)
+material_override = SubResource("ShaderMaterial_w3t3r")
+mesh = SubResource("SphereMesh_bs3hu")

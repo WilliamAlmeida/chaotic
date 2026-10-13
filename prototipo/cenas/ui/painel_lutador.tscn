@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/painel_lutador.gd" id="1_y2cxy"]
+[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="2_omj6u"]
+
+[node name="PainelLutador" type="Control" unique_id=2130230169]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 860.0
+offset_bottom = 170.0
+mouse_filter = 2
+script = ExtResource("1_y2cxy")
+
+[node name="Retrato" parent="." unique_id=1333994536 instance=ExtResource("2_omj6u")]
+size = Vector2i(256, 256)
+enquadramento = "rosto"

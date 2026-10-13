@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="1_787g6"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_ihnam"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
+render_priority = 0
+shader = ExtResource("1_787g6")
+shader_parameter/cor_contorno = null
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eqc4l"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_ihnam")
+shader_parameter/cor = Color(0.4, 0.34117648, 0.28627452, 1)
+shader_parameter/cor_sombra = Color(0.47224998, 0.45492646, 0.5869412, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(0.4, 0.34117648, 0.28627452, 1)
+shader_parameter/forca_emissao = 1.0
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_jpcbb"]
+size = Vector3(0.1, 1.3, 0.22)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vpu77"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_ihnam")
+shader_parameter/cor = Color(0.85, 0.75, 0.3, 1)
+shader_parameter/cor_sombra = Color(0.53975, 0.51625, 0.589, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_0fc2q"]
+size = Vector3(0.5, 0.08, 0.14)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_347ud"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_ihnam")
+shader_parameter/cor = Color(0.25, 0.15, 0.1, 1)
+shader_parameter/cor_sombra = Color(0.44974998, 0.42624998, 0.559, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = null
+shader_parameter/forca_emissao = null
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_0hp3n"]
+size = Vector3(0.08, 0.3, 0.08)
+
+[node name="LaminaBasalto" type="Node3D" unique_id=1922630829]
+
+[node name="Espada" type="Node3D" parent="." unique_id=595613415]
+transform = Transform3D(1, 0, 0, 0, 0.42261824, 0.9063078, 0, -0.9063078, 0.42261824, 0, 0, 0)
+
+[node name="Lamina" type="MeshInstance3D" parent="Espada" unique_id=1049431546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("ShaderMaterial_eqc4l")
+mesh = SubResource("BoxMesh_jpcbb")
+
+[node name="Guarda" type="MeshInstance3D" parent="Espada" unique_id=2077627442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("ShaderMaterial_vpu77")
+mesh = SubResource("BoxMesh_0fc2q")
+
+[node name="Cabo" type="MeshInstance3D" parent="Espada" unique_id=1851288010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+material_override = SubResource("ShaderMaterial_347ud")
+mesh = SubResource("BoxMesh_0hp3n")

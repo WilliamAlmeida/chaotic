@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/projetil.gd" id="1_wj5pp"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_j4buw"]
+radius = 0.35
+height = 0.7
+
+[node name="Projetil" type="Node3D" unique_id=777060484]
+script = ExtResource("1_wj5pp")
+
+[node name="Malha" type="MeshInstance3D" parent="." unique_id=1726073782]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_j4buw")
+
+[node name="Luz" type="OmniLight3D" parent="." unique_id=1053411536]
+light_energy = 1.5
+omni_range = 3.0

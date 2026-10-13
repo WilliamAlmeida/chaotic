@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/talhuno.tscn" id="1_pefk2"]
+[ext_resource type="Resource" path="res://dados/faccoes/rocha.tres" id="2_j6j38"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_16deg"]
+
+[resource]
+script = ExtResource("3_16deg")
+nome = "Talhuno"
+descricao = "Gigante mineral construído em torno de um núcleo extremamente denso."
+faccao = ExtResource("2_j6j38")
+cena = ExtResource("1_pefk2")
+escala = 1.22
+cor = Color(0.4509804, 0.4, 0.34117648, 1)
+cor_detalhe = Color(0.83137256, 0.7254902, 0.52156866, 1)
+agilidade = 32
+forca = 94
+mente = 46
+animo = 80
+energia = 320
+elementos = Array[String](["pedra"])
+cargas_cantico = 1
+passiva = "nucleo_pesado"
+passiva_nome = "Núcleo Pesado"
+passiva_descricao = "Enquanto estiver no chão e sem saltar, recebe 15% menos dano de investidas."

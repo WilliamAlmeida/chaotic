@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LocalDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/arenas/jardim_condutores.tscn" id="1_djtgu"]
+[ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_h54n7"]
+
+[resource]
+script = ExtResource("2_h54n7")
+nome = "Jardim dos Condutores"
+descricao = "Antiga instalação da Rede onde pilares metálicos atraem descargas atmosféricas."
+cena_arena = ExtResource("1_djtgu")
+iniciativa = "mente"
+modificadores = Dictionary[String, int]({
+"tempestade": 5
+})
+vento = true
+cor_chao = Color(0.2, 0.26666668, 0.29803923, 1)
+cor_ceu_topo = Color(0.14901961, 0.21176471, 0.2784314, 1)
+cor_ceu_horizonte = Color(0.5019608, 0.6, 0.65882355, 1)

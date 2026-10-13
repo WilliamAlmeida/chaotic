@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/efeitos/fantasma.gd" id="1_8r60h"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_by667"]
+radius = 0.45
+
+[node name="Fantasma" type="MeshInstance3D" unique_id=227293641]
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_by667")
+script = ExtResource("1_8r60h")

@@ -1,6 +1,6 @@
 class_name ControleIA
 extends Node
-## IA do oponente.
+## IA do oponente (filho do Lutador que ela controla).
 ## - Mantém a distância ideal para as cartas da mão. Se o monstro dela é mais rápido
 ##   que o alvo, faz "kiting": ataca de longe, recua quando o inimigo encosta,
 ##   esquiva investidas e não se deixa encurralar na borda.
@@ -14,8 +14,7 @@ const ALCANCES := {"projetil": 15.0, "salto": 11.0}
 const MARGEM_RAPIDO := 12.0
 const DISTANCIA_KITING := 10.0
 
-var lutador: Lutador
-var batalha  # Batalha (sem tipo para evitar dependência cíclica entre scripts)
+var arena: Arena
 
 var _pensar_t := 0.6
 var _lateral := 1.0
@@ -25,12 +24,12 @@ var _ultima_vista := Vector3.INF
 var _cobertura := Vector3.INF
 var _cobertura_t := 0.0
 
+@onready var lutador: Lutador = get_parent()
+
 
 func _physics_process(delta: float) -> void:
-	if lutador == null:
-		return
 	var alvo := lutador.alvo
-	if not lutador.controles_ativos or alvo == null or lutador.energia <= 0.0 or alvo.energia <= 0.0:
+	if not lutador.controles_ativos or alvo == null or not lutador.vivo() or not alvo.vivo():
 		lutador.direcao_movimento = Vector3.ZERO
 		return
 
@@ -62,9 +61,9 @@ func _physics_process(delta: float) -> void:
 
 	var mov := _movimento(dist, dist_foco, dir, ve_alvo)
 	mov = _evitar_borda(mov)
-	if batalha and mov.length() > 0.1 and not lutador.voa:
+	if arena and mov.length() > 0.1 and not lutador.dados.voa:
 		var futuro := lutador.global_position + mov.normalized() * 1.8
-		if batalha.perigo_em(futuro) == "lava":
+		if arena.perigo_em(futuro) == "lava":
 			mov = Vector3(-mov.z, 0.0, mov.x)
 	lutador.direcao_movimento = mov.normalized() if mov.length() > 0.1 else Vector3.ZERO
 
@@ -82,17 +81,17 @@ func _movimento(dist: float, dist_foco: float, dir: Vector3, ve_alvo: bool) -> V
 			_ultima_vista = Vector3.INF
 			return lateral * _lateral
 		return dir
-	if alvo.cantando:
+	if alvo.cantando():
 		return dir
 
 	# Esperando cartas recarregarem: busca cobertura (monstros rápidos ou feridos).
-	if _cartas_prontas() == 0 and batalha and dist > 5.0 \
+	if _cartas_prontas() == 0 and arena and dist > 5.0 \
 			and (_rapido() or lutador.energia < lutador.energia_max * 0.5):
 		if _cobertura_t <= 0.0:
 			_cobertura_t = 1.0
-			_cobertura = batalha.ponto_cobertura(lutador.global_position, alvo.global_position)
+			_cobertura = arena.ponto_cobertura(lutador.global_position, alvo.global_position)
 			if _cobertura == Vector3.INF:
-				_cobertura = batalha.esconderijo_proximo(lutador.global_position)
+				_cobertura = arena.esconderijo_proximo(lutador.global_position)
 		if _cobertura != Vector3.INF:
 			var ate := _cobertura - lutador.global_position
 			ate.y = 0.0
@@ -122,15 +121,15 @@ func _evitar_borda(mov: Vector3) -> Vector3:
 
 func _alcance_desejado() -> float:
 	var melhor := -1.0
-	var custo_melhor := -1.0
+	var custo_melhor := -1
 	for i in MaoCartas.TAMANHO:
 		if not lutador.mao.pode_usar(i):
 			continue
-		var atk: Dictionary = Dados.ataques[lutador.mao.slots[i]]
+		var atk := lutador.mao.slots[i]
 		if not _util_contra_alvo(atk):
 			continue
-		if float(atk["custo"]) > custo_melhor:
-			custo_melhor = float(atk["custo"])
+		if atk.custo > custo_melhor:
+			custo_melhor = atk.custo
 			melhor = _alcance(atk)
 	if melhor < 0.0:
 		# Sem cartas: o rápido se afasta (kiting); os outros vão para o corpo a corpo.
@@ -145,18 +144,18 @@ func _alcance_desejado() -> float:
 func _decidir(dist: float) -> void:
 	var alvo := lutador.alvo
 	# Voador sobe quando o inimigo encosta (fica fora de golpes de área e investidas).
-	if lutador.voa and dist < 4.5 and not lutador.no_alto() and randf() < 0.6:
+	if lutador.dados.voa and dist < 4.5 and not lutador.no_alto() and randf() < 0.6:
 		lutador.pular()
 		return
-	if lutador.cargas_cantico > 0 and not lutador.cantico.is_empty():
-		var tipo_cantico := str(lutador.cantico.get("tipo", ""))
-		if tipo_cantico == "cura" and lutador.energia < lutador.energia_max * 0.45 and dist > 7.0:
+	if lutador.cantico.pode_iniciar():
+		var cantico := lutador.cantico.dados
+		if cantico.tipo == "cura" and lutador.energia < lutador.energia_max * 0.45 and dist > 7.0:
 			lutador.iniciar_cantico()
 			return
-		if tipo_cantico == "dano" and dist < float(lutador.cantico.get("alcance", 12)) * 0.8 and randf() < 0.25:
+		if cantico.tipo == "dano" and dist < cantico.alcance * 0.8 and randf() < 0.25:
 			lutador.iniciar_cantico()
 			return
-		if tipo_cantico == "escudo" and lutador.escudo <= 0.0 and lutador.energia < lutador.energia_max * 0.75 \
+		if cantico.tipo == "escudo" and lutador.escudo <= 0.0 and lutador.energia < lutador.energia_max * 0.75 \
 				and dist > 5.0 and randf() < 0.35:
 			lutador.iniciar_cantico()
 			return
@@ -166,19 +165,18 @@ func _decidir(dist: float) -> void:
 	for i in MaoCartas.TAMANHO:
 		if not lutador.mao.pode_usar(i):
 			continue
-		var atk: Dictionary = Dados.ataques[lutador.mao.slots[i]]
+		var atk := lutador.mao.slots[i]
 		if dist > _alcance(atk) or not _util_contra_alvo(atk):
 			continue
-		var tipo := str(atk["arquetipo"])
 		# Não atira em pilar: precisa de linha de visão.
-		if tipo == "projetil" and batalha and not batalha.linha_livre(lutador.centro(), alvo.centro()):
+		if atk.arquetipo == "projetil" and arena and not arena.linha_livre(lutador.centro(), alvo.centro()):
 			continue
-		var nota := float(atk["custo"]) + randf() * 2.0
-		if Combate.avaliar_condicao(atk.get("condicao", {}), lutador, alvo):
+		var nota := atk.custo + randf() * 2.0
+		if atk.condicao and atk.condicao.avaliar(lutador, alvo):
 			nota += 3.0
-		if alvo.cantando:
+		if alvo.cantando():
 			nota += 4.0
-		if _rapido() and tipo == "projetil":
+		if _rapido() and atk.arquetipo == "projetil":
 			nota += 1.5
 		if nota > melhor_nota:
 			melhor_nota = nota
@@ -190,24 +188,23 @@ func _decidir(dist: float) -> void:
 
 
 ## Contra um alvo voando alto, só projéteis alcançam.
-func _util_contra_alvo(atk: Dictionary) -> bool:
-	return not lutador.alvo.no_alto() or str(atk["arquetipo"]) == "projetil"
+func _util_contra_alvo(atk: AtaqueDados) -> bool:
+	return not lutador.alvo.no_alto() or atk.arquetipo == "projetil"
 
 
-func _alcance(atk: Dictionary) -> float:
-	var tipo := str(atk["arquetipo"])
-	match tipo:
+func _alcance(atk: AtaqueDados) -> float:
+	match atk.arquetipo:
 		"area":
-			return Dados.raio_ataque(atk) * 0.85
+			return atk.raio() * 0.85
 		"investida":
-			return Dados.velocidade_investida(atk) * Lutador.DURACAO_INVESTIDA + 0.5
-	return float(ALCANCES.get(tipo, 3.0))
+			return atk.velocidade_investida() * Lutador.DURACAO_INVESTIDA + 0.5
+	return float(ALCANCES.get(atk.arquetipo, 3.0))
 
 
 func _cartas_prontas() -> int:
 	var total := 0
 	for i in MaoCartas.TAMANHO:
-		if lutador.mao.pode_usar(i) and _util_contra_alvo(Dados.ataques[lutador.mao.slots[i]]):
+		if lutador.mao.pode_usar(i) and _util_contra_alvo(lutador.mao.slots[i]):
 			total += 1
 	return total
 
@@ -226,8 +223,7 @@ func _checar_esquiva(dist: float) -> void:
 	var chance := clampf(lutador.atributo("agilidade") / 180.0, 0.15, 0.55)
 	# Investidas, saltos e golpes corpo a corpo vindo na sua direção.
 	var alvo := lutador.alvo
-	var golpe := str(alvo.acao.get("tipo", ""))
-	if _reacao_t <= 0.0 and golpe in ["investida", "salto", "basico"] and dist < 6.0:
+	if _reacao_t <= 0.0 and alvo.acao_atual() in ["investida", "salto", "basico"] and dist < 6.0:
 		_reacao_t = 0.8
 		if randf() < chance * (1.3 if _rapido() else 0.8):
 			var para_alvo := (alvo.global_position - lutador.global_position).normalized()

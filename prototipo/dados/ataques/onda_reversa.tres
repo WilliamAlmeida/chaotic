@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_clgvs"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_xkxsl"]
+
+[sub_resource type="Resource" id="Resource_d6mas"]
+script = ExtResource("1_clgvs")
+atributo = "mente"
+valor = 55
+efeito = "empurrar"
+efeito_valor = 4.0
+
+[resource]
+script = ExtResource("2_xkxsl")
+nome = "Onda Reversa"
+custo = 2
+arquetipo = "area"
+dano_base = 6.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 5
+})
+tamanho = 2.2
+condicao = SubResource("Resource_d6mas")

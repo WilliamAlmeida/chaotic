@@ -1,0 +1,300 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loadout.gd" id="1_c8apv"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_bmnh7"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_rchaa"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_xm4t4"]
+[ext_resource type="PackedScene" path="res://cenas/ui/coluna_loadout.tscn" id="5_bpdws"]
+
+[node name="Loadout" type="Control" unique_id=1516331362]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_c8apv")
+
+[node name="Palco" type="Control" parent="." unique_id=2008490944]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+
+[node name="RosaDosVentos" type="Control" parent="Palco" unique_id=839924071]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 76)
+anchors_preset = 0
+offset_left = 30.0
+offset_top = 18.0
+offset_right = 106.0
+offset_bottom = 94.0
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Palco" unique_id=1326787099]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 16.0
+offset_right = 118.0
+offset_bottom = 16.0
+theme_override_fonts/font = ExtResource("2_bmnh7")
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+text = "CARREGAMENTO DE COMBATE"
+
+[node name="Subtitulo" type="Label" parent="Palco" unique_id=374149209]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 84.0
+offset_right = 122.0
+offset_bottom = 84.0
+theme_override_fonts/font = ExtResource("3_rchaa")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+text = "ESCOLHA SUAS CARTAS E PREPARE-SE PARA O DUELO."
+
+[node name="Navegacao" type="RichTextLabel" parent="Palco" unique_id=479950881]
+layout_mode = 0
+offset_left = 1130.0
+offset_top = 34.0
+offset_right = 1650.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("4_xm4t4")
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+text = "[color=#a9b4c4]INÍCIO   •   [/color][color=#e8b75a]LOADOUT[/color][color=#a9b4c4]   •   ARENA   •   PERFIL   •   AJUSTES[/color]"
+fit_content = true
+scroll_active = false
+
+[node name="Lema" type="Label" parent="Palco" unique_id=226602155]
+layout_mode = 0
+offset_left = 1700.0
+offset_top = 22.0
+offset_right = 1700.0
+offset_bottom = 22.0
+theme_override_fonts/font = ExtResource("3_rchaa")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+text = "MAGIA EM SINTONIA
+COM UM MUNDO MAIOR."
+
+[node name="Linha" type="Control" parent="Palco" unique_id=2076769276]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1772, 2)
+anchors_preset = 0
+offset_left = 118.0
+offset_top = 120.0
+offset_right = 1890.0
+offset_bottom = 122.0
+mouse_filter = 2
+
+[node name="ColunaMonstro" parent="Palco" unique_id=786900042 instance=ExtResource("5_bpdws")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 135.0
+offset_right = 330.0
+offset_bottom = 935.0
+
+[node name="ColunaEquipamento" parent="Palco" unique_id=1378786046 instance=ExtResource("5_bpdws")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 344.0
+offset_top = 135.0
+offset_right = 642.0
+offset_bottom = 935.0
+tipo = "equipamento"
+
+[node name="ColunaCantico" parent="Palco" unique_id=2053674944 instance=ExtResource("5_bpdws")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 656.0
+offset_top = 135.0
+offset_right = 954.0
+offset_bottom = 935.0
+tipo = "cantico"
+
+[node name="ColunaLocal" parent="Palco" unique_id=790697285 instance=ExtResource("5_bpdws")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 968.0
+offset_top = 135.0
+offset_right = 1266.0
+offset_bottom = 935.0
+tipo = "local"
+
+[node name="FundoDeck" type="Control" parent="Palco" unique_id=859077503]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(598, 800)
+anchors_preset = 0
+offset_left = 1290.0
+offset_top = 135.0
+offset_right = 1888.0
+offset_bottom = 935.0
+mouse_filter = 2
+
+[node name="IconeDeck" type="Control" parent="Palco" unique_id=1294767657]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+anchors_preset = 0
+offset_left = 1304.0
+offset_top = 149.0
+offset_right = 1364.0
+offset_bottom = 209.0
+mouse_filter = 2
+
+[node name="TituloDeck" type="Label" parent="Palco" unique_id=386096349]
+layout_mode = 0
+offset_left = 1374.0
+offset_top = 147.0
+offset_right = 1374.0
+offset_bottom = 147.0
+theme_override_fonts/font = ExtResource("2_bmnh7")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+text = "Deck de Ataques"
+
+[node name="BarraDeck" type="Control" parent="Palco" unique_id=1619919240]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 14)
+anchors_preset = 0
+offset_left = 1376.0
+offset_top = 195.0
+offset_right = 1676.0
+offset_bottom = 209.0
+mouse_filter = 2
+
+[node name="CustoTotal" type="Label" parent="Palco" unique_id=268144100]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1690.0
+offset_top = 137.0
+offset_right = 1870.0
+offset_bottom = 197.0
+theme_override_fonts/font = ExtResource("2_bmnh7")
+theme_override_font_sizes/font_size = 50
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+text = "0/20"
+horizontal_alignment = 2
+
+[node name="LegendaCusto" type="Label" parent="Palco" unique_id=2059663994]
+layout_mode = 0
+offset_left = 1690.0
+offset_top = 197.0
+offset_right = 1870.0
+offset_bottom = 220.0
+theme_override_fonts/font = ExtResource("3_rchaa")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+text = "CUSTO TOTAL"
+horizontal_alignment = 2
+
+[node name="Rolagem" type="ScrollContainer" parent="Palco" unique_id=717978248]
+layout_mode = 0
+offset_left = 1300.0
+offset_top = 227.0
+offset_right = 1880.0
+offset_bottom = 925.0
+horizontal_scroll_mode = 0
+
+[node name="Grade" type="GridContainer" parent="Palco/Rolagem" unique_id=1743192878]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="Ajuda" type="Control" parent="Palco" unique_id=327255856]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 966.0
+offset_right = 76.0
+offset_bottom = 1010.0
+mouse_filter = 2
+
+[node name="Dica" type="Label" parent="Palco" unique_id=719517188]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 964.0
+offset_right = 730.0
+offset_bottom = 1024.0
+theme_override_fonts/font = ExtResource("3_rchaa")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+autowrap_mode = 3
+
+[node name="CustoRodape" type="Label" parent="Palco" unique_id=733436347]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 760.0
+offset_top = 956.0
+offset_right = 760.0
+offset_bottom = 956.0
+theme_override_fonts/font = ExtResource("2_bmnh7")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+
+[node name="BarraRodape" type="Control" parent="Palco" unique_id=930819254]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 16)
+anchors_preset = 0
+offset_left = 760.0
+offset_top = 990.0
+offset_right = 1060.0
+offset_bottom = 1006.0
+mouse_filter = 2
+
+[node name="Contagem" type="Label" parent="Palco" unique_id=398532580]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 760.0
+offset_top = 1012.0
+offset_right = 760.0
+offset_bottom = 1012.0
+theme_override_fonts/font = ExtResource("3_rchaa")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+
+[node name="Sugerir" type="Button" parent="Palco" unique_id=1363671632]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 966.0
+offset_right = 1290.0
+offset_bottom = 1022.0
+text = "SUGERIR DECK"
+
+[node name="Limpar" type="Button" parent="Palco" unique_id=1623413005]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1300.0
+offset_top = 966.0
+offset_right = 1500.0
+offset_bottom = 1022.0
+text = "✕  LIMPAR DECK"
+
+[node name="Lutar" type="Button" parent="Palco" unique_id=814037329]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1530.0
+offset_top = 946.0
+offset_right = 1890.0
+offset_bottom = 1042.0
+theme_type_variation = &"BotaoLutar"
+text = "LUTAR"
+
+[node name="IconeLutar" type="Control" parent="Palco/Lutar" unique_id=1228683103]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 96)
+anchors_preset = 0
+offset_right = 80.0
+offset_bottom = 96.0
+mouse_filter = 2

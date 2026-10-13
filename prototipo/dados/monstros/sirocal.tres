@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/sirocal.tscn" id="1_a5v8n"]
+[ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_xcwsf"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_0kfs4"]
+
+[resource]
+script = ExtResource("3_0kfs4")
+nome = "Sirocal"
+descricao = "Corredor das dunas que usa correntes de ar para mudar de direção durante ataques."
+faccao = ExtResource("2_xcwsf")
+cena = ExtResource("1_a5v8n")
+escala = 0.9
+cor = Color(0.8352941, 0.6313726, 0.24313726, 1)
+cor_detalhe = Color(1, 0.9411765, 0.65882355, 1)
+agilidade = 94
+forca = 42
+mente = 58
+animo = 66
+energia = 242
+elementos = Array[String](["tempestade", "pedra"])
+passiva = "passo_sem_rastro"
+passiva_nome = "Passo sem Rastro"
+passiva_descricao = "Depois de permanecer em velocidade máxima por dois segundos, seu próximo ataque sofre menos interrupção."

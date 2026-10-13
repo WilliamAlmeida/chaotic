@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LocalDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/arenas/terraco_mares.tscn" id="1_85qab"]
+[ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_wlu6t"]
+
+[resource]
+script = ExtResource("2_wlu6t")
+nome = "Terraço das Marés"
+descricao = "Plataforma costeira com canais rasos e bancos de névoa marinha onde dá para sumir."
+cena_arena = ExtResource("1_85qab")
+iniciativa = "mente"
+modificadores = Dictionary[String, int]({
+"mare": 5
+})
+vento = true
+cor_chao = Color(0.16078432, 0.3647059, 0.4117647, 1)
+cor_ceu_topo = Color(0.19607843, 0.43529412, 0.65882355, 1)
+cor_ceu_horizonte = Color(0.60784316, 0.8509804, 0.9019608, 1)

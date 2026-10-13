@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/abissarca.tscn" id="1_pcmxw"]
+[ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="2_udo3a"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_i3sdl"]
+
+[resource]
+script = ExtResource("3_i3sdl")
+nome = "Abissarca"
+descricao = "Guardião oceânico coberto por placas densas e estruturas semelhantes a conchas."
+faccao = ExtResource("2_udo3a")
+cena = ExtResource("1_pcmxw")
+escala = 1.2
+cor = Color(0.09019608, 0.3529412, 0.64705884, 1)
+cor_detalhe = Color(0.46666667, 0.84705883, 0.85882354, 1)
+agilidade = 35
+forca = 86
+mente = 58
+animo = 82
+energia = 318
+elementos = Array[String](["mare", "pedra"])
+passiva = "lastro_abissal"
+passiva_nome = "Lastro Abissal"
+passiva_descricao = "Efeitos de empurrão sofridos têm sua distância reduzida pela metade."

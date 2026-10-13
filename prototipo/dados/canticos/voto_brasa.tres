@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CanticoDados" format=3]
+
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="1_pksht"]
+[ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_bckt0"]
+
+[resource]
+script = ExtResource("2_bckt0")
+nome = "Voto da Brasa Persistente"
+descricao = "O ritmo se torna grave e forma uma camada de calor defensivo ao redor do usuário."
+faccao = ExtResource("1_pksht")
+tipo = "escudo"
+valor = 38.0

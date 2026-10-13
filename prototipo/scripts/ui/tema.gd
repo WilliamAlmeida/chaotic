@@ -1,6 +1,7 @@
 class_name Tema
 extends RefCounted
-## Identidade visual do jogo (ver docs/gui-conceito.md): paleta, fontes e estilos.
+## Identidade visual do jogo (ver docs/gui-conceito.md): paleta, fontes e estilos usados
+## nos desenhos em _draw. O tema dos Controls fica em res://ui/tema.tres.
 ## Fontes: Cinzel (títulos), Rajdhani (números), Exo 2 (texto). Licença OFL em res://fontes.
 
 const CARVAO := Color("#0f1620")
@@ -54,43 +55,6 @@ static func caixa(fundo: Color, borda: Color, largura := 2, raio := 10, brilho :
 		estilo.shadow_color = brilho
 		estilo.shadow_size = tamanho_brilho
 	return estilo
-
-
-## Tema global aplicado na janela raiz (botões, rótulos, barras de rolagem).
-static func criar_tema() -> Theme:
-	var t := Theme.new()
-	t.default_font = fonte("texto")
-	t.default_font_size = 18
-	t.set_color("font_color", "Label", TEXTO)
-
-	var normal := caixa(Color(PAINEL, 0.92), MEDIO, 2, 8)
-	normal.set_content_margin_all(10)
-	var foco := caixa(Color(PAINEL.lightened(0.08), 0.95), OURO, 2, 8, Color(OURO, 0.35), 6)
-	foco.set_content_margin_all(10)
-	var pressionado := caixa(CARVAO, OURO, 2, 8)
-	pressionado.set_content_margin_all(10)
-	var desabilitado := caixa(Color(PAINEL, 0.5), Color(MEDIO, 0.5), 2, 8)
-	desabilitado.set_content_margin_all(10)
-	t.set_stylebox("normal", "Button", normal)
-	t.set_stylebox("hover", "Button", foco)
-	t.set_stylebox("focus", "Button", foco)
-	t.set_stylebox("pressed", "Button", pressionado)
-	t.set_stylebox("disabled", "Button", desabilitado)
-	t.set_color("font_color", "Button", TEXTO)
-	t.set_color("font_hover_color", "Button", OURO_CLARO)
-	t.set_color("font_pressed_color", "Button", OURO)
-	t.set_color("font_disabled_color", "Button", Color(TEXTO, 0.4))
-	t.set_font("font", "Button", fonte("texto_negrito"))
-
-	var trilho := caixa(Color(CARVAO, 0.6), Color(0, 0, 0, 0), 0, 4)
-	var pegador := caixa(MEDIO, Color(0, 0, 0, 0), 0, 4)
-	var pegador_foco := caixa(OURO_ESCURO, Color(0, 0, 0, 0), 0, 4)
-	for barra in ["VScrollBar", "HScrollBar"]:
-		t.set_stylebox("scroll", barra, trilho)
-		t.set_stylebox("grabber", barra, pegador)
-		t.set_stylebox("grabber_highlight", barra, pegador_foco)
-		t.set_stylebox("grabber_pressed", barra, pegador_foco)
-	return t
 
 
 ## Desenha texto com contorno (para ficar legível sobre arte).

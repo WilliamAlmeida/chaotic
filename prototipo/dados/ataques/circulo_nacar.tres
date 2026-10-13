@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_0bo3n"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_c0lhm"]
+
+[sub_resource type="Resource" id="Resource_rvxpd"]
+script = ExtResource("1_0bo3n")
+atributo = "animo"
+valor = 60
+efeito = "cura"
+efeito_valor = 14.0
+
+[resource]
+script = ExtResource("2_c0lhm")
+nome = "Círculo de Nácar"
+custo = 3
+arquetipo = "area"
+dano_base = 8.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 6
+})
+tamanho = 2.4
+condicao = SubResource("Resource_rvxpd")

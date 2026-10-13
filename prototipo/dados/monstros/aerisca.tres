@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/aerisca.tscn" id="1_epfp1"]
+[ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_w5yty"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_kb5ol"]
+
+[resource]
+script = ExtResource("3_kb5ol")
+nome = "Aerisca"
+descricao = "Ave de rapina das dunas que caça planando nas correntes quentes."
+faccao = ExtResource("2_w5yty")
+cena = ExtResource("1_epfp1")
+escala = 0.95
+voa = true
+cor = Color(0.8509804, 0.6431373, 0.25490198, 1)
+cor_detalhe = Color(1, 0.9529412, 0.6901961, 1)
+agilidade = 86
+forca = 44
+mente = 62
+animo = 64
+elementos = Array[String](["tempestade", "pedra"])
+passiva = "vantagem_altura"
+passiva_nome = "Vantagem de Altura"
+passiva_descricao = "Voa. No alto (Espaço), seus projéteis causam +20% de dano."

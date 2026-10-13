@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="1_odbdv"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_7a2e8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
+render_priority = 0
+shader = ExtResource("1_odbdv")
+shader_parameter/cor_contorno = null
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rcfvf"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_7a2e8")
+shader_parameter/cor = Color(0.54901963, 0.21960784, 0.17254902, 1)
+shader_parameter/cor_sombra = Color(0.49460292, 0.43669116, 0.56988233, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(0.54901963, 0.21960784, 0.17254902, 1)
+shader_parameter/forca_emissao = 0.2
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2h5oo"]
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x2rx0"]
+resource_local_to_scene = true
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_81wma")
+shader = ExtResource("2_7a2e8")
+shader_parameter/cor = Color(0.95, 0.9, 0.8, 1)
+shader_parameter/cor_sombra = Color(0.55474997, 0.53875, 0.664, 1)
+shader_parameter/limiar = null
+shader_parameter/suavidade = null
+shader_parameter/intensidade_rim = null
+shader_parameter/largura_rim = null
+shader_parameter/brilho_especular = null
+shader_parameter/emissao = Color(0.95, 0.9, 0.8, 1)
+shader_parameter/forca_emissao = 0.5
+shader_parameter/flash = null
+shader_parameter/usar_cor_vertice = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_qryr5"]
+radius = 0.15
+height = 0.3
+
+[node name="BroquelCinza" type="Node3D" unique_id=399226800]
+
+[node name="Disco" type="MeshInstance3D" parent="." unique_id=1937185399]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_rcfvf")
+mesh = SubResource("CylinderMesh_2h5oo")
+
+[node name="Umbo" type="MeshInstance3D" parent="." unique_id=742898606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+material_override = SubResource("ShaderMaterial_x2rx0")
+mesh = SubResource("SphereMesh_qryr5")

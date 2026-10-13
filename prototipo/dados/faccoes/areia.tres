@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FaccaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/faccao_dados.gd" id="1_6kell"]
+
+[resource]
+script = ExtResource("1_6kell")
+nome = "Nômades da Areia"
+lema = "Liberdade • Movimento • Harmonia"
+cor = Color(0.90588236, 0.7254902, 0.15686275, 1)
+cor_escura = Color(0.3529412, 0.25882354, 0.03137255, 1)
+cor_clara = Color(1, 0.9411765, 0.627451, 1)
+marca = "sol"

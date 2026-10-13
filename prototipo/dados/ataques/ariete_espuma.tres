@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_kca2p"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_ou463"]
+
+[sub_resource type="Resource" id="Resource_nwka5"]
+script = ExtResource("1_kca2p")
+tipo = "desafio"
+atributo = "forca"
+margem = 5
+efeito = "cura"
+efeito_valor = 8.0
+
+[resource]
+script = ExtResource("2_ou463")
+nome = "Aríete de Espuma"
+custo = 2
+arquetipo = "investida"
+dano_base = 8.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 5
+})
+velocidade = 17.0
+tamanho = 0.75
+condicao = SubResource("Resource_nwka5")

@@ -1,28 +1,23 @@
 class_name PainelLutador
 extends Control
-## Barra superior de um lutador (mockup do HUD): retrato 3D, nome, facção,
+## Barra superior de um lutador (cena painel_lutador.tscn): retrato 3D, nome, facção,
 ## Energia em barra inclinada com "rastro" de dano e as cargas de Cântico.
-## espelhado = true desenha o painel do oponente (retrato à direita).
 
 const TAMANHO := Vector2(860, 170)
 
-var lutador: Lutador
-var espelhado := false
+## Desenha o painel do oponente (retrato à direita).
+@export var espelhado := false
 
-var _retrato: RetratoMonstro
+var lutador: Lutador
+
 var _energia_rastro := 1.0
 
+@onready var _retrato: RetratoMonstro = $Retrato
 
-func configurar(l: Lutador, lado_direito: bool) -> void:
+
+func configurar(l: Lutador) -> void:
 	lutador = l
-	espelhado = lado_direito
-	size = TAMANHO
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_retrato = RetratoMonstro.new()
-	_retrato.enquadramento = "rosto"
-	_retrato.size = Vector2i(256, 256)
-	add_child(_retrato)
-	_retrato.definir(l.id_monstro)
+	_retrato.definir(l.dados)
 
 
 func _process(delta: float) -> void:
@@ -42,9 +37,9 @@ func _draw() -> void:
 	if lutador == null:
 		return
 	var f := lutador.faccao
-	var cor := Color(str(f.get("cor", "#8a97ab")))
-	var escura := Color(str(f.get("cor_escura", "#1e2936")))
-	var clara := Color(str(f.get("cor_clara", "#dfe6f0")))
+	var cor := f.cor
+	var escura := f.cor_escura
+	var clara := f.cor_clara
 	var alinhamento := HORIZONTAL_ALIGNMENT_RIGHT if espelhado else HORIZONTAL_ALIGNMENT_LEFT
 
 	# Faixa de fundo inclinada.
@@ -57,8 +52,7 @@ func _draw() -> void:
 	var moldura := Rect2(TAMANHO.x - 140.0 if espelhado else 0.0, 0, 140, 140)
 	draw_style_box(Tema.caixa(escura, Tema.OURO, 3, 10), moldura)
 	Tema.gradiente(self, moldura.grow(-3), clara, cor.darkened(0.4))
-	if _retrato:
-		draw_texture_rect(_retrato.get_texture(), moldura.grow(-4), false)
+	draw_texture_rect(_retrato.get_texture(), moldura.grow(-4), false)
 	var emblema_pos := Vector2(moldura.end.x - 14, moldura.end.y - 14) if not espelhado else Vector2(moldura.position.x + 14, moldura.end.y - 14)
 	Icones.emblema(self, f, emblema_pos, 16)
 
@@ -67,7 +61,7 @@ func _draw() -> void:
 	var largura := 600.0
 	var pos_nome := Vector2(_x(x_texto + largura) if espelhado else _x(x_texto), 52)
 	Tema.texto(self, Tema.fonte("titulo"), pos_nome, lutador.nome.to_upper(), 36, Tema.TEXTO, largura, alinhamento, 5)
-	Tema.texto(self, Tema.fonte("titulo"), pos_nome + Vector2(0, 30), str(f.get("nome", "")), 17, cor.lightened(0.25), largura, alinhamento, 4)
+	Tema.texto(self, Tema.fonte("titulo"), pos_nome + Vector2(0, 30), f.nome, 17, cor.lightened(0.25), largura, alinhamento, 4)
 	var numeros := "%d / %d" % [ceili(lutador.energia), int(lutador.energia_max)]
 	var pos_num := Vector2(_x(780), 80)
 	if espelhado:
@@ -95,16 +89,17 @@ func _draw() -> void:
 	draw_polyline(Icones.fechar(contorno), Tema.OURO, 2.0, true)
 
 	# Cargas de Cântico (octógonos) e estado.
-	var cor_cantico := Color(str(Dados.faccao(str(lutador.cantico.get("faccao", ""))).get("cor", "#b07cff")))
-	for i in maxi(lutador.cargas_max, 1):
+	var cantico := lutador.cantico
+	var cor_cantico := cantico.dados.cor() if cantico.dados else Color("#b07cff")
+	for i in maxi(cantico.cargas_max, 1):
 		var c := Vector2(_x(fim - 18 - i * 34), 146)
-		Icones.simbolo_cantico(self, c, 14, cor_cantico, "", 0.0, i < lutador.cargas_cantico)
+		Icones.simbolo_cantico(self, c, 14, cor_cantico, "", 0.0, i < cantico.cargas)
 	var estados := PackedStringArray()
-	if lutador.energia <= 0.0:
+	if not lutador.vivo():
 		estados.append("DERROTADO")
-	elif lutador.atordoado_t > 0.0:
+	elif lutador.atordoado():
 		estados.append("ATORDOADO")
-	elif lutador.cantando:
+	elif lutador.cantando():
 		estados.append("CANTANDO")
 	if lutador.escudo > 0.0:
 		estados.append("ESCUDO %d" % roundi(lutador.escudo))
@@ -112,7 +107,9 @@ func _draw() -> void:
 		estados.append("NO ALTO")
 	if lutador.escondido:
 		estados.append("ESCONDIDO")
-	var equip := str(lutador.equipamento.get("nome", "—")) if lutador.equipamento_revelado else "???"
+	var equip := "???"
+	if lutador.equipamento_revelado:
+		equip = lutador.equipamento.nome if lutador.equipamento else "—"
 	var linha := "Equip: %s" % equip
 	if not estados.is_empty():
 		linha += "   " + "  ".join(estados)

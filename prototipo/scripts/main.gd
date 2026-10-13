@@ -1,5 +1,5 @@
 extends Node
-## Ponto de entrada: alterna entre a tela de loadout e a batalha.
+## Ponto de entrada (main.tscn): alterna entre a tela de loadout e a batalha.
 ##
 ## Argumentos de linha de comando (depois de "--"):
 ##   --autoteste     uma partida IA x IA, imprime o resultado e fecha
@@ -7,12 +7,17 @@ extends Node
 ## Exemplo (rápido, sem janela):
 ##   godot --headless --fixed-fps 60 -- --simular=20
 
+const CENA_LOADOUT := preload("res://cenas/loadout.tscn")
+const CENA_BATALHA := preload("res://cenas/batalha.tscn")
+
 var _tela: Node
-var _ultima_config: Dictionary = {}
+var _ultimo_jogador: ConfigLutador
+## null = Local sorteado a cada luta.
+var _ultimo_local: LocalDados
 var _simulacoes_restantes := 0
 var _vitorias: Dictionary = {}
 var _partidas: Dictionary = {}
-var _tempos: Array = []
+var _tempos: Array[float] = []
 
 
 func _ready() -> void:
@@ -31,49 +36,48 @@ func _ready() -> void:
 
 
 func _abrir_loadout() -> void:
-	_limpar_tela()
-	var loadout := Loadout.new()
-	loadout.config_inicial = _ultima_config
-	loadout.lutar.connect(func(cfg: Dictionary):
-		_ultima_config = cfg
-		_iniciar_batalha(_preparar_config(cfg)))
-	add_child(loadout)
-	_tela = loadout
+	var loadout: Loadout = CENA_LOADOUT.instantiate()
+	loadout.config_inicial = _ultimo_jogador
+	loadout.local_inicial = _ultimo_local
+	loadout.lutar.connect(func(jogador: ConfigLutador, local: LocalDados):
+		_ultimo_jogador = jogador
+		_ultimo_local = local
+		_iniciar_batalha(_preparar_partida(jogador, local)))
+	_trocar_tela(loadout)
 
 
-## Resolve o local sorteado e gera o oponente.
-func _preparar_config(cfg: Dictionary) -> Dictionary:
-	var final := cfg.duplicate(true)
-	if final["local"] == "aleatorio":
-		final["local"] = Dados.locais.keys().pick_random()
-		final["local_sorteado"] = true
-	final["inimigo"] = Dados.gerar_loadout_ia(str(final["monstro"]))
-	return final
+## Sorteia o Local (se for o caso) e gera o oponente.
+func _preparar_partida(jogador: ConfigLutador, local: LocalDados) -> ConfigPartida:
+	var partida := ConfigPartida.new()
+	partida.jogador = jogador
+	partida.inimigo = Dados.gerar_loadout_ia(jogador.monstro)
+	partida.local = local if local else Dados.catalogo.locais.pick_random()
+	partida.local_sorteado = local == null
+	return partida
 
 
-func _iniciar_batalha(cfg: Dictionary) -> void:
-	_limpar_tela()
-	var batalha := Batalha.new()
-	batalha.config = cfg
-	batalha.terminou.connect(_on_batalha_terminou)
-	batalha.pediu_revanche.connect(func(): _iniciar_batalha(_preparar_config(_ultima_config)))
+func _iniciar_batalha(partida: ConfigPartida) -> void:
+	var batalha: Batalha = CENA_BATALHA.instantiate()
+	batalha.config = partida
+	batalha.terminou.connect(_on_batalha_terminou.bind(partida))
+	batalha.pediu_revanche.connect(func(): _iniciar_batalha(_preparar_partida(_ultimo_jogador, _ultimo_local)))
 	batalha.pediu_menu.connect(_abrir_loadout)
-	add_child(batalha)
-	_tela = batalha
+	_trocar_tela(batalha)
 
 
-func _limpar_tela() -> void:
+func _trocar_tela(nova: Node) -> void:
 	if is_instance_valid(_tela):
-		_tela.queue_free()
 		remove_child(_tela)
-	_tela = null
+		_tela.queue_free()
+	_tela = nova
+	add_child(nova)
 
 
-func _on_batalha_terminou(_vitoria: bool, detalhes: Dictionary) -> void:
-	if not bool(_tela.get("simulacao")):
+func _on_batalha_terminou(_vitoria: bool, detalhes: Dictionary, partida: ConfigPartida) -> void:
+	if not partida.simulacao:
 		return
-	var vencedor := str(detalhes["vencedor"])
-	var perdedor := str(detalhes["perdedor"])
+	var vencedor: String = detalhes["vencedor"]
+	var perdedor: String = detalhes["perdedor"]
 	_vitorias[vencedor] = int(_vitorias.get(vencedor, 0)) + 1
 	_partidas[vencedor] = int(_partidas.get(vencedor, 0)) + 1
 	_partidas[perdedor] = int(_partidas.get(perdedor, 0)) + 1
@@ -89,11 +93,12 @@ func _proxima_simulacao() -> void:
 		get_tree().quit()
 		return
 	_simulacoes_restantes -= 1
-	var cfg := Dados.gerar_loadout_ia("")
-	cfg["inimigo"] = Dados.gerar_loadout_ia(str(cfg["monstro"]))
-	cfg["local"] = Dados.locais.keys().pick_random()
-	cfg["simulacao"] = true
-	_iniciar_batalha(cfg)
+	var partida := ConfigPartida.new()
+	partida.jogador = Dados.gerar_loadout_ia()
+	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro)
+	partida.local = Dados.catalogo.locais.pick_random()
+	partida.simulacao = true
+	_iniciar_batalha(partida)
 
 
 func _imprimir_resumo() -> void:
@@ -105,5 +110,5 @@ func _imprimir_resumo() -> void:
 	if not _tempos.is_empty():
 		var soma := 0.0
 		for t in _tempos:
-			soma += float(t)
+			soma += t
 		print("Duração média: %.1fs" % (soma / _tempos.size()))

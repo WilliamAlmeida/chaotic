@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonstroDados" format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/monstros/dunamonte.tscn" id="1_rfwol"]
+[ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_wg2ei"]
+[ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_027xe"]
+
+[resource]
+script = ExtResource("3_027xe")
+nome = "Dunamonte"
+descricao = "Massa ambulante de placas arenosas que redistribui impacto através do próprio corpo."
+faccao = ExtResource("2_wg2ei")
+cena = ExtResource("1_rfwol")
+escala = 1.16
+cor = Color(0.654902, 0.48235294, 0.21960784, 1)
+cor_detalhe = Color(0.9098039, 0.80784315, 0.54901963, 1)
+agilidade = 40
+forca = 82
+mente = 60
+animo = 76
+energia = 310
+elementos = Array[String](["pedra", "tempestade"])
+passiva = "corpo_de_duna"
+passiva_nome = "Corpo de Duna"
+passiva_descricao = "Ao resistir a um empurrão, reduz parcialmente a recarga de uma carta de investida."

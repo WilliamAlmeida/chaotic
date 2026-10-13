@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lutador.gd" id="1_7dlrh"]
+[ext_resource type="Script" path="res://scripts/componentes/energia.gd" id="2_wfugk"]
+[ext_resource type="Script" path="res://scripts/componentes/mao_cartas.gd" id="3_0i0to"]
+[ext_resource type="Script" path="res://scripts/componentes/cantico.gd" id="4_lft21"]
+[ext_resource type="Script" path="res://scripts/componentes/passivas.gd" id="5_pniip"]
+[ext_resource type="Script" path="res://scripts/estados/maquina_estados.gd" id="6_21vgg"]
+[ext_resource type="Script" path="res://scripts/estados/estado_livre.gd" id="7_h4nba"]
+[ext_resource type="Script" path="res://scripts/estados/estado_esquiva.gd" id="8_ab6yn"]
+[ext_resource type="Script" path="res://scripts/estados/estado_acao.gd" id="9_t2igg"]
+[ext_resource type="Script" path="res://scripts/estados/estado_cantando.gd" id="10_kno23"]
+[ext_resource type="Script" path="res://scripts/estados/estado_atordoado.gd" id="11_jliky"]
+[ext_resource type="Script" path="res://scripts/estados/estado_derrotado.gd" id="12_vmtrm"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kke7n"]
+resource_local_to_scene = true
+radius = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_dj7v3"]
+radius = 1.0
+height = 2.0
+
+[node name="Lutador" type="CharacterBody3D" unique_id=1885848534]
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("1_7dlrh")
+
+[node name="Colisao" type="CollisionShape3D" parent="." unique_id=2054886059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_kke7n")
+
+[node name="Energia" type="Node" parent="." unique_id=121737038]
+script = ExtResource("2_wfugk")
+
+[node name="Mao" type="Node" parent="." unique_id=1882591576]
+script = ExtResource("3_0i0to")
+
+[node name="Cantico" type="Node" parent="." unique_id=641906140]
+script = ExtResource("4_lft21")
+
+[node name="Passivas" type="Node" parent="." unique_id=950343405]
+script = ExtResource("5_pniip")
+
+[node name="Estados" type="Node" parent="." unique_id=1108428157 node_paths=PackedStringArray("inicial")]
+script = ExtResource("6_21vgg")
+inicial = NodePath("Livre")
+
+[node name="Livre" type="Node" parent="Estados" unique_id=1697692424]
+script = ExtResource("7_h4nba")
+
+[node name="Esquiva" type="Node" parent="Estados" unique_id=1186451095]
+script = ExtResource("8_ab6yn")
+
+[node name="Acao" type="Node" parent="Estados" unique_id=1928927066]
+script = ExtResource("9_t2igg")
+
+[node name="Cantando" type="Node" parent="Estados" unique_id=1591303475]
+script = ExtResource("10_kno23")
+
+[node name="Atordoado" type="Node" parent="Estados" unique_id=1325847067]
+script = ExtResource("11_jliky")
+
+[node name="Derrotado" type="Node" parent="Estados" unique_id=1394594391]
+script = ExtResource("12_vmtrm")
+
+[node name="EscudoVisual" type="MeshInstance3D" parent="." unique_id=592249846]
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_dj7v3")

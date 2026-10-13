@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/batalha.gd" id="1_2k3bo"]
+[ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="2_ld4pn"]
+[ext_resource type="PackedScene" path="res://cenas/hud.tscn" id="3_w6bcn"]
+
+[node name="Batalha" type="Node3D" unique_id=1295065119]
+script = ExtResource("1_2k3bo")
+
+[node name="InicioJogador" type="Marker3D" parent="." unique_id=1989935129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 9)
+
+[node name="InicioInimigo" type="Marker3D" parent="." unique_id=1843352765]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, -9)
+
+[node name="Camera" parent="." unique_id=795665568 instance=ExtResource("2_ld4pn")]
+
+[node name="Hud" parent="." unique_id=1889108982 instance=ExtResource("3_w6bcn")]

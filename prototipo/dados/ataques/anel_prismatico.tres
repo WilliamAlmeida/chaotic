@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_3ea0h"]
+[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_3hrfl"]
+
+[sub_resource type="Resource" id="Resource_hvm0v"]
+script = ExtResource("1_3ea0h")
+atributo = "mente"
+valor = 55
+efeito = "cura"
+efeito_valor = 10.0
+
+[resource]
+script = ExtResource("2_3hrfl")
+nome = "Anel Prismático"
+custo = 2
+arquetipo = "area"
+dano_base = 7.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 4,
+"tempestade": 3
+})
+tamanho = 1.9
+condicao = SubResource("Resource_hvm0v")
