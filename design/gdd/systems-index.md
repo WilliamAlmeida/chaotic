@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (14 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (15 sistemas do MVP Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -65,7 +65,7 @@ novo. Os demais são design do zero.
 | 12 | IA de criatura no mundo (inferred) | Gameplay | MVP | Designed | design/gdd/ia-de-criatura.md | Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos |
 | 13 | Scan por observação | Gameplay | MVP | Designed | design/gdd/scan-por-observacao.md | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo |
 | 14 | Travessia e bloqueios | Gameplay | MVP | Designed | design/gdd/travessia-e-bloqueios.md | Movimento do explorador, Poderes-assinatura |
-| 15 | Cartas de Ataque e mão | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
+| 15 | Cartas de Ataque e mão | Gameplay | MVP | Designed | design/gdd/cartas-e-mao.md | Dados de cartas e catálogo, Combate na Rede |
 | 16 | Arenas e locais vivos | Gameplay | MVP | Not Started | — | Tempo e clima do mundo, Combate na Rede |
 | 17 | IA de duelista na Rede | Gameplay | MVP | Not Started | — | Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos |
 | 18 | Pasta (loadout) | Progression | MVP | Not Started | — | Dados de cartas e catálogo, Scan por observação |
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 14 |
+| Design docs started | 15 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 14/21 |
+| MVP systems designed | 15/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---
