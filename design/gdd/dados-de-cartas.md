@@ -80,7 +80,7 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
   - `atributos_capturados`: agilidade, forca, mente, animo, energia (calculados no scan; ver Formulas)
   - `tracos`: hora do dia, clima, local onde foi escaneado (lista de identificadores; o efeito de cada traço é definido no GDD de Scan por observação)
   - `data_scan`: momento do registro (para o Ecodex)
-- **Uma carta por espécie** (decisão de 2026-11-15, `scan-por-observacao.md`): escanear a mesma espécie de novo oferece **trocar** a carta atual pela nova, com comparação; recusar mantém a atual.
+- **Várias `ScanDados` da mesma espécie convivem na coleção** (cada scan gera uma nova); **só uma por espécie** pode ser escolhida para cada luta (`scan-por-observacao.md`, regra 11). Sem limite por espécie; o jogador pode descartar.
 - `ConfigLutador.monstro` passa a apontar para uma `ScanDados` (o lutador usa os atributos capturados, não os da espécie).
 
 ### 3.2 State and Data
@@ -172,7 +172,7 @@ se a nota for 0, o ataque é descartado; senão `nota_final = nota + custo × 0,
 5. `CondicaoDados.avaliar` devolve verdadeiro/falso conforme as três regras da seção Formulas, para os quatro atributos.
 6. `AtaqueDados.raio()` e `AtaqueDados.velocidade_investida()` seguem os valores padrão quando `tamanho`/`velocidade` valem 0.
 7. **(novo)** Uma `ScanDados` referencia uma espécie existente e guarda estado, atributos capturados de 0 a 100 e traços.
-8. **(novo)** Com uma `ScanDados` da espécie já na pasta, um novo scan da mesma espécie oferece a troca; aceitar deixa só a nova, recusar mantém a antiga (uma carta por espécie).
+8. **(novo)** Duas `ScanDados` da mesma espécie, com estados diferentes, convivem na coleção; a Pasta permite escolher só uma delas para a luta, e cada uma leva os próprios atributos.
 
 ---
 

@@ -12,7 +12,8 @@
 Escanear é "tirar a foto" de uma criatura em dois passos: **marcar** (enquadrar no visor e segurar Escanear
 cerca de 1,2 s) e **acompanhar** (todo poder que ela usar com ela visível na tela é registrado sozinho). Com
 todos os poderes registrados, sai a carta, que guarda o **estado** (ferida / normal / auge) e os **traços**
-(período e clima) do instante em que o scan terminou. Validado no protótipo: PROCEED.
+(período e clima) do instante em que o scan terminou. O jogador pode guardar várias cartas da mesma espécie, mas
+só uma delas pode ser levada para cada luta. Validado no protótipo: PROCEED.
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo`
 
@@ -23,8 +24,8 @@ instante exato: o jogador **marca** a criatura (enquadra no visor [ ] e segura E
 e depois **acompanha** — vê a criatura usar cada poder, por conta própria, provocada ou atacando. O que torna
 o scan uma decisão é o **momento**: a carta copia o estado da criatura no instante em que o último poder é
 registrado. Uma criatura ferida rende uma carta fraca; uma no auge (noite com chuva, ou enfurecida) rende a
-melhor carta, ao custo de estar perto dela quando ela está mais perigosa. O jogador tem **uma carta por
-espécie**: escanear de novo oferece trocar a carta atual pela nova. O protótipo mostrou que esse formato é
+melhor carta, ao custo de estar perto dela quando ela está mais perigosa. Cada scan gera uma **carta nova**: a
+coleção pode ter várias da mesma espécie (de momentos diferentes), mas **só uma por espécie** vai para a luta. O protótipo mostrou que esse formato é
 fácil de aprender (uma criança de 6 anos aprendeu só com os comandos) e que a versão anterior — ler no
 instante do poder — era impraticável.
 
@@ -69,9 +70,11 @@ instante do poder — era impraticável.
     - os **traços**: período e clima vigentes, e a região (`tempo-e-clima.md`, regra 11);
     - os poderes registrados entram em `poderes_registrados` do jogador (para o deck e os ecos;
       `poderes-assinatura.md`).
-11. **Uma carta por espécie** (decisão de 2026-11-15). Se o jogador já tem uma carta daquela espécie, o jogo mostra
-    a **comparação** (atual × nova: estado, atributos, traços) e pergunta se quer **trocar**. Recusar mantém a carta
-    atual; os poderes registrados entram de qualquer forma.
+11. **Várias na coleção, uma na luta** (decisão de 2026-11-15, corrigida pelo usuário). Cada scan concluído gera
+    uma **carta nova** e a guarda na coleção, mesmo que já exista outra da mesma espécie; a tela da carta nova mostra a
+    **comparação** com a melhor carta que o jogador já tem daquela espécie. Na **Pasta**, só **uma carta por espécie**
+    pode ser escolhida para a luta (hoje a luta é 1 contra 1; a regra importa quando houver equipe/tabuleiro). Não há
+    limite de cartas por espécie na coleção; o jogador pode **descartar** cartas.
 12. **Primeira carta da espécie** também registra a espécie no **Ecodex** (Vertical Slice).
 
 **Na luta** (decisões de 2026-11-15)
@@ -179,7 +182,7 @@ The **bonus_traco** formula is defined as:
 > **Lente de sistemas (lean, Section D):** limites conferidos. `tempo_marcar` 0 marcaria na hora (fora da faixa
 > mínima 0,6). `fator_estado` × `bonus_traco` × Teste de Ânimo empilham até ×1,33 — é o maior número do sistema;
 > registrado para o `/balance-check` (o pilar *Combinação Vence Força* pede que a ressonância continue valendo
-> mais que isso). Nenhum laço infinito: uma carta por espécie impede acumular.
+> mais que isso). Nenhum laço infinito: só uma carta por espécie entra em cada luta.
 
 ## Edge Cases
 
@@ -191,7 +194,8 @@ The **bonus_traco** formula is defined as:
 - **If o estado mudar entre o 1º e o último poder** (ex.: fica enfurecida no meio): vale o estado no instante do
   **último** poder (regra 10).
 - **If o explorador for derrotado com a criatura marcada**: o progresso dela se perde (regra 9).
-- **If o jogador recusar a troca da carta**: mantém a atual; os poderes vistos entram na coleção mesmo assim.
+- **If o jogador tentar levar duas cartas da mesma espécie para uma luta em equipe**: a Pasta recusa e explica (uma por espécie por luta).
+- **If o jogador descartar a única carta de uma espécie**: os poderes registrados continuam na coleção; a espécie continua no Ecodex.
 - **If a espécie tiver só 1 poder**: o scan termina no primeiro poder registrado após a marcação.
 - **If a criatura estiver dormindo**: pode ser marcada, mas não usa poderes até acordar (`ia-de-criatura.md`).
 - **If o jogador marcar uma criatura e entrar no Salão**: a região é descarregada; progresso perdido (regra 9).
@@ -207,8 +211,8 @@ The **bonus_traco** formula is defined as:
 - **Dependem deste**: Pasta (dura), HUD de exploração (dura), Ecodex (VS, dura), Salvar e carregar (VS),
   Poderes-assinatura (registro dos poderes), Combate na Rede (atributos capturados, bônus de traço), Onboarding (VS).
 - **Mudanças em outros GDDs feitas junto com este**:
-  - `dados-de-cartas.md`: `fator_estado` 0,7 / 1,0 / 1,1 deixa de ser proposta; **uma carta por espécie**
-    (substitui com confirmação) em vez de várias convivendo.
+  - `dados-de-cartas.md`: `fator_estado` 0,7 / 1,0 / 1,1 deixa de ser proposta; várias cartas por espécie na
+    coleção, **uma por espécie por luta**.
   - `atributos-e-estado.md`: o lutador começa **neutro** em relação à carta; só o Teste de Ânimo muda o estado
     na luta; bônus de traço +10%.
   - `ia-de-criatura.md`: poder espontâneo a cada **20–35 s** (protótipo).
@@ -223,7 +227,7 @@ The **bonus_traco** formula is defined as:
 - "MARCADA!" e "REGISTRADO: [poder]" sobre a criatura, com som distinto para cada um; som curto de falha para
   "fora da tela".
 - A carta nova aparece com o **estado em destaque** (ferida apagada, auge com brilho) e os ícones dos traços.
-- Comparação de troca lado a lado (atual × nova), com setas verdes/vermelhas por atributo.
+- Comparação lado a lado (melhor carta atual da espécie × nova), com setas verdes/vermelhas por atributo.
 
 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:scan-por-observacao` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
@@ -238,7 +242,7 @@ The **bonus_traco** formula is defined as:
 
 - HUD: segmentos **[Marca] [Poder 1] [Poder 2]**, barra no topo e no visor, linha de status ("Marcada e na tela:
   falta ver 1 poder. Provoque!", "fora da tela", "longe demais: volte em 4 s").
-- Tela da carta nova e tela de comparação de troca.
+- Tela da carta nova com a comparação; na Pasta, aviso de "uma por espécie por luta".
 
 > **📌 UX Flag — Scan por observação**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -250,7 +254,7 @@ The **bonus_traco** formula is defined as:
 | Documento | O que referencia |
 |---|---|
 | `prototypes/scan-observacao-concept/REPORT.md` | Validação (PROCEED), valores 1,2 s / 12° / 20° / 30 m / 35 m |
-| `design/gdd/dados-de-cartas.md` | `ScanDados`, `fator_estado`, uma carta por espécie |
+| `design/gdd/dados-de-cartas.md` | `ScanDados`, `fator_estado`, uma carta por espécie por luta |
 | `design/gdd/ia-de-criatura.md` | Anúncio de 0,6 s; estados; poder espontâneo 20–35 s |
 | `design/gdd/tempo-e-clima.md` | Traços período/clima; estado inicial da arena |
 | `design/gdd/atributos-e-estado.md` | Luta começa neutra; Teste de Ânimo |
@@ -270,7 +274,7 @@ The **bonus_traco** formula is defined as:
 6. **GIVEN** a criatura marcada e em Alerta atacando, **WHEN** usa um poder na tela, **THEN** é registrado.
 7. **GIVEN** a criatura marcada e o explorador a 40 m, **WHEN** passam 5 s, **THEN** a marca se perde e os poderes registrados continuam.
 8. **GIVEN** uma espécie de 2 poderes com Agilidade 70 no auge, **WHEN** o 2º poder é registrado, **THEN** a carta tem Agilidade 77, estado auge e os traços do instante.
-9. **GIVEN** o jogador já com uma carta normal da espécie, **WHEN** conclui um scan no auge, **THEN** vê a comparação e, ao aceitar, fica só com a carta nova; ao recusar, fica com a antiga, e os poderes entram nos dois casos.
+9. **GIVEN** o jogador já com uma carta normal da espécie, **WHEN** conclui um scan no auge, **THEN** fica com as duas cartas na coleção e vê a comparação; na Pasta, só uma delas pode ser escolhida para a luta.
 10. **GIVEN** um jogador que nunca jogou, **WHEN** recebe só a explicação dos comandos, **THEN** completa um scan de 2 poderes (meta do protótipo: aprendido rapidamente, inclusive por uma criança).
 11. **GIVEN** a criatura andando, **WHEN** o jogador marca segurando e arrastando no toque, **THEN** consegue encher a barra (assistência ativa).
 12. **(interação) GIVEN** uma carta noturna numa arena à noite, **WHEN** a luta começa, **THEN** os atributos do lutador são os capturados × 1,1.
