@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (5 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (7 sistemas do MVP Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -56,8 +56,8 @@ novo. Os demais são design do zero.
 | 3 | Fluxo de cenas mundo-Nó-Rede (inferred) | Core | MVP | Designed | design/gdd/fluxo-de-cenas.md | — |
 | 4 | Tempo e clima do mundo (inferred) | Gameplay | MVP | Designed | design/gdd/tempo-e-clima.md | — |
 | 5 | Atributos e estado da criatura | Core | MVP | Designed | design/gdd/atributos-e-estado.md | Dados de cartas e catálogo |
-| 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Not Started | — | Entrada e controle |
-| 7 | Movimento do explorador (inferred) | Core | MVP | Not Started | — | Entrada e controle, Câmera em 3ª pessoa |
+| 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Designed | design/gdd/camera-terceira-pessoa.md | Entrada e controle |
+| 7 | Movimento do explorador (inferred) | Core | MVP | Designed | design/gdd/movimento-do-explorador.md | Entrada e controle, Câmera em 3ª pessoa |
 | 8 | Poderes-assinatura | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Atributos e estado da criatura |
 | 9 | Combate na Rede | Gameplay | MVP | Not Started | — | Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura |
 | 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Not Started | — | Movimento do explorador, Tempo e clima do mundo |
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 5 |
+| Design docs started | 7 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 5/21 |
+| MVP systems designed | 7/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---

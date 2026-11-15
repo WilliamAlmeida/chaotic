@@ -78,6 +78,7 @@ Se o GDD de Poderes-assinatura decidir **2 poderes** por monstro, o segundo fica
 | Ação | Teclado/mouse | Controle Xbox |
 |---|---|---|
 | Mover | WASD / setas | analógico esquerdo |
+| Correr | Shift (segurar) | analógico esquerdo no fim do curso (≥ 0,9) |
 | Câmera | mouse | analógico direito |
 | Pular / escalar borda | Espaço | A |
 | Agachar (furtivo, alterna) | C | B |
