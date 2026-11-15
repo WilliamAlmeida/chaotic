@@ -1,0 +1,28 @@
+; PROTOTYPE - NOT FOR PRODUCTION
+; Question: escanear por observação (aproximar, provocar, ver os poderes) é divertido ou vira espera?
+; Date: 2026-11-15
+
+config_version=5
+
+[application]
+
+config/name="Scan por observação (protótipo)"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
