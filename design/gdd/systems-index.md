@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (18 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (todos os 21 sistemas do MVP Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -69,9 +69,9 @@ novo. Os demais são design do zero.
 | 16 | Arenas e locais vivos | Gameplay | MVP | Designed | design/gdd/arenas-e-locais-vivos.md | Tempo e clima do mundo, Combate na Rede |
 | 17 | IA de duelista na Rede | Gameplay | MVP | Designed | design/gdd/ia-de-duelista.md | Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos |
 | 18 | Pasta (loadout) | Progression | MVP | Designed | design/gdd/pasta.md | Dados de cartas e catálogo, Scan por observação |
-| 19 | HUD de exploração e scanner (inferred) | UI | MVP | Not Started | — | Percepção e furtividade, Scan por observação |
-| 20 | HUD de luta | UI | MVP | Not Started | — | Combate na Rede, Cartas de Ataque e mão |
-| 21 | Tela da pasta | UI | MVP | Not Started | — | Pasta (loadout) |
+| 19 | HUD de exploração e scanner (inferred) | UI | MVP | Designed | design/gdd/hud-exploracao.md | Percepção e furtividade, Scan por observação |
+| 20 | HUD de luta | UI | MVP | Designed | design/gdd/hud-luta.md | Combate na Rede, Cartas de Ataque e mão |
+| 21 | Tela da pasta | UI | MVP | Designed | design/gdd/tela-da-pasta.md | Pasta (loadout) |
 | 22 | Equipamento multiuso | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 23 | Cântico | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 24 | Ressonância | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Pasta (loadout) |
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 18 |
+| Design docs started | 21 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 18/21 |
+| MVP systems designed | 21/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---
