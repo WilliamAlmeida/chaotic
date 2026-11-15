@@ -8,7 +8,7 @@ framework:
   last_upgraded: 2026-11-09
 
 project:
-  stage: Concept
+  stage: Systems Design
   goal: hobby
 
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
@@ -64,10 +64,10 @@ naming:
 platform:
   multiplayer: false
   online: false
-  targets: [PC]
+  targets: [PC, Mobile]   # Mobile depois do MVP (decisão do usuário, 2026-11-15)
   primary_input: "Keyboard/Mouse"
   gamepad_support: "Full"
-  touch_support: "None"
+  touch_support: "Partial"   # MVP só PC; toque entra com a versão móvel
 
 performance:
   target_framerate: 60

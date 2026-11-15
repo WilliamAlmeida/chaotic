@@ -24,7 +24,7 @@
 | Aspect | Detail |
 | ---- | ---- |
 | **Genre** | Ação 3D + exploração/coleção (cartas como loadout) |
-| **Platform** | PC (teclado/mouse e controle Xbox via USB) |
+| **Platform** | PC (teclado/mouse e controle Xbox via USB); **mobile** depois do MVP (toque já validado no protótipo do scan) |
 | **Target Audience** | Explorers e Achievers de ação mid-core (ver Target Player Profile) |
 | **Player Count** | Single-player (PvE contra IA; PvP fica para depois) |
 | **Session Length** | 30–90 min (uma região + um circuito da Rede) |

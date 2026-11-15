@@ -21,11 +21,11 @@
 <!-- Written by /setup-engine. Read by /ux-design, /ux-review, /test-setup, /team-ui, and /dev-story -->
 <!-- to scope interaction specs, test helpers, and implementation to the correct input methods. -->
 
-- **Target Platforms**: PC
+- **Target Platforms**: PC, Mobile (Mobile depois do MVP)
 - **Input Methods**: Keyboard/Mouse, Gamepad
 - **Primary Input**: Keyboard/Mouse
 - **Gamepad Support**: Full
-- **Touch Support**: None
+- **Touch Support**: Partial (MVP só PC; toque entra com a versão móvel)
 - **Platform Notes**: Controle Xbox conectado por USB deve funcionar em tudo (combate, cartas e menus com D-pad). Sem interações só de hover.
 
 ## Naming Conventions
