@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (Dados de cartas, Atributos e estado, Tempo e clima: Designed)
+> **Last Updated**: 2026-11-15 (5 sistemas do MVP Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -52,8 +52,8 @@ novo. Os demais são design do zero.
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
 | 1 | Dados de cartas e catálogo | Core | MVP | Designed | design/gdd/dados-de-cartas.md | — |
-| 2 | Entrada e controle (inferred) | Core | MVP | Not Started | — | — |
-| 3 | Fluxo de cenas mundo-Nó-Rede (inferred) | Core | MVP | Not Started | — | — |
+| 2 | Entrada e controle (inferred) | Core | MVP | Designed | design/gdd/entrada-e-controle.md | — |
+| 3 | Fluxo de cenas mundo-Nó-Rede (inferred) | Core | MVP | Designed | design/gdd/fluxo-de-cenas.md | — |
 | 4 | Tempo e clima do mundo (inferred) | Gameplay | MVP | Designed | design/gdd/tempo-e-clima.md | — |
 | 5 | Atributos e estado da criatura | Core | MVP | Designed | design/gdd/atributos-e-estado.md | Dados de cartas e catálogo |
 | 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Not Started | — | Entrada e controle |
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 3 |
+| Design docs started | 5 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 3/21 |
+| MVP systems designed | 5/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---
