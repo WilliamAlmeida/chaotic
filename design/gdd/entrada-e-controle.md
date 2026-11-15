@@ -17,44 +17,49 @@ verified-by: William
 > **design novo** (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: Leitura no Grande, Fluidez no Pequeno (resposta imediata dos controles)
 
 ## Summary
 
-Entrada e controle traduz teclado/mouse e o controle Xbox em ações do jogo, em dois contextos: **Rede**
-(o duelo) e **Exploração** (o explorador com o scanner). Os mesmos botões fazem coisas diferentes em
-cada contexto, para tudo caber no controle sem combinações, e toda tecla vem do Mapa de Entrada do
-Godot, nunca do código.
+Entrada e controle traduz teclado/mouse e o controle Xbox em ações do jogo, em três contextos: **Rede**
+(o duelo), **Exploração** (o explorador com o scanner, no mundo e no Salão) e **Interface** (menus,
+estações do Salão, pausa). Os mesmos botões fazem coisas diferentes em cada contexto, para tudo caber no
+controle sem combinações, e toda tecla vem do Mapa de Entrada do Godot, nunca do código.
 
 > **Quick reference** — Layer: `Foundation` · Priority: `MVP` · Key deps: `None`
 
 ## Overview
 
 O jogador controla duas coisas diferentes: o **explorador** no mundo (andar, se esconder, escanear,
-provocar) e o **monstro** na Rede (mover, esquivar, golpe básico, cartas, poder, Cântico). Este
-sistema define quais ações existem em cada contexto, qual tecla e qual botão disparam cada uma, como o
-movimento é lido em relação à câmera e como a câmera responde ao mouse e ao analógico direito. Ele é
+provocar) e o **monstro** na Rede (mover, esquivar, golpe básico, cartas, poder). Este sistema define
+quais ações existem em cada contexto, qual tecla e qual botão disparam cada uma, como o movimento é
+lido em relação à câmera e como a câmera responde ao mouse e ao analógico direito. Ele é
 infraestrutura (o jogador sente o efeito, não o sistema), mas é ele que garante o requisito de jogar
 inteiro com o controle Xbox via USB e a resposta imediata que o pilar *Leitura no Grande, Fluidez no
-Pequeno* pede para o básico e a esquiva.
+Pequeno* pede para o básico e a esquiva. O MVP é **PC (teclado/mouse e controle)**; não há controles de
+toque.
 
 ## Detailed Design
 
 ### Core Rules
 
 1. **Mapa de Entrada.** Toda ação é uma ação do Mapa de Entrada do Godot (`project.godot`). Nenhuma tecla ou botão é escrito no código. *(implementado)*
-2. **Dois contextos.** Existem dois contextos: **Rede** e **Exploração**. Só um está ativo por vez; o Fluxo de cenas troca o contexto ao entrar numa região, num Nó ou numa luta. Menus e a pausa usam a navegação de interface do Godot (`ui_*`) em qualquer contexto. *(novo)*
+2. **Contextos.** Existem dois contextos de jogo, **Rede** e **Exploração**, e o contexto **Interface**. Só um está ativo por vez; o Fluxo de cenas troca o contexto ao entrar numa região, no Salão, num Nó ou numa luta. No **Salão**, o explorador anda no contexto **Exploração**, e cada estação ou menu (Pasta, Pré-luta, Nó) entra no contexto **Interface** (A2). Menus e a pausa usam a navegação de interface do Godot (`ui_*`) em qualquer contexto. *(novo)*
 3. **Movimento relativo à câmera.** O analógico esquerdo / WASD / setas / D-pad dão um vetor 2D que é convertido para a direção plana da câmera (frente e direita da câmera, sem o eixo vertical) e limitado a comprimento 1. *(implementado)*
-4. **Ações pontuais por evento.** Golpes, cartas, Cântico, pulo e esquiva chegam como eventos não tratados, para que a interface consuma o clique antes do jogo. O movimento é lido a cada quadro de física. *(implementado)*
+4. **Ações pontuais por evento.** Golpes, cartas, pulo e esquiva chegam como eventos não tratados, para que a interface consuma o clique antes do jogo. O movimento é lido a cada quadro de física. *(implementado)*
 5. **Controles bloqueados.** Fora da luta (banners de início, resultado) os controles do lutador ficam desligados: o movimento é zero e as ações são ignoradas. *(implementado)*
-6. **Cântico.** Ao iniciar o Cântico, o movimento para e as quatro direções (WASD / D-pad) viram as notas da sequência. *(implementado)*
+6. **Cântico (Vertical Slice).** O Cântico fica fora do MVP (A4): no MVP a luta não tem Cântico e Q / RT não têm ação na Rede. No VS, ao iniciar o Cântico, o movimento para e as quatro direções (WASD / D-pad) viram as notas da sequência. *(implementado no protótipo; desligado no MVP)*
 7. **Mouse solto.** Com o mouse fora do modo capturado, um clique esquerdo recaptura o mouse e **não** dá golpe. *(implementado)*
-8. **Câmera.** Mouse (sempre) e analógico direito (novo) giram e inclinam a câmera. Com a câmera **travada** no inimigo, só a inclinação responde; o giro segue o inimigo. Tab / R3 alternam travada e livre. *(mouse e trava implementados; analógico direito novo)*
+8. **Câmera.** Mouse (sempre) e analógico direito (novo) giram e inclinam a câmera. Com a câmera **travada**, só a inclinação responde; o giro segue o alvo. **Travar câmera = Tab / R3 nos dois contextos de jogo** (Rede e Exploração) (R3). *(mouse e trava na luta implementados; analógico direito e trava no mundo novos)*
 9. **Ícones por dispositivo.** Os avisos de botão na tela usam o ícone do último dispositivo usado (teclado/mouse ou controle). *(novo)*
 10. **Pausa.** Esc / Start pausam o jogo, soltam o mouse e abrem o menu (ajuda e revanche ficam no menu). *(novo; hoje Esc só solta o mouse — INTENT UNKNOWN se a pausa substitui isso por completo)*
 11. **Controle desconectado.** Se o controle em uso desconectar durante a exploração ou a luta, o jogo pausa e mostra um aviso. *(novo)*
 12. **Remapeamento.** Não existe no MVP; entra no Alpha com Menus e Acessibilidade (#31 e #33). *(decisão de 2026-11-15)*
+13. **Escanear só mirando** (A2). Escanear é botão esquerdo / RT e só funciona **enquanto o jogador segura Mirar** (botão direito / LT). Não existe escanear pela tecla E. Este sistema só entrega os estados dos botões; o que acontece ao soltar a mira (a marcação é interrompida, a barra esvazia devagar e não zera; depois de marcada, acompanhar não exige mirar) é regra de `scan-por-observacao.md`.
+14. **Provocar segurando** (A2). Segurar F / Y mira o arco; soltar arremessa. Apertar **Interagir (E / X)** enquanto segura cancela o arremesso. B e o botão direito **não** cancelam a provocação.
+15. **Pasta e Ecodex** (R3). A **Pasta não abre no campo**: só no Salão (estação Pasta) e na Pré-luta, pelo contexto Interface. No campo, o **Ecodex** abre com **I / Back**.
 
 ### Mapa — contexto Rede
 
@@ -66,14 +71,17 @@ Pequeno* pede para o básico e a esquiva.
 | Esquivar | Shift | B | implementado |
 | Golpe básico | J / clique esquerdo | X | implementado |
 | Carta 1 / 2 / 3 | 1 / 2 / 3 | LB / Y / RB | implementado |
-| Poder-assinatura | E | LT | novo, provisório até o GDD de Poderes |
-| Cântico (depois as notas) | Q (depois WASD) | RT (depois D-pad) | implementado |
-| Travar câmera | Tab | R3 | implementado |
+| Poder-assinatura | E | LT | novo (confirmado em `poderes-assinatura.md`) |
+| 2º poder-assinatura (espécies com 2) | F | L3 | novo (confirmado em `poderes-assinatura.md`) |
+| Cântico (depois as notas) | Q (depois WASD) | RT (depois D-pad) | **VS** (A4); implementado no protótipo, sem ação no MVP |
+| Travar câmera | Tab | R3 | implementado (R3) |
 | Pausa / menu | Esc | Start | novo (hoje: M para menu, F1 ajuda, R revanche, só teclado) |
 
 Confirmado em `poderes-assinatura.md` (2026-11-15): espécies com **2 poderes** usam o segundo em **L3** (clique do analógico esquerdo) / tecla **F**. (F é Provocar só no contexto Exploração; os contextos não se cruzam.)
 
 ### Mapa — contexto Exploração (novo)
+
+Vale no campo (regiões) e para andar no Salão (A2).
 
 | Ação | Teclado/mouse | Controle Xbox |
 |---|---|---|
@@ -82,35 +90,46 @@ Confirmado em `poderes-assinatura.md` (2026-11-15): espécies com **2 poderes** 
 | Câmera | mouse | analógico direito |
 | Pular / escalar borda | Espaço | A |
 | Agachar (furtivo, alterna) | C | B |
-| Interagir (descansar no Nó, pegar, acionar) | E | X |
-| Provocar (arremessar) | F | Y |
+| Interagir (descansar no Nó, pegar, acionar; cancela a provocação enquanto segura Provocar) | E | X |
+| Provocar (segurar mira o arco; soltar arremessa) (A2) | F | Y |
 | Mirar o scanner (segurar) | botão direito | LT |
-| Escanear (segurar enquanto mira) | botão esquerdo | RT |
+| Escanear (segurar, **só enquanto mira**) (A2) | botão esquerdo | RT |
 | Usar o eco ativo (tocar) / seletor de ecos (segurar) | Q | LB |
-| Pasta / Ecodex | Tab | Back |
+| Travar câmera (R3) | Tab | R3 |
+| Ecodex (R3) | I | Back |
 | Pausa / menu | Esc | Start |
+
+### Mapa — contexto Interface
+
+| Ação | Teclado/mouse | Controle Xbox |
+|---|---|---|
+| Navegar | setas / mouse | D-pad / analógico esquerdo |
+| Confirmar / voltar | Enter / Esc | A / B |
+| Trocar montagem na Tela da pasta (A2) | Q / E | LB / RB |
 
 ### States and Transitions
 
 | Estado | Entra quando | Sai quando | Ações aceitas |
 |---|---|---|---|
-| Exploração | Fluxo de cenas carrega uma região | Entra num Nó ou numa luta; pausa | Mapa Exploração |
+| Exploração | Fluxo de cenas carrega uma região ou o Salão; fecha uma estação ou menu | Entra num Nó, numa estação do Salão ou numa luta; pausa | Mapa Exploração |
 | Rede — bloqueado | A luta carrega (banners) ou termina | "LUTEM!" libera | Só câmera e pausa |
 | Rede — ativo | "LUTEM!" | Fim da luta; pausa | Mapa Rede |
-| Rede — Cântico | Cântico iniciado | Sequência concluída ou interrompida | Só as 4 notas, câmera e pausa |
-| Interface (Nó, menus, pausa) | Entra no Nó, abre menu ou pausa | Fecha | Navegação `ui_*` |
+| Rede — Cântico (**VS**, A4) | Cântico iniciado | Sequência concluída ou interrompida | Só as 4 notas, câmera e pausa |
+| Interface (Nó, estações do Salão, Pré-luta, menus, pausa, Ecodex) | Entra no Nó ou numa estação, abre menu, Ecodex ou pausa | Fecha | Mapa Interface (`ui_*`) |
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
 | Movimento do explorador | Este → Movimento | vetor de movimento relativo à câmera; ações de pular, agachar, interagir |
-| Combate na Rede | Este → Combate | vetor de movimento; ações de golpe, esquiva, cartas, poder, Cântico |
-| Câmera em 3ª pessoa | Este → Câmera | deslocamento de mouse e eixo do analógico direito; alternar trava |
-| Scan por observação | Este → Scan | mirar (segurando), escanear (segurando) |
-| Provocação e estímulos | Este → Provocação | ação de provocar |
-| Fluxo de cenas | Fluxo → Este | troca de contexto |
-| HUD / interface | Este → HUD | último dispositivo usado (para os ícones) |
+| Combate na Rede | Este → Combate | vetor de movimento; ações de golpe, esquiva, cartas, poder (Cântico só no VS, A4) |
+| Poderes-assinatura | Este → Poderes | poder (E / LT); 2º poder (F / L3); eco ativo e seletor de ecos (Q / LB) (A1) |
+| Câmera em 3ª pessoa | Este → Câmera | deslocamento de mouse e eixo do analógico direito; alternar trava (Tab / R3, R3); segurar Mirar |
+| Scan por observação | Este → Scan | mirar (segurando), escanear (segurando, só com a mira) (A2) |
+| Provocação e estímulos | Este → Provocação | provocar (segurar e soltar); cancelar com Interagir (A2) |
+| Tela da pasta | Este → Tela da pasta | navegação `ui_*`; trocar montagem (LB / RB) (A1, A2) |
+| Fluxo de cenas | Fluxo → Este | troca de contexto (Exploração no Salão; Interface nas estações) |
+| HUD de exploração / HUD de luta | Este → HUD | último dispositivo usado (para os ícones) |
 
 ## Formulas
 
@@ -164,31 +183,38 @@ The **giro_camera_mouse** formula is defined as *(implementado)*:
 ## Edge Cases
 
 - **If o jogador usar teclado e controle ao mesmo tempo**: as duas entradas valem; o movimento soma os vetores e é limitado a 1; os ícones na tela seguem o último dispositivo que gerou um evento.
-- **If um botão estiver pressionado durante a troca de contexto** (ex.: segurando RT ao entrar numa luta): o evento de "pressionado" não é reaproveitado no novo contexto; a ação só dispara num novo aperto.
+- **If um botão estiver pressionado durante a troca de contexto** (ex.: segurando X ao entrar numa luta): o evento de "pressionado" não é reaproveitado no novo contexto; a ação só dispara num novo aperto.
 - **If o controle desconectar**: o jogo pausa e mostra "Controle desconectado"; ao reconectar, o jogador fecha a pausa manualmente.
 - **If o jogador clicar com o mouse solto**: o clique recaptura o mouse e não gera golpe (regra 7).
-- **If uma ação de golpe ou carta chegar durante o Cântico**: é ignorada; só as quatro notas valem.
-- **If duas direções forem pressionadas no mesmo quadro durante o Cântico**: cada uma conta como uma nota, na ordem dos eventos. *(INTENT UNKNOWN — inferido do código; pode gerar erro de sequência sem querer)*
+- **If uma ação de golpe ou carta chegar durante o Cântico** (VS, A4): é ignorada; só as quatro notas valem.
+- **If duas direções forem pressionadas no mesmo quadro durante o Cântico** (VS, A4): cada uma conta como uma nota, na ordem dos eventos. *(INTENT UNKNOWN — inferido do código; pode gerar erro de sequência sem querer)*
 - **If o analógico direito e o mouse girarem a câmera ao mesmo tempo**: os dois deslocamentos somam; a inclinação continua limitada a −1,1–0,25.
 - **If a câmera estiver travada e o inimigo morrer**: a trava para de seguir o inimigo e a câmera fica onde está até o jogador destravá-la *(implementado: a trava só segue foco vivo)*.
-- **If o jogador soltar o botão de mirar (LT) enquanto segura escanear (RT)**: o scan é interrompido (regra do GDD de Scan; este sistema só entrega os estados dos botões).
+- **If o jogador apertar Escanear (RT / botão esquerdo) sem segurar Mirar**: nada acontece (A2).
+- **If o jogador soltar o botão de mirar (LT) enquanto segura escanear (RT)**: a marcação é interrompida e a barra esvazia devagar, sem zerar; se a criatura já estava marcada, o acompanhamento continua sem mira (A2; regra do GDD de Scan; este sistema só entrega os estados dos botões).
+- **If o jogador apertar Interagir (E / X) enquanto segura Provocar**: o arremesso é cancelado e nada é arremessado; Interagir não dispara a sua ação normal nesse aperto (A2).
+- **If o jogador apertar B ou o botão direito enquanto segura Provocar**: a provocação **não** é cancelada; B alterna agachar e o botão direito segura Mirar, como de costume (A2).
+- **If o jogador apertar Tab no campo**: trava a câmera (R3); a Pasta não abre fora do Salão e da Pré-luta.
 
 ## Dependencies
 
+Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma opcional. A coluna **Depends On** de `systems-index.md` é a referência.
+
 - **Depende de**: nenhum sistema (Foundation).
-- **Dependem deste**: Câmera em 3ª pessoa, Movimento do explorador, Combate na Rede, Scan por observação, Provocação e estímulos, Menus e configurações (Alpha), Acessibilidade (Alpha), HUD (ícones por dispositivo).
+- **Dependem deste**: Câmera em 3ª pessoa, Movimento do explorador, Combate na Rede, Menus e configurações (Alpha), Acessibilidade (Alpha).
+- **Usam este** (A1): Scan por observação, Provocação e estímulos, Poderes-assinatura, Tela da pasta, HUD de exploração e HUD de luta (ícones por dispositivo).
 - **Recebe de**: Fluxo de cenas (qual contexto está ativo).
 
 ## Game Feel
 
 - O golpe básico e a esquiva respondem **no quadro seguinte** ao aperto (nada de buffer longo nem atraso de animação antes da ação começar).
 - A câmera no analógico é **precisa perto do centro** (curva quadrática) e rápida no fim de curso, para mirar o scanner sem tremer e virar rápido na luta.
-- Os dois contextos não confundem: o mesmo botão tem papéis **parecidos** quando possível (RT = "a ação especial do gatilho": escanear no mundo, Cântico na luta; LB/LT = poderes e cartas do lado esquerdo).
+- Os dois contextos não confundem: o mesmo botão tem papéis **parecidos** quando possível (RT = "a ação especial do gatilho": escanear no mundo e, no VS, Cântico na luta (A4); LB/LT = poderes e cartas do lado esquerdo; Tab / R3 = travar câmera nos dois (R3)).
 
 ## UI Requirements
 
 - Ícones de botão nos avisos e na HUD de acordo com o último dispositivo usado (teclado/mouse ou Xbox).
-- Tela de controles (F1 hoje; dentro do menu de pausa no novo desenho) mostrando os dois contextos.
+- Tela de controles (F1 hoje; dentro do menu de pausa no novo desenho) mostrando os três contextos.
 
 > **📌 UX Flag — Entrada e controle**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -199,33 +225,43 @@ The **giro_camera_mouse** formula is defined as *(implementado)*:
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/game-concept.md` | Plataforma: PC com teclado/mouse e controle Xbox via USB |
+| `design/gdd/game-concept.md` | Plataforma: PC com teclado/mouse e controle Xbox via USB (R5: sem toque no MVP) |
 | `design/gdd/atributos-e-estado.md` | A velocidade do movimento é derivada da Agilidade (este sistema só entrega a direção) |
 | `design/gdd/tempo-e-clima.md` | Interagir no Nó dispara o descanso |
+| `design/gdd/camera-terceira-pessoa.md` | Travar câmera = Tab / R3 nos dois contextos (R3) |
+| `design/gdd/poderes-assinatura.md` | Poder em E / LT; 2º poder em F / L3; ecos em Q / LB |
+| `design/gdd/scan-por-observacao.md` | Escanear só enquanto mira; soltar a mira interrompe a marcação (A2) |
+| `design/gdd/provocacao-e-estimulos.md` | Provocar segurando; cancelar com Interagir (A2) |
+| `design/gdd/tela-da-pasta.md` | LB / RB trocam montagens no contexto Interface (A2) |
+| `design/gdd/pasta.md` / `design/gdd/fluxo-de-cenas.md` | A Pasta só abre no Salão e na Pré-luta (R3); contextos no Salão (A2) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R3, R5, A1, A2, A4 |
 | `prototipo/README.md` | Tabela de controles atual do protótipo |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. Os critérios 1–3 e 6–7 pedem teste automatizado; 4, 5 e 8–10 pedem playtest com teclado e com controle Xbox.
+> Lente de QA (lean, Section H) aplicada. Os critérios 1–3, 6–7 e 12–14 pedem teste automatizado; 4, 5, 8–11 e 15 pedem playtest com teclado e com controle Xbox.
 
 1. **GIVEN** a câmera olhando para o norte, **WHEN** o jogador empurra o analógico esquerdo totalmente para a frente, **THEN** a direção de movimento é norte com comprimento 1; com W + D no teclado, nordeste com comprimento 1.
 2. **GIVEN** o analógico esquerdo a 0,3 (abaixo da zona morta de 0,35), **WHEN** o quadro de física roda, **THEN** a direção de movimento é zero.
 3. **GIVEN** a câmera livre, **WHEN** o analógico direito fica 1 s a 50% para a direita, **THEN** o giro é de 0,75 rad (±5%); a 100%, 3,0 rad (±5%).
 4. **GIVEN** a câmera travada no inimigo, **WHEN** o jogador mexe o mouse ou o analógico direito na horizontal, **THEN** o giro não muda e só a inclinação responde.
 5. **GIVEN** qualquer inclinação, **WHEN** o jogador força a câmera para cima ou para baixo, **THEN** ela nunca passa de −1,1 nem de 0,25 rad.
-6. **GIVEN** o contexto Rede ativo, **WHEN** o jogador aperta cada botão do mapa Rede no controle Xbox, **THEN** cada ação da tabela dispara (incluindo poder em LT e pausa em Start).
-7. **GIVEN** o contexto Exploração ativo, **WHEN** o jogador aperta RT, **THEN** dispara escanear (e não o Cântico).
+6. **GIVEN** o contexto Rede ativo no MVP, **WHEN** o jogador aperta cada botão do mapa Rede no controle Xbox, **THEN** cada ação da tabela dispara (incluindo poder em LT e pausa em Start) e RT não dispara nenhuma ação (Cântico é VS, A4).
+7. **GIVEN** o contexto Exploração ativo, **WHEN** o jogador aperta RT sem segurar LT, **THEN** nada dispara; **AND WHEN** segura LT e aperta RT, **THEN** dispara escanear (A2).
 8. **GIVEN** o mouse solto, **WHEN** o jogador clica com o botão esquerdo, **THEN** o mouse é recapturado e nenhum golpe acontece.
 9. **GIVEN** o jogador usando o controle, **WHEN** aperta qualquer tecla do teclado, **THEN** os ícones da tela passam para o teclado no mesmo quadro.
-10. **(interação) GIVEN** o jogador segurando RT na exploração, **WHEN** uma luta da Rede começa, **THEN** o Cântico não dispara até RT ser solto e apertado de novo.
+10. **(interação) GIVEN** o jogador segurando X (Interagir) na exploração, **WHEN** uma luta da Rede começa, **THEN** o golpe básico não dispara até X ser solto e apertado de novo.
 11. **GIVEN** uma luta em andamento com controle, **WHEN** o controle é desconectado, **THEN** o jogo pausa e mostra o aviso.
+12. **GIVEN** o contexto Exploração no campo, **WHEN** o jogador aperta Tab (ou R3), **THEN** a câmera alterna a trava e a Pasta não abre; **AND WHEN** aperta I (ou Back), **THEN** o Ecodex abre (R3).
+13. **GIVEN** o jogador segurando F (ou Y) com o arco visível, **WHEN** aperta E (ou X), **THEN** a provocação é cancelada sem arremesso; **AND** apertar B ou o botão direito no lugar não cancela (A2).
+14. **GIVEN** o explorador no Salão, **WHEN** ele anda e depois abre a estação Pasta, **THEN** o contexto passa de Exploração para Interface e, ao fechar a estação, volta a Exploração (A2).
+15. **GIVEN** a Tela da pasta aberta com mais de uma montagem, **WHEN** o jogador aperta LB ou RB, **THEN** a montagem anterior ou a seguinte é selecionada (A2).
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | Zona morta do movimento: manter 0,35 ou baixar para 0,2? | Playtest | MVP |
-| Poder em LT é definitivo? 1 ou 2 poderes (L3 para o segundo)? | GDD de Poderes-assinatura | Antes do MVP |
 | Esc deixa de só soltar o mouse e passa a pausar? | William | MVP |
 | Duas direções no mesmo quadro no Cântico devem contar como erro, nota dupla ou ser ignoradas? | GDD de Cântico | Vertical Slice |
 | Inverter eixo Y e sensibilidade da câmera nas opções | Acessibilidade | Alpha |

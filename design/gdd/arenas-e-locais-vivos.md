@@ -17,6 +17,7 @@ verified-by: William
 > **design novo** (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: O Lugar Luta Junto (pilar central); Momento Capturado (a arena começa no momento da carta)
 
@@ -25,6 +26,7 @@ verified-by: William
 Cada carta de Local é uma **arena** viva: obstáculos que dão cobertura e quebram, perigos (lava, água, capim, névoa,
 vento), **armadilhas** que os lutadores acionam com golpes, **penhascos** em algumas arenas (cair = perder o round) e
 uma **sequência de 3 estados**, um por round (ex.: a maré sobe). A arena começa no período e clima gravados na carta.
+O Local de cada luta é **sorteado** entre a carta de Local do jogador e a do oponente (R7).
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Tempo e clima do mundo, Combate na Rede`
 
@@ -35,7 +37,8 @@ que elementos ganham bônus. O protótipo já tem 7 arenas com cobertura destrut
 escondem, e vento. O conceito acrescenta três camadas: **armadilhas** que um lutador aciona contra o outro,
 **penhascos** que encerram o round e **estados que mudam a cada round** (o local "anda" durante a luta). O período e
 o clima da carta escaneada mudam a luz e alguns efeitos (chuva enfraquece Brasa). O jogador sente esse sistema
-diretamente: escolher o Local é escolher o terreno da batalha.
+diretamente: levar um Local na pasta é colocá-lo no sorteio do terreno da batalha (R7), e vencer um NPC pela
+primeira vez dá ao jogador o Local dele (R9).
 
 ## Detailed Design
 
@@ -46,11 +49,19 @@ diretamente: escolher o Local é escolher o terreno da batalha.
 1. Arena **circular de raio 20 m**, com borda **fechada** por padrão (os lutadores não saem).
 2. **Carta de Local** (`dados-de-cartas.md`): cena da arena, atributo de **iniciativa**, **bônus elemental**
    (dano extra para ataques do elemento, se o atacante o tem) e **vento** (sim/não).
+   - **Qual Local** (R7): o Local da luta é **sorteado entre a carta de Local do jogador e a do oponente** (como no
+     anime). Se o jogador marcou "sorteado" na pasta, primeiro sorteia-se um dos Locais dele. A Pré-luta mostra os
+     **dois candidatos**; o sorteio acontece na transição para a luta, e a Revanche sorteia de novo
+     (`fluxo-de-cenas.md`). Cada NPC tem **1 carta de Local**; um NPC sem Local usa a Central da Rede.
+   - **Locais como recompensa** (R9): vencer um NPC pela 1ª vez registra a carta de Local dele na coleção do jogador
+     (`fluxo-de-cenas.md`). É assim que o jogador ganha Locais vivos no MVP.
 3. **Obstáculos** (rocha, pilar, árvore): bloqueiam projéteis (**cobertura**), têm resistência e **quebram** com dano
-   de projéteis, áreas e saltos (área e salto causam `dano_base × 2` ao cenário); quebrados deixam de bloquear.
+   de projéteis, áreas e saltos (área e salto causam `dano_base × 2` ao cenário); quebrados deixam de bloquear. Obstáculos finos (pilares, troncos) ficam no grupo `fino`, definido pela Câmera
+   (`camera-terceira-pessoa.md`); a cena da arena aplica o grupo (A3).
 4. **Perigos** *(implementados)*: **lava** (dano por segundo a quem está no chão), **água** (velocidade × 0,55),
-   **capim** e **névoa** (escondem quem não está atacando, cantando nem no alto; projéteis não perseguem escondidos).
-   Voadores ignoram lava e água.
+   **capim** e **névoa** (escondem quem não está atacando nem no alto (no VS, também quem está cantando, A4); projéteis não perseguem escondidos).
+   Voadores ignoram lava e água. **Esconder-se na Rede** (A7): quem está escondido é **revelado** se o oponente chegar
+   a até **4 m**, e nos **últimos 15 s** do round o capim e a névoa **não escondem** (ninguém ganha no tempo escondido).
 5. **Vento** *(implementado)*: a cada 6–9 s, uma rajada empurra os dois lutadores na mesma direção (16 m/s); com o
    ring-out, só sopra quando os dois estão a mais de 3 m de um trecho aberto (`combate-na-rede.md`).
 
@@ -58,6 +69,10 @@ diretamente: escolher o Local é escolher o terreno da batalha.
 
 6. A arena **começa** no período e no clima gravados na carta de Local (luz, céu, partículas). Cartas sem traços
    (as do protótipo) começam em dia, limpo.
+   - **Bônus de traço** (R14): é avaliado **uma vez, no início da luta**, pelo **estado inicial do Local**, e fica
+     fixo a luta inteira (os estados por round não o mudam); o selo aparece no início e não some. Um Local **sem traços
+     declarados** (como a Central da Rede) **nunca** dá bônus de traço. Como o Local é sorteado (R7), o traço não é
+     garantido (R8). Valor e teto conjunto de +10% com o Teste de Ânimo: `atributos-e-estado.md` (R8).
 
 **Clima na luta** *(novo; valores são PROPOSTA)*
 
@@ -69,6 +84,11 @@ diretamente: escolher o Local é escolher o terreno da batalha.
    | vento | a rajada da regra 5 vale mesmo em Locais sem vento |
    | calor | dano elemental de **Brasa × 1,15**; água rasa evapora (zonas de água encolhem pela metade) |
    **Noite**: capim e névoa escondem também quem anda devagar (velocidade < 50%), não só parado.
+   **Clima lógico por round** (R14): um estado de round pode mudar o **clima lógico** da arena, que passa a valer para
+   `f_clima`, visão e ruído (ex.: nas Dunas de Vidro, o round 2 conta como névoa e o round 3 como vento). O bônus de
+   traço não muda (regra 6).
+   **Capim seco × chuva** (A3): a chuva prevalece (o fogo apaga em 5 s); o capim seco só dobra o alastramento enquanto
+   queima.
 
 **Penhascos** *(novo, decisão de 2026-11-15)*
 
@@ -104,8 +124,11 @@ diretamente: escolher o Local é escolher o terreno da batalha.
     | Pedreira Viva | pilares inteiros | pilares rachados (resistência −50%) | desmoronamento: 1 trecho de penhasco abre |
     | Jardim dos Condutores | 1 condutor ativo | 3 condutores | tempestade: condutores disparam sozinhos a cada 10 s |
     | Pátio do Primeiro Eco | neutro | espinhos aparecem | espinhos + gêiser |
+
+    **Round refeito** (R15, `combate-na-rede.md`): repete o mesmo número de round, com o **mesmo estado do Local**.
 13. **Central da Rede** (`fluxo-de-cenas.md`): a arena padrão que todo jogador tem; **neutra** — sem perigos, sem
-    penhasco, sem armadilhas, 4 pilares de cobertura, iniciativa por **Ânimo**, sem bônus elemental. *(Proposta:
+    penhasco, sem armadilhas, 4 pilares de cobertura, iniciativa por **Ânimo**, sem bônus elemental e **sem traços declarados** (nunca dá bônus de traço, R14). É também
+    o Local de um NPC sem carta de Local (R7). *(Proposta:
     evolução do Pátio do Primeiro Eco do protótipo.)*
 
 **Iniciativa** *(implementado)*: o atributo do Local decide quem começa com a mão pronta (`atributos-e-estado.md`).
@@ -115,6 +138,7 @@ diretamente: escolher o Local é escolher o terreno da batalha.
 | Estado da arena | Entra quando | Sai quando |
 |---|---|---|
 | Estado do round N | Início do round N | Intervalo antes do round N+1 (troca para o estado N+1) |
+| Estado do round N (refeito) | Round N empatado e refeito (R15) | Igual ao round N: o estado não avança |
 
 | Armadilha | Estados |
 |---|---|
@@ -125,12 +149,15 @@ diretamente: escolher o Local é escolher o terreno da batalha.
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Combate na Rede | ↔ Arenas | dano em obstáculos e armadilhas; efeitos de perigo e armadilha nos lutadores; ring-out; troca de estado por round |
-| Tempo e clima | → Arenas | período e clima iniciais (da carta); vocabulário de clima |
+| Combate na Rede | ↔ Arenas | dano em obstáculos e armadilhas; efeitos de perigo e armadilha nos lutadores; ring-out; troca de estado por round; round refeito (R15); escondido revelado a 4 m e nos últimos 15 s (A7) |
+| Fluxo de cenas | → Arenas | os dois Locais candidatos (jogador e oponente) e o sorteio na transição para a luta (R7); registro do Local do NPC vencido (R9) |
+| Tempo e clima | → Arenas | período e clima iniciais (da carta); vocabulário de clima; clima lógico por round (R14) |
 | Poderes-assinatura | → Arenas | efeitos de terreno na arena (incendiar capim, encharcar gêiser, quebrar pilar...) |
-| Atributos e estado | ← Arenas | iniciativa |
+| Atributos e estado | ← Arenas | iniciativa; estado inicial do Local para o bônus de traço (R14) |
 | IA de duelista | ← Arenas | cobertura, esconderijos, perigos, armadilhas, trechos abertos (consultas da arena) |
-| Dados de cartas | → Arenas | carta de Local (cena, iniciativa, bônus, vento, estados por round) |
+| Dados de cartas | → Arenas | carta de Local (cena, iniciativa, bônus, vento, estados por round, traços); Local do NPC (`NpcDados`, R7) |
+| Câmera | → Arenas | grupo `fino`, aplicado pela arena aos obstáculos finos (A3) |
+| HUD de luta | ← Arenas | estado do round, selo de traço, armadilhas e trechos abertos (dependente "usa", A1) |
 | Scan (VS) | → Arenas | traços da carta de Local escaneada |
 
 ## Formulas
@@ -153,6 +180,9 @@ The **resistencia_obstaculo** formula is defined as *(implementado)*:
 The **dano_elemental_clima** formula is defined as *(PROPOSTA)*:
 
 `elemental_final = elemental × f_clima(elemento)` — chuva: Brasa 0,75 / Maré 1,25; calor: Brasa 1,15; outros 1
+
+Este termo entra na fórmula de dano do Combate (`combate-na-rede.md`, A3). O clima usado é o **clima lógico do round**,
+que um estado de round pode mudar (R14).
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -196,16 +226,31 @@ The **dano_armadilha** values are defined as *(PROPOSTA)*:
 - **If chover numa arena com lava**: a lava continua (o clima não apaga lava).
 - **If a carta de Local tiver clima "névoa" e a arena não tiver zonas de névoa**: a regra 7 não cria névoa nova; só
   amplia as existentes. *(Proposta; level design pode adicionar névoa ambiente.)*
-- **If o Local for "sorteado"**: sorteado entre as cartas de Local do jogador (`fluxo-de-cenas.md`); a Central da Rede
-  sempre está entre elas.
+- **If o jogador marcou o Local como "sorteado"**: primeiro sorteia-se um dos Locais da coleção dele (a Central da Rede
+  sempre está entre eles); depois sorteia-se entre esse Local e o do oponente (R7, `fluxo-de-cenas.md`).
+- **If o jogador e o oponente levarem o mesmo Local**: o sorteio dá esse Local.
+- **If o NPC não tiver carta de Local**: o candidato dele é a Central da Rede (R7).
+- **If o jogador escolher Revanche**: o Local é sorteado de novo entre os dois candidatos (R7).
+- **If o jogador vencer de novo um NPC já vencido**: nada é registrado; o Local dele já está na coleção (R9: só a 1ª
+  vitória registra).
+- **If um round empatar e for refeito**: repete o mesmo número de round e o mesmo estado do Local (R15).
+- **If o estado do round mudar o clima lógico** (ex.: Dunas de Vidro, round 2 = névoa): `f_clima`, visão e ruído
+  seguem o clima novo; o bônus de traço e o selo continuam os do início da luta (R14).
+- **If a luta acontecer na Central da Rede (ou em outro Local sem traços declarados)**: ninguém recebe bônus de traço,
+  qualquer que seja a carta (R14).
+- **If um lutador estiver escondido nos últimos 15 s do round**: deixa de estar escondido (capim e névoa não escondem);
+  antes disso, é revelado se o oponente chegar a até 4 m (A7).
+- **If chover numa arena com capim seco em chamas**: a chuva prevalece e o fogo apaga em 5 s (A3).
 
 ## Dependencies
 
 - **Depende de**: Tempo e clima (dura: estado inicial, vocabulário), Combate na Rede (dura).
+- **Usa** (A1): Poderes-assinatura (efeitos de terreno), Atributos (iniciativa, bônus de traço), Dados de cartas (carta
+  de Local, `NpcDados`), Fluxo de cenas (Locais candidatos e sorteio, R7), Câmera (grupo `fino`, A3).
 - **Dependem deste**: IA de duelista na Rede (dura), Circuitos da Rede e chefes (VS: chefes que mudam regras da arena),
-  Scan (VS: scan de Local).
-- **Usa**: Poderes-assinatura (efeitos de terreno), Atributos (iniciativa), Dados de cartas (carta de Local).
-- **Bidirecionalidade**: `combate-na-rede.md`, `tempo-e-clima.md` e `poderes-assinatura.md` já citam as Arenas.
+  Scan (VS: scan de Local). **Usa este**: HUD de luta (estado do round, armadilhas, selo de traço; A1).
+- **Bidirecionalidade** (A1): `combate-na-rede.md`, `tempo-e-clima.md`, `poderes-assinatura.md`, `ia-de-duelista.md`,
+  `dados-de-cartas.md` e `fluxo-de-cenas.md` citam as Arenas.
 
 ## Visual/Audio Requirements
 
@@ -225,6 +270,7 @@ The **dano_armadilha** values are defined as *(PROPOSTA)*:
 ## UI Requirements
 
 - Na tela de Pasta/Local: ícones dos perigos, armadilhas, penhascos e da sequência dos 3 estados do Local.
+- Na Pré-luta: os **dois Locais candidatos** (do jogador e do oponente) antes do sorteio (R7).
 - No intervalo entre rounds: "ROUND 2 — a maré sobe".
 
 > **📌 UX Flag — Arenas e locais vivos**: This system has UI requirements. In Phase 4
@@ -236,16 +282,20 @@ The **dano_armadilha** values are defined as *(PROPOSTA)*:
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/combate-na-rede.md` | Ring-out, rounds, vento com margem de 3 m, dano em obstáculos |
-| `design/gdd/tempo-e-clima.md` | Estado inicial pela carta; clima |
+| `design/gdd/combate-na-rede.md` | Ring-out, rounds, vento com margem de 3 m, dano em obstáculos; `f_clima` na fórmula (A3); round refeito (R15); esconderijo na Rede (A7) |
+| `design/gdd/tempo-e-clima.md` | Estado inicial pela carta; clima; clima lógico por round (R14) |
 | `design/gdd/poderes-assinatura.md` | Efeitos de terreno na arena |
-| `design/gdd/fluxo-de-cenas.md` | Central da Rede; Local sorteado |
+| `design/gdd/fluxo-de-cenas.md` | Central da Rede; sorteio do Local entre jogador e oponente (R7); Local do NPC como recompensa (R9) |
+| `design/gdd/ia-de-duelista.md` | Uso de armadilhas, penhascos e cobertura; Local do NPC (R7) |
+| `design/gdd/atributos-e-estado.md` | Iniciativa; bônus de traço e teto de +10% (R8, R14) |
+| `design/gdd/camera-terceira-pessoa.md` | Grupo `fino` (A3) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R7, R8, R9, R14, R15, A1, A3, A7 |
 | `design/gdd/game-concept.md` | Pilar *O Lugar Luta Junto*; maré sobe, ponte cai |
 | `docs/design-teralume.md` | Cobertura, cenário destrutível, esconderijos (seção 5) |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–9 automatizáveis; 10–11 playtest.
+> Lente de QA (lean, Section H) aplicada. 1–9 e 12–18 automatizáveis; 10–11 playtest.
 
 1. **GIVEN** um pilar de altura 3 e raio 0,6, **WHEN** sofre 91 de dano, **THEN** quebra e deixa de bloquear projéteis.
 2. **GIVEN** um lutador no chão sobre lava, **WHEN** 2 s passam, **THEN** perde 18 de Energia; um voador não perde.
@@ -258,6 +308,13 @@ The **dano_armadilha** values are defined as *(PROPOSTA)*:
 9. **GIVEN** o intervalo entre rounds, **WHEN** o estado muda, **THEN** os dois lutadores estão nas posições iniciais.
 10. **GIVEN** um playtest, **WHEN** o jogador vê uma armadilha marcada, **THEN** entende que pode acioná-la contra o oponente (pergunta pós-jogo).
 11. **(interação) GIVEN** um lutador de Maré com poder de encharcar, **WHEN** usa a assinatura num gêiser, **THEN** o gêiser dispara (efeito de terreno aciona a armadilha).
+12. **(R7) GIVEN** o jogador com o Local A e o NPC com o Local B, **WHEN** 1000 lutas começam, **THEN** a Pré-luta mostra A e B, e o Local sorteado é A em ~50% e B em ~50% das lutas.
+13. **(R7) GIVEN** um NPC sem carta de Local, **WHEN** a Pré-luta abre, **THEN** o candidato do oponente é a Central da Rede.
+14. **(R9) GIVEN** a 1ª vitória contra um NPC, **WHEN** a luta termina, **THEN** a carta de Local dele está na coleção do jogador; numa 2ª vitória, nada novo é registrado.
+15. **(R14) GIVEN** uma luta nas Dunas de Vidro com um lutador que recebeu bônus de traço no início, **WHEN** começa o round 2 (clima lógico névoa), **THEN** `f_clima`, visão e ruído seguem a névoa, e o bônus de traço e o selo continuam iguais.
+16. **(R14) GIVEN** uma luta na Central da Rede, **WHEN** ela começa, **THEN** nenhum lutador tem bônus de traço, qualquer que seja a carta.
+17. **(R15) GIVEN** o round 2 no Terraço das Marés empatado, **WHEN** é refeito, **THEN** o round mostrado é de novo o 2, com maré média.
+18. **(A7) GIVEN** um lutador escondido no capim, **WHEN** o oponente chega a 4 m dele **OR** faltam 15 s para o fim do round, **THEN** ele deixa de estar escondido.
 
 ## Open Questions
 
@@ -266,4 +323,4 @@ The **dano_armadilha** values are defined as *(PROPOSTA)*:
 | Valores do clima na luta (Brasa ×0,75 na chuva etc.) e das armadilhas | `/balance-check` | MVP |
 | Sequências de estados por Local (tabela da regra 12) — conteúdo proposto | Level design (William + Claude) | MVP (ao menos 1 arena) |
 | A Central da Rede substitui o Pátio do Primeiro Eco ou são duas? | William | MVP |
-| Qual arena do protótipo é a do MVP (com armadilha + penhasco)? | William | MVP |
+| Quais Locais levam os 3 NPCs da escada do MVP (R9), e qual deles tem armadilha + penhasco? | William | MVP |

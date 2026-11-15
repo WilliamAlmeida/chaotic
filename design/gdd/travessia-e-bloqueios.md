@@ -1,6 +1,7 @@
 # Travessia e bloqueios
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Author**: William + Claude (`/design-system`)
 > **Last Updated**: 2026-11-15
 > **Last Verified**: 2026-11-15
@@ -32,7 +33,7 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 
 1. | Bloqueio | Abre com | Alternativa | Resultado | Persistência |
    |---|---|---|---|---|
-   | Espinheiro seco | incendiar | quebrar (mais lento: 2 usos) | passagem livre; capim/espinho queimado | permanente |
+   | Espinheiro seco | incendiar | quebrar (mais lento: 2 usos) | passagem livre; espinho queimado (o capim queimado em volta é vegetação e volta ao recarregar a região, R13) | permanente |
    | Rocha rachada | quebrar | — | passagem livre | permanente |
    | Poço seco | encharcar | — | o poço enche e vira plataforma flutuante (alcança uma borda) | permanente |
    | Borda alta (2–4 m) | saltar_alto | erguer (pilar de 2 m como degrau) | o explorador sobe | — (efeito no explorador / pilar temporário) |
@@ -42,15 +43,20 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 
 2. **Alternativas** (decisão de 2026-11-15): alguns bloqueios aceitam **dois** efeitos (tabela acima). A alternativa
    pode ser mais cara (ex.: quebrar espinheiro pede 2 usos).
-3. **Abrir**: o explorador mira o bloqueio (visor, `camera-terceira-pessoa.md`) e usa o eco ativo (LB / Q;
-   `poderes-assinatura.md`). O efeito acontece no ponto da mira dentro do alcance do eco (12 m). Se o efeito não
-   serve para aquele bloqueio, o eco acontece mesmo assim (recarga de 3 s), nada abre e o jogo mostra o ícone do
-   efeito certo.
+3. **Abrir**: o explorador mira o bloqueio (visor no centro horizontal, a 40% da altura, `camera-terceira-pessoa.md`;
+   A2) e usa o eco ativo (LB / Q; `poderes-assinatura.md`). O efeito acontece no ponto da mira dentro do alcance do
+   eco (12 m, valor definido em `poderes-assinatura.md`; A3). Se o efeito não serve para aquele bloqueio, o eco
+   acontece mesmo assim (recarga de 3 s), nada abre e o jogo mostra o ícone do efeito certo.
+   - **Estímulo** (A3): abrir um bloqueio com um eco emite **só o estímulo do eco**: um único estímulo, do tipo
+     **elemento**, com origem no **ponto do eco** (não no explorador). O bloqueio não emite um segundo estímulo. A dona
+     do contrato de estímulos é `provocacao-e-estimulos.md`.
 4. **Efeitos de movimento** (saltar_alto, investir, planar) agem **no explorador**: o eco é usado na direção da mira e
    desloca o explorador; não há "abrir" — o bloqueio continua lá e só é atravessado.
 5. **Persistência** (decisão de 2026-11-15): espinheiro queimado, rocha quebrada, poço cheio e vento parado ficam
    assim para sempre (salvos com a região, `fluxo-de-cenas.md` regra 10). Ponte (8 s), pilar erguido (8 s) e névoa
-   aberta (30 s) são temporários.
+   aberta (30 s, valor definido em `poderes-assinatura.md`; A3) são temporários. **Voltam quando a região é
+   recarregada**: o capim queimado em volta de um bloqueio, que é vegetação e não bloqueio (R13), e as armadilhas
+   naturais de uso único (A3, `provocacao-e-estimulos.md`). Só os caminhos abertos persistem.
 6. **Pistas** (decisão de 2026-11-15): todo bloqueio tem a **marca dourada** de acionável. Mirando nele (até 15 m),
    aparece o **ícone do(s) efeito(s)** que o abrem; o ícone fica **verde** se um dos ecos equipados serve e **branco**
    se nenhum serve ainda.
@@ -71,8 +77,9 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 **Criaturas e bloqueios**
 
 12. Criaturas selvagens também usam poderes no mundo (`ia-de-criatura.md`): uma criatura de Brasa pode **queimar um
-    espinheiro** sozinha. O resultado vale igual (o caminho abre e persiste). Isso é desejado: observar a criatura
-    também ensina o que o poder faz.
+    espinheiro** sozinha. O poder de uma criatura selvagem **aplica o uso de terreno no mundo**, como na luta (R13). O
+    resultado vale igual (o caminho abre e persiste). Isso é desejado: observar a criatura também ensina o que o poder
+    faz. Abrir assim **não emite estímulo**: poderes de criaturas não são estímulos para outras criaturas no MVP (A5).
 
 ### States and Transitions
 
@@ -87,10 +94,11 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 | Sistema | Direção | Dados |
 |---|---|---|
 | Poderes-assinatura | → Travessia | efeito de terreno/movimento do eco, ponto da mira, alcance |
-| Movimento do explorador | ↔ Travessia | escalada ≤ 1,8 m, água funda, quedas; os efeitos de movimento deslocam o explorador |
-| Câmera | → Travessia | mira (visor) para mostrar o ícone do bloqueio |
-| Provocação | Travessia → Provocação | abrir um bloqueio emite estímulo (elemento / estrondo) |
-| IA de criatura | → Travessia | criaturas também podem abrir bloqueios com seus poderes |
+| Movimento do explorador | ↔ Travessia | escalada ≤ 1,8 m, água funda, quedas; os efeitos de movimento deslocam o explorador; capim em chamas tira 10 de Fôlego/s (R13) |
+| Câmera | → Travessia | mira (visor a 40% da altura, A2) para mostrar o ícone do bloqueio |
+| Provocação | Travessia → Provocação | abrir com um eco emite só o estímulo do eco: 1, tipo elemento, no ponto do eco (A3); criatura que abre não emite (A5) |
+| IA de criatura | → Travessia | criaturas também podem abrir bloqueios com seus poderes (uso de terreno no mundo, R13) |
+| Percepção e furtividade | ← Travessia | capim em chamas ou queimado e névoa aberta não escondem (R13) |
 | Fluxo de cenas / Save | ↔ Travessia | estado permanente dos bloqueios por região |
 | Progressão de regiões (Alpha) | Travessia → Progressão | quais regiões são alcançáveis com quais ecos |
 | HUD de exploração | Travessia → HUD | ícone do efeito (verde/branco) ao mirar |
@@ -140,17 +148,27 @@ The **custo_alternativa** rule is defined as:
 - **If um bloqueio permanente for aberto e o jogador for derrotado em seguida**: continua aberto (persistência por
   região não depende de chegar a um Nó; é salva ao descarregar a região).
 - **If o eco usado não alcançar o bloqueio (> 12 m)**: o efeito acontece no limite do alcance; o bloqueio não abre.
+- **If o explorador incendiar um espinheiro com capim em volta**: o capim pega fogo. Capim em chamas é perigo do
+  ambiente e tira **10 de Fôlego por segundo** de quem está dentro; em chamas ou queimado, **não esconde** (R13;
+  `movimento-do-explorador.md`, `percepcao-e-furtividade.md`).
+- **If a região for recarregada depois de um incêndio**: o espinheiro continua aberto (é bloqueio, persiste); o capim
+  queimado em volta voltou (é vegetação, R13).
+- **If uma armadilha natural de uso único já tiver disparado**: volta quando a região é recarregada (A3).
+- **If o explorador abrir um bloqueio com um eco**: sai um só estímulo, o do eco (tipo elemento, no ponto do eco); o
+  bloqueio não emite outro (A3).
+- **If a névoa estiver aberta por um eco e o explorador estiver dentro dela**: a névoa aberta não esconde (R13).
 - **If um bloqueio aceitar dois efeitos e o jogador usar um de cada** (ex.: 1 quebrar + 1 incendiar no espinheiro):
   o incendiar abre (efeito principal), independente do quebrar anterior.
 
 ## Dependencies
 
 - **Depende de**: Movimento do explorador (dura), Poderes-assinatura (dura).
-- **Dependem deste**: Progressão de regiões (Alpha, dura), Onboarding (VS: o primeiro bloqueio ensina o eco),
-  HUD de exploração (ícones).
-- **Usa**: Câmera (mira), Provocação (estímulo ao abrir), IA de criatura (criaturas abrem bloqueios), Fluxo/Save
-  (persistência).
-- **Bidirecionalidade**: `poderes-assinatura.md` e `movimento-do-explorador.md` já citam a Travessia.
+- **Dependem deste**: Progressão de regiões (Alpha, dura), Onboarding (VS: o primeiro bloqueio ensina o eco).
+  **Usa este**: HUD de exploração (ícones; A1).
+- **Usa**: Câmera (mira no visor), Provocação (contrato de estímulo do eco, A3), IA de criatura (criaturas abrem
+  bloqueios, R13), Fluxo/Save (persistência).
+- **Bidirecionalidade** (A1): `poderes-assinatura.md` e `movimento-do-explorador.md` citam a Travessia;
+  `hud-exploracao.md` a lista como fonte do ícone do bloqueio.
 
 ## Visual/Audio Requirements
 
@@ -188,10 +206,16 @@ The **custo_alternativa** rule is defined as:
 | `design/gdd/movimento-do-explorador.md` | Escalada 1,8 m, água funda, quedas, planar |
 | `design/gdd/fluxo-de-cenas.md` | Persistência de caminhos abertos |
 | `design/gdd/game-concept.md` | MVP: "um poder multiuso que abre um caminho"; antipilar de mundo contínuo |
+| `design/gdd/provocacao-e-estimulos.md` | Estímulo do eco (A3); armadilhas naturais de uso único (A3) |
+| `design/gdd/ia-de-criatura.md` | Criaturas aplicam o uso de terreno no mundo (R13) |
+| `design/gdd/percepcao-e-furtividade.md` | Capim em chamas ou queimado e névoa aberta não escondem (R13) |
+| `design/gdd/camera-terceira-pessoa.md` | Visor a 40% da altura (A2) |
+| `design/gdd/hud-exploracao.md` | Ícone do efeito no bloqueio |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R13, A1, A2, A3, A5 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–8 automatizáveis; 9–10 playtest.
+> Lente de QA (lean, Section H) aplicada. 1–8 e 11–13 automatizáveis; 9–10 playtest.
 
 1. **GIVEN** um espinheiro seco, **WHEN** o explorador usa um eco de incendiar mirando nele a até 12 m, **THEN** ele queima e a passagem abre.
 2. **GIVEN** o mesmo espinheiro, **WHEN** o explorador usa quebrar uma vez, **THEN** não abre; **AND** com o segundo uso, abre.
@@ -203,6 +227,9 @@ The **custo_alternativa** rule is defined as:
 8. **GIVEN** os dados de uma região, **WHEN** a validação de alcance roda, **THEN** nenhum bloqueio exige mais que o alcance do seu efeito.
 9. **GIVEN** o bosque do MVP, **WHEN** um jogador novo chega ao espinheiro obrigatório, **THEN** a criatura de Brasa que o abre já está escaneável antes dele.
 10. **(interação) GIVEN** uma criatura de Brasa usando a Rajada perto de um espinheiro seco, **WHEN** o efeito acontece, **THEN** o espinheiro queima e o caminho abre como se fosse o jogador.
+11. **(A3) GIVEN** um espinheiro seco, **WHEN** o explorador o abre com um eco de incendiar, **THEN** é emitido exatamente 1 estímulo, do tipo elemento, com origem no ponto do eco.
+12. **(R13) GIVEN** um espinheiro queimado com capim queimado em volta, **WHEN** a região é recarregada, **THEN** o espinheiro continua aberto e o capim voltou.
+13. **(A3) GIVEN** uma armadilha natural de uso único já disparada, **WHEN** a região é recarregada, **THEN** ela está pronta de novo.
 
 ## Open Questions
 

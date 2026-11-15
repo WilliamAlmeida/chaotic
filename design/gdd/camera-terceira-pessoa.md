@@ -13,10 +13,11 @@ verified-by: William
 > This records what the code **does**; intent marked `INTENT UNKNOWN` below was
 > inferred, not confirmed by the author. Where this document and the code
 > disagree, do not assume the document is the requirement.
-> A colisão, os modos Explorar e Mirar e a trava em criaturas no mundo são **design novo**
-> (decisões de 2026-11-15), ainda não implementados.
+> A colisão, os modos Explorar e Mirar, o visor do scanner e a trava em criaturas no mundo são
+> **design novo** (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: Leitura no Grande, Fluidez no Pequeno (ver o aviso dos golpes); O Lugar Luta Junto (cavernas e penhascos legíveis)
 
@@ -24,8 +25,8 @@ verified-by: William
 
 A câmera em terceira pessoa acompanha o explorador no mundo e o monstro na Rede, em três modos
 (**Explorar**, **Mirar o scanner** e **Luta**). Ela segue o personagem com suavização, pode travar
-num alvo (o inimigo na luta, uma criatura no mundo) e nunca fica atrás de paredes: aproxima-se em
-espaços fechados e deixa transparentes os obstáculos finos.
+num alvo (o inimigo na luta, uma criatura no mundo), define o **visor do scanner** e nunca fica atrás
+de paredes: aproxima-se em espaços fechados e deixa transparentes os obstáculos finos.
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Entrada e controle`
 
@@ -35,9 +36,9 @@ A câmera é o olho do jogador. Na luta, ela mantém o oponente enquadrado para 
 grandes esteja sempre à vista; no mundo, ela se aproxima para explorar e passa para cima do ombro quando
 o jogador mira o scanner. O protótipo já tem a câmera da luta (orbital, sobre o ombro, com trava no
 inimigo). Este GDD documenta essa câmera e acrescenta o que a exploração exige: colisão com o cenário
-(cavernas, pilares, penhascos), um modo por atividade e a trava em criaturas para observá-las. O
-jogador sente a câmera diretamente: se ela erra, o aviso some, a criatura sai de vista e a caverna
-vira um borrão de parede.
+(cavernas, pilares, penhascos), um modo por atividade, o visor do scanner e a trava em criaturas para
+observá-las. O jogador sente a câmera diretamente: se ela erra, o aviso some, a criatura sai de vista e
+a caverna vira um borrão de parede.
 
 ## Detailed Design
 
@@ -47,30 +48,32 @@ vira um borrão de parede.
 2. **Seguir.** O pivô segue a posição **interpolada** do personagem (passo de física interpolado), com suavização exponencial (Formulas). Isso deixa a câmera lisa em 60, 120 e 144 Hz. *(implementado)*
 3. **Enquadramento sobre o ombro.** A câmera fica atrás e um pouco à direita do pivô, com distância, deslocamento e FOV definidos pelo **modo** (regra 6). *(Luta implementada: 7,5 m atrás, 0,8 m à direita, FOV 70°)*
 4. **Giro e inclinação.** Mouse e analógico direito giram (yaw) e inclinam (pitch); a inclinação é limitada a −1,1–0,25 rad (`entrada-e-controle.md`). *(mouse implementado)*
-5. **Trava.** Tab / R3 alterna entre câmera **travada** e **livre**. Travada, o giro se alinha ao alvo com suavização e só a inclinação responde à entrada. *(implementado na luta)*
+5. **Trava.** **Tab / R3 alterna entre câmera travada e livre nos dois contextos** (Rede e Exploração) (R3). Travada, o giro se alinha ao alvo com suavização e só a inclinação responde à entrada. *(implementado na luta)*
    - **Na luta**, o alvo é o oponente; a trava só segue um alvo **vivo** e a mais de **1 m** (perto demais, o giro para de se alinhar para não girar loucamente). A luta começa **travada**. *(implementado)*
-   - **No mundo** (novo): travar prende na **criatura visível mais próxima do centro da tela**, dentro de 25 m e a até 30° do centro. Sem candidata, nada acontece. A trava solta se a criatura passar de 30 m, ficar 2 s fora de vista ou se o jogador apertar de novo.
+   - **No mundo** (novo): travar prende na **criatura visível mais próxima do visor do scanner** (regra 9), dentro de 25 m e a até 30° do visor (A2). As candidatas vêm da lista de criaturas ativas da IA de criatura (A1). Sem candidata, nada acontece. A trava solta se a criatura passar de 30 m, ficar 2 s fora de vista ou se o jogador apertar de novo.
 6. **Modos** (novo, decisão de 2026-11-15):
 
    | Modo | Quando | Distância | Deslocamento lateral | FOV | Inclinação inicial |
    |---|---|---|---|---|---|
-   | Explorar | Exploração, sem mirar | 5,0 m | 0,6 m | 70° | −0,25 rad |
+   | Explorar | Exploração (campo ou Salão), sem mirar | 5,0 m | 0,6 m | 70° | −0,25 rad |
    | Mirar | Exploração, segurando Mirar (LT / botão direito) | 2,5 m | 0,7 m | 55° | mantém a atual |
    | Luta | Na Rede | 7,5 m | 0,8 m | 70° | −0,32 rad |
 
    A troca de modo é suave (Formulas). Entrar em Mirar não altera o giro: a câmera aproxima-se no mesmo ângulo.
 7. **Colisão** (novo; revisto pelo protótipo do scan em 2026-11-15: **transparência primeiro**, a aproximação só para o terreno):
-   - **Obstáculos** (pilares, troncos, rochas, estruturas) que ficam entre a câmera e o personagem ficam **semitransparentes** (~25% de opacidade), sem mover a câmera — no playtest, a câmera se aproximando de obstáculos deu "muita movimentação".
-   - Só o **terreno** (chão, paredes e teto de caverna, encostas) **empurra a câmera para frente**, para o ponto livre mais distante entre o pivô e a posição desejada, menos uma margem. Ao sair da obstrução, a câmera volta à distância do modo com suavização.
+   - **Obstáculos finos** (pilares, troncos, rochas, estruturas) que ficam entre a câmera e o personagem ficam **semitransparentes** (~25% de opacidade), sem mover a câmera — no playtest, a câmera se aproximando de obstáculos deu "muita movimentação".
+   - **Marca "fino"** (A3): um obstáculo é fino quando o seu nó está no **grupo `fino`** do Godot. Este GDD é o dono da definição; as Arenas e as regiões só aplicam o grupo aos seus obstáculos.
+   - Só o **terreno** (chão, paredes e teto de caverna, encostas), isto é, todo colisor de cenário **fora** do grupo `fino`, **empurra a câmera para frente**, para o ponto livre mais distante entre o pivô e a posição desejada, menos uma margem. Ao sair da obstrução, a câmera volta à distância do modo com suavização.
    - A colisão nunca deixa a câmera a menos de **1,2 m** do pivô; abaixo disso, o personagem fica semitransparente para não tapar a tela.
 8. **Mouse.** Na luta e na exploração o cursor fica capturado; menus, a pausa e o fim da luta soltam o cursor. *(implementado na luta)*
+9. **Visor do scanner** (novo, A2). No contexto Exploração (modos Explorar e Mirar), o **visor** é o ponto da tela no **centro horizontal, a 40% da altura** (de cima para baixo). A Câmera é a dona dessa definição: o raio do scanner sai da câmera passando pelo visor, a HUD desenha o retículo nesse ponto e a trava no mundo usa o visor como centro de referência (regra 5). O enquadramento sobre o ombro dos modos Explorar e Mirar é ajustado para que o que está à frente do explorador caia no visor.
 
 ### States and Transitions
 
 | Estado | Entra quando | Sai quando |
 |---|---|---|
 | Explorar, livre | Região ou Salão carregados | Segurar Mirar; travar; Luta |
-| Explorar, travada | Tab/R3 com criatura candidata | Tab/R3; criatura a > 30 m ou 2 s fora de vista |
+| Explorar, travada | Tab/R3 com criatura candidata perto do visor (R3, A2) | Tab/R3; criatura a > 30 m ou 2 s fora de vista |
 | Mirar | Segurar Mirar | Soltar Mirar |
 | Luta, travada | Início da luta (padrão) | Tab/R3 |
 | Luta, livre | Tab/R3 na luta | Tab/R3 |
@@ -81,11 +84,13 @@ Mirar mantém a trava se ela estiver ativa (útil para escanear uma criatura tra
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Entrada e controle | Entrada → Câmera | deslocamento do mouse, eixo do analógico direito, alternar trava, segurar Mirar |
+| Entrada e controle | Entrada → Câmera | deslocamento do mouse, eixo do analógico direito, alternar trava (Tab / R3 nos dois contextos, R3), segurar Mirar |
 | Movimento do explorador / Combate | Câmera → Movimento | frente e direita da câmera no plano (o movimento é relativo à câmera) |
-| Scan por observação | Câmera → Scan | modo Mirar ativo; criatura travada; raio do centro da tela |
+| Scan por observação | Câmera → Scan | modo Mirar ativo; criatura travada; raio que passa pelo visor (A2) |
+| IA de criatura | IA → Câmera | lista de criaturas ativas, candidatas à trava no mundo (A1) |
+| HUD de exploração | Câmera → HUD | posição do visor (centro horizontal, 40% da altura) para o retículo (A2) |
 | Percepção e furtividade | — | nenhum dado: a câmera não revela criaturas escondidas (a regra de visibilidade é da Percepção) |
-| Arenas e locais vivos / Regiões | Cenário → Câmera | obstáculos com a marca "fino" e colisores de cenário |
+| Arenas e locais vivos / Regiões | Cenário → Câmera | obstáculos no grupo `fino` (A3) e colisores de cenário |
 | Fluxo de cenas | Fluxo → Câmera | modo inicial ao carregar (Explorar ou Luta) |
 
 ## Formulas
@@ -144,13 +149,29 @@ The **distancia_colisao** formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| distancia_livre | float (m) | 0–distância do modo | calculated | do pivô até o primeiro obstáculo **não fino** no caminho da câmera (teste de esfera de raio 0,3 m) |
+| distancia_livre | float (m) | 0–distância do modo | calculated | do pivô até o primeiro obstáculo **fora do grupo `fino`** (A3) no caminho da câmera (teste de esfera de raio 0,3 m) |
 | margem | float (m) | 0,1–0,5 | data file | folga para a lente não encostar (proposta 0,25) |
 | distancia_min | float (m) | 0,8–2,0 | data file | aproximação máxima (proposta 1,2) |
 | k_retorno | float (1/s) | 2–10 | data file | rapidez da volta à distância do modo (proposta 4) |
 
 **Output Range:** de 1,2 m até a distância do modo. Encurtar é imediato (nunca mostra o outro lado da parede); voltar é suave (sem "soco" de zoom).
 **Example:** modo Explorar (5,0 m) com parede a 3,0 m → distância 2,75 m na hora; a parede sai do caminho → volta a 5,0 m em cerca de 0,75 s (95%).
+
+---
+
+The **posicao_visor** formula is defined as (A2):
+
+`visor = (largura_tela × visor_x; altura_tela × visor_y)`; o raio do scanner é `project_ray_normal(visor)` a partir da câmera
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| visor_x | float | 0,5 (fixo) | constant | centro horizontal |
+| visor_y | float | 0,35–0,5 | data file | fração da altura, medida de cima (decidido 0,40, A2) |
+| largura_tela, altura_tela | int (px) | — | calculated | tamanho da viewport |
+
+**Output Range:** um ponto da tela; em 1920 × 1080 com 0,40 → (960; 432).
+**Example:** a trava no mundo mede o ângulo de cada candidata em relação ao raio que passa por (960; 432), não pelo centro geométrico (960; 540).
 
 > **Lente de sistemas (lean, Section D):** limites conferidos. `distancia_livre` 0 (pivô dentro do cenário) resulta em 1,2 m com o personagem semitransparente (regra 7). Trava com o alvo exatamente sobre o personagem (distância 0) já é tratada pelo limite de 1 m. Nenhum laço de realimentação.
 
@@ -159,50 +180,65 @@ The **distancia_colisao** formula is defined as:
 - **If o alvo travado da luta morrer**: o giro para de seguir e fica onde está; o jogador destrava manualmente *(implementado)*.
 - **If o oponente encostar no jogador (menos de 1 m)**: o giro congela até eles se afastarem *(implementado)*, evitando giros de 180° num quadro.
 - **If a câmera ficar entre duas paredes muito próximas (corredor de caverna)**: a distância cai até 1,2 m; abaixo disso o personagem fica semitransparente e a câmera não atravessa a parede.
-- **If um obstáculo fino e uma parede estiverem no caminho**: o fino fica transparente e a parede empurra a câmera.
+- **If um obstáculo fino e uma parede estiverem no caminho**: o fino (grupo `fino`, A3) fica transparente e a parede empurra a câmera.
+- **If um obstáculo de cenário não estiver no grupo `fino`**: é tratado como terreno e empurra a câmera (A3); marcar o grupo é responsabilidade de quem monta a Arena ou a região.
 - **If o jogador travar no mundo sem nenhuma criatura candidata**: nada acontece e um som curto de "sem alvo" toca.
+- **If duas candidatas estiverem à mesma distância angular do visor**: trava na mais próxima do explorador.
 - **If a criatura travada se esconder no capim ou na névoa** (Percepção): conta como "fora de vista"; após 2 s a trava solta. A câmera não marca a posição de uma criatura escondida.
+- **If a criatura travada sair de cena** (a Arisca que passa de 30 m é removida, `ia-de-criatura.md`): a trava solta na hora.
 - **If o jogador soltar Mirar com a trava ativa**: volta ao modo Explorar mantendo a trava.
+- **If o jogador apertar Tab no campo**: a câmera alterna a trava; Tab não abre a Pasta nem o Ecodex no campo (R3; Ecodex = I / Back).
 - **If um voador da luta subir alto** (4,6 m): o pivô sobe junto; a inclinação pode precisar olhar para baixo até −1,1 rad. *(INTENT UNKNOWN: hoje não há ajuste de inclinação automático para o voo alto.)*
 - **If o mouse estiver solto** (menu, pausa): a câmera não responde ao mouse.
 
 ## Dependencies
 
+Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma opcional. A coluna **Depends On** de `systems-index.md` é a referência.
+
 - **Depende de**: Entrada e controle (mouse, analógico direito, trava, Mirar).
-- **Dependem deste**: Movimento do explorador e Combate na Rede (direção relativa à câmera), Scan por observação (modo Mirar e trava), HUD (o retículo do scanner segue o centro da tela).
-- **Usa do cenário**: marca "fino" nos obstáculos (Arenas e locais vivos, regiões) e os colisores do cenário.
-- **Bidirecionalidade**: `entrada-e-controle.md` já lista a Câmera como dependente.
+- **Usa** (A1): IA de criatura (lista de candidatas à trava no mundo); cenário (grupo `fino` nos obstáculos aplicado pelas Arenas e regiões, A3, e os colisores do cenário); Fluxo de cenas (modo inicial).
+- **Dependem deste**: Movimento do explorador e Combate na Rede (direção relativa à câmera).
+- **Usam este**: Scan por observação (modo Mirar, trava e raio do visor), HUD de exploração (o retículo é desenhado no visor, A2).
+- **Bidirecionalidade**: `entrada-e-controle.md` lista a Câmera como dependente; `ia-de-criatura.md`, `arenas-e-locais-vivos.md`, `scan-por-observacao.md` e `hud-exploracao.md` citam a Câmera.
 
 ## Game Feel
 
 - A câmera nunca dá tranco: toda mudança de distância é suavizada, **exceto** encurtar por colisão (imediato, para não mostrar o outro lado de uma parede).
 - Entrar em Mirar deve ser **rápido** (95% em 0,25 s): o jogador aperta LT e já está mirando.
 - Na luta, o oponente fica sempre enquadrado enquanto travada; o aviso no chão dos golpes grandes deve caber na tela na distância de 7,5 m.
+- O visor fica um pouco acima do centro (40% da altura) para a criatura observada não ficar escondida atrás do explorador sobre o ombro (A2).
 
 ## Cross-References
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/entrada-e-controle.md` | Eixos e botões da câmera; curva do analógico; limites de inclinação |
+| `design/gdd/entrada-e-controle.md` | Eixos e botões da câmera; curva do analógico; limites de inclinação; Tab / R3 nos dois contextos (R3) |
 | `design/gdd/fluxo-de-cenas.md` | Modo inicial ao carregar Região, Salão ou Luta |
+| `design/gdd/scan-por-observacao.md` | Raio do scanner pelo visor; marcação e acompanhamento (A2) |
+| `design/gdd/hud-exploracao.md` | Retículo desenhado no visor (A2) |
+| `design/gdd/ia-de-criatura.md` | Lista de criaturas candidatas à trava; criatura que sai de cena (A1, A5) |
+| `design/gdd/arenas-e-locais-vivos.md` | Aplica o grupo `fino` aos obstáculos (A3) |
 | `design/gdd/game-concept.md` | Cavernas e penhascos; risco "cavernas e penhascos quebram a câmera" |
 | `design/gdd/systems-index.md` | Risco alto: Câmera / Movimento do explorador |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R3, A1, A2, A3 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. Os critérios 1–3 e 7 pedem teste automatizado; 4–6 e 8–11 pedem captura de tela ou playtest.
+> Lente de QA (lean, Section H) aplicada. Os critérios 1–3, 7 e 12 pedem teste automatizado; 4–6, 8–11 e 13 pedem captura de tela ou playtest.
 
 1. **GIVEN** o personagem parado a 1 m do pivô, **WHEN** passam 0,3 s com k_seguir = 10, **THEN** o pivô percorreu 95% (±2%) da distância, a 60 Hz e a 144 Hz.
 2. **GIVEN** a luta travada com o oponente a 90° e a 5 m, **WHEN** passam 0,2 s, **THEN** a câmera girou entre 54° e 60°.
 3. **GIVEN** a luta travada com o oponente a 0,8 m, **WHEN** o oponente circula o jogador, **THEN** o giro não muda.
 4. **GIVEN** o modo Explorar numa caverna com o teto a 3 m atrás da câmera, **WHEN** o jogador anda, **THEN** a câmera nunca mostra o lado de fora da rocha e fica a pelo menos 1,2 m do pivô.
-5. **GIVEN** um pilar fino entre a câmera e o personagem, **WHEN** o jogador para atrás dele, **THEN** o pilar fica semitransparente e a câmera não se move.
+5. **GIVEN** um pilar no grupo `fino` entre a câmera e o personagem, **WHEN** o jogador para atrás dele, **THEN** o pilar fica semitransparente e a câmera não se move (A3).
 6. **GIVEN** o modo Explorar, **WHEN** o jogador segura Mirar, **THEN** em até 0,25 s a câmera está a 2,5 m (±5%) com FOV 55° (±1°), no mesmo ângulo.
 7. **GIVEN** a câmera empurrada para 2,75 m por uma parede, **WHEN** a parede sai do caminho, **THEN** a câmera volta a 5,0 m em cerca de 0,75 s, sem salto.
-8. **GIVEN** duas criaturas visíveis, uma a 10° e outra a 25° do centro da tela, ambas a 15 m, **WHEN** o jogador aperta Tab/R3 no mundo, **THEN** a trava prende na de 10°.
+8. **GIVEN** duas criaturas visíveis, uma a 10° e outra a 25° do **visor**, ambas a 15 m, **WHEN** o jogador aperta Tab/R3 no mundo, **THEN** a trava prende na de 10° (R3, A2).
 9. **GIVEN** uma criatura travada no mundo, **WHEN** ela entra no capim e some por 2 s, **THEN** a trava solta.
 10. **GIVEN** o início de uma luta, **WHEN** a câmera é criada, **THEN** ela está travada no oponente, a 7,5 m, com FOV 70°.
 11. **(interação) GIVEN** uma criatura travada no mundo, **WHEN** o jogador segura Mirar e Escanear, **THEN** a mira fica sobre a criatura travada e o scan recebe essa criatura como alvo.
+12. **GIVEN** a viewport em 1920 × 1080 no contexto Exploração, **WHEN** o raio do scanner é calculado, **THEN** ele passa pelo ponto (960; 432) da tela, e o retículo da HUD está nesse ponto (A2).
+13. **GIVEN** uma rocha de cenário fora do grupo `fino` entre a câmera e o personagem, **WHEN** o jogador para atrás dela, **THEN** a câmera é empurrada para frente e a rocha não fica transparente (A3).
 
 ## Open Questions
 

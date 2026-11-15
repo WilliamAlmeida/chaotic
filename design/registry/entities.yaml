@@ -130,6 +130,9 @@ formulas:
     referenced_by:
       - design/gdd/tempo-e-clima.md
       - design/gdd/atributos-e-estado.md   # o índice alimenta o estado auge no mundo
+      - design/gdd/ia-de-criatura.md        # auge = índice 2 (R8: a fúria não dá mais auge)
+      - design/gdd/scan-por-observacao.md   # a carta grava o estado do instante (R11)
+      - design/gdd/percepcao-e-furtividade.md
     variables:
       - periodo_atual
       - clima_atual
@@ -137,9 +140,9 @@ formulas:
       - climas_favoritos
     output_range: [0, 2]
     expression: "[periodo_atual in periodos_favoritos] + [clima_atual in climas_favoritos]"
-    notes: "Lido pela IA de criatura como uma das condições do auge. Espécie sem favoritos sempre 0."
+    notes: "Lido pela IA de criatura: auge = índice 2. Toda espécie tem ao menos 1 período e 1 clima favoritos (R8), então o índice 2 é sempre alcançável."
     added: 2026-11-15
-    revised: ""
+    revised: "2026-11-15"  # R8: a fúria saiu da condição de auge
 
 # Example:
 #
@@ -202,6 +205,29 @@ constants:
       - design/gdd/combate-na-rede.md
     value: 0.1
     unit: fração de atributos (não acumula)
+    notes: "Avaliado uma vez no início da luta pelo estado inicial do Local; Local sem traços não dá bônus (R14). Soma com o Teste de Ânimo até bonus_luta_max."
+    added: 2026-11-15
+    revised: "2026-11-15"
+  - name: bonus_luta_max
+    status: active
+    source: design/gdd/atributos-e-estado.md
+    referenced_by:
+      - design/gdd/atributos-e-estado.md
+      - design/gdd/scan-por-observacao.md
+      - design/gdd/combate-na-rede.md
+      - design/gdd/hud-luta.md
+    value: 0.1
+    unit: teto da soma de bônus de traço + Teste de Ânimo (R8)
+    added: 2026-11-15
+  - name: alcance_eco
+    status: active
+    source: design/gdd/poderes-assinatura.md
+    referenced_by:
+      - design/gdd/poderes-assinatura.md
+      - design/gdd/travessia-e-bloqueios.md
+      - design/gdd/provocacao-e-estimulos.md
+    value: 12
+    unit: metros
     added: 2026-11-15
   - name: deck_min
     status: active

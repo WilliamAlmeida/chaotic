@@ -15,15 +15,17 @@ verified-by: William
 > disagree, do not assume the document is the requirement.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: Leitura no Grande, Fluidez no Pequeno
 
 ## Summary
 
-A HUD da luta mostra os dois lutadores (retrato 3D, Energia com rastro de dano, escudo, cargas de Cântico), o
-cronômetro, a mão de 3 cartas com recarga e o selo ATIVA, o painel e o ritmo do Cântico, o combo, os banners e o
-resultado. O desenho novo acrescenta o **placar de rounds**, a **assinatura** no LT/L3, a **prévia da próxima carta**,
-o **estado** do lutador e os avisos de **arena**.
+A HUD da luta mostra os dois lutadores (retrato 3D, Energia com rastro de dano, escudo), o cronômetro, a mão de 3
+cartas com recarga e o selo ATIVA, o combo, os banners e o resultado. O desenho novo acrescenta o **placar de rounds**,
+a **assinatura** no LT/L3, a **prévia da próxima carta**, os selos do **Teste de Ânimo** (INSPIRADO / ABALADO) e de
+**traço**, o aviso de **round refeito** e os avisos de **arena**. As cargas, o painel e o ritmo do Cântico existem no
+protótipo, mas são recurso de Vertical Slice e ficam fora da HUD do MVP (A4).
 
 > **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Combate na Rede, Cartas de Ataque e mão`
 
@@ -40,47 +42,62 @@ tempo no centro. Este GDD documenta o que existe e lista o que os sistemas novos
 **Implementado**
 
 1. **Painéis dos lutadores** (topo, esquerda e direita): retrato 3D animado do monstro, nome, facção, **Energia em barra
-   inclinada com rastro de dano** (a parte perdida some devagar), **escudo** e **cargas de Cântico** (símbolos).
+   inclinada com rastro de dano** (a parte perdida some devagar) e **escudo**. As **cargas de Cântico** (símbolos) só
+   aparecem no Vertical Slice; no MVP a luta não tem Cântico (A4).
 2. **Cronômetro** octogonal no topo, centro.
 3. **Mão de 3 cartas** (inferior, centro): cada carta com o botão (LB / Y / RB ou 1 / 2 / 3), recarga radial, estado
-   desabilitado (atordoado ou cantando) e o selo **ATIVA** quando a condição vale contra o oponente.
-4. **Painel de Cântico** e, ao cantar, o **ritmo** (sequência de 4 notas com as teclas/direções).
+   desabilitado (atordoado; no VS, também cantando) e o selo **ATIVA** quando a condição vale contra o oponente.
+4. **Painel de Cântico** e, ao cantar, o **ritmo** (sequência de 4 notas com as teclas/direções): *Vertical Slice*
+   (A4). Existe no protótipo e fica desligado no MVP.
 5. **Combo**: "N GOLPES – Boa Sequência!".
-6. **Banners**: Local (e "sorteado"), iniciativa, "Equipamentos revelados!", "LUTEM!", "VITÓRIA!"/"DERROTA", "Rajada de vento!".
-7. **Resultado**: vencedor, motivo, tempo; Revanche e Voltar (agora "Voltar ao Salão", `fluxo-de-cenas.md`).
-8. **Textos no mundo**: dano, "CRÍTICO", "Esquivou!", "Desafio!/Teste!/Falha!", "Atordoado!", "-1 carga".
+6. **Banners**: Local, iniciativa, "Equipamentos revelados!", "LUTEM!", "VITÓRIA!"/"DERROTA", "Rajada de vento!". O
+   banner do Local mostra o **Local sorteado** entre a carta de Local do jogador e a do oponente (R7,
+   `fluxo-de-cenas.md`); a Pré-luta já mostrou os dois candidatos.
+7. **Resultado**: vencedor, motivo, tempo; Revanche e Voltar (agora "Voltar ao Salão", `fluxo-de-cenas.md`). Abre
+   quando um lutador vence 2 rounds (R6). A Revanche sorteia o Local de novo (R7).
+8. **Textos no mundo**: dano, "CRÍTICO", "Esquivou!", "Desafio!/Teste!/Falha!", "Atordoado!"; "-1 carga" só no VS (A4).
 
 **Novo**
 
 9. **Placar de rounds** (●○ para cada lutador) junto ao cronômetro, que passa a contar **90 s por round**; intervalo
-   com "ROUND 2 — [mudança do Local]" (`combate-na-rede.md`, `arenas-e-locais-vivos.md`).
+   com "ROUND 2 — [mudança do Local]" (`combate-na-rede.md`, `arenas-e-locais-vivos.md`). Quando o estado do round
+   muda o clima lógico da arena, o banner diz isso (R14).
 10. **Assinatura**: ícone(s) do poder-assinatura ao lado da mão, com o botão LT (e L3) e recarga radial
     (`poderes-assinatura.md`).
 11. **Próxima carta**: mini-ícone ao lado da mão; "?" quando o descarte vai ser embaralhado (`cartas-e-mao.md`).
-12. **Estado do lutador**: selo "AUGE" ou "FERIDO" no painel quando o Teste de Ânimo dispara (`atributos-e-estado.md`);
-    selo de **traço** (+10%) no início da luta quando um traço da carta combina com a arena (`scan-por-observacao.md`).
-13. **Arena**: aviso no chão das armadilhas (0,5 s) e dos golpes grandes; texto "FORA!" no ring-out.
-14. **Ícones por dispositivo** em todos os botões mostrados (`entrada-e-controle.md`).
+12. **Teste de Ânimo**: selo **"INSPIRADO"** (+10%) ou **"ABALADO"** (−10%) no painel quando o Teste de Ânimo dispara,
+    até o fim do round (A3, `atributos-e-estado.md`). Os nomes ferida / normal / auge ficam só para o estado capturado
+    na carta, nunca para a luta (A3).
+13. **Selo de traço** (+10%): aparece **no início da luta** quando um traço da carta combina com o **estado inicial do
+    Local**, e **não some** durante a luta, mesmo que o round mude o clima (R14). Um Local sem traços declarados (ex.:
+    Central da Rede) nunca mostra o selo (R14). Com INSPIRADO e traço juntos, o painel mostra os dois selos, e o bônus
+    somado respeita o teto conjunto de +10% (R8).
+14. **Arena**: aviso no chão das armadilhas (0,5 s) e dos golpes grandes; texto "FORA!" no ring-out.
+15. **Ícones por dispositivo** em todos os botões mostrados (`entrada-e-controle.md`).
+16. **Round refeito** *(R15)*: banner "EMPATE — round refeito"; o intervalo mostra o **mesmo número de round** (ex.:
+    "ROUND 2" de novo) e o placar **não muda**.
 
 ### States and Transitions
 
 | Estado | Entra quando | Sai quando |
 |---|---|---|
-| Introdução (banners) | Luta carregada | "LUTEM!" |
+| Introdução (banners) | Luta carregada (Local já sorteado, R7) | "LUTEM!" |
 | Luta | "LUTEM!" / fim do intervalo | Fim do round |
 | Intervalo | Fim de round sem vencedor da luta | 3 s |
-| Resultado | Alguém com 2 rounds | Revanche / Voltar ao Salão |
+| Round refeito *(R15)* | Empate no fim do round (1ª vez) | 3 s, volta à Luta com o mesmo número de round |
+| Resultado | Alguém com 2 rounds (R6) | Revanche / Voltar ao Salão |
 
 ### Interactions with Other Systems
 
 | Sistema | Fornece à HUD |
 |---|---|
-| Combate na Rede | Energia, escudo, rounds, tempo, combo, textos, ring-out |
+| Combate na Rede | Energia, escudo, rounds, tempo, combo, textos, ring-out, empate e round refeito (R15) |
 | Cartas de Ataque e mão | cartas, recargas, ATIVA, próxima |
 | Poderes-assinatura | assinatura e recarga |
-| Atributos e estado | estado (auge/ferido), traço |
-| Cântico | cargas, ritmo |
-| Arenas | banners de Local, mudanças de round, avisos |
+| Atributos e estado | resultado do Teste de Ânimo (inspirado / abalado, A3), traço (R14) |
+| Cântico *(VS, A4)* | cargas, ritmo |
+| Arenas | banners de Local, mudanças de round (inclui clima lógico, R14), avisos |
+| Fluxo de cenas | Local sorteado (R7), Resultado |
 | Entrada | último dispositivo |
 
 ## Formulas
@@ -90,24 +107,36 @@ A HUD de luta não define regras numéricas; mostra as dos GDDs ligados. O **ras
 
 ## Edge Cases
 
-- **If os dois lutadores zerarem no mesmo quadro**: banner "EMPATE — round refeito" (`combate-na-rede.md`).
+- **If os dois lutadores zerarem no mesmo quadro, sofrerem ring-out no mesmo quadro, ou um sofrer KO e o outro
+  ring-out no mesmo quadro**: banner "EMPATE — round refeito", mesmo número de round, placar sem mudança (R15). No
+  segundo empate, a HUD mostra o vencedor do round pelo critério de desempate (`combate-na-rede.md`).
 - **If o lutador estiver atordoado**: as 3 cartas e a assinatura ficam com o véu de desabilitado.
 - **If a assinatura e uma carta ficarem prontas no mesmo quadro**: ambas animam; nenhuma prioridade visual.
 - **If o oponente estiver escondido no capim**: o painel dele continua visível (Energia), mas o retrato fica apagado.
-- **If o round mudar o Local** (ex.: maré sobe): o banner do intervalo diz o quê.
+  O retrato volta ao normal quando ele é revelado (a até 4 m, ou nos últimos 15 s do round; A7).
+- **If o round mudar o Local** (ex.: maré sobe, chuva começa): o banner do intervalo diz o quê; o selo de traço não
+  muda (R14).
+- **If o Teste de Ânimo disparar de novo num round refeito**: o selo do round anterior some no reinício e o novo
+  resultado aparece normalmente (R15).
+- **If a carta foi capturada ferida (traço Calejada)**: o Teste de Ânimo nunca dá ABALADO; uma falha não mostra selo
+  (neutro) (R8).
 
 ## Dependencies
 
-- **Depende de**: Combate na Rede, Cartas de Ataque e mão (duras); usa Poderes, Atributos, Cântico, Arenas, Entrada.
+- **Depende de** (duras): Combate na Rede, Cartas de Ataque e mão (A1: a HUD depende só dos sistemas centrais).
+- **Usa** (opcional): Poderes-assinatura, Atributos e estado, Arenas e locais vivos, Fluxo de cenas, Entrada e
+  controle; Cântico (VS, A4).
 - **Dependem deste**: Onboarding (VS), Acessibilidade (Alpha).
+- **Bidirecionalidade**: `combate-na-rede.md` e `cartas-e-mao.md` listam a HUD de luta como dependente "usa" (A1).
 
 ## Visual/Audio Requirements
 
 > `art-director` não consultado — Lean mode. Revisar manualmente antes da produção.
 
 - Mantém o conceito de GUI do protótipo (paleta por facção, ornamentos vetoriais, Cinzel/Rajdhani/Exo 2).
-- Placar de rounds e assinatura no mesmo idioma visual dos símbolos de Cântico (octógonos dourados).
-- Sons: carta pronta, assinatura pronta (mais grave), round ganho, "FORA!".
+- Placar de rounds e assinatura no mesmo idioma visual dos octógonos dourados do protótipo.
+- Selos INSPIRADO e ABALADO com cor e ícone distintos (não só texto), para leitura periférica.
+- Sons: carta pronta, assinatura pronta (mais grave), round ganho, "FORA!", empate.
 
 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:hud-luta` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
@@ -130,23 +159,29 @@ Este GDD **é** o requisito de UI da luta; a especificação de tela vem no `/ux
 | Documento | O que referencia |
 |---|---|
 | `docs/gui-conceito.md` | Layout, paleta, fontes, ícones, estados de carta |
-| `design/gdd/combate-na-rede.md` | Rounds, ring-out, textos |
+| `design/gdd/combate-na-rede.md` | Rounds, ring-out, textos, empate e round refeito (R15), esconderijo (A7) |
 | `design/gdd/cartas-e-mao.md` | Mão, próxima carta |
 | `design/gdd/poderes-assinatura.md` | Assinatura no LT/L3 |
-| `design/gdd/atributos-e-estado.md` | Estado na luta, Teste de Ânimo |
-| `design/gdd/arenas-e-locais-vivos.md` | Mudanças por round, armadilhas |
+| `design/gdd/atributos-e-estado.md` | Teste de Ânimo inspirado / abalado (A3), teto de +10% e Calejada (R8) |
+| `design/gdd/arenas-e-locais-vivos.md` | Mudanças por round e clima lógico (R14), armadilhas |
+| `design/gdd/fluxo-de-cenas.md` | Local sorteado (R7), Resultado ao vencer 2 rounds (R6) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R6, R7, R8, R14, R15, A1, A3, A4, A7 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–6 automatizáveis; 7 captura de tela.
+> Lente de QA (lean, Section H) aplicada. 1–6 e 8–11 automatizáveis; 7 captura de tela.
 
 1. **GIVEN** um lutador que perde 30 de Energia, **WHEN** o golpe acontece, **THEN** a barra cai na hora e o rastro desce até o novo valor.
 2. **GIVEN** uma carta com condição valendo contra o oponente, **WHEN** está na mão, **THEN** mostra o selo ATIVA.
 3. **GIVEN** o round 1 vencido pelo jogador, **WHEN** o intervalo começa, **THEN** o placar mostra ●○ para ele e o banner diz a mudança do Local.
 4. **GIVEN** a assinatura em recarga, **WHEN** a HUD é desenhada, **THEN** o ícone do LT mostra a recarga radial.
 5. **GIVEN** o monte com cartas, **WHEN** a HUD é desenhada, **THEN** a próxima carta aparece ao lado da mão; com o monte vazio, "?".
-6. **GIVEN** o Teste de Ânimo resultando em auge, **WHEN** dispara, **THEN** o painel mostra o selo "AUGE".
+6. **GIVEN** o Teste de Ânimo, **WHEN** dispara e passa, **THEN** o painel mostra o selo "INSPIRADO"; **WHEN** falha, **THEN** mostra "ABALADO"; nenhum selo diz "AUGE" ou "FERIDO" (A3).
 7. **GIVEN** capturas da luta em 1920×1080 e 1280×720, **WHEN** comparadas, **THEN** todos os elementos estão legíveis e sem sobreposição.
+8. **GIVEN** uma carta com traço que combina com o estado inicial do Local, **WHEN** a luta começa e depois o round 2 muda o clima, **THEN** o selo de traço aparece no início e continua visível até o fim da luta; numa luta na Central da Rede, o selo nunca aparece (R14).
+9. **GIVEN** os dois lutadores zerados no mesmo quadro no round 2 com placar 1–0, **WHEN** o round acaba, **THEN** aparece "EMPATE — round refeito", o intervalo mostra "ROUND 2" de novo e o placar continua 1–0 (R15).
+10. **GIVEN** uma luta do MVP, **WHEN** a HUD é desenhada, **THEN** não há cargas, painel nem ritmo de Cântico (A4).
+11. **GIVEN** o Local sorteado na transição para a luta, **WHEN** a introdução começa, **THEN** o banner do Local mostra o Local sorteado (um dos dois candidatos da Pré-luta) (R7).
 
 ## Open Questions
 

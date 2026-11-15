@@ -1,6 +1,7 @@
 # Poderes-assinatura
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Author**: William + Claude (`/design-system`)
 > **Last Updated**: 2026-11-15
 > **Last Verified**: 2026-11-15
@@ -40,10 +41,10 @@ passam a ser poderes com origem numa espécie.
    - **uso de terreno**: um efeito da lista fechada (regra 5) com alcance e raio;
    - **uso de movimento**: um efeito da lista fechada (regra 6), ou nenhum;
    - **custo** (0–5) para o orçamento do deck;
-   - **recarga base** (s) quando usado como assinatura.
+   - **recarga base** (6–12 s, A3) quando usado como assinatura.
 2. **Assinatura.** Cada espécie tem **1 ou 2** poderes-assinatura (decisão de 2026-11-15). Toda espécie tem pelo menos 1.
-3. **Registro.** Um poder entra na coleção do jogador quando o **Scan** registra o jogador vendo a criatura usá-lo (regras de leitura no GDD de Scan). O poder é **conhecimento**: registrado uma vez, fica para sempre e não tem variação de momento (a variação de momento fica na carta de monstro, `ScanDados`).
-4. **Poderes da Rede.** Todo jogador começa com **3 poderes da Rede** neutros, sem elemento e sem uso de terreno ou movimento relevante: um projétil, uma área e uma investida. Eles garantem o deck mínimo antes dos primeiros scans (mesmo princípio da carta de Local Central da Rede, `fluxo-de-cenas.md`).
+3. **Registro.** Um poder entra na coleção do jogador quando o **Scan** registra o jogador vendo a criatura usá-lo (regras de leitura no GDD de Scan). Um poder interrompido **depois do anúncio** conta como visto, porque o anúncio apareceu e o poder começou (A3). O poder é **conhecimento**: registrado uma vez, fica para sempre e não tem variação de momento (a variação de momento fica na carta de monstro, `ScanDados`).
+4. **Poderes da Rede.** Todo jogador começa com **3 poderes da Rede** neutros, sem elemento e sem uso de terreno ou movimento relevante: um projétil, uma área e uma investida. Eles garantem o deck mínimo de 3 antes dos primeiros scans (mesmo princípio da carta de Local Central da Rede, `fluxo-de-cenas.md`). São uma exceção do MVP ao pilar *Kit Multiuso*: podem ser só de combate (A8).
 
 **Os usos**
 
@@ -51,11 +52,11 @@ passam a ser poderes com origem numa espécie.
 
    | Efeito | Elemento típico | No cenário |
    |---|---|---|
-   | incendiar | Brasa | queima capim e espinheiro (abre passagem, remove esconderijo), acende tochas, ilumina caverna por 20 s |
+   | incendiar | Brasa | queima capim e espinheiro (abre passagem, remove esconderijo), acende tochas, ilumina caverna por 20 s. Capim **em chamas** é perigo: tira **10 de Fôlego/s** de quem está dentro (R13a); capim em chamas e capim queimado **não escondem** (R13b); o capim queimado **volta quando a região é recarregada** (R13c). Com chuva, o fogo apaga em 5 s (A3) |
    | quebrar | Pedra | destrói rocha frágil e obstáculos destrutíveis |
    | encharcar | Maré | apaga fogo, enche poço (vira plataforma flutuante), torna o chão escorregadio |
    | erguer | Pedra | cria um pilar de pedra temporário (8 s): degrau, cobertura ou bloqueio |
-   | soprar | Tempestade | dispersa névoa, move objetos leves, acende/apaga chamas pequenas |
+   | soprar | Tempestade | dispersa névoa (a névoa fica **aberta por 30 s**, A3; névoa aberta **não esconde**, R13b), move objetos leves, acende/apaga chamas pequenas |
 
 6. **Efeitos de movimento** (lista fechada):
 
@@ -72,28 +73,29 @@ passam a ser poderes com origem numa espécie.
 **Na luta (Rede)**
 
 8. **Assinatura no LT / L3.** O primeiro poder-assinatura fica no **LT** (E no teclado); o segundo, quando existe, no **L3** (F no teclado) (`entrada-e-controle.md`).
-9. **Recarga da assinatura.** Após o uso, a assinatura recarrega por `recarga_poder` (Formulas), encurtada pela Mente com o mesmo fator das cartas. Não há cargas: ela sempre volta.
+9. **Recarga da assinatura.** Após o uso, a assinatura recarrega por `recarga_poder` (Formulas), encurtada pela Mente com o mesmo fator das cartas. Não há cargas: ela sempre volta. A recarga base vai de **6 a 12 s**, comparável às cartas médias e caras (A3). A **2ª assinatura** (L3) tem recarga **×1,5** (A3). A assinatura fica pronta no início de cada round, inclusive num round refeito (R15).
 10. **Terreno também na luta.** Usado na arena, o poder aplica o uso de **combate** e o uso de **terreno** (ex.: a Rajada de Brasa fere o oponente e incendeia o capim da arena), conforme o que a arena tem (GDD de Arenas e locais vivos). O uso de movimento vale na luta só quando faz sentido no arquétipo (investir e saltar_alto já deslocam; planar e ponte não têm efeito na arena no MVP).
 11. **Deck da mão.** O deck da mão (LB / Y / RB) é feito de poderes registrados de **outras espécies** e dos poderes da Rede:
-    - **3 a 8 cartas**, **orçamento de 20** pontos (substitui a regra antiga de 6–10, decisão de 2026-11-15);
+    - **3 a 8 cartas**, **orçamento de 20** pontos (substitui a regra antiga de 6–10, decisão de 2026-11-15; R4);
     - no máximo **uma cópia** de cada poder;
     - **não** pode conter um poder-assinatura da própria espécie do monstro (ele já o tem no LT/L3).
-12. **Mão.** A mão de 3, a reposição e a recarga das cartas seguem o sistema Cartas de Ataque e mão (fórmula atual: `(2,8 + custo × 1,1) × fator_mente`).
+12. **Mão.** A mão de 3, a reposição e a recarga das cartas seguem o sistema Cartas de Ataque e mão (fórmula atual: `(2,8 + custo × 1,1) × fator_mente`). As cartas usadas vão para o descarte e, **a cada round**, monte, descarte e mão são reembaralhados juntos (R1, `cartas-e-mao.md`).
 13. **Dano e condições.** O dano de um poder (assinatura ou carta) segue o Combate: `dano_base + bônus elemental (se o monstro tem o elemento) + bônus do Local`, condições e efeitos como hoje (`atributos-e-estado.md`, `dados-de-cartas.md`).
 
 **No mundo (exploração)**
 
 14. **Ecos.** O explorador equipa até **3 poderes registrados** como **ecos** no scanner (qualquer poder registrado: assinaturas de espécies escaneadas e os da Rede).
-15. **Usar um eco.** LB / Q usa o eco ativo. **Segurar** LB / Q abre um seletor radial para trocar o eco ativo (o tempo desacelera para 30% enquanto o seletor está aberto). Os ecos podem ser trocados a qualquer momento (decisão de 2026-11-15); equipar e desequipar acontece na Pasta, no Salão.
-16. **Só terreno e movimento.** No mundo, o eco aplica **apenas** os usos de terreno e movimento. O uso de combate fica desligado: ecos **não causam dano a criaturas**. Isso impede enfraquecer uma criatura com um poder para conseguir um scan barato (o "ferida" vem de outras causas) e mantém a fantasia de explorar sem lutar.
-17. **Eco como estímulo.** Usar um eco emite um estímulo (som e impacto) para a Provocação e a Percepção: um eco perto de uma criatura conta como provocação forte.
+15. **Usar um eco.** LB / Q usa o eco ativo. **Segurar** LB / Q abre um seletor radial para trocar o eco ativo (o tempo desacelera para 30% enquanto o seletor está aberto). Os ecos podem ser trocados a qualquer momento (decisão de 2026-11-15); equipar e desequipar acontece na Pasta, no Salão (a Pasta não abre no campo, R3).
+16. **Só terreno e movimento.** No mundo, o eco aplica **apenas** os usos de terreno e movimento, com **alcance de 12 m** (A3). O uso de combate fica desligado: ecos **não causam dano a criaturas**. Isso impede enfraquecer uma criatura com um poder para conseguir um scan barato (o "ferida" vem de outras causas) e mantém a fantasia de explorar sem lutar.
+17. **Eco como estímulo (A3).** Usar um eco emite **um** estímulo do tipo **elemento** (o contrato é da Provocação, `provocacao-e-estimulos.md`), com origem no **ponto do eco** (onde o efeito acontece), não no explorador. O eco é "provocação forte" se explodir a até **~3 m** de uma criatura. Abrir um bloqueio com um eco emite **só** o estímulo do eco, não dois.
 18. **Recarga no mundo.** Cada eco tem recarga fixa de **3 s** no mundo (sem fator de Mente: o explorador não tem atributos).
+19. **Poder de criatura selvagem no mundo (R13d, A5).** Quando uma criatura selvagem usa um poder no mundo, ele aplica o **uso de terreno** como na luta (ex.: incendiar queima o capim em volta). É assim que as criaturas abrem caminhos (`travessia-e-bloqueios.md`, regra 12). No MVP, o poder de uma criatura **não é estímulo** para outras criaturas (sem cadeias, A5).
 
 ### States and Transitions
 
 | Estado (por poder) | Entra quando | Sai quando |
 |---|---|---|
-| Pronto | Fim da recarga; início da luta (ver iniciativa) | Usado |
+| Pronto | Fim da recarga; início de cada round, inclusive o refeito (ver iniciativa; R15) | Usado |
 | Executando | Usado (duração do arquétipo ou do efeito) | Fim da execução; interrupção (atordoado, derrota) |
 | Recarregando | Fim da execução | Fim da recarga |
 
@@ -106,29 +108,34 @@ passam a ser poderes com origem numa espécie.
 | Dados de cartas e catálogo | Este define | `PoderDados` (substitui `AtaqueDados`); espécie ganha `poderes_assinatura` (1–2); coleção do jogador ganha `poderes_registrados` e `ecos_equipados` (até 3) |
 | Atributos e estado | Atributos → Este | fator de Mente para a recarga; elementos do monstro para o bônus |
 | Combate na Rede | Este → Combate | usos de combate (dano, condição, arquétipo) |
-| Cartas de Ataque e mão | Este → Mão | as cartas da mão são poderes; deck 3–8, orçamento 20 |
-| Scan por observação | Scan → Este | registro de um poder quando visto em uso |
-| Travessia e bloqueios | Este → Travessia | efeitos de terreno e movimento; a Travessia define quais obstáculos cada efeito abre |
+| Cartas de Ataque e mão | Este → Mão | as cartas da mão são poderes; deck 3–8, orçamento 20 (R4) |
+| Scan por observação | Este → Scan | o Scan lê `poderes_assinatura` da espécie e registra um poder quando o vê em uso (A1) |
+| Travessia e bloqueios | Este → Travessia | efeitos de terreno e movimento (do eco e das criaturas selvagens, R13d); a Travessia define quais obstáculos cada efeito abre |
 | Arenas e locais vivos | Este → Arenas | efeitos de terreno usados na luta |
-| Provocação / Percepção | Este → Provocação | estímulo ao usar um eco |
-| IA de criatura no mundo | Este → IA | a criatura selvagem usa seus próprios poderes (combate contra o explorador, terreno) — a IA decide quando |
-| Entrada e controle | Entrada → Este | LT, L3 (luta); LB tocar / segurar (mundo) |
+| Provocação / Percepção | Este → Provocação | um estímulo `elemento` por eco, com origem no ponto do eco (A3); capim em chamas, queimado e névoa aberta não escondem (R13b) |
+| Movimento do explorador | Este → Movimento | capim em chamas tira 10 de Fôlego/s (R13a); planar anula o dano de queda |
+| IA de criatura no mundo | Este → IA | a criatura selvagem usa seus próprios poderes (combate contra o explorador, terreno no mundo, R13d) — a IA decide quando; poderes de criaturas não são estímulos (A5) |
+| IA de duelista na Rede | Este → IA de duelista | assinaturas e recargas para a decisão tática (A1) |
+| Pasta (loadout) | Este → Pasta | validação do deck e dos ecos |
+| Entrada e controle | Entrada → Este | LT, L3 (luta); LB apertar / segurar (mundo) |
+| HUD de luta / HUD de exploração | Este → HUDs | ícones e recargas das assinaturas; eco ativo e recarga de 3 s |
 
 ## Formulas
 
 The **recarga_poder** formula is defined as:
 
-`recarga_poder = recarga_base × max(0,4; 1 − mente × 0,004)`
+`recarga_poder = recarga_base × mult_slot × max(0,4; 1 − mente × 0,004)`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | recarga_base | float (s) | 6–12 | data file (poder) | recarga do poder-assinatura sem Mente |
-| mente | float | 0–100 | calculated (atributos do lutador) | Mente do monstro (com equipamento e estado) |
+| mult_slot | float | 1 / 1,5 | data file (constante) | 1 para a 1ª assinatura (LT); **1,5** para a 2ª (L3) (A3) |
+| mente | float | 0–100 | calculated (atributos do lutador) | Mente do monstro (com equipamento e bônus de luta) |
 
-**Output Range:** com recarga_base 6–12 s e a faixa de Mente do elenco (40–96): de 3,7 s a 10,1 s. Com Mente ≥ 150 (impossível hoje) o fator para em 0,4.
-**Example:** poder de 9 s num monstro com Mente 63 → 9 × (1 − 0,252) = 6,7 s.
-> Mesmo fator das cartas (`atributos-e-estado.md`): Mente encurta tudo igualmente. A assinatura recarrega mais devagar que uma carta barata (custo 1: 3,9 × fator) e mais rápido que uma cara (custo 5: 8,3 × fator), ficando no meio.
+**Output Range:** com recarga_base 6–12 s e a faixa de Mente do elenco (40–96): 1ª assinatura de 3,7 s a 10,1 s; 2ª assinatura de 5,5 s a 15,1 s. Com Mente ≥ 150 (impossível hoje) o fator para em 0,4.
+**Example:** poder de 9 s num monstro com Mente 63 → 9 × (1 − 0,252) = 6,7 s; o mesmo poder como 2ª assinatura → 9 × 1,5 × 0,748 = 10,1 s.
+> Mesmo fator das cartas (`atributos-e-estado.md`): Mente encurta tudo igualmente. A recarga base de 6–12 s é comparável às cartas médias e caras (antes da Mente: custo 3 = 6,1 s; custo 5 = 8,3 s) (A3).
 
 ---
 
@@ -151,7 +158,7 @@ The **validade_deck** formula is defined as:
 
 The **alcance_movimento** values are defined as constants of the effect list:
 
-`investir: 6 m (vão até 4 m) · saltar_alto: borda até 4 m · ponte: até 8 m por 8 s · erguer: pilar de 2 m por 8 s · incendiar (luz): 20 s`
+`investir: 6 m (vão até 4 m) · saltar_alto: borda até 4 m · ponte: até 8 m por 8 s · erguer: pilar de 2 m por 8 s · incendiar (luz): 20 s · soprar (névoa aberta): 30 s · alcance do eco: 12 m` (A3)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -167,19 +174,27 @@ The **alcance_movimento** values are defined as constants of the effect list:
 
 - **If a espécie do monstro não tiver nenhum poder-assinatura nos dados**: erro de dados; a espécie não pode ser usada na Pasta até ter pelo menos 1 (regra 2).
 - **If o jogador tentar pôr no deck a assinatura da própria espécie**: a Pasta recusa e explica (regra 11).
-- **If o deck ficar inválido ao trocar de monstro** (o novo monstro tem como assinatura um poder que está no deck): a carta é retirada do deck automaticamente e a Pasta avisa; se o deck cair abaixo de 3, a estação Desafiar fica bloqueada até corrigir.
+- **If o deck ficar inválido ao trocar de monstro** (o novo monstro tem como assinatura um poder que está no deck): a carta é retirada do deck automaticamente e a Pasta avisa; se o deck cair abaixo de 3, o **Lutar** da Pré-luta fica bloqueado até corrigir. **Desafiar** continua abrindo a Pré-luta (A6).
 - **If o jogador usar um eco sem nenhum eco equipado**: nada acontece e um som curto de "sem eco" toca.
 - **If um eco com uso de movimento "nenhum" e terreno sem alvo for usado** (ex.: quebrar no ar livre): o efeito visual acontece, a recarga de 3 s começa, nada no cenário muda.
 - **If o explorador usar planar e pousar**: a queda não causa dano mesmo acima de 12 m (`movimento-do-explorador.md`, regra 11 tem exceção para planar).
 - **If a ponte ou o pilar erguido sumirem com o explorador em cima**: ele cai normalmente (aplica dano de queda se a altura passar de 5 m; água funda: volta à borda).
-- **If um eco atingir uma criatura**: nenhum dano; a criatura recebe o estímulo de provocação forte (regra 16–17).
+- **If um eco atingir uma criatura**: nenhum dano; a criatura recebe o estímulo `elemento` do eco, que é provocação forte por ter explodido a até ~3 m dela (regras 16–17, A3).
+- **If um eco abrir um bloqueio** (ex.: queimar um espinheiro): emite só o estímulo do eco, com origem no ponto do eco; o bloqueio aberto não gera um segundo estímulo (A3).
+- **If o explorador estiver escondido no capim que pega fogo**: perde o "escondido" na hora e perde 10 de Fôlego por segundo enquanto estiver dentro do capim em chamas (R13a, R13b).
+- **If o explorador voltar a uma região onde queimou o capim**: depois de recarregada a região, o capim volta (R13c); caminhos abertos de Travessia continuam abertos.
+- **If o eco incendiar usado com chuva**: o fogo apaga em 5 s; a chuva prevalece sobre o capim seco (A3).
+- **If uma criatura selvagem usar um poder de terreno perto de outra criatura**: o terreno muda (R13d), mas o poder não é estímulo para a outra criatura (A5).
+- **If a 2ª assinatura for usada**: recarrega com `mult_slot` 1,5 (A3).
 - **If o lutador for atordoado durante a execução da assinatura**: a execução é interrompida e a recarga começa cheia (o poder foi gasto).
 - **If os dois lutadores usarem efeitos de terreno opostos no mesmo ponto** (incendiar e encharcar): vale o último a chegar; encharcar apaga o fogo, incendiar não queima chão encharcado por 10 s.
 
 ## Dependencies
 
 - **Depende de**: Dados de cartas e catálogo (dura: formato `PoderDados`, espécie, coleção), Atributos e estado da criatura (dura: Mente, elementos).
-- **Dependem deste**: Combate na Rede, Cartas de Ataque e mão (as cartas são poderes), Scan por observação (registra poderes), Travessia e bloqueios (efeitos de terreno e movimento), Arenas e locais vivos (terreno na luta), IA de criatura no mundo (as criaturas usam os próprios poderes), Provocação e estímulos (eco como estímulo), Pasta (montagem do deck e dos ecos).
+- **Dependem deste** (A1, conforme o `systems-index.md`): Combate na Rede, IA de criatura no mundo (as criaturas usam os próprios poderes), Scan por observação (lê `poderes_assinatura` e registra poderes), Travessia e bloqueios (efeitos de terreno e movimento).
+- **Usam este** (leitura opcional, A1): Cartas de Ataque e mão (as cartas são poderes), Arenas e locais vivos (terreno na luta), Provocação e estímulos (eco como estímulo), Pasta (montagem do deck e dos ecos), IA de duelista na Rede, HUD de luta e HUD de exploração.
+- **Usa**: Entrada e controle (LT, L3, LB/Q), Movimento do explorador (escalada, queda e Fôlego que os efeitos estendem).
 - **Mudanças em outros GDDs** feitas junto com este:
   - `dados-de-cartas.md`: `AtaqueDados` → `PoderDados`; deck **3–8, orçamento 20** (sai de "em revisão"); espécie ganha `poderes_assinatura`.
   - `entrada-e-controle.md`: LT confirmado para o 1º poder, L3 / F para o 2º; LB / Q tocar usa o eco, segurar abre o seletor.
@@ -219,28 +234,39 @@ The **alcance_movimento** values are defined as constants of the effect list:
 | Documento | O que referencia |
 |---|---|
 | `design/gdd/game-concept.md` | Pilar *Kit Multiuso*; exemplos Rajada de Brasa, Investida, Pulso de Maré |
-| `design/gdd/dados-de-cartas.md` | `AtaqueDados`, `CondicaoDados`, deck (agora 3–8, orçamento 20) |
+| `design/gdd/dados-de-cartas.md` | `PoderDados` (A3), `CondicaoDados`, `poderes_assinatura`, deck (3–8, orçamento 20, R4) |
 | `design/gdd/atributos-e-estado.md` | Fator de Mente da recarga; elementos; iniciativa |
 | `design/gdd/entrada-e-controle.md` | LT / L3 na luta; LB / Q no mundo |
-| `design/gdd/movimento-do-explorador.md` | Escalada até 1,8 m (saltar_alto vai até 4 m); queda e planar; água funda (ponte) |
-| `design/gdd/fluxo-de-cenas.md` | Kit inicial (Central da Rede); Pasta no Salão |
+| `design/gdd/movimento-do-explorador.md` | Escalada até 1,8 m (saltar_alto vai até 4 m); queda e planar; água funda (ponte); Fôlego no capim em chamas (R13a) |
+| `design/gdd/fluxo-de-cenas.md` | Kit inicial (Central da Rede); Pasta no Salão (R3) |
+| `design/gdd/cartas-e-mao.md` | Mão de 3, descarte e reembaralho a cada round (R1) |
+| `design/gdd/provocacao-e-estimulos.md` | Contrato do estímulo `elemento` do eco (A3) |
+| `design/gdd/percepcao-e-furtividade.md` | Capim em chamas/queimado e névoa aberta não escondem (R13b) |
+| `design/gdd/travessia-e-bloqueios.md` | Obstáculos abertos por efeito; criaturas abrem caminhos (regra 12, R13d) |
+| `design/gdd/ia-de-criatura.md` | Criatura selvagem usa poderes no mundo; poderes não são estímulos (A5) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Origem das resoluções R1, R3, R4, R13, R15, A1, A3, A5, A6, A8 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. Os critérios 1–8 pedem teste automatizado; 9–12 pedem playtest ou captura de tela.
+> Lente de QA (lean, Section H) aplicada. Os critérios 1–8, 13, 16 e 17 pedem teste automatizado; 9–12, 14 e 15 pedem playtest ou captura de tela.
 
 1. **GIVEN** um monstro com Mente 63 e assinatura de recarga_base 9 s, **WHEN** ele usa a assinatura, **THEN** ela volta a ficar pronta em 6,7 s (±0,1); com Mente 0, em 9,0 s.
-2. **GIVEN** uma espécie com 2 assinaturas, **WHEN** a luta começa, **THEN** a primeira está no LT e a segunda no L3, ambas prontas (inclusive para quem perdeu a iniciativa).
+2. **GIVEN** uma espécie com 2 assinaturas, **WHEN** a luta começa, **THEN** a primeira está no LT e a segunda no L3, ambas prontas (inclusive para quem perdeu a iniciativa); usada com Mente 63 e recarga_base 9 s, a do L3 volta em 10,1 s (±0,1) (A3).
 3. **GIVEN** um deck de 7 cartas e 20 pontos, **WHEN** o jogador tenta adicionar uma 8ª carta de custo 1, **THEN** a Pasta recusa por orçamento; com um deck de 8 cartas e 15 pontos, recusa por tamanho.
 4. **GIVEN** um monstro da espécie X, **WHEN** o jogador tenta pôr a assinatura de X no deck, **THEN** a Pasta recusa e mostra o motivo.
 5. **GIVEN** um jogador novo, **WHEN** ele abre a Pasta pela primeira vez, **THEN** tem os 3 poderes da Rede e o deck inicial é válido (3 cartas).
-6. **GIVEN** o explorador com o eco "incendiar" ativo e uma criatura no alcance, **WHEN** ele usa o eco nela, **THEN** a criatura não perde vida e recebe um estímulo de provocação forte.
+6. **GIVEN** o explorador com o eco "incendiar" ativo e uma criatura no alcance (até 12 m), **WHEN** ele usa o eco a até 3 m dela, **THEN** a criatura não perde vida e recebe **um** estímulo `elemento` com origem no ponto do eco, classificado como provocação forte (A3).
 7. **GIVEN** 3 ecos equipados, **WHEN** o jogador segura LB, **THEN** o seletor radial abre, o tempo fica em 30% e soltar sobre um eco o torna ativo.
 8. **GIVEN** um eco usado no mundo, **WHEN** o jogador tenta usar de novo, **THEN** só funciona após 3 s.
 9. **GIVEN** um espinheiro marcado como inflamável, **WHEN** o explorador usa um eco com incendiar, **THEN** o espinheiro queima e a passagem abre em menos de 0,5 s de reação visual.
 10. **GIVEN** um vão de 4 m, **WHEN** o explorador usa um eco com investir na direção do vão, **THEN** ele cruza; com um vão de 5 m, não cruza.
 11. **GIVEN** uma luta numa arena com capim, **WHEN** o lutador usa uma assinatura de Brasa com incendiar perto do capim, **THEN** o oponente sofre o dano do uso de combate e o capim pega fogo.
 12. **(interação) GIVEN** o Scan registra um poder ao ver uma criatura usá-lo, **WHEN** o jogador abre a Pasta, **THEN** o poder aparece disponível para o deck (se não for assinatura do monstro atual) e para os ecos.
+13. **(A3) GIVEN** um espinheiro inflamável, **WHEN** o explorador o queima com um eco, **THEN** a Provocação recebe exatamente 1 estímulo, com origem no espinheiro.
+14. **(R13) GIVEN** o explorador escondido no capim, **WHEN** o capim pega fogo, **THEN** ele deixa de estar escondido no mesmo quadro e perde 10 de Fôlego por segundo enquanto está dentro; ao recarregar a região, o capim queimado volta.
+15. **(R13d) GIVEN** uma criatura selvagem com poder de incendiar perto de capim, **WHEN** ela usa o poder no mundo, **THEN** o capim pega fogo como na luta, e nenhuma outra criatura recebe estímulo desse poder (A5).
+16. **(R15) GIVEN** uma assinatura recarregando no fim de um round, **WHEN** começa o round seguinte ou um round refeito, **THEN** ela está pronta.
+17. **(A6) GIVEN** um deck que caiu para 2 cartas ao trocar de monstro, **WHEN** o jogador usa Desafiar, **THEN** a Pré-luta abre, mas o Lutar fica bloqueado até o deck voltar a 3.
 
 ## Open Questions
 

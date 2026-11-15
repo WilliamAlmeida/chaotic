@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (todos os 21 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (todos os 21 sistemas do MVP Designed; revisão cruzada `gdd-cross-review-2026-11-15.md` com FAIL e resoluções aplicadas no mesmo dia)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -24,7 +24,7 @@ documentação reversa (`/reverse-document design prototipo/scripts/...`) e depo
 novo. Os demais são design do zero.
 
 **Por sistema (MVP):**
-- **Dados de cartas e catálogo** 🔷: Resources tipados de monstro, ataque, equipamento, Cântico, local e facção, mais o catálogo. Agora precisa também do formato da carta escaneada (atributos e traços do momento).
+- **Dados de cartas e catálogo** 🔷: Resources tipados de monstro, poder (`PoderDados`), equipamento, Cântico (VS), local, facção e NPC, mais o catálogo. Agora precisa também do formato da carta escaneada (atributos e traços do momento).
 - **Entrada e controle** 🔷: teclado/mouse e controle Xbox; o Mapa de Entrada já existe; falta o controle do explorador.
 - **Fluxo de cenas**: transições região ↔ Nó da Rede ↔ arena, levando a pasta e devolvendo o resultado.
 - **Tempo e clima**: hora do dia e clima que mudam e alteram o estado das criaturas; é o que torna o "momento" capturável.
@@ -40,7 +40,7 @@ novo. Os demais são design do zero.
 - **Travessia e bloqueios**: obstáculos do mundo que só um poder escaneado abre.
 - **Cartas de Ataque e mão** 🔷: deck com orçamento, mão de 3, condições Desafio/Teste/Falha.
 - **Arenas e locais vivos** 🔷: obstáculos, perigos e esconderijos já existem; entram armadilhas acionáveis, ring-out e estados por round.
-- **IA de duelista na Rede** 🔷: a IA de kiting, cobertura e Cântico que já existe.
+- **IA de duelista na Rede** 🔷: a IA de kiting e cobertura que já existe (o uso de Cântico fica para o VS, A4).
 - **Pasta (loadout)** 🔷: escolher monstro, poder, item e local entre os scans feitos.
 - **HUD de exploração e scanner**: barra do scan, estado da criatura e alerta de percepção.
 - **HUD de luta** 🔷 e **Tela da pasta** 🔷: já existem; ajustam-se aos dados novos.
@@ -59,25 +59,25 @@ novo. Os demais são design do zero.
 | 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Designed | design/gdd/camera-terceira-pessoa.md | Entrada e controle |
 | 7 | Movimento do explorador (inferred) | Core | MVP | Designed | design/gdd/movimento-do-explorador.md | Entrada e controle, Câmera em 3ª pessoa |
 | 8 | Poderes-assinatura | Gameplay | MVP | Designed | design/gdd/poderes-assinatura.md | Dados de cartas e catálogo, Atributos e estado da criatura |
-| 9 | Combate na Rede | Gameplay | MVP | Designed | design/gdd/combate-na-rede.md | Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura |
+| 9 | Combate na Rede | Gameplay | MVP | Designed | design/gdd/combate-na-rede.md | Entrada e controle, Fluxo de cenas mundo-Nó-Rede, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura |
 | 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Designed | design/gdd/percepcao-e-furtividade.md | Movimento do explorador, Tempo e clima do mundo |
 | 11 | Provocação e estímulos | Gameplay | MVP | Designed | design/gdd/provocacao-e-estimulos.md | Movimento do explorador |
 | 12 | IA de criatura no mundo (inferred) | Gameplay | MVP | Designed | design/gdd/ia-de-criatura.md | Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos |
-| 13 | Scan por observação | Gameplay | MVP | Designed | design/gdd/scan-por-observacao.md | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo |
+| 13 | Scan por observação | Gameplay | MVP | Designed | design/gdd/scan-por-observacao.md | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, IA de criatura no mundo |
 | 14 | Travessia e bloqueios | Gameplay | MVP | Designed | design/gdd/travessia-e-bloqueios.md | Movimento do explorador, Poderes-assinatura |
 | 15 | Cartas de Ataque e mão | Gameplay | MVP | Designed | design/gdd/cartas-e-mao.md | Dados de cartas e catálogo, Combate na Rede |
 | 16 | Arenas e locais vivos | Gameplay | MVP | Designed | design/gdd/arenas-e-locais-vivos.md | Tempo e clima do mundo, Combate na Rede |
 | 17 | IA de duelista na Rede | Gameplay | MVP | Designed | design/gdd/ia-de-duelista.md | Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos |
-| 18 | Pasta (loadout) | Progression | MVP | Designed | design/gdd/pasta.md | Dados de cartas e catálogo, Scan por observação |
+| 18 | Pasta (loadout) | Progression | MVP | Designed | design/gdd/pasta.md | Dados de cartas e catálogo, Fluxo de cenas mundo-Nó-Rede, Scan por observação |
 | 19 | HUD de exploração e scanner (inferred) | UI | MVP | Designed | design/gdd/hud-exploracao.md | Percepção e furtividade, Scan por observação |
 | 20 | HUD de luta | UI | MVP | Designed | design/gdd/hud-luta.md | Combate na Rede, Cartas de Ataque e mão |
 | 21 | Tela da pasta | UI | MVP | Designed | design/gdd/tela-da-pasta.md | Pasta (loadout) |
 | 22 | Equipamento multiuso | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 23 | Cântico | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 24 | Ressonância | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Pasta (loadout) |
-| 25 | Ecodex | Progression | Vertical Slice | Not Started | — | Scan por observação |
+| 25 | Ecodex | Progression | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Scan por observação |
 | 26 | Circuitos da Rede e chefes | Progression | Vertical Slice | Not Started | — | Fluxo de cenas mundo-Nó-Rede, Combate na Rede, Arenas e locais vivos, IA de duelista na Rede |
-| 27 | Salvar e carregar (inferred) | Persistence | Vertical Slice | Not Started | — | Pasta (loadout), Ecodex |
+| 27 | Salvar e carregar (inferred) | Persistence | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Fluxo de cenas mundo-Nó-Rede, Tempo e clima do mundo, Scan por observação, Pasta (loadout), Ecodex |
 | 28 | Áudio: SFX, música e Cântico (inferred) | Audio | Vertical Slice | Not Started | — | Combate na Rede, Cântico |
 | 29 | Onboarding / primeiros 10 min (inferred) | Meta | Vertical Slice | Not Started | — | Combate na Rede, Scan por observação, Travessia e bloqueios |
 | 30 | Progressão de regiões | Progression | Alpha | Not Started | — | Travessia e bloqueios, Circuitos da Rede e chefes |
@@ -136,25 +136,25 @@ Economy não se aplica: as cartas vêm de scans, não de compra (antipilar "NOT 
 2. Câmera em 3ª pessoa — depends on: Entrada e controle
 3. Movimento do explorador — depends on: Entrada e controle, Câmera em 3ª pessoa
 4. Poderes-assinatura — depends on: Dados de cartas e catálogo, Atributos e estado da criatura
-5. Combate na Rede — depends on: Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura
+5. Combate na Rede — depends on: Entrada e controle, Fluxo de cenas, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura
 
 ### Feature Layer (depends on core)
 
 1. Percepção e furtividade — depends on: Movimento do explorador, Tempo e clima do mundo (suave)
 2. Provocação e estímulos — depends on: Movimento do explorador
 3. IA de criatura no mundo — depends on: Tempo e clima, Atributos e estado, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos
-4. Scan por observação — depends on: Dados de cartas, Tempo e clima, Atributos e estado, IA de criatura
+4. Scan por observação — depends on: Dados de cartas, Tempo e clima, Atributos e estado, Poderes-assinatura, IA de criatura
 5. Travessia e bloqueios — depends on: Movimento do explorador, Poderes-assinatura
 6. Cartas de Ataque e mão — depends on: Dados de cartas, Combate na Rede
 7. Arenas e locais vivos — depends on: Tempo e clima, Combate na Rede
 8. IA de duelista na Rede — depends on: Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos
-9. Pasta (loadout) — depends on: Dados de cartas, Scan por observação
+9. Pasta (loadout) — depends on: Dados de cartas, Fluxo de cenas, Scan por observação
 10. Equipamento multiuso — depends on: Dados de cartas, Combate na Rede
 11. Cântico — depends on: Dados de cartas, Combate na Rede
 12. Ressonância — depends on: Dados de cartas, Pasta
-13. Ecodex — depends on: Scan por observação
+13. Ecodex — depends on: Dados de cartas, Scan por observação
 14. Circuitos da Rede e chefes — depends on: Fluxo de cenas, Combate na Rede, Arenas e locais vivos, IA de duelista
-15. Salvar e carregar — depends on: Pasta, Ecodex
+15. Salvar e carregar — depends on: Dados de cartas, Fluxo de cenas, Tempo e clima, Scan por observação, Pasta, Ecodex
 16. Progressão de regiões — depends on: Travessia e bloqueios, Circuitos da Rede e chefes
 
 ### Presentation Layer (depends on features)

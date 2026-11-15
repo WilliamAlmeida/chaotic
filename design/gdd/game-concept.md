@@ -47,8 +47,8 @@ num lugar e numa hora específicos. Cada carta da sua pasta tem uma história.
 
 É como *Pokémon Legends: Arceus* (observar e registrar criaturas) **e também** **o scan é uma foto do
 momento**: a carta sai com os atributos e os traços que a criatura tinha no instante da leitura. Se
-você escaneia uma criatura enfraquecida, ganha uma carta fraca. Se escaneia uma enfurecida no auge,
-de noite e na chuva, ganha uma carta mais forte, com o risco de estar perto dela nesse estado. Depois
+você escaneia uma criatura enfraquecida, ganha uma carta fraca. Se escaneia uma criatura no auge, no
+período e no clima favoritos dela (por exemplo, de noite e na chuva), ganha uma carta mais forte, com o risco de estar perto dela nesse estado. Depois
 você luta com exatamente aquela versão.
 
 ---
@@ -151,6 +151,8 @@ Todo poder e todo item têm uso em combate, em terreno e em movimento.
 
 *Design test*: entre um poder novo só de dano e um com uso de terreno, escolhemos o **de terreno**.
 
+*Exceções do MVP* (revisão cruzada, A8): os 3 poderes da Rede e os equipamentos do kit inicial podem ser só de combate; o equipamento multiuso entra no Vertical Slice.
+
 ### Pillar 3: O Lugar Luta Junto
 Armadilhas, cavernas, penhascos e estados do local são armas e riscos para os dois lados.
 
@@ -165,6 +167,8 @@ Os golpes grandes (cartas e poderes-assinatura) avisam e têm compromisso; o bá
 Uma pasta bem combinada (ressonâncias) supera cartas fortes sem relação entre si.
 
 *Design test*: entre aumentar o número de uma carta e criar uma ressonância, escolhemos a **ressonância**.
+
+*No MVP* (A8): a Ressonância é Vertical Slice, então este pilar só é testado lá. No MVP vale o teto de **+10%** para o bônus de traço somado ao Teste de Ânimo (R8 de `gdd-cross-review-2026-11-15.md`).
 
 > Tensão intencional: o *Momento Capturado* incentiva cartas "no auge", e o *Combinação Vence Força*
 > impede que o auge sozinho decida tudo. O bônus de auge tem teto pequeno (ordem de +10%) e aparece
@@ -269,9 +273,9 @@ Detalhes de `docs/conceito-jogo-3d.md` que continuam valendo:
 
 ### Open Questions
 - Quanto tempo leva um scan completo para ser divertido, e não espera? Responder no MVP medindo o tempo por criatura.
-- Poderes-assinatura e cartas de Ataque: coexistem, ou os poderes substituem parte das cartas? Resolver no GDD de combate.
-- O ring-out encerra o round ou só causa dano alto? Testar no MVP.
-- Como a hora e o clima avançam no mundo (tempo real, por descanso, por região)? Resolver no GDD de exploração.
+- ~~Poderes-assinatura e cartas de Ataque: coexistem?~~ Resolvido em `poderes-assinatura.md`: o deck é feito de poderes de outras espécies.
+- O ring-out encerra o round ou só causa dano alto? Testar no MVP (o GDD de Combate encerra o round; vigiar no `/balance-check`).
+- ~~Como a hora e o clima avançam no mundo?~~ Resolvido em `tempo-e-clima.md` (ciclo de 24 min, descanso no Nó, clima por região).
 
 ---
 
@@ -284,12 +288,14 @@ Detalhes de `docs/conceito-jogo-3d.md` que continuam valendo:
 2. Três criaturas selvagens com 1–2 poderes-assinatura legíveis e estados (ferida / normal / auge) influenciados por hora e clima.
 3. Scan por observação: cada poder visto avança o scan, a carta copia o estado do momento e ser notado obriga a fugir ou se esconder.
 4. Um poder multiuso que abre um caminho na região.
-5. Uma luta na Rede com a pasta escaneada, melhor de 3, numa arena reaproveitada do protótipo com armadilha acionável e ring-out.
+5. Uma luta na Rede com a pasta escaneada, melhor de 3, numa arena reaproveitada do protótipo com armadilha acionável e ring-out. O Local é sorteado entre a carta do jogador e a do NPC, e os NPCs trazem a arena viva (R7, R9).
+6. Uma escada de 3 NPCs (Novato, Duelista, Mestre); vencer cada um pela 1ª vez dá a carta de Local dele e libera o próximo (R9).
 
 **Explicitly NOT in MVP** (defer to later):
 - Tabuleiro 3×3 / expedição
 - Ecodex completo, scan parcial em degraus
 - Chefes, circuitos e a quinta facção
+- Cântico e Ressonância (Vertical Slice; A4)
 - PvP
 
 ### Scope Tiers (if budget/time shrinks)

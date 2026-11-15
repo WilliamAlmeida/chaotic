@@ -16,6 +16,7 @@ verified-by: William
 > (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: O Lugar Luta Junto; Leitura no Grande, Fluidez no Pequeno (a IA respeita os avisos)
 
@@ -23,8 +24,9 @@ verified-by: William
 
 Os oponentes na Rede são **NPCs duelistas**: cada um tem uma pasta própria, um **nível** (Novato, Duelista, Mestre)
 e um **estilo** (Agressivo, Cauteloso, Ardiloso). A IA mantém a distância certa para as cartas da mão, faz kiting
-quando é mais rápida, usa cobertura e esconderijos, esquiva, usa o Cântico na hora certa e — conforme nível e estilo —
-o poder-assinatura, as armadilhas e o empurrão para o penhasco.
+quando é mais rápida, usa cobertura e esconderijos, esquiva e — conforme nível e estilo — usa
+o poder-assinatura, as armadilhas e o empurrão para o penhasco. No MVP a luta não tem Cântico; o uso do Cântico pela
+IA entra no Vertical Slice (A4).
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos`
 
@@ -33,7 +35,8 @@ o poder-assinatura, as armadilhas e o empurrão para o penhasco.
 A IA de duelista é o adversário de todas as lutas. O protótipo já tem uma IA tática competente: escolhe a carta pela
 utilidade, guarda distância, se esconde enquanto recarrega e esquiva por chance proporcional à Agilidade. O conceito
 acrescenta **quem** é o oponente: NPCs da Rede, cada um com pasta, nível e estilo, para que lutar contra um rival seja
-diferente de lutar contra outro e para que a dificuldade suba nos circuitos. Também passa a usar o que o desenho novo
+diferente de lutar contra outro e para que a dificuldade suba: no MVP, numa escada de 3 NPCs (Novato → Duelista → Mestre; R9); no Vertical Slice, nos
+circuitos. Também passa a usar o que o desenho novo
 pôs na luta: o poder-assinatura no LT, as armadilhas e os penhascos. A IA usa **as mesmas ações do jogador**
 (nenhuma trapaça de atributos).
 
@@ -49,14 +52,14 @@ pôs na luta: o poder-assinatura no LT, as armadilhas e os penhascos. A IA usa *
 3. **Distância desejada** = 80% do alcance da carta **mais cara** pronta e útil; sem cartas, 10 m (rápida) ou corpo a
    corpo (lenta). Alcances: projétil 15 m, salto 11 m, área = raio × 0,85, investida = velocidade × 0,45 s + 0,5 m.
 4. **Escolha da carta**: entre as cartas prontas, no alcance e úteis, nota = **custo + aleatório(0–2)** + **3** se a
-   condição vale + **4** se o alvo está cantando + **1,5** se é projétil e a IA é rápida. Usa a maior. Sem carta, golpe
+   condição vale + **4** se o alvo está cantando (só no VS; no MVP não há Cântico, A4) + **1,5** se é projétil e a IA é rápida. Usa a maior. Sem carta, golpe
    básico se estiver no alcance.
 5. **Não atira em pilar**: projétil só com linha livre até o alvo.
 6. **Voo**: um voador sobe quando o alvo encosta (< 4,5 m, 60%); contra um alvo no alto, só projéteis.
 7. **Cobertura**: sem cartas prontas, a mais de 5 m, sendo rápida ou com menos de 50% de Energia, vai para trás de um
    obstáculo (ou para o capim) até recarregar.
 8. **Alvo escondido**: vai até a última posição vista e procura em volta.
-9. **Cântico**: cura com Energia < 45% e alvo a > 7 m; dano com o alvo no alcance (25%); escudo sem escudo, Energia
+9. **Cântico** *(Vertical Slice, A4: no MVP a luta não tem Cântico e a IA não o usa)*: cura com Energia < 45% e alvo a > 7 m; dano com o alvo no alcance (25%); escudo sem escudo, Energia
    < 75% e alvo a > 5 m (35%).
 10. **Esquiva**: chance = `clamp(Agilidade / 180; 0,15; 0,55)` (× 1,3 se rápida, × 0,8 se lenta) contra investida, salto
     e golpe básico a < 6 m (no máximo uma reação a cada 0,8 s), e contra projéteis a < 6 m.
@@ -64,8 +67,14 @@ pôs na luta: o poder-assinatura no LT, as armadilhas e os penhascos. A IA usa *
 
 **NPCs** *(novo, decisões de 2026-11-15)*
 
-12. Cada NPC é um **dado** (`NpcDados`): nome, aparência, **pasta** (monstro escaneado, equipamento, Cântico, deck,
-    Locais), **nível** e **estilo**. No MVP, um pequeno grupo de NPCs fixos no Salão (`fluxo-de-cenas.md`).
+12. Cada NPC é um **dado** (`NpcDados`, `dados-de-cartas.md`): nome, aparência, **pasta** (monstro escaneado,
+    equipamento, deck e **1 carta de Local**; R7), **nível** e **estilo**. O Cântico só entra na pasta do NPC no VS (A4).
+    O Local do NPC entra no **sorteio do Local** da luta junto com o do jogador (R7, `arenas-e-locais-vivos.md`); um
+    NPC sem Local usa a Central da Rede.
+    - **Escada do MVP** (R9): **3 NPCs fixos** no Salão, em ordem: Novato → Duelista → Mestre. Vencer um NPC pela 1ª
+      vez registra a carta de Local dele na coleção do jogador e libera o próximo da escada (`fluxo-de-cenas.md`).
+    - **Estado da carta do monstro do NPC** (R9), fixo por nível: Novato = **normal**; Duelista = **normal com
+      traço**; Mestre = **auge**. A 1ª luta (Novato) pode ser vencida com uma carta ferida.
 13. **Nível** (por NPC) muda os números da base tática:
     | Parâmetro | Novato | Duelista | Mestre |
     |---|---|---|---|
@@ -74,9 +83,10 @@ pôs na luta: o poder-assinatura no LT, as armadilhas e os penhascos. A IA usa *
     | Lê o aviso do oponente (esquiva área/salto) | não | sim | sim, e contra-ataca |
     | Usa a condição da carta (+3) | não | sim | sim |
     | Uso do terreno (regra 16) | raro (10%) | quando a chance aparece (50%) | busca ativamente (90%) |
+    | Estado da carta do monstro (R9) | normal | normal com traço | auge |
 14. **Estilo** (por NPC) muda os pesos:
     - **Agressivo**: distância desejada × 0,7; usa a assinatura assim que estiver pronta; pouca cobertura.
-    - **Cauteloso**: distância desejada × 1,2; cobertura mesmo com Energia alta; Cântico de escudo/cura com mais chance.
+    - **Cauteloso**: distância desejada × 1,2; cobertura mesmo com Energia alta; Cântico de escudo/cura com mais chance (só no VS, A4).
     - **Ardiloso**: prioriza armadilhas e esconderijos; tenta posicionar o alvo entre ele e um trecho aberto do penhasco.
 
 **Ações novas** *(novo)*
@@ -92,7 +102,8 @@ pôs na luta: o poder-assinatura no LT, as armadilhas e os penhascos. A IA usa *
     tempo de reação.
 
 **Loadout** *(implementado para simulação)*: `Dados.gerar_loadout_ia()` sorteia monstro, equipamento, Cântico (75% da
-facção) e deck sugerido. Continua sendo usado no modo `--simular`; NPCs usam a pasta definida.
+facção) e deck sugerido. Continua sendo usado no modo `--simular`; NPCs usam a pasta definida. Numa luta do MVP o
+Cântico sorteado não é usado, porque a luta não tem Cântico (A4).
 
 ### States and Transitions
 
@@ -116,7 +127,8 @@ A IA não tem máquina de estados própria além do lutador; os "modos" são dec
 | Arenas e locais vivos | → IA | linha livre, ponto de cobertura, esconderijo, perigos, armadilhas, trechos abertos |
 | Atributos e estado | → IA | Agilidade (rápida, esquiva), Energia |
 | Poderes-assinatura | → IA | assinatura pronta |
-| Fluxo de cenas / Circuitos | → IA | qual NPC (pasta, nível, estilo) |
+| Fluxo de cenas / Circuitos | → IA | qual NPC (pasta, nível, estilo); escada do MVP e registro do Local ao vencer (R9); Local sorteado (R7) |
+| Dados de cartas | → IA | `NpcDados` (pasta, 1 Local, nível, estilo) |
 
 ## Formulas
 
@@ -130,8 +142,10 @@ The **nota_carta** formula is defined as *(implementado; + assinatura e estilo n
 | custo | int | 0–5 | data file | custo do poder |
 | aleatorio | float | 0–2 | calculated | variação para não ser previsível |
 | pesos (3, 4, 1,5, 2) | float | 0–6 | data file | importância de cada situação |
+| alvo cantando | bool | 0/1 | calculated | sempre 0 no MVP: a luta não tem Cântico (A4) |
 
-**Output Range:** 0 a ~17,5; maior nota vence. Novato ignora o +3 da condição (regra 13).
+**Output Range:** 0 a ~17,5 com o Cântico (VS); no MVP, sem o termo do Cântico (A4), 0 a ~13,5. Maior nota vence.
+Novato ignora o +3 da condição (regra 13).
 **Example:** carta custo 3 com condição valendo contra alvo parado → 3 + ~1 + 3 = ~7.
 
 ---
@@ -160,14 +174,26 @@ The **chance_esquiva** formula is defined as *(implementado; × nível novo)*:
   quando ele descer.
 - **If a única carta pronta não alcança e o alvo está escondido**: vai à última posição vista (procurar).
 - **If acionar uma armadilha atingiria a própria IA**: não aciona.
-- **If o NPC não tiver nenhuma carta de Local**: usa a Central da Rede (`fluxo-de-cenas.md`).
-- **If o alvo começar um Cântico**: cartas ganham +4 na nota (interromper o Cântico é prioridade).
+- **If o NPC não tiver nenhuma carta de Local**: o candidato dele no sorteio do Local é a Central da Rede (R7,
+  `fluxo-de-cenas.md`).
+- **If o Local sorteado não tiver armadilhas nem penhasco** (ex.: a Central da Rede): a regra 16 não dispara; o nível só
+  muda o tempo de pensar, a esquiva e a leitura de aviso.
+- **If o alvo começar um Cântico** *(VS, A4)*: cartas ganham +4 na nota (interromper o Cântico é prioridade). No MVP
+  esse caso não acontece.
+- **If o jogador perder para um NPC**: nada é registrado; o Local do NPC só vai para a coleção na 1ª vitória, e o
+  próximo NPC da escada continua bloqueado (R9).
+- **If uma luta IA contra IA (`--simular`) chegar ao fim do critério de desempate**: o sorteio com semente decide (R15,
+  `combate-na-rede.md`), e a simulação continua determinística.
 
 ## Dependencies
 
 - **Depende de**: Combate na Rede, Cartas de Ataque e mão, Arenas e locais vivos (duras).
+- **Usa** (A1): Atributos e estado (Agilidade, Energia), Poderes-assinatura (assinatura pronta), Fluxo de cenas (qual
+  NPC, escada do MVP, Local sorteado), Dados de cartas (`NpcDados`).
 - **Dependem deste**: Circuitos da Rede e chefes (VS, dura: NPCs e chefes), Lore e rivais (Alpha).
-- **Bidirecionalidade**: `combate-na-rede.md`, `cartas-e-mao.md` e `arenas-e-locais-vivos.md` já citam a IA de duelista.
+- **Bidirecionalidade** (A1): `combate-na-rede.md`, `cartas-e-mao.md` e `arenas-e-locais-vivos.md` citam a IA de
+  duelista; `atributos-e-estado.md`, `poderes-assinatura.md`, `fluxo-de-cenas.md` e `dados-de-cartas.md` a listam como
+  dependente "usa".
 
 ## Game Feel
 
@@ -179,19 +205,24 @@ The **chance_esquiva** formula is defined as *(implementado; × nível novo)*:
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/combate-na-rede.md` | Ações, melhor de 3, ring-out |
+| `design/gdd/combate-na-rede.md` | Ações, melhor de 3, ring-out; desempate com semente (R15) |
 | `design/gdd/cartas-e-mao.md` | Mão, recargas, condições |
-| `design/gdd/arenas-e-locais-vivos.md` | Armadilhas, penhascos, cobertura |
-| `design/gdd/fluxo-de-cenas.md` | Oponentes NPC; Central da Rede |
+| `design/gdd/arenas-e-locais-vivos.md` | Armadilhas, penhascos, cobertura; sorteio do Local (R7) |
+| `design/gdd/fluxo-de-cenas.md` | Oponentes NPC; Central da Rede; escada de 3 NPCs e Local como recompensa (R9) |
+| `design/gdd/dados-de-cartas.md` | `NpcDados` |
+| `design/gdd/atributos-e-estado.md` | Agilidade, Energia; estados normal/traço/auge da carta do NPC (R9) |
+| `design/gdd/poderes-assinatura.md` | Assinatura pronta |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R7, R9, R15, A1, A4 |
 | `docs/design-teralume.md` | Comportamento da IA do protótipo (seção 5) |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–8 automatizáveis (`--simular`); 9–10 playtest.
+> Lente de QA (lean, Section H) aplicada. 1–8 e 11–14 automatizáveis (`--simular`); 9–10 playtest. O AC3 só vale
+> no Vertical Slice (A4).
 
 1. **GIVEN** uma IA rápida (+12 de Agilidade) sem cartas prontas, **WHEN** o alvo se aproxima, **THEN** ela recua e mantém ~10 m.
 2. **GIVEN** uma carta de projétil pronta e um pilar entre IA e alvo, **WHEN** a IA pensa, **THEN** não usa o projétil.
-3. **GIVEN** o alvo cantando, **WHEN** a IA tem uma carta no alcance, **THEN** usa a carta (nota +4).
+3. **(VS, A4) GIVEN** o alvo cantando, **WHEN** a IA tem uma carta no alcance, **THEN** usa a carta (nota +4).
 4. **GIVEN** um voador IA e o alvo a 3 m, **WHEN** ela pensa, **THEN** sobe em ~60% das vezes.
 5. **GIVEN** 1000 investidas contra uma IA Duelista de Agilidade 84 e rápida, **WHEN** contadas, **THEN** ela esquiva 55–67%.
 6. **GIVEN** uma IA Novato e uma Mestre com o mesmo monstro, **WHEN** 100 lutas no `--simular` contra o mesmo oponente, **THEN** a Mestre vence mais.
@@ -199,11 +230,15 @@ The **chance_esquiva** formula is defined as *(implementado; × nível novo)*:
 8. **GIVEN** o alvo a 3 m de um trecho aberto, **WHEN** a IA tem uma carta de empurrar, **THEN** prefere usá-la empurrando para a borda.
 9. **GIVEN** um playtest contra os 3 estilos, **WHEN** o jogador luta 30 s com cada, **THEN** sabe dizer qual é qual.
 10. **(interação) GIVEN** a IA com a assinatura pronta e estilo Agressivo, **WHEN** o alvo entra no alcance, **THEN** ela usa a assinatura primeiro.
+11. **(R9) GIVEN** os 3 NPCs do MVP, **WHEN** as pastas são carregadas, **THEN** a carta do monstro do Novato é normal, a do Duelista é normal com traço e a do Mestre é auge.
+12. **(R7) GIVEN** qualquer NPC, **WHEN** a pasta dele é validada, **THEN** tem no máximo 1 carta de Local; sem Local, o candidato dele na Pré-luta é a Central da Rede.
+13. **(A4) GIVEN** 100 lutas do MVP no `--simular`, **WHEN** contadas as ações da IA, **THEN** nenhuma é um Cântico.
+14. **(R15) GIVEN** duas lutas IA contra IA com a mesma semente que empatam em todos os critérios, **WHEN** desempatadas, **THEN** o vencedor é o mesmo nas duas.
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| Quais NPCs do MVP (nome, pasta, nível, estilo)? | Design de conteúdo | MVP |
+| Nome, pasta, estilo e Local de cada um dos 3 NPCs da escada do MVP (R9 já fixou a quantidade, os níveis e o estado das cartas) | Design de conteúdo | MVP |
 | Os pesos de estilo e nível produzem a curva de dificuldade certa? | `/balance-check` + `--simular` | MVP |
 | Chefes de circuito: além de nível/estilo, "mudam regras" (GDD de Circuitos) | GDD de Circuitos | Vertical Slice |

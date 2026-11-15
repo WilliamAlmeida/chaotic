@@ -15,6 +15,7 @@ verified-by: William
 > disagree, do not assume the document is the requirement.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: Combinação Vence Força; Momento Capturado (a carta mostra o momento)
 
@@ -22,7 +23,8 @@ verified-by: William
 
 A Tela da pasta é a apresentação da Pasta: cartas desenhadas (monstro com retrato 3D, equipamento, Cântico, Local),
 o deck à direita com custo e contagem, botões Sugerir / Limpar / Lutar e a dica. O desenho novo acrescenta o
-**estado e os traços** nas cartas de monstro, a aba de **ecos**, as **montagens salvas** e os indicadores de Local.
+**estado e os traços** nas cartas de monstro, a aba de **ecos**, as **montagens salvas**, os **dois candidatos a
+Local** na Pré-luta e os indicadores de Local. No MVP a coluna Cântico aparece bloqueada ("em breve", A4).
 
 > **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Pasta (loadout)`
 
@@ -31,7 +33,10 @@ o deck à direita com custo e contagem, botões Sugerir / Limpar / Lutar e a dic
 O protótipo já tem a tela "Carregamento de Combate" seguindo o conceito de GUI: quatro colunas de carta com setas e
 o deck de ataques à direita. As cartas são desenhadas em código, com o monstro em 3D dentro da carta. Este GDD
 documenta essa tela e lista as mudanças que a Pasta nova pede (`pasta.md`): mostrar só a coleção, várias cartas por
-espécie com estado e traços, ecos e montagens.
+espécie com estado e traços, ecos e montagens. A tela é usada na estação Pasta do Salão e na Pré-luta.
+
+O MVP é **PC (teclado/mouse e controle)** (R5). O protótipo validou toques no celular; controles de toque só se houver
+versão móvel (fora do MVP).
 
 ## Detailed Design
 
@@ -40,48 +45,63 @@ espécie com estado e traços, ecos e montagens.
 **Implementado**
 
 1. **Layout**: quatro colunas (Monstro, Equipamento, Cântico, Local) com setas ‹ ›; deck à direita com **custo X/20**,
-   **contagem**, **Sugerir**, **Limpar**; rodapé com **Lutar** e a **dica**; botão "?" de ajuda.
+   **contagem**, **Sugerir**, **Limpar**; rodapé com **Lutar** e a **dica**; botão "?" de ajuda. No MVP a coluna
+   **Cântico** aparece **bloqueada, com "em breve"** (A4). O botão **Lutar** só existe na **Pré-luta**; na estação
+   Pasta do Salão o rodapé mostra só a dica (A6).
 2. **Carta** (`docs/gui-conceito.md`): faixa de nome + selo (custo, cargas, elemento ou iniciativa), arte (monstro em
    3D em tempo real; os demais procedurais), chips de atributos, caixa de texto (passiva, descrição, condição),
    rodapé com tipo e marca. Arte final substitui a procedural quando existe `arte/cartas/<id>.png`.
-3. **Estados da carta**: normal, hover (escala 1,03), selecionada (brilho + fita), desabilitada (véu), recarregando
-   (véu + anel).
-4. **Indicadores**: bônus elementais acendem nas cartas do deck para o monstro/equipamento; Cântico com "+15%" quando
-   é da facção; o equipamento mostra "Revelado no início da luta"; o Local mostra a iniciativa ou "Sorteado na luta".
-5. **Validação visível**: custo em vermelho acima de 20; Lutar desabilitado; a dica vira "Deck inválido: [motivos]".
+3. **Estados da carta**: normal, hover do mouse (escala 1,03) ou foco do controle, selecionada (brilho + fita),
+   desabilitada (véu), recarregando (véu + anel).
+4. **Indicadores**: bônus elementais acendem nas cartas do deck para o monstro/equipamento; o equipamento mostra
+   "Revelado no início da luta"; o Local mostra a iniciativa ou "Sorteado na luta". O indicador "+15%" do Cântico da
+   facção volta com o Cântico, no VS (A4).
+5. **Validação visível**: custo em vermelho acima de 20; na Pré-luta, Lutar desabilitado; a dica vira "Deck inválido:
+   [motivos]". Só o Lutar é bloqueado; na estação Pasta, a montagem inválida pode ser salva com o motivo na dica (A6).
 
 **Novo** (`pasta.md`)
 
 6. **Carta de monstro escaneada**: selo de **estado** (ferida apagada, normal, **auge** com brilho), ícones dos
-   **traços** (período e clima) e a região; várias cartas da mesma espécie aparecem separadas, da mais forte para a
-   mais fraca (PROPOSTA de ordem).
+   **traços** (período e clima; a carta ferida mostra o traço **"Calejada"**, R8) e a região; várias cartas da mesma
+   espécie aparecem separadas, da mais forte para a mais fraca (PROPOSTA de ordem). Uma carta recém-obtida mostra o
+   selo **"NOVA"** até o jogador vê-la (R12).
 7. **Aba Ecos**: até 3 ecos, com o ícone do efeito de terreno/movimento de cada um.
-8. **Montagens salvas**: 3 abas no topo com nome; salvar/carregar com um toque.
+8. **Montagens salvas**: 3 abas no topo com nome; salvar/carregar com um clique, com Q/E no teclado ou com LB/RB no controle (R5, A2).
 9. **Indicadores do Local**: ícones de perigos, armadilhas, penhascos e a sequência de 3 estados; selo "+10%" quando
-   um traço da carta de monstro combina com o Local.
-10. **Kit inicial**: cartas da Rede com marca própria (neutra) para o jogador distinguir o que escaneou do que ganhou.
-11. **Comparação** (vinda do scan): ao abrir uma carta nova, setas verdes/vermelhas por atributo contra a melhor carta
+   um traço da carta de monstro combina com o **estado inicial** do Local (R14). Como o Local é sorteado, o selo diz
+   **"se sorteado"** (R7). Um Local sem traços declarados, como a Central da Rede, nunca mostra o selo (R14).
+10. **Dois candidatos a Local** (R7): na **Pré-luta**, a coluna Local mostra lado a lado o candidato do jogador (ou "?"
+    se ele marcou "sorteado") e o Local do oponente (NPC); um NPC sem Local mostra a Central da Rede. O sorteio
+    acontece na transição para a luta, não nesta tela.
+11. **Kit inicial**: cartas da Rede com marca própria (neutra) para o jogador distinguir o que escaneou do que ganhou.
+12. **Comparação** (vinda do scan): ao abrir uma carta nova, setas verdes/vermelhas por atributo contra a melhor carta
     da espécie.
-12. **Navegável com controle**: setas/D-pad trocam colunas e cartas; A seleciona; LB/RB trocam montagens
-    (`entrada-e-controle.md`).
+13. **Navegável com controle**: setas/D-pad trocam colunas e cartas; A seleciona; **LB/RB (Q/E no teclado) trocam montagens**. Toda a
+    tela usa o contexto **Interface** da Entrada, onde LB/RB estão mapeados (A2, `entrada-e-controle.md`).
+14. **Descartar com confirmação** (A6): descartar uma carta de monstro abre uma confirmação ("Descartar esta carta?
+    Os poderes registrados continuam") antes de remover.
 
 ### States and Transitions
 
 | Estado da tela | Entra quando | Sai quando |
 |---|---|---|
+| Sem carta de monstro | Jogador sem nenhuma carta de monstro | Primeiro scan concluído |
 | Montando (válida) | Pasta aberta com montagem válida | Algo inválido |
-| Montando (inválida) | Alguma regra da Pasta quebrada | Corrigido |
+| Montando (inválida) | Alguma regra do deck quebrada (motivo na dica) | Corrigido |
+| Montando (incompleta, A6) | A montagem perdeu o monstro: "A montagem perdeu o monstro: escolha outro" | Jogador escolhe outro monstro |
 | Aba Ecos | Selecionar a aba | Voltar à montagem |
+| Confirmar descarte (A6) | Jogador manda descartar uma carta de monstro | Confirmar (carta removida) ou cancelar (nada muda) |
 
 ### Interactions with Other Systems
 
 | Sistema | Fornece à tela |
 |---|---|
-| Pasta | coleção, montagem atual, montagens salvas, validação e motivos |
-| Scan por observação | carta nova e comparação |
-| Arenas e locais vivos | perigos, armadilhas, penhascos, estados do Local |
+| Pasta | coleção, montagem atual, montagens salvas, validação e motivos, estado Incompleta (A6) |
+| Scan por observação | carta nova (selo "NOVA", R12) e comparação |
+| Arenas e locais vivos | perigos, armadilhas, penhascos, estados do Local, estado inicial e traços declarados (R14) |
+| Fluxo de cenas | se a tela está na estação Pasta ou na Pré-luta; o Local do NPC oponente (R7) |
 | Poderes-assinatura | ecos e seus efeitos |
-| Entrada | navegação por controle; ícones por dispositivo |
+| Entrada | navegação por controle no contexto Interface (LB/RB, A2); ícones por dispositivo |
 
 ## Formulas
 
@@ -91,13 +111,25 @@ A tela não define regras numéricas; mostra as da Pasta e do deck (`pasta.md`, 
 
 - **If o jogador não tiver nenhuma carta de monstro**: a coluna Monstro mostra uma carta vazia com "Escaneie uma criatura".
 - **If houver muitas cartas de uma espécie**: a coluna mostra a contagem ("3 cartas") e as setas percorrem todas.
-- **If a montagem salva estiver incompleta** (carta descartada): a aba mostra um aviso e abre na coluna que falta.
-- **If a tela estiver em 1280×720**: o layout escala (base 1920×1080, `canvas_items`) sem cortar o deck.
+- **If a montagem salva estiver incompleta** (carta descartada): a aba mostra o aviso "A montagem perdeu o monstro:
+  escolha outro" e abre na coluna Monstro (A6). Esse aviso é diferente do de "sem carta de monstro".
+- **If o jogador cancelar a confirmação de descarte**: a carta continua na coleção e na montagem (A6).
+- **If o jogador tentar selecionar a coluna Cântico no MVP**: o foco passa por ela, mas ela continua bloqueada com
+  "em breve"; nenhum Cântico entra na montagem (A4).
+- **If o oponente da Pré-luta não tiver Local**: o segundo candidato aparece como Central da Rede (R7).
+- **If a tela estiver em 1280×720**: o layout escala (base 1920×1080, `canvas_items`) sem cortar o deck nem os dois
+  candidatos a Local.
 
 ## Dependencies
 
-- **Depende de**: Pasta (dura). Usa Scan, Arenas, Poderes, Entrada.
+> A coluna **Depends On** do `systems-index.md` é a referência (A1). "Depende de" = não funciona sem; "Usa" = lê dados de forma opcional.
+
+- **Depende de**: Pasta (dura).
+- **Usa**: Scan por observação, Arenas e locais vivos, Poderes-assinatura, Fluxo de cenas (estação ou Pré-luta,
+  Local do oponente), Entrada e controle (contexto Interface, A2).
 - **Dependem deste**: Onboarding (VS).
+- **Bidirecionalidade**: `pasta.md` lista a Tela da pasta como dependente; `entrada-e-controle.md` lista a Tela da
+  pasta (A1).
 
 ## Visual/Audio Requirements
 
@@ -105,13 +137,14 @@ A tela não define regras numéricas; mostra as da Pasta e do deck (`pasta.md`, 
 
 - Conceito de GUI do protótipo (`docs/gui-conceito.md`): molduras por facção/elemento, pergaminho, ouro.
 - O estado **auge** da carta é o elemento mais chamativo da coluna Monstro (é o que o jogador buscou).
+- A coluna Cântico bloqueada é discreta (véu e cadeado), para não competir com as colunas ativas (A4).
 - Sons de virar carta, selecionar, deck inválido e Lutar.
 
 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:tela-da-pasta` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
 ## Game Feel
 
-- Trocar cartas é rápido e tátil (setas, toque, D-pad); Sugerir resolve o deck num toque.
+- Trocar cartas é rápido e tátil (setas, clique, D-pad); Sugerir resolve o deck com um clique ou um botão (R5).
 - A carta escaneada deve parecer **troféu**: estado e traços contam a história do scan.
 
 ## UI Requirements
@@ -127,26 +160,33 @@ Este GDD **é** o requisito de UI da Pasta; a especificação vem no `/ux-design
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/pasta.md` | Regras de montagem, kit inicial, montagens |
+| `design/gdd/pasta.md` | Regras de montagem, kit inicial, montagens, estado Incompleta (A6) |
 | `docs/gui-conceito.md` | Layout, carta, estados, ícones |
-| `design/gdd/scan-por-observacao.md` | Estado, traços, comparação |
-| `design/gdd/arenas-e-locais-vivos.md` | Informações do Local |
+| `design/gdd/scan-por-observacao.md` | Estado, traços, Calejada (R8), comparação, carta "NOVA" (R12) |
+| `design/gdd/arenas-e-locais-vivos.md` | Informações do Local; estado inicial e traços declarados (R14) |
+| `design/gdd/fluxo-de-cenas.md` | Estação Pasta, Pré-luta, sorteio do Local entre dois candidatos (R7) |
+| `design/gdd/entrada-e-controle.md` | Contexto Interface, LB/RB (A2) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R5, R7, R8, R12, R14, A1, A2, A4, A6 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–5 automatizáveis (estado de UI); 6–7 captura/playtest.
+> Lente de QA (lean, Section H) aplicada. 1–5 e 8–11 automatizáveis (estado de UI); 6–7 captura/playtest.
 
-1. **GIVEN** um deck de 21 pontos, **WHEN** a tela é desenhada, **THEN** o custo aparece em vermelho, Lutar fica desabilitado e a dica lista "orçamento estourado".
+1. **GIVEN** um deck de 21 pontos na Pré-luta, **WHEN** a tela é desenhada, **THEN** o custo aparece em vermelho, Lutar fica desabilitado e a dica lista "orçamento estourado".
 2. **GIVEN** uma carta de monstro no auge com traço noite, **WHEN** aparece na coluna, **THEN** mostra o selo AUGE e o ícone de noite.
-3. **GIVEN** o Local escolhido à noite e uma carta noturna, **WHEN** a tela é desenhada, **THEN** aparece o selo "+10%".
-4. **GIVEN** 3 montagens salvas, **WHEN** o jogador aperta RB, **THEN** a próxima montagem é carregada.
-5. **GIVEN** nenhuma carta de monstro, **WHEN** a tela abre, **THEN** a coluna Monstro mostra "Escaneie uma criatura" e Lutar fica desabilitado.
+3. **GIVEN** um Local candidato cujo estado inicial é noite e uma carta noturna, **WHEN** a tela é desenhada, **THEN** aparece o selo "+10% se sorteado" nesse candidato; **GIVEN** a Central da Rede, **THEN** o selo nunca aparece (R7, R14).
+4. **GIVEN** 3 montagens salvas, **WHEN** o jogador aperta RB, **THEN** a próxima montagem é carregada (contexto Interface, A2).
+5. **GIVEN** nenhuma carta de monstro, **WHEN** a tela abre, **THEN** a coluna Monstro mostra "Escaneie uma criatura" e o estado não é "incompleta".
 6. **GIVEN** capturas em 1920×1080 e 1280×720, **WHEN** comparadas, **THEN** nada se sobrepõe nem é cortado.
 7. **GIVEN** um playtest com controle, **WHEN** o jogador monta uma pasta, **THEN** consegue sem usar o mouse.
+8. **(A4) GIVEN** o MVP, **WHEN** a tela abre, **THEN** a coluna Cântico aparece bloqueada com "em breve" e nenhum Cântico pode ser escolhido.
+9. **(A6) GIVEN** uma montagem salva que perdeu o monstro, **WHEN** a aba é aberta, **THEN** mostra "A montagem perdeu o monstro: escolha outro" e o foco vai para a coluna Monstro.
+10. **(A6) GIVEN** uma carta de monstro, **WHEN** o jogador manda descartá-la, **THEN** aparece a confirmação, e cancelar não muda nada.
+11. **(R7) GIVEN** a Pré-luta contra um NPC com Local Y e o jogador com "sorteado", **WHEN** a tela é desenhada, **THEN** a coluna Local mostra "?" e Y como os dois candidatos.
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | Ordem das cartas por espécie (força, data, estado)? | `/ux-design` | MVP |
-| Onde ficam as abas de montagem sem apertar o layout atual? | `/ux-design` | MVP |
+| Onde ficam as abas de montagem e os dois candidatos a Local sem apertar o layout atual? | `/ux-design` | MVP |

@@ -1,6 +1,7 @@
 # Percepção e furtividade
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Author**: William + Claude (`/design-system`)
 > **Last Updated**: 2026-11-15
 > **Last Verified**: 2026-11-15
@@ -40,15 +41,19 @@ exploração: o jogador sente diretamente cada passo que dá perto de uma criatu
    - está dentro de **névoa densa** (zona de névoa do cenário) e não está correndo; ou
    - está numa **zona de sombra** de caverna e agachado.
    Usar um eco ou arremessar algo **revela** por 1 s (o explorador deixa de estar escondido nesse tempo).
+   **Não escondem** (R13): capim **em chamas**, capim **queimado** e névoa **aberta** (um eco abre a névoa por **30 s**, `poderes-assinatura.md`, A3). Quem está num desses lugares perde o "escondido" na hora. O capim em chamas também é perigo do ambiente: tira **10 de Fôlego por segundo** de quem está dentro (`movimento-do-explorador.md`). O capim queimado volta quando a região é recarregada.
 4. **Audição.** Cada passo, pulo ou aterrissagem do explorador é um evento de ruído com posição e raio (`movimento-do-explorador.md`). A criatura que estiver dentro do **raio efetivo** ouve e soma pontos ao medidor, mais quanto mais perto. Ouvir **não** precisa de linha de visão.
 5. **Proximidade.** A até **1,5 m** a criatura sente o explorador mesmo sem ver nem ouvir (exceto escondido parado).
 6. **Esvaziar.** Sem perceber o explorador por **1 s**, o medidor cai **10 por segundo**.
 7. **Alerta e perda do rastro.** Em Alerta, o medidor fica em 100 enquanto a criatura **vê** o explorador. Se ela o perder de vista (fora do cone, sem linha de visão ou escondido) por **4 s**, o medidor cai para **60** (Desconfiada) e ela recebe a **última posição vista** para procurar (a IA decide como). Fugir para além de **30 m** também solta o Alerta na hora (vai a 60).
 8. **Momento** (decisão de 2026-11-15): o período e o clima mudam os sentidos (Formulas): noite e névoa reduzem a visão; chuva e vento reduzem a audição. Uma espécie que tem o **período ou o clima atual entre os favoritos** (`tempo-e-clima.md`) **ignora** a penalidade correspondente: uma criatura da noite enxerga bem à noite.
-9. **Estímulos não denunciam.** Os estímulos da Provocação e dos ecos (pedra arremessada, fogo, impacto) **não** enchem o medidor sobre o explorador: eles fazem a criatura **investigar o ponto do estímulo** (a IA decide). Só o que vem do explorador (vê-lo, ouvir seus passos, senti-lo perto) enche o medidor. Assim, provocar de longe é a forma segura de fazer a criatura agir.
+9. **Estímulos não denunciam.** Os estímulos da Provocação e dos ecos (pedra arremessada, fogo, impacto) **não** enchem o medidor sobre o explorador: eles fazem a criatura **investigar o ponto do estímulo** (a IA decide). Só o que vem do explorador (vê-lo, ouvir seus passos, senti-lo perto) enche o medidor. Assim, provocar de longe é a forma segura de fazer a criatura agir. O estímulo de um eco nasce no **ponto do eco**, não no explorador (A3). **Exceção** (A5): um **impacto_direto** numa criatura **dormindo** põe o medidor em **60** (Desconfiada) e a acorda.
 10. **Chamado de alerta.** Quando uma criatura entra em Alerta, criaturas da **mesma espécie** a até **15 m** ganham **+40** no medidor (ficam no mínimo Desconfiadas).
 11. **Independência.** Cada criatura tem o próprio medidor; o jogador pode estar Alerta para uma e invisível para outra.
-12. **Só no mundo.** Este sistema vale na exploração. Na luta da Rede, a regra de esconder no capim e na névoa é do Combate (`combate-na-rede.md`, regra 18).
+12. **Só no mundo.** Este sistema vale na exploração. Na luta da Rede, a regra de esconder no capim e na névoa é do Combate (`combate-na-rede.md`, regra 18): lá, quem está escondido é revelado se o oponente chegar a até 4 m, e nos últimos 15 s do round o capim e a névoa não escondem (A7).
+13. **Modificadores do estado da criatura** (A3: a Percepção é a dona destes valores; a IA só cita). O estado vem da IA (`ia-de-criatura.md`):
+    - **auge**: taxa de visão × **1,25** (mais atenta);
+    - **dormindo**: visão desligada e audição × **0,5** (raio efetivo pela metade; ela acorda com ruído forte, com estímulo ≥ 0,6 ou com o medidor em 40).
 
 ### States and Transitions
 
@@ -59,18 +64,20 @@ exploração: o jogador sente diretamente cada passo que dá perto de uma criatu
 | Alerta | medidor = 100 | perde de vista por 4 s ou explorador a > 30 m → 60 | posição atual do explorador |
 | Procurando (sub-estado de Desconfiada) | saiu do Alerta | medidor < 40 ou vê o explorador | última posição vista |
 
+A criatura **dormindo** (estado da IA) não vê e ouve com audição × 0,5 (regra 13). Um impacto_direto nela põe o medidor em 60 e ela entra Desconfiada (A5).
+
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
 | Movimento do explorador | → Percepção | eventos de ruído (posição, raio), postura agachada, correndo, posição |
 | Tempo e clima | → Percepção | período, clima, afinidades da espécie |
-| Provocação e estímulos | → Percepção | estímulos (para "investigar", não para o medidor) |
-| Poderes-assinatura | → Percepção | uso de eco revela o explorador por 1 s |
-| Cenário (regiões) | → Percepção | zonas de capim alto, névoa densa, sombra de caverna; colisores para linha de visão |
-| IA de criatura no mundo | Percepção → IA | estado (Calma / Desconfiada / Alerta / Procurando), medidor, direção percebida, última posição vista |
-| Scan por observação | Percepção → Scan | estado da criatura (o Scan decide se o Alerta interrompe a leitura) |
-| HUD de exploração | Percepção → HUD | ícone de alerta por criatura |
+| Provocação e estímulos | → Percepção | estímulos (para "investigar", não para o medidor); impacto_direto numa criatura dormindo → medidor 60 (A5) |
+| Poderes-assinatura | → Percepção | uso de eco revela o explorador por 1 s; o eco abre a névoa por 30 s (A3) |
+| Cenário (regiões) | → Percepção | zonas de capim alto, névoa densa, sombra de caverna; capim em chamas ou queimado e névoa aberta, que não escondem (R13); colisores para linha de visão |
+| IA de criatura no mundo | ↔ Percepção | Percepção → IA: estado (Calma / Desconfiada / Alerta / Procurando), medidor, direção percebida, última posição vista. IA → Percepção: dormindo, auge (modificadores da regra 13) |
+| Scan por observação | Percepção → Scan (o Scan usa) | estado da criatura (aviso de Alerta; o Scan decide se o Alerta interrompe a leitura) (A1) |
+| HUD de exploração | Percepção → HUD (a HUD usa) | ícone de alerta por criatura (A1) |
 
 ## Formulas
 
@@ -85,36 +92,38 @@ The **alcance_visao** formula is defined as:
 | f_periodo | float | 0,6–1 | data file | noite 0,6; entardecer e amanhecer 0,85; dia 1 — vale 1 se o período é favorito da espécie |
 | f_clima | float | 0,5–1 | data file | névoa 0,5; chuva 0,85; outros 1 — vale 1 se o clima é favorito da espécie |
 
-**Output Range:** de 5,1 m (noite com névoa, base 17) a 35 m. Com a base padrão 20: dia limpo 20 m; noite 12 m; noite com névoa 6 m.
+**Output Range:** de 3 m (`visao_base` mínima 10, noite com névoa: 10 × 0,6 × 0,5) a 35 m (A3). Com a base padrão 20: dia limpo 20 m; noite 12 m; noite com névoa 6 m.
 **Example:** criatura de base 20 à noite na chuva, sem afinidade → 20 × 0,6 × 0,85 = 10,2 m.
 
 ---
 
 The **ganho_visao** formula is defined as:
 
-`ganho_visao (por s) = taxa_visao × (1 − d / alcance_visao) × f_postura`, se visto; 0 caso contrário
+`ganho_visao (por s) = taxa_visao × f_auge_visao × (1 − d / alcance_visao) × f_postura`, se visto; 0 caso contrário (e sempre 0 com a criatura dormindo)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | taxa_visao | float (/s) | 30–120 | data file (espécie) | ganho máximo a distância zero (padrão 60) |
+| f_auge_visao | float | 1–1,5 | data file | 1,25 se a criatura está no auge, senão 1 (A3; dono: Percepção) |
 | d | float (m) | 0–alcance | calculated | distância criatura → explorador |
 | f_postura | float | 0,5 / 1 | data file | 0,5 agachado, 1 em pé |
 
-**Output Range:** 0 a 60/s com o padrão. De 0 a 100 (Alerta) em pé a 2 m de alcance 20: ≈ 1,9 s; agachado a 10 m: ≈ 6,7 s; na borda do alcance, nunca.
+**Output Range:** 0 a 60/s com o padrão (75/s no auge). De 0 a 100 (Alerta) em pé a 2 m de alcance 20: ≈ 1,9 s; agachado a 10 m: ≈ 6,7 s; na borda do alcance, nunca.
 **Example:** em pé a 10 m, alcance 20 → 60 × 0,5 × 1 = 30/s → Desconfiada em 1,3 s, Alerta em 3,3 s.
 
 ---
 
 The **ganho_ruido** formula is defined as:
 
-`ganho_ruido (por evento) = pontos_ruido × (1 − d / raio_efetivo)`, com `raio_efetivo = raio_ruido × f_audicao`; 0 se `d ≥ raio_efetivo`
+`ganho_ruido (por evento) = pontos_ruido × (1 − d / raio_efetivo)`, com `raio_efetivo = raio_ruido × f_audicao × f_sono`; 0 se `d ≥ raio_efetivo`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | raio_ruido | float (m) | 2,4–16 | calculated (`movimento-do-explorador.md`) | raio do passo, pulo ou aterrissagem |
 | f_audicao | float | 0,6–1 | data file | chuva 0,6; vento 0,8; outros 1 — vale 1 se o clima é favorito da espécie |
+| f_sono | float | 0,3–1 | data file | 0,5 se a criatura está dormindo, senão 1 (A3; dono: Percepção) |
 | pontos_ruido | float | 5–25 | data file | pontos de um evento a distância zero (padrão 12) |
 | d | float (m) | — | calculated | distância criatura → origem do ruído |
 
@@ -146,16 +155,23 @@ The **esvaziamento** formula is defined as:
 - **If a criatura estiver em Alerta e o explorador entrar no capim agachado à vista dela**: ela continua vendo até ele sair do cone; esconder-se **diante** da criatura não funciona (o "perder de vista" exige 4 s fora de vista).
 - **If o explorador usar um eco escondido**: fica revelado por 1 s (regra 3); se houver uma criatura olhando no alcance, ela pode vê-lo nesse segundo.
 - **If o explorador for derrotado**: todos os medidores vão a 0 (a região é recarregada no retorno, `fluxo-de-cenas.md`).
-- **If uma criatura estiver dormindo** (comportamento da IA): a visão fica desligada e a audição usa `f_audicao × 0,5` (ela acorda com ruído forte). *(Valor proposto; a IA define quando dormir.)*
+- **If uma criatura estiver dormindo** (comportamento da IA): a visão fica desligada e a audição usa `f_sono = 0,5` (regra 13; ela acorda com ruído forte).
+- **If uma criatura dormindo levar um impacto_direto** (A5): o medidor vai a 60 (Desconfiada) e ela acorda; os outros estímulos continuam sem mexer no medidor.
+- **If o explorador estiver escondido no capim e o capim pegar fogo** (por um eco ou pelo poder de uma criatura, R13): ele perde o "escondido" no mesmo quadro e perde 10 de Fôlego por segundo enquanto ficar dentro; depois de apagado, o capim queimado também não esconde até a região ser recarregada.
+- **If chover sobre capim em chamas**: a chuva prevalece e o fogo apaga em 5 s (A3); o capim fica queimado e continua sem esconder.
+- **If o explorador estiver na névoa densa e um eco abrir a névoa** (A3): a névoa aberta não esconde por 30 s (R13); depois ela volta a esconder.
 - **If o período virar com a criatura Desconfiada**: o alcance muda no mesmo quadro (`tempo-e-clima.md`, regra 8); o medidor não muda.
 - **If duas criaturas de espécies diferentes estiverem perto quando uma entra em Alerta**: o chamado não afeta a outra espécie (regra 10).
 
 ## Dependencies
 
+Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = não funciona sem; "usa" = lê dados de forma opcional.
+
 - **Depende de**: Movimento do explorador (dura: ruído e postura), Tempo e clima do mundo (suave: período, clima e afinidade).
-- **Dependem deste**: IA de criatura no mundo (dura), Scan por observação (dura), HUD de exploração e scanner (dura).
-- **Usa do cenário**: zonas de capim alto, névoa densa e sombra; colisores para linha de visão.
-- **Bidirecionalidade**: `movimento-do-explorador.md` e `tempo-e-clima.md` já citam a Percepção. Os valores de dano ao explorador quando a criatura ataca ficam no Movimento (leve 15 / médio 30 / pesado 50) e o ataque em si na IA.
+- **Usa**: Provocação e estímulos (estímulos para investigar; impacto_direto que acorda), Poderes-assinatura (eco revela e abre a névoa), IA de criatura (estado dormindo / auge para os modificadores) e o cenário (zonas de capim alto, névoa densa e sombra; capim em chamas ou queimado; colisores para linha de visão).
+- **Dependem deste**: IA de criatura no mundo (dura), HUD de exploração e scanner (dura: ícone de alerta, conforme o `systems-index.md`).
+- **Usam este**: Scan por observação (aviso de Alerta, A1).
+- **Bidirecionalidade**: `movimento-do-explorador.md`, `tempo-e-clima.md`, `ia-de-criatura.md`, `scan-por-observacao.md` e `hud-exploracao.md` citam a Percepção. Os valores de dano ao explorador quando a criatura ataca ficam no Movimento (leve 15 / médio 30 / pesado 50; 10 de Fôlego/s no capim em chamas) e o ataque em si na IA.
 
 ## Visual/Audio Requirements
 
@@ -188,22 +204,26 @@ The **esvaziamento** formula is defined as:
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/movimento-do-explorador.md` | Raios de ruído (2,4 / 7,2 / 16 m), postura, dano dos ataques |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R13, A1, A3, A5 e A7 aplicadas aqui |
+| `design/gdd/movimento-do-explorador.md` | Raios de ruído (2,4 / 7,2 / 16 m), postura, dano dos ataques; capim em chamas tira 10 de Fôlego/s (R13) |
 | `design/gdd/tempo-e-clima.md` | Períodos, climas, afinidade (favoritos) |
-| `design/gdd/poderes-assinatura.md` | Eco como estímulo; ecos não ferem criaturas |
+| `design/gdd/poderes-assinatura.md` | Eco como estímulo (no ponto do eco); eco abre a névoa por 30 s; ecos não ferem criaturas |
+| `design/gdd/ia-de-criatura.md` | Estado da criatura (dormindo, auge); a IA cita os modificadores de visão e audição |
+| `design/gdd/provocacao-e-estimulos.md` | Estímulos não denunciam; impacto_direto e origem |
+| `design/gdd/scan-por-observacao.md` | Usa o estado de Alerta |
 | `design/gdd/camera-terceira-pessoa.md` | A câmera não revela criaturas escondidas; trava solta após 2 s fora de vista |
-| `design/gdd/combate-na-rede.md` | Esconder no capim/névoa na luta é regra do Combate |
+| `design/gdd/combate-na-rede.md` | Esconder no capim/névoa na luta é regra do Combate (revelado a 4 m; não esconde nos últimos 15 s, A7) |
 | `design/gdd/game-concept.md` | "Ser notado obriga a fugir ou se esconder" |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. Os critérios 1–9 pedem teste automatizado; 10–12 pedem playtest.
+> Lente de QA (lean, Section H) aplicada. Os critérios 1–9 e 13–16 pedem teste automatizado; 10–12 pedem playtest.
 
 1. **GIVEN** uma criatura de visão base 20 de dia, céu limpo, **WHEN** o explorador fica em pé a 10 m no cone dela, **THEN** ela fica Desconfiada em 1,3 s (±0,1) e Alerta em 3,3 s (±0,1).
 2. **GIVEN** a mesma criatura à noite, sem afinidade, **WHEN** o explorador está a 13 m, **THEN** ela não o vê (alcance 12 m); com afinidade pela noite, vê.
 3. **GIVEN** o explorador agachado no capim alto a 5 m, de frente para a criatura, **WHEN** ele fica parado, **THEN** o medidor não sobe.
 4. **GIVEN** o explorador correndo a 5 m de uma criatura, de costas para ele, céu limpo, **WHEN** 2 s passam, **THEN** o medidor está acima de 40 (ouviu).
-5. **GIVEN** o mesmo, com chuva, **WHEN** 2 s passam, **THEN** o medidor sobe menos de 50% do que no critério 4.
+5. **GIVEN** o mesmo, com chuva, **WHEN** 2 s passam, **THEN** o ganho de ruído fica em cerca de 70% (±5%) do ganho do critério 4, como dá a fórmula: raio efetivo 9,6 m → ≈ 17/s contra ≈ 25/s (A3).
 6. **GIVEN** uma criatura em Alerta vendo o explorador, **WHEN** ele sai da visão e fica 4 s fora de vista, **THEN** o medidor cai para 60 e a IA recebe a última posição vista.
 7. **GIVEN** uma criatura em Alerta, **WHEN** o explorador passa de 30 m, **THEN** o medidor cai para 60 na hora.
 8. **GIVEN** uma pedra arremessada que cai a 2 m de uma criatura Calma, **WHEN** o estímulo chega, **THEN** o medidor sobre o explorador não muda e a IA recebe o ponto do estímulo para investigar.
@@ -211,12 +231,15 @@ The **esvaziamento** formula is defined as:
 10. **GIVEN** o explorador sendo notado, **WHEN** isso acontece sem ele estar correndo colado, **THEN** o "?" amarelo aparece antes do "!" vermelho (playtest).
 11. **GIVEN** 10 jogadores de playtest, **WHEN** tentam se aproximar agachados a 3 m de uma criatura calma de dia, **THEN** pelo menos 8 conseguem sem ser notados após entender o ícone.
 12. **(interação) GIVEN** uma criatura travada pela câmera, **WHEN** ela some no capim por 2 s, **THEN** a trava solta (Câmera) e a Percepção não revela a posição dela.
+13. **(R13) GIVEN** o explorador agachado e escondido no capim alto, **WHEN** o capim pega fogo, **THEN** ele deixa de estar escondido no mesmo quadro e perde 10 de Fôlego por segundo enquanto ficar dentro; no capim queimado continua sem esconder.
+14. **(R13) GIVEN** o explorador na névoa densa, **WHEN** um eco abre a névoa, **THEN** ele deixa de estar escondido por 30 s.
+15. **(A5) GIVEN** uma criatura dormindo com o medidor em 0, **WHEN** leva um impacto_direto, **THEN** o medidor vai a 60 e ela fica Desconfiada.
+16. **(A3) GIVEN** a mesma criatura de visão base 20, de dia, no auge, **WHEN** o explorador fica em pé a 10 m no cone dela, **THEN** o ganho de visão é 37,5/s (60 × 1,25 × 0,5); dormindo, o ganho de visão é 0 e o raio efetivo de um passo andando (7,2 m) cai para 3,6 m.
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | Valores de visão (20 m, 60/s) e audição (12 pontos) por espécie | GDD de IA de criatura / playtest | Antes do protótipo do scan |
-| Criaturas dormem? Quando? | GDD de IA de criatura | Antes do protótipo do scan |
 | Ícone visível a 30 m é generoso demais? | Playtest | MVP |
 | O chamado de alerta deveria afetar outras espécies (predador/presa)? | William | Vertical Slice |

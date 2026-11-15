@@ -16,16 +16,17 @@ verified-by: William
 > (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
+> **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: Combinação Vence Força; Momento Capturado (escolher qual versão da carta levar)
 
 ## Summary
 
-A Pasta é onde o jogador monta a luta com **o que possui**: a carta de monstro (uma escaneada), o equipamento, o
-Cântico, a carta de Local (ou "sorteado"), o deck de poderes (3–8, orçamento 20) e os ecos para a exploração (até 3).
-Guarda até **3 montagens** prontas e valida tudo antes de deixar lutar.
+A Pasta é onde o jogador monta a luta com **o que possui**: a carta de monstro (uma escaneada), o equipamento, a
+carta de Local (ou "sorteado"), o deck de poderes (3–8, orçamento 20) e os ecos para a exploração (até 3). O Cântico
+fica no Vertical Slice (A4). Guarda até **3 montagens** prontas e valida tudo antes de deixar lutar.
 
-> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Scan por observação`
+> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Fluxo de cenas mundo-Nó-Rede, Scan por observação`
 
 ## Overview
 
@@ -33,8 +34,10 @@ A Pasta é a mesa do duelista. No protótipo ela é a tela "Carregamento de Comb
 conceito novo, ela mostra só a **coleção** do jogador: as cartas que ele escaneou (várias por espécie, com estado e
 traços), os poderes que registrou, os Locais que tem e o kit inicial da Rede. Montar a pasta é onde a estratégia
 acontece antes da luta (pilar *Combinação Vence Força*): qual versão da carta levar, que poderes de outras espécies
-combinam com ela, que Local favorece o monstro. Ela é aberta na estação **Pasta** do Salão e na **Pré-luta**
-(`fluxo-de-cenas.md`).
+combinam com ela, que Local oferecer ao sorteio. Ela é aberta **só** na estação **Pasta** do Salão e na **Pré-luta**
+(`fluxo-de-cenas.md`); não abre no campo (R3).
+
+O MVP é **PC (teclado/mouse e controle)** (R5). Controles de toque só se houver versão móvel (fora do MVP).
 
 ## Detailed Design
 
@@ -44,54 +47,73 @@ combinam com ela, que Local favorece o monstro. Ela é aberta na estação **Pas
 
 1. Só a **coleção do jogador**:
    - **Cartas de monstro**: as `ScanDados` (várias por espécie), com estado (ferida / normal / auge), atributos
-     capturados e ícones dos traços.
+     capturados e ícones dos traços (a carta ferida traz o traço "Calejada", R8). Uma carta recém-obtida tem o selo
+     **"NOVA"** até o jogador vê-la, inclusive a concluída no quadro de uma derrota (R12).
    - **Poderes registrados** (`poderes-assinatura.md`), para o deck e os ecos.
-   - **Equipamentos** e **Cânticos**: no MVP, o **kit inicial da Rede** (2 equipamentos e 2 Cânticos básicos,
-     decisão de 2026-11-15); depois, os obtidos por scan de item e recompensas (Vertical Slice).
-   - **Cartas de Local**: a **Central da Rede** (sempre) e as escaneadas.
-2. **Kit inicial** (todo jogador começa com): a carta de Local **Central da Rede**, **3 poderes da Rede**, **2
-   equipamentos** e **2 Cânticos** da Rede. A primeira carta de **monstro** vem do primeiro scan (onboarding).
+   - **Equipamentos**: no MVP, o **kit inicial da Rede** (2 equipamentos, decisão de 2026-11-15); depois, os obtidos
+     por scan de item e recompensas (Vertical Slice).
+   - **Cânticos**: ficam no **Vertical Slice** (A4). No MVP a coluna Cântico aparece **bloqueada ("em breve")** e o
+     kit inicial não tem Cânticos.
+   - **Cartas de Local**: a **Central da Rede** (sempre), as **ganhas ao vencer um NPC pela 1ª vez** (R9) e as
+     escaneadas.
+2. **Kit inicial** (todo jogador começa com): a carta de Local **Central da Rede**, **3 poderes da Rede** e **2
+   equipamentos** da Rede (sem Cânticos no MVP, A4). A primeira carta de **monstro** vem do primeiro scan (onboarding).
 
 **Montar** *(implementado no protótipo; adaptado)*
 
-3. **Colunas** *(implementado)*: Monstro, Equipamento, Cântico, Local, trocadas com setas ‹ › (ou toque/clique na carta).
-   O Local tem a opção **"sorteado"** (sorteia entre os Locais do jogador na hora da luta).
-4. **Deck** *(implementado; regras novas)*: tocar/clicar num poder põe ou tira do deck. Regras (`poderes-assinatura.md`):
-   **3–8 cartas, orçamento 20, uma cópia de cada, nenhuma assinatura da própria espécie do monstro escolhido**.
+3. **Colunas** *(implementado)*: Monstro, Equipamento, Cântico (bloqueada no MVP, A4), Local, trocadas com setas ‹ ›,
+   clique na carta ou D-pad (R5). O Local tem a opção **"sorteado"**: na transição para a luta, sorteia-se primeiro
+   um dos Locais do jogador. Em qualquer caso, **o Local da luta é sorteado entre o Local do jogador e o do
+   oponente** (R7, `fluxo-de-cenas.md` regra 7); a Pasta escolhe só o candidato do jogador.
+4. **Deck** *(implementado; regras novas)*: clicar num poder (ou selecioná-lo com o controle) põe ou tira do deck (R5).
+   Regras (`poderes-assinatura.md`, validadas como em `cartas-e-mao.md`, A1): **3–8 cartas, orçamento 20, uma cópia de
+   cada, nenhuma assinatura da própria espécie do monstro escolhido**.
 5. **Sugerir** *(implementado)*: monta um deck automático que combina com os elementos do monstro, dentro do orçamento
    (fórmula em `dados-de-cartas.md`), usando só os poderes que o jogador tem. **Limpar** esvazia o deck.
 6. **Ecos** *(novo)*: aba para equipar até **3 ecos** (qualquer poder registrado) para a exploração.
 7. **Uma por espécie por luta** *(novo, `scan-por-observacao.md` regra 11)*: só uma carta de cada espécie entra numa
    luta. Hoje a luta é 1 contra 1; em lutas com equipe, a Pasta recusa a segunda carta da mesma espécie.
-8. **Montagens salvas** *(novo, decisão de 2026-11-15)*: até **3 montagens** com nome (monstro + equipamento + Cântico
-   + deck + Local); trocar de montagem com um toque. A Pasta também lembra a **última** montagem usada *(implementado)*.
-9. **Descartar** *(novo)*: o jogador pode descartar cartas de monstro; os poderes registrados continuam.
+8. **Montagens salvas** *(novo, decisão de 2026-11-15)*: até **3 montagens** com nome (monstro + equipamento + deck +
+   Local; o Cântico entra no VS, A4); trocar de montagem com um botão (LB/RB no controle) (R5). A Pasta também lembra
+   a **última** montagem usada *(implementado)*.
+9. **Descartar** *(novo)*: o jogador pode descartar cartas de monstro; os poderes registrados continuam. **Descartar
+   pede confirmação** (A6).
 
 **Validação** *(implementado; regras novas)*
 
-10. O botão **Lutar** (na Pré-luta) fica **bloqueado** com o motivo na tela quando: o deck tem menos de 3 ou mais de 8
-    cartas, o orçamento passa de 20, o deck tem a assinatura da própria espécie, ou não há carta de monstro.
+10. Só o botão **Lutar** (na Pré-luta) é bloqueado por uma pasta inválida, com o motivo na tela (A6), quando: o deck
+    tem menos de 3 ou mais de 8 cartas, o orçamento passa de 20, o deck tem a assinatura da própria espécie, ou a
+    montagem está **Incompleta** (perdeu o monstro). A estação **Desafiar** sempre abre a Pré-luta, exceto quando o
+    jogador não tem **nenhuma** carta de monstro ("Escaneie uma criatura primeiro", A6). Na estação Pasta do Salão,
+    uma montagem inválida pode ser salva; o motivo aparece na tela.
 11. **Indicadores** *(implementados)*: bônus elementais acendem nas cartas do deck quando o monstro (ou o equipamento)
-    tem o elemento; o Cântico mostra **+15%** quando é da facção do monstro.
-12. **Indicadores novos**: ícone de **traço que combina** com o Local escolhido (+10%, `scan-por-observacao.md`); ícones
-    de perigos/armadilhas/penhascos e a sequência de 3 estados do Local (`arenas-e-locais-vivos.md`).
+    tem o elemento. O indicador **+15%** do Cântico da facção do monstro volta com o Cântico, no VS (A4).
+12. **Indicadores novos**: ícone de **traço que combina** com o **estado inicial** de cada Local candidato (+10%,
+    `scan-por-observacao.md`, R14); como o Local é sorteado, o bônus **não é garantido** e o ícone diz "se este Local
+    for sorteado" (R7, R8). Um Local sem traços declarados, como a Central da Rede, nunca mostra o ícone (R14). Também
+    há ícones de perigos/armadilhas/penhascos e a sequência de 3 estados do Local (`arenas-e-locais-vivos.md`).
 
 ### States and Transitions
 
 | Estado | Entra quando | Sai quando |
 |---|---|---|
+| Sem carta de monstro | Jogador novo, antes do 1º scan | Primeiro scan concluído |
 | Válida | Todas as regras 10 atendidas | Alguma regra quebrada |
-| Inválida (motivo na tela) | Alguma regra quebrada | Corrigida |
+| Inválida (motivo na tela) | Deck fora de 3–8, orçamento acima de 20 ou assinatura da própria espécie | Corrigida |
+| Incompleta (A6) | A carta de monstro da montagem foi descartada: "A montagem perdeu o monstro: escolha outro" | Jogador escolhe outro monstro |
+
+Inválida e Incompleta bloqueiam só o **Lutar**; não bloqueiam o Desafiar nem salvar a montagem (A6).
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Dados de cartas | ↔ Pasta | coleção (`ScanDados`, poderes, equipamentos, Cânticos, Locais), `ConfigLutador` |
-| Scan por observação | → Pasta | cartas novas; poderes registrados |
+| Dados de cartas | ↔ Pasta | coleção (`ScanDados`, poderes, equipamentos, Locais), `ConfigLutador` |
+| Scan por observação | → Pasta | cartas novas (com selo "NOVA", R12); poderes registrados |
 | Poderes-assinatura | → Pasta | regras do deck, ecos |
-| Fluxo de cenas | ↔ Pasta | estação Pasta no Salão; Pré-luta monta a `ConfigPartida` |
-| Cartas de Ataque e mão | Pasta → Mão | o deck |
+| Fluxo de cenas | ↔ Pasta | estação Pasta no Salão; Pré-luta monta a `ConfigPartida`; carta de Local ganha de um NPC (R9) |
+| Cartas de Ataque e mão | Mão → Pasta (validação); Pasta → Mão (o deck) | regras de validação do deck (A1) |
+| Arenas e locais vivos | → Pasta | traços declarados, estado inicial e perigos de cada Local (R14) |
 | Ressonância (VS) | → Pasta | mostrar ressonâncias ativas da montagem |
 | Salvar e carregar (VS) | ↔ Pasta | coleção, montagens salvas, última montagem |
 | Tela da pasta | Pasta → Tela | o que mostrar (GDD de UI) |
@@ -106,32 +128,45 @@ própria**; ela as aplica. (Formulas fica sem conteúdo novo de propósito.)
 
 - **If o jogador trocar o monstro para uma espécie cuja assinatura está no deck**: a carta sai do deck com aviso; se o
   deck cair abaixo de 3, Lutar fica bloqueado (`poderes-assinatura.md`).
-- **If o jogador descartar a carta de monstro usada numa montagem salva**: a montagem fica marcada "incompleta" até
-  ele escolher outro monstro.
-- **If o jogador ainda não tem nenhuma carta de monstro** (antes do primeiro scan): a Pré-luta fica bloqueada com
-  "Escaneie uma criatura primeiro"; a estação Desafiar do Salão também.
+- **If o jogador descartar uma carta de monstro**: a Pasta pede confirmação antes (A6).
+- **If o jogador descartar a carta de monstro usada numa montagem salva**: a montagem fica no estado **Incompleta**
+  ("A montagem perdeu o monstro: escolha outro") até ele escolher outro monstro (A6). Esse estado é diferente de "sem
+  carta de monstro".
+- **If o jogador ainda não tem nenhuma carta de monstro** (antes do primeiro scan): a estação Desafiar do Salão não abre
+  a Pré-luta e mostra "Escaneie uma criatura primeiro" (A6).
+- **If a montagem estiver inválida ou incompleta e o jogador usar Desafiar**: a Pré-luta abre normalmente; só o Lutar
+  fica bloqueado, com o motivo (A6).
 - **If "Sugerir" não alcançar 3 cartas** com os poderes que o jogador tem: completa com os poderes da Rede (sempre há 3).
-- **If o Local for "sorteado"**: o sorteio só acontece na Pré-luta → luta (`fluxo-de-cenas.md`); a Pasta mostra "?".
+- **If o Local for "sorteado"**: o sorteio só acontece na transição Pré-luta → luta (`fluxo-de-cenas.md`); a Pasta
+  mostra "?" no candidato do jogador e, na Pré-luta, o Local do oponente como o outro candidato (R7).
+- **If o jogador escolher a Central da Rede**: o ícone de traço nunca acende para ela, porque ela não declara traços (R14).
 - **If o jogador tiver várias cartas da mesma espécie**: a coluna Monstro mostra cada uma separada (estado e traços
   no rótulo), ordenadas da mais forte para a mais fraca.
 
 ## Dependencies
 
-- **Depende de**: Dados de cartas e catálogo (dura), Scan por observação (dura).
-- **Dependem deste**: Tela da pasta (dura), Ressonância (VS), Salvar e carregar (VS), Fluxo de cenas (Pré-luta).
-- **Usa**: Poderes-assinatura (regras do deck, ecos), Arenas (informações do Local).
+> A coluna **Depends On** do `systems-index.md` é a referência (A1). "Depende de" = não funciona sem; "Usa" = lê dados de forma opcional.
+
+- **Depende de**: Dados de cartas e catálogo (dura), Fluxo de cenas mundo-Nó-Rede (dura: estação no Salão e Pré-luta,
+  A1), Scan por observação (dura).
+- **Usa**: Cartas de Ataque e mão (validação do deck, A1), Poderes-assinatura (regras do deck, ecos), Arenas e locais
+  vivos (informações do Local).
+- **Dependem deste**: Tela da pasta (dura), Ressonância (VS), Salvar e carregar (VS).
+- **Usam este**: Fluxo de cenas (lê a montagem da Pré-luta, A1).
 - **Bidirecionalidade**: `scan-por-observacao.md`, `poderes-assinatura.md`, `fluxo-de-cenas.md` e `cartas-e-mao.md`
-  já citam a Pasta.
+  citam a Pasta.
 
 ## Game Feel
 
-- Montar a pasta deve ser **rápido**: Sugerir resolve o deck em um toque, e as montagens salvas trocam tudo de uma vez.
+- Montar a pasta deve ser **rápido**: Sugerir resolve o deck com um clique ou um botão, e as montagens salvas trocam
+  tudo de uma vez.
 - O motivo de bloqueio é sempre **uma frase clara** ("faltam cartas: mínimo 3"), nunca um botão cinza sem explicação.
 
 ## UI Requirements
 
-- Colunas de carta com setas; deck com custo X/20 e contagem X (3 a 8); botões Sugerir, Limpar e Lutar; aba de ecos;
-  seletor de montagens (3); indicadores de bônus. Detalhes visuais no GDD de **Tela da pasta**.
+- Colunas de carta com setas (Cântico bloqueada "em breve" no MVP, A4); deck com custo X/20 e contagem X (3 a 8);
+  botões Sugerir, Limpar e Lutar (só na Pré-luta); aba de ecos; seletor de montagens (3); indicadores de bônus; selo
+  "NOVA"; confirmação de descarte. Detalhes visuais no GDD de **Tela da pasta**.
 
 > **📌 UX Flag — Pasta (loadout)**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -144,28 +179,34 @@ própria**; ela as aplica. (Formulas fica sem conteúdo novo de propósito.)
 |---|---|
 | `design/gdd/dados-de-cartas.md` | `ConfigLutador`, `ScanDados`, deck sugerido |
 | `design/gdd/poderes-assinatura.md` | Deck 3–8 / 20, ecos, kit de poderes da Rede |
-| `design/gdd/scan-por-observacao.md` | Várias cartas por espécie, uma por luta; traços |
-| `design/gdd/fluxo-de-cenas.md` | Estação Pasta, Pré-luta, Central da Rede |
-| `design/gdd/arenas-e-locais-vivos.md` | Informações do Local |
+| `design/gdd/cartas-e-mao.md` | Validação do deck (A1) |
+| `design/gdd/scan-por-observacao.md` | Várias cartas por espécie, uma por luta; traços; Calejada (R8); carta "NOVA" (R12) |
+| `design/gdd/fluxo-de-cenas.md` | Estação Pasta, Pré-luta, Central da Rede, sorteio do Local (R7), Local ganho do NPC (R9) |
+| `design/gdd/arenas-e-locais-vivos.md` | Informações do Local; estado inicial e traços declarados (R14) |
+| `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R3, R5, R7, R8, R9, R12, R14, A1, A4, A6 |
 | `docs/gui-conceito.md` | Layout da tela de loadout |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–8 automatizáveis; 9 playtest.
+> Lente de QA (lean, Section H) aplicada. 1–8 e 10–13 automatizáveis; 9 playtest.
 
-1. **GIVEN** um jogador novo, **WHEN** abre a Pasta, **THEN** vê a Central da Rede, 3 poderes da Rede, 2 equipamentos e 2 Cânticos, e nenhuma carta de monstro.
+1. **GIVEN** um jogador novo, **WHEN** abre a Pasta, **THEN** vê a Central da Rede, 3 poderes da Rede e 2 equipamentos, nenhuma carta de monstro e a coluna Cântico bloqueada com "em breve" (A4).
 2. **GIVEN** a coleção do jogador, **WHEN** a Pasta lista as cartas, **THEN** não aparece nenhuma carta que ele não tenha.
-3. **GIVEN** um deck de 2 cartas, 9 cartas ou 21 pontos, **WHEN** o jogador tenta lutar, **THEN** Lutar fica bloqueado com o motivo.
+3. **GIVEN** um deck de 2 cartas, 9 cartas ou 21 pontos, **WHEN** o jogador está na Pré-luta, **THEN** Lutar fica bloqueado com o motivo.
 4. **GIVEN** um monstro da espécie X, **WHEN** o jogador tenta pôr a assinatura de X no deck, **THEN** é recusado com o motivo.
-5. **GIVEN** os poderes do jogador, **WHEN** ele toca Sugerir, **THEN** o deck resultante tem 3–8 cartas, ≤ 20 pontos e só poderes que ele tem.
-6. **GIVEN** 3 montagens salvas, **WHEN** o jogador troca de montagem, **THEN** monstro, equipamento, Cântico, deck e Local mudam juntos.
+5. **GIVEN** os poderes do jogador, **WHEN** ele aciona Sugerir, **THEN** o deck resultante tem 3–8 cartas, ≤ 20 pontos e só poderes que ele tem.
+6. **GIVEN** 3 montagens salvas, **WHEN** o jogador troca de montagem, **THEN** monstro, equipamento, deck e Local mudam juntos.
 7. **GIVEN** duas cartas da mesma espécie, **WHEN** o jogador monta uma luta, **THEN** só uma pode ser escolhida.
 8. **GIVEN** 3 ecos equipados, **WHEN** o jogador tenta equipar um 4º, **THEN** é recusado.
 9. **GIVEN** um playtest, **WHEN** o jogador monta a pasta pela primeira vez, **THEN** consegue lutar em menos de 1 minuto (Sugerir ajuda).
+10. **(A6) GIVEN** uma montagem salva cuja carta de monstro foi descartada, **WHEN** o jogador a abre, **THEN** ela está no estado Incompleta com "A montagem perdeu o monstro: escolha outro", e esse estado é diferente do de "sem carta de monstro".
+11. **(A6) GIVEN** uma montagem inválida e ao menos uma carta de monstro, **WHEN** o jogador usa Desafiar, **THEN** a Pré-luta abre e só o Lutar fica bloqueado.
+12. **(A6) GIVEN** uma carta de monstro, **WHEN** o jogador manda descartá-la, **THEN** a Pasta pede confirmação, e cancelar mantém a carta.
+13. **(R9) GIVEN** o jogador acabou de vencer um NPC pela 1ª vez, **WHEN** abre a Pasta, **THEN** a carta de Local desse NPC aparece na coluna Local.
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| Quais 2 equipamentos e 2 Cânticos formam o kit inicial (entre os 8 e 6 do protótipo)? | Design de conteúdo | MVP |
+| Quais 2 equipamentos formam o kit inicial (entre os 8 do protótipo)? Os Cânticos do kit ficam para o VS (A4) | Design de conteúdo | MVP |
 | Ordenar cartas por força, por data ou por espécie? | UX (`/ux-design`) | MVP |
