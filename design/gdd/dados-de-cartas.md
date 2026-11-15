@@ -80,7 +80,7 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
   - `atributos_capturados`: agilidade, forca, mente, animo, energia (calculados no scan; ver Formulas)
   - `tracos`: hora do dia, clima, local onde foi escaneado (lista de identificadores; o efeito de cada traço é definido no GDD de Scan por observação)
   - `data_scan`: momento do registro (para o Ecodex)
-- Várias `ScanDados` da mesma espécie convivem na pasta.
+- **Uma carta por espécie** (decisão de 2026-11-15, `scan-por-observacao.md`): escanear a mesma espécie de novo oferece **trocar** a carta atual pela nova, com comparação; recusar mantém a atual.
 - `ConfigLutador.monstro` passa a apontar para uma `ScanDados` (o lutador usa os atributos capturados, não os da espécie).
 
 ### 3.2 State and Data
@@ -131,11 +131,11 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
 se a nota for 0, o ataque é descartado; senão `nota_final = nota + custo × 0,2`.
 - Ex.: ataque de Maré com bônus 6, custo 3, para um monstro de Maré: 2 + 0,6 + 0,6 = 3,2.
 
-**Atributo capturado no scan (PROPOSTA, não implementada)**
+**Atributo capturado no scan (decidido em `scan-por-observacao.md`; não implementado)**
 `atributo_capturado = min(100, round(atributo_base × fator_estado))`; a Energia segue a mesma regra sem o teto de 100.
 - `fator_estado`: ferida = 0,7; normal = 1,0; auge = até 1,1 (teto de +10% definido no `game-concept.md`, Pilar 5).
 - Ex.: Velamar no auge (Agilidade 84 × 1,1 = 92,4) → 92; ferida (84 × 0,7 = 58,8) → 59.
-- Os valores de `fator_estado` e o efeito de cada traço são decididos no GDD de Scan por observação.
+- `fator_estado` confirmado (0,7 / 1,0 / 1,1). Efeito dos traços: +10% nos atributos na luta se algum traço combina com a arena (`scan-por-observacao.md`, regra 14).
 
 ---
 
@@ -172,14 +172,14 @@ se a nota for 0, o ataque é descartado; senão `nota_final = nota + custo × 0,
 5. `CondicaoDados.avaliar` devolve verdadeiro/falso conforme as três regras da seção Formulas, para os quatro atributos.
 6. `AtaqueDados.raio()` e `AtaqueDados.velocidade_investida()` seguem os valores padrão quando `tamanho`/`velocidade` valem 0.
 7. **(novo)** Uma `ScanDados` referencia uma espécie existente e guarda estado, atributos capturados de 0 a 100 e traços.
-8. **(novo)** Duas `ScanDados` da mesma espécie, com estados diferentes, convivem na pasta e cada uma leva os seus próprios atributos para a luta.
+8. **(novo)** Com uma `ScanDados` da espécie já na pasta, um novo scan da mesma espécie oferece a troca; aceitar deixa só a nova, recusar mantém a antiga (uma carta por espécie).
 
 ---
 
 ## Open Questions and Follow-Up Work
 
 ### Questions Needing User Decision
-- Valores de `fator_estado` (ferida 0,7 / auge 1,1 são proposta) e o efeito de cada traço → GDD de Scan por observação.
+- ~~Valores de `fator_estado` e efeito dos traços~~ — resolvido em `scan-por-observacao.md` (2026-11-15).
 - Convivência entre deck de ataques e poderes-assinatura → GDD de Poderes-assinatura.
 - Deck sugerido abaixo do mínimo: aceitar ou forçar 6 cartas? (INTENT UNKNOWN)
 

@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (12 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (13 sistemas do MVP Designed; protótipo do scan PROCEED)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -63,7 +63,7 @@ novo. Os demais são design do zero.
 | 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Designed | design/gdd/percepcao-e-furtividade.md | Movimento do explorador, Tempo e clima do mundo |
 | 11 | Provocação e estímulos | Gameplay | MVP | Designed | design/gdd/provocacao-e-estimulos.md | Movimento do explorador |
 | 12 | IA de criatura no mundo (inferred) | Gameplay | MVP | Designed | design/gdd/ia-de-criatura.md | Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos |
-| 13 | Scan por observação | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo |
+| 13 | Scan por observação | Gameplay | MVP | Designed | design/gdd/scan-por-observacao.md | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo |
 | 14 | Travessia e bloqueios | Gameplay | MVP | Not Started | — | Movimento do explorador, Poderes-assinatura |
 | 15 | Cartas de Ataque e mão | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 16 | Arenas e locais vivos | Gameplay | MVP | Not Started | — | Tempo e clima do mundo, Combate na Rede |
@@ -233,7 +233,7 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 
 | System | Risk Type | Risk Description | Mitigation |
 |--------|-----------|-----------------|------------|
-| Scan por observação | Design | O scan virar espera em vez de jogo | `/prototype` antes do GDD; medir o tempo por criatura; a provocação acelera |
+| Scan por observação | Design | ~~O scan virar espera~~ — mitigado: protótipo PROCEED com "marcar + acompanhar" (`prototypes/scan-observacao-concept/REPORT.md`) | Validar a motivação pelo auge no vertical slice |
 | IA de criatura no mundo | Technical | Poderes pouco legíveis, ou comportamento caro por espécie | Comportamentos por arquétipo de esqueleto, não por espécie |
 | Câmera em 3ª pessoa / Movimento do explorador | Technical | Cavernas e penhascos quebram a câmera | Testar no bosque do MVP desde o início |
 | Poderes-assinatura | Design | ~~Convivência com as cartas de Ataque~~ resolvida: assinatura no LT/L3 + deck de poderes escaneados de outras espécies | Vigiar recarga mínima no `/balance-check` |
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 12 |
+| Design docs started | 13 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 12/21 |
+| MVP systems designed | 13/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---

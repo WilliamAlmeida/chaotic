@@ -76,8 +76,8 @@ Todos os quatro também entram nas condições das cartas e na iniciativa do Loc
 - Três estados: **ferida** (−10% nos atributos), **normal**, **auge** (+10% nos atributos).
 - **No mundo**: o estado depende da situação da criatura (vida, hora, clima, terreno); as regras de entrada em cada estado são do GDD de IA de criatura e de Tempo e clima. O scan grava o estado na carta (`fator_estado` em `dados-de-cartas.md`).
 - **Na luta** (decisão do usuário: o estado vale também na Rede):
-  - O lutador **entra** no estado gravado na carta.
-  - **Teste de Ânimo (PROPOSTA)**: na **primeira vez** em cada round que a Energia cair abaixo de **35%**, o lutador rola uma chance igual ao seu Ânimo (%). Passou → **auge** até o fim do round; falhou → **ferida** até o fim do round. O estado novo substitui o da carta naquele round.
+  - O lutador **começa neutro em relação à própria carta**: os atributos capturados já embutem o estado do scan (ferida ×0,7, auge ×1,1), então não há novo ±10% no início (decisão de 2026-11-15, `scan-por-observacao.md`). Se algum traço da carta combina com a arena, +10% (bônus de traço).
+  - **Teste de Ânimo (PROPOSTA)**: na **primeira vez** em cada round que a Energia cair abaixo de **35%**, o lutador rola uma chance igual ao seu Ânimo (%). Passou → **auge** até o fim do round; falhou → **ferida** até o fim do round. O estado do Teste vale até o fim do round.
   - O estado na luta tem aviso visual e texto ("AUGE!" / "Ferido") — detalhe no GDD de HUD de luta.
 
 **Peso do Ânimo (decidido; números são PROPOSTA)**
@@ -139,7 +139,7 @@ Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Me
 - **Dano maior que o escudo**: o escudo absorve o que tem e o restante vai para a Energia.
 - **Teste de Ânimo com Energia indo direto a 0**: não dispara (o lutador é derrotado antes).
 - **Teste de Ânimo já feito no round**: cair abaixo de 35% de novo após curar não dispara outro teste.
-- **Carta escaneada "ferida" que entra em auge na luta**: o estado do Teste substitui o da carta até o fim do round; no round seguinte volta ao estado da carta.
+- **Carta escaneada "ferida" que entra em auge na luta**: os atributos dela (já ×0,7) ganham +10% até o fim do round; no round seguinte voltam aos atributos da carta.
 
 ---
 
@@ -167,7 +167,7 @@ Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Me
 
 ### Questions Needing User Decision
 - Valores do Teste de Ânimo (limiar de 35%, ±10%) — PROPOSTA a validar no protótipo e no `/balance-check`.
-- Reconciliar "ferida" no mundo (0,7 na carta) e na luta (0,9).
+- ~~Reconciliar "ferida" no mundo (0,7) e na luta (0,9)~~ — resolvido: a carta guarda o número, a luta começa neutra (`scan-por-observacao.md`).
 - Empate na iniciativa: favorecer o jogador ou sortear? (INTENT UNKNOWN)
 - Teto de 100 para atributos em auge na luta? (INTENT UNKNOWN)
 

@@ -130,11 +130,11 @@ The **intervalo_poder_espontaneo** formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| min_espontaneo | float (s) | 20–90 | data file (espécie) | menor intervalo (padrão 45) |
-| max_espontaneo | float (s) | 40–180 | data file (espécie) | maior intervalo (padrão 90) |
+| min_espontaneo | float (s) | 10–60 | data file (espécie) | menor intervalo (padrão 20; protótipo) |
+| max_espontaneo | float (s) | 20–120 | data file (espécie) | maior intervalo (padrão 35; protótipo) |
 
-**Output Range:** 45–90 s em rotina (31,5–63 s no auge). Provocar encurta muito esse tempo (regra 7), e é essa a ferramenta principal.
-**Example:** uma criatura de 2 poderes em rotina mostra os dois sozinha em ~1,5 a 3 minutos; com provocação, em ~20 s.
+**Output Range:** 20–35 s em rotina (14–24,5 s no auge); o primeiro uso após nascer vem em 12–20 s. Valores do protótipo (`prototypes/scan-observacao-concept/REPORT.md`): 45–90 s pareceu espera. Provocar encurta muito esse tempo (regra 7), e é essa a ferramenta principal.
+**Example:** uma criatura de 2 poderes em rotina mostra os dois sozinha em ~40–70 s; com provocação, em ~20 s.
 
 ---
 
@@ -240,7 +240,7 @@ The **estado_mundo** rule is defined as:
 
 > Lente de QA (lean, Section H) aplicada. Os critérios 1–10 pedem teste automatizado; 11–13 pedem playtest.
 
-1. **GIVEN** uma criatura em rotina sem estímulos, **WHEN** 90 s passam, **THEN** ela usou pelo menos 1 poder com anúncio de 0,6 s.
+1. **GIVEN** uma criatura em rotina sem estímulos, **WHEN** 35 s passam, **THEN** ela usou pelo menos 1 poder com anúncio de 0,6 s.
 2. **GIVEN** uma criatura acordada, **WHEN** recebe um estímulo de 0,7, **THEN** usa o poder da tabela de reações em até 0,5 s (mais o anúncio).
 3. **GIVEN** uma criatura de Maré com "elemento: brasa → encharcar" na tabela, **WHEN** um eco de fogo a atinge com 0,7, **THEN** ela usa o poder de encharcar.
 4. **GIVEN** uma criatura Arisca, Territorial e Curiosa, cada uma em Alerta, **WHEN** o explorador está a 6 m, **THEN** a Arisca foge, a Territorial ataca e a Curiosa mantém 8–10 m sem atacar.
@@ -259,6 +259,6 @@ The **estado_mundo** rule is defined as:
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | Temperamento, afinidades e tabela de reações das 3 espécies do MVP | Design de conteúdo | Antes do MVP |
-| Intervalo espontâneo (45–90 s) é longo demais? | Protótipo do scan | MVP |
+| ~~Intervalo espontâneo~~ — resolvido pelo protótipo: 20–35 s | — | — |
 | Brigas visíveis entre criaturas (fonte de ferida) | William | Vertical Slice |
 | A "rotina simplificada" acima de 12 criaturas é perceptível? | Perf / playtest | Vertical Slice |

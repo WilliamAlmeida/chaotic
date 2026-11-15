@@ -59,9 +59,9 @@ vira um borrão de parede.
    | Luta | Na Rede | 7,5 m | 0,8 m | 70° | −0,32 rad |
 
    A troca de modo é suave (Formulas). Entrar em Mirar não altera o giro: a câmera aproxima-se no mesmo ângulo.
-7. **Colisão** (novo, decisão de 2026-11-15: "os dois"):
-   - Obstáculos marcados como **finos** (pilares, troncos, colunas: raio até 1 m) que ficam entre a câmera e o personagem ficam **semitransparentes** (30% de opacidade), sem mover a câmera.
-   - Qualquer outro obstáculo (paredes, teto de caverna, rochas grandes, o chão) **empurra a câmera para frente**, para o ponto livre mais distante entre o pivô e a posição desejada, menos uma margem. Ao sair da obstrução, a câmera volta à distância do modo com suavização.
+7. **Colisão** (novo; revisto pelo protótipo do scan em 2026-11-15: **transparência primeiro**, a aproximação só para o terreno):
+   - **Obstáculos** (pilares, troncos, rochas, estruturas) que ficam entre a câmera e o personagem ficam **semitransparentes** (~25% de opacidade), sem mover a câmera — no playtest, a câmera se aproximando de obstáculos deu "muita movimentação".
+   - Só o **terreno** (chão, paredes e teto de caverna, encostas) **empurra a câmera para frente**, para o ponto livre mais distante entre o pivô e a posição desejada, menos uma margem. Ao sair da obstrução, a câmera volta à distância do modo com suavização.
    - A colisão nunca deixa a câmera a menos de **1,2 m** do pivô; abaixo disso, o personagem fica semitransparente para não tapar a tela.
 8. **Mouse.** Na luta e na exploração o cursor fica capturado; menus, a pausa e o fim da luta soltam o cursor. *(implementado na luta)*
 

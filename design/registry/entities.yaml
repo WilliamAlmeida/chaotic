@@ -173,6 +173,36 @@ formulas:
 # Required fields: name, status, source, referenced_by, value, unit, added
 
 constants:
+  - name: fator_ferida
+    status: active
+    source: design/gdd/scan-por-observacao.md
+    referenced_by:
+      - design/gdd/scan-por-observacao.md
+      - design/gdd/dados-de-cartas.md
+      - design/gdd/ia-de-criatura.md
+    value: 0.7
+    unit: multiplicador de atributos
+    added: 2026-11-15
+  - name: fator_auge
+    status: active
+    source: design/gdd/scan-por-observacao.md
+    referenced_by:
+      - design/gdd/scan-por-observacao.md
+      - design/gdd/dados-de-cartas.md
+      - design/gdd/ia-de-criatura.md
+    value: 1.1
+    unit: multiplicador de atributos
+    added: 2026-11-15
+  - name: bonus_traco
+    status: active
+    source: design/gdd/scan-por-observacao.md
+    referenced_by:
+      - design/gdd/scan-por-observacao.md
+      - design/gdd/atributos-e-estado.md
+      - design/gdd/combate-na-rede.md
+    value: 0.1
+    unit: fração de atributos (não acumula)
+    added: 2026-11-15
   - name: deck_min
     status: active
     source: design/gdd/poderes-assinatura.md
