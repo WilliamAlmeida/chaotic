@@ -41,6 +41,8 @@ obstáculos incomodou; o lado esquerdo inteiro como analógico atrapalhou girar 
 **Iteração 2 em diante — funcionou:** o jogador escaneou e achou "tranquilo". O filho de 6 anos, que não sabe ler,
 aprendeu rápido só com a explicação dos comandos. **Melhor momento:** marcar a criatura e ver "REGISTRADO".
 Problema restante visto: a criatura caiu pela borda do mapa (corrigido cercando a clareira).
+**Pior momento (versão final):** nada relevante depois dos ajustes. **Surpresas:** nenhuma — tudo se
+comportou como esperado.
 
 **O desejo de buscar o auge não pôde ser sentido**: a carta ainda não tem uso (sem luta, sem história, sem
 progressão no protótipo), então não há motivo para querer uma versão melhor. Fica para validar quando a carta for
