@@ -7,6 +7,10 @@ framework:
   version: 1.3.0
   last_upgraded: 2026-11-09
 
+project:
+  stage: Concept
+  goal: hobby
+
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
 #
@@ -28,3 +32,54 @@ framework:
 
 updates:
   check: false               # o usuário decide quando atualizar (ver CLAUDE.md)
+
+modes:
+  rigor: standard
+  automation: guided
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  rendering: "Compatibility"   # é o que prototipo/project.godot já usa (a tabela do studio sugeriria Forward+)
+  physics: "Jolt"
+  path: "C:/Users/willi/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"   # fora do PATH
+  code_root: "prototipo"       # o projeto Godot (project.godot) fica em prototipo/
+  test_root: "prototipo/tests"
+
+specialists:
+  code: "godot-gdscript-specialist"
+  shader: "godot-shader-specialist"
+  ui: "godot-specialist"
+  additional: ["godot-gdextension-specialist"]
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: SCREAMING_SNAKE
+  signals: past_tense
+  files: snake_case
+  scenes: snake_case
+
+platform:
+  multiplayer: false
+  online: false
+  targets: [PC]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "Full"
+  touch_support: "None"
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67
+  # draw_call_limit e memory_ceiling_mb ficam sem valor: não há número sourceado (use /perf-profile)
+
+testing:
+  framework: gdunit4           # ainda não instalado; /test-setup instala em prototipo/addons/
+
+commands:
+  # build: o projeto ainda não tem preset de exportação (export_presets.cfg). Criar no editor e rodar /project-settings.
+  build: "[TO BE CONFIGURED]"
+  test: '"C:/Users/willi/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path prototipo -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode'
+  run: '"C:/Users/willi/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --path prototipo --windowed --resolution 1280x720'
+  smoke: '"C:/Users/willi/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path prototipo --quit-after 5'
