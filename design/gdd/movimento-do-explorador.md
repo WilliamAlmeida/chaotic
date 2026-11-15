@@ -46,7 +46,7 @@ dele no mundo.
    - quedas (Formulas).
    Após **4 s** sem sofrer dano, o Fôlego regenera **20 por segundo** até 100.
 10. **Derrota.** Fôlego 0 = **derrota**: o explorador volta ao Salão pelo último Nó usado (`fluxo-de-cenas.md`); o scan em andamento é perdido; cartas já obtidas não.
-11. **Quedas.** Cair até 5 m não causa dano. Entre 5 m e 12 m tira Fôlego proporcional à altura; a partir de 12 m derrota (Formulas). Cair em água funda não causa dano (o explorador sai na borda mais próxima).
+11. **Quedas.** Cair até 5 m não causa dano. Entre 5 m e 12 m tira Fôlego proporcional à altura; a partir de 12 m derrota (Formulas). Cair em água funda não causa dano (o explorador sai na borda mais próxima). Uma queda com o eco **planar** ativo não causa dano (`poderes-assinatura.md`).
 12. **Durante ações.** Interagir, provocar (arremessar) e escalar uma borda param o movimento enquanto duram; escanear não para o movimento (o Scan decide se o movimento atrapalha a leitura).
 
 ### States and Transitions

@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (7 sistemas do MVP Designed)
+> **Last Updated**: 2026-11-15 (8 sistemas do MVP Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -58,7 +58,7 @@ novo. Os demais são design do zero.
 | 5 | Atributos e estado da criatura | Core | MVP | Designed | design/gdd/atributos-e-estado.md | Dados de cartas e catálogo |
 | 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Designed | design/gdd/camera-terceira-pessoa.md | Entrada e controle |
 | 7 | Movimento do explorador (inferred) | Core | MVP | Designed | design/gdd/movimento-do-explorador.md | Entrada e controle, Câmera em 3ª pessoa |
-| 8 | Poderes-assinatura | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Atributos e estado da criatura |
+| 8 | Poderes-assinatura | Gameplay | MVP | Designed | design/gdd/poderes-assinatura.md | Dados de cartas e catálogo, Atributos e estado da criatura |
 | 9 | Combate na Rede | Gameplay | MVP | Not Started | — | Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura |
 | 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Not Started | — | Movimento do explorador, Tempo e clima do mundo |
 | 11 | Provocação e estímulos | Gameplay | MVP | Not Started | — | Movimento do explorador |
@@ -236,7 +236,7 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Scan por observação | Design | O scan virar espera em vez de jogo | `/prototype` antes do GDD; medir o tempo por criatura; a provocação acelera |
 | IA de criatura no mundo | Technical | Poderes pouco legíveis, ou comportamento caro por espécie | Comportamentos por arquétipo de esqueleto, não por espécie |
 | Câmera em 3ª pessoa / Movimento do explorador | Technical | Cavernas e penhascos quebram a câmera | Testar no bosque do MVP desde o início |
-| Poderes-assinatura | Design | Convivência com as cartas de Ataque ainda em aberto | Decidir no GDD de Poderes antes do GDD de Combate e da IA |
+| Poderes-assinatura | Design | ~~Convivência com as cartas de Ataque~~ resolvida: assinatura no LT/L3 + deck de poderes escaneados de outras espécies | Vigiar recarga mínima no `/balance-check` |
 | Tempo e clima do mundo | Design | O bônus de "auge" dominar a pasta | Teto pequeno (~+10%) e variação como traço (ver Pilar 5) |
 
 ---
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 7 |
+| Design docs started | 8 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 7/21 |
+| MVP systems designed | 8/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---

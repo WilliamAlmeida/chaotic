@@ -71,7 +71,7 @@ Pequeno* pede para o básico e a esquiva.
 | Travar câmera | Tab | R3 | implementado |
 | Pausa / menu | Esc | Start | novo (hoje: M para menu, F1 ajuda, R revanche, só teclado) |
 
-Se o GDD de Poderes-assinatura decidir **2 poderes** por monstro, o segundo fica em **L3** (clique do analógico esquerdo) / tecla **F**.
+Confirmado em `poderes-assinatura.md` (2026-11-15): espécies com **2 poderes** usam o segundo em **L3** (clique do analógico esquerdo) / tecla **F**. (F é Provocar só no contexto Exploração; os contextos não se cruzam.)
 
 ### Mapa — contexto Exploração (novo)
 
@@ -86,7 +86,7 @@ Se o GDD de Poderes-assinatura decidir **2 poderes** por monstro, o segundo fica
 | Provocar (arremessar) | F | Y |
 | Mirar o scanner (segurar) | botão direito | LT |
 | Escanear (segurar enquanto mira) | botão esquerdo | RT |
-| Usar poder no mundo | Q | LB |
+| Usar o eco ativo (tocar) / seletor de ecos (segurar) | Q | LB |
 | Pasta / Ecodex | Tab | Back |
 | Pausa / menu | Esc | Start |
 

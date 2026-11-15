@@ -67,9 +67,10 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
 - `Dados.deck_sugerido(monstro)`: escolhe ataques que combinam com os elementos do monstro, dentro do orçamento (ver Formulas).
 - `Dados.gerar_loadout_ia()`: monstro aleatório (opcionalmente excluindo um), equipamento aleatório, Cântico da própria facção com 75% de chance, deck sugerido.
 
-**Deck de ataques — EM REVISÃO**
-- Regra atual: orçamento de **20 pontos**, de **6 a 10 cartas** (`Regras.ORCAMENTO_DECK`, `DECK_MIN`, `DECK_MAX`).
-- Decisão de 2026-11-15: a regra continua valendo, mas fica **em revisão** até o GDD de Poderes-assinatura decidir como poderes e cartas de Ataque convivem.
+**Deck de ataques — RESOLVIDO em `poderes-assinatura.md` (2026-11-15)**
+- Regra do protótipo: orçamento de **20 pontos**, de **6 a 10 cartas** (`Regras.ORCAMENTO_DECK`, `DECK_MIN`, `DECK_MAX`).
+- **Regra nova**: as cartas de Ataque passam a ser **poderes** (`PoderDados` substitui `AtaqueDados`, com usos de combate, terreno e movimento). O deck da mão tem **3 a 8 cartas**, orçamento **20**, uma cópia de cada, feito de poderes registrados de **outras espécies** e dos 3 poderes da Rede iniciais. Cada espécie (`MonstroDados`) ganha `poderes_assinatura` (1 ou 2), usados no LT/L3.
+- A coleção do jogador ganha `poderes_registrados` e `ecos_equipados` (até 3).
 
 **Espécie + scan (decidido, não implementado)**
 - `MonstroDados` passa a representar a **espécie**: os valores de base.

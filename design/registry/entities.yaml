@@ -172,7 +172,43 @@ formulas:
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+constants:
+  - name: deck_min
+    status: active
+    source: design/gdd/poderes-assinatura.md
+    referenced_by:
+      - design/gdd/poderes-assinatura.md
+      - design/gdd/dados-de-cartas.md
+    value: 3
+    unit: cartas
+    added: 2026-11-15
+  - name: deck_max
+    status: active
+    source: design/gdd/poderes-assinatura.md
+    referenced_by:
+      - design/gdd/poderes-assinatura.md
+      - design/gdd/dados-de-cartas.md
+    value: 8
+    unit: cartas
+    added: 2026-11-15
+  - name: orcamento_deck
+    status: active
+    source: design/gdd/poderes-assinatura.md
+    referenced_by:
+      - design/gdd/poderes-assinatura.md
+      - design/gdd/dados-de-cartas.md
+    value: 20
+    unit: pontos
+    added: 2026-11-15
+  - name: ecos_max
+    status: active
+    source: design/gdd/poderes-assinatura.md
+    referenced_by:
+      - design/gdd/poderes-assinatura.md
+      - design/gdd/dados-de-cartas.md
+    value: 3
+    unit: ecos
+    added: 2026-11-15
 
 # Example:
 #
