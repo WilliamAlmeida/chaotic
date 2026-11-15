@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-11-15"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -123,7 +123,23 @@ items: []
 #   output_range[min, max], added
 # Optional: expression (the actual formula), notes
 
-formulas: []
+formulas:
+  - name: indice_momento
+    status: active
+    source: design/gdd/tempo-e-clima.md
+    referenced_by:
+      - design/gdd/tempo-e-clima.md
+      - design/gdd/atributos-e-estado.md   # o índice alimenta o estado auge no mundo
+    variables:
+      - periodo_atual
+      - clima_atual
+      - periodos_favoritos
+      - climas_favoritos
+    output_range: [0, 2]
+    expression: "[periodo_atual in periodos_favoritos] + [clima_atual in climas_favoritos]"
+    notes: "Lido pela IA de criatura como uma das condições do auge. Espécie sem favoritos sempre 0."
+    added: 2026-11-15
+    revised: ""
 
 # Example:
 #

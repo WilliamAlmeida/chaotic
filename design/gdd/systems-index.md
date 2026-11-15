@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-15
-> **Last Updated**: 2026-11-15 (Dados de cartas: In Review)
+> **Last Updated**: 2026-11-15 (Dados de cartas, Atributos e estado, Tempo e clima: Designed)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -51,16 +51,16 @@ novo. Os demais são design do zero.
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Dados de cartas e catálogo | Core | MVP | In Review | design/gdd/dados-de-cartas.md | — |
+| 1 | Dados de cartas e catálogo | Core | MVP | Designed | design/gdd/dados-de-cartas.md | — |
 | 2 | Entrada e controle (inferred) | Core | MVP | Not Started | — | — |
 | 3 | Fluxo de cenas mundo-Nó-Rede (inferred) | Core | MVP | Not Started | — | — |
-| 4 | Tempo e clima do mundo (inferred) | Gameplay | MVP | Not Started | — | — |
-| 5 | Atributos e estado da criatura | Core | MVP | Not Started | — | Dados de cartas e catálogo |
+| 4 | Tempo e clima do mundo (inferred) | Gameplay | MVP | Designed | design/gdd/tempo-e-clima.md | — |
+| 5 | Atributos e estado da criatura | Core | MVP | Designed | design/gdd/atributos-e-estado.md | Dados de cartas e catálogo |
 | 6 | Câmera em 3ª pessoa (inferred) | Core | MVP | Not Started | — | Entrada e controle |
 | 7 | Movimento do explorador (inferred) | Core | MVP | Not Started | — | Entrada e controle, Câmera em 3ª pessoa |
 | 8 | Poderes-assinatura | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Atributos e estado da criatura |
 | 9 | Combate na Rede | Gameplay | MVP | Not Started | — | Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura |
-| 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Not Started | — | Movimento do explorador |
+| 10 | Percepção e furtividade (inferred) | Gameplay | MVP | Not Started | — | Movimento do explorador, Tempo e clima do mundo |
 | 11 | Provocação e estímulos | Gameplay | MVP | Not Started | — | Movimento do explorador |
 | 12 | IA de criatura no mundo (inferred) | Gameplay | MVP | Not Started | — | Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos |
 | 13 | Scan por observação | Gameplay | MVP | Not Started | — | Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, IA de criatura no mundo |
@@ -140,7 +140,7 @@ Economy não se aplica: as cartas vêm de scans, não de compra (antipilar "NOT 
 
 ### Feature Layer (depends on core)
 
-1. Percepção e furtividade — depends on: Movimento do explorador
+1. Percepção e furtividade — depends on: Movimento do explorador, Tempo e clima do mundo (suave)
 2. Provocação e estímulos — depends on: Movimento do explorador
 3. IA de criatura no mundo — depends on: Tempo e clima, Atributos e estado, Poderes-assinatura, Percepção e furtividade, Provocação e estímulos
 4. Scan por observação — depends on: Dados de cartas, Tempo e clima, Atributos e estado, IA de criatura
@@ -246,10 +246,10 @@ Effort: S = 1 sessão, M = 2–3 sessões, L = 4+ sessões. Sistemas 🔷 começ
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 33 |
-| Design docs started | 1 |
+| Design docs started | 3 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 0/21 |
+| MVP systems designed | 3/21 |
 | Vertical Slice systems designed | 0/8 |
 
 ---
