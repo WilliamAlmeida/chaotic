@@ -61,7 +61,7 @@ func ao_esquivar() -> void:
 
 
 ## Rastro Quente: o próximo projétil depois de uma esquiva recarrega 20% mais rápido.
-func ao_usar_carta(indice: int, atk: AtaqueDados) -> void:
+func ao_usar_carta(indice: int, atk: PoderDados) -> void:
 	if _rastro_quente and atk.arquetipo == "projetil":
 		_rastro_quente = false
 		_lutador.mao.acelerar(indice, 0.8)
@@ -83,7 +83,7 @@ func ao_fim_subida() -> void:
 
 # --- Dano ---
 
-func dano_causado(valor: float, atk: AtaqueDados) -> float:
+func dano_causado(valor: float, atk: PoderDados) -> float:
 	var arquetipo := atk.arquetipo if atk else ""
 	if tipo == "vantagem_altura" and _lutador.no_alto() and arquetipo == "projetil":
 		valor *= 1.2
@@ -96,7 +96,7 @@ func dano_causado(valor: float, atk: AtaqueDados) -> float:
 	return valor
 
 
-func dano_recebido(valor: float, atk: AtaqueDados) -> float:
+func dano_recebido(valor: float, atk: PoderDados) -> float:
 	match tipo:
 		"crosta_termica":
 			if _t_sem_dano >= 4.0:
@@ -113,7 +113,7 @@ func ao_receber_dano() -> void:
 
 
 ## Refrão Ígneo: +20% de dano elemental em ataques de Brasa depois de um Cântico.
-func mult_elemental(atk: AtaqueDados) -> float:
+func mult_elemental(atk: PoderDados) -> float:
 	if _refrao and atk.bonus_elemento.has("brasa") and _lutador.elementos.has("brasa"):
 		_refrao = false
 		return 1.2
@@ -121,14 +121,14 @@ func mult_elemental(atk: AtaqueDados) -> float:
 
 
 ## Refração Tática: o primeiro ataque elemental após um Cântico tem a condição garantida.
-func condicao_garantida(atk: AtaqueDados) -> bool:
+func condicao_garantida(atk: PoderDados) -> bool:
 	if _refracao and not atk.bonus_elemento.is_empty() and atk.condicao != null:
 		_refracao = false
 		return true
 	return false
 
 
-func ao_acertar(atk: AtaqueDados) -> void:
+func ao_acertar(atk: PoderDados) -> void:
 	if tipo == "impulso_de_lasca" and atk.arquetipo == "investida":
 		_impulso_t = 2.0
 

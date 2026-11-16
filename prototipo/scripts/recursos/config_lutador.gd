@@ -5,7 +5,7 @@ extends Resource
 @export var monstro: MonstroDados
 @export var equipamento: EquipamentoDados
 @export var cantico: CanticoDados
-@export var deck: Array[AtaqueDados] = []
+@export var deck: Array[PoderDados] = []
 
 
 func custo_deck() -> int:

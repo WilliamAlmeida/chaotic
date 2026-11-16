@@ -5,7 +5,7 @@ extends Node3D
 
 var dono: Lutador
 var alvo: Lutador
-var ataque: AtaqueDados
+var ataque: PoderDados
 var local: LocalDados
 var direcao := Vector3.FORWARD
 var velocidade := 22.0

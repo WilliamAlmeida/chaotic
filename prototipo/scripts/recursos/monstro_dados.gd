@@ -23,6 +23,16 @@ extends Resource
 @export var elementos: Array[String] = []
 @export var cargas_cantico := 2
 
+@export_group("Poderes e afinidades")
+## 1 a 2 poderes de assinatura da espécie.
+@export var poderes_assinatura: Array[PoderDados] = []
+## 1 a 2 períodos do dia favoritos (&"dia", &"noite"...).
+@export var periodos_favoritos: Array[StringName] = []
+## 1 a 2 climas favoritos.
+@export var climas_favoritos: Array[StringName] = []
+## Temperamento da IA de criatura.
+@export var temperamento: StringName = &""
+
 @export_group("Passiva")
 @export_enum("rastro_quente", "crosta_termica", "refrao_igneo", "corrente_lateral", "lastro_abissal",
 	"memoria_das_ondas", "nucleo_pesado", "refracao_tatica", "impulso_de_lasca", "passo_sem_rastro",

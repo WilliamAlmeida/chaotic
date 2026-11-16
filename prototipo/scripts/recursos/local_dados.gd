@@ -4,8 +4,8 @@ extends Resource
 
 @export var nome := ""
 @export_multiline var descricao := ""
-## Cena da arena (raiz Arena): chão, céu, luz, obstáculos e perigos.
-@export var cena_arena: PackedScene
+## Caminho da cena da arena (raiz Arena): chão, céu, luz, obstáculos e perigos.
+@export_file("*.tscn") var cena_arena: String = ""
 @export_enum("agilidade", "forca", "mente", "animo") var iniciativa := "forca"
 ## Dano extra para ataques do elemento (o atacante precisa ter o elemento).
 @export var modificadores: Dictionary[String, int] = {}
@@ -27,8 +27,15 @@ var _resumo: Dictionary = {}
 ## Obstáculos e perigos da arena, para a arte da carta e a descrição dos perigos.
 ## {"obstaculos": [{posicao: Vector2, raio, altura, estilo}], "perigos": [{tipo, posicao: Vector2, raio}]}
 func resumo_arena() -> Dictionary:
-	if _resumo.is_empty() and cena_arena:
-		var arena: Arena = cena_arena.instantiate()
+	if _resumo.is_empty() and not cena_arena.is_empty():
+		var arena: Arena = carregar_arena().instantiate()
 		_resumo = arena.resumo()
 		arena.free()
 	return _resumo
+
+
+## Carrega a cena da arena a partir do caminho (null se o arquivo não existir).
+func carregar_arena() -> PackedScene:
+	if cena_arena.is_empty() or not ResourceLoader.exists(cena_arena):
+		return null
+	return load(cena_arena) as PackedScene

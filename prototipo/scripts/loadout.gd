@@ -15,7 +15,7 @@ var local_inicial: LocalDados
 
 var _opcoes: Dictionary = {}
 var _indice: Dictionary = {"monstro": 0, "equipamento": 0, "cantico": 0, "local": 0}
-var _deck: Array[AtaqueDados] = []
+var _deck: Array[PoderDados] = []
 var _cartas_ataque: Dictionary = {}
 
 @onready var _colunas: Dictionary = {
@@ -76,8 +76,8 @@ func _draw() -> void:
 
 
 func _criar_cartas_ataque() -> void:
-	var ataques: Array[AtaqueDados] = Dados.catalogo.ataques.duplicate()
-	ataques.sort_custom(func(a: AtaqueDados, b: AtaqueDados):
+	var ataques: Array[PoderDados] = Dados.catalogo.poderes.duplicate()
+	ataques.sort_custom(func(a: PoderDados, b: PoderDados):
 		return a.custo < b.custo if a.custo != b.custo else a.nome < b.nome)
 	for atk in ataques:
 		var carta: CartaVisual = CENA_CARTA.instantiate()
@@ -102,7 +102,7 @@ func _escolha(tipo: String) -> Resource:
 	return _opcoes[tipo][int(_indice[tipo])]
 
 
-func _alternar_ataque(atk: AtaqueDados) -> void:
+func _alternar_ataque(atk: PoderDados) -> void:
 	if _deck.has(atk):
 		_deck.erase(atk)
 	else:

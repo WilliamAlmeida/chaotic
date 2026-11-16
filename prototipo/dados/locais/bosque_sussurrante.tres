@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="LocalDados" format=3]
 
-[ext_resource type="PackedScene" path="res://cenas/arenas/bosque_sussurrante.tscn" id="1_jcgh8"]
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_rrdbu"]
 
 [resource]
 script = ExtResource("2_rrdbu")
 nome = "Bosque Sussurrante"
 descricao = "Clareira de árvores antigas e capim alto: esconda-se no mato e use os troncos como cobertura."
-cena_arena = ExtResource("1_jcgh8")
+cena_arena = "res://cenas/arenas/bosque_sussurrante.tscn"
 iniciativa = "agilidade"
 modificadores = Dictionary[String, int]({
 "mare": 3,

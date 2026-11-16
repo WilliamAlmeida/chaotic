@@ -5,7 +5,7 @@ extends Estado
 
 var tipo := ""
 var t := 0.0
-var ataque: AtaqueDados
+var ataque: PoderDados
 
 var _feito := false
 var _direcao := Vector3.ZERO
@@ -14,7 +14,7 @@ var _destino := Vector3.ZERO
 
 
 ## direcao: investida. inicio/destino: salto.
-func preparar(ataque_: AtaqueDados, direcao := Vector3.ZERO, inicio := Vector3.ZERO, destino := Vector3.ZERO) -> void:
+func preparar(ataque_: PoderDados, direcao := Vector3.ZERO, inicio := Vector3.ZERO, destino := Vector3.ZERO) -> void:
 	ataque = ataque_
 	_direcao = direcao
 	_inicio = inicio

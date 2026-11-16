@@ -1,6 +1,6 @@
-class_name AtaqueDados
+class_name PoderDados
 extends Resource
-## Carta de Ataque. O arquétipo define como o golpe acontece na arena.
+## Carta de Poder (golpe). O arquétipo define como o golpe acontece na arena.
 
 const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Investida", "salto": "Salto", "basico": "Golpe"}
 
@@ -16,6 +16,16 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 ## Projétil: raio da esfera. Área e Salto: o raio do golpe é tamanho x 2,2.
 @export var tamanho := 0.0
 @export var condicao: CondicaoDados
+## Id da espécie dona (assinatura) ou &"rede" (carta comum).
+@export var origem: StringName = &"rede"
+## Recarga base em segundos (0 = recarga padrão do deck).
+@export var recarga_base := 0.0
+## Efeito deixado no terreno (Marco B); null por padrão.
+@export var efeito_terreno: EfeitoTerreno
+@export var alcance_terreno := 0.0
+@export var raio_terreno := 0.0
+## Efeito de movimento (&"nenhum" por padrão; Marco B).
+@export var efeito_movimento: StringName = &"nenhum"
 
 var id: String:
 	get:
@@ -41,8 +51,8 @@ func elemento_principal() -> String:
 	return ""
 
 
-static func basico(dano: float) -> AtaqueDados:
-	var atk := AtaqueDados.new()
+static func basico(dano: float) -> PoderDados:
+	var atk := PoderDados.new()
 	atk.nome = "Golpe"
 	atk.arquetipo = "basico"
 	atk.dano_base = dano

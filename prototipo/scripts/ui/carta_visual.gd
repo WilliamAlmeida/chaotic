@@ -12,7 +12,7 @@ const BASE_ATAQUE := Vector2(240, 300)
 const CENA_RETRATO := preload("res://cenas/ui/retrato_monstro.tscn")
 
 @export_enum("monstro", "equipamento", "cantico", "local", "ataque") var tipo := "monstro"
-## MonstroDados, EquipamentoDados, CanticoDados, LocalDados ou AtaqueDados.
+## MonstroDados, EquipamentoDados, CanticoDados, LocalDados ou PoderDados.
 ## Local null = verso "Local sorteado"; Ataque null = espaço vazio da mão.
 var recurso: Resource
 ## Os estados redesenham a carta só quando mudam.
@@ -297,7 +297,7 @@ func _verso_carta() -> void:
 
 
 func _carta_ataque() -> void:
-	var atk := recurso as AtaqueDados
+	var atk := recurso as PoderDados
 	if atk == null:
 		_carta_vazia()
 		return
@@ -326,7 +326,7 @@ func _carta_ataque() -> void:
 
 	var caixa := Rect2(12, 174, 216, 90)
 	draw_style_box(Tema.caixa(Tema.PERGAMINHO, escura.lightened(0.1), 2, 6), caixa)
-	var linha := "%s  ·  Dano %d" % [AtaqueDados.ARQUETIPOS.get(atk.arquetipo, ""), int(atk.dano_base)]
+	var linha := "%s  ·  Dano %d" % [PoderDados.ARQUETIPOS.get(atk.arquetipo, ""), int(atk.dano_base)]
 	Tema.texto(self, Tema.fonte("texto_negrito"), caixa.position + Vector2(8, 19), linha, 13, Tema.TEXTO_ESCURO, caixa.size.x - 16)
 	var cond := atk.condicao
 	var texto_cond := "Sem condição." if cond == null else cond.descrever()

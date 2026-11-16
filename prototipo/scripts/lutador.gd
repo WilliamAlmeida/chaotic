@@ -26,7 +26,7 @@ var config: ConfigLutador
 
 var dados: MonstroDados
 var equipamento: EquipamentoDados
-var deck: Array[AtaqueDados] = []
+var deck: Array[PoderDados] = []
 ## Atributos já com o bônus do equipamento.
 var atributos: Dictionary[String, float] = {}
 var elementos: Array[String] = []
@@ -212,7 +212,7 @@ func raio_acerto() -> float:
 # Regras de combate (Combate chama estes ganchos)
 # =====================================================================
 
-func modificar_dano_causado(valor: float, ataque: AtaqueDados) -> float:
+func modificar_dano_causado(valor: float, ataque: PoderDados) -> float:
 	return passivas.dano_causado(valor, ataque)
 
 
@@ -222,20 +222,20 @@ func rolar_critico() -> bool:
 
 
 ## Retorna o dano que realmente chega à Energia (o escudo absorve primeiro).
-func modificar_dano_recebido(valor: float, ataque: AtaqueDados) -> float:
+func modificar_dano_recebido(valor: float, ataque: PoderDados) -> float:
 	valor = maxf(1.0, passivas.dano_recebido(valor, ataque))
 	return _energia.absorver(valor)
 
 
-func mult_elemental(ataque: AtaqueDados) -> float:
+func mult_elemental(ataque: PoderDados) -> float:
 	return passivas.mult_elemental(ataque)
 
 
-func condicao_garantida(ataque: AtaqueDados) -> bool:
+func condicao_garantida(ataque: PoderDados) -> bool:
 	return passivas.condicao_garantida(ataque)
 
 
-func registrar_acerto(ataque: AtaqueDados) -> void:
+func registrar_acerto(ataque: PoderDados) -> void:
 	combo = combo + 1 if _combo_t > 0.0 else 1
 	_combo_t = JANELA_COMBO
 	passivas.ao_acertar(ataque)
@@ -327,7 +327,7 @@ func ataque_basico() -> void:
 		return
 	basico_recarga = recarga_basico()
 	encarar_alvo()
-	_acao.preparar(AtaqueDados.basico(dano_basico()))
+	_acao.preparar(PoderDados.basico(dano_basico()))
 	_estados.ir(&"Acao")
 
 
@@ -397,7 +397,7 @@ func revelar_equipamento() -> void:
 	mostrar_texto(equipamento.nome, equipamento.cor, 48)
 
 
-func disparar_projetil(atk: AtaqueDados) -> void:
+func disparar_projetil(atk: PoderDados) -> void:
 	var p: Projetil = CENA_PROJETIL.instantiate()
 	p.dono = self
 	p.alvo = alvo
@@ -496,7 +496,7 @@ func mostrar_texto(texto: String, cor: Color, tamanho := 60) -> void:
 	Efeitos.texto(get_parent(), global_position + Vector3(randf_range(-0.4, 0.4), altura, 0), texto, cor, tamanho)
 
 
-func cor_ataque(atk: AtaqueDados) -> Color:
+func cor_ataque(atk: PoderDados) -> Color:
 	for el in atk.bonus_elemento:
 		if elementos.has(el):
 			return Regras.cor_elemento(el)

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="AtaqueDados" format=3]
+[gd_resource type="Resource" script_class="PoderDados" format=3]
 
 [ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_3ea0h"]
-[ext_resource type="Script" path="res://scripts/recursos/ataque_dados.gd" id="2_3hrfl"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_3hrfl"]
 
 [sub_resource type="Resource" id="Resource_hvm0v"]
 script = ExtResource("1_3ea0h")

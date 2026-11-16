@@ -193,11 +193,11 @@ func _decidir(dist: float) -> void:
 
 
 ## Contra um alvo voando alto, só projéteis alcançam.
-func _util_contra_alvo(atk: AtaqueDados) -> bool:
+func _util_contra_alvo(atk: PoderDados) -> bool:
 	return not lutador.alvo.no_alto() or atk.arquetipo == "projetil"
 
 
-func _alcance(atk: AtaqueDados) -> float:
+func _alcance(atk: PoderDados) -> float:
 	match atk.arquetipo:
 		"area":
 			return atk.raio() * 0.85

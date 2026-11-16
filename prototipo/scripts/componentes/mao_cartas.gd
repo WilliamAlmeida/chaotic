@@ -6,16 +6,16 @@ extends Node
 
 const TAMANHO := 3
 
-var compra: Array[AtaqueDados] = []
-var descarte: Array[AtaqueDados] = []
+var compra: Array[PoderDados] = []
+var descarte: Array[PoderDados] = []
 ## null = espaço vazio (recarregando).
-var slots: Array[AtaqueDados] = [null, null, null]
+var slots: Array[PoderDados] = [null, null, null]
 var recarga: Array[float] = [0.0, 0.0, 0.0]
 var recarga_total: Array[float] = [1.0, 1.0, 1.0]
 
 
 ## atraso_inicial > 0 faz a mão começar "recarregando" (quem perde a iniciativa).
-func iniciar(deck: Array[AtaqueDados], atraso_inicial: float) -> void:
+func iniciar(deck: Array[PoderDados], atraso_inicial: float) -> void:
 	compra.assign(deck)
 	compra.shuffle()
 	descarte.clear()
@@ -42,7 +42,7 @@ func pode_usar(i: int) -> bool:
 
 ## Retira a carta do espaço i. O tempo de recarga cresce com o custo da carta
 ## e diminui com a Mente do monstro (mult_recarga).
-func usar(i: int, mult_recarga: float) -> AtaqueDados:
+func usar(i: int, mult_recarga: float) -> PoderDados:
 	var atk := slots[i]
 	slots[i] = null
 	descarte.append(atk)

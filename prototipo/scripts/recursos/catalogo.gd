@@ -5,7 +5,10 @@ extends Resource
 
 @export var faccoes: Array[FaccaoDados] = []
 @export var monstros: Array[MonstroDados] = []
-@export var ataques: Array[AtaqueDados] = []
+@export var poderes: Array[PoderDados] = []
 @export var equipamentos: Array[EquipamentoDados] = []
 @export var canticos: Array[CanticoDados] = []
 @export var locais: Array[LocalDados] = []
+@export var npcs: Array[NpcDados] = []
+## Resources Ajustes* (id = nome do arquivo: combate, mao, scan...).
+@export var ajustes: Array[Resource] = []

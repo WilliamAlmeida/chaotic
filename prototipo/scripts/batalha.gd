@@ -28,7 +28,7 @@ var _encerrada := false
 
 
 func _ready() -> void:
-	arena = config.local.cena_arena.instantiate()
+	arena = config.local.carregar_arena().instantiate()
 	add_child(arena)
 	move_child(arena, 0)
 

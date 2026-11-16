@@ -9,7 +9,7 @@ const EMPURRAO_BASE := 3.0
 const ESCALA_EMPURRAO := 3.0
 
 
-static func dano_elemental(ataque: AtaqueDados, atacante: Lutador, local: LocalDados) -> float:
+static func dano_elemental(ataque: PoderDados, atacante: Lutador, local: LocalDados) -> float:
 	var total := 0.0
 	for el in ataque.bonus_elemento:
 		if not atacante.elementos.has(el):
@@ -20,7 +20,7 @@ static func dano_elemental(ataque: AtaqueDados, atacante: Lutador, local: LocalD
 	return total
 
 
-static func aplicar_ataque(ataque: AtaqueDados, atacante: Lutador, alvo: Lutador, local: LocalDados) -> void:
+static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador, local: LocalDados) -> void:
 	if not is_instance_valid(atacante) or not is_instance_valid(alvo) or not alvo.vivo():
 		return
 	if alvo.invulneravel():
