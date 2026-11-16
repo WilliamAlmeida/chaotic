@@ -1,12 +1,12 @@
 # Story 002: Luta contra o Novato — melhor de 3, desempate e Resultado
 
 > **Epic**: Luta com a carta escaneada
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -39,19 +39,19 @@ desempate usa o gerador `&"combate"` semeado; o Resultado é uma camada aberta p
 
 *De `combate-na-rede.md`, `ia-de-duelista.md` e `fluxo-de-cenas.md`:*
 
-- [ ] **Melhor de 3** (R6): um lutador que vence 2 rounds encerra a luta sem 3º round e abre o Resultado; o round 2
+- [x] **Melhor de 3** (R6): um lutador que vence 2 rounds encerra a luta sem 3º round e abre o Resultado; o round 2
   começa com Energia cheia, recargas prontas e monte, descarte e mão reembaralhados (R1) (combate AC 1, 2)
-- [ ] **Empate**: dois lutadores zerados no mesmo tick no round 2 refazem o round **uma** vez, com o mesmo estado do Local e
+- [x] **Empate**: dois lutadores zerados no mesmo tick no round 2 refazem o round **uma** vez, com o mesmo estado do Local e
   o placar inalterado (R15); em fim por tempo com tudo igual, o sorteio com a mesma semente dá sempre o mesmo vencedor
   (AC 5, 15; IA AC 14); KO e ring-out no mesmo tick são empate (ADR-0007)
-- [ ] **O Novato**: o `NpcDados` do Novato fornece `ScanDados` normal, deck de 3–8 cartas e 1 Local (IA AC 11, 12); o
+- [x] **O Novato**: o `NpcDados` do Novato fornece `ScanDados` normal, deck de 3–8 cartas e 1 Local (IA AC 11, 12); o
   `ControleIA` usa as mesmas ações do jogador e **erra de propósito** na medida configurada em dados (o nível e o estilo
   vêm de `NpcDados`); em 100 lutas `--simular` com a mesma semente nenhuma ação é um Cântico (AC 13)
-- [ ] **Resultado** (camada pelo `Fluxo`): mostra vitória ou derrota, **Revanche** (mesma pasta, mesmo oponente, Local
+- [x] **Resultado** (camada pelo `Fluxo`): mostra vitória ou derrota, **Revanche** (mesma pasta, mesmo oponente, Local
   sorteado de novo, fluxo AC 6) e **Voltar ao Salão** (a pasta fica igual à de antes da luta, AC 5)
-- [ ] **Primeira vitória sobre o Novato** chama `Jogo.registrar_vitoria`: a carta de Local do Novato entra na
+- [x] **Primeira vitória sobre o Novato** chama `Jogo.registrar_vitoria`: a carta de Local do Novato entra na
   coleção e o Resultado a mostra; a 2ª vitória não muda a coleção (fluxo AC 15, R9); derrota não perde nenhuma carta
-- [ ] A entrada na Luta carrega a `ConfigPartida` (monstro escaneado, equipamento, deck, NPC e Local já sorteado, sem
+- [x] A entrada na Luta carrega a `ConfigPartida` (monstro escaneado, equipamento, deck, NPC e Local já sorteado, sem
   Cântico) e o contexto de entrada passa a Rede (fluxo AC 4); `--autoteste` e `--simular` seguem funcionando
 
 ---
@@ -106,7 +106,7 @@ acima.*
 **Required evidence**:
 - Integration: `prototipo/tests/integration/combate/` existe e passa
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado e passando (tests/unit/combate/desempate_test.gd, tests/integration/combate/melhor_de_3_test.gd, luta_novato_resultado_test.gd; 195/195). Captura: production/qa/evidence/luta-placar-rounds.png
 
 ---
 

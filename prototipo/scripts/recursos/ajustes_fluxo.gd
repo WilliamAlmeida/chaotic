@@ -14,3 +14,5 @@ extends Resource
 @export var cena_pre_luta := "res://cenas/loadout.tscn"
 ## Menu da Pausa.
 @export var cena_menu_pausa := "res://cenas/ui/menu_pausa.tscn"
+## Resultado da luta (camada). Origem: story luta-com-carta/002.
+@export var cena_resultado := "res://cenas/ui/resultado.tscn"

@@ -17,6 +17,12 @@ const DISTANCIA_KITING := 10.0
 var arena: Arena
 ## Gerador do domínio &"ia_a"/&"ia_b", injetado pela Batalha (ADR-0005).
 var rng: RandomNumberGenerator
+## Erro de propósito (ia-de-duelista.md: o Novato erra): chance de desperdiçar uma decisão de ataque.
+## Vem do NpcDados (configurar_npc); 0 = nunca erra (simulação e protótipo).
+var taxa_erro := 0.0
+## Intervalo de pensar (s). Padrão do protótipo (0,6–1,3); o NpcDados substitui.
+var pensar_min := 0.6
+var pensar_max := 1.3
 
 var _pensar_t := 0.6
 var _lateral := 1.0
@@ -64,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	_checar_esquiva(dist)
 	_pensar_t -= delta
 	if _pensar_t <= 0.0 and lutador.pode_agir():
-		_pensar_t = rng.randf_range(0.6, 1.3) * (0.85 if _rapido() else 1.0)
+		_pensar_t = rng.randf_range(pensar_min, pensar_max) * (0.85 if _rapido() else 1.0)
 		if ve_alvo:
 			_decidir(dist)
 
@@ -156,7 +162,11 @@ func _decidir(dist: float) -> void:
 	if lutador.dados.voa and dist < 4.5 and not lutador.no_alto() and rng.randf() < 0.6:
 		lutador.pular()
 		return
-	if lutador.cantico.pode_iniciar():
+	if deve_errar():
+		_errar()
+		return
+	# A4: sem Cântico no MVP; a IA só canta com cantico_habilitado nos ajustes (Vertical Slice).
+	if lutador.ajustes.cantico_habilitado and lutador.cantico.pode_iniciar():
 		var cantico := lutador.cantico.dados
 		if cantico.tipo == "cura" and lutador.energia < lutador.energia_max * 0.45 and dist > 7.0:
 			lutador.iniciar_cantico()
@@ -194,6 +204,26 @@ func _decidir(dist: float) -> void:
 		lutador.usar_carta(melhor)
 	elif dist <= Lutador.ALCANCE_BASICO * maxf(lutador.escala, alvo.escala) and not alvo.no_alto():
 		lutador.ataque_basico()
+
+
+## Lê o nível do NPC (taxa de erro e tempo de pensar) dos dados (ia-de-duelista.md AC 11–13).
+func configurar_npc(npc: NpcDados) -> void:
+	taxa_erro = npc.taxa_erro
+	pensar_min = npc.pensar_min
+	pensar_max = npc.pensar_max
+
+
+## true = esta decisão sai errada. Não consome o gerador com taxa 0 (simulações seguem iguais).
+func deve_errar() -> bool:
+	return taxa_erro > 0.0 and Sorteio.chance(taxa_erro, rng)
+
+
+## Erro do Novato: usa a primeira carta pronta sem olhar alcance nem linha de visão (pode errar o golpe).
+func _errar() -> void:
+	for i in MaoCartas.TAMANHO:
+		if lutador.mao.pode_usar(i):
+			lutador.usar_carta(i)
+			return
 
 
 ## Contra um alvo voando alto, só projéteis alcançam.

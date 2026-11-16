@@ -30,6 +30,9 @@ var rng_combate: RandomNumberGenerator
 ## Dano causado no round e na luta (desempate do R15).
 var dano_causado_round := 0.0
 var dano_causado_luta := 0.0
+## Cânticos iniciados na luta (o MVP espera 0; A4).
+var canticos_iniciados := 0
+var _modelo_y0 := 0.0
 
 var dados: MonstroDados
 var equipamento: EquipamentoDados
@@ -138,6 +141,7 @@ func _ready() -> void:
 	_modelo.name = "Modelo"
 	_modelo.escala_base = escala
 	add_child(_modelo)
+	_modelo_y0 = _modelo.position.y
 	if equipamento and equipamento.cena:
 		_modelo_equip = equipamento.cena.instantiate()
 		_modelo_equip.visible = false
@@ -253,6 +257,31 @@ func iniciar_round(atraso_mao: float) -> void:
 		mao.iniciar(deck, atraso_mao)
 	else:
 		mao.reiniciar(atraso_mao)
+
+
+## Volta ao começo do round (round novo ou refeito; R1, R15): Energia cheia, sem escudo, estado Livre,
+## recargas zeradas e no ponto de partida. As cargas de Cântico gastas não voltam. A mão reinicia em iniciar_round.
+func preparar_round(inicio: Transform3D) -> void:
+	controles_ativos = false
+	_energia.iniciar(_energia.maximo)
+	_energia.remover_escudo()
+	var livre := _estados.get_node(^"Livre") as Estado
+	if _estados.atual != livre:
+		_estados.ir(&"Livre")
+	velocity = Vector3.ZERO
+	_empurrao = Vector3.ZERO
+	direcao_movimento = Vector3.ZERO
+	invulneravel_t = 0.0
+	esquiva_recarga = 0.0
+	basico_recarga = 0.0
+	miragem_t = 0.0
+	combo = 0
+	escondido = false
+	_subida_t = 0.0
+	_modelo.rotation_degrees.x = 0.0
+	_modelo.position.y = _modelo_y0
+	global_transform = inicio
+	reset_physics_interpolation()
 
 
 func mult_elemental(ataque: PoderDados) -> float:
@@ -388,6 +417,7 @@ func usar_carta(indice: int) -> bool:
 func iniciar_cantico() -> void:
 	if not pode_agir() or not cantico.pode_iniciar():
 		return
+	canticos_iniciados += 1
 	_estados.ir(&"Cantando")
 
 

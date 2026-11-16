@@ -9,6 +9,12 @@ extends Resource
 @export var tempo := 0.0
 @export var motivo := ""
 @export var energia_restante := 0.0
+## Placar final de rounds, "A-B" (R6).
+@export var rounds := ""
+## 1ª vitória sobre o NPC (Jogo.registrar_vitoria; R9).
+@export var primeira_vitoria := false
+## Carta de Local ganha nesta luta (só na 1ª vitória sobre o NPC).
+var local_ganho: LocalDados
 ## Configuração da partida que gerou o resultado.
 var config: ConfigPartida
 
@@ -23,5 +29,6 @@ static func de_detalhes(vitoria: bool, detalhes: Dictionary, partida: ConfigPart
 	r.tempo = float(detalhes.get("tempo", 0.0))
 	r.motivo = str(detalhes.get("motivo", ""))
 	r.energia_restante = float(detalhes.get("energia_restante", 0.0))
+	r.rounds = str(detalhes.get("rounds", ""))
 	r.config = partida
 	return r

@@ -64,8 +64,20 @@ extends Resource
 @export var escala_empurrao := 3.0
 
 @export_group("Round e arena")
-## Duração do round (s). Origem: protótipo (180); o GDD propõe 90 (story-002).
-@export var duracao_round := 180.0
+## Duração do round (s). Origem: combate-na-rede.md R4 (90 s; o protótipo usava 180 num round só).
+@export var duracao_round := 90.0
+## Rounds para vencer a luta. Origem: combate-na-rede.md R6 (melhor de 3).
+@export var rounds_para_vencer := 2
+## Intervalo entre rounds com o placar (s). Origem: combate-na-rede.md R2 / hud-luta.md (3 s).
+@export var intervalo_rounds := 3.0
+## Banners da introdução (s): Local, iniciativa (a cada round) e equipamentos. Origem: protótipo.
+@export var intro_local := 2.2
+@export var intro_iniciativa := 2.0
+@export var intro_equipamentos := 1.6
+## Abaixo desta altura (m) o lutador sofreu ring-out (vale junto com a ZonaQueda da arena, R20).
+@export var altura_limite_queda := -10.0
+## Cântico liberado para a IA. false no MVP (A4); o Vertical Slice liga.
+@export var cantico_habilitado := false
 ## Recarga inicial de quem perde a iniciativa (s). Origem: atributos-e-estado.md (2,5 s).
 @export var atraso_iniciativa := 2.5
 ## Dano da lava por segundo. Origem: protótipo.

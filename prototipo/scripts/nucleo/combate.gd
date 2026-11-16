@@ -55,6 +55,12 @@ static func vence_a_por_tempo(fracao_a: float, fracao_b: float, round_a: float, 
 	return Sorteio.chance(0.5, rng)
 
 
+## Desempate único (R15) a partir dos placares dos dois lados. true = vence o lado A.
+static func desempatar(a: PlacarLutador, b: PlacarLutador, rng: RandomNumberGenerator) -> bool:
+	return vence_a_por_tempo(a.fracao_energia, b.fracao_energia, a.dano_round, b.dano_round,
+		a.dano_luta, b.dano_luta, rng)
+
+
 static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador, local: LocalDados) -> void:
 	if not is_instance_valid(atacante) or not is_instance_valid(alvo) or not alvo.vivo():
 		return

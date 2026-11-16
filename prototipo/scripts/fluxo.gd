@@ -143,6 +143,9 @@ func revanche() -> void:
 	var nova: ConfigPartida
 	if preparar_partida.is_valid():
 		nova = preparar_partida.call(_ultima_config)
+	elif not _ultima_config.locais_candidatos.is_empty():
+		# Pasta + NPC: mesma pasta, mesmo oponente, Local sorteado de novo (fluxo AC 6).
+		nova = _ultima_config.revanche(_gerador())
 	else:
 		nova = _partida_padrao(_ultima_config.jogador, null if _ultima_config.local_sorteado else _ultima_config.local)
 	iniciar_luta(nova)
@@ -392,7 +395,9 @@ func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPa
 		_resultado_ativo = true
 		_pausa_pendente = false
 		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+		registrar_desfecho(resultado)
 		luta_terminou.emit(resultado)
+		_abrir_resultado(resultado)
 		return
 	if not _em_simulacao:
 		luta_terminou.emit(resultado)
@@ -403,10 +408,35 @@ func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPa
 	_partidas[vencedor] = int(_partidas.get(vencedor, 0)) + 1
 	_partidas[perdedor] = int(_partidas.get(perdedor, 0)) + 1
 	_tempos.append(float(detalhes["tempo"]))
-	print("Partida: %s venceu %s em %s (%.1fs, %s, energia restante %.0f)" % [
-		vencedor, perdedor, detalhes["local"], detalhes["tempo"], detalhes["motivo"], detalhes["energia_restante"]])
+	print("Partida: %s venceu %s em %s (%.1fs, %s, energia restante %.0f, rounds %s, cânticos %d)" % [
+		vencedor, perdedor, detalhes["local"], detalhes["tempo"], detalhes["motivo"], detalhes["energia_restante"],
+		detalhes.get("rounds", ""), int(detalhes.get("canticos", 0))])
 	luta_terminou.emit(resultado)
 	_proxima_simulacao.call_deferred()
+
+
+## Registra a vitória sobre o NPC (fluxo R9, AC 15): a 1ª dá a carta de Local dele; a 2ª não muda a
+## coleção; derrota não muda nada. jogo: injetável nos testes (padrão: o autoload Jogo).
+func registrar_desfecho(resultado: ResultadoLuta, jogo: Node = null) -> void:
+	var npc: NpcDados = resultado.config.npc if resultado.config != null else null
+	if not resultado.vitoria_jogador or npc == null:
+		return
+	var alvo: Node = jogo
+	if alvo == null:
+		alvo = Jogo
+	resultado.primeira_vitoria = bool(alvo.call(&"registrar_vitoria", npc))
+	if resultado.primeira_vitoria:
+		resultado.local_ganho = npc.local
+
+
+## Abre a camada de Resultado (ADR-0004): Revanche e Voltar ao Salão.
+func _abrir_resultado(resultado: ResultadoLuta) -> void:
+	if _interface == null:
+		return
+	var tela := abrir_camada(load(_ajustes().cena_resultado) as PackedScene) as TelaResultado
+	tela.revanche_pedida.connect(revanche)
+	tela.voltar_pedido.connect(ir_para_salao)
+	tela.mostrar(resultado)
 
 
 func _proxima_simulacao() -> void:

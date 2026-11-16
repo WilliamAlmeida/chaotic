@@ -164,4 +164,6 @@ static func montar_config(montagem: Montagem, npc: NpcDados, rng: RandomNumberGe
 	cfg.local = Sorteio.escolher([local_jogador, local_npc], rng) as LocalDados
 	cfg.local_sorteado = true
 	cfg.semente = rng.randi()
+	cfg.npc = npc
+	cfg.locais_candidatos.assign([local_jogador, local_npc])
 	return cfg
