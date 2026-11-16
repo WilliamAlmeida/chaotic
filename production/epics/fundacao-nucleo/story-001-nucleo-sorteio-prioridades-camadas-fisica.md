@@ -1,12 +1,12 @@
 # Story 001: Núcleo determinístico, camadas de colisão e configuração de física/renderer
 
 > **Epic**: Fundação do núcleo
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -43,19 +43,19 @@ editor (Project Settings → Physics → 3D → Physics Engine) e anotar a chave
 *De `combate-na-rede.md` (AC 5 e 15, desempate semeado), `fluxo-de-cenas.md` (AC 8, `--simular`) e das Verification
 Required das ADRs 0005 e 0007:*
 
-- [ ] `Sorteio.gerador(semente, dominio)` devolve sequências idênticas para a mesma semente e o mesmo domínio, e
+- [x] `Sorteio.gerador(semente, dominio)` devolve sequências idênticas para a mesma semente e o mesmo domínio, e
   sequências diferentes para domínios diferentes; `embaralhar`, `escolher` e `chance` são determinísticos com a mesma
   semente; `String.hash()` dá o mesmo valor em duas execuções do processo (verificado fixando o valor esperado no teste)
-- [ ] `Prioridades.RELOGIO = -100`, `IA = 0` e `SCAN = 100` existem e um teste monta três nós em ramos diferentes da
+- [x] `Prioridades.RELOGIO = -100`, `IA = 0` e `SCAN = 100` existem e um teste monta três nós em ramos diferentes da
   árvore (um deles filho de um nó no topo, como um autoload) e confirma que o `_process` roda nesta ordem
-- [ ] `Camadas.*` (TERRENO, ATORES, CRIATURAS, OBSTACULOS, ZONAS, FINO) existe e os nomes das 6 camadas 3D estão em
+- [x] `Camadas.*` (TERRENO, ATORES, CRIATURAS, OBSTACULOS, ZONAS, FINO) existe e os nomes das 6 camadas 3D estão em
   `project.godot` (Layer Names); um teste lê `ProjectSettings` e confere nomes e ordem
-- [ ] `project.godot` fixa Jolt como motor 3D, 60 ticks/s, interpolação de física ligada e GL Compatibility (desktop e
+- [x] `project.godot` fixa Jolt como motor 3D, 60 ticks/s, interpolação de física ligada e GL Compatibility (desktop e
   `rendering_method.mobile`); um teste lê as chaves de `ProjectSettings` e falha se qualquer uma divergir
-- [ ] Teste de tunelamento: um `CharacterBody3D` com cápsula de raio 0,35 m, a 33 m/s, contra uma parede de 0,3 m e
+- [x] Teste de tunelamento: um `CharacterBody3D` com cápsula de raio 0,35 m, a 33 m/s, contra uma parede de 0,3 m e
   contra uma `ZonaQueda` de 4 m, não atravessa a parede e entra na zona. Se falhar, esta story implementa a
   sub-divisão do movimento (flag em `AjustesCombate`, ADR-0007 §3) e o teste passa com ela ligada
-- [ ] Teste de varredura: nenhum arquivo novo em `scripts/nucleo/`, `scripts/mundo/` e `scripts/luta/` contém
+- [x] Teste de varredura: nenhum arquivo novo em `scripts/nucleo/`, `scripts/mundo/` e `scripts/luta/` contém
   `randf(`, `randi(`, `randomize(`, `seed(`, `.shuffle(` nem `.pick_random(`
 
 ---
@@ -115,7 +115,7 @@ acima.*
 **Required evidence**:
 - Logic: testes em `prototipo/tests/unit/nucleo/` e `prototipo/tests/integration/fisica/`, que existem e passam
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criados e passando (18+ casos). Chave do motor 3D: `physics/3d/physics_engine="Jolt Physics"`. Tunelamento: parede de 0,3 m e ZonaQueda de 4 m a 33 m/s passaram sem sub-divisão do movimento (flag em AjustesCombate não é necessário).
 
 ---
 

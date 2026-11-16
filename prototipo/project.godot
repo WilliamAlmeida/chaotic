@@ -140,8 +140,19 @@ menu={
 ]
 }
 
+[layer_names]
+
+3d_physics/layer_1="terreno"
+3d_physics/layer_2="atores"
+3d_physics/layer_3="criaturas"
+3d_physics/layer_4="obstaculos"
+3d_physics/layer_5="zonas"
+3d_physics/layer_6="fino"
+
 [physics]
 
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
 common/physics_interpolation=true
 
 [rendering]
