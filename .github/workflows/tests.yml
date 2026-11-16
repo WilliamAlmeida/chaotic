@@ -1,0 +1,41 @@
+name: Testes automatizados
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run GdUnit4 Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # O projeto Godot fica em prototipo/; o gdUnit4 6.2.2 já está em prototipo/addons/.
+      - name: Baixar Godot 4.7.2 (headless)
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+          mv Godot_v4.7.2-stable_linux.x86_64 godot
+
+      - name: Importar e rodar os testes
+        run: |
+          ./godot --headless --path prototipo --import || true
+          ./godot --headless --path prototipo -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode
+          code=$?
+          # 101 = todos passaram, mas houve vazamento de nós (aviso)
+          if [ $code -ne 0 ] && [ $code -ne 101 ]; then exit $code; fi
+
+      - name: Enviar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: prototipo/reports/

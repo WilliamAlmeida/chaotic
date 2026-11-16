@@ -177,3 +177,6 @@ $RECYCLE.BIN/
 # === Cópia do repositório oficial do Claude Code Game Studios ===
 # Fonte para upgrades (ver UPGRADING.md); é um repositório git próprio, nunca versionar aqui.
 /vendor/
+
+# Relatórios do gdUnit4 dentro do projeto Godot
+/prototipo/reports/
