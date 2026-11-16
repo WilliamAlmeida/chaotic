@@ -8,7 +8,7 @@ const CENA_RESULTADO := "res://cenas/ui/resultado.tscn"
 func _montagem() -> Montagem:
 	var m := Montagem.new()
 	var s := ScanDados.new()
-	s.especie_id = &"tigrana"
+	s.especie_id = &"fumarel"
 	s.agilidade = 60
 	m.scan = s
 	m.equipamento_id = &"broquel_cinza"

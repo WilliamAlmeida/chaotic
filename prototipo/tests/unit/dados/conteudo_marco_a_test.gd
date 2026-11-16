@@ -1,15 +1,15 @@
 extends GdUnitTestSuite
 ## Conteúdo do Marco A (story dados-de-cartas/002): espécie escaneável, Novato, Locais e Ajustes.
 
-const ESPECIE_MARCO_A := &"tigrana"
+const ESPECIE_MARCO_A := &"fumarel"
 
 
-func test_tigrana_tem_assinaturas_e_afinidades() -> void:
+func test_fumarel_tem_assinaturas_e_afinidades() -> void:
 	var m := Dados.monstro(ESPECIE_MARCO_A)
 	assert_object(m).is_not_null()
 	assert_int(m.poderes_assinatura.size()).is_equal(2)
 	for p in m.poderes_assinatura:
-		assert_str(String(p.origem)).is_equal("tigrana")
+		assert_str(String(p.origem)).is_equal("fumarel")
 		assert_object(Dados.poder(StringName(p.id))).is_same(p)
 	assert_int(m.periodos_favoritos.size()).is_between(1, 2)
 	assert_int(m.climas_favoritos.size()).is_between(1, 2)

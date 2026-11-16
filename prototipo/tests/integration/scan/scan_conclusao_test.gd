@@ -29,7 +29,7 @@ func before_test() -> void:
 	_cam.pitch = 0.0
 	_c = (load("res://cenas/mundo/criatura.tscn") as PackedScene).instantiate() as Criatura
 	_mundo.add_child(_c)
-	_c.configurar(Dados.monstro(&"tigrana"), Vector3(0, 0, -20), PackedVector3Array(), null, null,
+	_c.configurar(Dados.monstro(&"fumarel"), Vector3(0, 0, -20), PackedVector3Array(), null, null,
 			Sorteio.gerador(3, &"teste_scan"), Dados.ajustes(&"criatura") as AjustesCriatura, null)
 	_c.set_physics_process(false)
 	_scan = Scan.new()
@@ -167,7 +167,7 @@ func test_conclui_uma_unica_scan_dados_no_fim_do_quadro() -> void:
 	await get_tree().process_frame
 	assert_int(_cartas.size()).is_equal(1)
 	var s := _cartas[0] as ScanDados
-	assert_str(s.especie_id).is_equal("tigrana")
+	assert_str(s.especie_id).is_equal("fumarel")
 	assert_str(s.estado).is_equal("normal")
 	assert_int(s.agilidade).is_equal(_c.especie.agilidade)
 	assert_int(s.energia).is_equal(_c.especie.energia)
@@ -195,7 +195,7 @@ func test_regiao_liga_carta_concluida_ao_jogo() -> void:
 	var antes := Jogo.estado.colecao.scans.size()
 	var pend := Jogo.estado.cartas_novas_pendentes.size()
 	var s := ScanDados.new()
-	s.especie_id = &"tigrana"
+	s.especie_id = &"fumarel"
 	regiao.scan.carta_concluida.emit(s)
 	assert_int(Jogo.estado.colecao.scans.size()).is_equal(antes + 1)
 	var guardada := Jogo.estado.colecao.scans[antes] as ScanDados

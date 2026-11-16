@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="MonstroDados" format=3]
 
-[ext_resource type="PackedScene" path="res://cenas/monstros/tigrana.tscn" id="1_86n6k"]
+[ext_resource type="PackedScene" path="res://cenas/monstros/fumarel.tscn" id="1_86n6k"]
 [ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_84ugv"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_sxkti"]
 [ext_resource type="Resource" path="res://dados/poderes/garra_cinzenta.tres" id="4_gc"]
@@ -9,13 +9,13 @@
 
 [resource]
 script = ExtResource("3_sxkti")
-nome = "Tigrana"
-descricao = "Caçadora felina das encostas de cinza. Ataca rápido, some na fumaça e volta com as garras."
+nome = "Fumarel"
+descricao = "Caçador das encostas de cinza. Some na fumaça e volta com as garras em brasa."
 faccao = ExtResource("2_84ugv")
 cena = ExtResource("1_86n6k")
-escala = 1.15
-cor = Color(0.9411765, 0.5411765, 0.16470589, 1)
-cor_detalhe = Color(0.78431374, 0.19607843, 0.11764706, 1)
+escala = 1.0
+cor = Color(0.44, 0.42, 0.47, 1)
+cor_detalhe = Color(0.95, 0.54, 0.16, 1)
 agilidade = 82
 forca = 70
 mente = 44
@@ -23,7 +23,7 @@ animo = 78
 energia = 275
 elementos = Array[String](["brasa", "pedra"])
 passiva = "instinto_felino"
-passiva_nome = "Instinto Felino"
+passiva_nome = "Instinto de Caça"
 passiva_descricao = "Após esquivar, o próximo golpe básico ou investida causa +8 de dano."
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_gc"), ExtResource("5_bf")])
 periodos_favoritos = Array[StringName]([&"noite"])

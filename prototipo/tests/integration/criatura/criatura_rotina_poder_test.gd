@@ -78,7 +78,7 @@ func test_composicao_e_navegacao_explicita() -> void:
 
 func test_renascimento_semeado() -> void:
 	var c := _abrir(4242)
-	var origem_cena := (_regiao.get_node(^"Criaturas/Tigrana") as Node3D).global_position
+	var origem_cena := (_regiao.get_node(^"Criaturas/Fumarel") as Node3D).global_position
 	var a := [c.cerebro.primeiro_intervalo, c.cerebro.destino, c.estado_momento()]
 	assert_vector(c.origem).is_equal_approx(origem_cena, Vector3.ONE * 0.001)
 	_regiao.free()

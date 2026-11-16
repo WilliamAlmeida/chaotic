@@ -11,7 +11,7 @@ func before_test() -> void:
 func _montagem(local_id: StringName) -> Montagem:
 	var m := Montagem.new()
 	var s := ScanDados.new()
-	s.especie_id = &"tigrana"
+	s.especie_id = &"fumarel"
 	s.agilidade = 60
 	m.scan = s
 	m.equipamento_id = &"broquel_cinza"

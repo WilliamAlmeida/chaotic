@@ -21,7 +21,7 @@ func _ready() -> void:
 
 	var partida := ConfigPartida.new()
 	partida.jogador = Dados.gerar_loadout_ia(null)
-	partida.jogador.monstro = Dados.monstros["tigrana"]
+	partida.jogador.monstro = Dados.monstros["fumarel"]
 	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro)
 	partida.inimigo.monstro = Dados.monstros["aerisca"]
 	partida.local = Dados.locais["bosque_sussurrante"]

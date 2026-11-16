@@ -13,4 +13,4 @@ bonus_elemento = Dictionary[String, int]({
 })
 velocidade = 18.0
 tamanho = 0.7
-origem = &"tigrana"
+origem = &"fumarel"

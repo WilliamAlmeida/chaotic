@@ -20,7 +20,7 @@ No Git Bash, na pasta do projeto (`C:\wamp\www\claude\projects\chaotic`):
 ## O que fazer (o laço)
 1. O jogo abre no **Salão** sem carta de monstro. Tente **Desafiar**: deve recusar ("Escaneie uma criatura primeiro").
 2. Vá à **Saída** e entre na Região cinza.
-3. Ache a **Tigrana**. Segure mirar + escanear sobre ela até **MARCADA** (a câmera puxa a mira até 20°).
+3. Ache a **Fumarel**. Segure mirar + escanear sobre ela até **MARCADA** (a câmera puxa a mira até 20°).
 4. Fique perto e com ela na tela até os 2 poderes registrarem (ela usa os poderes quando se sente ameaçada; chegue perto).
 5. Volte ao **Nó azul** e aperte E/X ("Voltar ao Salão").
 6. No Salão: veja o **painel de carta nova**; abra a **Pasta** (Sugerir); **Desafiar** o Novato e Lutar.

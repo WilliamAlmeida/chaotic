@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://cenas/ui/reticulo.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/criatura.tscn" id="5"]
-[ext_resource type="Resource" path="res://dados/monstros/tigrana.tres" id="6"]
+[ext_resource type="Resource" path="res://dados/monstros/fumarel.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/mundo/agendador_ia.gd" id="7"]
 [ext_resource type="PackedScene" path="res://cenas/ui/barra_scan.tscn" id="8_barra"]
 [ext_resource type="Script" path="res://scripts/ui/dicas_controle.gd" id="9_dicas"]
@@ -166,7 +166,7 @@ script = ExtResource("7")
 
 [node name="Criaturas" type="Node3D" parent="."]
 
-[node name="Tigrana" parent="Criaturas" instance=ExtResource("5")]
+[node name="Fumarel" parent="Criaturas" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
 especie = ExtResource("6")
 

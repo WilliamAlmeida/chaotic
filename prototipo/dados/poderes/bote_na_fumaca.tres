@@ -12,4 +12,4 @@ bonus_elemento = Dictionary[String, int]({
 "pedra": 5
 })
 tamanho = 1.6
-origem = &"tigrana"
+origem = &"fumarel"

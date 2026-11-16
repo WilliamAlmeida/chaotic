@@ -80,16 +80,12 @@ Toda carta nova precisa entrar no `dados/catalogo.tres`.
 
 ## Modelos 3D próprios (GLB riggado)
 
-Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele tem raiz `ModeloGlb` e instancia o GLB (exemplo: a **Tigrana**, `cenas/monstros/tigrana.tscn` com `modelos/tigrana/tigrana.glb`). O modelo:
+Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele tem raiz `ModeloGlb` e instancia o GLB (nenhum monstro usa GLB no momento: os modelos definitivos virão do Blender, do Hunyuan3D e do Tripo AI). O modelo:
 
 - recebe o cel shading e o contorno usando as **cores de vértice** do GLB;
 - anima por uma `AnimationTree`: um nó Transition `estado` escolhe o clipe conforme o estado do lutador (`parado`, `andar`, `correr`, `atacar`, `conjurar`, `investida`, `salto`, `esquiva`, `cantar`, `dano`, `atordoado` e `derrota`) e um TimeScale `velocidade` encaixa os golpes na duração da ação. Os clipes em loop estão marcados nas opções de importação do GLB;
 - prende o equipamento em `BoneAttachment3D` nos ossos `Hand.R`, `Hand.L` e `Chest`;
 - aparece animado (respirando) na carta e no retrato da HUD.
-
-| Animações da Tigrana | |
-|---|---|
-| ![](capturas/tigrana_animacoes_2.png) | ![](capturas/tigrana_animacoes.png) |
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
@@ -99,7 +95,7 @@ Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opç�
 
 ```bash
 # pintura copiada de uma versão anterior já riggada da mesma personagem
-python ferramentas/riggar_modelo.py ferramentas/tigrana_pose_t.glb ferramentas/tigrana_pintura_v1.glb modelos/tigrana/tigrana.glb
+python ferramentas/riggar_modelo.py entrada_pose_t.glb versao_anterior.glb modelos/nome/nome.glb
 # ou pintura projetada de uma imagem de referência (vista de frente)
 python ferramentas/riggar_modelo.py entrada.glb referencia.png modelos/nome/nome.glb
 ```
@@ -111,11 +107,9 @@ python ferramentas/riggar_modelo.py entrada.glb referencia.png modelos/nome/nome
 5. **Pinta** cores de vértice: copiadas de um GLB riggado anterior (cada vértice é levado pelo seu osso até o outro modelo e pega a cor do vértice mais próximo da mesma região) ou projetadas da imagem de referência. O cabelo (vermelho) fica preso à cabeça e ao peito.
 6. Gera as 12 **animações** e exporta o GLB.
 
-`ferramentas/tigrana_pintura_v1.glb` é a primeira versão da Tigrana (malha com os braços colados), mantida só como fonte da pintura.
-
 ### Vistas para pintura externa
 
-`ferramentas/renderizar_vistas.py entrada.glb pasta` renderiza a malha crua (argila cinza) de frente, costas e laterais, em câmera ortográfica com enquadramento fixo (`enquadramento.json`). As vistas da Tigrana em pose T estão em `ferramentas/vistas_tigrana/`: servem para pintar num gerador de imagem e depois projetar a pintura de volta no modelo.
+`ferramentas/renderizar_vistas.py entrada.glb pasta` renderiza a malha crua (argila cinza) de frente, costas e laterais, em câmera ortográfica com enquadramento fixo (`enquadramento.json`). As vistas servem para pintar num gerador de imagem e depois projetar a pintura de volta no modelo.
 
 ## Simular partidas (balanceamento)
 
@@ -143,7 +137,7 @@ prototipo/
 │   ├── efeitos/           # explosão, aviso, imagem residual, texto flutuante
 │   └── ui/                # carta, retrato, painel do lutador, coluna do loadout
 ├── ui/tema.tres           # tema dos Controls (botões, barras, variações)
-├── modelos/               # GLBs importados (Tigrana)
+├── modelos/               # GLBs importados (vazio até os modelos definitivos)
 ├── fontes/                # Cinzel, Rajdhani e Exo 2 (licença OFL)
 ├── shaders/               # toon.gdshader (cel shading) e contorno.gdshader
 ├── ferramentas/           # rig de GLB, vistas para pintura e capturas de tela

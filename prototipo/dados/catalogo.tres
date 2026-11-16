@@ -84,7 +84,7 @@
 [ext_resource type="Resource" path="res://dados/monstros/miralume.tres" id="67_sgn34"]
 [ext_resource type="Resource" path="res://dados/monstros/aerisca.tres" id="68_chmvr"]
 [ext_resource type="Resource" path="res://dados/monstros/cinzalar.tres" id="69_5sq3m"]
-[ext_resource type="Resource" path="res://dados/monstros/tigrana.tres" id="70_1mbu3"]
+[ext_resource type="Resource" path="res://dados/monstros/fumarel.tres" id="70_1mbu3"]
 
 [resource]
 script = ExtResource("1")

@@ -10,7 +10,7 @@ func before_test() -> void:
 	_cat = Dados.para_pasta()
 
 
-func _scan(especie: StringName = &"tigrana") -> ScanDados:
+func _scan(especie: StringName = &"fumarel") -> ScanDados:
 	var s := ScanDados.new()
 	s.especie_id = especie
 	s.agilidade = 50
@@ -101,7 +101,7 @@ func test_deck_de_21_pontos_estoura_orcamento() -> void:
 
 
 func test_assinatura_da_propria_especie_e_recusada() -> void:
-	var s := _scan(&"tigrana")
+	var s := _scan(&"fumarel")
 	var ids := _rede().slice(0, 3)
 	ids.append(&"garra_cinzenta")
 	var r := Pasta.validar(_montagem(s, ids), _colecao_cheia(s), _cat)
@@ -142,8 +142,8 @@ func test_sem_nenhuma_carta_de_monstro_nao_abre_pre_luta() -> void:
 
 
 func test_duas_cartas_da_mesma_especie_so_uma_pode_ser_escolhida() -> void:
-	var a := _scan(&"tigrana")
-	var b := _scan(&"tigrana")
+	var a := _scan(&"fumarel")
+	var b := _scan(&"fumarel")
 	b.data_scan = 2000
 	var escolhidas: Array[ScanDados] = [a]
 	assert_bool(Pasta.pode_escolher(escolhidas, b)).is_false()
@@ -153,8 +153,8 @@ func test_duas_cartas_da_mesma_especie_so_uma_pode_ser_escolhida() -> void:
 func test_sugerir_so_com_poderes_da_rede_devolve_os_3() -> void:
 	var c := Colecao.new()
 	Pasta.aplicar_kit_inicial(c, _cat)
-	var tigrana: MonstroDados = _cat.monstros["tigrana"]
-	var deck := Pasta.sugerir(c, &"tigrana", tigrana.elementos, _cat)
+	var fumarel: MonstroDados = _cat.monstros["fumarel"]
+	var deck := Pasta.sugerir(c, &"fumarel", fumarel.elementos, _cat)
 	assert_int(deck.size()).is_equal(3)
 	for p in deck:
 		assert_bool(c.poderes_registrados.has(StringName(p.id))).is_true()
@@ -163,15 +163,15 @@ func test_sugerir_so_com_poderes_da_rede_devolve_os_3() -> void:
 func test_sugerir_com_tudo_respeita_limites_sem_copia_e_sem_assinatura() -> void:
 	var s := _scan()
 	var c := _colecao_cheia(s)
-	var tigrana: MonstroDados = _cat.monstros["tigrana"]
-	var deck := Pasta.sugerir(c, &"tigrana", tigrana.elementos, _cat)
+	var fumarel: MonstroDados = _cat.monstros["fumarel"]
+	var deck := Pasta.sugerir(c, &"fumarel", fumarel.elementos, _cat)
 	var custo := 0
 	var vistos: Dictionary = {}
 	for p in deck:
 		custo += p.custo
 		assert_bool(vistos.has(p.id)).is_false()
 		vistos[p.id] = true
-		assert_str(String(p.origem)).is_not_equal("tigrana")
+		assert_str(String(p.origem)).is_not_equal("fumarel")
 	assert_int(deck.size()).is_between(_cat.ajustes.deck_min, _cat.ajustes.deck_max)
 	assert_int(custo).is_less_equal(_cat.ajustes.orcamento_deck)
 	# O deck sugerido passa na validação.
@@ -182,6 +182,6 @@ func test_sugerir_com_tudo_respeita_limites_sem_copia_e_sem_assinatura() -> void
 
 
 func test_dados_deck_sugerido_delega_e_valida() -> void:
-	var tigrana: MonstroDados = _cat.monstros["tigrana"]
-	var deck := Dados.deck_sugerido(tigrana)
+	var fumarel: MonstroDados = _cat.monstros["fumarel"]
+	var deck := Dados.deck_sugerido(fumarel)
 	assert_int(deck.size()).is_between(_cat.ajustes.deck_min, _cat.ajustes.deck_max)

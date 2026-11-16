@@ -40,7 +40,7 @@ func after() -> void:
 
 func _carta(forca_agilidade: int) -> ScanDados:
 	var s := ScanDados.new()
-	s.especie_id = &"tigrana"
+	s.especie_id = &"fumarel"
 	s.estado = &"normal"
 	s.forca = forca_agilidade
 	s.agilidade = forca_agilidade
