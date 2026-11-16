@@ -9,3 +9,7 @@ const RELOGIO: int = -100
 const IA: int = 0
 ## Scan: lê o estado do mesmo instante e conclui a carta.
 const SCAN: int = 100
+
+
+## Controles de entrada do mundo: escrevem o comando antes do ator mover no quadro de fisica.
+const CONTROLE: int = -50

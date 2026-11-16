@@ -1,18 +1,146 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/cena_esqueleto.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/mundo/regiao.gd" id="1"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/explorador.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://cenas/ui/reticulo.tscn" id="4"]
 
-[node name="Regiao_cinza" type="Node"]
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 1
+background_color = Color(0.56, 0.6, 0.66, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.77, 0.8, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="mat_chao"]
+albedo_color = Color(0.42, 0.43, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_rocha"]
+albedo_color = Color(0.3, 0.3, 0.33, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_pilar"]
+albedo_color = Color(0.7, 0.66, 0.58, 1)
+
+[sub_resource type="BoxMesh" id="malha_chao"]
+material = SubResource("mat_chao")
+size = Vector3(80, 1, 80)
+
+[sub_resource type="BoxShape3D" id="forma_chao"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="BoxMesh" id="malha_rocha"]
+material = SubResource("mat_rocha")
+size = Vector3(3, 3.5, 3)
+
+[sub_resource type="BoxShape3D" id="forma_rocha"]
+size = Vector3(3, 3.5, 3)
+
+[sub_resource type="BoxMesh" id="malha_rocha_larga"]
+material = SubResource("mat_rocha")
+size = Vector3(5, 2, 3)
+
+[sub_resource type="BoxShape3D" id="forma_rocha_larga"]
+size = Vector3(5, 2, 3)
+
+[sub_resource type="CylinderMesh" id="malha_pilar"]
+material = SubResource("mat_pilar")
+top_radius = 0.45
+bottom_radius = 0.45
+height = 5.0
+
+[sub_resource type="CylinderShape3D" id="forma_pilar"]
+height = 5.0
+radius = 0.45
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+vertices = PackedVector3Array(-39, 0, -39, -39, 0, 39, 39, 0, 39, 39, 0, -39)
+polygons = [PackedInt32Array(3, 2, 1, 0)]
+
+[node name="RegiaoCinza" type="Node3D"]
 script = ExtResource("1")
-id_cena = &"regiao_cinza"
+id_regiao = &"regiao_cinza"
 
-[node name="Rotulo" type="CanvasLayer" parent="."]
-layer = 1
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
 
-[node name="Texto" type="Label" parent="Rotulo"]
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 800.0
-offset_bottom = 90.0
-theme_override_font_sizes/font_size = 32
-text = "Região cinza (placeholder)"
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Cenario" type="Node3D" parent="."]
+
+[node name="Chao" type="StaticBody3D" parent="Cenario"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Chao"]
+mesh = SubResource("malha_chao")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Chao"]
+shape = SubResource("forma_chao")
+
+[node name="Rocha1" type="StaticBody3D" parent="Cenario"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.75, 4)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Rocha1"]
+mesh = SubResource("malha_rocha")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Rocha1"]
+shape = SubResource("forma_rocha")
+
+[node name="Rocha2" type="StaticBody3D" parent="Cenario"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -9, 1.75, -6)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Rocha2"]
+mesh = SubResource("malha_rocha")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Rocha2"]
+shape = SubResource("forma_rocha")
+
+[node name="Rocha3" type="StaticBody3D" parent="Cenario"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, -14)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Rocha3"]
+mesh = SubResource("malha_rocha_larga")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Rocha3"]
+shape = SubResource("forma_rocha_larga")
+
+[node name="Pilar" type="StaticBody3D" parent="Cenario" groups=["fino"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.5, 0)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Pilar"]
+mesh = SubResource("malha_pilar")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Pilar"]
+shape = SubResource("forma_pilar")
+
+[node name="Navegacao" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Inicio" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="central" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, -6, 0, 12)
+
+[node name="PontosInteresse" type="Node3D" parent="."]
+
+[node name="Clareira" type="Marker3D" parent="PontosInteresse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="Bebedouro" type="Marker3D" parent="PontosInteresse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16)
+
+[node name="Toca" type="Marker3D" parent="PontosInteresse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+
+[node name="Explorador" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="Camera" parent="." instance=ExtResource("3")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Reticulo" parent="HUD" instance=ExtResource("4")]

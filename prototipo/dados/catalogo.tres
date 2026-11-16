@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://dados/ajustes/entrada.tres" id="aj_entrada"]
 [ext_resource type="Resource" path="res://dados/ajustes/poderes.tres" id="aj_poderes"]
 [ext_resource type="Resource" path="res://dados/ajustes/criatura.tres" id="aj_criatura"]
+[ext_resource type="Resource" path="res://dados/ajustes/exploracao.tres" id="aj_exploracao"]
 
 [ext_resource type="Resource" path="res://dados/poderes/centelha_lance.tres" id="2_hb660"]
 [ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_xanqy"]
@@ -94,4 +95,4 @@ equipamentos = Array[ExtResource("3_wrv35")]([ExtResource("34_2o1f3"), ExtResour
 canticos = Array[ExtResource("2_xanqy")]([ExtResource("27_5vknr"), ExtResource("28_xmqgx"), ExtResource("29_obtgh"), ExtResource("30_oc8l6"), ExtResource("31_vmxv4"), ExtResource("32_nnumd")])
 locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl"), ExtResource("lc_cr")])
 npcs = Array[ExtResource("np_sc")]([ExtResource("np_nv")])
-ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura")])
+ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura"), ExtResource("aj_exploracao")])

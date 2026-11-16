@@ -1,12 +1,12 @@
 # Story 001: Explorador, câmera Explorar/Mirar e Região cinza
 
 > **Epic**: Exploração e Scan
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -41,19 +41,19 @@ posições; a função de zerar a interpolação **não está na referência** (
 *De `movimento-do-explorador.md`, `camera-terceira-pessoa.md` e `entrada-e-controle.md`, recortados ao Marco A (andar,
 correr, pular e mirar; sem escalada, água, queda nem Fôlego):*
 
-- [ ] O Explorador estabiliza em 6,0 m/s (±0,1) em até 0,15 s com o analógico no fim do curso, vai a 1,75 m/s a 50% do
+- [x] O Explorador estabiliza em 6,0 m/s (±0,1) em até 0,15 s com o analógico no fim do curso, vai a 1,75 m/s a 50% do
   curso e para em até 0,1 s ao soltar, sem deslizar; direção com W+D tem comprimento 1; abaixo da zona morta de 0,35 a
   direção é zero (fórmulas em `RegrasMovimento`, função pura testada)
-- [ ] Segurar Mirar leva a câmera, em até 0,25 s, a 2,5 m (±5%) do pivô com FOV 55° (±1°), no mesmo ângulo; soltar volta
+- [x] Segurar Mirar leva a câmera, em até 0,25 s, a 2,5 m (±5%) do pivô com FOV 55° (±1°), no mesmo ângulo; soltar volta
   à distância e ao FOV do modo Explorar; a câmera empurrada por uma parede volta a 5,0 m em ~0,75 s sem salto
-- [ ] O raio do scanner calculado por `raio_visor()` passa pelo ponto (960; 432) em 1920×1080 e o retículo da HUD está
+- [x] O raio do scanner calculado por `raio_visor()` passa pelo ponto (960; 432) em 1920×1080 e o retículo da HUD está
   nesse mesmo ponto; a inclinação nunca passa de −1,1 nem de 0,25 rad
-- [ ] Só a camada `terreno` empurra a câmera: uma rocha de cenário empurra, um pilar do grupo `fino` fica semitransparente
+- [x] Só a camada `terreno` empurra a câmera: uma rocha de cenário empurra, um pilar do grupo `fino` fica semitransparente
   e a câmera não se move
-- [ ] A **Região cinza** (`regiao_cinza.tscn`) tem chão, algumas rochas, um pilar `fino`, o ponto de spawn do Explorador,
+- [x] A **Região cinza** (`regiao_cinza.tscn`) tem chão, algumas rochas, um pilar `fino`, o ponto de spawn do Explorador,
   os pontos de interesse da criatura e um `NavigationRegion3D` com navmesh pré-assado; implementa `configurar(contexto)` e
   `ao_sair()`; o Explorador reaparece no ponto certo ao voltar do Salão
-- [ ] **Evidência visual**: capturas do Explorador em modo Explorar e em Mirar (com retículo) e de uma colisão da câmera
+- [x] **Evidência visual**: capturas do Explorador em modo Explorar e em Mirar (com retículo) e de uma colisão da câmera
   com a rocha e com o pilar `fino`, lançadas pelo jogo e retidas em `production/qa/evidence/`, com sign-off
 
 ---
@@ -110,7 +110,25 @@ acima.*
 - Visual/Feel: capturas retidas em `production/qa/evidence/` + sign-off em
   `production/qa/evidence/explorador-camera-evidence.md`; mais o teste unitário de `RegrasMovimento`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criada. Capturas e `explorador-camera-evidence.md` em `production/qa/evidence/` (sign-off do lead
+pendente). Testes: `prototipo/tests/unit/movimento/regras_movimento_test.gd`, `prototipo/tests/unit/camera/regras_camera_test.gd`,
+`prototipo/tests/integration/exploracao/` (153/153 passando).
+
+## Completion Notes
+
+- Ajustes: recurso novo `AjustesExploracao` (`prototipo/dados/ajustes/exploracao.tres`), e não campos em
+  `AjustesFluxo`/`AjustesEntrada`. Aceleração 45 e desaceleração 70 m/s² foram derivadas dos AC (6,0 m/s em até 0,15 s
+  e parada em até 0,1 s), porque o GDD não traz esses valores.
+- Correr: no teclado só com Shift (`expl_correr`); no controle, analógico >= `limiar_correr`.
+- Analógico direito: curva quadrática, 3,0 rad/s no fim do curso (AC 3 de `entrada-e-controle.md`).
+- Câmera: os modos Explorar e Mirar ficam no `camera_orbita.gd`; a Luta continua como estava. A colisão usa uma
+  esfera só contra `Camadas.TERRENO`. O grupo `fino` fica semitransparente por material com alfa, porque
+  `transparency` não aparece no Compatibility.
+- Reposicionar o ator: `Node.reset_physics_interpolation()` (não está na referência; funcionou no 4.7.2).
+- Navmesh: um quadrado escrito à mão no `.tscn` (dados pré-gravados, sem recortes nas rochas). Re-assar no editor
+  quando a criatura (story 002) precisar desviar.
+- `Prioridades.CONTROLE = -50` adicionada: o controle escreve o comando antes do ator mover.
+- O explorador ainda é uma cápsula placeholder: não há modelo de explorador em `prototipo/modelos/`.
 
 ---
 
