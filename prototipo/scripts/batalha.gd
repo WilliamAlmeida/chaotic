@@ -48,6 +48,8 @@ func _ready() -> void:
 		controle.camera = camera
 		jogador.add_child(controle)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		# Provisório: quem troca o contexto é o Fluxo (story 003 do epic jogo-e-fluxo).
+		Entrada.definir_contexto(Entrada.Contexto.REDE)
 	_criar_ia(inimigo)
 
 	hud.configurar(jogador, inimigo, config.local)
@@ -153,6 +155,7 @@ func _finalizar(vitoria: bool, motivo: String) -> void:
 	hud.banner("VITÓRIA!" if vitoria else "DERROTA", 2.0)
 	await _esperar(1.8)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
 	hud.mostrar_resultado(vitoria, detalhes)
 	terminou.emit(vitoria, detalhes)
 

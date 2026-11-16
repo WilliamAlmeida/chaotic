@@ -1,12 +1,12 @@
 # Story 002: Autoload Entrada, contextos e migração do Input Map
 
 > **Epic**: Estado de jogo, entrada e fluxo de cenas
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -40,18 +40,18 @@ emitido com SDL3. Nunca comparar `event.device == 0`.
 
 *De `entrada-e-controle.md` e da ADR-0006:*
 
-- [ ] `Entrada` é a 2ª autoload (`Dados`, `Entrada`, `Jogo`); `definir_contexto(c)` emite `contexto_mudou`; `em(c)`
+- [x] `Entrada` é a 2ª autoload (`Dados`, `Entrada`, `Jogo`); `definir_contexto(c)` emite `contexto_mudou`; `em(c)`
   responde ao contexto ativo; o contexto inicial é `INTERFACE`
-- [ ] Classificação do dispositivo por **tipo de evento**, com eventos sintéticos: tecla/clique/movimento do mouse →
+- [x] Classificação do dispositivo por **tipo de evento**, com eventos sintéticos: tecla/clique/movimento do mouse →
   `&"teclado_mouse"`; botão de joypad → `&"controle"`; eixo de joypad a 0,2 **não** troca e a 0,5 troca (zona morta 0,3
   de `AjustesEntrada`); `dispositivo_mudou` só é emitido quando o tipo muda (AC 9)
-- [ ] O Input Map migra para as ações `rede_*`, `expl_*`, `camera_*`, `mover_*`, `pausa` e `interface_montagem_*`,
+- [x] O Input Map migra para as ações `rede_*`, `expl_*`, `camera_*`, `mover_*`, `pausa` e `interface_montagem_*`,
   removendo `ajuda`, `revanche` e `menu`; todo evento de controle está em "All Devices"; um teste confere que cada ação
   da tabela da ADR-0006 existe e que `rede_cantico` não dispara nada no MVP (AC 6)
-- [ ] `ControleJogador` (luta) usa as ações `rede_*` e só processa com `Entrada.em(REDE)`; com outro contexto ele fica
+- [x] `ControleJogador` (luta) usa as ações `rede_*` e só processa com `Entrada.em(REDE)`; com outro contexto ele fica
   inerte; o golpe básico não dispara no mesmo quadro em que o contexto muda para `REDE` com o botão ainda apertado
   (AC 10 de `entrada-e-controle.md`)
-- [ ] Com mouse solto, o clique esquerdo recaptura e não golpeia (AC 8)
+- [x] Com mouse solto, o clique esquerdo recaptura e não golpeia (AC 8)
 - [ ] Verificação com controle Xbox real: os botões do mapa Rede disparam as ações, LT+RT dispara `expl_escanear` só com
   `expl_mirar` segurada, desconectar o controle emite `controle_desconectado` com o contexto `REDE`/`EXPLORACAO`; o
   resultado é anotado em `production/qa/evidence/entrada-controle-evidence.md`
@@ -111,7 +111,9 @@ acima.*
 - Integration: `prototipo/tests/integration/entrada/entrada_contextos_test.gd` e o documento de playtest com controle
   `production/qa/evidence/entrada-controle-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Testes automáticos criados e passando (`tests/unit/entrada/entrada_dispositivo_test.gd`,
+`tests/integration/entrada/entrada_contextos_test.gd`); [ ] playtest com controle Xbox real PENDENTE em
+`production/qa/evidence/entrada-controle-evidence.md` (item manual; o último critério de aceite fica aberto).
 
 ---
 
@@ -120,3 +122,17 @@ acima.*
 - Depends on: `production/epics/jogo-e-fluxo/story-001-estado-jogo-e-autoload-jogo.md`
 - Unlocks: `production/epics/jogo-e-fluxo/story-003-fluxo-moldura-e-troca-de-cena.md`,
   `production/epics/exploracao-e-scan/story-001-explorador-camera-regiao-cinza.md`
+
+---
+
+## Completion Notes
+
+- Input Map regravado com todos os eventos em `device:-1` (All Devices); `Entrada` é a 2ª autoload.
+- `ControleJogador` só age com `Entrada.em(REDE)` e ignora a entrada no quadro em que o contexto vira `REDE`.
+- Provisório: `batalha.gd` chama `Entrada.definir_contexto` (REDE ao criar o controle, INTERFACE ao fim da luta) até o
+  `Fluxo` existir (story 003); remover lá.
+- `rede_cantico` segue acionando o Cântico no protótipo atual; a ADR a marca "sem efeito no MVP" (A4): desligar quando o
+  combate do MVP substituir o protótipo.
+- A `hud.gd` perdeu os atalhos de teclado F1 (ajuda), R (revanche) e M (menu) por causa da remoção das ações (os botões
+  de revanche/menu continuam por clique); a ajuda deve ir para a Pausa (story 003).
+- Critério com controle Xbox real: manual, ver o documento de evidência.

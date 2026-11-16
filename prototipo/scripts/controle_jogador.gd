@@ -6,6 +6,9 @@ extends Node
 
 var camera: CameraOrbita
 
+## Quadro de processo em que o contexto virou REDE: botão ainda apertado desse quadro não vira golpe.
+var _quadro_troca: int = -1
+
 @onready var lutador: Lutador = get_parent()
 
 
@@ -14,11 +17,15 @@ func _init() -> void:
 	process_physics_priority = -1
 
 
+func _ready() -> void:
+	Entrada.contexto_mudou.connect(_on_contexto_mudou)
+
+
 func _physics_process(_delta: float) -> void:
-	if lutador.cantando() or not lutador.controles_ativos:
+	if lutador.cantando() or not lutador.controles_ativos or not Entrada.em(Entrada.Contexto.REDE):
 		lutador.direcao_movimento = Vector3.ZERO
 		return
-	var entrada := Input.get_vector("mover_esq", "mover_dir", "mover_frente", "mover_tras")
+	var entrada := Input.get_vector(&"mover_esq", &"mover_dir", &"mover_frente", &"mover_tras")
 	var frente := Vector3.FORWARD
 	var direita := Vector3.RIGHT
 	if camera:
@@ -32,7 +39,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not lutador.controles_ativos:
+	if not aceita_entrada():
 		return
 	if lutador.cantando():
 		# Durante o Cântico, WASD/setas viram as "notas" da sequência.
@@ -40,17 +47,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.is_action_pressed(tecla):
 				lutador.cantico_tecla(tecla)
 		return
-	if event.is_action_pressed("pular"):
+	if event.is_action_pressed(&"rede_pular"):
 		lutador.pular()
-	elif event.is_action_pressed("esquivar"):
+	elif event.is_action_pressed(&"rede_esquivar"):
 		lutador.esquivar(lutador.direcao_movimento)
-	elif event.is_action_pressed("ataque_basico"):
-		# Com o mouse solto, o clique é da Batalha (recaptura), não um golpe.
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not event is InputEventMouseButton:
+	elif event.is_action_pressed(&"rede_basico"):
+		if golpe_permitido(event):
 			lutador.ataque_basico()
-	elif event.is_action_pressed("cantico"):
+	elif event.is_action_pressed(&"rede_cantico"):
 		lutador.iniciar_cantico()
 	else:
 		for i in MaoCartas.TAMANHO:
-			if event.is_action_pressed("carta_%d" % (i + 1)):
+			if event.is_action_pressed(StringName("rede_carta_%d" % (i + 1))):
 				lutador.usar_carta(i)
+
+
+## true se este controle deve reagir à entrada agora: contexto REDE, luta ativa e fora do quadro da troca.
+func aceita_entrada() -> bool:
+	return lutador.controles_ativos and Entrada.em(Entrada.Contexto.REDE) and Engine.get_process_frames() != _quadro_troca
+
+
+## Com o mouse solto, o clique é da Batalha (recaptura), não um golpe.
+func golpe_permitido(event: InputEvent) -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not event is InputEventMouseButton
+
+
+func _on_contexto_mudou(novo: Entrada.Contexto) -> void:
+	if novo == Entrada.Contexto.REDE:
+		_quadro_troca = Engine.get_process_frames()

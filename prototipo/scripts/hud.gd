@@ -115,15 +115,6 @@ func _redesenhar(controle: Control, chave: Variant, animado := false) -> void:
 		controle.queue_redraw()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ajuda"):
-		_ajuda.visible = not _ajuda.visible
-	elif _resultado.visible and event.is_action_pressed("revanche"):
-		revanche.emit()
-	elif _resultado.visible and event.is_action_pressed("menu"):
-		menu.emit()
-
-
 # ---------------------------------------------------------------------
 # Desenhos
 # ---------------------------------------------------------------------
