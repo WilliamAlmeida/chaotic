@@ -30,6 +30,8 @@ const MARCADA: StringName = &"marcada"
 
 ## false = a entrada vem de passo() chamado de fora (testes e ferramentas de captura).
 var usar_entrada := true
+## Assistência de mira ao marcar (regra 4; ângulo e força em AjustesScan).
+var assistencia := true
 var ajustes: AjustesScan
 var ajustes_combate: AjustesCombate
 var camera: CameraOrbita
@@ -117,6 +119,8 @@ func _process(_delta: float) -> void:
 func passo(delta: float, mirando: bool, escaneando: bool) -> void:
 	if ajustes == null:
 		return
+	if mirando and escaneando and not is_instance_valid(marcada):
+		_assistir(delta)
 	var candidato: Criatura = _melhor_no_visor() if mirando and escaneando else null
 	var enchendo := false
 	if candidato != null and candidato != marcada:
@@ -204,6 +208,32 @@ func _melhor_no_visor() -> Criatura:
 			ajustes):
 		return melhor
 	return null
+
+
+## Assistência de mira (regra 4, AC 11): antes de marcar, gira a câmera para a criatura mais perto do eixo da mira,
+## até angulo_assist, no alcance de marcar e com linha de visão (1 raycast a mais, só enquanto segura Escanear).
+func _assistir(delta: float) -> void:
+	if not assistencia or camera == null or camera.ajustes == null:
+		return
+	var r := camera.raio_visor()
+	var o: Vector3 = r["origem"]
+	var dir: Vector3 = r["direcao"]
+	var melhor: Criatura = null
+	var melhor_ang := INF
+	for c in _criaturas:
+		if not is_instance_valid(c) or not c.is_inside_tree():
+			continue
+		var ang := rad_to_deg(dir.angle_to(_ponto(c) - o))
+		if ang <= ajustes.angulo_assist and ang < melhor_ang and _distancia(c) <= ajustes.alcance_marcar:
+			melhor = c
+			melhor_ang = ang
+	if melhor == null or not _linha_visao(o, _ponto(melhor)):
+		return
+	var giro := RegrasScan.assistencia_mira(dir, _ponto(melhor) - o, delta, ajustes)
+	camera.yaw += giro.x
+	camera.pitch = RegrasCamera.limitar_inclinacao(camera.pitch + giro.y, camera.ajustes.inclinacao_min,
+			camera.ajustes.inclinacao_max)
+	camera.rotation = Vector3(camera.pitch, camera.yaw, 0.0)
 
 
 func _ao_anunciar(poder: PoderDados, c: Criatura) -> void:

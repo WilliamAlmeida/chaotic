@@ -25,6 +25,14 @@ var contexto: Dictionary = {}
 ## Scan por observação (componente do Explorador) e o painel dele na HUD (story exploracao-e-scan/003).
 @onready var scan: Scan = $Explorador/Scan
 @onready var barra_scan: BarraScan = $HUD/BarraScan
+## Ponto de saída para o Salão (o Nó central; story luta-com-carta/003) e o aviso dele na HUD.
+@onready var saida: Node3D = $Saida
+@onready var _aviso: Label = $HUD/Aviso
+
+## Distância (m) para o aviso e a interação da Saída. Origem: igual ao raio das estações do Salão.
+@export var raio_saida := 2.6
+## true com o Explorador perto da Saída.
+var perto_saida := false
 
 
 func _ready() -> void:
@@ -33,6 +41,35 @@ func _ready() -> void:
 	_configurar_scan()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	posicionar_explorador(SPAWN_PADRAO)
+	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
+	_atualizar_aviso()
+
+
+func _physics_process(_delta: float) -> void:
+	var perto := false
+	if Entrada.em(Entrada.Contexto.EXPLORACAO):
+		var p := explorador.global_position
+		perto = Vector2(saida.global_position.x - p.x, saida.global_position.z - p.z).length() <= raio_saida
+	if perto != perto_saida:
+		perto_saida = perto
+		_atualizar_aviso()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if perto_saida and Entrada.em(Entrada.Contexto.EXPLORACAO) and event.is_action_pressed(&"expl_interagir"):
+		get_viewport().set_input_as_handled()
+		voltar_ao_salao()
+
+
+## Volta ao Salão pelo Nó central (a troca de cena é sempre do Fluxo).
+func voltar_ao_salao() -> void:
+	Jogo.registrar_no(Jogo.NO_INICIAL)
+	Fluxo.ir_para_salao()
+
+
+## Texto do aviso da Saída ("" quando escondido).
+func texto_aviso() -> String:
+	return _aviso.text if _aviso.visible else ""
 
 
 ## Chamado pelo Fluxo depois do add_child, antes do fade de entrada. ctx: {"id", "no"}.
@@ -109,3 +146,13 @@ func _aplicar_camadas() -> void:
 			c.collision_layer = Camadas.OBSTACULOS | Camadas.FINO
 		else:
 			c.collision_layer = Camadas.TERRENO
+
+
+func _ao_mudar_dispositivo(_tipo: StringName) -> void:
+	_atualizar_aviso()
+
+
+func _atualizar_aviso() -> void:
+	_aviso.visible = perto_saida
+	var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
+	_aviso.text = "[%s]  Voltar ao Salão" % botao

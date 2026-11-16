@@ -25,3 +25,8 @@ extends Resource
 @export var alcance_acompanhar := 35.0
 ## Altura do ponto mirado na criatura, acima da origem dela (m).
 @export var altura_mira := 0.8
+## Assistência de mira: ângulo máximo (graus) entre a mira e a criatura para a câmera puxar, mirando e segurando
+## Escanear antes de marcar. Origem: scan-por-observacao.md regra 4 e Formulas (protótipo validado: 20°).
+@export_range(10.0, 30.0) var angulo_assist := 20.0
+## Força da puxada da assistência (1/s): com 4, 63% do erro some em 0,25 s. Origem: scan-por-observacao.md Formulas.
+@export_range(1.0, 8.0) var k_assist := 4.0

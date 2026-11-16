@@ -127,3 +127,28 @@ func test_criar_scan_normal_e_ferida_calejada() -> void:
 	assert_int(f.agilidade).is_equal(49)
 	assert_bool(f.tracos.has(RegrasScan.CALEJADA)).is_true()
 	assert_array(tracos).is_empty()  # a lista recebida não é alterada
+
+
+# Assistência de mira (scan-por-observacao.md regra 4, Formulas, AC 11).
+func test_assistencia_puxa_dentro_de_20_graus() -> void:
+	var aj := AjustesScan.new()
+	var dir := Vector3.FORWARD
+	var para := Basis(Vector3.UP, deg_to_rad(-15.0)) * Vector3.FORWARD
+	var g := RegrasScan.assistencia_mira(dir, para, PASSO, aj)
+	# k = 4 × 1/60: corrige 1/15 do erro de yaw, no sentido da criatura; pitch não muda.
+	assert_float(g.x).is_equal_approx(deg_to_rad(-15.0) * aj.k_assist * PASSO, 1e-5)
+	assert_float(g.y).is_equal_approx(0.0, 1e-6)
+
+
+func test_assistencia_nao_puxa_fora_de_20_graus() -> void:
+	var aj := AjustesScan.new()
+	var para := Basis(Vector3.UP, deg_to_rad(21.0)) * Vector3.FORWARD
+	assert_object(RegrasScan.assistencia_mira(Vector3.FORWARD, para, PASSO, aj)).is_equal(Vector2.ZERO)
+
+
+func test_assistencia_corrige_pitch_e_limita_k_em_1() -> void:
+	var aj := AjustesScan.new()
+	var para := Basis(Vector3.RIGHT, deg_to_rad(10.0)) * Vector3.FORWARD
+	var g := RegrasScan.assistencia_mira(Vector3.FORWARD, para, 1.0, aj)
+	assert_float(g.y).is_equal_approx(deg_to_rad(10.0), 1e-4)
+	assert_float(g.x).is_equal_approx(0.0, 1e-5)

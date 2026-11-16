@@ -106,7 +106,7 @@ func test_barra_cai_fora_do_visor_e_volta_a_encher() -> void:
 	_posicionar(20.0)
 	_passos(48, true, true)
 	assert_float(_scan.progresso).is_equal_approx(0.667, 0.01)
-	_posicionar(20.0, 10.0)
+	_posicionar(20.0, 16.0)  # fora do visor (12°) e da assistência (20°)
 	_passos(24, true, true)
 	assert_float(_scan.progresso).is_equal_approx(0.47, 0.02)
 	_posicionar(20.0)
@@ -206,3 +206,33 @@ func test_regiao_liga_carta_concluida_ao_jogo() -> void:
 	Jogo.estado.cartas_novas_pendentes.resize(pend)
 	regiao.free()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _angulo_mira() -> float:
+	var r := _cam.raio_visor()
+	var alvo := _c.global_position + Vector3.UP * _aj.altura_mira - (r["origem"] as Vector3)
+	return rad_to_deg((r["direcao"] as Vector3).angle_to(alvo))
+
+
+## AC 11: mirando e segurando Escanear, a câmera puxa a mira para a criatura (até 20°) e a barra enche.
+func test_assistencia_puxa_a_mira_e_a_barra_enche() -> void:
+	_posicionar(20.0, 20.0 * tan(deg_to_rad(20.0)))
+	var antes := _angulo_mira()
+	assert_float(antes).is_greater(_aj.angulo_visor)
+	assert_float(antes).is_less(_aj.angulo_assist)
+	_passos(30, true, true)
+	assert_float(_angulo_mira()).is_less(antes)
+	_passos(150, true, true)
+	assert_object(_scan.marcada).is_same(_c)
+
+
+func test_assistencia_nao_puxa_fora_do_angulo_nem_sem_escanear() -> void:
+	_posicionar(20.0, 20.0 * tan(deg_to_rad(40.0)))
+	var yaw := _cam.yaw
+	var pitch := _cam.pitch
+	_passos(30, true, true)
+	assert_float(_cam.yaw).is_equal(yaw)
+	assert_float(_cam.pitch).is_equal(pitch)
+	_posicionar(20.0, 20.0 * tan(deg_to_rad(15.0)))
+	_passos(30, true, false)
+	assert_float(_cam.yaw).is_equal(yaw)

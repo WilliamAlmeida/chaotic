@@ -93,3 +93,18 @@ static func criar_scan(especie_id: StringName, especie: MonstroDados, estado: St
 	s.tracos = t
 	s.nova = true
 	return s
+
+
+## assistencia_mira (Formulas): correção (yaw, pitch) em rad deste quadro, puxando a direção `dir` da mira para
+## `para` (direção até a criatura): erro × min(1, k_assist × delta). Zero com a criatura fora de angulo_assist.
+static func assistencia_mira(dir: Vector3, para: Vector3, delta: float, aj: AjustesScan) -> Vector2:
+	if dir.length_squared() < 1e-8 or para.length_squared() < 1e-8:
+		return Vector2.ZERO
+	var d := dir.normalized()
+	var p := para.normalized()
+	if rad_to_deg(d.angle_to(p)) > aj.angulo_assist:
+		return Vector2.ZERO
+	var k := minf(1.0, aj.k_assist * delta)
+	var erro_yaw := wrapf(atan2(-p.x, -p.z) - atan2(-d.x, -d.z), -PI, PI)
+	var erro_pitch := asin(clampf(p.y, -1.0, 1.0)) - asin(clampf(d.y, -1.0, 1.0))
+	return Vector2(erro_yaw * k, erro_pitch * k)

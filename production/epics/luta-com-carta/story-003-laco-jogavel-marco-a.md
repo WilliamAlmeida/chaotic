@@ -1,12 +1,12 @@
 # Story 003: Laço jogável do Marco A — explorar, escanear e lutar com a carta
 
 > **Epic**: Luta com a carta escaneada
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -105,7 +105,7 @@ acima.*
   `production/qa/evidence/laco-marco-a-evidence.md`; como a story muda algo observável, as capturas retidas também são
   exigidas
 
-**Status**: [ ] Not yet created
+**Status**: [x] `prototipo/tests/integration/laco/` (2 testes) + `production/qa/evidence/laco-marco-a-evidence.md` e 11 capturas
 
 ---
 
