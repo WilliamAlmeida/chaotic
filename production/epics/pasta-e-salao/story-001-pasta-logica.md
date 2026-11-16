@@ -1,7 +1,7 @@
 # Story 001: Pasta — validar, sugerir e montar a ConfigPartida
 
 > **Epic**: Pasta e Salão
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
@@ -36,18 +36,18 @@ recebe dados e `rng` por parâmetro; o Local é sorteado entre os dois candidato
 
 *De `pasta.md`, `fluxo-de-cenas.md` e `dados-de-cartas.md`:*
 
-- [ ] **Estado inicial**: para um jogador novo, a coleção tem 3 poderes da Rede e 2 equipamentos, nenhuma carta de
+- [x] **Estado inicial**: para um jogador novo, a coleção tem 3 poderes da Rede e 2 equipamentos, nenhuma carta de
   monstro, e a Central da Rede como Local; a Pasta só lista cartas que o jogador tem (AC 1, 2)
-- [ ] **Validar**: `Pasta.validar(montagem, colecao)` devolve `ok`, ou os **motivos** para deck de 2 cartas, de 9
+- [x] **Validar**: `Pasta.validar(montagem, colecao)` devolve `ok`, ou os **motivos** para deck de 2 cartas, de 9
   cartas, de 21 pontos, com a assinatura da própria espécie, ou com duas cartas da mesma espécie (só uma pode ser
   escolhida); a montagem sem carta de monstro é diferente da `Incompleta` (a carta foi descartada) (AC 3, 4, 7, 10)
-- [ ] **Sugerir**: `Pasta.sugerir(colecao, scan)` devolve um deck de 3–8 cartas, ≤ 20 pontos, sem cópia e só com
+- [x] **Sugerir**: `Pasta.sugerir(colecao, scan)` devolve um deck de 3–8 cartas, ≤ 20 pontos, sem cópia e só com
   poderes que o jogador tem; com só os poderes da Rede devolve os 3 (dados AC 3, pasta AC 5)
-- [ ] **Montar**: `Pasta.montar_config(montagem, npc, rng)` devolve uma `ConfigPartida` com monstro (`ScanDados`
+- [x] **Montar**: `Pasta.montar_config(montagem, npc, rng)` devolve uma `ConfigPartida` com monstro (`ScanDados`
   copiada), equipamento, deck, NPC, **Local sorteado** entre o do jogador e o do NPC e a `semente` da luta; em 200
   chamadas com semente fixa só os dois Locais saem, cada um entre 40% e 60% (fluxo AC 13); NPC sem Local → candidato
   é a Central da Rede (AC 14); `Cântico` é `null` (A4)
-- [ ] **Desafiar sem montagem válida** (A6): montagem inválida com ao menos uma carta de monstro permite abrir a
+- [x] **Desafiar sem montagem válida** (A6): montagem inválida com ao menos uma carta de monstro permite abrir a
   Pré-luta e bloqueia só o Lutar; sem nenhuma carta de monstro o resultado é "Escaneie uma criatura primeiro" (AC 11
   e fluxo AC 18)
 
@@ -99,7 +99,7 @@ acima.*
 **Required evidence**:
 - Logic: `prototipo/tests/unit/pasta/` existe e passa
 
-**Status**: [ ] Not yet created
+**Status**: [x] prototipo/tests/unit/pasta/ (2 suites, 18 testes passando)
 
 ---
 

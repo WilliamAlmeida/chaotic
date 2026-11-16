@@ -1,12 +1,12 @@
 # Story 003: Fluxo — moldura do `main.tscn`, troca de cena, camadas e Pausa
 
 > **Epic**: Estado de jogo, entrada e fluxo de cenas
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -41,21 +41,21 @@ e a cena por baixo para; que o quadro não passa de 16,67 ms durante o carregame
 
 *De `fluxo-de-cenas.md` e `entrada-e-controle.md`, recortados ao Marco A (cenas ainda são esqueletos):*
 
-- [ ] `main.tscn` tem a moldura da ADR-0004 (`CenaAtual` PAUSABLE, `CamadaInterface` 10, `CamadaPausa` 50 WHEN_PAUSED,
+- [x] `main.tscn` tem a moldura da ADR-0004 (`CenaAtual` PAUSABLE, `CamadaInterface` 10, `CamadaPausa` 50 WHEN_PAUSED,
   `CamadaTransicao` 100 ALWAYS); `Fluxo` é a 4ª autoload (ordem `Dados`, `Entrada`, `Jogo`, `Fluxo`, conferida por
   teste); `main.gd` só registra a moldura e o `preload` de `batalha.tscn`/`loadout.tscn` sai
-- [ ] Teste de integração com fades de 0 s percorre **Região → Salão → Pré-luta → Luta → Resultado → Salão** com cenas
+- [x] Teste de integração com fades de 0 s percorre **Região → Salão → Pré-luta → Luta → Resultado → Salão** com cenas
   esqueleto (`regiao_cinza`, `salao`, Pré-luta e Resultado mínimas), conferindo `cena_trocada`, o contexto de entrada de
   cada etapa (Exploração na Região e no Salão, Interface nas camadas, Rede na Luta) e que só um filho existe em
   `CenaAtual` (AC 1, 4)
-- [ ] Um segundo pedido de transição durante uma transição em curso é recusado com aviso no log e só uma cena nova
+- [x] Um segundo pedido de transição durante uma transição em curso é recusado com aviso no log e só uma cena nova
   carrega (AC 7); a Revanche sorteia o Local de novo (chama a Pasta; aqui, um callable injetado) (AC 6)
-- [ ] A Pausa (`pausa`) abre em Região, Salão e Luta, solta o mouse e congela `CenaAtual` (física, `_process`, timers);
+- [x] A Pausa (`pausa`) abre em Região, Salão e Luta, solta o mouse e congela `CenaAtual` (física, `_process`, timers);
   não abre durante transição (fica guardada e abre ao voltar a `OCIOSO`), nem sobre o Resultado; `controle_desconectado`
   abre a Pausa com aviso; o primeiro botão do menu recebe foco
-- [ ] `--autoteste` e `--simular=N` continuam indo direto a lutas IA×IA sem Região nem Salão, com fades de 0 s (AC 8);
+- [x] `--autoteste` e `--simular=N` continuam indo direto a lutas IA×IA sem Região nem Salão, com fades de 0 s (AC 8);
   ao fim o resultado é o mesmo de antes da story para a mesma semente
-- [ ] `ResourceLoader.load_threaded_*` verificado no 4.7.2 conforme as Engine Notes; a captura de tela do menu da Pausa
+- [x] `ResourceLoader.load_threaded_*` verificado no 4.7.2 conforme as Engine Notes; a captura de tela do menu da Pausa
   em `production/qa/evidence/fluxo-pausa.png`
 
 ---
@@ -115,7 +115,7 @@ acima.*
 **Required evidence**:
 - Integration: `prototipo/tests/integration/fluxo/` que existe e passa, e a captura retida do menu da Pausa
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado e passando: `prototipo/tests/integration/fluxo/`; captura em `production/qa/evidence/fluxo-pausa.png`
 
 ---
 

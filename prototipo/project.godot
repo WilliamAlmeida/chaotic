@@ -25,6 +25,7 @@ config/icon="res://icon.svg"
 Dados="*res://scripts/dados.gd"
 Entrada="*res://scripts/entrada.gd"
 Jogo="*res://scripts/jogo.gd"
+Fluxo="*res://scripts/fluxo.gd"
 
 [display]
 

@@ -1,0 +1,167 @@
+class_name Pasta
+extends RefCounted
+## Lógica pura da Pasta: validar, sugerir e montar a ConfigPartida (pasta.md, ADR-0003).
+## Não acessa autoloads: dados e `rng` chegam por parâmetro.
+
+
+## Mesma carta escaneada (a montagem guarda uma cópia, então compara por conteúdo).
+static func mesma_carta(a: ScanDados, b: ScanDados) -> bool:
+	if a == null or b == null:
+		return false
+	return a.especie_id == b.especie_id and a.data_scan == b.data_scan and a.estado == b.estado \
+		and a.agilidade == b.agilidade and a.forca == b.forca and a.mente == b.mente \
+		and a.animo == b.animo and a.energia == b.energia
+
+
+## A carta está na coleção do jogador?
+static func colecao_tem(colecao: Colecao, scan: ScanDados) -> bool:
+	for s in colecao.scans:
+		if mesma_carta(s, scan):
+			return true
+	return false
+
+
+## Valida a montagem contra a coleção. Resultado sem motivos = pronta para o Lutar.
+static func validar(montagem: Montagem, colecao: Colecao, cat: CatalogoPasta) -> ResultadoValidacao:
+	var r := ResultadoValidacao.new()
+	if colecao.scans.is_empty():
+		r.motivos.append(ResultadoValidacao.Motivo.SEM_MONSTRO)
+		return r
+	var especie_id: StringName = &""
+	if montagem.scan == null or not colecao_tem(colecao, montagem.scan):
+		r.motivos.append(ResultadoValidacao.Motivo.INCOMPLETA)
+	else:
+		especie_id = montagem.scan.especie_id
+	var n := montagem.poderes.size()
+	if n < cat.ajustes.deck_min:
+		r.motivos.append(ResultadoValidacao.Motivo.DECK_CURTO)
+	if n > cat.ajustes.deck_max:
+		r.motivos.append(ResultadoValidacao.Motivo.DECK_LONGO)
+	var custo := 0
+	var vistos: Dictionary = {}
+	var assinatura := false
+	var repetida := false
+	var nao_registrado := false
+	for id in montagem.poderes:
+		if vistos.has(id):
+			repetida = true
+		vistos[id] = true
+		if not colecao.poderes_registrados.has(id):
+			nao_registrado = true
+		var p: PoderDados = cat.poderes.get(String(id))
+		if p == null:
+			continue
+		custo += p.custo
+		if especie_id != &"" and p.origem == especie_id:
+			assinatura = true
+	if custo > cat.ajustes.orcamento_deck:
+		r.motivos.append(ResultadoValidacao.Motivo.ORCAMENTO)
+	if assinatura:
+		r.motivos.append(ResultadoValidacao.Motivo.ASSINATURA_PROPRIA)
+	if repetida:
+		r.motivos.append(ResultadoValidacao.Motivo.CARTA_REPETIDA)
+	if nao_registrado:
+		r.motivos.append(ResultadoValidacao.Motivo.PODER_NAO_REGISTRADO)
+	return r
+
+
+## Só uma carta de cada espécie por luta (R7): a candidata só entra se a espécie ainda não foi escolhida.
+static func pode_escolher(escolhidas: Array[ScanDados], candidata: ScanDados) -> bool:
+	for s in escolhidas:
+		if s.especie_id == candidata.especie_id:
+			return false
+	return true
+
+
+## Nota de afinidade de um poder com os elementos do monstro (0 = não combina).
+static func nota_poder(p: PoderDados, elementos: Array[String]) -> float:
+	var nota := 1.0 if p.bonus_elemento.is_empty() else 0.0
+	for el in p.bonus_elemento:
+		if elementos.has(el):
+			nota += 2.0 + p.bonus_elemento[el] * 0.1
+	if nota <= 0.0:
+		return 0.0
+	return nota + p.custo * 0.2
+
+
+## Deck sugerido (dados-de-cartas.md): só poderes registrados, sem a assinatura da espécie,
+## 3–8 cartas, dentro do orçamento, sem cópia. Desempate por id (determinístico).
+static func sugerir(colecao: Colecao, especie_id: StringName, elementos: Array[String], cat: CatalogoPasta) -> Array[PoderDados]:
+	var candidatos: Array[PoderDados] = []
+	for id in colecao.poderes_registrados:
+		var p: PoderDados = cat.poderes.get(String(id))
+		if p != null and p.origem != especie_id and not candidatos.has(p):
+			candidatos.append(p)
+	candidatos.sort_custom(func(a: PoderDados, b: PoderDados) -> bool:
+		var na: float = nota_poder(a, elementos)
+		var nb: float = nota_poder(b, elementos)
+		return na > nb if na != nb else a.id < b.id)
+	var deck: Array[PoderDados] = []
+	var custo := 0
+	for p in candidatos:
+		if deck.size() >= cat.ajustes.deck_max:
+			break
+		if nota_poder(p, elementos) > 0.0 and custo + p.custo <= cat.ajustes.orcamento_deck:
+			deck.append(p)
+			custo += p.custo
+	if deck.size() < cat.ajustes.deck_min:
+		candidatos.sort_custom(func(a: PoderDados, b: PoderDados) -> bool:
+			return a.id < b.id if a.custo == b.custo else a.custo < b.custo)
+		for p in candidatos:
+			if deck.size() >= cat.ajustes.deck_min:
+				break
+			if not deck.has(p) and custo + p.custo <= cat.ajustes.orcamento_deck:
+				deck.append(p)
+				custo += p.custo
+	return deck
+
+
+## Preenche a coleção de um jogador novo: poderes e equipamentos da Rede (kit inicial, pasta.md R2).
+## Os poderes da Rede são os de origem &"rede", do mais barato ao mais caro (desempate por id).
+static func aplicar_kit_inicial(colecao: Colecao, cat: CatalogoPasta) -> void:
+	var rede: Array[PoderDados] = []
+	for p in cat.poderes.values():
+		if p.origem == &"rede":
+			rede.append(p)
+	rede.sort_custom(func(a: PoderDados, b: PoderDados) -> bool:
+		return a.id < b.id if a.custo == b.custo else a.custo < b.custo)
+	for i in mini(cat.ajustes.kit_poderes, rede.size()):
+		colecao.poderes_registrados.append(StringName(rede[i].id))
+	var ids_eq: Array = cat.equipamentos.keys()
+	ids_eq.sort()
+	for i in mini(cat.ajustes.kit_equipamentos, ids_eq.size()):
+		colecao.equipamentos.append(StringName(ids_eq[i]))
+	if cat.central != null:
+		var id_central := StringName(cat.central.id)
+		if not colecao.locais.has(id_central):
+			colecao.locais.append(id_central)
+
+
+## Monta a ConfigPartida: o Local é sorteado entre o do jogador e o do NPC (fluxo-de-cenas R7);
+## quem não tem Local usa a Central da Rede. Devolve null se a montagem não tem monstro.
+static func montar_config(montagem: Montagem, npc: NpcDados, rng: RandomNumberGenerator, cat: CatalogoPasta) -> ConfigPartida:
+	if montagem.scan == null:
+		return null
+	var jogador := ConfigLutador.new()
+	jogador.scan = montagem.scan.duplicate_deep()
+	jogador.monstro = cat.monstros.get(String(montagem.scan.especie_id))
+	jogador.equipamento = cat.equipamentos.get(String(montagem.equipamento_id))
+	jogador.cantico = null # A4: Cântico só no Vertical Slice
+	for id in montagem.poderes:
+		var p: PoderDados = cat.poderes.get(String(id))
+		if p != null:
+			jogador.deck.append(p)
+	var inimigo := ConfigLutador.new()
+	inimigo.scan = npc.monstro.duplicate_deep()
+	inimigo.monstro = cat.monstros.get(String(npc.monstro.especie_id))
+	inimigo.equipamento = npc.equipamento
+	inimigo.deck = npc.deck.duplicate()
+	var local_jogador: LocalDados = cat.locais.get(String(montagem.local_id), cat.central)
+	var local_npc: LocalDados = npc.local if npc.local != null else cat.central
+	var cfg := ConfigPartida.new()
+	cfg.jogador = jogador
+	cfg.inimigo = inimigo
+	cfg.local = Sorteio.escolher([local_jogador, local_npc], rng) as LocalDados
+	cfg.local_sorteado = true
+	cfg.semente = rng.randi()
+	return cfg

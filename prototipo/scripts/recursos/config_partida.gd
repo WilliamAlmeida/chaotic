@@ -8,4 +8,6 @@ extends Resource
 ## O Local foi sorteado (a carta escolhida era "aleatório").
 @export var local_sorteado := false
 ## IA contra IA, sem janela de resultado (modo --simular).
+## Semente da luta (ADR-0005).
+@export var semente := 0
 @export var simulacao := false

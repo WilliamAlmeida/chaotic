@@ -55,17 +55,19 @@ func test_registrar_vitoria_primeira_e_segunda() -> void:
 	var npc := _npc("npc_a", true)
 	var avisos: Array = []
 	_jogo.vitoria_registrada.connect(func(_n: NpcDados, p: bool) -> void: avisos.append(p))
+	var base: int = _jogo.estado.colecao.locais.size()  # o kit inicial já traz a Central da Rede
 	assert_bool(_jogo.registrar_vitoria(npc)).is_true()
 	assert_array(_jogo.estado.colecao.locais).contains([&"arena_npc_a"])
 	assert_bool(_jogo.registrar_vitoria(npc)).is_false()
-	assert_int(_jogo.estado.colecao.locais.size()).is_equal(1)
+	assert_int(_jogo.estado.colecao.locais.size()).is_equal(base + 1)
 	assert_int(_jogo.estado.npcs_vencidos.size()).is_equal(1)
 	assert_array(avisos).is_equal([true, false])
 
 
 func test_vitoria_sobre_npc_sem_local_nao_mexe_na_colecao() -> void:
+	var base: int = _jogo.estado.colecao.locais.size()  # o kit inicial já traz a Central da Rede
 	assert_bool(_jogo.registrar_vitoria(_npc("npc_b", false))).is_true()
-	assert_int(_jogo.estado.colecao.locais.size()).is_equal(0)
+	assert_int(_jogo.estado.colecao.locais.size()).is_equal(base)
 
 
 func test_estado_regiao_cria_vazio_e_salva() -> void:

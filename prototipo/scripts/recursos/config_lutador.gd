@@ -3,6 +3,8 @@ extends Resource
 ## As cartas de um lutador: monstro, equipamento, Cântico e o deck de ataques.
 
 @export var monstro: MonstroDados
+## Carta escaneada usada (cópia); `monstro` continua a espécie para o Lutador atual.
+@export var scan: ScanDados
 @export var equipamento: EquipamentoDados
 @export var cantico: CanticoDados
 @export var deck: Array[PoderDados] = []

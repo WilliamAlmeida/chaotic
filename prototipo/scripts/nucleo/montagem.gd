@@ -7,4 +7,6 @@ extends Resource
 @export var scan: ScanDados
 @export var equipamento_id: StringName = &""
 @export var cantico_id: StringName = &""
+## Carta de Local escolhida (vazio = Central da Rede).
+@export var local_id: StringName = &""
 @export var poderes: Array[StringName] = []

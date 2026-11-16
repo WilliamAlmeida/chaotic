@@ -48,8 +48,6 @@ func _ready() -> void:
 		controle.camera = camera
 		jogador.add_child(controle)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		# Provisório: quem troca o contexto é o Fluxo (story 003 do epic jogo-e-fluxo).
-		Entrada.definir_contexto(Entrada.Contexto.REDE)
 	_criar_ia(inimigo)
 
 	hud.configurar(jogador, inimigo, config.local)
@@ -57,6 +55,16 @@ func _ready() -> void:
 	hud.revanche.connect(pediu_revanche.emit)
 	hud.menu.connect(pediu_menu.emit)
 	_intro()
+
+
+## Contrato do Fluxo (ADR-0004): a config já foi definida antes do add_child.
+func configurar(_contexto: Dictionary) -> void:
+	pass
+
+
+## Contrato do Fluxo: a luta não grava estado persistente.
+func ao_sair() -> void:
+	pass
 
 
 func _physics_process(delta: float) -> void:
@@ -90,9 +98,7 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if config.simulacao:
 		return
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and em_andamento \
+	if event is InputEventMouseButton and event.pressed and em_andamento \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		# Este clique só recaptura o mouse (o ControleJogador já o ignorou como golpe).
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -155,13 +161,12 @@ func _finalizar(vitoria: bool, motivo: String) -> void:
 	hud.banner("VITÓRIA!" if vitoria else "DERROTA", 2.0)
 	await _esperar(1.8)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
 	hud.mostrar_resultado(vitoria, detalhes)
 	terminou.emit(vitoria, detalhes)
 
 
 func _esperar(segundos: float) -> void:
-	await get_tree().create_timer(segundos).timeout
+	await get_tree().create_timer(segundos, false).timeout
 
 
 func _criar_lutador(cfg: ConfigLutador, inicio: Marker3D, do_jogador: bool) -> Lutador:

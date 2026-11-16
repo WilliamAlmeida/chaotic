@@ -67,35 +67,23 @@ func npcs_em_ordem() -> Array[NpcDados]:
 
 ## Sugere um deck que combine com os elementos do monstro, respeitando o orçamento.
 func deck_sugerido(monstro: MonstroDados) -> Array[PoderDados]:
-	var candidatos: Array[PoderDados] = catalogo.poderes.duplicate()
-	candidatos.sort_custom(func(a, b): return _nota_ataque(a, monstro.elementos) > _nota_ataque(b, monstro.elementos))
-	var deck: Array[PoderDados] = []
-	var custo := 0
-	for atk in candidatos:
-		if deck.size() >= Regras.DECK_MAX:
-			break
-		if _nota_ataque(atk, monstro.elementos) > 0.0 and custo + atk.custo <= Regras.ORCAMENTO_DECK:
-			deck.append(atk)
-			custo += atk.custo
-	if deck.size() < Regras.DECK_MIN:
-		candidatos.sort_custom(func(a, b): return a.custo < b.custo)
-		for atk in candidatos:
-			if deck.size() >= Regras.DECK_MIN:
-				break
-			if not deck.has(atk) and custo + atk.custo <= Regras.ORCAMENTO_DECK:
-				deck.append(atk)
-				custo += atk.custo
-	return deck
+	# Delega para Pasta.sugerir com todos os poderes do catálogo como se fossem do jogador.
+	var col := Colecao.new()
+	for id in poderes:
+		col.poderes_registrados.append(StringName(id))
+	return Pasta.sugerir(col, StringName(monstro.id), monstro.elementos, para_pasta())
 
 
-func _nota_ataque(atk: PoderDados, elementos_monstro: Array[String]) -> float:
-	var nota := 1.0 if atk.bonus_elemento.is_empty() else 0.0
-	for el in atk.bonus_elemento:
-		if elementos_monstro.has(el):
-			nota += 2.0 + atk.bonus_elemento[el] * 0.1
-	if nota <= 0.0:
-		return 0.0
-	return nota + atk.custo * 0.2
+## Dados que a lógica pura da Pasta consulta.
+func para_pasta() -> CatalogoPasta:
+	var cat := CatalogoPasta.new()
+	cat.poderes = poderes
+	cat.equipamentos = equipamentos
+	cat.locais = locais
+	cat.monstros = monstros
+	cat.central = local(&"central_da_rede")
+	cat.ajustes = ajustes(&"mao") as AjustesMao
+	return cat
 
 
 ## Loadout completo e aleatório para a IA (ou para as simulações).

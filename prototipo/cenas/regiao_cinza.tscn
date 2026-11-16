@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/cena_esqueleto.gd" id="1"]
+
+[node name="Regiao_cinza" type="Node"]
+script = ExtResource("1")
+id_cena = &"regiao_cinza"
+
+[node name="Rotulo" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Texto" type="Label" parent="Rotulo"]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 800.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 32
+text = "Região cinza (placeholder)"

@@ -24,6 +24,8 @@ func novo_jogo(semente: int) -> void:
 	estado = EstadoJogo.new()
 	estado.semente_mundo = semente
 	estado.ultimo_no = NO_INICIAL
+	# Kit inicial da Rede (pasta.md, regra 2): Central da Rede, 3 poderes e 2 equipamentos.
+	Pasta.aplicar_kit_inicial(estado.colecao, Dados.para_pasta())
 
 
 ## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12).

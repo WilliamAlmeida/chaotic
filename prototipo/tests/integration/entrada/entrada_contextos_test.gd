@@ -8,7 +8,10 @@ var _golpes: int
 
 func before_test() -> void:
 	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
-	_lutador = auto_free(Lutador.new())
+	# Lutador de verdade (cena montada): com Lutador.new() o _ready acessa config nula e polui a suite.
+	_lutador = auto_free((load("res://cenas/lutador.tscn") as PackedScene).instantiate())
+	_lutador.config = Dados.gerar_loadout_ia()
+	_lutador.local = Dados.catalogo.locais[0]
 	_lutador.controles_ativos = true
 	_controle = ControleJogador.new()
 	_lutador.add_child(_controle)

@@ -1,0 +1,439 @@
+extends Node
+## Autoload "Fluxo": troca de cena com fade e carregamento em thread, camadas, Pausa, contexto de entrada
+## e o laço de simulação (--autoteste / --simular=N). ADR-0004. Só o Fluxo troca o filho de CenaAtual
+## e só ele chama Entrada.definir_contexto (ADR-0006).
+##
+## Argumentos de linha de comando (depois de "--"):
+##   --autoteste     uma partida IA x IA, imprime o resultado e fecha
+##   --simular=N     N partidas IA x IA com loadouts aleatórios e tabela de vitórias
+
+enum Etapa { OCIOSO, SAINDO, TROCANDO, ENTRANDO }
+
+const REGIAO: StringName = &"regiao"
+const SALAO: StringName = &"salao"
+const LUTA: StringName = &"luta"
+
+## Emitido quando a cena nova terminou de entrar (etapa já é OCIOSO).
+signal cena_trocada(tipo: StringName)
+## Emitido quando a luta acaba.
+signal luta_terminou(resultado: ResultadoLuta)
+## Emitido ao abrir (true) ou fechar (false) a Pausa.
+signal pausa_mudou(pausado: bool)
+
+## Etapa da troca de cena; leitura livre.
+var etapa: Etapa = Etapa.OCIOSO
+## Tipo da cena atual (&"regiao", &"salao", &"luta" ou &"" antes da primeira).
+var tipo_atual: StringName = &""
+## Fades de 0 s (simulação e testes).
+var fades_zero := false
+## Injeção da Pasta: Callable(anterior: ConfigPartida) -> ConfigPartida usado pela Revanche.
+## Vazio = padrão do protótipo (novo oponente e, se o Local foi sorteado, novo sorteio).
+var preparar_partida: Callable = Callable()
+
+var _cena_atual: Node
+var _interface: CanvasLayer
+var _camada_pausa: CanvasLayer
+var _camada_transicao: CanvasLayer
+var _fade: ColorRect
+var _menu_pausa: MenuPausa
+
+var _pilha_contexto: Array[Entrada.Contexto] = []
+var _pausa_aberta := false
+var _pausa_pendente := false
+var _resultado_ativo := false
+var _mouse_antes: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+var _ultima_config: ConfigPartida
+
+var _prototipo := false
+var _simulacoes_restantes := 0
+var _em_simulacao := false
+var _vitorias: Dictionary = {}
+var _partidas: Dictionary = {}
+var _tempos: Array[float] = []
+var _ultimo_jogador: ConfigLutador
+var _ultimo_local: LocalDados
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--autoteste":
+			_simulacoes_restantes = 1
+		elif arg.begins_with("--simular="):
+			_simulacoes_restantes = int(arg.get_slice("=", 1))
+	if _simulacoes_restantes > 0:
+		_em_simulacao = true
+		fades_zero = true
+	cena_trocada.connect(_on_cena_trocada)
+	Entrada.controle_desconectado.connect(_on_controle_desconectado)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pausa"):
+		if _pausa_aberta:
+			retomar()
+		else:
+			pausar()
+		get_viewport().set_input_as_handled()
+
+
+## Guarda os nós da moldura (chamado por main.gd).
+func registrar_moldura(cena_atual: Node, interface: CanvasLayer, pausa: CanvasLayer, transicao: CanvasLayer) -> void:
+	_cena_atual = cena_atual
+	_interface = interface
+	_camada_pausa = pausa
+	_camada_transicao = transicao
+	_fade = ColorRect.new()
+	_fade.name = "Fade"
+	_fade.color = Color.BLACK
+	_fade.modulate.a = 0.0
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	transicao.add_child(_fade)
+
+
+## Esquece a moldura e zera o estado (testes e encerramento).
+func limpar_moldura() -> void:
+	if _pausa_aberta:
+		retomar()
+	get_tree().paused = false
+	_cena_atual = null
+	_interface = null
+	_camada_pausa = null
+	_camada_transicao = null
+	_fade = null
+	_menu_pausa = null
+	etapa = Etapa.OCIOSO
+	tipo_atual = &""
+	_pilha_contexto.clear()
+	_pausa_pendente = false
+	_resultado_ativo = false
+	preparar_partida = Callable()
+
+
+## Começa o jogo: simulação IA x IA direto, ou o Salão com a Pré-luta (Pasta) do protótipo.
+func iniciar() -> void:
+	randomize()
+	if _simulacoes_restantes > 0:
+		_proxima_simulacao()
+	else:
+		_prototipo = true
+		ir_para_salao()
+
+
+func ir_para_regiao(id: StringName, no: StringName = &"") -> void:
+	_transitar(REGIAO, _ajustes().cena_regiao, {"id": id, "no": no})
+
+
+func ir_para_salao() -> void:
+	_transitar(SALAO, _ajustes().cena_salao, {})
+
+
+## config: validada pela Pasta, Local já sorteado (R7).
+func iniciar_luta(config: ConfigPartida) -> void:
+	_ultima_config = config
+	_transitar(LUTA, _ajustes().cena_luta, {"config": config})
+
+
+## Nova luta com o Local sorteado de novo (R7), via a Pasta (callable injetado) ou o padrão do protótipo.
+func revanche() -> void:
+	if _ultima_config == null:
+		push_warning("Fluxo.revanche sem luta anterior.")
+		return
+	var nova: ConfigPartida
+	if preparar_partida.is_valid():
+		nova = preparar_partida.call(_ultima_config)
+	else:
+		nova = _partida_padrao(_ultima_config.jogador, null if _ultima_config.local_sorteado else _ultima_config.local)
+	iniciar_luta(nova)
+
+
+## Abre uma camada na CamadaInterface e empilha o contexto INTERFACE.
+func abrir_camada(cena: PackedScene) -> Node:
+	return _adicionar_camada(cena.instantiate())
+
+
+## Fecha a camada e restaura o contexto anterior.
+func fechar_camada(no: Node) -> void:
+	if not is_instance_valid(no) or no.get_parent() != _interface:
+		return
+	_interface.remove_child(no)
+	no.queue_free()
+	_desempilhar_contexto()
+
+
+## Abre a Pausa (guardada se houver transição; ignorada sobre o Resultado e em simulação).
+func pausar() -> void:
+	if _pausa_aberta or _em_simulacao or _camada_pausa == null:
+		return
+	if etapa != Etapa.OCIOSO:
+		_pausa_pendente = true
+		return
+	if tipo_atual == &"" or _resultado_ativo:
+		return
+	_pausa_aberta = true
+	_mouse_antes = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_empilhar_contexto()
+	get_tree().paused = true
+	var ps := load(_ajustes().cena_menu_pausa) as PackedScene
+	_menu_pausa = ps.instantiate() as MenuPausa
+	_menu_pausa.continuar_pedido.connect(retomar)
+	_menu_pausa.voltar_salao_pedido.connect(_on_voltar_salao)
+	_menu_pausa.sair_pedido.connect(get_tree().quit)
+	_camada_pausa.add_child(_menu_pausa)
+	_menu_pausa.abrir(tipo_atual)
+	pausa_mudou.emit(true)
+
+
+func retomar() -> void:
+	_pausa_pendente = false
+	if not _pausa_aberta:
+		return
+	_pausa_aberta = false
+	if is_instance_valid(_menu_pausa):
+		_camada_pausa.remove_child(_menu_pausa)
+		_menu_pausa.queue_free()
+	_menu_pausa = null
+	get_tree().paused = false
+	_desempilhar_contexto()
+	Input.mouse_mode = _mouse_antes
+	pausa_mudou.emit(false)
+
+
+## true com a Pausa aberta.
+func pausa_aberta() -> bool:
+	return _pausa_aberta
+
+
+## Menu da Pausa aberto (ou null).
+func menu_pausa() -> MenuPausa:
+	return _menu_pausa
+
+
+## Filho atual de CenaAtual (ou null).
+func cena() -> Node:
+	if _cena_atual != null and _cena_atual.get_child_count() > 0:
+		return _cena_atual.get_child(0)
+	return null
+
+
+# ---------------------------------------------------------------------
+# Troca de cena
+# ---------------------------------------------------------------------
+
+func _transitar(tipo: StringName, caminho: String, contexto: Dictionary) -> void:
+	if _cena_atual == null:
+		push_error("Fluxo: moldura não registrada.")
+		return
+	if etapa != Etapa.OCIOSO:
+		push_warning("Fluxo: transição em curso; pedido para '%s' recusado." % tipo)
+		return
+	etapa = Etapa.SAINDO
+	_resultado_ativo = false
+	if not _em_simulacao:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	var pedido := ResourceLoader.load_threaded_request(caminho, "PackedScene")
+	var antiga := cena()
+	if antiga != null and antiga.has_method(&"ao_sair"):
+		antiga.call(&"ao_sair")
+	await _animar_fade(1.0)
+	var status := ResourceLoader.THREAD_LOAD_FAILED
+	if pedido == OK:
+		while true:
+			status = ResourceLoader.load_threaded_get_status(caminho)
+			if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				break
+			await get_tree().process_frame
+
+	etapa = Etapa.TROCANDO
+	_limpar_camadas()
+	if antiga != null:
+		_cena_atual.remove_child(antiga)
+		antiga.queue_free()
+	var nova: Node = null
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		var ps := ResourceLoader.load_threaded_get(caminho) as PackedScene
+		if ps != null:
+			nova = ps.instantiate()
+	if nova == null:
+		push_error("Fluxo: falha ao carregar '%s'; voltando ao Salão." % caminho)
+		tipo = SALAO
+		contexto = {}
+		nova = (load(_ajustes().cena_salao) as PackedScene).instantiate()
+	if tipo == LUTA:
+		_preparar_batalha(nova as Batalha, contexto["config"])
+	_cena_atual.add_child(nova)
+	if nova.has_method(&"configurar"):
+		nova.call(&"configurar", contexto)
+	tipo_atual = tipo
+	_aplicar_contexto_e_relogio(tipo)
+
+	etapa = Etapa.ENTRANDO
+	await _animar_fade(0.0)
+	etapa = Etapa.OCIOSO
+	cena_trocada.emit(tipo)
+	if _pausa_pendente:
+		_pausa_pendente = false
+		pausar()
+
+
+func _preparar_batalha(batalha: Batalha, partida: ConfigPartida) -> void:
+	batalha.config = partida
+	batalha.terminou.connect(_on_batalha_terminou.bind(partida))
+	batalha.pediu_revanche.connect(revanche)
+	batalha.pediu_menu.connect(ir_para_salao)
+
+
+func _aplicar_contexto_e_relogio(tipo: StringName) -> void:
+	_pilha_contexto.clear()
+	var ctx := Entrada.Contexto.REDE if tipo == LUTA else Entrada.Contexto.EXPLORACAO
+	Entrada.definir_contexto(ctx)
+	# O RelogioMundo só existe no Marco B; quando existir, para no Salão e na Luta (TR-tempo-001).
+	var relogio: Variant = Jogo.get(&"relogio")
+	if relogio != null and relogio.has_method(&"pausar") and relogio.has_method(&"retomar"):
+		if tipo == REGIAO:
+			relogio.call(&"retomar")
+		else:
+			relogio.call(&"pausar")
+
+
+func _animar_fade(alvo: float) -> void:
+	if _fade == null:
+		return
+	var duracao: float = 0.0 if fades_zero else _ajustes().duracao_fade
+	if duracao <= 0.0:
+		_fade.modulate.a = alvo
+		await get_tree().process_frame
+		return
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tween := create_tween()
+	tween.tween_property(_fade, "modulate:a", alvo, duracao)
+	await tween.finished
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP if alvo > 0.0 else Control.MOUSE_FILTER_IGNORE
+
+
+# ---------------------------------------------------------------------
+# Camadas e contexto
+# ---------------------------------------------------------------------
+
+func _adicionar_camada(no: Node) -> Node:
+	_empilhar_contexto()
+	_interface.add_child(no)
+	return no
+
+
+func _empilhar_contexto() -> void:
+	_pilha_contexto.push_back(Entrada.contexto)
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+
+
+func _desempilhar_contexto() -> void:
+	if _pilha_contexto.is_empty():
+		return
+	Entrada.definir_contexto(_pilha_contexto.pop_back())
+
+
+func _limpar_camadas() -> void:
+	if _interface == null:
+		return
+	for filho in _interface.get_children():
+		_interface.remove_child(filho)
+		filho.queue_free()
+	_pilha_contexto.clear()
+
+
+func _on_voltar_salao() -> void:
+	retomar()
+	ir_para_salao()
+
+
+func _on_controle_desconectado() -> void:
+	push_warning("Fluxo: controle desconectado; abrindo a Pausa.")
+	pausar()
+
+
+func _on_cena_trocada(tipo: StringName) -> void:
+	if tipo == SALAO and _prototipo:
+		_abrir_pre_luta()
+
+
+# ---------------------------------------------------------------------
+# Pré-luta provisória (loadout) e partidas do protótipo
+# ---------------------------------------------------------------------
+
+func _abrir_pre_luta() -> void:
+	var ps := load(_ajustes().cena_pre_luta) as PackedScene
+	var loadout := ps.instantiate() as Loadout
+	loadout.config_inicial = _ultimo_jogador
+	loadout.local_inicial = _ultimo_local
+	loadout.lutar.connect(func(jogador: ConfigLutador, local: LocalDados) -> void:
+		_ultimo_jogador = jogador
+		_ultimo_local = local
+		iniciar_luta(_partida_padrao(jogador, local)))
+	_adicionar_camada(loadout)
+
+
+## Sorteia o Local (se local == null) e gera o oponente.
+func _partida_padrao(jogador: ConfigLutador, local: LocalDados) -> ConfigPartida:
+	var partida := ConfigPartida.new()
+	partida.jogador = jogador
+	partida.inimigo = Dados.gerar_loadout_ia(jogador.monstro)
+	partida.local = local if local else Dados.catalogo.locais.pick_random()
+	partida.local_sorteado = local == null
+	return partida
+
+
+func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPartida) -> void:
+	var resultado := ResultadoLuta.de_detalhes(vitoria, detalhes, partida)
+	if not partida.simulacao:
+		_resultado_ativo = true
+		_pausa_pendente = false
+		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+		luta_terminou.emit(resultado)
+		return
+	if not _em_simulacao:
+		luta_terminou.emit(resultado)
+		return
+	var vencedor: String = detalhes["vencedor"]
+	var perdedor: String = detalhes["perdedor"]
+	_vitorias[vencedor] = int(_vitorias.get(vencedor, 0)) + 1
+	_partidas[vencedor] = int(_partidas.get(vencedor, 0)) + 1
+	_partidas[perdedor] = int(_partidas.get(perdedor, 0)) + 1
+	_tempos.append(float(detalhes["tempo"]))
+	print("Partida: %s venceu %s em %s (%.1fs, %s, energia restante %.0f)" % [
+		vencedor, perdedor, detalhes["local"], detalhes["tempo"], detalhes["motivo"], detalhes["energia_restante"]])
+	luta_terminou.emit(resultado)
+	_proxima_simulacao.call_deferred()
+
+
+func _proxima_simulacao() -> void:
+	if _simulacoes_restantes <= 0:
+		_imprimir_resumo()
+		get_tree().quit()
+		return
+	_simulacoes_restantes -= 1
+	var partida := ConfigPartida.new()
+	partida.jogador = Dados.gerar_loadout_ia()
+	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro)
+	partida.local = Dados.catalogo.locais.pick_random()
+	partida.simulacao = true
+	iniciar_luta(partida)
+
+
+func _imprimir_resumo() -> void:
+	print("=== Resumo das simulações ===")
+	for id in _partidas:
+		var v := int(_vitorias.get(id, 0))
+		var p := int(_partidas[id])
+		print("%-10s %2d vitórias em %2d partidas (%.0f%%)" % [id, v, p, 100.0 * v / maxf(1.0, p)])
+	if not _tempos.is_empty():
+		var soma := 0.0
+		for t in _tempos:
+			soma += t
+		print("Duração média: %.1fs" % (soma / _tempos.size()))
+
+
+func _ajustes() -> AjustesFluxo:
+	return Dados.ajustes(&"fluxo") as AjustesFluxo

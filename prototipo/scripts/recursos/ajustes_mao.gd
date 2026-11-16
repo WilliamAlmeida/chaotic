@@ -6,3 +6,6 @@ extends Resource
 @export var deck_min := 3
 @export var deck_max := 8
 @export var orcamento_deck := 20
+## Kit inicial do jogador novo (pasta.md R2): poderes da Rede e equipamentos.
+@export var kit_poderes := 3
+@export var kit_equipamentos := 2
