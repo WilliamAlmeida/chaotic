@@ -1,0 +1,66 @@
+extends Node
+## Autoload "Jogo": dono do EstadoJogo. Toda escrita no estado passa por aqui (ADR-0002).
+## O RelogioMundo (filho) entra no Marco B: criá-lo em _ready() quando existir.
+
+## Nó inicial de um jogo novo (R10).
+const NO_INICIAL: StringName = &"central"
+
+## Emitido depois que um scan entra na coleção (HUD e Salão ouvem).
+signal scan_registrado(scan: ScanDados)
+## Emitido a cada vitória registrada; `primeira` indica a 1ª sobre aquele NPC.
+signal vitoria_registrada(npc: NpcDados, primeira: bool)
+
+## Estado atual; leitura livre, escrita só pelos métodos desta classe.
+var estado: EstadoJogo
+
+
+func _ready() -> void:
+	# Única leitura do relógio do sistema para a semente (exceção da ADR-0005).
+	novo_jogo(int(Time.get_unix_time_from_system()))
+
+
+## Cria um EstadoJogo novo com a semente e o Nó inicial registrado.
+func novo_jogo(semente: int) -> void:
+	estado = EstadoJogo.new()
+	estado.semente_mundo = semente
+	estado.ultimo_no = NO_INICIAL
+
+
+## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12).
+func registrar_scan(scan: ScanDados) -> void:
+	var copia: ScanDados = scan.duplicate_deep()
+	copia.nova = true
+	estado.colecao.scans.append(copia)
+	estado.cartas_novas_pendentes.append(copia)
+	scan_registrado.emit(copia)
+
+
+## Registra a vitória sobre um NPC. Devolve true na 1ª vez (o Local dele entra na coleção, R9).
+func registrar_vitoria(npc: NpcDados) -> bool:
+	var npc_id := StringName(npc.id)
+	var primeira: bool = not estado.npcs_vencidos.has(npc_id)
+	if primeira:
+		estado.npcs_vencidos.append(npc_id)
+		if npc.local != null:
+			var local_id := StringName(npc.local.id)
+			if not estado.colecao.locais.has(local_id):
+				estado.colecao.locais.append(local_id)
+	vitoria_registrada.emit(npc, primeira)
+	return primeira
+
+
+## Estado da região; cria um vazio se não existir.
+func estado_regiao(id: StringName) -> EstadoRegiao:
+	if not estado.regioes.has(id):
+		estado.regioes[id] = EstadoRegiao.new()
+	return estado.regioes[id]
+
+
+## Grava o estado da região.
+func salvar_estado_regiao(id: StringName, e: EstadoRegiao) -> void:
+	estado.regioes[id] = e
+
+
+## Registra o último Nó usado.
+func registrar_no(id: StringName) -> void:
+	estado.ultimo_no = id

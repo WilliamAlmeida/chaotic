@@ -1,7 +1,7 @@
 # Story 001: EstadoJogo e a autoload Jogo
 
 > **Epic**: Estado de jogo, entrada e fluxo de cenas
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -97,7 +97,7 @@ acima.*
 **Required evidence**:
 - Logic: testes em `prototipo/tests/unit/jogo/` que existem e passam
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado e passando: prototipo/tests/unit/jogo/estado_jogo_test.gd e jogo_registro_test.gd
 
 ---
 
