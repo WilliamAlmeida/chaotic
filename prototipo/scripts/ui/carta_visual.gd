@@ -71,11 +71,17 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if interativa else Control.MOUSE_FILTER_IGNORE
 	mouse_entered.connect(func(): _hover = true; queue_redraw())
 	mouse_exited.connect(func(): _hover = false; queue_redraw())
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
 
 
 func _gui_input(event: InputEvent) -> void:
 	var botao := event as InputEventMouseButton
 	if interativa and botao and botao.pressed and botao.button_index == MOUSE_BUTTON_LEFT:
+		clicada.emit(self)
+		accept_event()
+	elif interativa and has_focus() and event.is_action_pressed(&"ui_accept"):
+		# Controle/teclado (ADR-0006): A/Enter na carta focada vale o clique.
 		clicada.emit(self)
 		accept_event()
 
@@ -108,6 +114,9 @@ func _draw() -> void:
 		draw_style_box(Tema.caixa(Color(0.07, 0.09, 0.13, 0.62), Color(0, 0, 0, 0), 0, 16), Rect2(Vector2.ZERO, _base))
 	if progresso < 1.0:
 		_sobreposicao_recarga()
+	if has_focus():
+		# Foco do controle (tela-da-pasta regra 3): contorno dourado.
+		draw_style_box(Tema.caixa(Color(0, 0, 0, 0), Tema.OURO_CLARO, 5, 18), Rect2(Vector2(-5, -5), _base + Vector2(10, 10)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

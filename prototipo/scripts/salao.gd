@@ -1,0 +1,215 @@
+class_name Salao
+extends Node3D
+## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) entre as estações Pasta e
+## Desafiar e a Saída para a Região. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
+## contexto a Interface; fechar volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
+## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
+
+const ESTACAO_PASTA: StringName = &"pasta"
+const ESTACAO_DESAFIAR: StringName = &"desafiar"
+const ESTACAO_SAIDA: StringName = &"saida"
+## Região de saída quando o contexto não traz outra (Marco A: só a Região cinza).
+const REGIAO_PADRAO: StringName = &"regiao_cinza"
+const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "Sair para a Região"}
+
+## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
+@export var raio_interacao := 2.6
+## Duração (s) da mensagem "Escaneie uma criatura primeiro".
+@export var duracao_mensagem := 2.5
+
+## Injeção (testes): Callable(config: ConfigPartida) que inicia a luta. Vazio = Fluxo.iniciar_luta.
+var iniciar_luta: Callable = Callable()
+## Contexto recebido no último configurar.
+var contexto: Dictionary = {}
+## Estação ao alcance do Explorador (&"" se nenhuma).
+var estacao_proxima: StringName = &""
+
+var _camada: Control
+var _estacoes: Array[Node3D] = []
+var _lutas := 0
+
+@onready var explorador: Explorador = $Explorador
+@onready var camera: CameraOrbita = $Camera
+@onready var _aviso: Label = %Aviso
+@onready var _mensagem: Label = %Mensagem
+@onready var _tempo_mensagem: Timer = %TempoMensagem
+
+
+func _ready() -> void:
+	for corpo in $Cenario.find_children("*", "StaticBody3D", true, false):
+		(corpo as StaticBody3D).collision_layer = Camadas.TERRENO
+		(corpo as StaticBody3D).collision_mask = 0
+	for filho in $Estacoes.get_children():
+		_estacoes.append(filho as Node3D)
+	($Explorador/Controle as ControleExplorador).camera = camera
+	var inicio := $Spawns/Inicio as Marker3D
+	explorador.teleportar(inicio.global_transform)
+	camera.iniciar_exploracao(explorador, inicio.global_rotation.y)
+	_mensagem.visible = false
+	_tempo_mensagem.timeout.connect(func() -> void: _mensagem.visible = false)
+	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void: _atualizar_aviso())
+	_atualizar_aviso()
+
+
+## Chamado pelo Fluxo depois do add_child. ctx: {} ou {"regiao": id}.
+func configurar(ctx: Dictionary) -> void:
+	contexto = ctx
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not Fluxo.cena_trocada.is_connected(_ao_chegar):
+		Fluxo.cena_trocada.connect(_ao_chegar, CONNECT_ONE_SHOT)
+
+
+## Chamado pelo Fluxo ao sair (as camadas o Fluxo limpa).
+func ao_sair() -> void:
+	_camada = null
+
+
+func _physics_process(_delta: float) -> void:
+	var proxima: StringName = &""
+	if Entrada.em(Entrada.Contexto.EXPLORACAO):
+		var melhor := raio_interacao
+		var p := explorador.global_position
+		for e in _estacoes:
+			var d := Vector2(e.global_position.x - p.x, e.global_position.z - p.z).length()
+			if d <= melhor:
+				melhor = d
+				proxima = StringName(String(e.name).to_lower())
+	if proxima != estacao_proxima:
+		estacao_proxima = proxima
+		_atualizar_aviso()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Entrada.em(Entrada.Contexto.EXPLORACAO) and estacao_proxima != &"" \
+			and event.is_action_pressed(&"expl_interagir"):
+		get_viewport().set_input_as_handled()
+		interagir(estacao_proxima)
+
+
+## Usa uma estação; devolve a camada aberta (TelaPasta, PreLuta) ou null.
+func interagir(estacao: StringName) -> Node:
+	match estacao:
+		ESTACAO_PASTA:
+			return abrir_pasta()
+		ESTACAO_DESAFIAR:
+			return desafiar()
+		ESTACAO_SAIDA:
+			sair()
+	return null
+
+
+## Estação Pasta: a Tela da pasta sem Lutar (a montagem inválida pode ser salva, A6).
+func abrir_pasta() -> TelaPasta:
+	var tela := _abrir(_ajustes().cena_tela_pasta) as TelaPasta
+	if tela == null:
+		return null
+	tela.carta_vista.connect(Jogo.marcar_vista)
+	tela.fechar_pedido.connect(_ao_fechar_pasta)
+	tela.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual()))
+	return tela
+
+
+## Desafiar: sem carta de monstro não abre e avisa (fluxo AC 18); senão abre a Pré-luta contra o oponente.
+func desafiar() -> PreLuta:
+	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
+		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
+		return null
+	var pre := _abrir(_ajustes().cena_pre_luta) as PreLuta
+	if pre == null:
+		return null
+	pre.rng = Sorteio.gerador(Jogo.estado.semente_mundo + _lutas, &"pre_luta")
+	_lutas += 1
+	pre.carta_vista.connect(Jogo.marcar_vista)
+	pre.fechar_pedido.connect(_ao_fechar_pasta)
+	pre.lutar_pedido.connect(_ao_lutar)
+	pre.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual(),
+		EstadoTelaPasta.Modo.PRE_LUTA, oponente()))
+	return pre
+
+
+## Oponente do Desafiar: o primeiro da escada (Marco A: o Novato).
+func oponente() -> NpcDados:
+	var lista := Dados.npcs_em_ordem()
+	return lista[0] if not lista.is_empty() else null
+
+
+## Sai pelo Nó para a Região, no último Nó usado (fluxo AC 2).
+func sair() -> void:
+	Fluxo.ir_para_regiao(StringName(contexto.get("regiao", REGIAO_PADRAO)), Jogo.estado.ultimo_no)
+
+
+## Painel de carta nova com as cartas pendentes (R12); null se não há nenhuma.
+func abrir_painel_carta_nova() -> PainelCartaNova:
+	if is_instance_valid(_camada) or Jogo.estado.cartas_novas_pendentes.is_empty():
+		return null
+	var novas := Jogo.consumir_cartas_novas()
+	var painel := _abrir(_ajustes().cena_painel_carta_nova) as PainelCartaNova
+	painel.fechado.connect(fechar_camada)
+	painel.mostrar(novas)
+	return painel
+
+
+## Fecha a camada aberta e volta à Exploração.
+func fechar_camada() -> void:
+	if is_instance_valid(_camada):
+		Fluxo.fechar_camada(_camada)
+	_camada = null
+	if Entrada.em(Entrada.Contexto.EXPLORACAO):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Camada aberta agora (ou null).
+func camada_aberta() -> Control:
+	return _camada if is_instance_valid(_camada) else null
+
+
+func mostrar_mensagem(texto: String) -> void:
+	_mensagem.text = texto
+	_mensagem.visible = true
+	_tempo_mensagem.start(duracao_mensagem)
+
+
+## Texto da mensagem visível ("" se nenhuma).
+func mensagem_visivel() -> String:
+	return _mensagem.text if _mensagem.visible else ""
+
+
+func _abrir(caminho: String) -> Control:
+	if is_instance_valid(_camada):
+		return null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_camada = Fluxo.abrir_camada(load(caminho) as PackedScene) as Control
+	estacao_proxima = &""
+	_atualizar_aviso()
+	return _camada
+
+
+func _ao_chegar(tipo: StringName) -> void:
+	if tipo == Fluxo.SALAO:
+		abrir_painel_carta_nova()
+
+
+func _ao_fechar_pasta(montagem: Montagem) -> void:
+	Jogo.salvar_montagem(montagem)
+	fechar_camada()
+
+
+func _ao_lutar(config: ConfigPartida, montagem: Montagem) -> void:
+	Jogo.salvar_montagem(montagem)
+	if iniciar_luta.is_valid():
+		iniciar_luta.call(config)
+	else:
+		Fluxo.iniciar_luta(config)
+
+
+func _atualizar_aviso() -> void:
+	if _aviso == null:
+		return
+	_aviso.visible = estacao_proxima != &""
+	if _aviso.visible:
+		var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
+		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
+
+
+func _ajustes() -> AjustesFluxo:
+	return Dados.ajustes(&"fluxo") as AjustesFluxo

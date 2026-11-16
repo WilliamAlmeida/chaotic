@@ -1,0 +1,218 @@
+class_name EstadoTelaPasta
+extends RefCounted
+## Estado da Tela da pasta e da Pré-luta (tela-da-pasta.md, versão mínima do Marco A): a montagem em edição,
+## a coleção, o modo e o oponente. Sem nós (testável); as regras vêm da Pasta. Não grava no Jogo: a tela
+## devolve a montagem e o Salão a entrega ao Jogo (ADR-0002).
+
+enum Modo { ESTACAO, PRE_LUTA }
+
+const DICA_VALIDA := "DICA: monstros lutam, equipamentos os fortalecem e Locais transformam o campo. Sugerir monta um deck que combina com o seu monstro."
+
+## Estação Pasta do Salão (sem Lutar) ou Pré-luta (com Lutar, oponente e candidatos a Local).
+var modo: Modo = Modo.ESTACAO
+## Coleção do jogador (só leitura).
+var colecao: Colecao
+var cat: CatalogoPasta
+## Cópia em edição; o Salão a grava no Jogo ao fechar ou ao lutar.
+var montagem: Montagem
+## Oponente (só na Pré-luta).
+var npc: NpcDados
+
+
+func _init(p_colecao: Colecao, p_cat: CatalogoPasta, p_montagem: Montagem = null, p_modo: Modo = Modo.ESTACAO,
+		p_npc: NpcDados = null) -> void:
+	colecao = p_colecao
+	cat = p_cat
+	if p_montagem != null:
+		montagem = p_montagem.duplicate_deep() as Montagem
+	else:
+		montagem = Montagem.new()
+	modo = p_modo
+	npc = p_npc
+	_preencher_vazios()
+
+
+## Desafiar só abre a Pré-luta com ao menos uma carta de monstro (fluxo AC 18, A6).
+static func pode_desafiar(p_colecao: Colecao) -> bool:
+	return not p_colecao.scans.is_empty()
+
+
+## Soma dos quatro atributos (ordem "da mais forte para a mais fraca", tela-da-pasta regra 6, PROPOSTA).
+static func forca_total(s: ScanDados) -> int:
+	return s.agilidade + s.forca + s.mente + s.animo
+
+
+## O jogador ainda não tem nenhuma carta de monstro.
+func sem_monstro() -> bool:
+	return colecao.scans.is_empty()
+
+
+## Cartas de monstro da coleção, da mais forte para a mais fraca (desempate por espécie e data).
+func opcoes_monstro() -> Array[ScanDados]:
+	var lista: Array[ScanDados] = colecao.scans.duplicate()
+	lista.sort_custom(func(a: ScanDados, b: ScanDados) -> bool:
+		var fa := forca_total(a)
+		var fb := forca_total(b)
+		if fa != fb:
+			return fa > fb
+		if a.especie_id != b.especie_id:
+			return String(a.especie_id) < String(b.especie_id)
+		return a.data_scan > b.data_scan)
+	return lista
+
+
+## A carta da coleção usada pela montagem (null se não há ou se foi descartada: estado Incompleta, A6).
+func carta_monstro() -> ScanDados:
+	for s in colecao.scans:
+		if Pasta.mesma_carta(s, montagem.scan):
+			return s
+	return null
+
+
+## Índice da carta atual em opcoes_monstro() (-1 se nenhuma).
+func indice_monstro() -> int:
+	var lista := opcoes_monstro()
+	for i in lista.size():
+		if Pasta.mesma_carta(lista[i], montagem.scan):
+			return i
+	return -1
+
+
+## Troca a escolha de uma coluna (&"monstro", &"equipamento" ou &"local") por `passo`, circulando.
+func trocar(tipo: StringName, passo: int) -> void:
+	match tipo:
+		&"monstro":
+			var lista := opcoes_monstro()
+			if lista.is_empty():
+				return
+			var i := wrapi(indice_monstro() + passo, 0, lista.size())
+			montagem.scan = lista[i].duplicate_deep() as ScanDados
+		&"equipamento":
+			montagem.equipamento_id = _proximo(colecao.equipamentos, montagem.equipamento_id, passo)
+		&"local":
+			montagem.local_id = _proximo(colecao.locais, montagem.local_id, passo)
+
+
+## Põe ou tira um poder do deck.
+func alternar_poder(id: StringName) -> void:
+	if montagem.poderes.has(id):
+		montagem.poderes.erase(id)
+	else:
+		montagem.poderes.append(id)
+
+
+## Deck sugerido pela Pasta para o monstro escolhido (só poderes registrados).
+func sugerir() -> void:
+	if montagem.scan == null:
+		return
+	var elementos: Array[String] = []
+	var m: MonstroDados = cat.monstros.get(String(montagem.scan.especie_id))
+	if m != null:
+		elementos = m.elementos
+	montagem.poderes.clear()
+	for p in Pasta.sugerir(colecao, montagem.scan.especie_id, elementos, cat):
+		montagem.poderes.append(StringName(p.id))
+
+
+func limpar() -> void:
+	montagem.poderes.clear()
+
+
+## Poderes registrados do jogador (só o que ele tem, pasta AC 2), por custo e nome.
+func poderes_disponiveis() -> Array[PoderDados]:
+	var lista: Array[PoderDados] = []
+	for id in colecao.poderes_registrados:
+		var p: PoderDados = cat.poderes.get(String(id))
+		if p != null and not lista.has(p):
+			lista.append(p)
+	lista.sort_custom(func(a: PoderDados, b: PoderDados) -> bool:
+		return a.nome < b.nome if a.custo == b.custo else a.custo < b.custo)
+	return lista
+
+
+func custo() -> int:
+	var total := 0
+	for id in montagem.poderes:
+		var p: PoderDados = cat.poderes.get(String(id))
+		if p != null:
+			total += p.custo
+	return total
+
+
+func orcamento() -> int:
+	return cat.ajustes.orcamento_deck
+
+
+func deck_min() -> int:
+	return cat.ajustes.deck_min
+
+
+func deck_max() -> int:
+	return cat.ajustes.deck_max
+
+
+func validacao() -> ResultadoValidacao:
+	return Pasta.validar(montagem, colecao, cat)
+
+
+## Só a Pré-luta tem Lutar, e só com a montagem válida e um oponente (A6).
+func pode_lutar() -> bool:
+	return modo == Modo.PRE_LUTA and npc != null and validacao().pode_lutar()
+
+
+## Texto do rodapé: a dica, ou os motivos da montagem inválida (tela-da-pasta regra 5).
+func dica() -> String:
+	if sem_monstro():
+		return ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + "."
+	var v := validacao()
+	if v.ok():
+		return DICA_VALIDA
+	var partes := PackedStringArray()
+	for motivo in v.motivos:
+		if motivo == ResultadoValidacao.Motivo.ORCAMENTO:
+			partes.append("orçamento estourado (%d/%d)" % [custo(), orcamento()])
+		else:
+			partes.append(ResultadoValidacao.texto(motivo))
+	return "Montagem inválida: " + "; ".join(partes) + "."
+
+
+## Local do jogador (Central da Rede se não escolheu).
+func local_jogador() -> LocalDados:
+	return cat.locais.get(String(montagem.local_id), cat.central)
+
+
+## Local do oponente; NPC sem carta de Local usa a Central da Rede (fluxo AC 14).
+func local_npc() -> LocalDados:
+	if npc != null and npc.local != null:
+		return npc.local
+	return cat.central
+
+
+## Os dois candidatos a Local da Pré-luta: o do jogador e o do oponente (R7).
+func candidatos_local() -> Array[LocalDados]:
+	var lista: Array[LocalDados] = [local_jogador(), local_npc()]
+	return lista
+
+
+## ConfigPartida do Lutar (Local sorteado entre os dois candidatos); null se o Lutar está bloqueado.
+func montar_config(rng: RandomNumberGenerator) -> ConfigPartida:
+	if not pode_lutar():
+		return null
+	return Pasta.montar_config(montagem, npc, rng, cat)
+
+
+func _preencher_vazios() -> void:
+	if montagem.equipamento_id == &"" and not colecao.equipamentos.is_empty():
+		montagem.equipamento_id = colecao.equipamentos[0]
+	if montagem.local_id == &"" and cat.central != null:
+		montagem.local_id = StringName(cat.central.id)
+	if montagem.scan == null and not colecao.scans.is_empty():
+		montagem.scan = opcoes_monstro()[0].duplicate_deep() as ScanDados
+		if montagem.poderes.is_empty():
+			sugerir()
+
+
+func _proximo(lista: Array[StringName], atual: StringName, passo: int) -> StringName:
+	if lista.is_empty():
+		return atual
+	return lista[wrapi(lista.find(atual) + passo, 0, lista.size())]

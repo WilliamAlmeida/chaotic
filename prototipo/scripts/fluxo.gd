@@ -357,25 +357,14 @@ func _on_controle_desconectado() -> void:
 	pausar()
 
 
-func _on_cena_trocada(tipo: StringName) -> void:
-	if tipo == SALAO and _prototipo:
-		_abrir_pre_luta()
+func _on_cena_trocada(_tipo: StringName) -> void:
+	# O Salão abre as próprias camadas (estações e painel de carta nova; story pasta-e-salao/002).
+	pass
 
 
 # ---------------------------------------------------------------------
-# Pré-luta provisória (loadout) e partidas do protótipo
+# Partidas do protótipo
 # ---------------------------------------------------------------------
-
-func _abrir_pre_luta() -> void:
-	var ps := load(_ajustes().cena_pre_luta) as PackedScene
-	var loadout := ps.instantiate() as Loadout
-	loadout.config_inicial = _ultimo_jogador
-	loadout.local_inicial = _ultimo_local
-	loadout.lutar.connect(func(jogador: ConfigLutador, local: LocalDados) -> void:
-		_ultimo_jogador = jogador
-		_ultimo_local = local
-		iniciar_luta(_partida_padrao(jogador, local)))
-	_adicionar_camada(loadout)
 
 
 ## Sorteia o Local (se local == null) e gera o oponente.

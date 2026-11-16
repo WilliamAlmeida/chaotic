@@ -108,3 +108,15 @@ theme_override_fonts/font = ExtResource("2_57y3h")
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
 horizontal_alignment = 1
+
+[node name="Selo" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 522.0
+offset_right = 298.0
+offset_bottom = 552.0
+theme_override_fonts/font = ExtResource("2_57y3h")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1

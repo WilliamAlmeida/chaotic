@@ -1,18 +1,171 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/cena_esqueleto.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/salao.gd" id="1_salao"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/explorador.tscn" id="2_expl"]
+[ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="3_cam"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="4_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="5_exob"]
 
-[node name="Salao" type="Node"]
-script = ExtResource("1")
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 1
+background_color = Color(0.06, 0.08, 0.12, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.65, 0.8, 1)
+ambient_light_energy = 0.7
 
+[sub_resource type="StandardMaterial3D" id="mat_chao"]
+albedo_color = Color(0.17, 0.2, 0.27, 1)
 
-[node name="Rotulo" type="CanvasLayer" parent="."]
-layer = 1
+[sub_resource type="StandardMaterial3D" id="mat_pasta"]
+albedo_color = Color(0.91, 0.72, 0.35, 1)
+emission_enabled = true
+emission = Color(0.55, 0.4, 0.12, 1)
 
-[node name="Texto" type="Label" parent="Rotulo"]
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 800.0
-offset_bottom = 90.0
-theme_override_font_sizes/font_size = 32
-text = "Salão (placeholder)"
+[sub_resource type="StandardMaterial3D" id="mat_desafiar"]
+albedo_color = Color(0.85, 0.27, 0.17, 1)
+emission_enabled = true
+emission = Color(0.5, 0.1, 0.05, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_saida"]
+albedo_color = Color(0.3, 0.7, 0.95, 1)
+emission_enabled = true
+emission = Color(0.1, 0.35, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="malha_chao"]
+material = SubResource("mat_chao")
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxShape3D" id="forma_chao"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="CylinderMesh" id="malha_pedestal"]
+top_radius = 0.7
+bottom_radius = 0.9
+height = 1.2
+
+[sub_resource type="BoxMesh" id="malha_portal"]
+size = Vector3(2.4, 3, 0.3)
+
+[node name="Salao" type="Node3D"]
+script = ExtResource("1_salao")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Cenario" type="Node3D" parent="."]
+
+[node name="Chao" type="StaticBody3D" parent="Cenario"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Malha" type="MeshInstance3D" parent="Cenario/Chao"]
+mesh = SubResource("malha_chao")
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Chao"]
+shape = SubResource("forma_chao")
+
+[node name="Estacoes" type="Node3D" parent="."]
+
+[node name="Pasta" type="Node3D" parent="Estacoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 0)
+
+[node name="Pedestal" type="MeshInstance3D" parent="Estacoes/Pasta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("malha_pedestal")
+surface_material_override/0 = SubResource("mat_pasta")
+
+[node name="Rotulo" type="Label3D" parent="Estacoes/Pasta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+billboard = 1
+text = "Pasta"
+font = ExtResource("4_cinzel")
+font_size = 72
+outline_size = 14
+
+[node name="Desafiar" type="Node3D" parent="Estacoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
+
+[node name="Pedestal" type="MeshInstance3D" parent="Estacoes/Desafiar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("malha_pedestal")
+surface_material_override/0 = SubResource("mat_desafiar")
+
+[node name="Rotulo" type="Label3D" parent="Estacoes/Desafiar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+billboard = 1
+text = "Desafiar"
+font = ExtResource("4_cinzel")
+font_size = 72
+outline_size = 14
+
+[node name="Saida" type="Node3D" parent="Estacoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+
+[node name="Portal" type="MeshInstance3D" parent="Estacoes/Saida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("malha_portal")
+surface_material_override/0 = SubResource("mat_saida")
+
+[node name="Rotulo" type="Label3D" parent="Estacoes/Saida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+billboard = 1
+text = "Saída (Nó)"
+font = ExtResource("4_cinzel")
+font_size = 72
+outline_size = 14
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Inicio" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="Explorador" parent="." instance=ExtResource("2_expl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="Camera" parent="." instance=ExtResource("3_cam")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Aviso" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -150.0
+offset_right = 400.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("5_exob")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1
+
+[node name="Mensagem" type="Label" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -600.0
+offset_top = 120.0
+offset_right = 600.0
+offset_bottom = 180.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("5_exob")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.47843137, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+horizontal_alignment = 1
+
+[node name="TempoMensagem" type="Timer" parent="HUD"]
+unique_name_in_owner = true
+one_shot = true

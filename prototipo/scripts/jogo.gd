@@ -66,3 +66,33 @@ func salvar_estado_regiao(id: StringName, e: EstadoRegiao) -> void:
 ## Registra o último Nó usado.
 func registrar_no(id: StringName) -> void:
 	estado.ultimo_no = id
+
+
+## Montagem atual (Marco A: a 1ª das montagens; uma vazia se não houver). Só leitura: grave com salvar_montagem.
+func montagem_atual() -> Montagem:
+	if estado.montagens.is_empty():
+		return Montagem.new()
+	return estado.montagens[0]
+
+
+## Grava uma cópia da montagem como a atual (intenção da Pasta; a inválida também pode ser salva, A6).
+func salvar_montagem(m: Montagem) -> void:
+	var copia: Montagem = m.duplicate_deep()
+	if estado.montagens.is_empty():
+		estado.montagens.append(copia)
+	else:
+		estado.montagens[0] = copia
+
+
+## A carta foi vista na Pasta: some o selo NOVA (R12).
+func marcar_vista(scan: ScanDados) -> void:
+	for s in estado.colecao.scans:
+		if s == scan or Pasta.mesma_carta(s, scan):
+			s.nova = false
+
+
+## Tira e devolve as cartas cujo painel esperava o Salão (R12); o selo NOVA continua até a Pasta mostrá-las.
+func consumir_cartas_novas() -> Array[ScanDados]:
+	var lista: Array[ScanDados] = estado.cartas_novas_pendentes.duplicate()
+	estado.cartas_novas_pendentes.clear()
+	return lista

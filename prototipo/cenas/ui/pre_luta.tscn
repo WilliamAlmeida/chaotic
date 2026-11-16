@@ -1,15 +1,7 @@
 [gd_scene format=3]
 
-[node name="PreLuta" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[ext_resource type="PackedScene" path="res://cenas/ui/tela_pasta.tscn" id="1_tela"]
+[ext_resource type="Script" path="res://scripts/ui/pre_luta.gd" id="2_pre"]
 
-[node name="Texto" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 600.0
-offset_bottom = 90.0
-text = "Pré-luta (placeholder)"
+[node name="PreLuta" instance=ExtResource("1_tela")]
+script = ExtResource("2_pre")

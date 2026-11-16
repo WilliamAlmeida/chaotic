@@ -43,6 +43,9 @@ func _process(delta: float) -> void:
 
 func mostrar(novo: Resource, legenda: String, cor_titulo: Color) -> void:
 	recurso = novo
+	_carta.visible = true
+	%SetaEsquerda.visible = true
+	%SetaDireita.visible = true
 	_carta.definir(tipo, novo)
 	_legenda.text = legenda
 	_titulo.add_theme_color_override("font_color", cor_titulo)
@@ -87,3 +90,29 @@ func _desenhar_simbolo(ci: Control) -> void:
 				Icones.simbolo_cantico(ci, c, 84, _faccao().cor, "nota", brilho)
 		"local":
 			Icones.simbolo_cantico(ci, c, 84, Tema.OURO, "castelo", brilho)
+
+
+## Carta da coluna (a Tela da pasta a deixa focável).
+func carta() -> CartaVisual:
+	return _carta
+
+
+## Coluna sem carta (Cântico "em breve", A4; Monstro sem scan ou Incompleta, A6): esconde a carta e as setas.
+func bloquear(texto: String) -> void:
+	recurso = null
+	_carta.visible = false
+	%SetaEsquerda.visible = false
+	%SetaDireita.visible = false
+	_legenda.text = texto
+	definir_selo("", Tema.TEXTO_SUAVE)
+	%Icone.queue_redraw()
+
+
+## Selo sobre o símbolo (estado da carta de monstro e "NOVA", tela-da-pasta regra 6).
+func definir_selo(texto: String, cor: Color) -> void:
+	%Selo.text = texto
+	%Selo.add_theme_color_override("font_color", cor)
+
+
+func selo() -> String:
+	return %Selo.text

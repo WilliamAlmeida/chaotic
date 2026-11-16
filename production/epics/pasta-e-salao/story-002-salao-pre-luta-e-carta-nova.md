@@ -1,12 +1,12 @@
 # Story 002: Salão mínimo, Tela da pasta, Pré-luta e painel de carta nova
 
 > **Epic**: Pasta e Salão
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -39,20 +39,20 @@ funcionar só com o controle; linhas de `CanvasItem` ficam mais grossas porque p
 
 *De `fluxo-de-cenas.md`, `pasta.md` e `tela-da-pasta.md`, recortados ao Marco A (uma montagem, sem ecos):*
 
-- [ ] O **Salão** (`salao.tscn`) tem o Explorador andando (contexto Exploração) e duas estações: **Pasta** e
+- [x] O **Salão** (`salao.tscn`) tem o Explorador andando (contexto Exploração) e duas estações: **Pasta** e
   **Desafiar**; abrir uma estação passa o contexto para Interface e fechar volta a Exploração (entrada AC 14); sair do
   Salão leva à Região cinza pelo último Nó (fluxo AC 2)
-- [ ] A **Tela da pasta** mínima lista as cartas de monstro com o selo NOVA, escolhe monstro, equipamento, deck e Local,
+- [x] A **Tela da pasta** mínima lista as cartas de monstro com o selo NOVA, escolhe monstro, equipamento, deck e Local,
   tem **Sugerir** e mostra os motivos de uma montagem inválida; é operável só com o controle (foco inicial, LB/RB
   reservados à Marco C)
-- [ ] A **Pré-luta** mostra os dois candidatos a Local (o do jogador e o do Novato), o oponente e o estado da montagem;
+- [x] A **Pré-luta** mostra os dois candidatos a Local (o do jogador e o do Novato), o oponente e o estado da montagem;
   **Lutar** fica bloqueado com o motivo quando a montagem é inválida; **Desafiar** sem nenhuma carta de monstro não abre
   a Pré-luta e mostra "Escaneie uma criatura primeiro" (fluxo AC 18)
-- [ ] O **painel de carta nova** aparece ao chegar ao Salão depois de um scan (R12), mostra a carta (espécie, estado,
+- [x] O **painel de carta nova** aparece ao chegar ao Salão depois de um scan (R12), mostra a carta (espécie, estado,
   atributos) e some ao fechar; a carta continua com o selo NOVA na Pasta até ser vista
-- [ ] Teste de integração: `Jogo.registrar_scan` → Salão carrega → o painel abre → Pasta lista a carta → Desafiar abre a
+- [x] Teste de integração: `Jogo.registrar_scan` → Salão carrega → o painel abre → Pasta lista a carta → Desafiar abre a
   Pré-luta → Lutar chama `Fluxo.iniciar_luta` com uma `ConfigPartida` válida
-- [ ] **Evidência de UI**: uma captura retida de cada tela tocada (Salão com estações, Tela da pasta, Pré-luta, painel de
+- [x] **Evidência de UI**: uma captura retida de cada tela tocada (Salão com estações, Tela da pasta, Pré-luta, painel de
   carta nova, Pré-luta bloqueada) em `production/qa/evidence/`, lançadas pelo jogo
 
 ---
@@ -103,7 +103,7 @@ acima.*
 **Required evidence**:
 - UI: captura retida de cada tela tocada em `production/qa/evidence/`; mais o teste de integração
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criada — `prototipo/tests/unit/pasta/estado_tela_pasta_test.gd` (11), `prototipo/tests/integration/salao/salao_pasta_pre_luta_test.gd` (4); capturas `production/qa/evidence/salao-carta-nova.png`, `salao-estacoes.png`, `salao-tela-pasta.png`, `salao-pre-luta.png`, `salao-pre-luta-bloqueada.png`, `salao-desafiar-sem-monstro.png` (geradas por `prototipo/ferramentas/capturar_salao.tscn`, lançando `main.tscn`)
 
 ---
 
