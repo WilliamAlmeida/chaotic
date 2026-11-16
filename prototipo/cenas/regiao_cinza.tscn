@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://cenas/mundo/criatura.tscn" id="5"]
 [ext_resource type="Resource" path="res://dados/monstros/tigrana.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/mundo/agendador_ia.gd" id="7"]
+[ext_resource type="PackedScene" path="res://cenas/ui/barra_scan.tscn" id="8_barra"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -160,3 +161,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Reticulo" parent="HUD" instance=ExtResource("4")]
+
+[node name="BarraScan" parent="HUD" instance=ExtResource("8_barra")]

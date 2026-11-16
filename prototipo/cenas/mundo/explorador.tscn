@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/mundo/explorador.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/mundo/controle_explorador.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/mundo/scan.gd" id="3_scan"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.35
@@ -50,3 +51,6 @@ mesh = SubResource("malha_mochila")
 [node name="Controle" type="Node" parent="." node_paths=PackedStringArray("explorador")]
 script = ExtResource("2")
 explorador = NodePath("..")
+
+[node name="Scan" type="Node" parent="."]
+script = ExtResource("3_scan")

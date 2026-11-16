@@ -22,11 +22,15 @@ var contexto: Dictionary = {}
 @onready var agendador: AgendadorIA = $AgendadorIA
 ## Criaturas da Região (instâncias de criatura.tscn com a espécie definida na cena; a posição na cena é a origem).
 @onready var criaturas: Node3D = $Criaturas
+## Scan por observação (componente do Explorador) e o painel dele na HUD (story exploracao-e-scan/003).
+@onready var scan: Scan = $Explorador/Scan
+@onready var barra_scan: BarraScan = $HUD/BarraScan
 
 
 func _ready() -> void:
 	_aplicar_camadas()
 	_configurar_criaturas()
+	_configurar_scan()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	posicionar_explorador(SPAWN_PADRAO)
 
@@ -40,6 +44,7 @@ func configurar(ctx: Dictionary) -> void:
 
 ## Chamado pelo Fluxo ao sair; a Região grava o próprio estado.
 func ao_sair() -> void:
+	scan.zerar()
 	Jogo.salvar_estado_regiao(id_regiao, Jogo.estado_regiao(id_regiao))
 
 
@@ -75,6 +80,25 @@ func _configurar_criaturas() -> void:
 		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
 		c.configurar(c.especie, c.global_position, pontos, null, null, rng, ajustes, agendador)
 		i += 1
+
+
+## Injeta câmera, explorador, criaturas e ajustes no Scan e liga carta_concluida -> Jogo.registrar_scan (ADR-0002).
+func _configurar_scan() -> void:
+	var lista: Array[Criatura] = []
+	for no in criaturas.get_children():
+		var c := no as Criatura
+		if c != null and c.especie != null:
+			lista.append(c)
+	scan.configurar(camera, explorador, lista, Dados.ajustes(&"scan") as AjustesScan,
+			Dados.ajustes(&"combate") as AjustesCombate)
+	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
+		scan.carta_concluida.connect(_ao_concluir_scan)
+	barra_scan.ligar(scan)
+
+
+## A raiz é quem escreve no Jogo: a carta entra na coleção com o selo NOVA.
+func _ao_concluir_scan(s: ScanDados) -> void:
+	Jogo.registrar_scan(s)
 
 
 func _aplicar_camadas() -> void:

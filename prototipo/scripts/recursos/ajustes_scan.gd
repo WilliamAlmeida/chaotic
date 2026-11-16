@@ -16,3 +16,12 @@ extends Resource
 @export var tempo_perda_marca := 5.0
 ## Fração da barra perdida ao perder o alvo por 0,5 s. Origem: scan-por-observacao.md (A2: 0,25).
 @export var queda_barra_sem_alvo := 0.25
+## Quanto a barra de marcação esvazia por segundo fora da mira (/s). Origem: scan-por-observacao.md Formulas
+## (protótipo: 0,5; equivale a queda_barra_sem_alvo em 0,5 s).
+@export_range(0.2, 2.0) var taxa_esvaziar := 0.5
+## Tolerância em volta do eixo da mira (graus). Origem: scan-por-observacao.md R2 (12°).
+@export_range(6.0, 20.0) var angulo_visor := 12.0
+## Alcance para acompanhar (registrar) um poder visto na tela (m). Origem: scan-por-observacao.md R6 (35 m).
+@export var alcance_acompanhar := 35.0
+## Altura do ponto mirado na criatura, acima da origem dela (m).
+@export var altura_mira := 0.8

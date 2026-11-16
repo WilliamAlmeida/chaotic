@@ -1,12 +1,12 @@
 # Story 003: Scan por observação — marcar, acompanhar e criar a ScanDados
 
 > **Epic**: Exploração e Scan
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -40,21 +40,21 @@ na documentação do 4.7 e testar com Jolt).
 
 *De `scan-por-observacao.md`, recortados ao Marco A (estado fixo `normal`, sem relógio, sem Percepção):*
 
-- [ ] **Marcar**: a criatura a 20 m no visor, com linha de visão, fica marcada depois de 1,2 s mirando e segurando
+- [x] **Marcar**: a criatura a 20 m no visor, com linha de visão, fica marcada depois de 1,2 s mirando e segurando
   Escanear (AC 1); a 35 m a barra não enche (AC 3); segurando Escanear **sem** mirar a barra não enche (AC 13, A2)
-- [ ] **Barra**: com a barra em 0,67 e a criatura fora do visor (ou mira solta) por 0,4 s, a barra cai para 0,47
+- [x] **Barra**: com a barra em 0,67 e a criatura fora do visor (ou mira solta) por 0,4 s, a barra cai para 0,47
   (±0,02) e volta a encher ao reenquadrar mirando (AC 2); a marca se perde a 35 m depois de 5 s e os poderes já
   registrados continuam (AC 7)
-- [ ] **Acompanhar**: com a criatura marcada e visível na tela, um `poder_anunciado` é registrado mesmo sem mirar
+- [x] **Acompanhar**: com a criatura marcada e visível na tela, um `poder_anunciado` é registrado mesmo sem mirar
   (AC 4); fora do campo da câmera **não** é registrado e a HUD mostra "fora da tela" (AC 5); o poder interrompido conta
   (A3); cada poder só conta uma vez
-- [ ] **Concluir**: ao registrar todos os poderes de assinatura da espécie, no `Scan` (+100) é criada **uma**
+- [x] **Concluir**: ao registrar todos os poderes de assinatura da espécie, no `Scan` (+100) é criada **uma**
   `ScanDados` com `estado = &"normal"` (fixo no Marco A), os atributos capturados (`RegrasScan.atributos_capturados`,
   fator 1,0 no `normal`, 1,1 no `auge` e 0,7 na `ferida`, testado nos 3 casos puros: Agilidade 70 no auge → 77, AC 8) e
   os traços do instante; `carta_concluida` é emitido e a raiz chama `Jogo.registrar_scan` (a carta entra com o selo
   NOVA)
-- [ ] Sair de cena da criatura ou recarregar a região zera o progresso (`TR-scan-002`); o mesmo scan não gera 2 cartas
-- [ ] **Evidência visual**: captura da barra do scan em 3 momentos (vazia, ~0,67, concluída) e do aviso "fora da tela",
+- [x] Sair de cena da criatura ou recarregar a região zera o progresso (`TR-scan-002`); o mesmo scan não gera 2 cartas
+- [x] **Evidência visual**: captura da barra do scan em 3 momentos (vazia, ~0,67, concluída) e do aviso "fora da tela",
   retida em `production/qa/evidence/scan-barra.png`
 
 ---
@@ -112,7 +112,16 @@ acima.*
 - Logic: `prototipo/tests/unit/scan/regras_scan_test.gd` e o teste de integração, que existem e passam; mais a captura
   retida da barra
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criada e passando (2026-11-16): `tests/unit/scan/regras_scan_test.gd` (12),
+`tests/integration/scan/scan_conclusao_test.gd` (13), suíte completa 220/220; captura retida em
+`production/qa/evidence/scan-barra.png` (vazia, 67%, "fora da tela", carta nova), gerada por
+`prototipo/ferramentas/capturar_scan.tscn`.
+
+**Notas de implementação**: novos ajustes em `AjustesScan` (`taxa_esvaziar` 0,5, `angulo_visor` 12°,
+`alcance_acompanhar` 35 m, `altura_mira` 0,8 m); o fator do estado vem de `AjustesCombate` via `Atributos.fator_estado`
+(dono: atributos-e-estado.md). Desvio da HUD: o painel fica sempre visível no Marco A (com a dica "Mire e segure...");
+o recolher após 5 s, a barra sob o visor, o visor verde e os textos flutuantes no mundo ficaram para a story da HUD.
+AC 15 (R12, derrota no mesmo quadro) está como TODO em `Scan.concluir_pendente()` para o Marco B.
 
 ---
 
