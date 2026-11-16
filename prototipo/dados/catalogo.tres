@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/catalogo.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="1_goidx"]
+[ext_resource type="Resource" path="res://dados/poderes/garra_cinzenta.tres" id="pd_gc"]
+[ext_resource type="Resource" path="res://dados/poderes/bote_na_fumaca.tres" id="pd_bf"]
+[ext_resource type="Resource" path="res://dados/locais/central_da_rede.tres" id="lc_cr"]
+[ext_resource type="Resource" path="res://dados/npcs/novato.tres" id="np_nv"]
+[ext_resource type="Script" path="res://scripts/recursos/npc_dados.gd" id="np_sc"]
 [ext_resource type="Resource" path="res://dados/ajustes/combate.tres" id="aj_combate"]
 [ext_resource type="Resource" path="res://dados/ajustes/mao.tres" id="aj_mao"]
 [ext_resource type="Resource" path="res://dados/ajustes/scan.tres" id="aj_scan"]
@@ -84,8 +89,9 @@
 script = ExtResource("1")
 faccoes = Array[ExtResource("4_sm1xl")]([ExtResource("43_5hwo2"), ExtResource("44_6yhd1"), ExtResource("45_swtu8"), ExtResource("46_04rqe")])
 monstros = Array[ExtResource("6_7lp2t")]([ExtResource("56_1pmsd"), ExtResource("57_lpp8w"), ExtResource("58_ya45y"), ExtResource("59_2fgby"), ExtResource("60_hmk7s"), ExtResource("61_78p25"), ExtResource("62_xu7nf"), ExtResource("63_5kbg6"), ExtResource("64_7dqi4"), ExtResource("65_4dsgq"), ExtResource("66_fouyx"), ExtResource("67_sgn34"), ExtResource("68_chmvr"), ExtResource("69_5sq3m"), ExtResource("70_1mbu3")])
-poderes = Array[ExtResource("1_goidx")]([ExtResource("2_hb660"), ExtResource("3_praje"), ExtResource("4_04nai"), ExtResource("5_ct0ak"), ExtResource("6_tyaly"), ExtResource("7_3j1v7"), ExtResource("8_si677"), ExtResource("9_q4oi4"), ExtResource("10_fxukl"), ExtResource("11_lstd4"), ExtResource("12_wwql2"), ExtResource("13_dv0mo"), ExtResource("14_7lbla"), ExtResource("15_ai8cd"), ExtResource("16_8kwao"), ExtResource("17_g473c"), ExtResource("18_h0gc5"), ExtResource("19_n3b3j"), ExtResource("20_cbqh0"), ExtResource("21_jcir4"), ExtResource("22_ta4fi"), ExtResource("23_fksam"), ExtResource("24_3waib"), ExtResource("25_t5iqp")])
+poderes = Array[ExtResource("1_goidx")]([ExtResource("2_hb660"), ExtResource("3_praje"), ExtResource("4_04nai"), ExtResource("5_ct0ak"), ExtResource("6_tyaly"), ExtResource("7_3j1v7"), ExtResource("8_si677"), ExtResource("9_q4oi4"), ExtResource("10_fxukl"), ExtResource("11_lstd4"), ExtResource("12_wwql2"), ExtResource("13_dv0mo"), ExtResource("14_7lbla"), ExtResource("15_ai8cd"), ExtResource("16_8kwao"), ExtResource("17_g473c"), ExtResource("18_h0gc5"), ExtResource("19_n3b3j"), ExtResource("20_cbqh0"), ExtResource("21_jcir4"), ExtResource("22_ta4fi"), ExtResource("23_fksam"), ExtResource("24_3waib"), ExtResource("25_t5iqp"), ExtResource("pd_gc"), ExtResource("pd_bf")])
 equipamentos = Array[ExtResource("3_wrv35")]([ExtResource("34_2o1f3"), ExtResource("35_2ten4"), ExtResource("36_nhfct"), ExtResource("37_pyita"), ExtResource("38_7qlyb"), ExtResource("39_mjj2g"), ExtResource("40_auh42"), ExtResource("41_ryt3h")])
 canticos = Array[ExtResource("2_xanqy")]([ExtResource("27_5vknr"), ExtResource("28_xmqgx"), ExtResource("29_obtgh"), ExtResource("30_oc8l6"), ExtResource("31_vmxv4"), ExtResource("32_nnumd")])
-locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl")])
+locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl"), ExtResource("lc_cr")])
+npcs = Array[ExtResource("np_sc")]([ExtResource("np_nv")])
 ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura")])

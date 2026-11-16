@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="1_bf"]
+
+[resource]
+script = ExtResource("1_bf")
+nome = "Bote na Fumaça"
+custo = 3
+arquetipo = "salto"
+dano_base = 11.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+tamanho = 1.6
+origem = &"tigrana"

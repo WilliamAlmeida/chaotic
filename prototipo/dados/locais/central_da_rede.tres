@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LocalDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="1_cr"]
+
+[resource]
+script = ExtResource("1_cr")
+nome = "Central da Rede"
+descricao = "Arena neutra da Rede, usada quando um lado não tem carta de Local (R7). Sem traços: nunca dá bônus (R14)."
+cena_arena = "res://cenas/arenas/patio_primeiro_eco.tscn"
+iniciativa = "animo"
+cor_chao = Color(0.44705883, 0.44313726, 0.42745098, 1)
+cor_ceu_topo = Color(0.3372549, 0.40392157, 0.49803922, 1)
+cor_ceu_horizonte = Color(0.8392157, 0.72156864, 0.5568628, 1)

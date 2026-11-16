@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="NpcDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/npc_dados.gd" id="1_np"]
+[ext_resource type="Script" path="res://scripts/recursos/scan_dados.gd" id="2_sc"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="3_pd"]
+[ext_resource type="Resource" path="res://dados/equipamentos/cutelo_brasal.tres" id="4_eq"]
+[ext_resource type="Resource" path="res://dados/locais/caldeira_rubra.tres" id="5_lc"]
+[ext_resource type="Resource" path="res://dados/poderes/centelha_lance.tres" id="6_a"]
+[ext_resource type="Resource" path="res://dados/poderes/cinza_agulha.tres" id="7_b"]
+[ext_resource type="Resource" path="res://dados/poderes/pulso_carvao.tres" id="8_c"]
+[ext_resource type="Resource" path="res://dados/poderes/arco_cinereo.tres" id="9_d"]
+[ext_resource type="Resource" path="res://dados/poderes/agulha_siroco.tres" id="10_e"]
+
+[sub_resource type="Resource" id="Resource_scan"]
+script = ExtResource("2_sc")
+especie_id = &"cindravil"
+estado = &"normal"
+agilidade = 92
+forca = 48
+mente = 40
+animo = 72
+energia = 265
+nova = false
+
+[resource]
+script = ExtResource("1_np")
+nome = "Novato da Rede"
+aparencia = "Jovem de jaqueta cinza, primeira temporada na Rede."
+nivel = "novato"
+estilo = "Agressivo e previsível: lança poderes à distância sem cobrir as brechas."
+posicao_escada = 1
+monstro = SubResource("Resource_scan")
+equipamento = ExtResource("4_eq")
+deck = Array[ExtResource("3_pd")]([ExtResource("6_a"), ExtResource("7_b"), ExtResource("8_c"), ExtResource("9_d"), ExtResource("10_e")])
+local = ExtResource("5_lc")

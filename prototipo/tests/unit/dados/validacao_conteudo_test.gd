@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## a espécie que ficar completa sai daqui, e espécie nova não pode entrar aqui.
 const ESPECIES_PENDENTES: Array[String] = [
 	"abissarca", "aerisca", "braseonte", "cindravil", "cinzalar", "craguil", "dunamonte", "miralume",
-	"nacarim", "pirocanto", "prismolito", "sirocal", "talhuno", "tigrana", "velamar",
+	"nacarim", "pirocanto", "prismolito", "sirocal", "talhuno", "velamar",
 ]
 const TAMANHO_INICIAL_PENDENTES := 15
 

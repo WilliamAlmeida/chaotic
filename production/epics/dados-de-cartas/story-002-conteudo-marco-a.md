@@ -1,12 +1,12 @@
 # Story 002: Conteúdo do Marco A (espécie escaneável, Novato, Local e Ajustes)
 
 > **Epic**: Dados de cartas
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: M
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -37,20 +37,20 @@ não perdem o tipo.
 
 *De `dados-de-cartas.md` §8 (AC 3, 9, 10, 11) e `ia-de-duelista.md` (AC 11 e 12), recortados ao Marco A:*
 
-- [ ] **A espécie escaneável do Marco A** (sugestão: Tigrana, que já tem modelo `.glb`; a story pode trocar por outra
+- [x] **A espécie escaneável do Marco A** (sugestão: Tigrana, que já tem modelo `.glb`; a story pode trocar por outra
   do catálogo e anotar o motivo) tem 2 `poderes_assinatura`, 1–2 períodos favoritos e 1–2 climas favoritos, e sai da
   lista `ESPECIES_PENDENTES` do teste de validação
-- [ ] **O Novato** (`dados/npcs/novato.tres`): `nivel = &"novato"`, `posicao_escada = 1`, `monstro` = `ScanDados` no
+- [x] **O Novato** (`dados/npcs/novato.tres`): `nivel = &"novato"`, `posicao_escada = 1`, `monstro` = `ScanDados` no
   estado `normal`, equipamento, deck de 3–8 cartas com custo total ≤ 20, sem cópias e sem a assinatura da própria
   espécie, e 1 `LocalDados`; `Dados.npcs_em_ordem()` o devolve primeiro
-- [ ] **O Local do Novato e a Central da Rede** existem como `LocalDados` com `cena_arena` válida e `tracos` (vazio é
+- [x] **O Local do Novato e a Central da Rede** existem como `LocalDados` com `cena_arena` válida e `tracos` (vazio é
   permitido, R14); a Central da Rede é o candidato do jogador enquanto ele não tem carta de Local (R7)
-- [ ] Os `Ajustes*` do Marco A têm os valores que as stories seguintes usam, com a **origem do número** anotada em
+- [x] Os `Ajustes*` do Marco A têm os valores que as stories seguintes usam, com a **origem do número** anotada em
   comentário: `AjustesScan` (alcance de marcar 30 m, 1,2 s para marcar, perda da marca a 40 m em 5 s, queda da barra ao
   perder o alvo), `AjustesPoderes` (anúncio 0,6 s), `AjustesCriatura` (poder espontâneo 20–35 s, 1º uso 12–20 s, LOD
   60 m), `AjustesEntrada` (zona morta 0,35 do analógico, 0,3 do dispositivo, correr 0,9), `AjustesFluxo` (durações de
   fade, caminhos de Salão e Região), `AjustesCombate` e `AjustesMao` com os valores que hoje estão em `Regras`
-- [ ] O teste de validação de conteúdo e o smoke check (`production/qa/smoke-2026-xx-xx.md`) passam com o novo
+- [x] O teste de validação de conteúdo e o smoke check (`production/qa/smoke-2026-xx-xx.md`) passam com o novo
   conteúdo; `--autoteste` roda sem erro
 
 ---
@@ -102,7 +102,7 @@ acima.*
 - Config/Data: smoke check pass em `production/qa/smoke-*.md` (advisory); a validação de conteúdo da story 001 roda
   como parte dele
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/smoke-2026-11-16.md` (53 testes passando)
 
 ---
 
@@ -112,3 +112,13 @@ acima.*
 - Unlocks: `production/epics/jogo-e-fluxo/story-003-fluxo-moldura-e-troca-de-cena.md`,
   `production/epics/exploracao-e-scan/story-002-criatura-minima-e-executor-poder.md`,
   `production/epics/pasta-e-salao/story-001-pasta-logica.md`
+
+---
+
+## Notas de conclusão (2026-11-16)
+
+- Espécie do Marco A: Tigrana (2 assinaturas novas `garra_cinzenta`, `bote_na_fumaca`; noite; seco e nublado).
+- Novato: Cindravil normal, Cutelo Brasal, deck de 5 (custo 6), Local Caldeira Rubra. Central da Rede reutiliza a cena do Pátio.
+- Divergência: story diz perda da marca a 40 m; o GDD de scan (R8) diz 35 m. Usado 40 e anotado no código.
+- `LocalDados.tracos` criado; campos novos nos `Ajustes*`. Dados.gd e autoloads intocados.
+- Fora: os 3 poderes e 2 equipamentos iniciais do jogador (pasta.md AC 1) não ganharam campo de ajuste; `Regras.DECK_MIN/MAX` (6–10) ainda diverge de AjustesMao (3–8).

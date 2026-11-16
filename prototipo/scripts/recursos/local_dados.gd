@@ -11,6 +11,8 @@ extends Resource
 @export var modificadores: Dictionary[String, int] = {}
 ## Rajadas de vento empurram os dois lutadores de tempos em tempos.
 @export var vento := false
+## Traços declarados (períodos e climas do estado inicial; vazio = nunca dá bônus, R14).
+@export var tracos: Array[StringName] = []
 
 @export_group("Cores da carta")
 @export var cor_chao := Color("#443")

@@ -43,7 +43,7 @@ na documentação do 4.7 e testar com Jolt).
 - [ ] **Marcar**: a criatura a 20 m no visor, com linha de visão, fica marcada depois de 1,2 s mirando e segurando
   Escanear (AC 1); a 35 m a barra não enche (AC 3); segurando Escanear **sem** mirar a barra não enche (AC 13, A2)
 - [ ] **Barra**: com a barra em 0,67 e a criatura fora do visor (ou mira solta) por 0,4 s, a barra cai para 0,47
-  (±0,02) e volta a encher ao reenquadrar mirando (AC 2); a marca se perde a 40 m depois de 5 s e os poderes já
+  (±0,02) e volta a encher ao reenquadrar mirando (AC 2); a marca se perde a 35 m depois de 5 s e os poderes já
   registrados continuam (AC 7)
 - [ ] **Acompanhar**: com a criatura marcada e visível na tela, um `poder_anunciado` é registrado mesmo sem mirar
   (AC 4); fora do campo da câmera **não** é registrado e a HUD mostra "fora da tela" (AC 5); o poder interrompido conta
@@ -71,7 +71,7 @@ na documentação do 4.7 e testar com Jolt).
   a implementação (ordem R11 e prioridade já corretas). Traços (período, clima, Local) saem vazios.
 - A conclusão tem prioridade sobre a derrota (R12): sem derrota no Marco A, deixar um teste/TODO com referência ao AC
   15 de `scan-por-observacao.md` para o Marco B.
-- Os números (30 m, 1,2 s, 40 m, 5 s) vêm de `AjustesScan`.
+- Os números (30 m, 1,2 s, 35 m, 5 s) vêm de `AjustesScan`.
 
 ---
 

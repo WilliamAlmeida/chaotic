@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/tigrana.tscn" id="1_86n6k"]
 [ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_84ugv"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_sxkti"]
+[ext_resource type="Resource" path="res://dados/poderes/garra_cinzenta.tres" id="4_gc"]
+[ext_resource type="Resource" path="res://dados/poderes/bote_na_fumaca.tres" id="5_bf"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="6_pd"]
 
 [resource]
 script = ExtResource("3_sxkti")
@@ -22,3 +25,6 @@ elementos = Array[String](["brasa", "pedra"])
 passiva = "instinto_felino"
 passiva_nome = "Instinto Felino"
 passiva_descricao = "Após esquivar, o próximo golpe básico ou investida causa +8 de dano."
+poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_gc"), ExtResource("5_bf")])
+periodos_favoritos = Array[StringName]([&"noite"])
+climas_favoritos = Array[StringName]([&"seco", &"nublado"])
