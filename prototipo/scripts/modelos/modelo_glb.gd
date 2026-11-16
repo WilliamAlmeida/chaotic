@@ -66,6 +66,19 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 	_acao_t_anterior = 0.0
 
 
+## Animação no mundo (criatura selvagem, sem Lutador): acao = arquétipo do poder em curso, ou "" para andar/parado
+## pela velocidade horizontal.
+func animar_mundo(horizontal: Vector3, acao: String) -> void:
+	if acao != "":
+		_tocar(ANIMACAO_DA_ACAO.get(acao, "conjurar"))
+		return
+	var v := Vector2(horizontal.x, horizontal.z).length()
+	if v > 0.5:
+		_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
+	else:
+		_tocar("parado")
+
+
 func derrotar() -> void:
 	_tocar("derrota")
 

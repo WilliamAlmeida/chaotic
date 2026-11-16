@@ -19,10 +19,14 @@ var contexto: Dictionary = {}
 @onready var spawns: Node3D = $Spawns
 @onready var cenario: Node3D = $Cenario
 @onready var pontos_interesse: Node3D = $PontosInteresse
+@onready var agendador: AgendadorIA = $AgendadorIA
+## Criaturas da Região (instâncias de criatura.tscn com a espécie definida na cena; a posição na cena é a origem).
+@onready var criaturas: Node3D = $Criaturas
 
 
 func _ready() -> void:
 	_aplicar_camadas()
+	_configurar_criaturas()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	posicionar_explorador(SPAWN_PADRAO)
 
@@ -52,6 +56,25 @@ func posicionar_explorador(no: StringName) -> void:
 	var m := ponto_spawn(no)
 	explorador.teleportar(m.global_transform)
 	camera.iniciar_exploracao(explorador, m.global_rotation.y)
+
+
+## Configura cada criatura (ADR-0010 §1, §8): renasce na origem, com um gerador derivado de semente_mundo e do
+## índice (mesma semente e mesmo índice = mesma criatura). Relógio e canal de estímulos: null no Marco A.
+func _configurar_criaturas() -> void:
+	var ajustes := Dados.ajustes(&"criatura") as AjustesCriatura
+	agendador.configurar(ajustes)
+	var pontos := PackedVector3Array()
+	for p in pontos_interesse.get_children():
+		pontos.append((p as Node3D).global_position)
+	var semente: int = Jogo.estado.semente_mundo if Jogo.estado else 0
+	var i := 0
+	for no in criaturas.get_children():
+		var c := no as Criatura
+		if c == null or c.especie == null:
+			continue
+		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
+		c.configurar(c.especie, c.global_position, pontos, null, null, rng, ajustes, agendador)
+		i += 1
 
 
 func _aplicar_camadas() -> void:

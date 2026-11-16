@@ -1,12 +1,12 @@
 # Story 002: Criatura mínima (Rotina e poder espontâneo com anúncio) e ExecutorPoder
 
 > **Epic**: Exploração e Scan
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -41,18 +41,18 @@ tipados com `return` explícito.
 
 *De `ia-de-criatura.md` (AC 1 e 13) e da ADR-0010, recortados ao Marco A (sem Percepção, sem reação a estímulo):*
 
-- [ ] Uma criatura em Rotina na Região cinza (espécie da story `dados-de-cartas/story-002`) anda entre pontos de
+- [x] Uma criatura em Rotina na Região cinza (espécie da story `dados-de-cartas/story-002`) anda entre pontos de
   interesse pelo navmesh e, em 35 s sem estímulos, usa pelo menos 1 poder com anúncio de 0,6 s; o 1º uso cai entre 12 e
   20 s e os seguintes entre 20 e 35 s (`RegrasCriatura.intervalo_espontaneo` pura, testada com `rng` semeado)
-- [ ] O `ExecutorPoder` (perfil CRIATURA) emite `poder_anunciado(poder, criatura)` no **início** do anúncio e, se
+- [x] O `ExecutorPoder` (perfil CRIATURA) emite `poder_anunciado(poder, criatura)` no **início** do anúncio e, se
   interrompido, o sinal já emitido continua valendo; a recarga é `RegrasPoder.recarga` pura; nenhum estímulo é emitido
-- [ ] O `AgendadorIA` dá no máximo 1 tick por criatura por quadro, em ordem fixa por índice, com defasagem inicial
+- [x] O `AgendadorIA` dá no máximo 1 tick por criatura por quadro, em ordem fixa por índice, com defasagem inicial
   `fase = indice / N × 0,1 s`, e expõe `custo_ultimo_quadro_ms()`; `process_priority = Prioridades.IA`
-- [ ] O renascimento é semeado: com a mesma `semente_mundo` e o mesmo índice a criatura nasce igual (estado
+- [x] O renascimento é semeado: com a mesma `semente_mundo` e o mesmo índice a criatura nasce igual (estado
   `normal` fixo no Marco A) e a posição de origem é a do ponto da Região
-- [ ] O anúncio é **legível**: o `Telegrafo` existente (ou equivalente) mostra qual poder vai sair durante o 0,6 s;
+- [x] O anúncio é **legível**: o `Telegrafo` existente (ou equivalente) mostra qual poder vai sair durante o 0,6 s;
   captura retida em `production/qa/evidence/criatura-anuncio.png`
-- [ ] Nenhum `randf`/`randi` global no código novo de `scripts/mundo/`; o perfil CRIATURA do executor **não** calcula
+- [x] Nenhum `randf`/`randi` global no código novo de `scripts/mundo/`; o perfil CRIATURA do executor **não** calcula
   dano (a criatura do Marco A não ataca o Explorador)
 
 ---
@@ -112,7 +112,7 @@ acima.*
 - Integration: `prototipo/tests/integration/criatura/criatura_rotina_poder_test.gd` (existe e passa) e o teste unitário
   de `RegrasCriatura`; mais a captura retida do anúncio
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criados e passando (ver Completion Notes)
 
 ---
 
@@ -121,3 +121,8 @@ acima.*
 - Depends on: `production/epics/exploracao-e-scan/story-001-explorador-camera-regiao-cinza.md`,
   `production/epics/dados-de-cartas/story-002-conteudo-marco-a.md`
 - Unlocks: `production/epics/exploracao-e-scan/story-003-scan-por-observacao.md`
+
+## Completion Notes
+- Custo da IA medido no teste de integração: no máximo 0,914 ms por quadro com 1 criatura (teto 1,5 ms, ADR-0008).
+- Captura `production/qa/evidence/criatura-anuncio.png` conferida pelo coordenador: rótulo "Garra Cinzenta" e telegrafo no chão visíveis.
+- Pendente: sign-off de feel pelo lead e conferir o navmesh no editor.

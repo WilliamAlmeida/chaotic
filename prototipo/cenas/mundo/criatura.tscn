@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/criatura.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/mundo/cerebro_criatura.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/nucleo/poderes/executor_poder.gd" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+radius = 0.5
+height = 1.4
+
+[node name="Criatura" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("forma")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Aviso" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+font_size = 72
+outline_size = 18
+text = "Poder"
+
+[node name="CerebroCriatura" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+navigation_layers = 1
+
+[node name="ExecutorPoder" type="Node" parent="."]
+script = ExtResource("3")
+perfil = 2

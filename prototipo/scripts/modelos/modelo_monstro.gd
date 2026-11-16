@@ -127,3 +127,9 @@ func _animar_asas(l: Lutador, vivo: bool) -> void:
 		var lado := signf(asa.position.x)
 		var abertura := 0.15 if not vivo else 0.35 + 0.5 * sin(_t * ritmo)
 		asa.rotation.z = lado * abertura
+
+
+## Animação no mundo (criatura selvagem, sem Lutador). Base procedural: só gira a órbita; ModeloGlb usa os clipes.
+func animar_mundo(_horizontal: Vector3, _acao: String) -> void:
+	if orbita:
+		orbita.rotation.y += get_physics_process_delta_time() * 0.8
