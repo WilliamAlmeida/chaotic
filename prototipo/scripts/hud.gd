@@ -112,6 +112,10 @@ func _process(delta: float) -> void:
 ## Redesenha cada ornamento quando o que ele mostra muda, ou sempre enquanto anima.
 func _atualizar_ornamentos() -> void:
 	var cantico := jogador.cantico
+	# A4: sem Cântico no MVP; os painéis só aparecem com cantico_habilitado (Vertical Slice).
+	var com_cantico: bool = jogador.ajustes != null and jogador.ajustes.cantico_habilitado
+	%PainelCantico.visible = com_cantico
+	%Ritmo.visible = com_cantico
 	var cantando := jogador.cantando()
 	_redesenhar(%Relogio, ceili(tempo_restante))
 	_redesenhar(%PainelCantico, cantico.cargas, cantico.cargas > 0)

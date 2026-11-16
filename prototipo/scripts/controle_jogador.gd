@@ -55,7 +55,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if golpe_permitido(event):
 			lutador.ataque_basico()
 	elif event.is_action_pressed(&"rede_cantico"):
-		lutador.iniciar_cantico()
+		# A4: sem Cântico no MVP (cantico_habilitado nos AjustesCombate).
+		if lutador.ajustes != null and lutador.ajustes.cantico_habilitado:
+			lutador.iniciar_cantico()
 	else:
 		for i in MaoCartas.TAMANHO:
 			if event.is_action_pressed(StringName("rede_carta_%d" % (i + 1))):
