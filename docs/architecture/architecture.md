@@ -24,7 +24,7 @@
   etapa em 2026-11-16 (`production/gate-checks/2026-11-15-systems-design-to-technical-setup.md`). Erros de design
   que escaparam podem aparecer nas ADRs ou na implementação.
 - **Processo**: o usuário autorizou a escrita e pediu que nada fosse perguntado. As escolhas que cabiam a ele estão
-  marcadas **[Decidido pelo Claude (2026-11-16)]** e numeradas de D1 a D17 na tabela abaixo. Qualquer uma pode ser
+  marcadas **[Decidido pelo Claude (2026-11-16)]** e numeradas de D1 a D20 na tabela abaixo. Qualquer uma pode ser
   revista: basta citar o número.
 
 ### Decisões tomadas nesta sessão
@@ -48,6 +48,9 @@
 | D15 | **Contrato de efeito de terreno**: um objeto do cenário entra no grupo `alvo_terreno` e implementa `receber_efeito_terreno(efeito, origem) -> bool`. Vale na arena e na região | ADR-0009 |
 | D16 | Os **4 INTENT UNKNOWN** recebem um padrão provisório (detalhe em Open Questions). Cada um é um ajuste em dados, e o game-designer confirma ou troca | Open Questions |
 | D17 | A **ordem de implementação** prioriza o laço "scan → carta → luta com a carta" *(decisão do coordenador)* | Required ADRs, ordem |
+| D18 | `LocalDados.cena_arena` é um **caminho** (`@export_file`), não `PackedScene`, para o catálogo não carregar as arenas | ADR-0003 |
+| D19 | Os ajustes ficam em 8 Resources: Combate, Mao, Scan, Tempo, Criatura (inclui IA), Fluxo, Entrada, Poderes | ADR-0003, 0006, 0009, 0010 |
+| D20 | `--medir=<cenario>` no Fluxo, para medir os orçamentos com semente fixa | ADR-0004, 0008 |
 
 ---
 
