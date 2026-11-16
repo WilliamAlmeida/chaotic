@@ -60,3 +60,10 @@ Chain-of-Verification: 5 perguntas checadas, 2 delas com ferramenta (o Progress 
 busca por "Approved" nos GDDs não achou nenhum). Veredito sem alteração.
 
 A etapa continua em **Systems Design**. Um FAIL não pode ser contornado para avançar a etapa.
+
+### Dispensa do usuário (2026-11-16)
+O usuário decidiu **pular o `/design-review` individual** ("pode pular a revisão") e pediu para seguir até o
+código. Isso é uma decisão dele, tomada fora do gate, que continua com veredito FAIL. A etapa foi mudada para
+**Technical Setup** por essa decisão. Riscos aceitos:
+- erros de design individuais dos GDDs vão aparecer nas ADRs ou na implementação;
+- o `/review-all-gdds` não foi rodado de novo.
