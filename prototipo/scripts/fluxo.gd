@@ -52,6 +52,7 @@ var _partidas: Dictionary = {}
 var _tempos: Array[float] = []
 var _ultimo_jogador: ConfigLutador
 var _ultimo_local: LocalDados
+var _rng_fluxo: RandomNumberGenerator
 
 
 func _ready() -> void:
@@ -113,7 +114,6 @@ func limpar_moldura() -> void:
 
 ## Começa o jogo: simulação IA x IA direto, ou o Salão com a Pré-luta (Pasta) do protótipo.
 func iniciar() -> void:
-	randomize()
 	if _simulacoes_restantes > 0:
 		_proxima_simulacao()
 	else:
@@ -379,8 +379,9 @@ func _abrir_pre_luta() -> void:
 func _partida_padrao(jogador: ConfigLutador, local: LocalDados) -> ConfigPartida:
 	var partida := ConfigPartida.new()
 	partida.jogador = jogador
-	partida.inimigo = Dados.gerar_loadout_ia(jogador.monstro)
-	partida.local = local if local else Dados.catalogo.locais.pick_random()
+	partida.inimigo = Dados.gerar_loadout_ia(jogador.monstro, _gerador())
+	partida.local = local if local else Sorteio.escolher(Dados.catalogo.locais, _gerador()) as LocalDados
+	partida.semente = _gerador().randi()
 	partida.local_sorteado = local == null
 	return partida
 
@@ -415,9 +416,10 @@ func _proxima_simulacao() -> void:
 		return
 	_simulacoes_restantes -= 1
 	var partida := ConfigPartida.new()
-	partida.jogador = Dados.gerar_loadout_ia()
-	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro)
-	partida.local = Dados.catalogo.locais.pick_random()
+	partida.jogador = Dados.gerar_loadout_ia(null, _gerador())
+	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro, _gerador())
+	partida.local = Sorteio.escolher(Dados.catalogo.locais, _gerador()) as LocalDados
+	partida.semente = _gerador().randi()
 	partida.simulacao = true
 	iniciar_luta(partida)
 
@@ -433,6 +435,20 @@ func _imprimir_resumo() -> void:
 		for t in _tempos:
 			soma += t
 		print("Duração média: %.1fs" % (soma / _tempos.size()))
+
+
+## Gerador do Fluxo (loadouts, Local e semente de cada luta). Semente de --semente=N; sem ela,
+## do relógio, impressa para reproduzir a sessão (ADR-0005).
+func _gerador() -> RandomNumberGenerator:
+	if _rng_fluxo == null:
+		var semente := int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--semente="):
+				semente = int(arg.get_slice("=", 1))
+		if _em_simulacao:
+			print("Semente: %d" % semente)
+		_rng_fluxo = Sorteio.gerador(semente, &"fluxo")
+	return _rng_fluxo
 
 
 func _ajustes() -> AjustesFluxo:

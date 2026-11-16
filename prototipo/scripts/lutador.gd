@@ -21,8 +21,15 @@ const ALTURA_VOO_ALTO := 4.6
 const DURACAO_SUBIDA := 2.2
 const CENA_PROJETIL := preload("res://cenas/projetil.tscn")
 
-## Cartas deste lutador. Defina antes de adicionar à árvore.
+## Cartas deste lutador. Defina antes de adicionar à árvore (ou use configurar).
 var config: ConfigLutador
+## Ajustes do combate (Dados.ajustes(&"combate") se a Batalha não injetar).
+var ajustes: AjustesCombate
+## Gerador do domínio &"combate" (crítico), injetado pela Batalha. null = sem crítico (ADR-0005).
+var rng_combate: RandomNumberGenerator
+## Dano causado no round e na luta (desempate do R15).
+var dano_causado_round := 0.0
+var dano_causado_luta := 0.0
 
 var dados: MonstroDados
 var equipamento: EquipamentoDados
@@ -78,6 +85,7 @@ var _dano_ambiente := 0.0
 var _contador_texto := 0
 var _modelo: ModeloMonstro
 var _modelo_equip: Node3D
+var _rng_mao: RandomNumberGenerator
 
 @onready var mao: MaoCartas = $Mao
 @onready var cantico: Cantico = $Cantico
@@ -92,21 +100,29 @@ var _modelo_equip: Node3D
 @onready var _escudo_visual: MeshInstance3D = $EscudoVisual
 
 
+## Injeta cartas, ajustes e geradores (ADR-0005). Chamar antes de adicionar à árvore.
+func configurar(cfg: ConfigLutador, aj: AjustesCombate, rng_combate_: RandomNumberGenerator,
+		rng_mao: RandomNumberGenerator) -> void:
+	config = cfg
+	ajustes = aj
+	rng_combate = rng_combate_
+	_rng_mao = rng_mao
+
+
 func _ready() -> void:
+	if ajustes == null:
+		ajustes = Dados.ajustes(&"combate") as AjustesCombate
 	dados = config.monstro
 	equipamento = config.equipamento
 	deck = config.deck.duplicate()
-	for chave in Regras.ATRIBUTOS:
-		atributos[chave] = dados.atributo(chave)
-	elementos = dados.elementos.duplicate()
-	if equipamento:
-		for chave in equipamento.bonus_atributos:
-			if atributos.has(chave):
-				atributos[chave] += float(equipamento.bonus_atributos[chave])
-		if equipamento.elemento != "" and not elementos.has(equipamento.elemento):
-			elementos.append(equipamento.elemento)
+	# Atributos da carta escaneada + equipamento (ADR-0003): nunca da espécie.
+	atributos = config.atributos_luta()
+	elementos = config.elementos()
+	mao.rng = _rng_mao
+	mao.ajustes = ajustes
+	cantico.rng = rng_combate
 
-	_energia.iniciar(float(dados.energia))
+	_energia.iniciar(config.energia_luta())
 	_energia.esgotou.connect(_derrotar)
 	_energia.escudo_mudou.connect(func(valor: float): _escudo_visual.visible = valor > 0.0)
 	cantico.iniciar(config.cantico, dados.cargas_cantico)
@@ -136,32 +152,30 @@ func atributo(chave: String) -> float:
 	return atributos.get(chave, 0.0)
 
 func velocidade_movimento() -> float:
-	return (4.0 + atributo("agilidade") * 0.05) * passivas.mult_velocidade()
+	return Atributos.velocidade(atributo("agilidade"), ajustes) * passivas.mult_velocidade()
 
 func recarga_esquiva() -> float:
-	return maxf(0.6, 2.2 - atributo("agilidade") * 0.012) * passivas.mult_recarga_esquiva()
+	return Atributos.recarga_esquiva(atributo("agilidade"), ajustes) * passivas.mult_recarga_esquiva()
 
 ## Agilidade alta = golpes básicos mais rápidos.
 func recarga_basico() -> float:
-	return maxf(0.3, 0.62 - atributo("agilidade") * 0.0035)
+	return Atributos.recarga_basico(atributo("agilidade"), ajustes)
 
 func mult_recarga() -> float:
-	return maxf(0.4, 1.0 - atributo("mente") * 0.004)
+	return Atributos.mult_recarga(atributo("mente"), ajustes)
 
 func mult_cantico() -> float:
-	var m := 0.7 + atributo("mente") / 200.0
-	if cantico.dados and cantico.dados.faccao == dados.faccao:
-		m *= 1.15
-	return m
+	var mesma := cantico.dados != null and cantico.dados.faccao == dados.faccao
+	return Atributos.forca_cantico(atributo("mente"), mesma, ajustes)
 
 func chance_critico() -> float:
-	return atributo("animo") * 0.002
+	return Atributos.chance_critico(atributo("animo"), ajustes)
 
 func resistencia_atordoar() -> float:
-	return clampf(atributo("animo") * 0.004, 0.0, 0.6)
+	return Atributos.resistencia_atordoar(atributo("animo"), ajustes)
 
 func dano_basico() -> float:
-	return 4.0 + atributo("forca") * 0.05
+	return Atributos.dano_basico(atributo("forca"), ajustes)
 
 
 # =====================================================================
@@ -216,15 +230,29 @@ func modificar_dano_causado(valor: float, ataque: PoderDados) -> float:
 	return passivas.dano_causado(valor, ataque)
 
 
-## Ânimo alto = mais críticos (o Combate aplica o x1,5).
-func rolar_critico() -> bool:
-	return randf() < chance_critico()
+## Passiva de dano recebido (sem o mínimo e sem escudo; o Combate aplica a ordem do R2).
+func passiva_dano_recebido(valor: float, ataque: PoderDados) -> float:
+	return passivas.dano_recebido(valor, ataque)
 
 
-## Retorna o dano que realmente chega à Energia (o escudo absorve primeiro).
-func modificar_dano_recebido(valor: float, ataque: PoderDados) -> float:
-	valor = maxf(1.0, passivas.dano_recebido(valor, ataque))
+## O escudo absorve primeiro; retorna o que chega à Energia.
+func absorver_escudo(valor: float) -> float:
 	return _energia.absorver(valor)
+
+
+## Retorna o dano que realmente chega à Energia (passiva, mínimo antes do escudo, escudo).
+func modificar_dano_recebido(valor: float, ataque: PoderDados) -> float:
+	valor = maxf(ajustes.dano_minimo, passivas.dano_recebido(valor, ataque))
+	return _energia.absorver(valor)
+
+
+## Começo de round (ou round refeito): mão e monte reiniciam com o gerador &"mao_x" (R1, R15).
+func iniciar_round(atraso_mao: float) -> void:
+	dano_causado_round = 0.0
+	if mao.compra.is_empty() and mao.descarte.is_empty() and mao.slots.count(null) == MaoCartas.TAMANHO:
+		mao.iniciar(deck, atraso_mao)
+	else:
+		mao.reiniciar(atraso_mao)
 
 
 func mult_elemental(ataque: PoderDados) -> float:
@@ -235,7 +263,9 @@ func condicao_garantida(ataque: PoderDados) -> bool:
 	return passivas.condicao_garantida(ataque)
 
 
-func registrar_acerto(ataque: PoderDados) -> void:
+func registrar_acerto(ataque: PoderDados, dano := 0.0) -> void:
+	dano_causado_round += dano
+	dano_causado_luta += dano
 	combo = combo + 1 if _combo_t > 0.0 else 1
 	_combo_t = JANELA_COMBO
 	passivas.ao_acertar(ataque)
@@ -465,7 +495,7 @@ func atordoar(duracao: float) -> void:
 
 func empurrar(vetor: Vector3) -> void:
 	vetor.y = 0.0
-	var fator := clampf(1.0 - atributo("forca") * 0.005, 0.3, 1.0) * passivas.mult_empurrao()
+	var fator := Atributos.fator_empurrao(atributo("forca"), ajustes) * passivas.mult_empurrao()
 	_empurrao += vetor * fator
 	passivas.ao_ser_empurrado(vetor)
 
@@ -493,7 +523,9 @@ func mostrar_texto(texto: String, cor: Color, tamanho := 60) -> void:
 		return
 	_contador_texto = (_contador_texto + 1) % 3
 	var altura := 2.6 * escala + _contador_texto * 0.55
-	Efeitos.texto(get_parent(), global_position + Vector3(randf_range(-0.4, 0.4), altura, 0), texto, cor, tamanho)
+	# Deslocamento lateral pelo contador (sem sorteio: a lógica da luta não usa RNG global).
+	var lateral := (_contador_texto - 1) * 0.35
+	Efeitos.texto(get_parent(), global_position + Vector3(lateral, altura, 0), texto, cor, tamanho)
 
 
 func cor_ataque(atk: PoderDados) -> Color:

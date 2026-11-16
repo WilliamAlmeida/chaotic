@@ -7,12 +7,12 @@ signal terminou(vitoria_jogador: bool, detalhes: Dictionary)
 signal pediu_revanche
 signal pediu_menu
 
-const DURACAO_MAXIMA := 180.0
-const DANO_LAVA_POR_SEGUNDO := 9.0
 const CENA_LUTADOR := preload("res://cenas/lutador.tscn")
 
 ## Defina antes de adicionar à árvore.
 var config: ConfigPartida
+## Ajustes do combate (round, lava, vento, iniciativa e fórmulas). ADR-0003.
+var ajustes: AjustesCombate
 
 var arena: Arena
 var jogador: Lutador
@@ -22,6 +22,9 @@ var em_andamento := false
 
 var _vento_t := 7.0
 var _encerrada := false
+## Um gerador por domínio, da semente da luta (ADR-0005). Lado A = jogador, lado B = inimigo.
+var _rng_combate: RandomNumberGenerator
+var _rng_arena: RandomNumberGenerator
 
 @onready var camera: CameraOrbita = $Camera
 @onready var hud: Hud = $Hud
@@ -32,8 +35,13 @@ func _ready() -> void:
 	add_child(arena)
 	move_child(arena, 0)
 
-	jogador = _criar_lutador(config.jogador, $InicioJogador, not config.simulacao)
-	inimigo = _criar_lutador(config.inimigo, $InicioInimigo, false)
+	if ajustes == null:
+		ajustes = Dados.ajustes(&"combate") as AjustesCombate
+	_rng_combate = Sorteio.gerador(config.semente, &"combate")
+	_rng_arena = Sorteio.gerador(config.semente, &"arena")
+	# O lado A é instanciado antes do B (ordem de física estável).
+	jogador = _criar_lutador(config.jogador, $InicioJogador, not config.simulacao, Sorteio.gerador(config.semente, &"mao_a"))
+	inimigo = _criar_lutador(config.inimigo, $InicioInimigo, false, Sorteio.gerador(config.semente, &"mao_b"))
 	jogador.alvo = inimigo
 	inimigo.alvo = jogador
 	jogador.derrotado.connect(_on_derrotado)
@@ -41,17 +49,17 @@ func _ready() -> void:
 	camera.iniciar(jogador, inimigo)
 
 	if config.simulacao:
-		_criar_ia(jogador)
+		_criar_ia(jogador, Sorteio.gerador(config.semente, &"ia_a"))
 	else:
 		var controle := ControleJogador.new()
 		controle.name = "Controle"
 		controle.camera = camera
 		jogador.add_child(controle)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_criar_ia(inimigo)
+	_criar_ia(inimigo, Sorteio.gerador(config.semente, &"ia_b"))
 
 	hud.configurar(jogador, inimigo, config.local)
-	hud.tempo_restante = DURACAO_MAXIMA
+	hud.tempo_restante = ajustes.duracao_round
 	hud.revanche.connect(pediu_revanche.emit)
 	hud.menu.connect(pediu_menu.emit)
 	_intro()
@@ -71,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if not em_andamento:
 		return
 	tempo += delta
-	hud.tempo_restante = DURACAO_MAXIMA - tempo
+	hud.tempo_restante = ajustes.duracao_round - tempo
 	for l: Lutador in [jogador, inimigo]:
 		if not l.vivo():
 			continue
@@ -79,20 +87,26 @@ func _physics_process(delta: float) -> void:
 		# Quem voa passa por cima de lava e água.
 		l.mult_velocidade_ambiente = 0.55 if perigo == "agua" and not l.dados.voa else 1.0
 		if perigo == "lava" and l.is_on_floor() and not l.dados.voa:
-			l.receber_dano_ambiente(DANO_LAVA_POR_SEGUNDO * delta)
+			l.receber_dano_ambiente(ajustes.dano_lava_por_segundo * delta)
 		# Capim alto e névoa escondem quem não está atacando.
 		l.escondido = perigo in ["mato", "nevoa"] and l.acao_atual() == "" and not l.cantando() and not l.no_alto()
 	if config.local.vento:
 		_vento_t -= delta
 		if _vento_t <= 0.0:
-			_vento_t = randf_range(6.0, 9.0)
-			var ang := randf() * TAU
+			_vento_t = _rng_arena.randf_range(ajustes.vento_intervalo_min, ajustes.vento_intervalo_max)
+			var ang := _rng_arena.randf() * TAU
 			var dir := Vector3(cos(ang), 0.0, sin(ang))
-			jogador.empurrar(dir * 16.0)
-			inimigo.empurrar(dir * 16.0)
+			jogador.empurrar(dir * ajustes.vento_impulso)
+			inimigo.empurrar(dir * ajustes.vento_impulso)
 			hud.banner("Rajada de vento!", 1.0)
-	if tempo >= DURACAO_MAXIMA:
-		_finalizar(jogador.energia / jogador.energia_max >= inimigo.energia / inimigo.energia_max, "tempo")
+	if tempo >= ajustes.duracao_round:
+		# Desempate único do R15 (fração de Energia, dano no round, dano na luta, sorteio da semente).
+		var vence_jogador := Combate.vence_a_por_tempo(
+			jogador.energia / jogador.energia_max, inimigo.energia / inimigo.energia_max,
+			jogador.dano_causado_round, inimigo.dano_causado_round,
+			jogador.dano_causado_luta, inimigo.dano_causado_luta,
+			Sorteio.gerador(config.semente, &"desempate"))
+		_finalizar(vence_jogador, "tempo")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -119,8 +133,8 @@ func _intro() -> void:
 	var jogador_primeiro := jogador.atributo(attr) >= inimigo.atributo(attr)
 	var quem := jogador.nome if jogador_primeiro else inimigo.nome
 	hud.banner("Iniciativa (%s): %s" % [Regras.ATRIBUTOS[attr], quem], 2.0)
-	jogador.mao.iniciar(jogador.deck, 0.0 if jogador_primeiro else 2.5)
-	inimigo.mao.iniciar(inimigo.deck, 2.5 if jogador_primeiro else 0.0)
+	jogador.iniciar_round(0.0 if jogador_primeiro else ajustes.atraso_iniciativa)
+	inimigo.iniciar_round(ajustes.atraso_iniciativa if jogador_primeiro else 0.0)
 	await _esperar(2.0)
 
 	jogador.revelar_equipamento()
@@ -166,12 +180,13 @@ func _finalizar(vitoria: bool, motivo: String) -> void:
 
 
 func _esperar(segundos: float) -> void:
-	await get_tree().create_timer(segundos, false).timeout
+	# Timer no passo de física: a intro dura o mesmo número de ticks em toda execução (determinismo).
+	await get_tree().create_timer(segundos, false, true).timeout
 
 
-func _criar_lutador(cfg: ConfigLutador, inicio: Marker3D, do_jogador: bool) -> Lutador:
+func _criar_lutador(cfg: ConfigLutador, inicio: Marker3D, do_jogador: bool, rng_mao: RandomNumberGenerator) -> Lutador:
 	var l: Lutador = CENA_LUTADOR.instantiate()
-	l.config = cfg
+	l.configurar(cfg, ajustes, _rng_combate, rng_mao)
 	l.name = "Jogador" if inicio.name == "InicioJogador" else "Inimigo"
 	l.e_jogador = do_jogador
 	l.local = config.local
@@ -182,8 +197,9 @@ func _criar_lutador(cfg: ConfigLutador, inicio: Marker3D, do_jogador: bool) -> L
 	return l
 
 
-func _criar_ia(l: Lutador) -> void:
+func _criar_ia(l: Lutador, rng: RandomNumberGenerator) -> void:
 	var ia := ControleIA.new()
+	ia.rng = rng
 	ia.name = "Controle"
 	ia.arena = arena
 	l.add_child(ia)

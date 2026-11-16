@@ -1,12 +1,12 @@
 # Story 001: Atributos puros, Lutador lê a ScanDados e RNG injetado na luta
 
 > **Epic**: Luta com a carta escaneada
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: 2026-11-16
-> **Last Updated**: —
+> **Last Updated**: 2026-11-16
 
 ## Context
 
@@ -41,21 +41,21 @@ só se for criada a base `ControleLutador` (ver Out of Scope).
 *De `atributos-e-estado.md`, `combate-na-rede.md` e `dados-de-cartas.md`, recortados ao que o Marco A exige (Teste de Ânimo,
 bônus de traço e Cântico ficam como estão ou desligados):*
 
-- [ ] `Atributos.derivados(scan, ajustes)` devolve cada derivado da tabela de Formulas para Agilidade, Força, Mente e
+- [x] `Atributos.derivados(scan, ajustes)` devolve cada derivado da tabela de Formulas para Agilidade, Força, Mente e
   Ânimo em 0, 50 e 100, com os limites `clamp`/`max` valendo nos extremos (AC 2); com equipamento de +10 Força o lutador
   começa com `Força_carta + 10` (AC 1); o fator do estado da carta é 0,7 / 1,0 / 1,1 (A3), sem teto no atributo (D16)
-- [ ] `Combate.calcular_dano(ctx, rng)` reproduz os casos numéricos do GDD: 17 de dano sem escudo (AC 6), 15,5 com escudo
+- [x] `Combate.calcular_dano(ctx, rng)` reproduz os casos numéricos do GDD: 17 de dano sem escudo (AC 6), 15,5 com escudo
   10 e crítico (AC 7), 19,25 com `f_clima` 1,25 (AC 14), e o mínimo de 1 **antes** do escudo, absorvido por ele (AC 13,
   R2); o impulso de empurrar 6 contra Força 40 é 16,8 m/s (±0,1) (AC 9)
-- [ ] O `Lutador` e a `ConfigLutador` leem os atributos da `ScanDados`: duas `ScanDados` da mesma espécie com Força 30 e
+- [x] O `Lutador` e a `ConfigLutador` leem os atributos da `ScanDados`: duas `ScanDados` da mesma espécie com Força 30 e
   Força 90 produzem derivados diferentes e dano diferente contra o mesmo alvo (prova de que o atributo capturado muda o
   resultado)
-- [ ] `batalha`, `lutador`, `controle_ia`, `perigo` e `dados` deixam de chamar `randf`/`randi`/`randomize`/`shuffle`/
+- [x] `batalha`, `lutador`, `controle_ia`, `perigo` e `dados` deixam de chamar `randf`/`randi`/`randomize`/`shuffle`/
   `pick_random`; os geradores vêm de `Sorteio.gerador(config.semente, dominio)` e são injetados por `configurar(...)`;
   uma varredura nesses arquivos falha se um chamado global reaparecer
-- [ ] **Determinismo**: duas execuções de `--simular=N` com a mesma semente dão o mesmo resultado em todas as lutas (e
+- [x] **Determinismo**: duas execuções de `--simular=N` com a mesma semente dão o mesmo resultado em todas as lutas (e
   o desempate do R15 dá o mesmo vencedor), no 4.7.2 com Jolt; `--autoteste` roda sem erro
-- [ ] A mão e o monte reiniciam a cada round e no round refeito, com o gerador `&"mao_x"` (R1, `TR-mao-002`)
+- [x] A mão e o monte reiniciam a cada round e no round refeito, com o gerador `&"mao_x"` (R1, `TR-mao-002`)
 
 ---
 
@@ -112,7 +112,7 @@ acima.*
 - Logic: testes em `prototipo/tests/unit/atributos/`, `prototipo/tests/unit/combate/` e
   `prototipo/tests/integration/combate/`, que existem e passam
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criados e passando (143 testes, 0 falhas; `--simular=3 --semente=99` com `--fixed-fps 60` deu as mesmas 3 lutas em duas execuções)
 
 ---
 
@@ -122,3 +122,22 @@ acima.*
   `production/epics/dados-de-cartas/story-001-tipos-de-dados-e-api-dados.md`,
   `production/epics/pasta-e-salao/story-001-pasta-logica.md`
 - Unlocks: `production/epics/luta-com-carta/story-002-novato-melhor-de-3-e-resultado.md`
+
+---
+
+## Completion Notes
+
+**Concluída em**: 2026-11-16
+
+- Novo: `scripts/nucleo/atributos.gd`, `contexto_dano.gd`, `resultado_dano.gd`; `scripts/combate.gd` movido (com o `.uid`)
+  para `scripts/nucleo/combate.gd`, com `calcular_dano(ctx, rng)`, `impulso_empurrao(...)` e `vence_a_por_tempo(...)`
+  (desempate do R15) puros. Coeficientes das fórmulas em `AjustesCombate` (defaults = valores do GDD).
+- `Batalha` cria os geradores `&"combate"`, `&"mao_a"`, `&"mao_b"`, `&"ia_a"`, `&"ia_b"`, `&"arena"` (e `&"desempate"`)
+  de `config.semente` e injeta por `Lutador.configurar(...)` e `ControleIA.rng`; timers da intro no passo de física.
+- `Fluxo` aceita `--semente=N` (sem ela, semente do relógio, impressa no modo simulação).
+- **Desvio do manifest**: `ConfigLutador.monstro` continua `MonstroDados` (espécie: modelo, passiva, elementos); os
+  atributos e a Energia vêm de `ConfigLutador.scan`. Loadouts sem carta (protótipo/simulação) recebem uma `ScanDados`
+  "normal" por `ConfigLutador.scan_da_especie` na montagem, não na luta. Renomear o campo fica para a ADR-0011.
+- **Mudança de comportamento**: o empurrão base e o do efeito "empurrar" agora saem num impulso só (mesma soma).
+- Fora: números da IA de duelista (chances, tempos) ainda fixos em `controle_ia.gd` (vão para `AjustesCriatura`);
+  `f_clima` fica 1,0 até as arenas vivas (Marco C); melhor de 3 / round refeito chamam `Lutador.iniciar_round` na story-002.

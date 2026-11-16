@@ -87,14 +87,21 @@ func para_pasta() -> CatalogoPasta:
 
 
 ## Loadout completo e aleatório para a IA (ou para as simulações).
-func gerar_loadout_ia(excluir: MonstroDados = null) -> ConfigLutador:
+## Sorteia com o gerador dado (ADR-0005); sem gerador, usa um fixo (semente 0).
+func gerar_loadout_ia(excluir: MonstroDados = null, rng: RandomNumberGenerator = null) -> ConfigLutador:
+	if rng == null:
+		rng = Sorteio.gerador(0, &"loadout_ia")
 	var opcoes := catalogo.monstros.filter(func(m): return m != excluir)
-	var monstro: MonstroDados = opcoes.pick_random()
+	var monstro: MonstroDados = Sorteio.escolher(opcoes, rng)
 	# Prefere o Cântico da própria facção (ganha +15%), mas às vezes arrisca outro.
 	var da_faccao := catalogo.canticos.filter(func(c): return c.faccao == monstro.faccao)
 	var cfg := ConfigLutador.new()
 	cfg.monstro = monstro
-	cfg.equipamento = catalogo.equipamentos.pick_random()
-	cfg.cantico = da_faccao.pick_random() if not da_faccao.is_empty() and randf() < 0.75 else catalogo.canticos.pick_random()
+	cfg.scan = ConfigLutador.scan_da_especie(monstro)
+	cfg.equipamento = Sorteio.escolher(catalogo.equipamentos, rng)
+	if not da_faccao.is_empty() and rng.randf() < 0.75:
+		cfg.cantico = Sorteio.escolher(da_faccao, rng)
+	else:
+		cfg.cantico = Sorteio.escolher(catalogo.canticos, rng)
 	cfg.deck = deck_sugerido(monstro)
 	return cfg

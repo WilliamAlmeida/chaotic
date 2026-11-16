@@ -7,6 +7,8 @@ const TAMANHO_SEQUENCIA := 4
 const TECLAS := ["mover_frente", "mover_esq", "mover_tras", "mover_dir"]
 
 var dados: CanticoDados
+## Gerador da luta, injetado pelo Lutador (ADR-0005). null = sequência fixa.
+var rng: RandomNumberGenerator
 var cargas := 0
 var cargas_max := 0
 var sequencia: Array[String] = []
@@ -32,7 +34,7 @@ func comecar(mente: float) -> void:
 	limite = 2.6 + mente * 0.01
 	sequencia.clear()
 	for i in TAMANHO_SEQUENCIA:
-		sequencia.append(TECLAS.pick_random())
+		sequencia.append(String(Sorteio.escolher(TECLAS, rng)) if rng else String(TECLAS[i % TECLAS.size()]))
 
 
 func gastar_carga() -> void:

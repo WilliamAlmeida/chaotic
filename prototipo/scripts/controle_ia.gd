@@ -15,6 +15,8 @@ const MARGEM_RAPIDO := 12.0
 const DISTANCIA_KITING := 10.0
 
 var arena: Arena
+## Gerador do domínio &"ia_a"/&"ia_b", injetado pela Batalha (ADR-0005).
+var rng: RandomNumberGenerator
 
 var _pensar_t := 0.6
 var _lateral := 1.0
@@ -28,6 +30,8 @@ var _cobertura_t := 0.0
 
 
 func _init() -> void:
+	if rng == null:
+		rng = Sorteio.gerador(0, &"ia")
 	# Roda antes do Lutador: a direção decidida neste quadro já vale para o movimento dele.
 	process_physics_priority = -1
 
@@ -54,13 +58,13 @@ func _physics_process(delta: float) -> void:
 	_cobertura_t = maxf(0.0, _cobertura_t - delta)
 	_lateral_t -= delta
 	if _lateral_t <= 0.0:
-		_lateral_t = randf_range(1.2, 2.8)
-		_lateral = [-1.0, 1.0].pick_random() if _rapido() else [-1.0, 0.0, 1.0].pick_random()
+		_lateral_t = rng.randf_range(1.2, 2.8)
+		_lateral = float(Sorteio.escolher([-1.0, 1.0] if _rapido() else [-1.0, 0.0, 1.0], rng))
 
 	_checar_esquiva(dist)
 	_pensar_t -= delta
 	if _pensar_t <= 0.0 and lutador.pode_agir():
-		_pensar_t = randf_range(0.6, 1.3) * (0.85 if _rapido() else 1.0)
+		_pensar_t = rng.randf_range(0.6, 1.3) * (0.85 if _rapido() else 1.0)
 		if ve_alvo:
 			_decidir(dist)
 
@@ -149,7 +153,7 @@ func _alcance_desejado() -> float:
 func _decidir(dist: float) -> void:
 	var alvo := lutador.alvo
 	# Voador sobe quando o inimigo encosta (fica fora de golpes de área e investidas).
-	if lutador.dados.voa and dist < 4.5 and not lutador.no_alto() and randf() < 0.6:
+	if lutador.dados.voa and dist < 4.5 and not lutador.no_alto() and rng.randf() < 0.6:
 		lutador.pular()
 		return
 	if lutador.cantico.pode_iniciar():
@@ -157,11 +161,11 @@ func _decidir(dist: float) -> void:
 		if cantico.tipo == "cura" and lutador.energia < lutador.energia_max * 0.45 and dist > 7.0:
 			lutador.iniciar_cantico()
 			return
-		if cantico.tipo == "dano" and dist < cantico.alcance * 0.8 and randf() < 0.25:
+		if cantico.tipo == "dano" and dist < cantico.alcance * 0.8 and rng.randf() < 0.25:
 			lutador.iniciar_cantico()
 			return
 		if cantico.tipo == "escudo" and lutador.escudo <= 0.0 and lutador.energia < lutador.energia_max * 0.75 \
-				and dist > 5.0 and randf() < 0.35:
+				and dist > 5.0 and rng.randf() < 0.35:
 			lutador.iniciar_cantico()
 			return
 
@@ -176,7 +180,7 @@ func _decidir(dist: float) -> void:
 		# Não atira em pilar: precisa de linha de visão.
 		if atk.arquetipo == "projetil" and arena and not arena.linha_livre(lutador.centro(), alvo.centro()):
 			continue
-		var nota := atk.custo + randf() * 2.0
+		var nota := atk.custo + rng.randf() * 2.0
 		if atk.condicao and atk.condicao.avaliar(lutador, alvo):
 			nota += 3.0
 		if alvo.cantando():
@@ -230,7 +234,7 @@ func _checar_esquiva(dist: float) -> void:
 	var alvo := lutador.alvo
 	if _reacao_t <= 0.0 and alvo.acao_atual() in ["investida", "salto", "basico"] and dist < 6.0:
 		_reacao_t = 0.8
-		if randf() < chance * (1.3 if _rapido() else 0.8):
+		if rng.randf() < chance * (1.3 if _rapido() else 0.8):
 			var para_alvo := (alvo.global_position - lutador.global_position).normalized()
 			var lado := Vector3(-para_alvo.z, 0.0, para_alvo.x) * _lateral
 			lutador.esquivar(lado - para_alvo * 0.5)
@@ -242,7 +246,7 @@ func _checar_esquiva(dist: float) -> void:
 			continue
 		if proj.global_position.distance_to(lutador.centro()) < 6.0:
 			proj.set_meta("ia_viu", true)
-			if randf() < chance:
-				var lado := proj.direcao.cross(Vector3.UP).normalized() * (1.0 if randf() < 0.5 else -1.0)
+			if rng.randf() < chance:
+				var lado := proj.direcao.cross(Vector3.UP).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
 				lutador.esquivar(lado)
 				return

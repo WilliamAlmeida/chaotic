@@ -1,23 +1,58 @@
 class_name Combate
 extends RefCounted
-## Regras de dano herdadas do card game:
-##   dano = base + bônus de cada elemento que o atacante possui (+ bônus do Local)
-##   Condições (Desafio/Teste/Falha) ficam em CondicaoDados.
-
-const EMPURRAO_BASE := 3.0
-## O "valor" de empurrar nas cartas é uma força de 1 a 10; vira impulso em m/s.
-const ESCALA_EMPURRAO := 3.0
+## Regras de dano da luta (design/gdd/combate-na-rede.md, Formulas; ADR-0003 e ADR-0005).
+## calcular_dano, impulso_empurrao e vence_a_por_tempo são puras: Ajustes e gerador por parâmetro.
+## aplicar_ataque monta o contexto a partir dos lutadores e aplica o resultado nos nós.
 
 
-static func dano_elemental(ataque: PoderDados, atacante: Lutador, local: LocalDados) -> float:
+## Σ (bonus_elemento[e] + modificador_local[e]) para cada elemento do poder que o atacante possui.
+static func elemental(ataque: PoderDados, elementos: Array[String], local: LocalDados) -> float:
 	var total := 0.0
-	for el in ataque.bonus_elemento:
-		if not atacante.elementos.has(el):
+	for el: String in ataque.bonus_elemento:
+		if not elementos.has(el):
 			continue
 		total += ataque.bonus_elemento[el]
 		if local:
 			total += local.modificadores.get(el, 0)
 	return total
+
+
+## dano_golpe = absorver_escudo(max(1, passiva_recebido(critico(passiva_causado(
+##     dano_base + elemental × f_clima × mult_elemental_passiva + dano_extra_condicao)))))
+## O crítico usa o gerador dado (null = sem crítico).
+static func calcular_dano(ctx: ContextoDano, rng: RandomNumberGenerator) -> ResultadoDano:
+	var aj: AjustesCombate = ctx.ajustes if ctx.ajustes else AjustesCombate.new()
+	var x: float = ctx.dano_base + ctx.elemental * ctx.f_clima * ctx.mult_elemental_passiva + ctx.dano_extra_condicao
+	if ctx.passiva_causado.is_valid():
+		x = ctx.passiva_causado.call(x)
+	var r := ResultadoDano.new()
+	r.critico = rng != null and ctx.chance_critico > 0.0 and Sorteio.chance(ctx.chance_critico, rng)
+	if r.critico:
+		x *= aj.mult_critico
+	if ctx.passiva_recebido.is_valid():
+		x = ctx.passiva_recebido.call(x)
+	r.dano = maxf(aj.dano_minimo, x)
+	r.absorvido = minf(maxf(ctx.escudo, 0.0), r.dano)
+	r.na_energia = r.dano - r.absorvido
+	return r
+
+
+## impulso = (base + efeito_valor × escala) × clamp(1 − Força_alvo × k; min; 1) × mult_passiva (m/s).
+static func impulso_empurrao(efeito_valor: float, forca_alvo: float, mult_passiva: float, aj: AjustesCombate) -> float:
+	return (aj.empurrao_base + efeito_valor * aj.escala_empurrao) * Atributos.fator_empurrao(forca_alvo, aj) * mult_passiva
+
+
+## Desempate único do fim por tempo (R15): fração de Energia, dano no round, dano na luta e, por último,
+## o sorteio com o gerador da luta. true = vence o lado A.
+static func vence_a_por_tempo(fracao_a: float, fracao_b: float, round_a: float, round_b: float,
+		luta_a: float, luta_b: float, rng: RandomNumberGenerator) -> bool:
+	if not is_equal_approx(fracao_a, fracao_b):
+		return fracao_a > fracao_b
+	if not is_equal_approx(round_a, round_b):
+		return round_a > round_b
+	if not is_equal_approx(luta_a, luta_b):
+		return luta_a > luta_b
+	return Sorteio.chance(0.5, rng)
 
 
 static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador, local: LocalDados) -> void:
@@ -27,7 +62,12 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 		alvo.mostrar_texto("Esquivou!", Color(0.85, 0.85, 0.85))
 		return
 
-	var dano := ataque.dano_base + dano_elemental(ataque, atacante, local) * atacante.mult_elemental(ataque)
+	var aj: AjustesCombate = atacante.ajustes
+	var ctx := ContextoDano.new()
+	ctx.ajustes = aj
+	ctx.dano_base = ataque.dano_base
+	ctx.elemental = elemental(ataque, atacante.elementos, local)
+	ctx.mult_elemental_passiva = atacante.mult_elemental(ataque)
 	var cond := ataque.condicao
 	var efeito := ""
 	var valor_efeito := 0.0
@@ -36,17 +76,18 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 		valor_efeito = cond.efeito_valor
 		atacante.mostrar_texto(str(CondicaoDados.NOMES.get(cond.tipo, "")) + "!", Color(0.5, 1.0, 0.5), 44)
 		if efeito == "dano_extra":
-			dano += valor_efeito
+			ctx.dano_extra_condicao = valor_efeito
+	ctx.chance_critico = atacante.chance_critico()
+	ctx.escudo = alvo.escudo
+	ctx.passiva_causado = atacante.modificar_dano_causado.bind(ataque)
+	ctx.passiva_recebido = alvo.passiva_dano_recebido.bind(ataque)
 
-	dano = atacante.modificar_dano_causado(dano, ataque)
-	var critico := atacante.rolar_critico()
-	if critico:
-		dano *= 1.5
-	var final := alvo.modificar_dano_recebido(dano, ataque)
+	var res := calcular_dano(ctx, atacante.rng_combate)
+	var final := alvo.absorver_escudo(res.dano)
 	alvo.receber_dano(final, atacante)
-	atacante.registrar_acerto(ataque)
+	atacante.registrar_acerto(ataque, final)
 	if final > 0.0:
-		if critico:
+		if res.critico:
 			alvo.mostrar_texto("CRÍTICO %d" % roundi(final), Color(1.0, 0.35, 0.3), 80)
 		else:
 			alvo.mostrar_texto("%d" % roundi(final), Color(1.0, 0.95, 0.9))
@@ -54,13 +95,13 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 	var dir := alvo.global_position - atacante.global_position
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
-	alvo.empurrar(dir * EMPURRAO_BASE)
+	# O empurrão base e o do efeito "empurrar" saem num impulso só (fórmula impulso_empurrao).
+	var valor_empurrar := valor_efeito if efeito == "empurrar" else 0.0
+	alvo.empurrar(dir * (aj.empurrao_base + valor_empurrar * aj.escala_empurrao))
 
 	match efeito:
 		"atordoar":
 			alvo.atordoar(valor_efeito)
-		"empurrar":
-			alvo.empurrar(dir * valor_efeito * ESCALA_EMPURRAO)
 		"cura":
 			atacante.curar(valor_efeito)
 		"roubar_carga":
