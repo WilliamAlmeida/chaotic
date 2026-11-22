@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario/arena.gd" id="1_arena"]
+[ext_resource type="Shader" path="res://shaders/cenario_chao.gdshader" id="2_chao"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/obstaculo.tscn" id="3_obstaculo"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/perigo.tscn" id="4_perigo"]
+[ext_resource type="Script" path="res://scripts/cenario/espalha_props.gd" id="5_esp"]
+[ext_resource type="Script" path="res://scripts/cenario/relevo.gd" id="6_relevo"]
+[ext_resource type="Script" path="res://scripts/cenario/prop_cenario.gd" id="7_prop"]
+[ext_resource type="Script" path="res://scripts/cenario/flutuador.gd" id="8_flut"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/particulas_ambiente.tscn" id="9_part"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Ceu_material"]
+sky_top_color = Color(0.22, 0.28, 0.45, 1)
+sky_horizon_color = Color(0.86, 0.72, 0.56, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.15, 0.16, 0.2, 1)
+ground_horizon_color = Color(0.7, 0.62, 0.55, 1)
+
+[sub_resource type="Sky" id="Ceu"]
+sky_material = SubResource("Ceu_material")
+
+[sub_resource type="Environment" id="Ambiente"]
+background_mode = 2
+sky = SubResource("Ceu")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.76, 0.9, 1)
+ambient_light_energy = 0.45
+glow_intensity = 0.7
+fog_light_color = Color(0.7, 0.66, 0.66, 1)
+fog_density = 0.0016
+fog_sky_affect = 0.2
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+
+[sub_resource type="CylinderShape3D" id="Forma_chao"]
+height = 1.0
+radius = 21.5
+
+[sub_resource type="ShaderMaterial" id="Material_chao"]
+render_priority = 0
+shader = ExtResource("2_chao")
+shader_parameter/cor = Color(0.25, 0.27, 0.33, 1)
+shader_parameter/cor_b = Color(0.3, 0.32, 0.38, 1)
+shader_parameter/cor_junta = Color(0.15, 0.17, 0.2, 1)
+shader_parameter/cor_lateral = Color(0.25, 0.27, 0.32, 1)
+shader_parameter/cor_limite = Color(0.3, 0.9, 1, 1)
+shader_parameter/emissao_limite = 1.4
+shader_parameter/cor_fora = Color(0.22, 0.24, 0.28, 1)
+shader_parameter/manchas = 0.15
+shader_parameter/grade = 1.0
+shader_parameter/tamanho_grade = 2.5
+shader_parameter/cor_linha = Color(0.25, 0.65, 0.85, 1)
+shader_parameter/emissao_linha = 0.7
+shader_parameter/aneis = 1.0
+shader_parameter/raios_aneis = Vector2(8, 15)
+shader_parameter/emblema = 1.0
+shader_parameter/cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[sub_resource type="CylinderMesh" id="Malha_chao"]
+top_radius = 21.5
+bottom_radius = 22.5
+height = 1.0
+
+[node name="CentralDaRede" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9396926, 0.2801665, -0.1961747, 0, 0.5735764, 0.819152, 0.3420201, -0.7697511, 0.5389855, 0, 0, 0)
+light_color = Color(1, 0.97, 0.93, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Chao" type="StaticBody3D" parent="."]
+
+[node name="Colisao" type="CollisionShape3D" parent="Chao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("Forma_chao")
+
+[node name="Malha" type="MeshInstance3D" parent="Chao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+material_override = SubResource("Material_chao")
+mesh = SubResource("Malha_chao")
+
+[node name="Borda" type="Node3D" parent="."]
+
+[node name="Barreiras" type="MultiMeshInstance3D" parent="Borda"]
+script = ExtResource("5_esp")
+forma = "barreira"
+quantidade = 25
+raio_min = 22.5
+raio_max = 22.55
+semente = 31
+em_anel = true
+orientacao = 1
+deslocamento_y = -0.5
+escala_min = 1.9
+escala_max = 1.9
+altura_min = 0.95
+altura_max = 0.95
+cor_a = Color(0.75, 0.78, 0.85, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 3.0
+variacao_cor = 0.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+seguir_relevo = false
+
+[node name="Paisagem" type="Node3D" parent="."]
+
+[node name="Relevo" type="MeshInstance3D" parent="Paisagem"]
+script = ExtResource("6_relevo")
+semente = 29
+faixa_plana = 30.0
+ruido_amplitude = 0.6
+ruido_escala = 40.0
+ruido_distancia = 2.0
+cor_baixa = Color(0.26, 0.28, 0.33, 1)
+cor_alta = Color(0.3, 0.32, 0.38, 1)
+cor_encosta = Color(0.2, 0.22, 0.27, 1)
+altura_cor_alta = 6.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Estadio" type="MeshInstance3D" parent="Paisagem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.5, 0)
+script = ExtResource("7_prop")
+forma = "arquibancada"
+cor_a = Color(0.6, 0.63, 0.72, 1)
+cor_b = Color(0.22, 0.34, 0.62, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 3.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Torcida" type="MeshInstance3D" parent="Paisagem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.5, 0)
+script = ExtResource("7_prop")
+forma = "torcida"
+cor_a = Color(0.9, 0.3, 0.3, 1)
+cor_b = Color(0.95, 0.8, 0.3, 1)
+cor_c = Color(0.3, 0.7, 0.95, 1)
+contorno = false
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Paineis" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "painel"
+quantidade = 5
+raio_min = 29.5
+raio_max = 29.6
+semente = 41
+em_anel = true
+angulo_inicio = 190.0
+angulo_fim = 350.0
+orientacao = 1
+seguir_relevo = false
+deslocamento_y = -0.5
+escala_min = 0.85
+escala_max = 0.85
+cor_a = Color(0.3, 0.33, 0.4, 1)
+cor_b = Color(1, 0.8, 0.3, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 2.5
+variacao_cor = 0.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="PaineisAtras" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "painel"
+quantidade = 2
+raio_min = 29.5
+raio_max = 29.6
+semente = 42
+em_anel = true
+angulo_inicio = 50.0
+angulo_fim = 130.0
+orientacao = 1
+seguir_relevo = false
+deslocamento_y = -0.5
+escala_min = 0.85
+escala_max = 0.85
+cor_a = Color(0.3, 0.33, 0.4, 1)
+cor_b = Color(1, 0.8, 0.3, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 2.5
+variacao_cor = 0.0
+semente_forma = 1
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Postes" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "poste_luz"
+quantidade = 8
+raio_min = 47.5
+raio_max = 47.6
+semente = 43
+em_anel = true
+orientacao = 1
+seguir_relevo = false
+deslocamento_y = -0.5
+escala_min = 1.25
+escala_max = 1.25
+cor_a = Color(0.6, 0.63, 0.7, 1)
+cor_c = Color(1, 0.97, 0.85, 1)
+forca_emissao = 4.0
+variacao_cor = 0.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Torres" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "torre_rede"
+quantidade = 12
+raio_min = 70.0
+raio_max = 150.0
+semente = 44
+escala_min = 0.8
+escala_max = 1.6
+cor_a = Color(0.5, 0.55, 0.68, 1)
+cor_b = Color(0.7, 0.74, 0.85, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 3.0
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="EmblemaFlutuante" type="Node3D" parent="Paisagem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 17, 0)
+script = ExtResource("8_flut")
+amplitude = 0.5
+periodo = 5.0
+giro = 20.0
+
+[node name="Emblema" type="MeshInstance3D" parent="Paisagem/EmblemaFlutuante"]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, -0, 0, 1.6, 0, 0, 0)
+script = ExtResource("7_prop")
+forma = "emblema"
+cor_b = Color(1, 0.85, 0.4, 1)
+cor_c = Color(0.3, 0.9, 1, 1)
+forca_emissao = 3.0
+contorno = false
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Ceu" type="Node3D" parent="."]
+script = ExtResource("8_flut")
+amplitude = 0.0
+giro = 0.35
+
+[node name="Nuvens" type="MultiMeshInstance3D" parent="Ceu"]
+script = ExtResource("5_esp")
+forma = "nuvem"
+quantidade = 10
+raio_min = 140.0
+raio_max = 240.0
+semente = 90
+seguir_relevo = false
+deslocamento_y = 50.0
+deslocamento_y_variacao = 50.0
+escala_min = 3.0
+escala_max = 6.0
+cor_a = Color(1, 0.92, 0.85, 1)
+cor_b = Color(0.85, 0.7, 0.65, 1)
+contorno = false
+variacao_cor = 0.06
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Clima" type="Node3D" parent="."]
+
+[node name="Dados" parent="Clima" instance=ExtResource("9_part")]
+tema = "dados"
+
+[node name="Obstaculos" type="Node3D" parent="."]
+
+[node name="Obstaculo1" parent="Obstaculos" instance=ExtResource("3_obstaculo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 0)
+raio = 0.8
+altura = 2.8
+estilo = "pilone"
+cor_rocha = Color(0.53000003, 0.52666664, 0.5133333, 1)
+cor_detalhe = Color(0.3, 0.9, 1, 1)
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Obstaculo2" parent="Obstaculos" instance=ExtResource("3_obstaculo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+raio = 0.8
+altura = 2.8
+estilo = "pilone"
+cor_rocha = Color(0.53000003, 0.52666664, 0.5133333, 1)
+cor_detalhe = Color(0.3, 0.9, 1, 1)
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Obstaculo3" parent="Obstaculos" instance=ExtResource("3_obstaculo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+raio = 0.8
+altura = 2.8
+estilo = "pilone"
+cor_rocha = Color(0.53000003, 0.52666664, 0.5133333, 1)
+cor_detalhe = Color(0.3, 0.9, 1, 1)
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Obstaculo4" parent="Obstaculos" instance=ExtResource("3_obstaculo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+raio = 0.8
+altura = 2.8
+estilo = "pilone"
+cor_rocha = Color(0.53000003, 0.52666664, 0.5133333, 1)
+cor_detalhe = Color(0.3, 0.9, 1, 1)
+cor_sombra = Color(0.46, 0.48, 0.68, 1)
+
+[node name="Perigos" type="Node3D" parent="."]

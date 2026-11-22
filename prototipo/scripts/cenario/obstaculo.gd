@@ -3,6 +3,7 @@ class_name Obstaculo
 extends StaticBody3D
 ## Obstáculo do cenário (cena obstaculo.tscn): dá cobertura, bloqueia projéteis e quebra com dano.
 ## A malha e a colisão são montadas a partir de raio, altura e estilo, inclusive no editor.
+## A colisão é sempre o cilindro raio x altura; o visual (FormasCenario.obstaculo) cabe nele.
 
 signal destruido(obstaculo: Obstaculo)
 
@@ -14,14 +15,25 @@ signal destruido(obstaculo: Obstaculo)
 	set(valor):
 		altura = valor
 		_montar()
-@export_enum("rocha", "pilar", "arvore") var estilo := "rocha":
+@export_enum("rocha", "pilar", "arvore", "cristal", "coluna_quebrada", "tronco", "coral", "bobina", "bloco", "basalto",
+		"pilone", "coluna_coral") var estilo := "rocha":
 	set(valor):
 		estilo = valor
 		_montar()
-## Cor da rocha (normalmente a cor do chão clareada).
+## Cor da rocha/base (normalmente a cor do chão clareada).
 @export var cor_rocha := Color("#7a6a58"):
 	set(valor):
 		cor_rocha = valor
+		_montar()
+## Cor do detalhe do estilo (copa, cristal, coral, luz). Alfa 0 = padrão do estilo.
+@export var cor_detalhe := Color(0, 0, 0, 0):
+	set(valor):
+		cor_detalhe = valor
+		_montar()
+## Tom da sombra do cel shading (combina com a luz da arena).
+@export var cor_sombra := Color(0.5, 0.47, 0.66):
+	set(valor):
+		cor_sombra = valor
 		_montar()
 
 var vida := 0.0
@@ -77,37 +89,10 @@ func _montar() -> void:
 	col.position.y = altura / 2.0
 	add_child(col)
 
-	var tronco := CylinderMesh.new()
-	tronco.height = altura
+	# A semente sai da posição: dois obstáculos iguais na mesma arena não ficam idênticos.
+	var semente := int(roundf(position.x * 31.0 + position.z * 17.0))
 	var mi := MeshInstance3D.new()
-	mi.mesh = tronco
-	mi.position.y = altura / 2.0
+	mi.mesh = FormasCenario.obstaculo(estilo, raio, altura, cor_rocha, cor_detalhe, semente)
+	# material_override: é ele que a câmera da luta troca para esmaecer o que tapa a visão.
+	mi.material_override = FormasCenario.material(true, 2.0, cor_sombra)
 	add_child(mi)
-	match estilo:
-		"arvore":
-			tronco.top_radius = raio * 0.6
-			tronco.bottom_radius = raio * 0.8
-			mi.material_override = Efeitos.material_toon(Color(0.4, 0.27, 0.16))
-			var copa := SphereMesh.new()
-			copa.radius = raio * 2.1
-			copa.height = raio * 3.0
-			var mc := MeshInstance3D.new()
-			mc.mesh = copa
-			mc.material_override = Efeitos.material_toon(Color(0.22, 0.5, 0.25))
-			mc.position.y = altura + raio * 0.6
-			add_child(mc)
-		"pilar":
-			tronco.top_radius = raio
-			tronco.bottom_radius = raio
-			mi.material_override = Efeitos.material_toon(Color(0.85, 0.85, 0.8))
-			var topo := BoxMesh.new()
-			topo.size = Vector3(raio * 2.6, 0.4, raio * 2.6)
-			var mt := MeshInstance3D.new()
-			mt.mesh = topo
-			mt.material_override = Efeitos.material_toon(Color(0.9, 0.9, 0.85))
-			mt.position.y = altura
-			add_child(mt)
-		_:
-			tronco.top_radius = raio * 0.45
-			tronco.bottom_radius = raio
-			mi.material_override = Efeitos.material_toon(cor_rocha)

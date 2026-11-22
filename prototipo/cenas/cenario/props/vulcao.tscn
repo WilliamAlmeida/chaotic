@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario/prop_cenario.gd" id="1_prop"]
+
+[node name="Vulcao" type="MeshInstance3D"]
+script = ExtResource("1_prop")
+forma = "vulcao"
+cor_a = Color(0.2, 0.12, 0.13, 1)
+cor_b = Color(0.31, 0.16, 0.14, 1)
+cor_c = Color(1, 0.42, 0.08, 1)
+forca_emissao = 3.0

@@ -1,356 +1,344 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/cenario/arena.gd" id="1_pud0x"]
-[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_orax8"]
-[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="3_vepjv"]
-[ext_resource type="PackedScene" path="res://cenas/cenario/obstaculo.tscn" id="4_3s60s"]
-[ext_resource type="PackedScene" path="res://cenas/cenario/perigo.tscn" id="5_srsqe"]
+[ext_resource type="Script" path="res://scripts/cenario/arena.gd" id="1_arena"]
+[ext_resource type="Shader" path="res://shaders/cenario_chao.gdshader" id="2_chao"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/obstaculo.tscn" id="3_obstaculo"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/perigo.tscn" id="4_perigo"]
+[ext_resource type="Script" path="res://scripts/cenario/espalha_props.gd" id="5_esp"]
+[ext_resource type="Script" path="res://scripts/cenario/relevo.gd" id="6_relevo"]
+[ext_resource type="PackedScene" path="res://cenas/cenario/particulas_ambiente.tscn" id="7_part"]
+[ext_resource type="Script" path="res://scripts/cenario/flutuador.gd" id="8_flut"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a1mo2"]
-sky_top_color = Color(0.3372549, 0.44705883, 0.5254902, 1)
-sky_horizon_color = Color(0.9019608, 0.7411765, 0.42352942, 1)
-ground_bottom_color = Color(0.28392157, 0.21647058, 0.1145098, 1)
-ground_horizon_color = Color(0.9019608, 0.7411765, 0.42352942, 1)
+[sub_resource type="ProceduralSkyMaterial" id="Ceu_material"]
+sky_top_color = Color(0.28, 0.47, 0.72, 1)
+sky_horizon_color = Color(1, 0.83, 0.55, 1)
+sky_curve = 0.1
+ground_bottom_color = Color(0.5, 0.38, 0.22, 1)
+ground_horizon_color = Color(0.95, 0.78, 0.5, 1)
 
-[sub_resource type="Sky" id="Sky_sgwpm"]
-sky_material = SubResource("ProceduralSkyMaterial_a1mo2")
+[sub_resource type="Sky" id="Ceu"]
+sky_material = SubResource("Ceu_material")
 
-[sub_resource type="Environment" id="Environment_18xrv"]
+[sub_resource type="Environment" id="Ambiente"]
 background_mode = 2
-sky = SubResource("Sky_sgwpm")
-ambient_light_source = 3
-ambient_light_energy = 0.45
+sky = SubResource("Ceu")
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.7, 0.66, 1)
+ambient_light_energy = 0.42
+glow_intensity = 0.5
+fog_light_color = Color(0.96, 0.8, 0.56, 1)
+fog_density = 0.0026
+fog_sky_affect = 0.2
 tonemap_mode = 2
 glow_enabled = true
-glow_intensity = 0.5
 fog_enabled = true
-fog_light_color = Color(0.9019608, 0.7411765, 0.42352942, 1)
-fog_density = 0.004
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_02cma"]
+[sub_resource type="CylinderShape3D" id="Forma_chao"]
 height = 1.0
 radius = 21.5
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ylp3"]
+[sub_resource type="ShaderMaterial" id="Material_chao"]
 render_priority = 0
-shader = ExtResource("2_orax8")
-shader_parameter/cor = Color(0.70980394, 0.5411765, 0.28627452, 1)
-shader_parameter/cor_sombra = Color(0.51872057, 0.48492646, 0.5869412, 1)
-shader_parameter/limiar = null
-shader_parameter/suavidade = null
-shader_parameter/intensidade_rim = null
-shader_parameter/largura_rim = null
-shader_parameter/brilho_especular = null
-shader_parameter/emissao = null
-shader_parameter/forca_emissao = null
-shader_parameter/flash = null
-shader_parameter/usar_cor_vertice = false
+shader = ExtResource("2_chao")
+shader_parameter/cor = Color(0.54, 0.45, 0.33, 1)
+shader_parameter/cor_b = Color(0.66, 0.56, 0.4, 1)
+shader_parameter/cor_junta = Color(0.5, 0.38, 0.22, 1)
+shader_parameter/cor_lateral = Color(0.55, 0.42, 0.25, 1)
+shader_parameter/cor_limite = Color(0.03, 0.24, 0.34, 1)
+shader_parameter/emissao_limite = 0.0
+shader_parameter/largura_limite = 0.42
+shader_parameter/cor_fora = Color(0.4, 0.3, 0.2, 1)
+shader_parameter/manchas = 0.35
+shader_parameter/ondas = 1.0
+shader_parameter/frequencia_ondas = 3.0
+shader_parameter/rachaduras = 1.0
+shader_parameter/escala_rachadura = 0.16
+shader_parameter/largura_rachadura = 0.02
+shader_parameter/mascara_rachadura = 1.0
+shader_parameter/cor_rachadura = Color(0.5, 0.9, 0.92, 1)
+shader_parameter/emissao_rachadura = 0.7
+shader_parameter/cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_r6pah"]
+[sub_resource type="CylinderMesh" id="Malha_chao"]
 top_radius = 21.5
 bottom_radius = 22.5
 height = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
-render_priority = 0
-shader = ExtResource("3_vepjv")
-shader_parameter/cor_contorno = null
-shader_parameter/espessura_px = 2.2
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7n66u"]
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_81wma")
-shader = ExtResource("2_orax8")
-shader_parameter/cor = Color(0.7823529, 0.65588236, 0.46470588, 1)
-shader_parameter/cor_sombra = Color(0.52960294, 0.50213236, 0.6137059, 1)
-shader_parameter/limiar = null
-shader_parameter/suavidade = null
-shader_parameter/intensidade_rim = null
-shader_parameter/largura_rim = null
-shader_parameter/brilho_especular = null
-shader_parameter/emissao = null
-shader_parameter/forca_emissao = null
-shader_parameter/flash = null
-shader_parameter/usar_cor_vertice = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_dr56r"]
-size = Vector3(1, 0.8, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_65m2i"]
-size = Vector3(1, 1.3949989, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2d4q7"]
-size = Vector3(1, 0.9533247, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xowhu"]
-size = Vector3(1, 1.3554888, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ayec4"]
-size = Vector3(1, 1.096468, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2qdde"]
-size = Vector3(1, 1.2790923, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_f47yr"]
-size = Vector3(1, 1.2199248, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_y7ukk"]
-size = Vector3(1, 1.1708822, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jjw8a"]
-size = Vector3(1, 1.315497, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7elv0"]
-size = Vector3(1, 1.0380443, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_f75pi"]
-size = Vector3(1, 1.3768384, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lagxt"]
-size = Vector3(1, 0.8893994, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2ubwm"]
-size = Vector3(1, 1.3998758, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ql53s"]
-size = Vector3(1, 0.865182, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g1tys"]
-size = Vector3(1, 1.383079, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cyl54"]
-size = Vector3(1, 1.015435, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bt5bw"]
-size = Vector3(1, 1.3275639, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ess00"]
-size = Vector3(1, 1.1513824, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bcwt2"]
-size = Vector3(1, 1.2370164, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_37q0l"]
-size = Vector3(1, 1.2639967, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7ajvq"]
-size = Vector3(1, 1.1174496, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4xlae"]
-size = Vector3(1, 1.3458, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gu16n"]
-size = Vector3(1, 0.97680295, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5342h"]
-size = Vector3(1, 1.3913602, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rcmue"]
-size = Vector3(1, 0.824416, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3w7b0"]
-size = Vector3(1, 1.3976519, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8kghn"]
-size = Vector3(1, 0.9295924, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_o6sic"]
-size = Vector3(1, 1.3642573, 1)
-
 [node name="DunasVidro" type="Node3D" unique_id=1898815004]
-script = ExtResource("1_pud0x")
+script = ExtResource("1_arena")
 
 [node name="Ambiente" type="WorldEnvironment" parent="." unique_id=589452032]
-environment = SubResource("Environment_18xrv")
+environment = SubResource("Ambiente")
 
 [node name="Sol" type="DirectionalLight3D" parent="." unique_id=1965496664]
-transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
-light_color = Color(1, 0.8901961, 0.6392157, 1)
-light_energy = 1.25
+transform = Transform3D(0.3420201, -0.4119341, 0.8445901, 0, 0.898794, 0.4383711, -0.9396926, -0.1499318, 0.3074057, 0, 0, 0)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.1
 shadow_enabled = true
+directional_shadow_max_distance = 70.0
 
 [node name="Chao" type="StaticBody3D" parent="." unique_id=32517938]
 
 [node name="Colisao" type="CollisionShape3D" parent="Chao" unique_id=527098191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-shape = SubResource("CylinderShape3D_02cma")
+shape = SubResource("Forma_chao")
 
 [node name="Malha" type="MeshInstance3D" parent="Chao" unique_id=604925356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-material_override = SubResource("ShaderMaterial_0ylp3")
-mesh = SubResource("CylinderMesh_r6pah")
+material_override = SubResource("Material_chao")
+mesh = SubResource("Malha_chao")
 
 [node name="Borda" type="Node3D" parent="." unique_id=428024126]
 
-[node name="Pedra1" type="MeshInstance3D" parent="Borda" unique_id=97830580]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.4, 0)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_dr56r")
+[node name="Cacos" type="MultiMeshInstance3D" parent="Borda"]
+script = ExtResource("5_esp")
+forma = "caco"
+quantidade = 34
+raio_min = 22.2
+raio_max = 23.0
+semente = 31
+em_anel = true
+deslocamento_y = -0.5
+escala_min = 0.5
+escala_max = 0.8
+inclinacao_max = 10.0
+cor_a = Color(0.4, 0.75, 0.8, 1)
+cor_b = Color(0.8, 1, 1, 1)
+forca_emissao = 1.5
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
+seguir_relevo = false
 
-[node name="Pedra2" type="MeshInstance3D" parent="Borda" unique_id=1859337887]
-transform = Transform3D(0.9749279, 0, -0.22252093, 0, 1, 0, 0.22252093, 0, 0.9749279, 21.448414, 0.69749945, 4.8954606)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_65m2i")
+[node name="Pedras" type="MultiMeshInstance3D" parent="Borda"]
+script = ExtResource("5_esp")
+forma = "rocha"
+quantidade = 10
+raio_min = 22.6
+raio_max = 24.2
+semente = 32
+deslocamento_y = -0.5
+escala_min = 0.4
+escala_max = 0.75
+cor_a = Color(0.7, 0.55, 0.36, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
+seguir_relevo = false
 
-[node name="Pedra3" type="MeshInstance3D" parent="Borda" unique_id=1333292320]
-transform = Transform3D(0.90096885, 0, -0.43388376, 0, 1, 0, 0.43388376, 0, 0.90096885, 19.821316, 0.47666234, 9.545443)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_2d4q7")
+[node name="Paisagem" type="Node3D" parent="."]
 
-[node name="Pedra4" type="MeshInstance3D" parent="Borda" unique_id=1805145629]
-transform = Transform3D(0.7818315, 0, -0.6234898, 0, 1, 0, 0.6234898, 0, 0.7818315, 17.200293, 0.6777444, 13.716776)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_xowhu")
+[node name="Relevo" type="MeshInstance3D" parent="Paisagem"]
+script = ExtResource("6_relevo")
+semente = 9
+raio_externo = 260.0
+faixa_plana = 8.0
+inclinacao = 2.0
+ruido_amplitude = 4.2
+ruido_escala = 60.0
+ruido_cristas = 0.85
+ruido_alongar = 2.4
+ruido_distancia = 1.6
+cor_baixa = Color(0.66, 0.5, 0.3, 1)
+cor_alta = Color(0.84, 0.7, 0.46, 1)
+cor_encosta = Color(0.55, 0.4, 0.27, 1)
+altura_cor_alta = 12.0
+forca_encosta = 0.9
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra5" type="MeshInstance3D" parent="Borda" unique_id=1639568385]
-transform = Transform3D(0.6234898, 0, -0.7818315, 0, 1, 0, 0.7818315, 0, 0.6234898, 13.716776, 0.548234, 17.200293)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_ayec4")
+[node name="Cristais" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "cristal"
+quantidade = 26
+raio_min = 27.0
+raio_max = 70.0
+semente = 41
+deslocamento_y = -0.4
+escala_min = 1.3
+escala_max = 3.6
+inclinacao_max = 14.0
+cor_a = Color(0.25, 0.6, 0.68, 1)
+cor_b = Color(0.55, 0.88, 0.92, 1)
+cor_c = Color(0.9, 1, 1, 1)
+forca_emissao = 1.4
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra6" type="MeshInstance3D" parent="Borda" unique_id=828010831]
-transform = Transform3D(0.43388376, 0, -0.90096885, 0, 1, 0, 0.90096885, 0, 0.43388376, 9.545443, 0.63954616, 19.821316)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_2qdde")
+[node name="Espigoes" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "cristal"
+quantidade = 8
+raio_min = 60.0
+raio_max = 130.0
+semente = 42
+deslocamento_y = -2.0
+escala_min = 6.0
+escala_max = 11.0
+inclinacao_max = 16.0
+semente_forma = 3
+cor_a = Color(0.25, 0.6, 0.68, 1)
+cor_b = Color(0.55, 0.88, 0.92, 1)
+cor_c = Color(0.9, 1, 1, 1)
+forca_emissao = 1.4
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra7" type="MeshInstance3D" parent="Borda" unique_id=957404373]
-transform = Transform3D(0.22252098, 0, -0.9749279, 0, 1, 0, 0.9749279, 0, 0.22252098, 4.8954606, 0.6099624, 21.448414)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_f47yr")
+[node name="Cacos" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "caco"
+quantidade = 40
+raio_min = 24.5
+raio_max = 55.0
+semente = 43
+escala_min = 0.8
+escala_max = 2.2
+inclinacao_max = 12.0
+cor_a = Color(0.4, 0.75, 0.8, 1)
+cor_b = Color(0.8, 1, 1, 1)
+forca_emissao = 1.5
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra8" type="MeshInstance3D" parent="Borda" unique_id=2046800219]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.347067e-15, 0.5854411, 22)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_y7ukk")
+[node name="Ossadas" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "ossada"
+quantidade = 3
+raio_min = 30.0
+raio_max = 44.0
+semente = 44
+angulo_inicio = 200.0
+angulo_fim = 340.0
+deslocamento_y = -0.3
+escala_min = 1.3
+escala_max = 2.1
+inclinacao_max = 6.0
+cor_a = Color(0.9, 0.87, 0.76, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra9" type="MeshInstance3D" parent="Borda" unique_id=1140378196]
-transform = Transform3D(-0.22252095, 0, -0.9749279, 0, 1, 0, 0.9749279, 0, -0.22252095, -4.8954606, 0.6577485, 21.448414)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_jjw8a")
+[node name="Ruinas" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "coluna_quebrada"
+quantidade = 8
+raio_min = 27.0
+raio_max = 50.0
+semente = 45
+deslocamento_y = -0.7
+escala_min = 1.2
+escala_max = 1.9
+inclinacao_max = 16.0
+cor_a = Color(0.78, 0.66, 0.48, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra10" type="MeshInstance3D" parent="Borda" unique_id=2106514818]
-transform = Transform3D(-0.43388385, 0, -0.90096885, 0, 1, 0, 0.90096885, 0, -0.43388385, -9.545443, 0.51902217, 19.821316)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_7elv0")
+[node name="Arcos" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "arco_ruina"
+quantidade = 3
+raio_min = 40.0
+raio_max = 58.0
+semente = 46
+orientacao = 1
+deslocamento_y = -2.0
+escala_min = 1.2
+escala_max = 1.6
+inclinacao_max = 8.0
+cor_a = Color(0.78, 0.66, 0.48, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra11" type="MeshInstance3D" parent="Borda" unique_id=1110354873]
-transform = Transform3D(-0.6234898, 0, -0.7818315, 0, 1, 0, 0.7818315, 0, -0.6234898, -13.716776, 0.6884192, 17.200293)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_f75pi")
+[node name="Pedras" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "rocha"
+quantidade = 14
+raio_min = 25.0
+raio_max = 60.0
+semente = 47
+escala_min = 0.8
+escala_max = 2.4
+cor_a = Color(0.66, 0.5, 0.34, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra12" type="MeshInstance3D" parent="Borda" unique_id=786192493]
-transform = Transform3D(-0.7818315, 0, -0.62348974, 0, 1, 0, 0.62348974, 0, -0.7818315, -17.200293, 0.4446997, 13.716776)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_lagxt")
+[node name="Serra" type="MultiMeshInstance3D" parent="Paisagem"]
+script = ExtResource("5_esp")
+forma = "montanha"
+quantidade = 10
+raio_min = 165.0
+raio_max = 225.0
+semente = 80
+em_anel = true
+seguir_relevo = false
+deslocamento_y = -2.0
+escala_min = 45.0
+escala_max = 70.0
+altura_min = 0.22
+altura_max = 0.42
+cor_a = Color(0.7, 0.47, 0.32, 1)
+cor_b = Color(0.82, 0.58, 0.38, 1)
+cor_c = Color(0.9, 0.7, 0.48, 1)
+variacao_cor = 0.1
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra13" type="MeshInstance3D" parent="Borda" unique_id=391890427]
-transform = Transform3D(-0.90096885, 0, -0.43388382, 0, 1, 0, 0.43388382, 0, -0.90096885, -19.821316, 0.6999379, 9.545443)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_2ubwm")
+[node name="Ceu" type="Node3D" parent="."]
+script = ExtResource("8_flut")
+amplitude = 0.0
+giro = 0.35
 
-[node name="Pedra14" type="MeshInstance3D" parent="Borda" unique_id=770820656]
-transform = Transform3D(-0.9749279, 0, -0.22252093, 0, 1, 0, 0.22252093, 0, -0.9749279, -21.448414, 0.432591, 4.8954606)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_ql53s")
+[node name="Nuvens" type="MultiMeshInstance3D" parent="Ceu"]
+script = ExtResource("5_esp")
+forma = "nuvem"
+quantidade = 8
+raio_min = 140.0
+raio_max = 240.0
+semente = 90
+seguir_relevo = false
+deslocamento_y = 50.0
+deslocamento_y_variacao = 50.0
+escala_min = 3.0
+escala_max = 6.0
+cor_a = Color(1, 0.93, 0.8, 1)
+cor_b = Color(0.95, 0.75, 0.55, 1)
+contorno = false
+variacao_cor = 0.06
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Pedra15" type="MeshInstance3D" parent="Borda" unique_id=46992494]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -22, 0.6915395, 2.694134e-15)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_g1tys")
+[node name="Clima" type="Node3D" parent="."]
 
-[node name="Pedra16" type="MeshInstance3D" parent="Borda" unique_id=1414113429]
-transform = Transform3D(-0.9749279, 0, 0.22252087, 0, 1, 0, -0.22252087, 0, -0.9749279, -21.448414, 0.5077175, -4.8954606)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_cyl54")
+[node name="Areia" parent="Clima" instance=ExtResource("7_part")]
+tema = "areia"
 
-[node name="Pedra17" type="MeshInstance3D" parent="Borda" unique_id=755773203]
-transform = Transform3D(-0.90096885, 0, 0.43388376, 0, 1, 0, -0.43388376, 0, -0.90096885, -19.821316, 0.66378194, -9.545443)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_bt5bw")
-
-[node name="Pedra18" type="MeshInstance3D" parent="Borda" unique_id=1667683754]
-transform = Transform3D(-0.78183156, 0, 0.62348974, 0, 1, 0, -0.62348974, 0, -0.78183156, -17.200293, 0.5756912, -13.716776)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_ess00")
-
-[node name="Pedra19" type="MeshInstance3D" parent="Borda" unique_id=304762008]
-transform = Transform3D(-0.6234896, 0, 0.7818316, 0, 1, 0, -0.7818316, 0, -0.6234896, -13.716776, 0.6185082, -17.200293)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_bcwt2")
-
-[node name="Pedra20" type="MeshInstance3D" parent="Borda" unique_id=1425147966]
-transform = Transform3D(-0.4338839, 0, 0.9009688, 0, 1, 0, -0.9009688, 0, -0.4338839, -9.545443, 0.63199836, -19.821316)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_37q0l")
-
-[node name="Pedra21" type="MeshInstance3D" parent="Borda" unique_id=627860946]
-transform = Transform3D(-0.222521, 0, 0.9749279, 0, 1, 0, -0.9749279, 0, -0.222521, -4.8954606, 0.5587248, -21.448414)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_7ajvq")
-
-[node name="Pedra22" type="MeshInstance3D" parent="Borda" unique_id=35136929]
-transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, -4.041201e-15, 0.6729, -22)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_4xlae")
-
-[node name="Pedra23" type="MeshInstance3D" parent="Borda" unique_id=735509454]
-transform = Transform3D(0.22252104, 0, 0.9749279, 0, 1, 0, -0.9749279, 0, 0.22252104, 4.8954606, 0.48840147, -21.448414)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_gu16n")
-
-[node name="Pedra24" type="MeshInstance3D" parent="Borda" unique_id=1295986732]
-transform = Transform3D(0.4338839, 0, 0.9009688, 0, 1, 0, -0.9009688, 0, 0.4338839, 9.545443, 0.6956801, -19.821316)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_5342h")
-
-[node name="Pedra25" type="MeshInstance3D" parent="Borda" unique_id=44436216]
-transform = Transform3D(0.6234897, 0, 0.7818316, 0, 1, 0, -0.7818316, 0, 0.6234897, 13.716776, 0.412208, -17.200293)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_rcmue")
-
-[node name="Pedra26" type="MeshInstance3D" parent="Borda" unique_id=2071210932]
-transform = Transform3D(0.78183144, 0, 0.62348986, 0, 1, 0, -0.62348986, 0, 0.78183144, 17.200293, 0.69882596, -13.716776)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_3w7b0")
-
-[node name="Pedra27" type="MeshInstance3D" parent="Borda" unique_id=1815583965]
-transform = Transform3D(0.90096885, 0, 0.43388376, 0, 1, 0, -0.43388376, 0, 0.90096885, 19.821316, 0.4647962, -9.545443)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_8kghn")
-
-[node name="Pedra28" type="MeshInstance3D" parent="Borda" unique_id=1085412101]
-transform = Transform3D(0.9749279, 0, 0.22252086, 0, 1, 0, -0.22252086, 0, 0.9749279, 21.448414, 0.68212867, -4.8954606)
-material_override = SubResource("ShaderMaterial_7n66u")
-mesh = SubResource("BoxMesh_o6sic")
+[node name="Poeira" parent="Clima" instance=ExtResource("7_part")]
+tema = "poeira"
+cor = Color(1, 0.95, 0.8, 0.5)
 
 [node name="Obstaculos" type="Node3D" parent="." unique_id=1698845832]
 
-[node name="Obstaculo1" parent="Obstaculos" unique_id=2078858743 instance=ExtResource("4_3s60s")]
+[node name="Obstaculo1" parent="Obstaculos" unique_id=2078858743 instance=ExtResource("3_obstaculo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1)
 raio = 0.7
+estilo = "cristal"
 cor_rocha = Color(0.75333333, 0.61, 0.39333335, 1)
+cor_detalhe = Color(0.5, 0.88, 0.92, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Obstaculo2" parent="Obstaculos" unique_id=860103760 instance=ExtResource("4_3s60s")]
+[node name="Obstaculo2" parent="Obstaculos" unique_id=860103760 instance=ExtResource("3_obstaculo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -5)
 raio = 1.1
 altura = 2.5
+estilo = "cristal"
 cor_rocha = Color(0.75333333, 0.61, 0.39333335, 1)
+cor_detalhe = Color(0.5, 0.88, 0.92, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
-[node name="Obstaculo3" parent="Obstaculos" unique_id=376595532 instance=ExtResource("4_3s60s")]
+[node name="Obstaculo3" parent="Obstaculos" unique_id=376595532 instance=ExtResource("3_obstaculo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
 raio = 0.9
 altura = 1.7
+estilo = "rocha"
 cor_rocha = Color(0.75333333, 0.61, 0.39333335, 1)
+cor_detalhe = Color(0.5, 0.88, 0.92, 1)
+cor_sombra = Color(0.6, 0.45, 0.55, 1)
 
 [node name="Perigos" type="Node3D" parent="." unique_id=1853434697]
 
-[node name="Nevoa1" parent="Perigos" unique_id=250063099 instance=ExtResource("5_srsqe")]
+[node name="Nevoa1" parent="Perigos" unique_id=250063099 instance=ExtResource("4_perigo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
 tipo = "nevoa"
 raio = 3.2
 cor_nevoa = Color(0.9460784, 0.85764706, 0.6829412, 1)
 semente = -384
 
-[node name="Nevoa2" parent="Perigos" unique_id=1091228013 instance=ExtResource("5_srsqe")]
+[node name="Nevoa2" parent="Perigos" unique_id=1091228013 instance=ExtResource("4_perigo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 2)
 tipo = "nevoa"
 raio = 2.8
