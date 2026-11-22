@@ -20,3 +20,5 @@ bonus_elemento = Dictionary[String, int]({
 velocidade = 26.0
 tamanho = 0.38
 condicao = SubResource("Resource_f4uoi")
+teleguiado = 60.0
+raio_teleguiado = 10.0

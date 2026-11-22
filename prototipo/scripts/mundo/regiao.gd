@@ -25,6 +25,12 @@ var contexto: Dictionary = {}
 ## Scan por observação (componente do Explorador) e o painel dele na HUD (story exploracao-e-scan/003).
 @onready var scan: Scan = $Explorador/Scan
 @onready var barra_scan: BarraScan = $HUD/BarraScan
+## Provocação com a pedra (componente do Explorador), o feedback no mundo e o guia de objetivos (playtest do
+## Marco A, 2026-11-21).
+@onready var provocacao: Provocacao = $Explorador/Provocacao
+@onready var hud_exploracao: HudExploracao = $HUD/HudExploracao
+@onready var guia: GuiaObjetivos = $HUD/GuiaObjetivos
+@onready var reticulo: Reticulo = $HUD/Reticulo
 ## Ponto de saída para o Salão (o Nó central; story luta-com-carta/003) e o aviso dele na HUD.
 @onready var saida: Node3D = $Saida
 @onready var _aviso: Label = $HUD/Aviso
@@ -34,9 +40,12 @@ var contexto: Dictionary = {}
 ## true com o Explorador perto da Saída.
 var perto_saida := false
 
+var _lista: Array[Criatura] = []
+
 
 func _ready() -> void:
 	_aplicar_camadas()
+	_assar_navegacao()
 	_configurar_criaturas()
 	_configurar_scan()
 	($Explorador/Controle as ControleExplorador).camera = camera
@@ -56,6 +65,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Mirando o arremesso, Interagir cancela a mira e não usa a Saída (provocacao-e-estimulos.md, A2).
+	if provocacao.mirando():
+		return
 	if perto_saida and Entrada.em(Entrada.Contexto.EXPLORACAO) and event.is_action_pressed(&"expl_interagir"):
 		get_viewport().set_input_as_handled()
 		voltar_ao_salao()
@@ -85,6 +97,11 @@ func ao_sair() -> void:
 	Jogo.salvar_estado_regiao(id_regiao, Jogo.estado_regiao(id_regiao))
 
 
+## Criaturas configuradas da Região (cópia).
+func lista_criaturas() -> Array[Criatura]:
+	return _lista.duplicate()
+
+
 ## Marker3D do spawn do Nó `no`, ou o spawn padrão.
 func ponto_spawn(no: StringName) -> Marker3D:
 	var nome := String(no)
@@ -105,9 +122,6 @@ func posicionar_explorador(no: StringName) -> void:
 func _configurar_criaturas() -> void:
 	var ajustes := Dados.ajustes(&"criatura") as AjustesCriatura
 	agendador.configurar(ajustes)
-	var pontos := PackedVector3Array()
-	for p in pontos_interesse.get_children():
-		pontos.append((p as Node3D).global_position)
 	var semente: int = Jogo.estado.semente_mundo if Jogo.estado else 0
 	var i := 0
 	for no in criaturas.get_children():
@@ -115,8 +129,32 @@ func _configurar_criaturas() -> void:
 		if c == null or c.especie == null:
 			continue
 		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
-		c.configurar(c.especie, c.global_position, pontos, null, null, rng, ajustes, agendador)
+		c.configurar(c.especie, c.global_position, _pontos_de(c), null, null, rng, ajustes, agendador)
 		i += 1
+
+
+## Pontos de interesse da criatura: os Marker3D do grupo com o nome dela em PontosInteresse (cada criatura tem a
+## sua área); sem grupo próprio, todos os Marker3D diretos.
+func _pontos_de(c: Criatura) -> PackedVector3Array:
+	var pontos := PackedVector3Array()
+	var grupo: Node = pontos_interesse.get_node_or_null(NodePath(String(c.name)))
+	var fonte: Node = grupo if grupo != null else pontos_interesse
+	for p: Node in fonte.get_children():
+		if p is Marker3D:
+			pontos.append((p as Marker3D).global_position)
+	return pontos
+
+
+## Reassa o navmesh com as colisões atuais do Cenário (rochas novas não exigem reassar no editor). Se o resultado
+## vier vazio, fica o navmesh salvo na cena.
+func _assar_navegacao() -> void:
+	var nav: NavigationRegion3D = get_node_or_null(^"Navegacao") as NavigationRegion3D
+	if nav == null or nav.navigation_mesh == null:
+		return
+	var salvo: NavigationMesh = nav.navigation_mesh.duplicate() as NavigationMesh
+	nav.bake_navigation_mesh(false)
+	if nav.navigation_mesh.get_polygon_count() == 0:
+		nav.navigation_mesh = salvo
 
 
 ## Injeta câmera, explorador, criaturas e ajustes no Scan e liga carta_concluida -> Jogo.registrar_scan (ADR-0002).
@@ -126,6 +164,14 @@ func _configurar_scan() -> void:
 		var c := no as Criatura
 		if c != null and c.especie != null:
 			lista.append(c)
+	_lista = lista
+	var aj_criatura: AjustesCriatura = Dados.ajustes(&"criatura") as AjustesCriatura
+	provocacao.configurar(camera, explorador, lista, Dados.ajustes(&"exploracao") as AjustesExploracao, self,
+			aj_criatura.limiar_reagir)
+	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
+		reticulo.ligar(scan, provocacao)
+		hud_exploracao.ligar(camera, scan, lista, (Dados.ajustes(&"poderes") as AjustesPoderes).anuncio_duracao)
+		guia.fonte = self
 	scan.configurar(camera, explorador, lista, Dados.ajustes(&"scan") as AjustesScan,
 			Dados.ajustes(&"combate") as AjustesCombate)
 	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
@@ -134,8 +180,17 @@ func _configurar_scan() -> void:
 
 
 ## A raiz é quem escreve no Jogo: a carta entra na coleção com o selo NOVA.
+## Os poderes-assinatura registrados no scan entram em poderes_registrados (scan-por-observacao.md, regra 10):
+## viram cartas do deck para os monstros de OUTRAS espécies.
 func _ao_concluir_scan(s: ScanDados) -> void:
 	Jogo.registrar_scan(s)
+	var especie: MonstroDados = Dados.monstro(s.especie_id)
+	if especie == null:
+		return
+	var ids: Array[StringName] = []
+	for p: PoderDados in especie.poderes_assinatura:
+		ids.append(StringName(p.id))
+	Jogo.registrar_poderes(ids)
 
 
 func _aplicar_camadas() -> void:

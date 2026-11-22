@@ -12,7 +12,7 @@ const SEMENTE_BASE := 1000
 const ATRIBUTO_FRACO := 5
 const ATRIBUTO_FORTE := 95
 const OUTROS := 50
-## Energia igual à do Novato (dados/npcs): isola o efeito de Força e Agilidade.
+## Energia fixa nas duas cartas: isola o efeito de Força e Agilidade.
 const ENERGIA := 265
 
 var _ticks := 60
@@ -88,6 +88,8 @@ func test_carta_forte_vence_mais_que_a_fraca(timeout := 30000000) -> void:
 	var vitorias := {"fraca": 0, "forte": 0}
 	## Energia que sobrou ao Novato no fim das lutas que ele venceu (menos = a carta o feriu mais).
 	var sobra_novato := {"fraca": 0.0, "forte": 0.0}
+	## Energia que sobrou à carta nas lutas que ela venceu (mais = apanhou menos).
+	var sobra_carta := {"fraca": 0.0, "forte": 0.0}
 	for nome: String in ["fraca", "forte"]:
 		var carta := _carta(ATRIBUTO_FRACO if nome == "fraca" else ATRIBUTO_FORTE)
 		for i in LUTAS_POR_CARTA:
@@ -97,6 +99,8 @@ func test_carta_forte_vence_mais_que_a_fraca(timeout := 30000000) -> void:
 			var d: Dictionary = r[1]
 			if not bool(r[0]):
 				sobra_novato[nome] += float(d.get("energia_restante", 0.0))
+			else:
+				sobra_carta[nome] += float(d.get("energia_restante", 0.0))
 			print("[atributos] %s #%d: %s, rounds %s, %.1fs, %s" % [nome, i, "vitória" if r[0] else "derrota",
 				d.get("rounds", "?"), float(d.get("tempo", 0.0)), d.get("motivo", "?")])
 	Engine.physics_ticks_per_second = _ticks
@@ -105,8 +109,15 @@ func test_carta_forte_vence_mais_que_a_fraca(timeout := 30000000) -> void:
 		ATRIBUTO_FRACO, vitorias["fraca"], LUTAS_POR_CARTA, ATRIBUTO_FORTE, vitorias["forte"], LUTAS_POR_CARTA])
 	print("[atributos] Energia média que sobrou ao Novato: fraca %.1f, forte %.1f" % [
 		sobra_novato["fraca"] / LUTAS_POR_CARTA, sobra_novato["forte"] / LUTAS_POR_CARTA])
-	# Critério da story: a taxa de vitória da forte é maior. Se as duas empatam (ex.: 0 x 0, Novato forte demais
-	# para a IA do lado A), o desempate é o dano que a carta causou: a forte deixa menos Energia ao Novato.
+	print("[atributos] Energia média que sobrou à carta nas vitórias: fraca %.1f, forte %.1f" % [
+		sobra_carta["fraca"] / LUTAS_POR_CARTA, sobra_carta["forte"] / LUTAS_POR_CARTA])
+	# Critério da story: a taxa de vitória da forte é maior. Se as duas empatam, o desempate é a Energia:
+	# - as duas perderam alguma (Novato forte demais para a IA do lado A): a forte deixa menos Energia ao Novato;
+	# - as duas venceram todas (Novato do playtest do Marco A, feito para ser vencível): a forte termina com mais
+	#   Energia, porque apanha menos e bate mais.
 	assert_int(vitorias["forte"]).is_greater_equal(vitorias["fraca"])
 	if vitorias["forte"] == vitorias["fraca"]:
-		assert_float(sobra_novato["forte"]).is_less(sobra_novato["fraca"])
+		if vitorias["forte"] == LUTAS_POR_CARTA:
+			assert_float(sobra_carta["forte"]).is_greater(sobra_carta["fraca"])
+		else:
+			assert_float(sobra_novato["forte"]).is_less(sobra_novato["fraca"])

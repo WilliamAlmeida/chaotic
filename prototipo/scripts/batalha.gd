@@ -47,6 +47,12 @@ var _inicio_b: Transform3D
 ## Um gerador por domínio, da semente da luta (ADR-0005). Lado A = jogador, lado B = inimigo.
 var _rng_combate: RandomNumberGenerator
 var _rng_arena: RandomNumberGenerator
+## Apresentação (não entra na lógica): tremor de câmera, relógio do tremor e a pausa de impacto em curso.
+var _tremor := 0.0
+var _tremor_t := 0.0
+var _pausa_impacto := 0
+## Sem pausa de impacto em simulação e em headless (os testes aceleram o relógio com Engine.time_scale).
+var _com_pausa_impacto := false
 
 @onready var camera: CameraOrbita = $Camera
 @onready var hud: Hud = $Hud
@@ -67,9 +73,15 @@ func _ready() -> void:
 	_inicio_a = jogador.global_transform
 	_inicio_b = inimigo.global_transform
 	jogador.alvo = inimigo
+	# O nome dos golpes do jogador aparece na HUD (rótulo sobre a mão).
+	jogador.mostra_nome_golpe = false
 	inimigo.alvo = jogador
 	jogador.derrotado.connect(_on_derrotado)
 	inimigo.derrotado.connect(_on_derrotado)
+	jogador.atingido.connect(_on_atingido)
+	inimigo.atingido.connect(_on_atingido)
+	jogador.desviou.connect(_on_desviou)
+	_com_pausa_impacto = not config.simulacao and DisplayServer.get_name() != "headless"
 	camera.iniciar(jogador, inimigo)
 	# Ring-out (R20): a ZonaQueda da arena, quando existe, e o altura_limite_queda valem juntos.
 	var zona := arena.get_node_or_null(^"ZonaQueda") as Area3D
@@ -99,9 +111,26 @@ func configurar(_contexto: Dictionary) -> void:
 	pass
 
 
-## Contrato do Fluxo: a luta não grava estado persistente.
+## Contrato do Fluxo: a luta não grava estado persistente. Devolve o relógio se saiu no meio de uma pausa de impacto.
 func ao_sair() -> void:
-	pass
+	_encerrar_pausa_impacto()
+
+
+func _exit_tree() -> void:
+	_encerrar_pausa_impacto()
+
+
+## Só apresentação (ADR-0005): o tremor desloca a lente pelos offsets da Camera3D e decai sozinho.
+## Usa senos em vez de sorteio para não tocar em gerador nenhum.
+func _process(delta: float) -> void:
+	if _tremor <= 0.0:
+		return
+	# O tremor decai em tempo real, mesmo durante a pausa de impacto.
+	var real: float = delta / maxf(Engine.time_scale, 0.01)
+	_tremor_t += real
+	_tremor = maxf(0.0, _tremor - ajustes.tremor_decaimento * ajustes.tremor_max * real)
+	camera.camera.h_offset = sin(_tremor_t * 83.0) * _tremor
+	camera.camera.v_offset = sin(_tremor_t * 61.0 + 1.3) * _tremor
 
 
 func _physics_process(delta: float) -> void:
@@ -280,6 +309,56 @@ func _motivo_texto(motivo: StringName) -> String:
 
 func _on_derrotado(derrotado: Lutador) -> void:
 	_registrar_fim(&"ko", LADO_A if derrotado == jogador else LADO_B)
+	_efeito_final(derrotado.centro(), derrotado.dados.cor_detalhe)
+
+
+## Acerto: pausa de impacto (maior no crítico) e tremor proporcional ao dano.
+func _on_atingido(_lutador_atingido: Lutador, dano: float, critico: bool) -> void:
+	tremer(dano * ajustes.tremor_por_dano * (1.5 if critico else 1.0))
+	pausar_impacto(ajustes.hitstop_critico if critico else ajustes.hitstop_normal, ajustes.hitstop_escala)
+
+
+## O jogador desviou de um golpe: um instante de câmera lenta para ele sentir a esquiva.
+func _on_desviou(_quem: Lutador) -> void:
+	pausar_impacto(ajustes.hitstop_critico, ajustes.lento_ko_escala)
+
+
+## Soma tremor de câmera (metros de deslocamento), até AjustesCombate.tremor_max.
+func tremer(intensidade: float) -> void:
+	_tremor = minf(ajustes.tremor_max, maxf(_tremor, 0.0) + intensidade)
+
+
+## Pausa de impacto ("hit-stop"): o jogo roda em `escala` por `segundos` reais. Não muda quantos ticks de
+## física a luta tem, só o ritmo deles; desligada em simulação e em headless.
+func pausar_impacto(segundos: float, escala: float) -> void:
+	if not _com_pausa_impacto or segundos <= 0.0:
+		return
+	_pausa_impacto += 1
+	var esta := _pausa_impacto
+	Engine.time_scale = escala
+	# Timer em tempo real (ignora a escala) e que roda mesmo com a árvore pausada.
+	await get_tree().create_timer(segundos, true, false, true).timeout
+	if esta == _pausa_impacto:
+		_encerrar_pausa_impacto()
+
+
+func _encerrar_pausa_impacto() -> void:
+	if _pausa_impacto == 0:
+		return
+	_pausa_impacto = 0
+	Engine.time_scale = 1.0
+
+
+## KO e ring-out: estouro grande, chuva de faíscas, tremor no teto e um instante de câmera lenta.
+func _efeito_final(pos: Vector3, cor: Color) -> void:
+	if not em_andamento:
+		return
+	Efeitos.explosao(self, pos, cor, 4.5, 0.7)
+	Efeitos.explosao(self, pos, Color(1, 1, 1), 2.6, 0.45)
+	Efeitos.faiscas(self, pos, cor, 48, 14.0, 0.9)
+	Efeitos.faiscas(self, pos, Color(1, 0.95, 0.8), 24, 9.0, 0.7)
+	tremer(ajustes.tremor_max)
+	pausar_impacto(ajustes.lento_ko_duracao, ajustes.lento_ko_escala)
 
 
 func _on_zona_queda(corpo: Node3D) -> void:
@@ -287,6 +366,7 @@ func _on_zona_queda(corpo: Node3D) -> void:
 	if l == null or (l.dados.voa and l.no_alto()):
 		return
 	_registrar_fim(&"ring_out", LADO_A if l == jogador else LADO_B)
+	_efeito_final(l.global_position + Vector3(0, 1.5, 0), l.dados.cor_detalhe)
 
 
 # ---------------------------------------------------------------------
@@ -347,4 +427,5 @@ func _criar_ia(l: Lutador, rng: RandomNumberGenerator, npc: NpcDados = null) -> 
 	ia.arena = arena
 	if npc != null:
 		ia.configurar_npc(npc)
+		l.mult_preparo = npc.mult_preparo
 	l.add_child(ia)

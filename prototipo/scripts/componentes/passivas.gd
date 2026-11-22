@@ -50,7 +50,8 @@ func mult_recarga_esquiva() -> float:
 
 ## ...e deixa invulnerável por mais tempo.
 func invulnerabilidade_esquiva() -> float:
-	return 0.4 if _corrente_lateral() else 0.3
+	var aj := _lutador.ajustes
+	return aj.esquiva_invulneravel + (aj.esquiva_invulneravel_bonus if _corrente_lateral() else 0.0)
 
 
 func ao_esquivar() -> void:

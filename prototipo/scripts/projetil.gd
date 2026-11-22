@@ -1,7 +1,9 @@
 class_name Projetil
 extends Node3D
-## Projétil (cena projetil.tscn) com leve perseguição ao alvo. Atravessa quem estiver
-## esquivando, perde o alvo escondido e é bloqueado (e danifica) obstáculos.
+## Projétil (cena projetil.tscn). Sai reto; se o poder é teleguiado (PoderDados.teleguiado, graus/s), corrige
+## a trajetória enquanto o alvo está dentro de raio_teleguiado e do cone à frente (Combate.guiar).
+## Atravessa quem estiver esquivando, perde o alvo escondido e é bloqueado (e danifica) obstáculos.
+## Deixa um rastro de partículas na cor do elemento.
 
 var dono: Lutador
 var alvo: Lutador
@@ -11,9 +13,10 @@ var direcao := Vector3.FORWARD
 var velocidade := 22.0
 var raio := 0.35
 var cor := Color.WHITE
+## Meio-ângulo do cone do teleguiado (graus); o Lutador passa o valor dos AjustesCombate.
+var cone_graus := 55.0
 
 var _vida := 2.5
-var _curva := 1.2
 var _desviado := false
 var _arena: Arena
 
@@ -32,6 +35,7 @@ func _ready() -> void:
 	var nucleo := Efeitos.material(cor.lightened(0.35), 3.0, 1.0, true)
 	nucleo.next_pass = Efeitos.material_contorno(2.5)
 	_malha.material_override = nucleo
+	Efeitos.rastro(self, cor, raio * 0.75)
 
 
 func _physics_process(delta: float) -> void:
@@ -40,16 +44,16 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var alvo_valido := is_instance_valid(alvo) and alvo.vivo()
-	if alvo_valido and not _desviado and alvo.miragem_t <= 0.0 and not alvo.escondido:
-		var desejada := (alvo.centro() - global_position).normalized()
-		direcao = direcao.lerp(desejada, clampf(_curva * delta, 0.0, 1.0)).normalized()
+	if alvo_valido and not _desviado and alvo.miragem_t <= 0.0 and not alvo.escondido and ataque != null:
+		direcao = Combate.guiar(direcao, alvo.centro() - global_position, ataque.teleguiado,
+			ataque.raio_teleguiado, cone_graus, delta)
 	global_position += direcao * velocidade * delta
 
 	if alvo_valido and not _desviado \
 			and global_position.distance_to(alvo.centro()) <= alvo.raio_acerto() + raio:
 		if alvo.invulneravel():
 			_desviado = true
-			alvo.mostrar_texto("Esquivou!", Color(0.85, 0.85, 0.85))
+			alvo.registrar_desvio()
 		else:
 			Combate.aplicar_ataque(ataque, dono, alvo, local)
 			Efeitos.explosao(get_parent(), global_position, cor, 1.4)
@@ -60,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		if obstaculo:
 			obstaculo.danificar(ataque.dano_base * 1.5)
 			Efeitos.explosao(get_parent(), global_position, cor, 1.0)
+			Efeitos.faiscas(get_parent(), global_position, cor, 8, 5.0, 0.35)
 			queue_free()
 			return
 	if global_position.y < 0.0:

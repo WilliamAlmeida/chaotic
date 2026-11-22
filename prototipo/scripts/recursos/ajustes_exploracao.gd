@@ -28,6 +28,34 @@ extends Resource
 ## Rapidez com que o explorador vira para onde anda (1/s). Origem: protótipo do scan (12).
 @export var k_giro: float = 12.0
 
+@export_group("Provocação")
+## Alcance máximo do arremesso da pedra (m). Origem: provocacao-e-estimulos.md, regra 8 (15 m).
+@export_range(8.0, 20.0) var alcance_arremesso: float = 15.0
+## Recarga entre arremessos (s). Origem: provocacao-e-estimulos.md, regra 8 (1,5 s).
+@export_range(0.5, 3.0) var recarga_arremesso: float = 1.5
+## O explorador para durante a animação do arremesso (s). Origem: provocacao-e-estimulos.md, regra 9 (0,4 s).
+@export var pausa_arremesso: float = 0.4
+## Gravidade da pedra (m/s²). Origem: provocacao-e-estimulos.md, trajetoria_arremesso (24, a do mundo).
+@export var gravidade_pedra: float = 24.0
+## Altura de onde a pedra sai, acima dos pés do explorador (m).
+@export var altura_arremesso: float = 1.4
+## Raio da pedra (m; só visual).
+@export var raio_pedra: float = 0.14
+## Tempo que a pedra fica no chão depois de cair (s). Origem: provocacao-e-estimulos.md, regra 10 (5 s).
+@export var tempo_pedra_no_chao: float = 5.0
+## Distância máxima do raio da mira do arremesso (m); o ponto de queda ainda é preso a alcance_arremesso.
+@export var alcance_mira_pedra: float = 60.0
+## Estímulo `som` da pedra que cai: intensidade e raio (m). DESVIO do GDD (0,4): 0,8 para a pedra que cai perto
+## (até 2,5 m) também fazer a criatura reagir, pedido do playtest do Marco A (2026-11-21); a 2ª seguida só investiga.
+@export_range(0.0, 1.0) var intensidade_som: float = 0.8
+@export var raio_som: float = 10.0
+## Estímulo `impacto_direto` (pedra que acerta). Origem: provocacao-e-estimulos.md, regra 2 (1,0).
+@export_range(0.0, 1.0) var intensidade_impacto: float = 1.0
+## Som fraco em volta quando a pedra acerta uma criatura. Origem: provocacao-e-estimulos.md, regra 10 (0,2).
+@export_range(0.0, 1.0) var intensidade_som_impacto: float = 0.2
+## Guia de objetivos: distância (m) em que uma criatura na tela conta como "encontrada".
+@export var raio_encontrar: float = 14.0
+
 @export_group("Câmera")
 ## Altura do pivô acima do personagem, vezes a escala (m). camera-terceira-pessoa.md, regra 1 (1,6).
 @export var altura_pivo: float = 1.6

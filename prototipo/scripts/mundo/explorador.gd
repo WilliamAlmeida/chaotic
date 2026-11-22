@@ -12,6 +12,8 @@ var escala := 1.0
 ## Comando do quadro: direção 2D já filtrada pela zona morta, no espaço da câmera.
 var direcao := Vector2.ZERO
 var correr := false
+## Corrida alternada (Shift / L3 liga e desliga; playtest do Marco A). O ControleExplorador escreve; a HUD lê.
+var corrida_ligada := false
 var mirando := false
 var pulo_pedido := false
 ## Giro da câmera; o movimento é relativo a ela.
@@ -19,6 +21,8 @@ var yaw_camera := 0.0
 ## Ritmo calculado no último quadro de física.
 var ritmo: RegrasMovimento.Ritmo = RegrasMovimento.Ritmo.PARADO
 var ajustes: AjustesExploracao
+
+var _travado := 0.0
 
 @onready var _malha: Node3D = $Malha
 
@@ -36,6 +40,11 @@ func zerar_comando() -> void:
 	correr = false
 	mirando = false
 	pulo_pedido = false
+
+
+## Para o explorador por `segundos` (animação do arremesso; movimento-do-explorador.md, regra 12).
+func travar(segundos: float) -> void:
+	_travado = maxf(_travado, segundos)
 
 
 ## Velocidade no plano do chão (m/s).
@@ -67,10 +76,12 @@ func teleportar(t: Transform3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var intensidade := direcao.length()
+	_travado = maxf(0.0, _travado - delta)
+	var comando: Vector2 = Vector2.ZERO if _travado > 0.0 else direcao
+	var intensidade := comando.length()
 	ritmo = RegrasMovimento.ritmo(intensidade, correr, mirando)
 	var v := RegrasMovimento.velocidade_alvo(ritmo, intensidade, mirando, ajustes)
-	var dir3 := RegrasMovimento.direcao_mundo(direcao, yaw_camera)
+	var dir3 := RegrasMovimento.direcao_mundo(comando, yaw_camera)
 	var plano := Vector2(dir3.x, dir3.z)
 	var alvo := plano.normalized() * v if plano.length() > 0.0 else Vector2.ZERO
 	var h := RegrasMovimento.acelerar(Vector2(velocity.x, velocity.z), alvo, delta, ajustes.aceleracao,

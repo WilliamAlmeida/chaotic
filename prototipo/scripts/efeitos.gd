@@ -63,10 +63,43 @@ static func explosao(pai: Node, pos: Vector3, cor: Color, raio: float, duracao :
 		e.iniciar(cor, raio, duracao)
 
 
-static func telegrafo(pai: Node, pos: Vector3, raio: float, cor: Color, duracao: float) -> void:
+## Aviso circular no chão. Com `queda`, uma esfera desce do alto até o centro (área lançada).
+static func telegrafo(pai: Node, pos: Vector3, raio: float, cor: Color, duracao: float, queda := false) -> void:
 	var t := _instanciar(pai, "telegrafo", Vector3(pos.x, 0.05, pos.z)) as Telegrafo
 	if t:
-		t.iniciar(cor, raio, duracao)
+		t.iniciar(cor, raio, duracao, queda)
+
+
+## Aviso em faixa no chão: por onde a investida ou o projétil vai passar.
+static func telegrafo_linha(pai: Node, pos: Vector3, direcao: Vector3, comprimento: float, largura: float,
+		cor: Color, duracao: float) -> void:
+	var t := _instanciar(pai, "telegrafo_linha", Vector3(pos.x, 0.06, pos.z)) as TelegrafoLinha
+	if t:
+		t.iniciar(direcao, comprimento, largura, cor, duracao)
+
+
+## Estouro de faíscas (CPUParticles3D) na cor do elemento.
+static func faiscas(pai: Node, pos: Vector3, cor: Color, quantidade := 14, forca := 7.0, duracao := 0.45) -> void:
+	var f := _instanciar(pai, "faiscas", pos) as Faiscas
+	if f:
+		f.estourar(cor, quantidade, forca, duracao)
+
+
+## Rastro contínuo de partículas preso a `no` (projétil); some junto com ele.
+static func rastro(no: Node3D, cor: Color, tamanho: float) -> void:
+	if no == null or not no.is_inside_tree():
+		return
+	var f := _instanciar(no, "faiscas", no.global_position) as Faiscas
+	if f:
+		f.rastrear(cor, tamanho)
+
+
+## Arco de corte (meia-lua) na direção do golpe. inclinacao: giro em torno da direção (rad).
+static func arco_corte(pai: Node, pos: Vector3, direcao: Vector3, cor: Color, raio: float, inclinacao := 0.0,
+		duracao := 0.2) -> void:
+	var a := _instanciar(pai, "arco_corte", pos) as ArcoCorte
+	if a:
+		a.iniciar(cor, raio, direcao, inclinacao, duracao)
 
 
 static func fantasma(pai: Node, pos: Vector3, cor: Color, altura: float, duracao := 0.8) -> void:

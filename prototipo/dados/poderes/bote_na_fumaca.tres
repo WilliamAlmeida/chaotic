@@ -7,9 +7,11 @@ script = ExtResource("1_bf")
 nome = "Bote na Fumaça"
 custo = 3
 arquetipo = "salto"
-dano_base = 11.0
+dano_base = 13.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 5
 })
 tamanho = 1.6
 origem = &"fumarel"
+recarga_base = 9.0
+atordoamento = 0.8

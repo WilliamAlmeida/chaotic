@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/efeitos/faiscas.gd" id="1_fai"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_fai"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="Malha_fai"]
+material = SubResource("Mat_fai")
+radius = 0.09
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[node name="Faiscas" type="CPUParticles3D"]
+physics_interpolation_mode = 2
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Malha_fai")
+script = ExtResource("1_fai")

@@ -2,13 +2,19 @@ class_name Lutador
 extends CharacterBody3D
 ## Monstro em combate (cena lutador.tscn). Os controladores (jogador ou IA) só preenchem
 ## `direcao_movimento` e chamam as ações públicas: pular, esquivar, ataque_basico,
-## usar_carta, iniciar_cantico e cantico_tecla.
+## usar_carta, usar_assinatura, iniciar_cantico e cantico_tecla.
 ##
 ## Componentes (nós filhos): Energia, Mao, Cantico, Passivas e a máquina de Estados
 ## (Livre, Esquiva, Acao, Cantando, Atordoado, Derrotado). O modelo 3D é a cena da carta
 ## de Monstro, instanciada como filho "Modelo"; o equipamento vai num encaixe dele.
 
 signal derrotado(lutador: Lutador)
+## Levou um golpe que tirou Energia (dano final, depois do escudo). A Batalha faz o hit-stop e o tremor.
+signal atingido(lutador: Lutador, dano: float, critico: bool)
+## Um golpe passou por ele durante a invulnerabilidade da esquiva.
+signal desviou(lutador: Lutador)
+## Usou uma carta da mão (assinatura = false) ou um poder-assinatura (true).
+signal poder_usado(poder: PoderDados, assinatura: bool)
 
 const GRAVIDADE := 24.0
 const RAIO_ARENA := Arena.RAIO
@@ -25,6 +31,8 @@ const CENA_PROJETIL := preload("res://cenas/projetil.tscn")
 var config: ConfigLutador
 ## Ajustes do combate (Dados.ajustes(&"combate") se a Batalha não injetar).
 var ajustes: AjustesCombate
+## Ajustes dos poderes (recarga das assinaturas); Dados.ajustes(&"poderes") se ninguém injetar.
+var ajustes_poderes: AjustesPoderes
 ## Gerador do domínio &"combate" (crítico), injetado pela Batalha. null = sem crítico (ADR-0005).
 var rng_combate: RandomNumberGenerator
 ## Dano causado no round e na luta (desempate do R15).
@@ -58,6 +66,16 @@ var basico_recarga := 0.0
 ## Imagem residual (Duplo Horizonte): projéteis não perseguem.
 var miragem_t := 0.0
 var combo := 0
+## Poderes-assinatura da espécie (E/F; LT/L3): até 2, de MonstroDados.poderes_assinatura.
+var assinaturas: Array[PoderDados] = []
+## Recarga restante e total de cada assinatura (s); 0 = pronta.
+var recarga_assinatura: Array[float] = []
+var recarga_assinatura_total: Array[float] = []
+## Multiplica o tempo de aviso dos golpes (NpcDados.mult_preparo; 1 para o jogador).
+var mult_preparo := 1.0
+## Mostra o nome do golpe em texto 3D sobre o lutador. A Batalha desliga no lado do jogador: o nome
+## dele aparece na HUD, e o texto 3D colado na câmera cobriria a tela.
+var mostra_nome_golpe := true
 
 var energia: float:
 	get:
@@ -89,6 +107,8 @@ var _contador_texto := 0
 var _modelo: ModeloMonstro
 var _modelo_equip: Node3D
 var _rng_mao: RandomNumberGenerator
+## Áreas lançadas a caminho: {"t": float, "poder": PoderDados, "pos": Vector3}. Caem quando t chega a 0.
+var _impactos: Array[Dictionary] = []
 
 @onready var mao: MaoCartas = $Mao
 @onready var cantico: Cantico = $Cantico
@@ -115,7 +135,15 @@ func configurar(cfg: ConfigLutador, aj: AjustesCombate, rng_combate_: RandomNumb
 func _ready() -> void:
 	if ajustes == null:
 		ajustes = Dados.ajustes(&"combate") as AjustesCombate
+	if ajustes_poderes == null:
+		ajustes_poderes = Dados.ajustes(&"poderes") as AjustesPoderes
+	if ajustes_poderes == null:
+		ajustes_poderes = AjustesPoderes.new()
 	dados = config.monstro
+	assinaturas.assign(dados.poderes_assinatura.slice(0, 2))
+	for i in assinaturas.size():
+		recarga_assinatura.append(0.0)
+		recarga_assinatura_total.append(1.0)
 	equipamento = config.equipamento
 	deck = config.deck.duplicate()
 	# Atributos da carta escaneada + equipamento (ADR-0003): nunca da espécie.
@@ -277,6 +305,10 @@ func preparar_round(inicio: Transform3D) -> void:
 	miragem_t = 0.0
 	combo = 0
 	escondido = false
+	_impactos.clear()
+	# As assinaturas ficam prontas no início de cada round, inclusive o refeito (ADR-0009).
+	for i in recarga_assinatura.size():
+		recarga_assinatura[i] = 0.0
 	_subida_t = 0.0
 	_modelo.rotation_degrees.x = 0.0
 	_modelo.position.y = _modelo_y0
@@ -335,6 +367,13 @@ func _atualizar_timers(delta: float) -> void:
 	esquiva_recarga = maxf(0.0, esquiva_recarga - delta)
 	basico_recarga = maxf(0.0, basico_recarga - delta)
 	miragem_t = maxf(0.0, miragem_t - delta)
+	for i in recarga_assinatura.size():
+		recarga_assinatura[i] = maxf(0.0, recarga_assinatura[i] - delta)
+	for i in range(_impactos.size() - 1, -1, -1):
+		_impactos[i]["t"] = float(_impactos[i]["t"]) - delta
+		if float(_impactos[i]["t"]) <= 0.0:
+			var impacto: Dictionary = _impactos.pop_at(i)
+			golpe_em_area(impacto["poder"] as PoderDados, impacto["pos"] as Vector3)
 	if _subida_t > 0.0:
 		_subida_t -= delta
 		if _subida_t <= 0.0:
@@ -395,23 +434,113 @@ func usar_carta(indice: int) -> bool:
 		return false
 	var atk := mao.usar(indice, mult_recarga())
 	passivas.ao_usar_carta(indice, atk)
+	_executar_poder(atk, false)
+	return true
+
+
+## true se a assinatura do índice (0 ou 1) existe e a recarga dela acabou.
+func assinatura_pronta(indice: int) -> bool:
+	return indice >= 0 and indice < assinaturas.size() and recarga_assinatura[indice] <= 0.0
+
+
+## 0..1 da recarga da assinatura (1 = pronta); 0 se o monstro não tem essa assinatura.
+func progresso_assinatura(indice: int) -> float:
+	if indice < 0 or indice >= assinaturas.size():
+		return 0.0
+	return clampf(1.0 - recarga_assinatura[indice] / maxf(recarga_assinatura_total[indice], 0.01), 0.0, 1.0)
+
+
+## Usa o poder-assinatura do índice (0 = 1ª, 1 = 2ª). Executa como o arquétipo do poder, com aviso
+## (combate-na-rede.md regra 11), e entra na recarga de RegrasPoder (a 2ª recarrega ×1,5).
+func usar_assinatura(indice: int) -> bool:
+	if not pode_agir() or alvo == null or not assinatura_pronta(indice):
+		return false
+	var poder := assinaturas[indice]
+	var recarga: float = RegrasPoder.recarga(poder, indice, atributo("mente"), false, ajustes_poderes)
+	recarga_assinatura_total[indice] = recarga
+	recarga_assinatura[indice] = recarga
+	_executar_poder(poder, true)
+	return true
+
+
+## Tempo de aviso do golpe (s): PoderDados.preparo ou o padrão do arquétipo, vezes mult_preparo.
+## No salto o aviso inclui o voo: o multiplicador estica só a preparação no chão.
+func tempo_preparo(atk: PoderDados) -> float:
+	var base: float = atk.preparo
+	if base <= 0.0:
+		match atk.arquetipo:
+			"projetil":
+				base = ajustes.preparo_projetil
+			"area":
+				base = ajustes.preparo_area_lancada if atk.area_lancada() else ajustes.preparo_area
+			"investida":
+				base = ajustes.preparo_investida
+			"salto":
+				base = ajustes.preparo_salto
+	if atk.arquetipo == "salto":
+		return (base + ajustes.duracao_salto) * mult_preparo - ajustes.duracao_salto
+	return base * mult_preparo
+
+
+## Começa o golpe (carta ou assinatura): mostra o aviso no chão e entra no estado Acao.
+func _executar_poder(atk: PoderDados, assinatura: bool) -> void:
 	encarar_alvo()
 	var cor := cor_ataque(atk)
+	var preparo := tempo_preparo(atk)
+	var pai := get_parent()
 	match atk.arquetipo:
 		"investida":
-			_acao.preparar(atk, direcao_plana_para(alvo))
+			var dir := direcao_plana_para(alvo)
+			_acao.preparar(atk, dir)
+			var comprimento: float = atk.velocidade_investida() * atk.duracao_investida(DURACAO_INVESTIDA)
+			Efeitos.telegrafo_linha(pai, global_position, dir, comprimento, 1.7 * escala, cor, preparo)
 		"salto":
 			var destino := _destino_salto()
 			_acao.preparar(atk, Vector3.ZERO, global_position, destino)
-			Efeitos.telegrafo(get_parent(), destino, atk.raio(), cor, 0.7)
+			Efeitos.telegrafo(pai, destino, atk.raio(), cor, preparo + ajustes.duracao_salto)
 		"area":
+			if atk.area_lancada():
+				var ponto := _ponto_area_lancada(atk)
+				_acao.preparar(atk, Vector3.ZERO, global_position, ponto)
+				Efeitos.telegrafo(pai, ponto, atk.raio(), cor, preparo, true)
+				_impactos.append({"t": preparo, "poder": atk, "pos": ponto})
+			else:
+				_acao.preparar(atk)
+				Efeitos.telegrafo(pai, global_position, atk.raio(), cor, preparo)
+		"projetil":
 			_acao.preparar(atk)
-			Efeitos.telegrafo(get_parent(), global_position, atk.raio(), cor, 0.5)
+			var raio_proj: float = atk.tamanho if atk.tamanho > 0.0 else 0.35
+			Efeitos.telegrafo_linha(pai, global_position, direcao_plana_para(alvo), minf(distancia_plana(alvo), 14.0),
+				raio_proj * 2.0, cor, preparo)
 		_:
 			_acao.preparar(atk)
 	_estados.ir(&"Acao")
-	mostrar_texto(atk.nome, cor, 44)
-	return true
+	if mostra_nome_golpe:
+		mostrar_texto(atk.nome, cor, 56 if assinatura else 44)
+	poder_usado.emit(atk, assinatura)
+
+
+## Onde a Área lançada cai: na posição do alvo, limitada ao alcance do poder.
+func _ponto_area_lancada(atk: PoderDados) -> Vector3:
+	var d := alvo.global_position - global_position
+	d.y = 0.0
+	return global_position + d.limit_length(atk.alcance)
+
+
+## Impacto de Área e de Salto em `pos`: acerta o alvo dentro do raio e danifica os obstáculos.
+func golpe_em_area(atk: PoderDados, pos: Vector3) -> void:
+	var raio := atk.raio()
+	var cor := cor_ataque(atk)
+	Efeitos.explosao(get_parent(), pos + Vector3(0, 0.35, 0), cor, raio, 0.4)
+	Efeitos.faiscas(get_parent(), pos + Vector3(0, 0.4, 0), cor, 18, 9.0, 0.5)
+	danificar_cenario(pos, raio, atk.dano_base * 2.0)
+	if alvo == null:
+		return
+	var d := alvo.global_position - pos
+	var altura := absf(d.y)
+	d.y = 0.0
+	if d.length() <= raio + alvo.raio_acerto() * 0.5 and altura < 2.5:
+		Combate.aplicar_ataque(atk, self, alvo, local)
 
 
 func iniciar_cantico() -> void:
@@ -466,6 +595,7 @@ func disparar_projetil(atk: PoderDados) -> void:
 	p.velocidade = atk.velocidade if atk.velocidade > 0.0 else 22.0
 	p.raio = atk.tamanho if atk.tamanho > 0.0 else 0.35
 	p.cor = cor_ataque(atk)
+	p.cone_graus = ajustes.cone_teleguiado_graus
 	get_parent().add_child(p)
 	p.global_position = centro() + frente() * 0.9 * escala
 	p.reset_physics_interpolation()
@@ -493,6 +623,20 @@ func receber_dano(valor: float, _origem: Lutador = null) -> void:
 	_modelo.reagir_dano()
 	_interromper_cantico("interrompido")
 	_energia.perder(valor)
+
+
+## Chamado pelo Combate depois de um golpe: faíscas na cor do elemento e o sinal `atingido`.
+func notificar_atingido(dano: float, critico: bool, cor: Color) -> void:
+	if dano <= 0.0 or not is_inside_tree():
+		return
+	Efeitos.faiscas(get_parent(), centro(), cor, 24 if critico else 13, 10.0 if critico else 7.0, 0.45)
+	atingido.emit(self, dano, critico)
+
+
+## Um golpe passou durante a invulnerabilidade da esquiva.
+func registrar_desvio() -> void:
+	mostrar_texto("Esquivou!", Color(0.6, 0.95, 1.0), 76)
+	desviou.emit(self)
 
 
 func receber_dano_ambiente(valor: float) -> void:

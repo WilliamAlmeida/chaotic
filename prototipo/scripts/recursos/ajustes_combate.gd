@@ -63,6 +63,42 @@ extends Resource
 @export var empurrao_base := 3.0
 @export var escala_empurrao := 3.0
 
+@export_group("Esquiva")
+## Invulnerabilidade da esquiva (s). Origem: playtest do Marco A (0,3 s era curto demais para um humano).
+@export var esquiva_invulneravel := 0.5
+## Bônus de invulnerabilidade da passiva Corrente Lateral (s).
+@export var esquiva_invulneravel_bonus := 0.1
+## Arrancada da esquiva: duração (s) e velocidade (m/s).
+@export var esquiva_duracao := 0.22
+@export var esquiva_velocidade := 18.0
+## Um comando apertado enquanto o lutador não pode agir fica guardado por este tempo (s).
+@export var buffer_entrada := 0.25
+
+@export_group("Golpes: aviso e teleguiado")
+## Tempo de aviso padrão por arquétipo (s), antes do multiplicador do NPC (NpcDados.mult_preparo).
+@export var preparo_projetil := 0.2
+@export var preparo_area := 0.5
+@export var preparo_area_lancada := 0.65
+@export var preparo_investida := 0.18
+@export var preparo_salto := 0.12
+## Tempo de voo do salto (s).
+@export var duracao_salto := 0.7
+## Meio-ângulo (graus) do cone à frente em que um golpe teleguiado enxerga o alvo.
+@export var cone_teleguiado_graus := 55.0
+
+@export_group("Impacto (só apresentação)")
+## Hit-stop: pausa curta no acerto (s reais) e no crítico; escala de tempo durante a pausa.
+@export var hitstop_normal := 0.045
+@export var hitstop_critico := 0.08
+@export var hitstop_escala := 0.05
+## Câmera lenta do KO/ring-out: duração (s reais) e escala de tempo.
+@export var lento_ko_duracao := 0.45
+@export var lento_ko_escala := 0.25
+## Tremor de câmera: metros de deslocamento por ponto de dano, teto e decaimento por segundo.
+@export var tremor_por_dano := 0.012
+@export var tremor_max := 0.32
+@export var tremor_decaimento := 5.0
+
 @export_group("Round e arena")
 ## Duração do round (s). Origem: combate-na-rede.md R4 (90 s; o protótipo usava 180 num round só).
 @export var duracao_round := 90.0

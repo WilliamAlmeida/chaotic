@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## Espécies que ainda não têm assinaturas e afinidades (story de conteúdo). Esta lista só pode ENCOLHER:
 ## a espécie que ficar completa sai daqui, e espécie nova não pode entrar aqui.
 const ESPECIES_PENDENTES: Array[String] = [
-	"abissarca", "aerisca", "braseonte", "cindravil", "cinzalar", "craguil", "dunamonte", "miralume",
+	"abissarca", "aerisca", "braseonte", "cindravil", "cinzalar", "dunamonte", "miralume",
 	"nacarim", "pirocanto", "prismolito", "sirocal", "talhuno", "velamar",
 ]
 const TAMANHO_INICIAL_PENDENTES := 15

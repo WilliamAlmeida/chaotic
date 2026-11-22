@@ -7,6 +7,8 @@ extends Node
 ## Não escreve em Jogo.estado: emite carta_concluida e a raiz (Regiao) chama Jogo.registrar_scan (ADR-0002).
 ## As regras e os números ficam em RegrasScan e AjustesScan.
 
+## A criatura enquadrada no visor mudou (null = nenhuma): o visor [ ] fica verde quando dá para marcar.
+signal enquadramento_mudou(criatura: Criatura)
 ## Barra de marcação mudou. estado: LIVRE, MARCANDO ou MARCADA.
 signal marcacao_mudou(progresso: float, estado: StringName, criatura: Criatura)
 ## A criatura foi marcada (MARCADA!). total = número de poderes-assinatura da espécie.
@@ -42,6 +44,8 @@ var progresso := 0.0
 var alvo: Criatura
 ## Criatura marcada (só uma por vez, regra 5).
 var marcada: Criatura
+## Criatura dentro do visor, no alcance e com linha de visão (dá para marcar ao mirar e segurar Escanear).
+var enquadrada: Criatura
 
 var _criaturas: Array[Criatura] = []
 ## Dono dos poderes registrados (regra 9: o progresso é da criatura).
@@ -90,6 +94,11 @@ func registrados() -> Array[PoderDados]:
 	return _registrados.duplicate()
 
 
+## Quantos poderes já foram registrados da criatura dona do progresso.
+func n_registrados() -> int:
+	return _registrados.size()
+
+
 ## Zera todo o progresso (regra 9; TR-scan-002).
 func zerar() -> void:
 	progresso = 0.0
@@ -121,7 +130,11 @@ func passo(delta: float, mirando: bool, escaneando: bool) -> void:
 		return
 	if mirando and escaneando and not is_instance_valid(marcada):
 		_assistir(delta)
-	var candidato: Criatura = _melhor_no_visor() if mirando and escaneando else null
+	var visto: Criatura = _melhor_no_visor()
+	if visto != enquadrada:
+		enquadrada = visto
+		enquadramento_mudou.emit(visto)
+	var candidato: Criatura = visto if mirando and escaneando else null
 	var enchendo := false
 	if candidato != null and candidato != marcada:
 		if not is_instance_valid(alvo) or progresso <= 0.0:
@@ -189,6 +202,8 @@ func _atualizar_perda(delta: float) -> void:
 
 ## Criatura com o menor ângulo dentro do visor e do alcance; 1 raycast de linha de visão só para ela.
 func _melhor_no_visor() -> Criatura:
+	if camera == null or not camera.is_inside_tree():
+		return null
 	var r := camera.raio_visor()
 	var o: Vector3 = r["origem"]
 	var dir: Vector3 = r["direcao"]

@@ -5,22 +5,22 @@ extends Label
 
 const TEXTOS := {
 	&"regiao": {
-		&"teclado_mouse": "WASD mover · Mouse câmera · Shift correr · Espaço pular · Esc pausa\n"
-			+ "Scan: segure Botão direito (mirar) + Botão esquerdo (escanear) sobre a criatura até MARCADA;\n"
-			+ "depois mantenha-a na tela até registrar os poderes · E no Nó azul: voltar ao Salão",
-		&"controle": "Analógico esq. mover · Analógico dir. câmera · A pular · Start pausa\n"
-			+ "Scan: segure LT (mirar) + RT (escanear) sobre a criatura até MARCADA;\n"
-			+ "depois mantenha-a na tela até registrar os poderes · X no Nó azul: voltar ao Salão",
+		&"teclado_mouse": "WASD mover · Mouse câmera · Shift liga/desliga correr · Espaço pular · Esc pausa\n"
+			+ "Scan: segure Botão direito (mirar) + Botão esquerdo (escanear) sobre a criatura até MARCADA\n"
+			+ "Pedra: segure F (arco) e solte para provocar; E cancela · E no Nó azul: voltar ao Salão",
+		&"controle": "Analógico esq. mover · Analógico dir. câmera · L3 liga/desliga correr · A pular · Start pausa\n"
+			+ "Scan: segure LT (mirar) + RT (escanear) sobre a criatura até MARCADA\n"
+			+ "Pedra: segure Y (arco) e solte para provocar; X cancela · X no Nó azul: voltar ao Salão",
 	},
 	&"salao": {
-		&"teclado_mouse": "WASD mover · Mouse câmera · E usar estação (Pasta, Desafiar, Saída) · Esc pausa",
+		&"teclado_mouse": "WASD mover · Mouse câmera · Shift liga/desliga correr · E usar estação (Pasta, Desafiar, Saída) · Esc pausa",
 		&"controle": "Analógico esq. mover · Analógico dir. câmera · X usar estação (Pasta, Desafiar, Saída) · Start pausa",
 	},
 	&"luta": {
-		&"teclado_mouse": "WASD mover · J ou clique ataque · 1 2 3 cartas · E F assinaturas\n"
-			+ "Shift esquiva · Espaço pular · Tab travar câmera · Esc pausa",
-		&"controle": "Analógico esq. mover · X ataque · LB Y RB cartas · LT L3 assinaturas\n"
-			+ "B esquiva · A pular · R3 travar câmera · Start pausa",
+		&"teclado_mouse": "WASD mover · Clique esquerdo ou J ataque · 1 2 3 cartas · E F poderes do seu monstro\n"
+			+ "Botão direito ou Ctrl esquiva (fica invulnerável) · Espaço pular · Tab travar câmera · Esc pausa",
+		&"controle": "Analógico esq. mover · X ataque · LB Y RB cartas · LT L3 poderes do seu monstro\n"
+			+ "B esquiva (fica invulnerável) · A pular · R3 travar câmera · Start pausa",
 	},
 }
 

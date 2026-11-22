@@ -1,0 +1,128 @@
+extends GdUnitTestSuite
+## Guia de objetivos nas cenas reais: avança na Região conforme o jogador faz (encontrar → marcar → provocar →
+## acompanhar → voltar ao Nó) e no Salão (saída → Pasta → desafiar). Playtest do Marco A, 2026-11-21.
+
+const CENA_REGIAO := "res://cenas/regiao_cinza.tscn"
+const CENA_SALAO := "res://cenas/salao.tscn"
+const PASSO := 1.0 / 60.0
+
+var _cena: Node
+var _contexto_antes: Entrada.Contexto
+var _dispositivo_antes: StringName
+var _pasta_vista_antes: int
+
+
+func before_test() -> void:
+	_contexto_antes = Entrada.contexto
+	_dispositivo_antes = Entrada.dispositivo
+	_pasta_vista_antes = GuiaObjetivos.pasta_vista_cartas
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	Entrada.dispositivo = Entrada.TECLADO_MOUSE
+	GuiaObjetivos.pasta_vista_cartas = 0
+	Jogo.novo_jogo(42)
+
+
+func after_test() -> void:
+	if is_instance_valid(_cena):
+		_cena.free()
+	GuiaObjetivos.pasta_vista_cartas = _pasta_vista_antes
+	Entrada.dispositivo = _dispositivo_antes
+	Entrada.definir_contexto(_contexto_antes)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Jogo.novo_jogo(0)
+
+
+func _carta() -> ScanDados:
+	var s := ScanDados.new()
+	s.especie_id = &"fumarel"
+	s.estado = &"normal"
+	s.agilidade = 60
+	s.forca = 60
+	s.mente = 60
+	s.animo = 60
+	s.energia = 250
+	return s
+
+
+func test_guia_avanca_na_regiao_de_encontrar_ate_voltar_ao_no() -> void:
+	var regiao := (load(CENA_REGIAO) as PackedScene).instantiate() as Regiao
+	_cena = regiao
+	add_child(regiao)
+	regiao.agendador.set_process(false)
+	regiao.scan.usar_entrada = false
+	regiao.provocacao.usar_entrada = false
+	var guia := regiao.guia
+	await get_tree().process_frame
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Encontre uma criatura")
+
+	# A criatura aparece perto e na tela.
+	var c := regiao.get_node(^"Criaturas/Craguil") as Criatura
+	c.parar()
+	c.set_physics_process(false)
+	regiao.camera.pitch = -0.08
+	regiao.camera.rotation = Vector3(regiao.camera.pitch, regiao.camera.yaw, 0.0)
+	await get_tree().process_frame
+	var r := regiao.camera.raio_visor()
+	var p: Vector3 = (r["origem"] as Vector3) + (r["direcao"] as Vector3) * 11.0
+	c.global_position = p - Vector3.UP * (Dados.ajustes(&"scan") as AjustesScan).altura_mira
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Mire (botão direito) e segure o esquerdo para MARCAR")
+
+	for i in 90:
+		regiao.scan.passo(PASSO, true, true)
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Jogue a pedra (F) para provocar")
+
+	assert_bool(regiao.provocacao.arremessar_para(c.global_position)).is_true()
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: poderes 0/2")
+
+	c.poder_anunciado.emit(c.especie.poderes_assinatura[0], c)
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: poderes 1/2")
+
+	c.poder_anunciado.emit(c.especie.poderes_assinatura[1], c)
+	regiao.scan.concluir_pendente()
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Volte ao Nó azul")
+
+
+func test_guia_no_controle_mostra_os_botoes_do_controle() -> void:
+	var regiao := (load(CENA_REGIAO) as PackedScene).instantiate() as Regiao
+	_cena = regiao
+	add_child(regiao)
+	Entrada.dispositivo = Entrada.CONTROLE
+	regiao.guia.atualizar()
+	assert_str(regiao.guia.texto_dica()).contains("L3")
+
+
+func test_guia_no_salao_vai_da_saida_a_pasta_e_ao_desafio() -> void:
+	var salao := (load(CENA_SALAO) as PackedScene).instantiate() as Salao
+	_cena = salao
+	add_child(salao)
+	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
+	assert_object(guia).is_not_null()
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Vá até a Saída")
+	Jogo.registrar_scan(_carta())
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Abra a Pasta")
+	# A Pasta foi aberta com essa carta.
+	GuiaObjetivos.pasta_vista_cartas = 1
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Desafie o %s" % salao.oponente().nome)
+
+
+func test_chip_correndo_aparece_com_a_corrida_ligada() -> void:
+	var salao := (load(CENA_SALAO) as PackedScene).instantiate() as Salao
+	_cena = salao
+	add_child(salao)
+	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
+	var chip := guia.get_child(1) as Label
+	guia.atualizar()
+	assert_bool(chip.visible).is_false()
+	salao.explorador.corrida_ligada = true
+	guia.atualizar()
+	assert_bool(chip.visible).is_true()
+	assert_str(chip.text).contains("CORRENDO")

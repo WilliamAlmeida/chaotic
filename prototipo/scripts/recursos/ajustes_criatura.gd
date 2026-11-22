@@ -44,3 +44,19 @@ extends Resource
 @export_flags_3d_navigation var camada_nav_voo := 2
 ## Altura de voo sobre o caminho (m). Origem: ia-de-criatura.md (1,6 m).
 @export var altura_voo := 1.6
+
+@export_group("Estímulos (provocacao-e-estimulos.md)")
+## Faixas da intensidade percebida: < limiar_investigar notar; < limiar_reagir investigar; senão reagir (regra 3).
+@export_range(0.0, 1.0) var limiar_investigar := 0.3
+@export_range(0.0, 1.0) var limiar_reagir := 0.6
+## Habituação: cada estímulo anterior do mesmo tipo na janela multiplica por habito_base (regra 16: 0,7 e 20 s).
+@export_range(0.5, 0.9) var habito_base := 0.7
+@export_range(10.0, 40.0) var habito_janela := 20.0
+## Tempo entre o estímulo e o início do anúncio do poder (s). Com o anúncio de 0,6 s, a reação sai em ~1 s.
+## Origem: provocacao-e-estimulos.md, Game Feel (reação em até 0,5 s).
+@export var atraso_reacao := 0.4
+## Tempo investigando o ponto de um estímulo médio (s).
+@export var tempo_investigar := 3.0
+## Aviso antes do poder espontâneo (s): o indicador "!" aparece na criatura. Origem: playtest do Marco A
+## (2026-11-21: "não dá para saber quando ele vai usar").
+@export var aviso_previo_poder := 1.5

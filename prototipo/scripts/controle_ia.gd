@@ -23,6 +23,8 @@ var taxa_erro := 0.0
 ## Intervalo de pensar (s). Padrão do protótipo (0,6–1,3); o NpcDados substitui.
 var pensar_min := 0.6
 var pensar_max := 1.3
+## Multiplica a chance de esquivar (NpcDados.mult_esquiva; o Novato esquiva pouco).
+var mult_esquiva := 1.0
 
 var _pensar_t := 0.6
 var _lateral := 1.0
@@ -179,12 +181,18 @@ func _decidir(dist: float) -> void:
 			lutador.iniciar_cantico()
 			return
 
+	# Candidatos: as cartas da mão (índices 0..2) e as assinaturas prontas (TAMANHO + índice).
 	var melhor := -1
 	var melhor_nota := -INF
-	for i in MaoCartas.TAMANHO:
-		if not lutador.mao.pode_usar(i):
+	for i in MaoCartas.TAMANHO + lutador.assinaturas.size():
+		var atk: PoderDados = null
+		if i < MaoCartas.TAMANHO:
+			if lutador.mao.pode_usar(i):
+				atk = lutador.mao.slots[i]
+		elif lutador.assinatura_pronta(i - MaoCartas.TAMANHO):
+			atk = lutador.assinaturas[i - MaoCartas.TAMANHO]
+		if atk == null:
 			continue
-		var atk := lutador.mao.slots[i]
 		if dist > _alcance(atk) or not _util_contra_alvo(atk):
 			continue
 		# Não atira em pilar: precisa de linha de visão.
@@ -197,10 +205,15 @@ func _decidir(dist: float) -> void:
 			nota += 4.0
 		if _rapido() and atk.arquetipo == "projetil":
 			nota += 1.5
+		# Alvo atordoado ou no meio de um golpe não desvia: hora dos golpes com aviso longo.
+		if (alvo.atordoado() or alvo.acao_atual() != "") and atk.arquetipo in ["area", "salto"]:
+			nota += 2.0
 		if nota > melhor_nota:
 			melhor_nota = nota
 			melhor = i
-	if melhor >= 0:
+	if melhor >= MaoCartas.TAMANHO:
+		lutador.usar_assinatura(melhor - MaoCartas.TAMANHO)
+	elif melhor >= 0:
 		lutador.usar_carta(melhor)
 	elif dist <= Lutador.ALCANCE_BASICO * maxf(lutador.escala, alvo.escala) and not alvo.no_alto():
 		lutador.ataque_basico()
@@ -211,6 +224,7 @@ func configurar_npc(npc: NpcDados) -> void:
 	taxa_erro = npc.taxa_erro
 	pensar_min = npc.pensar_min
 	pensar_max = npc.pensar_max
+	mult_esquiva = npc.mult_esquiva
 
 
 ## true = esta decisão sai errada. Não consome o gerador com taxa 0 (simulações seguem iguais).
@@ -234,9 +248,11 @@ func _util_contra_alvo(atk: PoderDados) -> bool:
 func _alcance(atk: PoderDados) -> float:
 	match atk.arquetipo:
 		"area":
+			if atk.area_lancada():
+				return atk.alcance + atk.raio() * 0.5
 			return atk.raio() * 0.85
 		"investida":
-			return atk.velocidade_investida() * Lutador.DURACAO_INVESTIDA + 0.5
+			return atk.velocidade_investida() * atk.duracao_investida(Lutador.DURACAO_INVESTIDA) + 0.5
 	return float(ALCANCES.get(atk.arquetipo, 3.0))
 
 
@@ -259,7 +275,7 @@ func _rapido() -> bool:
 func _checar_esquiva(dist: float) -> void:
 	if not lutador.pode_agir() or lutador.esquiva_recarga > 0.0:
 		return
-	var chance := clampf(lutador.atributo("agilidade") / 180.0, 0.15, 0.55)
+	var chance := clampf(lutador.atributo("agilidade") / 180.0, 0.15, 0.55) * mult_esquiva
 	# Investidas, saltos e golpes corpo a corpo vindo na sua direção.
 	var alvo := lutador.alvo
 	if _reacao_t <= 0.0 and alvo.acao_atual() in ["investida", "salto", "basico"] and dist < 6.0:

@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/craguil.tscn" id="1_3rfcp"]
 [ext_resource type="Resource" path="res://dados/faccoes/rocha.tres" id="2_rqpil"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_n3or6"]
+[ext_resource type="Resource" path="res://dados/poderes/lasca_veloz.tres" id="4_lv"]
+[ext_resource type="Resource" path="res://dados/poderes/abalo_de_placas.tres" id="5_ap"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="6_pd"]
 
 [resource]
 script = ExtResource("3_n3or6")
@@ -22,3 +25,6 @@ elementos = Array[String](["pedra", "brasa"])
 passiva = "impulso_de_lasca"
 passiva_nome = "Impulso de Lasca"
 passiva_descricao = "Após acertar uma investida, ganha velocidade de movimento por dois segundos."
+poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_lv"), ExtResource("5_ap")])
+periodos_favoritos = Array[StringName]([&"dia"])
+climas_favoritos = Array[StringName]([&"seco"])

@@ -1,7 +1,7 @@
 class_name Combate
 extends RefCounted
 ## Regras de dano da luta (design/gdd/combate-na-rede.md, Formulas; ADR-0003 e ADR-0005).
-## calcular_dano, impulso_empurrao e vence_a_por_tempo são puras: Ajustes e gerador por parâmetro.
+## calcular_dano, guiar, impulso_empurrao e vence_a_por_tempo são puras: Ajustes e gerador por parâmetro.
 ## aplicar_ataque monta o contexto a partir dos lutadores e aplica o resultado nos nós.
 
 
@@ -61,11 +61,36 @@ static func desempatar(a: PlacarLutador, b: PlacarLutador, rng: RandomNumberGene
 		a.dano_luta, b.dano_luta, rng)
 
 
+## Golpe teleguiado (PoderDados.teleguiado): devolve o novo rumo, girado em direção ao alvo no máximo
+## graus_por_s × delta. Não corrige (devolve `direcao` como veio) se o poder não é teleguiado, se o alvo
+## está além de `raio` (0 = sem limite) ou fora do cone de `cone_graus` (meio-ângulo) à frente do golpe:
+## o teleguiado ajuda a acertar, mas quem sai do cone (esquiva no fim) escapa.
+static func guiar(direcao: Vector3, para_alvo: Vector3, graus_por_s: float, raio: float, cone_graus: float,
+		delta: float) -> Vector3:
+	if graus_por_s <= 0.0 or delta <= 0.0:
+		return direcao
+	var distancia: float = para_alvo.length()
+	if distancia < 0.001 or direcao.length() < 0.001 or (raio > 0.0 and distancia > raio):
+		return direcao
+	var atual: Vector3 = direcao.normalized()
+	var desejada: Vector3 = para_alvo / distancia
+	var angulo: float = atual.angle_to(desejada)
+	if angulo > deg_to_rad(cone_graus):
+		return direcao
+	var passo: float = deg_to_rad(graus_por_s) * delta
+	if angulo <= passo:
+		return desejada
+	var eixo: Vector3 = atual.cross(desejada)
+	if eixo.length() < 0.00001:
+		return direcao
+	return atual.rotated(eixo.normalized(), passo).normalized()
+
+
 static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador, local: LocalDados) -> void:
 	if not is_instance_valid(atacante) or not is_instance_valid(alvo) or not alvo.vivo():
 		return
 	if alvo.invulneravel():
-		alvo.mostrar_texto("Esquivou!", Color(0.85, 0.85, 0.85))
+		alvo.registrar_desvio()
 		return
 
 	var aj: AjustesCombate = atacante.ajustes
@@ -92,6 +117,7 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 	var final := alvo.absorver_escudo(res.dano)
 	alvo.receber_dano(final, atacante)
 	atacante.registrar_acerto(ataque, final)
+	alvo.notificar_atingido(final, res.critico, atacante.cor_ataque(ataque))
 	if final > 0.0:
 		if res.critico:
 			alvo.mostrar_texto("CRÍTICO %d" % roundi(final), Color(1.0, 0.35, 0.3), 80)
@@ -102,8 +128,10 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
 	# O empurrão base e o do efeito "empurrar" saem num impulso só (fórmula impulso_empurrao).
-	var valor_empurrar := valor_efeito if efeito == "empurrar" else 0.0
+	var valor_empurrar := (valor_efeito if efeito == "empurrar" else 0.0) + ataque.empurrao
 	alvo.empurrar(dir * (aj.empurrao_base + valor_empurrar * aj.escala_empurrao))
+	if ataque.atordoamento > 0.0:
+		alvo.atordoar(ataque.atordoamento)
 
 	match efeito:
 		"atordoar":

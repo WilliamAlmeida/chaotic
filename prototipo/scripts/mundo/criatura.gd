@@ -8,6 +8,10 @@ extends CharacterBody3D
 
 ## Emitido no início do anúncio de um poder (o Scan conta a partir daqui, A3).
 signal poder_anunciado(poder: PoderDados, criatura: Criatura)
+## Um estímulo da Provocação foi avaliado; faixa = RegrasProvocacao.NOTAR/INVESTIGAR/REAGIR/DESCARTADO.
+signal estimulo_recebido(criatura: Criatura, tipo: StringName, faixa: StringName)
+## A criatura vai usar um poder em `segundos` (a HUD mostra o indicador).
+signal preparando_poder(criatura: Criatura, segundos: float)
 ## Marco B (Arisca fora de cena).
 signal saiu_de_cena(criatura: Criatura)
 
@@ -27,6 +31,8 @@ var _parado := true
 var _clipe_t := 0.0
 var _clipe := ""
 var _modelo_especie: Node3D
+var _olhar := Vector3.ZERO
+var _tem_olhar := false
 
 @onready var cerebro: CerebroCriatura = $CerebroCriatura
 @onready var agente: NavigationAgent3D = $NavigationAgent3D
@@ -68,6 +74,9 @@ func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector
 		executor.poder_anunciado.connect(_ao_anunciar)
 		executor.poder_executado.connect(_ao_executar)
 		executor.poder_interrompido.connect(_ao_interromper)
+	if not cerebro.estimulo_avaliado.is_connected(_ao_avaliar_estimulo):
+		cerebro.estimulo_avaliado.connect(_ao_avaliar_estimulo)
+		cerebro.preparando_poder.connect(_ao_preparar_poder)
 	cerebro.configurar(self, executor, ajustes, rng, pontos)
 	if agendador:
 		agendador.registrar(self)
@@ -82,10 +91,22 @@ func esta_enfurecida() -> bool:
 	return cerebro.enfurecida
 
 
+## Entrega um estímulo da Provocação ao cérebro e devolve a faixa da reação. Nunca fere (regra 14).
+func receber_estimulo(e: Estimulo) -> StringName:
+	return cerebro.receber_estimulo(e)
+
+
+## Comando do cérebro: parada, virar o corpo para o ponto (origem da pedra, ponto do barulho).
+func olhar_para(ponto: Vector3) -> void:
+	_olhar = ponto
+	_tem_olhar = true
+
+
 ## Comando do cérebro: andar até o ponto pelo navmesh.
 func ir_para(ponto: Vector3) -> void:
 	agente.target_position = ponto
 	_parado = false
+	_tem_olhar = false
 
 
 func parar() -> void:
@@ -123,6 +144,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if h.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-h.x, -h.z), 1.0 - exp(-ajustes.giro * delta))
+	elif _tem_olhar:
+		var para: Vector3 = _olhar - global_position
+		if Vector2(para.x, para.z).length() > 0.2:
+			rotation.y = lerp_angle(rotation.y, atan2(-para.x, -para.z), 1.0 - exp(-ajustes.giro * delta))
 	_clipe_t = maxf(0.0, _clipe_t - delta)
 	if _clipe_t <= 0.0 and not executor.ocupado():
 		_clipe = ""
@@ -153,6 +178,14 @@ func _ao_anunciar(poder: PoderDados, _ator: Node3D) -> void:
 	t.global_position = Vector3(global_position.x, global_position.y + 0.03, global_position.z)
 	t.iniciar(especie.cor, poder.raio(), executor.duracao_anuncio())
 	poder_anunciado.emit(poder, self)
+
+
+func _ao_avaliar_estimulo(tipo: StringName, _percebida: float, faixa: StringName) -> void:
+	estimulo_recebido.emit(self, tipo, faixa)
+
+
+func _ao_preparar_poder(segundos: float) -> void:
+	preparando_poder.emit(self, segundos)
 
 
 func _ao_executar(_poder: PoderDados, _ator: Node3D, _ponto: Vector3) -> void:

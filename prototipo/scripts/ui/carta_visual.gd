@@ -41,6 +41,8 @@ var elementos_dono: Array = []
 
 var _hover := false
 var _pulso := 0.0
+## Brilho de "carta pronta" (1 → 0), aceso por pulsar().
+var _brilho_pronta := 0.0
 var _retrato: RetratoMonstro
 var _base := BASE_RETRATO
 ## Arte final (res://arte/cartas/<id>.png), resolvida em definir().
@@ -92,12 +94,22 @@ func _process(delta: float) -> void:
 	if selecionada:
 		_pulso += delta * 3.0
 		queue_redraw()
+	if _brilho_pronta > 0.0:
+		_brilho_pronta = maxf(0.0, _brilho_pronta - delta * 1.8)
+		queue_redraw()
+
+
+## Pulso de "carta pronta" (HUD da luta): a carta salta um pouco e acende um contorno dourado que some.
+func pulsar() -> void:
+	_brilho_pronta = 1.0
+	queue_redraw()
 
 
 func _draw() -> void:
 	var s := minf(size.x / _base.x, size.y / _base.y)
 	if _hover and interativa and not desabilitada:
 		s *= 1.03
+	s *= 1.0 + 0.08 * _brilho_pronta
 	draw_set_transform((size - _base * s) / 2.0, 0.0, Vector2(s, s))
 	match tipo:
 		"monstro":
@@ -114,6 +126,11 @@ func _draw() -> void:
 		draw_style_box(Tema.caixa(Color(0.07, 0.09, 0.13, 0.62), Color(0, 0, 0, 0), 0, 16), Rect2(Vector2.ZERO, _base))
 	if progresso < 1.0:
 		_sobreposicao_recarga()
+	if _brilho_pronta > 0.0:
+		# Em degraus: Tema.caixa guarda cada combinação de cores em cache.
+		var b := snappedf(_brilho_pronta, 0.1)
+		draw_style_box(Tema.caixa(Color(1, 1, 1, 0.22 * b), Color(Tema.OURO_CLARO, b), 5, 18,
+			Color(Tema.OURO, 0.75 * b), 16), Rect2(Vector2(-4, -4), _base + Vector2(8, 8)))
 	if has_focus():
 		# Foco do controle (tela-da-pasta regra 3): contorno dourado.
 		draw_style_box(Tema.caixa(Color(0, 0, 0, 0), Tema.OURO_CLARO, 5, 18), Rect2(Vector2(-5, -5), _base + Vector2(10, 10)))

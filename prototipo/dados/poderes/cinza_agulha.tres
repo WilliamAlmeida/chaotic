@@ -13,10 +13,12 @@ efeito_valor = 3.0
 script = ExtResource("2_0bfik")
 nome = "Cinza Agulha"
 custo = 0
-dano_base = 4.0
+dano_base = 5.0
 bonus_elemento = Dictionary[String, int]({
 "brasa": 2
 })
-velocidade = 29.0
-tamanho = 0.18
+velocidade = 34.0
+tamanho = 0.2
 condicao = SubResource("Resource_jbuqu")
+teleguiado = 170.0
+raio_teleguiado = 14.0

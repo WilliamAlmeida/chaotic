@@ -6,6 +6,7 @@ extends Node
 ## Argumentos de linha de comando (depois de "--"):
 ##   --autoteste     uma partida IA x IA, imprime o resultado e fecha
 ##   --simular=N     N partidas IA x IA com loadouts aleatórios e tabela de vitórias
+##   --simular-novato=N   N partidas do Fumarel com o kit da Rede (IA no lado do jogador) contra o Novato
 
 enum Etapa { OCIOSO, SAINDO, TROCANDO, ENTRANDO }
 
@@ -47,6 +48,10 @@ var _ultima_config: ConfigPartida
 var _prototipo := false
 var _simulacoes_restantes := 0
 var _em_simulacao := false
+## --simular-novato: mede a luta do Marco A (Fumarel + kit da Rede contra o Novato).
+var _contra_novato := false
+var _vitorias_jogador := 0
+var _total_novato := 0
 var _vitorias: Dictionary = {}
 var _partidas: Dictionary = {}
 var _tempos: Array[float] = []
@@ -62,6 +67,9 @@ func _ready() -> void:
 			_simulacoes_restantes = 1
 		elif arg.begins_with("--simular="):
 			_simulacoes_restantes = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--simular-novato="):
+			_simulacoes_restantes = int(arg.get_slice("=", 1))
+			_contra_novato = true
 	if _simulacoes_restantes > 0:
 		_em_simulacao = true
 		fades_zero = true
@@ -397,6 +405,10 @@ func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPa
 	_partidas[vencedor] = int(_partidas.get(vencedor, 0)) + 1
 	_partidas[perdedor] = int(_partidas.get(perdedor, 0)) + 1
 	_tempos.append(float(detalhes["tempo"]))
+	if _contra_novato:
+		_total_novato += 1
+		if vitoria:
+			_vitorias_jogador += 1
 	print("Partida: %s venceu %s em %s (%.1fs, %s, energia restante %.0f, rounds %s, cânticos %d)" % [
 		vencedor, perdedor, detalhes["local"], detalhes["tempo"], detalhes["motivo"], detalhes["energia_restante"],
 		detalhes.get("rounds", ""), int(detalhes.get("canticos", 0))])
@@ -434,6 +446,9 @@ func _proxima_simulacao() -> void:
 		get_tree().quit()
 		return
 	_simulacoes_restantes -= 1
+	if _contra_novato:
+		iniciar_luta(_partida_contra_novato())
+		return
 	var partida := ConfigPartida.new()
 	partida.jogador = Dados.gerar_loadout_ia(null, _gerador())
 	partida.inimigo = Dados.gerar_loadout_ia(partida.jogador.monstro, _gerador())
@@ -443,12 +458,32 @@ func _proxima_simulacao() -> void:
 	iniciar_luta(partida)
 
 
+## A luta do Marco A como o jogador a encontra: Fumarel escaneado no estado normal, o kit inicial da Rede
+## (poderes e 1º equipamento), Local sorteado entre a Central e o do Novato. IA nos dois lados.
+func _partida_contra_novato() -> ConfigPartida:
+	var cat := Dados.para_pasta()
+	var colecao := Colecao.new()
+	Pasta.aplicar_kit_inicial(colecao, cat)
+	var montagem := Montagem.new()
+	montagem.scan = ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel"))
+	montagem.poderes.assign(colecao.poderes_registrados)
+	if not colecao.equipamentos.is_empty():
+		montagem.equipamento_id = colecao.equipamentos[0]
+	montagem.local_id = &"central_da_rede"
+	var partida := Pasta.montar_config(montagem, Dados.npc(&"novato"), _gerador(), cat)
+	partida.simulacao = true
+	return partida
+
+
 func _imprimir_resumo() -> void:
 	print("=== Resumo das simulações ===")
 	for id in _partidas:
 		var v := int(_vitorias.get(id, 0))
 		var p := int(_partidas[id])
 		print("%-10s %2d vitórias em %2d partidas (%.0f%%)" % [id, v, p, 100.0 * v / maxf(1.0, p)])
+	if _contra_novato:
+		print("Contra o Novato: %d vitórias do jogador em %d partidas (%.0f%%)" % [
+			_vitorias_jogador, _total_novato, 100.0 * _vitorias_jogador / maxf(1.0, _total_novato)])
 	if not _tempos.is_empty():
 		var soma := 0.0
 		for t in _tempos:

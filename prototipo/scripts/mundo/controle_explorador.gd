@@ -35,6 +35,18 @@ func _aplicar(ativo: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"expl_pular"):
 		explorador.pulo_pedido = true
+	if eh_alternar_correr(event):
+		explorador.corrida_ligada = not explorador.corrida_ligada
+
+
+## true se o evento liga/desliga a corrida: a ação expl_correr (Shift) ou o clique do analógico esquerdo (L3).
+## O L3 é lido direto do botão porque a ação expl_correr do Input Map só tem o Shift (pendência: acrescentar o
+## evento em project.godot e tirar esta leitura crua).
+static func eh_alternar_correr(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"expl_correr"):
+		return true
+	var botao: InputEventJoypadButton = event as InputEventJoypadButton
+	return botao != null and botao.pressed and botao.button_index == JOY_BUTTON_LEFT_STICK
 
 
 func _physics_process(_delta: float) -> void:
@@ -43,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 	var mirar := Input.is_action_pressed(&"expl_mirar")
 	explorador.direcao = dir
 	explorador.mirando = mirar
-	explorador.correr = RegrasMovimento.quer_correr(dir.length(), Input.is_action_pressed(&"expl_correr"),
+	explorador.correr = RegrasMovimento.quer_correr(dir.length(), explorador.corrida_ligada,
 			Entrada.dispositivo == Entrada.CONTROLE, _aj_entrada.limiar_correr)
 	if camera:
 		camera.definir_modo(CameraOrbita.Modo.MIRAR if mirar else CameraOrbita.Modo.EXPLORAR)

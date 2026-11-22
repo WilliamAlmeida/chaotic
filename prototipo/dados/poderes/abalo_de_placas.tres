@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="1_ap"]
+
+[resource]
+script = ExtResource("1_ap")
+nome = "Abalo de Placas"
+custo = 3
+arquetipo = "area"
+dano_base = 10.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+tamanho = 2.0
+origem = &"craguil"
+alcance = 8.0

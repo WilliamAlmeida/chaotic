@@ -49,6 +49,7 @@ func _ready() -> void:
 	_tempo_mensagem.timeout.connect(func() -> void: _mensagem.visible = false)
 	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void: _atualizar_aviso())
 	_atualizar_aviso()
+	$HUD.add_child(GuiaObjetivos.criar(RegrasGuia.SALAO, self))
 
 
 ## Chamado pelo Fluxo depois do add_child. ctx: {} ou {"regiao": id}.

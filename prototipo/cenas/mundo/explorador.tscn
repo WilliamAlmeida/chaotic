@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/mundo/explorador.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/mundo/controle_explorador.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/mundo/scan.gd" id="3_scan"]
+[ext_resource type="Script" path="res://scripts/mundo/provocacao.gd" id="4_provocacao"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.35
@@ -54,3 +55,6 @@ explorador = NodePath("..")
 
 [node name="Scan" type="Node" parent="."]
 script = ExtResource("3_scan")
+
+[node name="Provocacao" type="Node" parent="."]
+script = ExtResource("4_provocacao")

@@ -12,12 +12,16 @@ efeito_valor = 1.0
 
 [resource]
 script = ExtResource("2_mfklw")
-nome = "Seixo de Retorno"
+nome = "Talho de Seixo"
 custo = 0
-dano_base = 4.0
+dano_base = 7.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 2
 })
-velocidade = 23.0
-tamanho = 0.22
+velocidade = 22.0
+tamanho = 0.6
 condicao = SubResource("Resource_lmvrq")
+arquetipo = "investida"
+teleguiado = 90.0
+raio_teleguiado = 10.0
+empurrao = 4.0

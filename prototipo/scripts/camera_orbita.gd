@@ -138,6 +138,8 @@ func _process(delta: float) -> void:
 	rotation = Vector3(pitch, yaw, 0)
 	if modo != Modo.LUTA:
 		_enquadrar(delta)
+	else:
+		_atualizar_obstrucoes_luta()
 
 
 func _destino(pos: Vector3) -> Vector3:
@@ -228,6 +230,33 @@ func _atualizar_finos() -> void:
 		if no_fino:
 			for g in no_fino.find_children("*", "GeometryInstance3D", true, false):
 				novos.append(g as GeometryInstance3D)
+	for g in _finos:
+		if is_instance_valid(g) and not novos.has(g):
+			_restaurar(g)
+	for g in novos:
+		_esmaecer(g)
+	_finos = novos
+
+
+## Luta: obstáculos da arena entre o lutador e a lente ficam semitransparentes, para os pilares não
+## taparem a ação (camera-terceira-pessoa.md: obstáculos transparentes; achado do playtest de 2026-11-21).
+func _atualizar_obstrucoes_luta() -> void:
+	var novos: Array[GeometryInstance3D] = []
+	var espaco := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(global_position, camera.global_position)
+	var excluir: Array[RID] = []
+	for i in MAX_FINOS_POR_RAIO:
+		q.exclude = excluir
+		var hit := espaco.intersect_ray(q)
+		if hit.is_empty():
+			break
+		excluir.append(hit["rid"])
+		var colisor := hit["collider"] as Node
+		# Lutadores e o chão (normal para cima) não esmaecem.
+		if colisor == null or colisor is CharacterBody3D or (hit["normal"] as Vector3).y > 0.7:
+			continue
+		for g in colisor.find_children("*", "GeometryInstance3D", true, false):
+			novos.append(g as GeometryInstance3D)
 	for g in _finos:
 		if is_instance_valid(g) and not novos.has(g):
 			_restaurar(g)

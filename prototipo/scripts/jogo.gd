@@ -37,6 +37,17 @@ func registrar_scan(scan: ScanDados) -> void:
 	scan_registrado.emit(copia)
 
 
+## Registra poderes na coleção (scan-por-observacao.md, regra 10: os poderes registrados no scan entram em
+## poderes_registrados, para o deck). Não repete; devolve só os que eram novos.
+func registrar_poderes(ids: Array[StringName]) -> Array[StringName]:
+	var novos: Array[StringName] = []
+	for id: StringName in ids:
+		if id != &"" and not estado.colecao.poderes_registrados.has(id):
+			estado.colecao.poderes_registrados.append(id)
+			novos.append(id)
+	return novos
+
+
 ## Registra a vitória sobre um NPC. Devolve true na 1ª vez (o Local dele entra na coleção, R9).
 func registrar_vitoria(npc: NpcDados) -> bool:
 	var npc_id := StringName(npc.id)

@@ -27,6 +27,22 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 ## Efeito de movimento (&"nenhum" por padrão; Marco B).
 @export var efeito_movimento: StringName = &"nenhum"
 
+@export_group("Forma do golpe na luta")
+## Teleguiado: quantos graus por segundo o golpe corrige o rumo para o alvo (0 = segue reto).
+## Vale para projétil e investida (Combate.guiar).
+@export var teleguiado := 0.0
+## Distância máxima (m) em que o teleguiado enxerga o alvo (0 = sem limite).
+@export var raio_teleguiado := 0.0
+## Área: distância máxima (m) do lançamento; 0 = em volta do próprio lutador.
+## Investida: distância percorrida (m); 0 = velocidade × Lutador.DURACAO_INVESTIDA.
+@export var alcance := 0.0
+## Tempo de aviso antes do golpe sair (s); 0 = padrão do arquétipo em AjustesCombate.
+@export var preparo := 0.0
+## Empurrão extra no acerto (mesma escala 1–10 do efeito "empurrar" das condições).
+@export var empurrao := 0.0
+## Atordoa o alvo por este tempo (s) ao acertar.
+@export var atordoamento := 0.0
+
 var id: String:
 	get:
 		return resource_path.get_file().get_basename()
@@ -39,9 +55,19 @@ func raio() -> float:
 	return 4.5 if arquetipo == "area" else 3.5
 
 
-## Velocidade da Investida (m/s). A investida dura Lutador.DURACAO_INVESTIDA segundos.
+## Velocidade da Investida (m/s).
 func velocidade_investida() -> float:
 	return velocidade if velocidade > 0.0 else 20.0
+
+
+## Duração da Investida (s): alcance ÷ velocidade, ou duracao_padrao se o poder não define alcance.
+func duracao_investida(duracao_padrao: float) -> float:
+	return alcance / velocidade_investida() if alcance > 0.0 else duracao_padrao
+
+
+## true se a Área cai num ponto à distância (com aviso no chão), e não em volta do lutador.
+func area_lancada() -> bool:
+	return arquetipo == "area" and alcance > 0.0
 
 
 ## Elemento principal ("" se o ataque não tiver bônus elemental).

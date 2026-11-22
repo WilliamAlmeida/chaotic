@@ -22,6 +22,10 @@ extends Resource
 ## Intervalo de pensar (s). Origem: ia-de-duelista.md, tabela dos níveis (Novato 1,0–1,8 s).
 @export var pensar_min := 0.6
 @export var pensar_max := 1.3
+## Multiplica o tempo de aviso dos golpes deste NPC (2,0 = avisos em dobro; playtest do Marco A).
+@export_range(0.5, 4.0) var mult_preparo := 1.0
+## Multiplica a chance de a IA esquivar (0,3 = esquiva pouco).
+@export_range(0.0, 2.0) var mult_esquiva := 1.0
 
 var id: String:
 	get:

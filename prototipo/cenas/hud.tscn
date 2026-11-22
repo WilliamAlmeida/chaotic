@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="3_nhlvs"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_62m15"]
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="5_osml6"]
+[ext_resource type="Script" path="res://scripts/ui/dicas_controle.gd" id="6_dicas"]
 
 [node name="Hud" type="CanvasLayer" unique_id=1889108982]
 physics_interpolation_mode = 2
@@ -155,6 +156,57 @@ offset_right = 328.0
 offset_bottom = -18.0
 tipo = "ataque"
 
+[node name="Assinatura1" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 118)
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 350.0
+offset_top = -268.0
+offset_right = 620.0
+offset_bottom = -150.0
+mouse_filter = 2
+
+[node name="Assinatura2" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 118)
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 350.0
+offset_top = -136.0
+offset_right = 620.0
+offset_bottom = -18.0
+mouse_filter = 2
+
+[node name="GolpeUsado" type="Label" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -404.0
+offset_right = 420.0
+offset_bottom = -350.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("5_osml6")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.08, 0.95)
+theme_override_constants/outline_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DicasControle" type="Label" parent="Raiz"]
+script = ExtResource("6_dicas")
+cena = &"luta"
+
 [node name="Status" type="Control" parent="Raiz" unique_id=971245730]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 30)
@@ -231,8 +283,9 @@ theme_override_constants/outline_size = 6
 text = "WASD  mover
 Mouse  câmera (Tab trava)
 Espaço  pular (voadores: subir)
-Shift  esquivar
+Botão direito / Ctrl  esquivar
 Clique / J  golpe básico
+E  F  poderes-assinatura
 1 2 3  cartas da mão
 Q  Cântico (depois WASD)
 Esc  soltar o mouse"

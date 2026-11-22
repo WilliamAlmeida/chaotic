@@ -247,3 +247,5 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 | As faixas 0,3 / 0,6 e a habituação de 30% dão ritmo bom ao scan? | Protótipo do scan | MVP |
 | Quais iscas existem e que espécies atraem? | GDD de IA de criatura / conteúdo | Vertical Slice |
 | Armadilhas: quais tipos no bosque do MVP? | Level design / GDD de Travessia | MVP |
+
+> **Desvio registrado (2026-11-22, rodada pós-playtest)**: a intensidade do som da pedra que cai perto passou de 0,4 para **0,8** (`AjustesCriatura`), para a pedra que cai a até 2,5 m fazer a criatura reagir com poder. Motivo: no playtest de 2026-11-21 o scan virou espera. Rever no `/balance-check`.

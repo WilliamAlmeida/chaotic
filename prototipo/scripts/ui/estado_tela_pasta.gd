@@ -118,6 +118,21 @@ func limpar() -> void:
 	montagem.poderes.clear()
 
 
+## Poderes escaneados (de outras espécies) que o jogador tem e que NÃO estão no deck: a tela avisa no rodapé
+## (playtest do Marco A: a recompensa do scan tem de aparecer na mão). Não conta os da Rede nem as assinaturas
+## da própria espécie (essas vão no E/F).
+func poderes_fora_do_deck() -> Array[PoderDados]:
+	var fora: Array[PoderDados] = []
+	if montagem.scan == null:
+		return fora
+	for p: PoderDados in poderes_disponiveis():
+		if p.origem == &"rede" or p.origem == montagem.scan.especie_id:
+			continue
+		if not montagem.poderes.has(StringName(p.id)):
+			fora.append(p)
+	return fora
+
+
 ## Poderes registrados do jogador (só o que ele tem, pasta AC 2), por custo e nome.
 func poderes_disponiveis() -> Array[PoderDados]:
 	var lista: Array[PoderDados] = []
@@ -166,6 +181,12 @@ func dica() -> String:
 		return ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + "."
 	var v := validacao()
 	if v.ok():
+		var fora: Array[PoderDados] = poderes_fora_do_deck()
+		if not fora.is_empty():
+			var nomes := PackedStringArray()
+			for p: PoderDados in fora:
+				nomes.append(p.nome)
+			return "PODERES ESCANEADOS FORA DO DECK: %s. Marque-os na lista ou aperte Sugerir." % ", ".join(nomes)
 		return DICA_VALIDA
 	var partes := PackedStringArray()
 	for motivo in v.motivos:
