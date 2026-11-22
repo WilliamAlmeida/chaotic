@@ -28,3 +28,4 @@ passiva_descricao = "Após esquivar, o próximo golpe básico ou investida causa
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_gc"), ExtResource("5_bf")])
 periodos_favoritos = Array[StringName]([&"noite"])
 climas_favoritos = Array[StringName]([&"seco", &"nublado"])
+temperamento = &"territorial"

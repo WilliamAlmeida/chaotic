@@ -28,3 +28,4 @@ passiva_descricao = "Após acertar uma investida, ganha velocidade de movimento 
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_lv"), ExtResource("5_ap")])
 periodos_favoritos = Array[StringName]([&"dia"])
 climas_favoritos = Array[StringName]([&"seco"])
+temperamento = &"curiosa"

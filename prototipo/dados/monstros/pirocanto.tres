@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/pirocanto.tscn" id="1_yx4j3"]
 [ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_g7vgk"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_bsw6a"]
+[ext_resource type="Resource" path="res://dados/poderes/estrofe_ardente.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/coro_de_brasas.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_bsw6a")
@@ -23,3 +26,7 @@ cargas_cantico = 3
 passiva = "refrao_igneo"
 passiva_nome = "Refrão Ígneo"
 passiva_descricao = "Após usar um Cântico, o próximo ataque com bônus de Brasa recebe 20% de dano elemental adicional."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"entardecer"])
+climas_favoritos = Array[StringName]([&"calor", &"limpo"])
+temperamento = &"curiosa"

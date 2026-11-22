@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/prismolito.tscn" id="1_ldfo4"]
 [ext_resource type="Resource" path="res://dados/faccoes/rocha.tres" id="2_i4mra"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_uqnj1"]
+[ext_resource type="Resource" path="res://dados/poderes/feixe_refratado.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/prisma_fincado.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_uqnj1")
@@ -22,3 +25,7 @@ cargas_cantico = 3
 passiva = "refracao_tatica"
 passiva_nome = "Refração Tática"
 passiva_descricao = "O primeiro ataque elemental após cada Cântico tem sua condição facilitada."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"amanhecer", &"entardecer"])
+climas_favoritos = Array[StringName]([&"limpo"])
+temperamento = &"curiosa"

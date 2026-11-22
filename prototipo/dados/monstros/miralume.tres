@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/miralume.tscn" id="1_nn6pq"]
 [ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_gpmjg"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_275t8"]
+[ext_resource type="Resource" path="res://dados/poderes/miragem_cortante.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/reflexo_solar.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_275t8")
@@ -22,3 +25,7 @@ cargas_cantico = 3
 passiva = "duplo_horizonte"
 passiva_nome = "Duplo Horizonte"
 passiva_descricao = "Após executar um salto, deixa brevemente uma imagem residual que dificulta a leitura de sua direção real."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"dia"])
+climas_favoritos = Array[StringName]([&"calor", &"limpo"])
+temperamento = &"curiosa"

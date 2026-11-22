@@ -448,6 +448,14 @@ func usar_carta(indice: int) -> bool:
 	return true
 
 
+## Deixa só as primeiras `maximo` assinaturas (NpcDados.assinaturas_max: o Novato ainda não usa nenhuma).
+func limitar_assinaturas(maximo: int) -> void:
+	var n: int = clampi(maximo, 0, assinaturas.size())
+	assinaturas.resize(n)
+	recarga_assinatura.resize(n)
+	recarga_assinatura_total.resize(n)
+
+
 ## true se a assinatura do índice (0 ou 1) existe e a recarga dela acabou.
 func assinatura_pronta(indice: int) -> bool:
 	return indice >= 0 and indice < assinaturas.size() and recarga_assinatura[indice] <= 0.0

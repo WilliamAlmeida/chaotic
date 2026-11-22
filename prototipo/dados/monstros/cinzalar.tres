@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/cinzalar.tscn" id="1_73qtr"]
 [ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2_bgy6x"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_e75a4"]
+[ext_resource type="Resource" path="res://dados/poderes/mergulho_em_brasa.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/pena_cadente.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_e75a4")
@@ -22,3 +25,7 @@ elementos = Array[String](["brasa", "tempestade"])
 passiva = "mergulho_igneo"
 passiva_nome = "Mergulho Ígneo"
 passiva_descricao = "Voa. Ao descer do alto, sua próxima investida ou salto causa +6 de dano."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"amanhecer"])
+climas_favoritos = Array[StringName]([&"vento", &"calor"])
+temperamento = &"arisca"

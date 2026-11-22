@@ -272,7 +272,7 @@ The **alcance_movimento** values are defined as constants of the effect list:
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| Distribuição dos 24 ataques do protótipo como assinaturas das 15 espécies (1–2 cada) e quais viram poderes da Rede | Design de conteúdo (William + Claude) | Antes do MVP |
+| ~~Distribuição dos 24 ataques do protótipo como assinaturas das 15 espécies (1–2 cada) e quais viram poderes da Rede~~ **Resolvida em 2026-11-22**: cada espécie tem 2 assinaturas novas e os 24 ataques ficam como cartas comuns da Rede (`design/conteudo/bestiario.md`). | Design de conteúdo (William + Claude) | Feito |
 | Valores dos efeitos (6 m, 4 m, 8 s, 20 s) servem para o desenho das regiões? | GDD de Travessia / level design | Antes do MVP |
 | A assinatura começar pronta para os dois, ignorando a iniciativa, enfraquece demais o Local? | `/balance-check` | MVP |
 | Um poder registrado pode ter variante (ex.: visto no auge = mais forte)? Hoje não. | William | Vertical Slice |

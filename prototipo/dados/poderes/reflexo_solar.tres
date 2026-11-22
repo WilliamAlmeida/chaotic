@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Reflexo Solar"
+custo = 3
+arquetipo = "projetil"
+dano_base = 8.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+velocidade = 22.0
+tamanho = 0.36
+origem = &"miralume"
+recarga_base = 7.0
+teleguiado = 140.0
+raio_teleguiado = 14.0

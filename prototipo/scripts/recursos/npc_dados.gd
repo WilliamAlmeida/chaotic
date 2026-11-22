@@ -16,6 +16,10 @@ extends Resource
 @export var local: LocalDados
 
 @export_group("Comportamento da IA")
+## Quantas assinaturas do monstro o NPC usa (0 a 2). A escada cresce: Novato 0, Duelista 1, Mestre 2
+## (bestiario.md, "Escada de NPCs"). Origem: decisão de conteúdo de 2026-11-22, para o Novato não ficar
+## mais forte quando as espécies ganharam assinaturas.
+@export_range(0, 2) var assinaturas_max := 2
 ## Chance de a IA desperdiçar uma decisão de ataque (erro de propósito, ia-de-duelista.md).
 ## Origem: o GDD não dá o número; 0,3 no Novato é estimativa do protótipo (story luta-com-carta/002).
 @export_range(0.0, 1.0) var taxa_erro := 0.0

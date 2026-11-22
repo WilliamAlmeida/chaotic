@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Âncora Viva"
+custo = 4
+arquetipo = "salto"
+dano_base = 14.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 5
+})
+tamanho = 2.0
+origem = &"abissarca"
+recarga_base = 11.0
+preparo = 0.6
+atordoamento = 1.0

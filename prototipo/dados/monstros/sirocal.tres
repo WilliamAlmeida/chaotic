@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/sirocal.tscn" id="1_a5v8n"]
 [ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_xcwsf"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_0kfs4"]
+[ext_resource type="Resource" path="res://dados/poderes/dardo_de_siroco.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/passo_de_vendaval.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_0kfs4")
@@ -22,3 +25,7 @@ elementos = Array[String](["tempestade", "pedra"])
 passiva = "passo_sem_rastro"
 passiva_nome = "Passo sem Rastro"
 passiva_descricao = "Depois de permanecer em velocidade máxima por dois segundos, seu próximo ataque sofre menos interrupção."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"dia"])
+climas_favoritos = Array[StringName]([&"vento"])
+temperamento = &"arisca"

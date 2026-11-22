@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/talhuno.tscn" id="1_pefk2"]
 [ext_resource type="Resource" path="res://dados/faccoes/rocha.tres" id="2_j6j38"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_16deg"]
+[ext_resource type="Resource" path="res://dados/poderes/avanco_do_monolito.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/pilar_erguido.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_16deg")
@@ -23,3 +26,7 @@ cargas_cantico = 1
 passiva = "nucleo_pesado"
 passiva_nome = "Núcleo Pesado"
 passiva_descricao = "Enquanto estiver no chão e sem saltar, recebe 15% menos dano de investidas."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"dia"])
+climas_favoritos = Array[StringName]([&"limpo"])
+temperamento = &"territorial"

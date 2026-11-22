@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Punho de Magma"
+custo = 3
+arquetipo = "investida"
+dano_base = 13.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+velocidade = 16.0
+tamanho = 0.9
+origem = &"braseonte"
+recarga_base = 8.0
+alcance = 8.0
+preparo = 0.7
+empurrao = 6.0

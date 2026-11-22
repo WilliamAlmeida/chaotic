@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Borrifo em Leque"
+custo = 2
+arquetipo = "area"
+dano_base = 8.0
+bonus_elemento = Dictionary[String, int]({
+"tempestade": 4
+})
+tamanho = 1.8
+origem = &"velamar"
+recarga_base = 8.0
+alcance = 6.0
+empurrao = 5.0

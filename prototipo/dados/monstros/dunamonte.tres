@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/dunamonte.tscn" id="1_rfwol"]
 [ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_wg2ei"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_027xe"]
+[ext_resource type="Resource" path="res://dados/poderes/duna_rolante.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/areia_movedica.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_027xe")
@@ -22,3 +25,7 @@ elementos = Array[String](["pedra", "tempestade"])
 passiva = "corpo_de_duna"
 passiva_nome = "Corpo de Duna"
 passiva_descricao = "Ao resistir a um empurrão, reduz parcialmente a recarga de uma carta de investida."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"entardecer"])
+climas_favoritos = Array[StringName]([&"calor", &"vento"])
+temperamento = &"territorial"

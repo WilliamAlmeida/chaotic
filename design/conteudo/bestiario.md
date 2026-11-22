@@ -1,0 +1,255 @@
+# Bestiário e poderes de Teralume
+
+> Documento de conteúdo (não é GDD de sistema). As tabelas saem dos dados em `prototipo/dados/monstros/` e
+> `prototipo/dados/poderes/`, conferidos em 2026-11-22. Os dados mandam: se uma tabela daqui divergir do
+> `.tres`, corrija o documento. As regras do sistema estão em `design/gdd/poderes-assinatura.md`,
+> `dados-de-cartas.md`, `ia-de-criatura.md` e `tempo-e-clima.md`.
+
+## Situação
+
+- **15 espécies**, todas com atributos, passiva, modelo de primitivas, **2 poderes-assinatura**, períodos e climas
+  favoritos e temperamento. Até 2026-11-22 só o Fumarel e o Craguil tinham assinaturas; as outras 13 ganharam
+  neste dia (26 poderes novos).
+- **54 poderes** no catálogo: 30 assinaturas (2 por espécie) e 24 cartas comuns da Rede (os 24 ataques do
+  protótipo, sem dono). Isso fecha a pergunta em aberto do `poderes-assinatura.md`: as assinaturas são poderes
+  **novos**, e os 24 antigos ficam como cartas comuns.
+- **No mundo**, só o Fumarel e o Craguil aparecem (Região cinza). As outras 13 espécies podem ser vistas e
+  testadas na Sala de Treino (luta e "Criatura no mundo"), mas ainda não têm região.
+
+## Como ler uma assinatura
+
+- **1ª assinatura** fica no E / LT; a **2ª** no F / L3, com recarga ×1,5 (`poderes-assinatura.md`, regra 9).
+- **Recarga** na tabela = recarga base (×1,5 na 2ª), **antes** do desconto da Mente (`recarga_poder`).
+- **Dano** = base + bônus do elemento (só se o monstro tem o elemento) + bônus do Local.
+- **Custo** vale quando o poder entra no deck de **outra** espécie (orçamento 20).
+- A coluna **Terreno / movimento** é o plano para o Marco B (`poderes-assinatura.md`, regras 5 a 7). Hoje o campo
+  `efeito_terreno` está vazio em todos os poderes: na luta só o uso de combate existe.
+
+## Clã das Cinzas
+
+| Espécie | Papel | Elementos | AGI | FOR | MEN | ÂNI | Energia | Temperamento | Período | Clima |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Braseonte** | Tanque ofensivo | Brasa, Pedra | 38 | 88 | 42 | 78 | 320 | Territorial | dia, entardecer | calor |
+| **Cindravil** | Rápido | Brasa, Tempestade | 92 | 48 | 40 | 72 | 265 | Arisca | dia | calor, vento |
+| **Cinzalar** (voa) | Voador de mergulho | Brasa, Tempestade | 76 | 60 | 50 | 70 | 265 | Arisca | amanhecer | vento, calor |
+| **Fumarel** | Caçador | Brasa, Pedra | 82 | 70 | 44 | 78 | 275 | Territorial | noite | seco, nublado |
+| **Pirocanto** | Mago ofensivo | Brasa, Tempestade | 52 | 38 | 94 | 76 | 275 | Curiosa | entardecer | calor, limpo |
+
+### Braseonte
+
+Anda devagar, aguenta e arremessa quem chega perto. **Passiva, Crosta Térmica:** O primeiro dano recebido após quatro segundos sem sofrer ataques é reduzido em 35%.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Punho de Magma** | Investida | 13 (+5 Brasa) | 8 s | 3 | 8 m a 16 m/s; aviso de 0,7 s; empurrão 6 | — | quebrar |
+| F | **Erupção Contida** | Área | 11 (+5 Brasa) | 16,5 s | 4 | raio 5,3 m; em volta de si; aviso de 0,9 s; empurrão 4 | se sua Força for 80 ou mais: atordoa 0,8 s | incendiar |
+
+### Cindravil
+
+Corre em volta do alvo e castiga de longe; frágil se for pego. **Passiva, Rastro Quente:** Após realizar uma esquiva, sua próxima carta de projétil recarrega 20% mais rápido.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Rajada de Fagulhas** | Projétil | 7 (+4 Brasa) | 6 s | 2 | 30 m/s; persegue 90°/s até 14 m | — | incendiar |
+| F | **Risco Incandescente** | Investida | 9 (+4 Tempestade) | 12 s | 2 | 12 m a 28 m/s | se sua Agilidade superar a do alvo: +5 de dano | soprar / investir |
+
+### Cinzalar
+
+Paira, desce em cima do alvo e volta para o alto. **Passiva, Mergulho Ígneo:** Voa. Ao descer do alto, sua próxima investida ou salto causa +6 de dano.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Mergulho em Brasa** | Salto | 12 (+5 Brasa) | 8 s | 3 | raio 3,3 m na queda; atordoa 0,5 s | — | incendiar / planar |
+| F | **Pena Cadente** | Projétil | 6 (+4 Tempestade) | 9 s | 2 | 26 m/s; persegue 100°/s até 12 m | se a Agilidade do alvo for menor que 60: +4 de dano | soprar |
+
+### Fumarel
+
+Some na fumaça e volta com investida e bote. **Passiva, Instinto de Caça:** Após esquivar, o próximo golpe básico ou investida causa +8 de dano.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Garra Cinzenta** | Investida | 12 (+4 Brasa) | 6 s | 2 | 14 m a 24 m/s; persegue 120°/s até 12 m | — | incendiar / investir |
+| F | **Bote na Fumaça** | Salto | 13 (+5 Pedra) | 13,5 s | 3 | raio 3,5 m na queda; atordoa 0,8 s | — | quebrar / saltar_alto |
+
+### Pirocanto
+
+Golpes lentos que perseguem; recarrega rápido pela Mente alta. **Passiva, Refrão Ígneo:** Após usar um Cântico, o próximo ataque com bônus de Brasa recebe 20% de dano elemental adicional.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Estrofe Ardente** | Projétil | 9 (+5 Brasa) | 7 s | 3 | 14 m/s; persegue 200°/s até 18 m | — | incendiar |
+| F | **Coro de Brasas** | Área | 10 (+4 Tempestade) | 15 s | 3 | raio 4,8 m; lançada a 12 m; aviso de 1 s | se sua Mente for 85 ou mais: +6 de dano | soprar |
+
+## Marés
+
+| Espécie | Papel | Elementos | AGI | FOR | MEN | ÂNI | Energia | Temperamento | Período | Clima |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Abissarca** | Tanque de controle | Maré, Pedra | 35 | 86 | 58 | 82 | 318 | Territorial | noite | chuva, névoa |
+| **Nacarim** | Mago de sustentação | Maré, Tempestade | 50 | 36 | 96 | 72 | 272 | Arisca | noite | névoa, limpo |
+| **Velamar** | Híbrido móvel | Maré, Tempestade | 84 | 55 | 63 | 68 | 260 | Curiosa | noite, amanhecer | chuva |
+
+### Abissarca
+
+Lento; cada golpe atordoa ou joga o alvo para longe. **Passiva, Lastro Abissal:** Efeitos de empurrão sofridos têm sua distância reduzida pela metade.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Âncora Viva** | Salto | 14 (+5 Maré) | 11 s | 4 | raio 4,4 m na queda; aviso de 0,6 s; atordoa 1 s | — | quebrar |
+| F | **Maré Baixa** | Área | 8 (+4 Pedra) | 13,5 s | 3 | raio 5,7 m; em volta de si; empurrão 7 | — | encharcar |
+
+### Nacarim
+
+Projétil que persegue e cura; fraco no corpo a corpo. **Passiva, Memória das Ondas:** Sempre que recupera Energia, reduz ligeiramente a recarga da carta há mais tempo indisponível.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Pérola Guia** | Projétil | 7 (+5 Maré) | 6 s | 2 | 16 m/s; persegue 220°/s até 20 m | se sua Mente for 80 ou mais: cura 8 | encharcar |
+| F | **Concha Ecoante** | Área | 9 (+4 Tempestade) | 15 s | 3 | raio 4,4 m; lançada a 10 m | se sua Mente superar a do alvo: atordoa 1 s | soprar |
+
+### Velamar
+
+Entra, corta e empurra para sair; não domina nenhum atributo. **Passiva, Corrente Lateral:** Mover-se continuamente por dois segundos aumenta temporariamente sua eficiência de esquiva.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Corte de Corrente** | Investida | 10 (+4 Maré) | 6 s | 2 | 13 m a 26 m/s; persegue 90°/s até 10 m | — | encharcar / investir |
+| F | **Borrifo em Leque** | Área | 8 (+4 Tempestade) | 12 s | 2 | raio 4 m; lançada a 6 m; empurrão 5 | — | soprar |
+
+## Rocha
+
+| Espécie | Papel | Elementos | AGI | FOR | MEN | ÂNI | Energia | Temperamento | Período | Clima |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Craguil** | Híbrido agressivo | Pedra, Brasa | 78 | 68 | 52 | 64 | 275 | Curiosa | dia | seco |
+| **Prismolito** | Mago híbrido | Pedra, Tempestade | 44 | 50 | 92 | 72 | 270 | Curiosa | amanhecer, entardecer | limpo |
+| **Talhuno** | Tanque pesado | Pedra | 32 | 94 | 46 | 80 | 320 | Territorial | dia | limpo |
+
+### Craguil
+
+Lasca que persegue e abalo no chão à distância. **Passiva, Impulso de Lasca:** Após acertar uma investida, ganha velocidade de movimento por dois segundos.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Lasca Veloz** | Projétil | 8 (+4 Pedra) | 9 s | 2 | 24 m/s; persegue 120°/s até 12 m | — | quebrar |
+| F | **Abalo de Placas** | Área | 10 (+5 Pedra) | 13,5 s | 3 | raio 4,4 m; lançada a 8 m | — | erguer |
+
+### Prismolito
+
+Tiro reto muito veloz e armadilha que atordoa alvo de Mente baixa. **Passiva, Refração Tática:** O primeiro ataque elemental após cada Cântico tem sua condição facilitada.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Feixe Refratado** | Projétil | 9 (+5 Tempestade) | 7 s | 3 | 34 m/s | se sua Mente for 80 ou mais: +6 de dano | soprar |
+| F | **Prisma Fincado** | Área | 9 (+5 Pedra) | 15 s | 3 | raio 4 m; lançada a 11 m | se a Mente do alvo for menor que 60: atordoa 1 s | erguer |
+
+### Talhuno
+
+O mais forte e o mais lento; empurrão máximo. **Passiva, Núcleo Pesado:** Enquanto estiver no chão e sem saltar, recebe 15% menos dano de investidas.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Avanço do Monólito** | Investida | 14 (+6 Pedra) | 9 s | 4 | 9 m a 14 m/s; aviso de 0,8 s; empurrão 8 | — | quebrar / investir |
+| F | **Pilar Erguido** | Área | 10 (+5 Pedra) | 16,5 s | 3 | raio 3,5 m; lançada a 9 m; atordoa 0,9 s | — | erguer |
+
+## Areia
+
+| Espécie | Papel | Elementos | AGI | FOR | MEN | ÂNI | Energia | Temperamento | Período | Clima |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Aerisca** (voa) | Voador de alcance | Tempestade, Pedra | 86 | 44 | 62 | 64 | 250 | Arisca | amanhecer | vento, limpo |
+| **Dunamonte** | Tanque híbrido | Pedra, Tempestade | 40 | 82 | 60 | 76 | 310 | Territorial | entardecer | calor, vento |
+| **Miralume** | Mago móvel | Tempestade, Brasa | 72 | 38 | 90 | 70 | 250 | Curiosa | dia | calor, limpo |
+| **Sirocal** | Rápido de alcance | Tempestade, Pedra | 94 | 42 | 58 | 66 | 242 | Arisca | dia | vento |
+
+### Aerisca
+
+Rasante longo e chuva de pedras de longe. **Passiva, Vantagem de Altura:** Voa. No alto (Espaço), seus projéteis causam +20% de dano.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Rasante** | Investida | 9 (+4 Tempestade) | 6 s | 2 | 15 m a 28 m/s; persegue 80°/s até 12 m | — | soprar / planar |
+| F | **Chuva de Seixos** | Área | 9 (+4 Pedra) | 15 s | 3 | raio 4,4 m; lançada a 13 m; aviso de 0,9 s | — | quebrar |
+
+### Dunamonte
+
+Rola por cima do alvo e prende na areia. **Passiva, Corpo de Duna:** Ao resistir a um empurrão, reduz parcialmente a recarga de uma carta de investida.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Duna Rolante** | Investida | 11 (+5 Pedra) | 8 s | 3 | 11 m a 15 m/s; persegue 50°/s até 9 m; empurrão 6 | — | quebrar |
+| F | **Areia Movediça** | Área | 7 (+4 Tempestade) | 16,5 s | 3 | raio 5,3 m; lançada a 9 m; aviso de 1 s; atordoa 1,2 s | — | soprar |
+
+### Miralume
+
+Salta por cima e atira um reflexo que persegue. **Passiva, Duplo Horizonte:** Após executar um salto, deixa brevemente uma imagem residual que dificulta a leitura de sua direção real.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Miragem Cortante** | Salto | 10 (+5 Tempestade) | 8 s | 3 | raio 3,1 m na queda | se sua Mente superar a do alvo: +6 de dano | soprar / saltar_alto |
+| F | **Reflexo Solar** | Projétil | 8 (+5 Brasa) | 10,5 s | 3 | 22 m/s; persegue 140°/s até 14 m | — | incendiar |
+
+### Sirocal
+
+O mais ágil e o mais frágil; vive de acertar e fugir. **Passiva, Passo sem Rastro:** Depois de permanecer em velocidade máxima por dois segundos, seu próximo ataque sofre menos interrupção.
+
+| Tecla | Assinatura | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+|---|---|---|---|---|---|---|---|---|
+| E | **Dardo de Siroco** | Projétil | 6 (+4 Tempestade) | 6 s | 2 | 38 m/s; persegue 60°/s até 10 m | — | soprar |
+| F | **Passo de Vendaval** | Investida | 8 (+3 Pedra) | 10,5 s | 2 | 16 m a 30 m/s | se sua Agilidade superar a do alvo: arremessa o alvo | soprar / investir |
+
+## Cartas comuns da Rede
+
+Sem espécie dona. As três de custo 0 são o kit inicial; as outras ainda não têm forma de entrar na coleção
+(ver Perguntas em aberto).
+
+| Poder | Tipo | Dano | Custo | Forma | Condição |
+|---|---|---|---|---|---|
+| Cinza Agulha | Projétil | 5 (+2 Brasa) | 0 | 34 m/s; persegue 170°/s até 14 m | se a Agilidade do alvo for menor que 55: +3 de dano |
+| Gota Ressonante | Área | 8 (+3 Maré) | 0 | raio 3,1 m; lançada a 12 m; aviso de 0,7 s | se sua Mente for 50 ou mais: alvo perde 1 carga de Cântico |
+| Talho de Seixo | Investida | 7 (+2 Pedra) | 0 | investida padrão; persegue 90°/s até 10 m; empurrão 4 | se sua Mente for 50 ou mais: alvo perde 1 carga de Cântico |
+| Agulha de Siroco | Projétil | 5 (+4 Tempestade) | 1 | 30 m/s; persegue 60°/s até 10 m | se sua Agilidade for 65 ou mais: +3 de dano |
+| Centelha Lance | Projétil | 5 (+4 Brasa) | 1 | 24 m/s; persegue 60°/s até 10 m | se sua Agilidade for 65 ou mais: +3 de dano |
+| Estilhaço Basáltico | Projétil | 6 (+4 Pedra) | 1 | 21 m/s; persegue 60°/s até 10 m | — |
+| Jato Laminar | Projétil | 6 (+4 Maré) | 1 | 25 m/s; persegue 60°/s até 10 m | — |
+| Passo de Duna | Investida | 6 (+3 Pedra) (+3 Tempestade) | 1 | investida padrão | se sua Agilidade superar a do alvo: alvo perde 1 carga de Cântico |
+| Anel Prismático | Área | 7 (+4 Pedra) (+3 Tempestade) | 2 | raio 4,2 m; em volta de si | se sua Mente for 55 ou mais: cura 10 |
+| Arco Cinéreo | Área | 7 (+5 Brasa) | 2 | raio 4 m; em volta de si | — |
+| Aríete de Espuma | Investida | 8 (+5 Maré) | 2 | investida padrão | se sua Força superar a do alvo: cura 8 |
+| Muralha em Marcha | Investida | 8 (+5 Pedra) | 2 | investida padrão | se sua Força superar a do alvo: arremessa o alvo |
+| Onda Reversa | Área | 6 (+5 Maré) | 2 | raio 4,8 m; em volta de si | se sua Mente for 55 ou mais: arremessa o alvo |
+| Poço Seco | Área | 7 (+4 Pedra) | 2 | raio 4,4 m; em volta de si | se a Mente do alvo for menor que 55: alvo perde 1 carga de Cântico |
+| Pulso de Carvão | Área | 6 (+5 Brasa) | 2 | raio 4,4 m; em volta de si | se sua Mente for 55 ou mais: alvo perde 1 carga de Cântico |
+| Colapso Raso | Área | 9 (+6 Pedra) | 3 | raio 4,6 m; em volta de si | se a Agilidade do alvo for menor que 55: atordoa 1 s |
+| Círculo de Nácar | Área | 8 (+6 Maré) | 3 | raio 5,3 m; em volta de si | se sua Ânimo for 60 ou mais: cura 14 |
+| Frente Arenosa | Área | 8 (+6 Tempestade) | 3 | raio 5,5 m; em volta de si | se a Agilidade do alvo for menor que 60: atordoa 1 s |
+| Investida da Fornalha | Investida | 10 (+6 Brasa) | 3 | investida padrão | se sua Força superar a do alvo: arremessa o alvo |
+| Salto Miragem | Salto | 9 (+6 Tempestade) | 3 | raio 2 m na queda | se sua Agilidade for 70 ou mais: +5 de dano |
+| Lança de Vidro | Projétil | 11 (+7 Pedra) | 4 | 26 m/s; persegue 60°/s até 10 m | se sua Mente for 65 ou mais: +6 de dano |
+| Martelo Orbital | Salto | 13 (+7 Pedra) | 4 | raio 3,1 m na queda | se sua Força superar a do alvo: +5 de dano |
+| Mergulho Abissal | Salto | 12 (+8 Maré) | 4 | raio 2,9 m na queda | se a Ânimo do alvo for menor que 60: atordoa 1 s |
+| Queda Meteora | Salto | 12 (+8 Brasa) | 4 | raio 2,6 m na queda | se sua Ânimo for 60 ou mais: atordoa 1 s |
+
+## Escada de NPCs e assinaturas
+
+`NpcDados.assinaturas_max` diz quantas assinaturas do monstro o NPC usa: **Novato 0, Duelista 1, Mestre 2**.
+O Novato luta com um Cindravil e continua só com as cartas do deck, como no playtest do Marco A: as assinaturas
+novas do Cindravil não deixaram a luta mais difícil. Na Sala de Treino a IA usa as duas, para dar para testar.
+
+## Critérios usados nos números
+
+- Faixas das assinaturas já existentes (Fumarel e Craguil): dano base 8 a 13, bônus de elemento 4 a 5, recarga
+  6 a 9 s, custo 2 a 3. As novas ficam em dano 6 a 14, bônus 3 a 6, recarga 6 a 11 s, custo 2 a 4.
+- Rápidos (Agilidade 84+): dano menor, recarga curta, golpe veloz ou que persegue pouco.
+- Tanques (Força 82+): dano alto, aviso mais longo (dá para esquivar), empurrão ou atordoamento.
+- Magos (Mente 90+): condição ligada à Mente e projéteis lentos que perseguem muito.
+- Cada espécie tem dois arquétipos diferentes, e os bônus de elemento batem com os elementos dela.
+- **Nada disso foi balanceado jogando.** Os números são uma primeira proposta coerente com as faixas; o ajuste
+  fino pede `/balance-check` e playtest na Sala de Treino.
+
+## Perguntas em aberto
+
+| Pergunta | Dono | Resolver até |
+|---|---|---|
+| Como as 21 cartas comuns (fora o kit) entram na coleção? Proposta: prêmio da escada de NPCs (o NPC vencido entrega 2 cartas do deck dele). | William | Antes do Marco B |
+| Em que região cada uma das 13 espécies novas aparece? Hoje só existe a Região cinza. | William + level design | Marco B |
+| Fumarel e Craguil usam os climas `seco` e `nublado`, que não existem no `tempo-e-clima.md` (limpo, chuva, névoa, vento, calor). Trocar quando o relógio do mundo entrar. | Claude | Marco B |
+| Os efeitos de terreno e movimento da tabela valem como plano? Faltam os dados (`efeito_terreno`) e o cenário que reage. | William | Marco B |
+| O visual de cada assinatura ainda é o do arquétipo com a cor do elemento. Cada uma merece efeito próprio? | William | Vertical Slice |

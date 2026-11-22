@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_cd"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[sub_resource type="Resource" id="Resource_cond"]
+script = ExtResource("1_cd")
+tipo = "falha"
+atributo = "mente"
+valor = 60
+efeito = "atordoar"
+efeito_valor = 1.0
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Prisma Fincado"
+custo = 3
+arquetipo = "area"
+dano_base = 9.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+tamanho = 1.8
+condicao = SubResource("Resource_cond")
+origem = &"prismolito"
+recarga_base = 10.0
+alcance = 11.0

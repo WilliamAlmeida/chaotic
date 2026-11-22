@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_cd"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[sub_resource type="Resource" id="Resource_cond"]
+script = ExtResource("1_cd")
+tipo = "desafio"
+atributo = "mente"
+margem = 1
+efeito = "dano_extra"
+efeito_valor = 6.0
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Miragem Cortante"
+custo = 3
+arquetipo = "salto"
+dano_base = 10.0
+bonus_elemento = Dictionary[String, int]({
+"tempestade": 5
+})
+tamanho = 1.4
+condicao = SubResource("Resource_cond")
+origem = &"miralume"
+recarga_base = 8.0

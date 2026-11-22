@@ -3,10 +3,7 @@ extends GdUnitTestSuite
 
 ## Espécies que ainda não têm assinaturas e afinidades (story de conteúdo). Esta lista só pode ENCOLHER:
 ## a espécie que ficar completa sai daqui, e espécie nova não pode entrar aqui.
-const ESPECIES_PENDENTES: Array[String] = [
-	"abissarca", "aerisca", "braseonte", "cindravil", "cinzalar", "dunamonte", "miralume",
-	"nacarim", "pirocanto", "prismolito", "sirocal", "talhuno", "velamar",
-]
+const ESPECIES_PENDENTES: Array[String] = []
 const TAMANHO_INICIAL_PENDENTES := 15
 
 
@@ -47,6 +44,37 @@ func test_especies_tem_assinaturas_e_afinidades_exceto_as_pendentes() -> void:
 			continue
 		var problemas := _problemas_especie(m)
 		assert_array(problemas).override_failure_message(", ".join(problemas)).is_empty()
+
+
+## Toda assinatura pertence a quem a declara, esta no catalogo e recarrega dentro da faixa (poderes-assinatura.md,
+## regra 9); recarga_base 0 usa o padrao dos Ajustes.
+func test_assinaturas_sao_da_propria_especie_e_recarregam_na_faixa() -> void:
+	var aj := Dados.ajustes(&"poderes") as AjustesPoderes
+	var donos: Dictionary = {}
+	for m in Dados.catalogo.monstros:
+		for p in m.poderes_assinatura:
+			assert_str(String(p.origem)).override_failure_message(
+				"%s: assinatura %s com origem %s" % [m.id, p.id, p.origem]).is_equal(m.id)
+			assert_object(Dados.poder(StringName(p.id))).override_failure_message(
+				"%s fora do catalogo" % p.id).is_same(p)
+			assert_bool(donos.has(p.id)).override_failure_message("%s em duas especies" % p.id).is_false()
+			donos[p.id] = m.id
+			if p.recarga_base > 0.0:
+				assert_float(p.recarga_base).override_failure_message(
+					"%s: recarga %.1f fora da faixa" % [p.id, p.recarga_base]).is_between(
+					aj.recarga_assinatura_min, aj.recarga_assinatura_max)
+
+
+## Poder com origem de especie tem de ser assinatura dessa especie (nada de assinatura orfa).
+func test_poder_com_origem_de_especie_e_assinatura_dela() -> void:
+	for p in Dados.catalogo.poderes:
+		if p.origem == &"rede" or p.origem == &"":
+			continue
+		var m := Dados.monstro(p.origem)
+		assert_object(m).override_failure_message("%s: origem %s nao existe" % [p.id, p.origem]).is_not_null()
+		if m != null:
+			assert_bool(m.poderes_assinatura.has(p)).override_failure_message(
+				"%s nao e assinatura de %s" % [p.id, p.origem]).is_true()
 
 
 func test_pendentes_so_encolhem_e_existem_no_catalogo() -> void:

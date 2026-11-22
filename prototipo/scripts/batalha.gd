@@ -450,6 +450,9 @@ func _criar_ia(l: Lutador, rng: RandomNumberGenerator, npc: NpcDados = null) -> 
 	if npc != null:
 		ia.configurar_npc(npc)
 		l.mult_preparo = npc.mult_preparo
+		# No treino a IA usa as assinaturas do monstro escolhido, para dar para testar todas.
+		if not config.modo_treino:
+			l.limitar_assinaturas(npc.assinaturas_max)
 	l.add_child(ia)
 
 

@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/nacarim.tscn" id="1_sqikd"]
 [ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="2_mri1o"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_luucb"]
+[ext_resource type="Resource" path="res://dados/poderes/perola_guia.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/concha_ecoante.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_luucb")
@@ -21,3 +24,7 @@ cargas_cantico = 3
 passiva = "memoria_das_ondas"
 passiva_nome = "Memória das Ondas"
 passiva_descricao = "Sempre que recupera Energia, reduz ligeiramente a recarga da carta há mais tempo indisponível."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"noite"])
+climas_favoritos = Array[StringName]([&"nevoa", &"limpo"])
+temperamento = &"arisca"

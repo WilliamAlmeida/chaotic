@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Areia Movediça"
+custo = 3
+arquetipo = "area"
+dano_base = 7.0
+bonus_elemento = Dictionary[String, int]({
+"tempestade": 4
+})
+tamanho = 2.4
+origem = &"dunamonte"
+recarga_base = 11.0
+alcance = 9.0
+preparo = 1.0
+atordoamento = 1.2

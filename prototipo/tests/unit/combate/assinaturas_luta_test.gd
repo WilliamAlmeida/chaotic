@@ -261,3 +261,22 @@ func test_projeteis_das_cartas_da_rede_corrigem_a_trajetoria() -> void:
 		assert_str(p.arquetipo).is_equal("projetil")
 		assert_float(p.teleguiado).override_failure_message("%s sem teleguiado" % id).is_greater(0.0)
 	assert_float(Dados.poder(&"cinza_agulha").teleguiado).is_greater(Dados.poder(&"centelha_lance").teleguiado)
+
+
+func test_limitar_assinaturas_corta_as_listas_juntas() -> void:
+	var l: Lutador = auto_free(Lutador.new())
+	l.assinaturas.assign([PoderDados.new(), PoderDados.new()])
+	l.recarga_assinatura.assign([0.0, 3.0])
+	l.recarga_assinatura_total.assign([1.0, 9.0])
+	l.limitar_assinaturas(1)
+	assert_int(l.assinaturas.size()).is_equal(1)
+	assert_int(l.recarga_assinatura.size()).is_equal(1)
+	assert_int(l.recarga_assinatura_total.size()).is_equal(1)
+	assert_bool(l.assinatura_pronta(0)).is_true()
+	assert_bool(l.assinatura_pronta(1)).is_false()
+	l.limitar_assinaturas(0)
+	assert_int(l.assinaturas.size()).is_equal(0)
+
+
+func test_novato_nao_usa_assinaturas() -> void:
+	assert_int(Dados.npc(&"novato").assinaturas_max).is_equal(0)

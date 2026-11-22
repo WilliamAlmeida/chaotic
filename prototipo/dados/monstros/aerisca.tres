@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://cenas/monstros/aerisca.tscn" id="1_epfp1"]
 [ext_resource type="Resource" path="res://dados/faccoes/areia.tres" id="2_w5yty"]
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_kb5ol"]
+[ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="pa_1"]
+[ext_resource type="Resource" path="res://dados/poderes/chuva_de_seixos.tres" id="pa_2"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
 script = ExtResource("3_kb5ol")
@@ -22,3 +25,7 @@ elementos = Array[String](["tempestade", "pedra"])
 passiva = "vantagem_altura"
 passiva_nome = "Vantagem de Altura"
 passiva_descricao = "Voa. No alto (Espaço), seus projéteis causam +20% de dano."
+poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+periodos_favoritos = Array[StringName]([&"amanhecer"])
+climas_favoritos = Array[StringName]([&"vento", &"limpo"])
+temperamento = &"arisca"
