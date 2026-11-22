@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/linha_poder.gd" id="1_linha"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="2_exob"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+
+[node name="LinhaPoder" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 96)
+size_flags_horizontal = 3
+focus_mode = 2
+script = ExtResource("1_linha")
+
+[node name="Conteudo" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icone" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Textos" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Nome" type="Label" parent="Conteudo/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 27
+text_overrun_behavior = 3
+
+[node name="Numeros" type="Label" parent="Conteudo/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="Efeito" type="Label" parent="Conteudo/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="Lado" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Custo" type="Control" parent="Conteudo/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 60)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Selo" type="Label" parent="Conteudo/Lado"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30980393, 0.8235294, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 16
+text = "NO DECK"
+horizontal_alignment = 1

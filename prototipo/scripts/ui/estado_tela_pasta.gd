@@ -7,6 +7,10 @@ extends RefCounted
 enum Modo { ESTACAO, PRE_LUTA }
 
 const DICA_VALIDA := "DICA: monstros lutam, equipamentos os fortalecem e Locais transformam o campo. Sugerir monta um deck que combina com o seu monstro."
+## Dica da Pré-luta com a montagem pronta.
+const DICA_PRONTA := "Tudo pronto: aperte LUTAR para entrar na Rede."
+## Aviso de que a Pré-luta montou o deck sozinha na abertura.
+const AVISO_SUGERIDO := "Seu deck estava incompleto, então aplicamos o Sugerir. "
 
 ## Estação Pasta do Salão (sem Lutar) ou Pré-luta (com Lutar, oponente e candidatos a Local).
 var modo: Modo = Modo.ESTACAO
@@ -17,6 +21,8 @@ var cat: CatalogoPasta
 var montagem: Montagem
 ## Oponente (só na Pré-luta).
 var npc: NpcDados
+## A abertura da Pré-luta aplicou o Sugerir porque o deck salvo estava vazio ou inválido.
+var sugerido_automaticamente := false
 
 
 func _init(p_colecao: Colecao, p_cat: CatalogoPasta, p_montagem: Montagem = null, p_modo: Modo = Modo.ESTACAO,
@@ -30,6 +36,8 @@ func _init(p_colecao: Colecao, p_cat: CatalogoPasta, p_montagem: Montagem = null
 	modo = p_modo
 	npc = p_npc
 	_preencher_vazios()
+	if modo == Modo.PRE_LUTA:
+		preparar_para_lutar()
 
 
 ## Desafiar só abre a Pré-luta com ao menos uma carta de monstro (fluxo AC 18, A6).
@@ -91,6 +99,45 @@ func trocar(tipo: StringName, passo: int) -> void:
 			montagem.equipamento_id = _proximo(colecao.equipamentos, montagem.equipamento_id, passo)
 		&"local":
 			montagem.local_id = _proximo(colecao.locais, montagem.local_id, passo)
+
+
+## Pré-luta pronta para lutar: com uma carta de monstro na montagem e o deck vazio ou inválido, aplica o
+## Sugerir (o deck salvo nunca deixa o LUTAR bloqueado na abertura). Devolve true se mudou o deck.
+func preparar_para_lutar() -> bool:
+	if montagem.scan == null or carta_monstro() == null:
+		return false
+	if not montagem.poderes.is_empty() and validacao().ok():
+		return false
+	sugerir()
+	sugerido_automaticamente = true
+	return true
+
+
+## Poderes que estão no deck, na ordem de poderes_disponiveis().
+func poderes_no_deck() -> Array[PoderDados]:
+	var lista: Array[PoderDados] = []
+	for p: PoderDados in poderes_disponiveis():
+		if montagem.poderes.has(StringName(p.id)):
+			lista.append(p)
+	return lista
+
+
+## Poderes que o jogador tem e que estão fora do deck (bloco "Disponíveis").
+func poderes_livres() -> Array[PoderDados]:
+	var lista: Array[PoderDados] = []
+	for p: PoderDados in poderes_disponiveis():
+		if not montagem.poderes.has(StringName(p.id)):
+			lista.append(p)
+	return lista
+
+
+func no_deck(id: StringName) -> bool:
+	return montagem.poderes.has(id)
+
+
+## Move um poder de um bloco para o outro (Disponíveis -> No deck ou o contrário).
+func mover_poder(id: StringName) -> void:
+	alternar_poder(id)
 
 
 ## Põe ou tira um poder do deck.
@@ -170,31 +217,46 @@ func validacao() -> ResultadoValidacao:
 	return Pasta.validar(montagem, colecao, cat)
 
 
-## Só a Pré-luta tem Lutar, e só com a montagem válida e um oponente (A6).
+## Só a Pré-luta tem Lutar, e só com a montagem válida e um oponente.
 func pode_lutar() -> bool:
 	return modo == Modo.PRE_LUTA and npc != null and validacao().pode_lutar()
 
 
-## Texto do rodapé: a dica, ou os motivos da montagem inválida (tela-da-pasta regra 5).
+## Texto do rodapé: a dica, ou os motivos da montagem inválida numa frase clara (tela-da-pasta regra 5).
 func dica() -> String:
 	if sem_monstro():
 		return ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + "."
 	var v := validacao()
 	if v.ok():
+		var aviso := AVISO_SUGERIDO if sugerido_automaticamente else ""
 		var fora: Array[PoderDados] = poderes_fora_do_deck()
 		if not fora.is_empty():
 			var nomes := PackedStringArray()
 			for p: PoderDados in fora:
 				nomes.append(p.nome)
-			return "PODERES ESCANEADOS FORA DO DECK: %s. Marque-os na lista ou aperte Sugerir." % ", ".join(nomes)
+			return aviso + "Poderes escaneados fora do deck: %s. Mova-os de Disponíveis para o deck ou aperte Sugerir." % ", ".join(nomes)
+		if modo == Modo.PRE_LUTA:
+			return aviso + DICA_PRONTA
 		return DICA_VALIDA
 	var partes := PackedStringArray()
 	for motivo in v.motivos:
-		if motivo == ResultadoValidacao.Motivo.ORCAMENTO:
-			partes.append("orçamento estourado (%d/%d)" % [custo(), orcamento()])
-		else:
-			partes.append(ResultadoValidacao.texto(motivo))
-	return "Montagem inválida: " + "; ".join(partes) + "."
+		partes.append(frase_motivo(motivo))
+	var inicio := "Ainda não dá para lutar. " if modo == Modo.PRE_LUTA else "Deck ainda não está pronto. "
+	return inicio + " ".join(partes)
+
+
+## Um motivo de bloqueio como frase completa, com os números que o jogador precisa.
+func frase_motivo(motivo: ResultadoValidacao.Motivo) -> String:
+	var base := ResultadoValidacao.texto(motivo)
+	match motivo:
+		ResultadoValidacao.Motivo.DECK_CURTO:
+			return "%s: %d de no mínimo %d. Mova cartas de Disponíveis ou aperte Sugerir." % [
+				base, montagem.poderes.size(), deck_min()]
+		ResultadoValidacao.Motivo.DECK_LONGO:
+			return "%s: %d de no máximo %d. Tire cartas do deck." % [base, montagem.poderes.size(), deck_max()]
+		ResultadoValidacao.Motivo.ORCAMENTO:
+			return "%s: custo %d de no máximo %d. Troque cartas caras por baratas." % [base, custo(), orcamento()]
+	return base + "."
 
 
 ## Local do jogador (Central da Rede se não escolheu).
@@ -209,7 +271,7 @@ func local_npc() -> LocalDados:
 	return cat.central
 
 
-## Os dois candidatos a Local da Pré-luta: o do jogador e o do oponente (R7).
+## Os dois candidatos a Local da Pré-luta: o do jogador e o do oponente.
 func candidatos_local() -> Array[LocalDados]:
 	var lista: Array[LocalDados] = [local_jogador(), local_npc()]
 	return lista

@@ -288,3 +288,38 @@ static func emblema(ci: CanvasItem, f: FaccaoDados, c: Vector2, r: float) -> voi
 	chip(ci, c, r, Tema.OURO, f.cor_escura)
 	if f.marca != "":
 		marca(ci, f.marca, c, r * 0.62, f.cor.lightened(0.2))
+
+
+## Glifo do arquétipo de um poder (projétil, área, investida, salto ou golpe básico), em volta de c com raio r.
+static func arquetipo(ci: CanvasItem, nome: String, c: Vector2, r: float, cor: Color) -> void:
+	var traco := maxf(2.0, r * 0.16)
+	match nome:
+		"projetil":
+			for i in 3:
+				var y := c.y + (i - 1) * r * 0.35
+				ci.draw_line(Vector2(c.x - r * 1.2, y), Vector2(c.x - r * 0.1, y), Color(cor, 0.5 + 0.2 * i), traco * 0.6, true)
+			ci.draw_circle(c + Vector2(r * 0.35, 0), r * 0.55, CONTORNO)
+			ci.draw_circle(c + Vector2(r * 0.35, 0), r * 0.45, cor)
+		"area":
+			for i in 3:
+				ci.draw_arc(c, r * (0.35 + 0.33 * i), 0, TAU, 32, Color(cor, 1.0 - 0.25 * i), traco * 0.7, true)
+			ci.draw_circle(c, r * 0.15, cor)
+		"investida":
+			for i in 2:
+				var x := c.x - r * 0.5 + i * r * 0.6
+				var pts := PackedVector2Array([Vector2(x, c.y - r * 0.7), Vector2(x + r * 0.55, c.y), Vector2(x, c.y + r * 0.7)])
+				ci.draw_polyline(pts, CONTORNO, traco * 1.6, true)
+				ci.draw_polyline(pts, cor, traco, true)
+		"salto":
+			var arco := PackedVector2Array()
+			for i in 20:
+				var t := float(i) / 19.0
+				arco.append(c + Vector2(-r + 2.0 * r * t, r * 0.5 - sin(t * PI) * r * 1.1))
+			ci.draw_polyline(arco, cor, traco, true)
+			var e := c + Vector2(r, r * 0.55)
+			var q := r * 0.45
+			ci.draw_colored_polygon(PackedVector2Array([e + Vector2(0, -q), e + Vector2(q * 0.25, -q * 0.25), e + Vector2(q, 0),
+				e + Vector2(q * 0.25, q * 0.25), e + Vector2(0, q), e + Vector2(-q * 0.25, q * 0.25), e + Vector2(-q, 0),
+				e + Vector2(-q * 0.25, -q * 0.25)]), cor)
+		_:
+			espada(ci, c, r, cor)

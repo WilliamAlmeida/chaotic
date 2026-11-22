@@ -355,7 +355,10 @@ func _carta_ataque() -> void:
 	var linha := "%s  ·  Dano %d" % [PoderDados.ARQUETIPOS.get(atk.arquetipo, ""), int(atk.dano_base)]
 	Tema.texto(self, Tema.fonte("texto_negrito"), caixa.position + Vector2(8, 19), linha, 13, Tema.TEXTO_ESCURO, caixa.size.x - 16)
 	var cond := atk.condicao
-	var texto_cond := "Sem condição." if cond == null else cond.descrever()
+	var texto_cond := "" if cond == null else cond.descrever_para_jogador(cantico_habilitado())
+	if texto_cond == "":
+		texto_cond = "Sem efeito extra."
+		cond = null
 	var cor_cond := Tema.TEXTO_ESCURO
 	if cond != null and dono != null and alvo != null:
 		var ativa := cond.avaliar(dono, alvo)
@@ -365,6 +368,12 @@ func _carta_ataque() -> void:
 	_rodape("Ataque", "", cor, escura, 300.0)
 	if selecionada:
 		_fita(Rect2(), "Selecionada", cor)
+
+
+## Cântico ligado nos AjustesCombate (false no MVP, A4): esconde o texto das condições que dependem dele.
+static func cantico_habilitado() -> bool:
+	var aj := Dados.ajustes(&"combate") as AjustesCombate
+	return aj != null and aj.cantico_habilitado
 
 
 func _carta_vazia() -> void:
@@ -483,33 +492,7 @@ func _estrela(c: Vector2, r: float, cor: Color) -> void:
 
 
 func _glifo_arquetipo(arquetipo: String, c: Vector2, r: float, cor: Color) -> void:
-	var traco := maxf(2.0, r * 0.16)
-	match arquetipo:
-		"projetil":
-			for i in 3:
-				var y := c.y + (i - 1) * r * 0.35
-				draw_line(Vector2(c.x - r * 1.2, y), Vector2(c.x - r * 0.1, y), Color(cor, 0.5 + 0.2 * i), traco * 0.6, true)
-			draw_circle(c + Vector2(r * 0.35, 0), r * 0.55, Icones.CONTORNO)
-			draw_circle(c + Vector2(r * 0.35, 0), r * 0.45, cor)
-		"area":
-			for i in 3:
-				draw_arc(c, r * (0.35 + 0.33 * i), 0, TAU, 32, Color(cor, 1.0 - 0.25 * i), traco * 0.7, true)
-			draw_circle(c, r * 0.15, cor)
-		"investida":
-			for i in 2:
-				var x := c.x - r * 0.5 + i * r * 0.6
-				var pts := PackedVector2Array([Vector2(x, c.y - r * 0.7), Vector2(x + r * 0.55, c.y), Vector2(x, c.y + r * 0.7)])
-				draw_polyline(pts, Icones.CONTORNO, traco * 1.6, true)
-				draw_polyline(pts, cor, traco, true)
-		"salto":
-			var arco := PackedVector2Array()
-			for i in 20:
-				var t := float(i) / 19.0
-				arco.append(c + Vector2(-r + 2.0 * r * t, r * 0.5 - sin(t * PI) * r * 1.1))
-			draw_polyline(arco, cor, traco, true)
-			_estrela(c + Vector2(r, r * 0.55), r * 0.45, cor)
-		"basico":
-			Icones.espada(self, c, r, cor)
+	Icones.arquetipo(self, arquetipo, c, r, cor)
 
 
 func _paisagem(r: Rect2, loc: LocalDados) -> void:

@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/painel_detalhe.gd" id="1_det"]
+[ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="2_carta"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="3_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="4_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="5_exob"]
+
+[node name="PainelDetalhe" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 416.0
+offset_bottom = 655.0
+mouse_filter = 2
+script = ExtResource("1_det")
+
+[node name="Carta" parent="." instance=ExtResource("2_carta")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 304.0
+grow_horizontal = 2
+
+[node name="Nome" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 312.0
+offset_right = -18.0
+offset_bottom = 352.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_cinzel")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Corpo" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 356.0
+offset_right = -14.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.8901961, 0.9137255, 0.9411765, 1)
+theme_override_fonts/normal_font = ExtResource("4_exo")
+theme_override_fonts/bold_font = ExtResource("5_exob")
+theme_override_font_sizes/normal_font_size = 19
+theme_override_font_sizes/bold_font_size = 19
+theme_override_constants/paragraph_separation = 6
+bbcode_enabled = true
+scroll_active = false

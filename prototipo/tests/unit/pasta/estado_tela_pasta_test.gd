@@ -82,7 +82,7 @@ func test_orcamento_estourado_aparece_na_dica() -> void:
 	for p in est.poderes_disponiveis():
 		est.alternar_poder(StringName(p.id))
 	assert_int(est.custo()).is_greater(est.orcamento())
-	assert_str(est.dica()).contains("orçamento estourado")
+	assert_str(est.dica()).contains(ResultadoValidacao.texto(ResultadoValidacao.Motivo.ORCAMENTO))
 	assert_bool(est.pode_lutar()).is_false()
 
 
@@ -150,3 +150,71 @@ func test_editar_nao_muda_a_montagem_original() -> void:
 	est.trocar(&"equipamento", 1)
 	assert_object(original.scan).is_null()
 	assert_int(original.poderes.size()).is_equal(0)
+
+
+func test_mover_poder_passa_de_um_bloco_para_o_outro() -> void:
+	var est := EstadoTelaPasta.new(_colecao([_scan(_especie(0), 50)]), _cat())
+	est.limpar()
+	var p: PoderDados = est.poderes_livres()[0]
+	var id := StringName(p.id)
+	est.mover_poder(id)
+	assert_bool(est.no_deck(id)).is_true()
+	assert_bool(est.poderes_no_deck().has(p)).is_true()
+	assert_bool(est.poderes_livres().has(p)).is_false()
+	est.mover_poder(id)
+	assert_bool(est.no_deck(id)).is_false()
+	assert_bool(est.poderes_livres().has(p)).is_true()
+	assert_int(est.poderes_no_deck().size() + est.poderes_livres().size()).is_equal(est.poderes_disponiveis().size())
+
+
+func test_pre_luta_com_deck_vazio_aplica_sugerir_e_libera_lutar() -> void:
+	var salva := Montagem.new()
+	salva.scan = _scan(_especie(0), 50)
+	var col := _colecao([salva.scan])
+	var est := EstadoTelaPasta.new(col, _cat(), salva, EstadoTelaPasta.Modo.PRE_LUTA, _novato())
+	assert_bool(est.sugerido_automaticamente).is_true()
+	assert_int(est.montagem.poderes.size()).is_greater_equal(est.deck_min())
+	assert_bool(est.pode_lutar()).is_true()
+	assert_str(est.dica()).contains(EstadoTelaPasta.DICA_PRONTA)
+
+
+func test_pre_luta_com_deck_invalido_aplica_sugerir() -> void:
+	var col := _colecao([_scan(_especie(0), 50)])
+	var salva := Montagem.new()
+	salva.scan = col.scans[0]
+	salva.poderes.append(col.poderes_registrados[0])
+	var est := EstadoTelaPasta.new(col, _cat(), salva, EstadoTelaPasta.Modo.PRE_LUTA, _novato())
+	assert_bool(est.sugerido_automaticamente).is_true()
+	assert_bool(est.pode_lutar()).is_true()
+
+
+func test_estacao_pasta_nao_mexe_no_deck_salvo() -> void:
+	var col := _colecao([_scan(_especie(0), 50)])
+	var salva := Montagem.new()
+	salva.scan = col.scans[0]
+	salva.poderes.append(col.poderes_registrados[0])
+	var est := EstadoTelaPasta.new(col, _cat(), salva)
+	assert_bool(est.sugerido_automaticamente).is_false()
+	assert_int(est.montagem.poderes.size()).is_equal(1)
+	assert_str(est.dica()).contains(ResultadoValidacao.texto(ResultadoValidacao.Motivo.DECK_CURTO))
+
+
+func test_condicao_de_cantico_some_no_mvp() -> void:
+	var c := CondicaoDados.new()
+	c.tipo = "teste"
+	c.atributo = "mente"
+	c.valor = 50
+	c.efeito = "roubar_carga"
+	assert_str(c.descrever_para_jogador(false)).is_empty()
+	assert_str(c.descrever_para_jogador(true)).is_not_empty()
+	c.efeito = "dano_extra"
+	c.efeito_valor = 5
+	assert_str(c.descrever_para_jogador(false)).is_equal("Se sua Mente for 50 ou mais: +5 de dano.")
+
+
+func test_textos_de_tela_sem_codigos_de_regra() -> void:
+	var regex := RegEx.create_from_string("\\([RA][0-9]+\\)")
+	var cat := _cat()
+	for loc: LocalDados in cat.locais.values():
+		assert_object(regex.search(loc.descricao)).is_null()
+	assert_object(regex.search(cat.central.descricao)).is_null()

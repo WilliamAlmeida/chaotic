@@ -38,14 +38,26 @@ func descrever() -> String:
 	var texto := ""
 	match tipo:
 		"desafio":
-			texto = "Desafio de %s" % attr
+			texto = "Se sua %s superar a do alvo" % attr
 			if margem > 1:
-				texto += " (+%d)" % margem
+				texto += " por %d ou mais" % margem
 		"teste":
-			texto = "Teste: %s >= %d" % [attr, valor]
+			texto = "Se sua %s for %d ou mais" % [attr, valor]
 		"falha":
-			texto = "Falha: %s do alvo < %d" % [attr, valor]
-	return texto + " -> " + descrever_efeito()
+			texto = "Se a %s do alvo for menor que %d" % [attr, valor]
+	return texto + ": " + descrever_efeito() + "."
+
+
+## A condição só faz sentido com o Cântico ligado (efeito roubar_carga).
+func depende_de_cantico() -> bool:
+	return efeito == "roubar_carga"
+
+
+## Texto para o jogador; vazio quando a condição depende do Cântico e ele está desligado (MVP, A4).
+func descrever_para_jogador(cantico_habilitado: bool) -> String:
+	if depende_de_cantico() and not cantico_habilitado:
+		return ""
+	return descrever()
 
 
 func descrever_efeito() -> String:
@@ -53,7 +65,7 @@ func descrever_efeito() -> String:
 		"dano_extra":
 			return "+%d de dano" % int(efeito_valor)
 		"atordoar":
-			return "atordoa %.1fs" % efeito_valor
+			return ("atordoa o alvo por %.1f s" % efeito_valor).replace(".", ",")
 		"empurrar":
 			return "arremessa o alvo"
 		"cura":

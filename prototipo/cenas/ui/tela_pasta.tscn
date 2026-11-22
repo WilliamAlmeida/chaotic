@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
 [ext_resource type="PackedScene" path="res://cenas/ui/coluna_loadout.tscn" id="5_col"]
+[ext_resource type="PackedScene" path="res://cenas/ui/painel_detalhe.tscn" id="6_det"]
 
 [node name="TelaPasta" type="Control"]
 layout_mode = 3
@@ -45,18 +46,18 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 44.0
 offset_top = 80.0
-offset_right = 1200.0
-offset_bottom = 104.0
+offset_right = 1400.0
+offset_bottom = 110.0
 theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 17
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
 
 [node name="Colunas" type="HBoxContainer" parent="Palco"]
 layout_mode = 0
 offset_left = 30.0
-offset_top = 115.0
-offset_right = 1290.0
-offset_bottom = 915.0
+offset_top = 118.0
+offset_right = 964.0
+offset_bottom = 918.0
 mouse_filter = 2
 theme_override_constants/separation = 20
 
@@ -73,6 +74,7 @@ tipo = "equipamento"
 
 [node name="ColunaCantico" parent="Palco/Colunas" instance=ExtResource("5_col")]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(298, 800)
 layout_mode = 2
 tipo = "cantico"
@@ -86,17 +88,17 @@ tipo = "local"
 [node name="FundoDeck" type="Control" parent="Palco"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1320.0
-offset_top = 115.0
-offset_right = 1890.0
-offset_bottom = 760.0
+offset_left = 984.0
+offset_top = 118.0
+offset_right = 1454.0
+offset_bottom = 930.0
 mouse_filter = 2
 
 [node name="TituloDeck" type="Label" parent="Palco"]
 layout_mode = 0
-offset_left = 1345.0
+offset_left = 1002.0
 offset_top = 128.0
-offset_right = 1600.0
+offset_right = 1200.0
 offset_bottom = 170.0
 theme_override_fonts/font = ExtResource("2_cinzel")
 theme_override_font_sizes/font_size = 30
@@ -106,71 +108,109 @@ text = "DECK"
 [node name="CustoTotal" type="Label" parent="Palco"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1660.0
-offset_top = 126.0
-offset_right = 1868.0
+offset_left = 1150.0
+offset_top = 130.0
+offset_right = 1436.0
 offset_bottom = 170.0
 theme_override_fonts/font = ExtResource("4_exob")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
 
-[node name="Contagem" type="Label" parent="Palco"]
+[node name="Rolagem" type="ScrollContainer" parent="Palco"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1345.0
-offset_top = 172.0
-offset_right = 1868.0
-offset_bottom = 200.0
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
-
-[node name="Rolagem" type="ScrollContainer" parent="Palco"]
-layout_mode = 0
-offset_left = 1340.0
-offset_top = 210.0
-offset_right = 1874.0
-offset_bottom = 668.0
+offset_left = 996.0
+offset_top = 178.0
+offset_right = 1446.0
+offset_bottom = 846.0
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Grade" type="GridContainer" parent="Palco/Rolagem"]
-unique_name_in_owner = true
+[node name="Lista" type="VBoxContainer" parent="Palco/Rolagem"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-columns = 3
+theme_override_constants/separation = 8
+
+[node name="Contagem" type="Label" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30980393, 0.8235294, 0.47843137, 1)
+
+[node name="BlocoDeck" type="VBoxContainer" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DeckVazio" type="Label" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+text = "Nenhuma carta no deck. Escolha em Disponíveis ou aperte Sugerir."
+autowrap_mode = 3
+
+[node name="CabecalhoDisponiveis" type="Label" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+text = "DISPONÍVEIS"
+
+[node name="BlocoDisponiveis" type="VBoxContainer" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TodasNoDeck" type="Label" parent="Palco/Rolagem/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+text = "Todas as suas cartas de poder já estão no deck."
+autowrap_mode = 3
 
 [node name="BotoesDeck" type="HBoxContainer" parent="Palco"]
 layout_mode = 0
-offset_left = 1340.0
-offset_top = 684.0
-offset_right = 1870.0
-offset_bottom = 744.0
+offset_left = 996.0
+offset_top = 856.0
+offset_right = 1446.0
+offset_bottom = 916.0
 theme_override_constants/separation = 16
 
 [node name="Sugerir" type="Button" parent="Palco/BotoesDeck"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Sugerir"
 
 [node name="Limpar" type="Button" parent="Palco/BotoesDeck"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Limpar"
+
+[node name="Detalhe" parent="Palco" instance=ExtResource("6_det")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1474.0
+offset_top = 118.0
+offset_right = 1890.0
+offset_bottom = 773.0
 
 [node name="InfoLuta" type="VBoxContainer" parent="Palco"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1325.0
-offset_top = 772.0
+offset_left = 1478.0
+offset_top = 784.0
 offset_right = 1890.0
-offset_bottom = 930.0
+offset_bottom = 940.0
 theme_override_constants/separation = 6
 
 [node name="Oponente" type="Label" parent="Palco/InfoLuta"]
@@ -184,7 +224,7 @@ theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
 autowrap_mode = 3
 
@@ -192,19 +232,19 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 40.0
-offset_top = 940.0
-offset_right = 1290.0
-offset_bottom = 1050.0
+offset_top = 936.0
+offset_right = 1446.0
+offset_bottom = 1060.0
 theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 21
 autowrap_mode = 3
 
 [node name="Rodape" type="HBoxContainer" parent="Palco"]
 layout_mode = 0
-offset_left = 1325.0
-offset_top = 950.0
+offset_left = 1474.0
+offset_top = 952.0
 offset_right = 1890.0
-offset_bottom = 1040.0
+offset_bottom = 1042.0
 theme_override_constants/separation = 16
 
 [node name="Voltar" type="Button" parent="Palco/Rodape"]
