@@ -218,3 +218,53 @@ func test_textos_de_tela_sem_codigos_de_regra() -> void:
 	for loc: LocalDados in cat.locais.values():
 		assert_object(regex.search(loc.descricao)).is_null()
 	assert_object(regex.search(cat.central.descricao)).is_null()
+
+
+func test_elementos_do_time_somam_o_do_equipamento() -> void:
+	var col := _colecao([_scan(_especie(0), 50)])
+	var especie: MonstroDados = _cat().monstros[String(_especie(0))]
+	# Um equipamento com elemento que a espécie não tem.
+	var extra: EquipamentoDados = null
+	for eq: EquipamentoDados in _cat().equipamentos.values():
+		if eq.elemento != "" and not especie.elementos.has(eq.elemento):
+			extra = eq
+			break
+	assert_object(extra).is_not_null()
+	col.equipamentos.append(StringName(extra.id))
+	var montagem := Montagem.new()
+	montagem.scan = col.scans[0]
+	montagem.equipamento_id = StringName(extra.id)
+	var est := EstadoTelaPasta.new(col, _cat(), montagem)
+	var elementos := est.elementos_time()
+	for el in especie.elementos:
+		assert_bool(elementos.has(el)).is_true()
+	assert_bool(elementos.has(extra.elemento)).is_true()
+	assert_int(elementos.size()).is_equal(especie.elementos.size() + 1)
+	assert_object(est.monstro_dados()).is_same(especie)
+	assert_object(est.equipamento_dados()).is_same(extra)
+
+
+func test_motivos_frases_uma_por_motivo() -> void:
+	var est := EstadoTelaPasta.new(_colecao([_scan(_especie(0), 50)]), _cat(), null,
+		EstadoTelaPasta.Modo.PRE_LUTA, _novato())
+	assert_int(est.motivos_frases().size()).is_equal(0)
+	est.limpar()
+	var frases := est.motivos_frases()
+	assert_int(frases.size()).is_equal(est.validacao().motivos.size())
+	assert_str(frases[0]).contains(ResultadoValidacao.texto(ResultadoValidacao.Motivo.DECK_CURTO))
+	var sem := EstadoTelaPasta.new(_colecao([]), _cat())
+	assert_int(sem.motivos_frases().size()).is_equal(1)
+	assert_str(sem.motivos_frases()[0]).contains("Escaneie uma criatura")
+
+
+func test_posicao_e_total_das_colunas() -> void:
+	var col := _colecao([_scan(_especie(0), 30, 1), _scan(_especie(1), 70, 2)])
+	var est := EstadoTelaPasta.new(col, _cat())
+	assert_int(est.total(&"monstro")).is_equal(2)
+	assert_int(est.posicao(&"monstro")).is_equal(0)
+	est.trocar(&"monstro", 1)
+	assert_int(est.posicao(&"monstro")).is_equal(1)
+	assert_int(est.total(&"equipamento")).is_equal(col.equipamentos.size())
+	assert_int(est.posicao(&"equipamento")).is_equal(col.equipamentos.find(est.montagem.equipamento_id))
+	assert_int(est.total(&"local")).is_equal(col.locais.size())
+	assert_int(est.posicao(&"local")).is_equal(0)

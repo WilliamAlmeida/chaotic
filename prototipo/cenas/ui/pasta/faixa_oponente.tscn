@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/faixa_oponente.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="5_elementos"]
+[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="6_retrato"]
+
+[node name="FaixaOponente" type="PanelContainer"]
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Conteudo" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Moldura" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 80)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Imagem" type="TextureRect" parent="Conteudo/Moldura"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Retrato3D" parent="Conteudo/Moldura" instance=ExtResource("6_retrato")]
+unique_name_in_owner = true
+size = Vector2i(224, 224)
+enquadramento = "rosto"
+
+[node name="Quem" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="Rotulo" type="Label" parent="Conteudo/Quem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 20
+text = "OPONENTE"
+
+[node name="Nome" type="Label" parent="Conteudo/Quem"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 30
+
+[node name="Sep1" type="VSeparator" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bicho" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="NomeMonstro" type="Label" parent="Conteudo/Bicho"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 24
+
+[node name="Elementos" type="Control" parent="Conteudo/Bicho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_elementos")
+tamanho_fonte = 21
+raio_icone = 13.0
+
+[node name="Sep2" type="VSeparator" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Luta" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Rotulo" type="Label" parent="Conteudo/Luta"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 20
+text = "FORMATO"
+
+[node name="Formato" type="Label" parent="Conteudo/Luta"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 24
+text = "Melhor de 3"
+
+[node name="Sep3" type="VSeparator" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Local" type="VBoxContainer" parent="Conteudo"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Rotulo" type="Label" parent="Conteudo/Local"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 20
+text = "LOCAL: SORTEADO AO ENTRAR NA REDE"
+text_overrun_behavior = 3
+
+[node name="Candidatos" type="Label" parent="Conteudo/Local"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 22
+text_overrun_behavior = 3

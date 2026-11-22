@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/filtro_colecao.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="2_exob"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_tipos"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08235294, 0.10980392, 0.15294118, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22745098, 0.27450982, 0.34117648, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ligado"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+bg_color = Color(0.47843137, 0.3529412, 0.13333334, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8901961, 0.627451, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_foco"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.8901961, 0.627451, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="FiltroColecao" type="HBoxContainer"]
+theme_override_constants/separation = 6
+script = ExtResource("1_script")
+
+[node name="Todos" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/focus = SubResource("StyleBoxFlat_foco")
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_tipos")
+text = "Todos"
+
+[node name="Projetil" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/focus = SubResource("StyleBoxFlat_foco")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tipos")
+text = "Projétil"
+
+[node name="Area" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/focus = SubResource("StyleBoxFlat_foco")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tipos")
+text = "Área"
+
+[node name="Investida" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/focus = SubResource("StyleBoxFlat_foco")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tipos")
+text = "Investida"
+
+[node name="Salto" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_ligado")
+theme_override_styles/focus = SubResource("StyleBoxFlat_foco")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_tipos")
+text = "Salto"

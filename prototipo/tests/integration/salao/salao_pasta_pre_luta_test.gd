@@ -126,13 +126,214 @@ func test_pre_luta_bloqueada_mostra_o_motivo() -> void:
 	var capturadas: Array[ConfigPartida] = []
 	salao.iniciar_luta = func(c: ConfigPartida) -> void: capturadas.append(c)
 	var pre := salao.desafiar()
+	# Pronta: aviso verde ao lado do Lutar e a faixa do oponente com os dois Locais candidatos.
+	assert_int(pre.aviso().tipo()).is_equal(AvisoMontagem.Tipo.PRONTO)
+	var faixa := pre.get_node("%Oponente") as FaixaOponente
+	assert_bool(faixa.visible).is_true()
+	for loc: LocalDados in pre.estado.candidatos_local():
+		assert_str(faixa.candidatos_texto()).contains(loc.nome)
 	pre.estado.limpar()
 	pre.atualizar()
 	assert_bool(pre.lutar_habilitado()).is_false()
 	assert_bool((pre.get_node("%Lutar") as Button).disabled).is_true()
 	assert_str(pre.dica_texto()).contains(ResultadoValidacao.texto(ResultadoValidacao.Motivo.DECK_CURTO))
+	assert_int(pre.aviso().tipo()).is_equal(AvisoMontagem.Tipo.ERRO)
 	pre.lutar()
 	assert_int(capturadas.size()).is_equal(0)
+
+
+func test_deck_em_grade_move_o_poder_e_mantem_o_foco() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
+	var est := tela.estado
+	# A grade do deck desenha todos os espaços: uma ficha por poder e o resto vazio.
+	assert_int(tela.fichas_deck().size()).is_equal(est.montagem.poderes.size())
+	assert_int((tela.get_node("%BlocoDeck") as Control).get_child_count()).is_equal(est.deck_max())
+	assert_int(tela.fichas_deck().size() + tela.fichas_disponiveis().size()).is_equal(est.poderes_disponiveis().size())
+	# Mover tira o poder do deck, a ficha vai para "Disponíveis" com o foco, e o detalhe a acompanha.
+	var id := StringName(tela.fichas_deck()[0].poder.id)
+	tela.mover(id)
+	assert_bool(est.no_deck(id)).is_false()
+	await get_tree().process_frame
+	var foco := get_viewport().gui_get_focus_owner() as FichaDeck
+	assert_object(foco).is_not_null()
+	assert_str(foco.poder.id).is_equal(String(id))
+	assert_bool(foco.no_deck).is_false()
+	assert_bool(tela.fichas_disponiveis().has(foco)).is_true()
+	assert_str(String(tela.detalhe().assunto)).is_equal("poder")
+	assert_str(tela.detalhe().titulo()).is_equal(foco.poder.nome)
+	# E volta para o deck do mesmo jeito.
+	tela.mover(id)
+	assert_bool(est.no_deck(id)).is_true()
+	assert_int((tela.get_node("%BlocoDeck") as Control).get_child_count()).is_equal(est.deck_max())
+
+
+func test_filtro_de_tipo_so_mostra_o_tipo_escolhido() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
+	tela.estado.limpar()
+	tela.atualizar()
+	var todos := tela.fichas_disponiveis().size()
+	assert_int(todos).is_equal(tela.estado.poderes_livres().size())
+	var tipo: String = tela.fichas_disponiveis()[0].poder.arquetipo
+	tela.filtro().escolher(tipo)
+	var filtradas := tela.fichas_disponiveis()
+	assert_int(filtradas.size()).is_greater(0)
+	for ficha in filtradas:
+		assert_str(ficha.poder.arquetipo).is_equal(tipo)
+	var esperadas := 0
+	for p: PoderDados in tela.estado.poderes_livres():
+		if p.arquetipo == tipo:
+			esperadas += 1
+	assert_int(filtradas.size()).is_equal(esperadas)
+	tela.filtro().escolher("")
+	assert_int(tela.fichas_disponiveis().size()).is_equal(todos)
+
+
+func test_detalhe_segue_o_foco_e_resume_o_time_sem_carta_em_foco() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var pre := salao.desafiar()
+	await get_tree().process_frame
+	# Pronta: o foco começa no Lutar e o detalhe mostra o resumo do time.
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(pre.get_node("%Lutar"))
+	assert_str(String(pre.detalhe().assunto)).is_equal("resumo")
+	(pre.get_node("%Monstro") as Control).grab_focus()
+	assert_str(String(pre.detalhe().assunto)).is_equal("monstro")
+	(pre.get_node("%SlotEquipamento") as Control).grab_focus()
+	assert_str(String(pre.detalhe().assunto)).is_equal("equipamento")
+	(pre.get_node("%SlotLocal") as Control).grab_focus()
+	assert_str(String(pre.detalhe().assunto)).is_equal("local")
+	(pre.get_node("%Voltar") as Control).grab_focus()
+	assert_str(String(pre.detalhe().assunto)).is_equal("resumo")
+
+
+func test_detalhe_nao_corta_texto_com_o_lutar_bloqueado() -> void:
+	Jogo.registrar_scan(_scan())
+	var ids: Array[StringName] = []
+	for id in Dados.poderes:
+		ids.append(StringName(id))
+	Jogo.registrar_poderes(ids)
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var pre := salao.desafiar()
+	# Montagem inválida: o aviso cresce e o LUTAR tira altura do painel de detalhe.
+	pre.estado.limpar()
+	pre.atualizar()
+	var itens: Array[Control] = [pre.get_node("%Monstro"), pre.get_node("%SlotEquipamento"), pre.get_node("%SlotLocal"),
+		pre.get_node("%Voltar")]
+	for ficha in pre.fichas_disponiveis():
+		itens.append(ficha)
+	assert_int(itens.size()).is_greater(10)
+	for item in itens:
+		item.grab_focus()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(pre.detalhe().corpo_cabe()).override_failure_message(
+			"O detalhe corta o texto de: " + pre.detalhe().titulo()).is_true()
+		assert_int(pre.detalhe().tamanho_corpo()).is_greater_equal(PainelDetalhe.TAMANHOS[PainelDetalhe.TAMANHOS.size() - 1])
+
+
+func test_sem_disponiveis_mostra_o_bloco_de_como_conseguir_poderes() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
+	var bloco := tela.get_node("%ColecaoVazia") as ColecaoVazia
+	# Kit inicial: os três poderes já estão no deck.
+	assert_int(tela.fichas_disponiveis().size()).is_equal(0)
+	assert_bool(bloco.visible).is_true()
+	assert_str(bloco.texto()).contains("Escaneie criaturas")
+	# Com um poder fora do deck o bloco some; filtrando por um tipo sem poderes ele volta, falando do filtro.
+	tela.mover(StringName(tela.fichas_deck()[0].poder.id))
+	assert_bool(bloco.visible).is_false()
+	var tipo_livre: String = tela.fichas_disponiveis()[0].poder.arquetipo
+	for arquetipo: String in ["projetil", "area", "investida", "salto"]:
+		if arquetipo != tipo_livre:
+			tela.filtro().escolher(arquetipo)
+			break
+	assert_bool(bloco.visible).is_true()
+	assert_str(bloco.texto()).contains("filtro")
+
+
+func test_foco_anda_pelas_tres_colunas_sem_saltos() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var pre := salao.desafiar()
+	await get_tree().process_frame
+	var monstro := pre.get_node("%Monstro") as Control
+	var equipamento := pre.get_node("%SlotEquipamento") as Control
+	var local := pre.get_node("%SlotLocal") as Control
+	var sugerir := pre.get_node("%Sugerir") as Control
+	var voltar := pre.get_node("%Voltar") as Control
+	var lutar := pre.get_node("%Lutar") as Control
+	# Um poder sai do deck: as duas grades ficam com fichas.
+	pre.mover(StringName(pre.fichas_deck()[2].poder.id))
+	var deck := pre.fichas_deck()
+	var livres := pre.fichas_disponiveis()
+	var chip := pre.filtro().botao_ativo()
+	assert_int(deck.size()).is_equal(2)
+	assert_int(livres.size()).is_equal(1)
+	# Time: o monstro em cima dos slots; nas bordas o foco não sai.
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(equipamento)
+	assert_object(equipamento.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(local)
+	assert_object(local.find_valid_focus_neighbor(SIDE_TOP)).is_same(monstro)
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_LEFT)).is_same(monstro)
+	# Time -> deck -> ações, e de volta.
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck[0])
+	assert_object(deck[0].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck[1])
+	assert_object(deck[1].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(sugerir)
+	assert_object(deck[1].find_valid_focus_neighbor(SIDE_LEFT)).is_same(deck[0])
+	assert_object(deck[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(monstro)
+	# Deck -> filtro -> disponíveis, e de volta.
+	assert_object(deck[0].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(chip)
+	assert_object(chip.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(livres[0])
+	assert_object(livres[0].find_valid_focus_neighbor(SIDE_TOP)).is_same(chip)
+	assert_object(chip.find_valid_focus_neighbor(SIDE_TOP)).is_same(deck[1])
+	assert_object(local.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(livres[0])
+	assert_object(livres[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(local)
+	# Ações: Sugerir, Limpar e Voltar em linha, o Lutar embaixo; para cima o foco não pula para outra coluna.
+	assert_object(sugerir.find_valid_focus_neighbor(SIDE_TOP)).is_same(sugerir)
+	assert_object(sugerir.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(lutar)
+	assert_object(voltar.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(lutar)
+	assert_object(lutar.find_valid_focus_neighbor(SIDE_TOP)).is_same(sugerir)
+	assert_object(sugerir.find_valid_focus_neighbor(SIDE_LEFT)).is_same(livres[0])
+
+
+func test_telas_sem_texto_de_desenvolvedor() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	var pre := salao.desafiar()
+	await get_tree().process_frame
+	(pre.get_node("%Monstro") as Control).grab_focus()
+	var codigo := RegEx.create_from_string("\\([RA][0-9]+\\)")
+	var id_interno := RegEx.create_from_string("[a-z]+_[a-z_]+")
+	var textos := _textos(pre)
+	assert_int(textos.size()).is_greater(10)
+	for texto in textos:
+		assert_object(codigo.search(texto)).override_failure_message("Código de regra na tela: " + texto).is_null()
+		assert_object(id_interno.search(texto)).override_failure_message("Id interno na tela: " + texto).is_null()
+
+
+## Textos de todos os Label e RichTextLabel visíveis sob `raiz`.
+func _textos(raiz: Node) -> PackedStringArray:
+	var lista := PackedStringArray()
+	for no in raiz.find_children("*", "Control", true, false):
+		var controle := no as Control
+		if not controle.is_visible_in_tree():
+			continue
+		if controle is Label and (controle as Label).text != "":
+			lista.append((controle as Label).text)
+		elif controle is RichTextLabel:
+			lista.append((controle as RichTextLabel).get_parsed_text())
+	return lista
 
 
 func test_sair_leva_a_regiao_pelo_ultimo_no() -> void:

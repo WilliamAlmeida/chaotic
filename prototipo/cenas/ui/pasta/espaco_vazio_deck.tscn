@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/espaco_vazio_deck.gd" id="1_script"]
+
+[node name="EspacoVazioDeck" type="Control"]
+custom_minimum_size = Vector2(0, 98)
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+script = ExtResource("1_script")

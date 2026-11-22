@@ -9,6 +9,8 @@ signal clicada(carta: CartaVisual)
 
 const BASE_RETRATO := Vector2(280, 420)
 const BASE_ATAQUE := Vector2(240, 300)
+## Proporção da miniatura (só moldura e arte), usada nos slots compactos da Tela da pasta.
+const BASE_MINIATURA := Vector2(280, 176)
 const CENA_RETRATO := preload("res://cenas/ui/retrato_monstro.tscn")
 
 @export_enum("monstro", "equipamento", "cantico", "local", "ataque") var tipo := "monstro"
@@ -38,6 +40,8 @@ var alvo: Lutador
 ## Contexto do loadout: elementos do monstro escolhido.
 var elementos_dono: Array = []
 @export var interativa := false
+## Miniatura: desenha só a moldura e a arte, sem os textos da carta (Equipamento e Local nos slots da pasta).
+@export var miniatura := false
 
 var _hover := false
 var _pulso := 0.0
@@ -56,6 +60,8 @@ func definir(novo_tipo: String, novo: Resource) -> void:
 	tipo = novo_tipo
 	recurso = novo
 	_base = BASE_ATAQUE if tipo == "ataque" else BASE_RETRATO
+	if miniatura:
+		_base = BASE_MINIATURA
 	_arte = null
 	if recurso:
 		var caminho := "res://arte/cartas/%s.png" % recurso.get("id")
@@ -111,17 +117,20 @@ func _draw() -> void:
 		s *= 1.03
 	s *= 1.0 + 0.08 * _brilho_pronta
 	draw_set_transform((size - _base * s) / 2.0, 0.0, Vector2(s, s))
-	match tipo:
-		"monstro":
-			_carta_monstro()
-		"equipamento":
-			_carta_equipamento()
-		"cantico":
-			_carta_cantico()
-		"local":
-			_carta_local()
-		"ataque":
-			_carta_ataque()
+	if miniatura:
+		_carta_miniatura()
+	else:
+		match tipo:
+			"monstro":
+				_carta_monstro()
+			"equipamento":
+				_carta_equipamento()
+			"cantico":
+				_carta_cantico()
+			"local":
+				_carta_local()
+			"ataque":
+				_carta_ataque()
 	if desabilitada:
 		draw_style_box(Tema.caixa(Color(0.07, 0.09, 0.13, 0.62), Color(0, 0, 0, 0), 0, 16), Rect2(Vector2.ZERO, _base))
 	if progresso < 1.0:
@@ -200,11 +209,7 @@ func _carta_equipamento() -> void:
 	var arte := Rect2(14, 62, 252, 192)
 	_fundo_arte(arte, cor_item.lightened(0.45), cor_item.darkened(0.55), escura)
 	if not _desenhar_arte_arquivo(arte):
-		var c := arte.get_center() + Vector2(0, 4)
-		Tema.brilho_radial(self, c, 95, Color(cor_item.lightened(0.6), 0.9))
-		Icones.marca(self, e.modelo, c, 72, cor_item.lightened(0.25))
-		for p in [Vector2(-80, -55), Vector2(85, -40), Vector2(70, 60), Vector2(-90, 50)]:
-			_estrela(c + p, 7, Color(1, 1, 1, 0.85))
+		_arte_equipamento(arte, e)
 
 	var faixa := Rect2(14, 258, 252, 50)
 	draw_style_box(Tema.caixa(escura.darkened(0.2), cor.darkened(0.2), 2, 6), faixa)
@@ -223,6 +228,39 @@ func _carta_equipamento() -> void:
 	_rodape("Equipamento", "espada", cor, escura)
 	if selecionada:
 		_fita(Rect2(), "Selecionada", cor)
+
+
+## Arte procedural do equipamento (brilho, ícone do modelo e estrelas), proporcional à altura da arte.
+func _arte_equipamento(arte: Rect2, e: EquipamentoDados) -> void:
+	var k := arte.size.y / 192.0
+	var c := arte.get_center() + Vector2(0, 4) * k
+	Tema.brilho_radial(self, c, 95 * k, Color(e.cor.lightened(0.6), 0.9))
+	Icones.marca(self, e.modelo, c, 72 * k, e.cor.lightened(0.25))
+	for p: Vector2 in [Vector2(-80, -55), Vector2(85, -40), Vector2(70, 60), Vector2(-90, 50)]:
+		_estrela(c + p * k, 7 * k, Color(1, 1, 1, 0.85))
+
+
+## Miniatura: moldura do tipo e a arte ocupando a carta inteira (Equipamento ou Local).
+func _carta_miniatura() -> void:
+	var arte := Rect2(Vector2(10, 10), _base - Vector2(20, 20))
+	var e := recurso as EquipamentoDados
+	var loc := recurso as LocalDados
+	if e != null:
+		var escura: Color = Tema.MOLDURA_EQUIPAMENTO[0]
+		_moldura(escura, Tema.MOLDURA_EQUIPAMENTO[1], Tema.MOLDURA_EQUIPAMENTO[2])
+		_fundo_arte(arte, e.cor.lightened(0.45), e.cor.darkened(0.55), escura)
+		if not _desenhar_arte_arquivo(arte):
+			_arte_equipamento(arte, e)
+		if e.elemento != "":
+			Icones.elemento(self, e.elemento, Vector2(arte.end.x - 24, arte.position.y + 24), 17, true)
+	elif loc != null:
+		var escura: Color = Tema.MOLDURA_LOCAL[0]
+		_moldura(escura, Tema.MOLDURA_LOCAL[1], Tema.MOLDURA_LOCAL[2])
+		draw_style_box(Tema.caixa(escura, Color(0, 0, 0, 0.9), 2, 6), arte)
+		if not _desenhar_arte_arquivo(arte):
+			_paisagem(arte.grow(-2), loc)
+	else:
+		_carta_vazia()
 
 
 func _carta_cantico() -> void:

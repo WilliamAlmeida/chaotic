@@ -1,0 +1,51 @@
+class_name FaixaOponente
+extends PanelContainer
+## Faixa do oponente no topo da Pré-luta (cena faixa_oponente.tscn): retrato do monstro dele, nome do
+## duelista, o formato da luta e os dois Locais candidatos ao sorteio. O equipamento dele segue oculto.
+
+var _monstro: MonstroDados
+
+
+func _ready() -> void:
+	%Imagem.texture = %Retrato3D.get_texture()
+	%Moldura.draw.connect(_desenhar_moldura)
+	add_theme_stylebox_override(&"panel", EstiloPasta.painel(Color(0.16, 0.07, 0.06, 0.88), Color(Tema.OURO, 0.7), 2, 14, 16, 8))
+
+
+## `monstro` é a espécie da carta do NPC; `candidatos` são [Local do jogador, Local do oponente];
+## `rounds_para_vencer` vem dos AjustesCombate (2 = melhor de 3).
+func mostrar(npc: NpcDados, monstro: MonstroDados, candidatos: Array[LocalDados], rounds_para_vencer: int) -> void:
+	_monstro = monstro
+	%Nome.text = npc.nome if npc != null and npc.nome != "" else "Oponente"
+	if monstro != null:
+		%Retrato3D.definir(monstro)
+		%NomeMonstro.text = monstro.nome
+		%Elementos.definir(monstro.elementos)
+	else:
+		%NomeMonstro.text = "Monstro desconhecido"
+		%Elementos.definir([])
+	%Formato.text = "Melhor de %d" % (rounds_para_vencer * 2 - 1)
+	var seu := candidatos[0].nome if candidatos.size() > 0 and candidatos[0] != null else "?"
+	var dele := candidatos[1].nome if candidatos.size() > 1 and candidatos[1] != null else "?"
+	if seu == dele:
+		%Candidatos.text = "%s (o mesmo dos dois)" % seu
+	else:
+		%Candidatos.text = "%s (seu)  ou  %s (dele)" % [seu, dele]
+	%Moldura.queue_redraw()
+
+
+## Texto dos Locais candidatos (testes e capturas).
+func candidatos_texto() -> String:
+	return %Candidatos.text
+
+
+func _desenhar_moldura() -> void:
+	var ci: Control = %Moldura
+	var r := Rect2(Vector2.ZERO, ci.size)
+	var cor := Tema.MEDIO
+	var escura := Tema.CARVAO
+	if _monstro != null and _monstro.faccao != null:
+		cor = _monstro.faccao.cor
+		escura = _monstro.faccao.cor_escura
+	ci.draw_style_box(Tema.caixa(escura, Tema.OURO, 2, 10), r)
+	Tema.gradiente(ci, r.grow(-3), Color(cor.darkened(0.2), 0.9), Color(escura.darkened(0.3), 0.95))

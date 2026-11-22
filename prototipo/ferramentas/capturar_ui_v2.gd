@@ -1,8 +1,11 @@
 extends Node
-## Evidência da legibilidade v2 da Pasta e da Pré-luta (deck em dois blocos, linhas largas, painel de detalhe).
-## Rodar sem --headless, uma vez em cada resolução:
+## Evidência da Pasta e da Pré-luta reorganizadas (v3: time à esquerda, deck em grade no centro, detalhe e
+## ações à direita). Gera as capturas com o prefixo "pasta-v3-". Rodar sem --headless, uma vez por resolução:
 ##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_ui_v2.tscn -- --pasta=C:/.../evidence --sufixo=1080
 ##   godot --path prototipo res://ferramentas/capturar_ui_v2.tscn -- --pasta=C:/.../evidence --sufixo=720
+## A coleção de teste (três scans, poderes, equipamentos e Locais extras) é registrada só aqui, pela API do Jogo.
+
+const PREFIXO := "pasta-v3-"
 
 var _pasta := ""
 var _sufixo := ""
@@ -17,45 +20,148 @@ func _ready() -> void:
 			_sufixo = "-" + arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	Jogo.novo_jogo(7)
-	var s := ScanDados.new()
-	s.especie_id = StringName(Dados.catalogo.monstros[0].id)
-	s.estado = &"auge"
-	s.agilidade = 62
-	s.forca = 71
-	s.mente = 48
-	s.animo = 55
-	s.energia = 45
-	s.tracos = [&"noite"]
-	s.data_scan = 1
-	Jogo.registrar_scan(s)
 	Fluxo.fades_zero = true
 	add_child((load("res://main.tscn") as PackedScene).instantiate())
 	await Fluxo.cena_trocada
 	await _quadros(30)
 	var salao := Fluxo.cena() as Salao
 	salao.fechar_camada()
+	# O mouse de verdade não entra na captura (senão a ficha embaixo dele aparece em destaque e muda o detalhe).
+	get_viewport().gui_disable_input = true
 	await _quadros(10)
-	# Pré-luta primeiro: o deck salvo está vazio e a abertura aplica o Sugerir.
+
+	# Jogador novo, ainda sem carta de monstro: a tela pede o scan.
+	var vazia := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
+	await _quadros(30)
+	await _foto("pasta-sem-monstro")
+	vazia.fechar()
+	await _quadros(5)
+	# Primeira carta escaneada, só com o kit inicial da Rede (3 poderes, 2 equipamentos, 1 Local).
+	_scan(&"cindravil", &"auge", [62, 71, 48, 55], 265, 1)
+	var inicial := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
+	await _quadros(50)
+	await _foto("pasta-kit-inicial")
+	inicial.fechar()
+	await _quadros(5)
+
+	# Coleção crescida. Pré-luta com o monstro mais forte e o deck cheio; o foco fica no LUTAR (resumo do time).
+	_montar_colecao()
 	var pre := salao.interagir(Salao.ESTACAO_DESAFIAR) as PreLuta
-	await _quadros(40)
-	await _foto("ui-v2-pre-luta%s.png" % _sufixo)
+	pre.estado.trocar(&"monstro", -pre.estado.indice_monstro())
+	_encher_deck(pre.estado)
+	pre.atualizar()
+	pre.foco_inicial()
+	await _quadros(50)
+	await _foto("pre-luta")
+	# Deck inválido: o aviso diz o que falta e o LUTAR fica bloqueado.
+	pre.estado.limpar()
+	var livres := pre.estado.poderes_livres()
+	if not livres.is_empty():
+		pre.estado.mover_poder(StringName(livres[0].id))
+	pre.atualizar()
+	pre.foco_inicial()
+	await _quadros(30)
+	await _foto("pre-luta-invalida")
+	# O poder de texto mais longo em foco, com o LUTAR bloqueado: o detalhe encolhe a letra e não corta nada.
+	var longa: FichaDeck = null
+	for ficha in pre.fichas_disponiveis():
+		if longa == null or FichaDeck.texto_efeito(ficha.poder, false).length() \
+				> FichaDeck.texto_efeito(longa.poder, false).length():
+			longa = ficha
+	if longa != null:
+		longa.grab_focus()
+	await _quadros(20)
+	await _foto("pre-luta-poder-efeito-longo")
 	pre.fechar()
 	await _quadros(5)
+
+	# Pasta com o deck cheio (8 poderes) e vários disponíveis; o foco no monstro mostra o detalhe dele.
 	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
-	await _quadros(20)
-	var linhas := tela.linhas_deck()
-	if not linhas.is_empty():
-		linhas[0].grab_focus()
-	await _quadros(20)
-	await _foto("ui-v2-pasta%s.png" % _sufixo)
-	tela.estado.limpar()
+	_encher_deck(tela.estado)
 	tela.atualizar()
-	var livres := tela.linhas_disponiveis()
-	if not livres.is_empty():
-		tela.mover(StringName(livres[0].poder.id))
+	tela.foco_inicial()
+	await _quadros(50)
+	await _foto("pasta-deck-cheio")
+	# Um poder do deck em foco: o texto completo vai para o detalhe.
+	var fichas := tela.fichas_deck()
+	if fichas.size() > 2:
+		fichas[2].grab_focus()
 	await _quadros(20)
-	await _foto("ui-v2-pasta-bloqueada%s.png" % _sufixo)
+	await _foto("pasta-poder-em-foco")
+	# Filtro por tipo na coleção, com um poder disponível em foco.
+	tela.filtro().escolher("area")
+	await _quadros(10)
+	var filtradas := tela.fichas_disponiveis()
+	if not filtradas.is_empty():
+		filtradas[0].grab_focus()
+	await _quadros(20)
+	await _foto("pasta-filtro-area")
+	# Custo estourado: troca os baratos por caros até passar do orçamento.
+	tela.filtro().escolher("")
+	_estourar_custo(tela.estado)
+	tela.atualizar()
+	(tela.get_node("%Voltar") as Button).grab_focus()
+	await _quadros(30)
+	await _foto("pasta-custo-estourado")
 	get_tree().quit()
+
+
+## Mais duas cartas de monstro (três com a primeira), poderes da Rede e de scan, dois equipamentos e dois Locais.
+func _montar_colecao() -> void:
+	_scan(&"fumarel", &"auge", [70, 78, 52, 60], 280, 3)
+	_scan(&"craguil", &"ferida", [30, 52, 38, 44], 240, 2)
+	var ids: Array[StringName] = []
+	var todos: Array = Dados.poderes.keys()
+	todos.sort()
+	for id: String in todos:
+		var p: PoderDados = Dados.poderes[id]
+		if p.origem == &"rede" or p.origem == &"craguil":
+			ids.append(StringName(id))
+	Jogo.registrar_poderes(ids.slice(0, 20))
+	var col := Jogo.estado.colecao
+	for id: StringName in [&"cutelo_brasal", &"lamina_basalto"]:
+		if Dados.equipamentos.has(String(id)) and not col.equipamentos.has(id):
+			col.equipamentos.append(id)
+	for id: StringName in [&"caldeira_rubra", &"pedreira_viva"]:
+		if Dados.locais.has(String(id)) and not col.locais.has(id):
+			col.locais.append(id)
+
+
+func _scan(especie: StringName, estado: StringName, atributos: Array[int], energia: int, data: int) -> void:
+	if Dados.monstro(especie) == null:
+		return
+	var s := ScanDados.new()
+	s.especie_id = especie
+	s.estado = estado
+	s.agilidade = atributos[0]
+	s.forca = atributos[1]
+	s.mente = atributos[2]
+	s.animo = atributos[3]
+	s.energia = energia
+	s.data_scan = data
+	Jogo.registrar_scan(s)
+
+
+## Sugerir e, se sobrar espaço, os mais baratos que ainda cabem no orçamento, até o máximo do deck.
+func _encher_deck(estado: EstadoTelaPasta) -> void:
+	estado.sugerir()
+	for p: PoderDados in estado.poderes_livres():
+		if estado.montagem.poderes.size() >= estado.deck_max():
+			break
+		var assinatura := estado.montagem.scan != null and p.origem == estado.montagem.scan.especie_id
+		if not assinatura and estado.custo() + p.custo <= estado.orcamento():
+			estado.mover_poder(StringName(p.id))
+
+
+## Põe os poderes mais caros da coleção no deck até o custo passar do orçamento.
+func _estourar_custo(estado: EstadoTelaPasta) -> void:
+	estado.limpar()
+	var caros := estado.poderes_disponiveis()
+	caros.reverse()
+	for p: PoderDados in caros:
+		if estado.montagem.poderes.size() >= estado.deck_max() - 1:
+			break
+		estado.mover_poder(StringName(p.id))
 
 
 func _quadros(n: int) -> void:
@@ -65,5 +171,6 @@ func _quadros(n: int) -> void:
 
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
-	print("Captura: ", _pasta.path_join(nome))
+	var caminho := _pasta.path_join("%s%s%s.png" % [PREFIXO, nome, _sufixo])
+	get_viewport().get_texture().get_image().save_png(caminho)
+	print("Captura: ", caminho)

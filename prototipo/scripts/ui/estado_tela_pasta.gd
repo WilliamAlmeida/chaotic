@@ -259,6 +259,66 @@ func frase_motivo(motivo: ResultadoValidacao.Motivo) -> String:
 	return base + "."
 
 
+## Motivos do bloqueio, uma frase por motivo (vazio com a montagem válida). Sem monstro: só o pedido de scan.
+func motivos_frases() -> PackedStringArray:
+	var frases := PackedStringArray()
+	if sem_monstro():
+		frases.append(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + ".")
+		return frases
+	for motivo in validacao().motivos:
+		frases.append(frase_motivo(motivo))
+	return frases
+
+
+## Espécie da carta de monstro da montagem (null sem carta ou com a espécie fora do catálogo).
+func monstro_dados() -> MonstroDados:
+	if montagem.scan == null:
+		return null
+	return cat.monstros.get(String(montagem.scan.especie_id))
+
+
+## Equipamento da montagem (null se não há).
+func equipamento_dados() -> EquipamentoDados:
+	return cat.equipamentos.get(String(montagem.equipamento_id))
+
+
+## Elementos do time na luta: os do monstro mais o do equipamento (como ConfigLutador.elementos()).
+## São eles que acendem o bônus de elemento dos poderes.
+func elementos_time() -> Array[String]:
+	var lista: Array[String] = []
+	var m := monstro_dados()
+	if m != null:
+		lista.assign(m.elementos)
+	var eq := equipamento_dados()
+	if eq != null and eq.elemento != "" and not lista.has(eq.elemento):
+		lista.append(eq.elemento)
+	return lista
+
+
+## Posição da escolha atual de uma coluna (&"monstro", &"equipamento" ou &"local") na coleção; -1 se nenhuma.
+func posicao(tipo: StringName) -> int:
+	match tipo:
+		&"monstro":
+			return indice_monstro()
+		&"equipamento":
+			return colecao.equipamentos.find(montagem.equipamento_id)
+		&"local":
+			return colecao.locais.find(montagem.local_id)
+	return -1
+
+
+## Quantas opções a coleção tem para uma coluna (&"monstro", &"equipamento" ou &"local").
+func total(tipo: StringName) -> int:
+	match tipo:
+		&"monstro":
+			return colecao.scans.size()
+		&"equipamento":
+			return colecao.equipamentos.size()
+		&"local":
+			return colecao.locais.size()
+	return 0
+
+
 ## Local do jogador (Central da Rede se não escolheu).
 func local_jogador() -> LocalDados:
 	return cat.locais.get(String(montagem.local_id), cat.central)

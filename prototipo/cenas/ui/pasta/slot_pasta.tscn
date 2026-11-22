@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/slot_pasta.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="2_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="3_exob"]
+[ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="4_carta"]
+
+[node name="SlotPasta" type="PanelContainer"]
+size_flags_horizontal = 3
+focus_mode = 2
+script = ExtResource("1_script")
+
+[node name="Conteudo" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Cabecalho" type="HBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="Control" parent="Conteudo/Cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Conteudo/Cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3_exob")
+theme_override_font_sizes/font_size = 20
+text = "EQUIPAMENTO"
+
+[node name="Contador" type="Label" parent="Conteudo/Cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("3_exob")
+theme_override_font_sizes/font_size = 20
+
+[node name="Vitrine" type="HBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="SetaEsquerda" type="Button" parent="Conteudo/Vitrine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seta"
+theme_override_font_sizes/font_size = 48
+text = "‹"
+flat = true
+
+[node name="Miniatura" parent="Conteudo/Vitrine" instance=ExtResource("4_carta")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+miniatura = true
+
+[node name="SetaDireita" type="Button" parent="Conteudo/Vitrine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seta"
+theme_override_font_sizes/font_size = 48
+text = "›"
+flat = true
+
+[node name="Nome" type="Label" parent="Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_exob")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Efeito" type="Label" parent="Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("2_exo")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+text_overrun_behavior = 3

@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/colecao_vazia.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+
+[node name="ColecaoVazia" type="Control"]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Conteudo" type="VBoxContainer" parent="Centro"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icone" type="Control" parent="Centro/Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Centro/Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Centro/Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8901961, 0.9137255, 0.9411765, 1)
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3

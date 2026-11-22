@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pasta/destaque_monstro.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="5_elementos"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/barra_atributo_pasta.gd" id="6_barra"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/tira_scans.gd" id="7_tira"]
+[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="8_retrato"]
+
+[node name="DestaqueMonstro" type="PanelContainer"]
+custom_minimum_size = Vector2(600, 0)
+focus_mode = 2
+script = ExtResource("1_script")
+
+[node name="Conteudo" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Topo" type="HBoxContainer" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Emblema" type="Control" parent="Conteudo/Topo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Nomes" type="VBoxContainer" parent="Conteudo/Topo"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Nome" type="Label" parent="Conteudo/Topo/Nomes"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 38
+text_overrun_behavior = 3
+
+[node name="Elementos" type="Control" parent="Conteudo/Topo/Nomes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("5_elementos")
+
+[node name="Selos" type="VBoxContainer" parent="Conteudo/Topo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="SeloNova" type="Label" parent="Conteudo/Topo/Selos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.30980393, 0.8235294, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 22
+text = "CARTA NOVA"
+horizontal_alignment = 2
+
+[node name="Estado" type="Label" parent="Conteudo/Topo/Selos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 24
+text = "NORMAL"
+horizontal_alignment = 2
+
+[node name="Meio" type="HBoxContainer" parent="Conteudo"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Palco" type="Control" parent="Conteudo/Meio"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(292, 300)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Imagem" type="TextureRect" parent="Conteudo/Meio/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 24.0
+offset_bottom = 22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SetaEsquerda" type="Button" parent="Conteudo/Meio/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 2.0
+offset_top = -46.0
+offset_right = 44.0
+offset_bottom = 46.0
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"Seta"
+theme_override_font_sizes/font_size = 60
+text = "‹"
+flat = true
+
+[node name="SetaDireita" type="Button" parent="Conteudo/Meio/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -46.0
+offset_right = -2.0
+offset_bottom = 46.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+theme_type_variation = &"Seta"
+theme_override_font_sizes/font_size = 60
+text = "›"
+flat = true
+
+[node name="Retrato3D" parent="Conteudo/Meio/Palco" instance=ExtResource("8_retrato")]
+unique_name_in_owner = true
+size = Vector2i(512, 512)
+
+[node name="Lado" type="VBoxContainer" parent="Conteudo/Meio"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Agilidade" type="Control" parent="Conteudo/Meio/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_barra")
+
+[node name="Forca" type="Control" parent="Conteudo/Meio/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_barra")
+chave = "forca"
+
+[node name="Mente" type="Control" parent="Conteudo/Meio/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_barra")
+chave = "mente"
+
+[node name="Animo" type="Control" parent="Conteudo/Meio/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_barra")
+chave = "animo"
+
+[node name="Energia" type="Control" parent="Conteudo/Meio/Lado"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tira" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+script = ExtResource("7_tira")
+
+[node name="RotuloAssinaturas" type="Label" parent="Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 20
+text = "PODERES DE ASSINATURA"
+
+[node name="Assinatura1" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Assinatura2" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SemAssinatura" type="Label" parent="Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 21
+text = "Esta espécie ainda não tem poder de assinatura."
+
+[node name="Passiva" type="RichTextLabel" parent="Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.8901961, 0.9137255, 0.9411765, 1)
+theme_override_fonts/normal_font = ExtResource("3_exo")
+theme_override_fonts/bold_font = ExtResource("4_exob")
+theme_override_font_sizes/normal_font_size = 21
+theme_override_font_sizes/bold_font_size = 21
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="Bloqueio" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

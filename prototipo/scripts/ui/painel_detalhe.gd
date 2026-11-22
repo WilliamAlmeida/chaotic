@@ -1,18 +1,39 @@
 class_name PainelDetalhe
-extends Control
-## Painel de detalhe da Tela da pasta (cena painel_detalhe.tscn): a carta em foco ou sob o mouse, grande,
-## com o texto inteiro em letra legível (poder, monstro, equipamento ou Local).
+extends PanelContainer
+## Painel de detalhe da Tela da pasta (cena painel_detalhe.tscn): o texto completo da carta em foco ou sob o
+## mouse (poder, monstro, equipamento ou Local), em letra legível. Sem carta em foco, mostra o resumo do time.
+## Não repete a arte da carta, que já está na tela: só ícone, nome e texto.
+## O corpo nunca corta texto: a letra encolhe até caber (TAMANHOS) e, se nem assim couber, o corpo rola, com o
+## indicador ao lado.
 
 const COR_ROTULO := "#ffe3a0"
+const COR_DECK := "#4fd27a"
+const COR_SUAVE := "#a9b4c4"
+## Tamanhos de letra do corpo, do preferido ao menor aceito.
+const TAMANHOS: Array[int] = [22, 21, 20, 19, 18]
+
+## O que o painel mostra agora: &"poder", &"monstro", &"equipamento", &"local" ou &"resumo".
+var assunto: StringName = &""
+
+var _recurso: Resource
+var _ajuste_pendente := false
 
 
 func _ready() -> void:
-	%Carta.interativa = false
-	%Carta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_stylebox_override(&"panel", EstiloPasta.painel(EstiloPasta.FUNDO_PAINEL, Color(Tema.OURO, 0.5), 2, 14, 18, 14))
+	%Icone.draw.connect(_desenhar_icone)
+	%Corpo.resized.connect(_pedir_ajuste)
 
 
-func _draw() -> void:
-	draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.85), Color(Tema.OURO, 0.45), 2, 12), Rect2(Vector2.ZERO, size))
+## Tamanho de letra em uso no corpo (encolhe quando o texto não cabe).
+func tamanho_corpo() -> int:
+	return %Corpo.get_theme_font_size(&"normal_font_size")
+
+
+## O texto inteiro do corpo cabe no painel, sem rolar.
+func corpo_cabe() -> bool:
+	var corpo: RichTextLabel = %Corpo
+	return corpo.get_content_height() <= int(ceil(corpo.size.y))
 
 
 ## Título mostrado (para testes e capturas).
@@ -20,79 +41,198 @@ func titulo() -> String:
 	return %Nome.text
 
 
-## Poder do deck: custo, dano, bônus, recarga, efeito e em qual bloco está.
+## Texto do corpo, sem as marcas de BBCode (para testes).
+func corpo() -> String:
+	return %Corpo.get_parsed_text()
+
+
+## Poder: tipo, custo, dano, bônus, recarga, o efeito inteiro e onde ele está.
 func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: float, cantico: bool) -> void:
-	%Carta.elementos_dono = elementos
-	%Carta.definir("ataque", p)
-	%Nome.text = p.nome
+	_cabecalho(&"poder", p, "PODER  ·  NO DECK" if no_deck else "PODER  ·  DISPONÍVEL", p.nome)
 	var linhas := PackedStringArray()
-	linhas.append(_linha("Tipo", "%s  ·  custo %d" % [PoderDados.ARQUETIPOS.get(p.arquetipo, ""), p.custo]))
-	linhas.append(_linha("Dano", str(int(p.dano_base))))
+	linhas.append(_linha("Tipo", "%s. %s" % [str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), PainelDetalhe.como_funciona(p)]))
+	linhas.append(_linha("Custo", "%d %s do orçamento" % [p.custo, "ponto" if p.custo == 1 else "pontos"]))
+	var total := FichaDeck.dano_total(p, elementos)
+	var dano := str(int(p.dano_base))
+	if total != int(p.dano_base):
+		dano = "%d  (%d + %d de bônus)" % [total, int(p.dano_base), total - int(p.dano_base)]
+	linhas.append(_linha("Dano", dano))
 	for el: String in p.bonus_elemento:
-		var aceso := elementos.has(el)
-		linhas.append(_linha("Bônus", "+%d se o monstro for de %s%s" % [p.bonus_elemento[el],
-			str(Regras.ELEMENTOS[el]["nome"]), " (ativo)" if aceso else ""]))
-	linhas.append(_linha("Recarga", ("%.1f s (a Mente reduz)" % recarga).replace(".", ",")))
-	linhas.append(_linha("Efeito", LinhaPoder.texto_efeito(p, cantico)))
-	var estado := "[color=#4fd27a]No deck.[/color] Aperte A ou clique para tirar." if no_deck \
-		else "Disponível. Aperte A ou clique para pôr no deck."
-	linhas.append(estado)
-	%Corpo.text = "\n".join(linhas)
+		if elementos.has(el):
+			linhas.append(_linha("Bônus", "+%d com %s  [color=%s](aceso)[/color]" % [p.bonus_elemento[el],
+				EstiloPasta.bb_elemento(el), COR_DECK]))
+		else:
+			linhas.append(_linha("Bônus", "+%d com %s  [color=%s](apagado: o time não tem o elemento)[/color]" % [
+				p.bonus_elemento[el], EstiloPasta.bb_elemento(el), COR_SUAVE]))
+	linhas.append(_linha("Recarga", "%s s  [color=%s](a Mente reduz)[/color]" % [EstiloPasta.decimal(recarga), COR_SUAVE]))
+	linhas.append(_linha("Efeito", FichaDeck.texto_efeito(p, cantico)))
+	if p.origem != &"rede":
+		var especie := Dados.monstro(p.origem)
+		linhas.append(_linha("Origem", "aprendido ao escanear %s" % (especie.nome if especie != null else "uma criatura")))
+	linhas.append("")
+	if no_deck:
+		linhas.append("[color=%s]No deck.[/color] Enter, A ou clique para tirar." % COR_DECK)
+	else:
+		linhas.append("Enter, A ou clique para pôr no deck.")
+	_corpo(linhas)
 
 
-## Carta de monstro com os atributos da carta escaneada.
-func mostrar_monstro(m: MonstroDados, scan: ScanDados) -> void:
-	%Carta.definir("monstro", m)
-	%Nome.text = m.nome
+## Carta de monstro: os números da carta escaneada, a passiva e as assinaturas por extenso.
+func mostrar_monstro(m: MonstroDados, scan: ScanDados, equipamento: EquipamentoDados = null, elementos: Array = []) -> void:
+	_cabecalho(&"monstro", m, "MONSTRO", m.nome)
 	var linhas := PackedStringArray()
 	if m.faccao != null:
 		linhas.append(_linha("Facção", m.faccao.nome))
-	linhas.append(_linha("Energia", str(m.energia)))
+	# Elementos, Energia e atributos já estão no painel do monstro: aqui fica o que lá não cabe por extenso.
 	if scan != null:
-		linhas.append(_linha("Atributos", "Agi %d  ·  For %d  ·  Men %d  ·  Âni %d" % [
-			scan.agilidade, scan.forca, scan.mente, scan.animo]))
-	var nomes := PackedStringArray()
-	for el: String in m.elementos:
-		nomes.append(str(Regras.ELEMENTOS[el]["nome"]))
-	if not nomes.is_empty():
-		linhas.append(_linha("Elementos", ", ".join(nomes)))
-	if m.passiva_nome != "":
-		linhas.append(_linha(m.passiva_nome, m.passiva_descricao))
-	linhas.append("Aperte A ou clique na carta para trocar de monstro.")
-	%Corpo.text = "\n".join(linhas)
+		var estados := {&"auge": "no auge (atributos acima do normal)", &"ferida": "ferida (atributos abaixo do normal)"}
+		linhas.append(_linha("Carta", str(estados.get(scan.estado, "normal"))))
+	if equipamento != null and not equipamento.bonus_atributos.is_empty():
+		var partes := PackedStringArray()
+		for chave: String in equipamento.bonus_atributos:
+			partes.append("%+d %s" % [equipamento.bonus_atributos[chave], str(Regras.ATRIBUTOS.get(chave, chave))])
+		linhas.append(_linha("Equipamento", "%s [color=%s](já somado nas barras)[/color]" % [", ".join(partes), COR_SUAVE]))
+	if m.passiva_descricao != "":
+		linhas.append(_linha(m.passiva_nome if m.passiva_nome != "" else "Passiva", m.passiva_descricao))
+	for p: PoderDados in m.poderes_assinatura.slice(0, 2):
+		linhas.append(_linha("Assinatura", "%s. %s, dano %d. %s" % [p.nome,
+			str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), FichaDeck.dano_total(p, elementos),
+			FichaDeck.texto_efeito(p, false)]))
+	linhas.append("")
+	linhas.append("Setas ou Enter/A para trocar de carta de monstro.")
+	_corpo(linhas)
 
 
+## Equipamento: bônus, elemento e a descrição.
 func mostrar_equipamento(e: EquipamentoDados) -> void:
-	%Carta.definir("equipamento", e)
-	%Nome.text = e.nome
+	_cabecalho(&"equipamento", e, "EQUIPAMENTO", e.nome)
 	var linhas := PackedStringArray()
 	var bonus := PackedStringArray()
 	for chave: String in e.bonus_atributos:
-		bonus.append("+%d %s" % [e.bonus_atributos[chave], str(Regras.ATRIBUTOS.get(chave, chave))])
+		bonus.append("%+d %s" % [e.bonus_atributos[chave], str(Regras.ATRIBUTOS.get(chave, chave))])
 	if not bonus.is_empty():
 		linhas.append(_linha("Bônus", ", ".join(bonus)))
 	if e.elemento != "":
-		linhas.append(_linha("Elemento", str(Regras.ELEMENTOS[e.elemento]["nome"])))
+		linhas.append(_linha("Elemento", "%s (acende os bônus de %s dos poderes)" % [EstiloPasta.bb_elemento(e.elemento),
+			EstiloPasta.bb_elemento(e.elemento)]))
 	linhas.append(e.descricao)
-	linhas.append("O oponente só vê o equipamento no início da luta.")
-	%Corpo.text = "\n".join(linhas)
+	linhas.append("[color=%s]O oponente só vê o equipamento no início da luta.[/color]" % COR_SUAVE)
+	_corpo(linhas)
 
 
+## Local: iniciativa, bônus de elemento, perigos da arena e a descrição. `legenda` fecha o texto (Pré-luta).
 func mostrar_local(loc: LocalDados, legenda: String) -> void:
-	%Carta.definir("local", loc)
-	%Nome.text = loc.nome
+	_cabecalho(&"local", loc, "LOCAL", loc.nome)
 	var linhas := PackedStringArray()
-	linhas.append(_linha("Iniciativa", str(Regras.ATRIBUTOS.get(loc.iniciativa, loc.iniciativa))))
+	linhas.append(_linha("Iniciativa", "quem tiver mais %s age primeiro" % str(Regras.ATRIBUTOS.get(loc.iniciativa, loc.iniciativa))))
 	var mods := PackedStringArray()
 	for el: String in loc.modificadores:
-		mods.append("+%d %s" % [loc.modificadores[el], str(Regras.ELEMENTOS[el]["nome"])])
-	if not mods.is_empty():
-		linhas.append(_linha("Bônus", ", ".join(mods)))
+		mods.append("+%d de dano em %s" % [loc.modificadores[el], EstiloPasta.bb_elemento(el)])
+	linhas.append(_linha("Bônus", ", ".join(mods) if not mods.is_empty() else "nenhum"))
+	var perigos := PainelDetalhe.perigos_do_local(loc)
+	if not perigos.is_empty():
+		linhas.append(_linha("Perigos", ", ".join(perigos)))
 	linhas.append(loc.descricao)
 	if legenda != "":
-		linhas.append(legenda)
+		linhas.append("[color=%s]%s[/color]" % [COR_SUAVE, legenda])
+	_corpo(linhas)
+
+
+## Sem carta em foco: o resumo do time (linhas de ResumoTime).
+func mostrar_resumo(linhas: PackedStringArray) -> void:
+	_cabecalho(&"resumo", null, "SEM CARTA EM FOCO", "Resumo do time")
+	_corpo(linhas)
+
+
+## Como o tipo do poder age na arena, em uma frase.
+static func como_funciona(p: PoderDados) -> String:
+	match p.arquetipo:
+		"projetil":
+			return "Dispara em linha reta na direção do alvo."
+		"area":
+			if p.area_lancada():
+				return "Cai sobre o alvo, à distância, depois do aviso no chão."
+			return "Explode em volta do seu monstro."
+		"investida":
+			return "Avança em linha reta e acerta quem estiver no caminho."
+		"salto":
+			return "Salta e atinge a área onde cai."
+	return "Golpe corpo a corpo."
+
+
+## Perigos da arena de um Local, em palavras de jogador.
+static func perigos_do_local(loc: LocalDados) -> PackedStringArray:
+	var nomes := {"lava": "lava", "agua": "água", "mato": "capim alto (esconde)", "nevoa": "névoa (esconde)"}
+	var perigos := PackedStringArray()
+	for p: Dictionary in loc.resumo_arena().get("perigos", []):
+		var nome := str(nomes.get(str(p["tipo"]), str(p["tipo"])))
+		if not perigos.has(nome):
+			perigos.append(nome)
+	if loc.vento:
+		perigos.append("vento")
+	return perigos
+
+
+func _cabecalho(novo_assunto: StringName, recurso: Resource, rotulo: String, nome: String) -> void:
+	assunto = novo_assunto
+	_recurso = recurso
+	%Rotulo.text = rotulo
+	%Nome.text = nome
+	%Icone.queue_redraw()
+
+
+func _corpo(linhas: PackedStringArray) -> void:
 	%Corpo.text = "\n".join(linhas)
+	%Corpo.scroll_to_line(0)
+	_pedir_ajuste()
+
+
+func _pedir_ajuste() -> void:
+	if _ajuste_pendente or not is_inside_tree():
+		return
+	_ajuste_pendente = true
+	_ajustar_corpo.call_deferred()
+
+
+## Escolhe o maior tamanho de letra com que o texto cabe no corpo; se nenhum couber, fica o menor e o corpo rola.
+func _ajustar_corpo() -> void:
+	_ajuste_pendente = false
+	var corpo: RichTextLabel = %Corpo
+	if corpo.size.y <= 0.0:
+		return
+	for tamanho in TAMANHOS:
+		if corpo.get_theme_font_size(&"normal_font_size") != tamanho:
+			corpo.add_theme_font_size_override(&"normal_font_size", tamanho)
+			corpo.add_theme_font_size_override(&"bold_font_size", tamanho)
+		if corpo_cabe():
+			break
 
 
 func _linha(rotulo: String, valor: String) -> String:
 	return "[color=%s][b]%s:[/b][/color] %s" % [COR_ROTULO, rotulo, valor]
+
+
+func _desenhar_icone() -> void:
+	var ci: Control = %Icone
+	var c := ci.size / 2.0
+	var r := minf(ci.size.x, ci.size.y) / 2.0 - 3.0
+	var poder := _recurso as PoderDados
+	var monstro := _recurso as MonstroDados
+	var equipamento := _recurso as EquipamentoDados
+	if poder != null:
+		var el := poder.elemento_principal()
+		var cor: Color = Regras.ELEMENTOS[el]["cor"] if el != "" else Tema.MOLDURA_NEUTRA[1]
+		var clara: Color = Regras.ELEMENTOS[el]["clara"] if el != "" else Tema.MOLDURA_NEUTRA[2]
+		Icones.chip(ci, c, r, cor)
+		Icones.arquetipo(ci, poder.arquetipo, c, r * 0.52, clara)
+	elif monstro != null and monstro.faccao != null:
+		Icones.emblema(ci, monstro.faccao, c, r)
+	elif equipamento != null:
+		Icones.chip(ci, c, r, Tema.MOLDURA_EQUIPAMENTO[1])
+		Icones.marca(ci, equipamento.modelo, c, r * 0.6, Tema.MOLDURA_EQUIPAMENTO[2])
+	elif _recurso is LocalDados:
+		Icones.chip(ci, c, r, Tema.OURO)
+		Icones.castelo(ci, c, r * 0.58, Tema.OURO_CLARO)
+	else:
+		Icones.chip(ci, c, r, Tema.OURO)
+		Icones.sol(ci, c, r * 0.62, Tema.OURO_CLARO)
