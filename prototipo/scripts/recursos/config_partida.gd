@@ -15,6 +15,10 @@ extends Resource
 @export var npc: NpcDados
 ## Os dois candidatos a Local (jogador e NPC), para a Revanche sortear de novo (fluxo-de-cenas R7).
 @export var locais_candidatos: Array[LocalDados] = []
+## Sala de Treino: sem rounds nem tempo, não registra vitória nem muda a coleção.
+@export var modo_treino := false
+## Opções do treino (comportamento do oponente, interruptores); null fora do treino.
+@export var treino: ConfigTreino
 
 
 ## Revanche (fluxo-de-cenas AC 6): mesma pasta, mesmo oponente, Local sorteado de novo, semente nova.

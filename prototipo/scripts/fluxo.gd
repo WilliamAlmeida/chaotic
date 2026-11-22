@@ -23,6 +23,8 @@ signal pausa_mudou(pausado: bool)
 
 ## Etapa da troca de cena; leitura livre.
 var etapa: Etapa = Etapa.OCIOSO
+## A cena atual é da Sala de Treino (luta de treino ou bestiário): a Pausa mostra "Voltar à configuração".
+var em_treino := false
 ## Tipo da cena atual (&"regiao", &"salao", &"luta" ou &"" antes da primeira).
 var tipo_atual: StringName = &""
 ## Fades de 0 s (simulação e testes).
@@ -84,6 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			pausar()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"abrir_treino"):
+		get_viewport().set_input_as_handled()
+		abrir_treino()
 
 
 ## Guarda os nós da moldura (chamado por main.gd).
@@ -117,6 +122,7 @@ func limpar_moldura() -> void:
 	_pilha_contexto.clear()
 	_pausa_pendente = false
 	_resultado_ativo = false
+	em_treino = false
 	preparar_partida = Callable()
 
 
@@ -133,8 +139,27 @@ func ir_para_regiao(id: StringName, no: StringName = &"") -> void:
 	_transitar(REGIAO, _ajustes().cena_regiao, {"id": id, "no": no})
 
 
-func ir_para_salao() -> void:
-	_transitar(SALAO, _ajustes().cena_salao, {})
+## ctx {"abrir_treino": true} abre a tela da Sala de Treino ao chegar.
+func ir_para_salao(ctx: Dictionary = {}) -> void:
+	_transitar(SALAO, _ajustes().cena_salao, ctx)
+
+
+## Atalho global (F2, ação abrir_treino): a tela da Sala de Treino no Salão (vai até lá se preciso).
+func abrir_treino() -> void:
+	if _cena_atual == null or etapa != Etapa.OCIOSO:
+		return
+	if _pausa_aberta:
+		retomar()
+	var salao := cena() as Salao
+	if tipo_atual == SALAO and salao != null:
+		salao.abrir_treino()
+	else:
+		ir_para_salao({"abrir_treino": true})
+
+
+## Bestiário da Sala de Treino: sala cinza com a criatura da espécie (contexto Exploração; não registra scan).
+func ir_para_treino_mundo(especie_id: StringName) -> void:
+	_transitar(REGIAO, _ajustes().cena_treino_mundo, {"treino": true, "especie": especie_id})
 
 
 ## config: validada pela Pasta, Local já sorteado (R7).
@@ -192,8 +217,9 @@ func pausar() -> void:
 	_menu_pausa.continuar_pedido.connect(retomar)
 	_menu_pausa.voltar_salao_pedido.connect(_on_voltar_salao)
 	_menu_pausa.sair_pedido.connect(get_tree().quit)
+	_menu_pausa.voltar_treino_pedido.connect(_on_voltar_treino)
 	_camada_pausa.add_child(_menu_pausa)
-	_menu_pausa.abrir(tipo_atual)
+	_menu_pausa.abrir(tipo_atual, em_treino)
 	pausa_mudou.emit(true)
 
 
@@ -275,6 +301,10 @@ func _transitar(tipo: StringName, caminho: String, contexto: Dictionary) -> void
 		nova = (load(_ajustes().cena_salao) as PackedScene).instantiate()
 	if tipo == LUTA:
 		_preparar_batalha(nova as Batalha, contexto["config"])
+	em_treino = bool(contexto.get("treino", false)) \
+		or (tipo == LUTA and (contexto["config"] as ConfigPartida).modo_treino)
+	if nova.has_method(&"preparar"):
+		nova.call(&"preparar", contexto)
 	_cena_atual.add_child(nova)
 	if nova.has_method(&"configurar"):
 		nova.call(&"configurar", contexto)
@@ -360,6 +390,11 @@ func _on_voltar_salao() -> void:
 	ir_para_salao()
 
 
+func _on_voltar_treino() -> void:
+	retomar()
+	ir_para_salao({"abrir_treino": true})
+
+
 func _on_controle_desconectado() -> void:
 	push_warning("Fluxo: controle desconectado; abrindo a Pausa.")
 	pausar()
@@ -387,6 +422,9 @@ func _partida_padrao(jogador: ConfigLutador, local: LocalDados) -> ConfigPartida
 
 
 func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPartida) -> void:
+	# Sala de Treino: nada é registrado (nem vitória, nem coleção).
+	if partida.modo_treino:
+		return
 	var resultado := ResultadoLuta.de_detalhes(vitoria, detalhes, partida)
 	if not partida.simulacao:
 		_resultado_ativo = true
@@ -420,7 +458,7 @@ func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPa
 ## coleção; derrota não muda nada. jogo: injetável nos testes (padrão: o autoload Jogo).
 func registrar_desfecho(resultado: ResultadoLuta, jogo: Node = null) -> void:
 	var npc: NpcDados = resultado.config.npc if resultado.config != null else null
-	if not resultado.vitoria_jogador or npc == null:
+	if not resultado.vitoria_jogador or npc == null or resultado.config.modo_treino:
 		return
 	var alvo: Node = jogo
 	if alvo == null:

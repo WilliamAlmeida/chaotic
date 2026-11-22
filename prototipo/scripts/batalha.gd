@@ -13,6 +13,8 @@ signal pediu_menu
 signal round_iniciado(numero: int, refeito: bool)
 ## Um round terminou. vencedor: LADO_A, LADO_B ou EMPATE (round refeito).
 signal round_terminou(numero: int, vencedor: int, motivo: StringName)
+## Sala de Treino: lutadores de volta ao começo (tecla R ou depois de um KO).
+signal treino_reiniciado
 
 const CENA_LUTADOR := preload("res://cenas/lutador.tscn")
 const LADO_A := 0
@@ -53,6 +55,14 @@ var _tremor_t := 0.0
 var _pausa_impacto := 0
 ## Sem pausa de impacto em simulação e em headless (os testes aceleram o relógio com Engine.time_scale).
 var _com_pausa_impacto := false
+## Escala do relógio fora das pausas de impacto (1; a câmera lenta do treino usa AjustesFluxo).
+var _escala_base := 1.0
+## Sala de Treino: zera as recargas a cada tick.
+var _recargas_instantaneas := false
+## Sessão do treino (log, painel, R/L); null fora do treino.
+var treino: TreinoLuta
+## Caminho do log do treino ("" = não grava; os testes injetam). Padrão: AjustesFluxo.caminho_log_treino.
+var caminho_log_treino := "-"
 
 @onready var camera: CameraOrbita = $Camera
 @onready var hud: Hud = $Hud
@@ -96,13 +106,16 @@ func _ready() -> void:
 		controle.camera = camera
 		jogador.add_child(controle)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_criar_ia(inimigo, Sorteio.gerador(config.semente, &"ia_b"), config.npc)
+	if not config.modo_treino or (config.treino != null and config.treino.comportamento == ConfigTreino.Comportamento.IA):
+		_criar_ia(inimigo, Sorteio.gerador(config.semente, &"ia_b"), config.npc)
 
 	hud.configurar(jogador, inimigo, config.local)
 	hud.tempo_restante = ajustes.duracao_round
 	hud.atualizar_placar(0, 0, round_atual, ajustes.rounds_para_vencer)
 	hud.revanche.connect(pediu_revanche.emit)
 	hud.menu.connect(pediu_menu.emit)
+	if config.modo_treino:
+		_preparar_treino()
 	_comecar_round(true)
 
 
@@ -114,10 +127,12 @@ func configurar(_contexto: Dictionary) -> void:
 ## Contrato do Fluxo: a luta não grava estado persistente. Devolve o relógio se saiu no meio de uma pausa de impacto.
 func ao_sair() -> void:
 	_encerrar_pausa_impacto()
+	_devolver_escala()
 
 
 func _exit_tree() -> void:
 	_encerrar_pausa_impacto()
+	_devolver_escala()
 
 
 ## Só apresentação (ADR-0005): o tremor desloca a lente pelos offsets da Camera3D e decai sozinho.
@@ -136,6 +151,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not em_andamento:
 		return
+	if _recargas_instantaneas:
+		_zerar_recargas(jogador)
+		_zerar_recargas(inimigo)
 	# Fins do tick anterior (posições já movidas e KOs) são resolvidos juntos aqui (ADR-0007).
 	_detectar_queda()
 	if not _eventos_tick.is_empty():
@@ -143,7 +161,8 @@ func _physics_process(delta: float) -> void:
 		return
 	tempo += delta
 	tempo_luta += delta
-	hud.tempo_restante = ajustes.duracao_round - tempo
+	if not config.modo_treino:
+		hud.tempo_restante = ajustes.duracao_round - tempo
 	for l: Lutador in [jogador, inimigo]:
 		if not l.vivo():
 			continue
@@ -163,7 +182,7 @@ func _physics_process(delta: float) -> void:
 			jogador.empurrar(dir * ajustes.vento_impulso)
 			inimigo.empurrar(dir * ajustes.vento_impulso)
 			hud.banner("Rajada de vento!", 1.0)
-	if tempo >= ajustes.duracao_round:
+	if not config.modo_treino and tempo >= ajustes.duracao_round:
 		# Fim por tempo: desempate único do R15.
 		_encerrar_round(false, false, &"tempo")
 
@@ -244,6 +263,9 @@ func _resolver_eventos() -> void:
 
 
 func _encerrar_round(perdeu_a: bool, perdeu_b: bool, motivo: StringName) -> void:
+	if config.modo_treino:
+		_fim_round_treino(perdeu_a, perdeu_b, motivo)
+		return
 	em_andamento = false
 	jogador.controles_ativos = false
 	inimigo.controles_ativos = false
@@ -335,7 +357,7 @@ func pausar_impacto(segundos: float, escala: float) -> void:
 		return
 	_pausa_impacto += 1
 	var esta := _pausa_impacto
-	Engine.time_scale = escala
+	Engine.time_scale = escala * _escala_base
 	# Timer em tempo real (ignora a escala) e que roda mesmo com a árvore pausada.
 	await get_tree().create_timer(segundos, true, false, true).timeout
 	if esta == _pausa_impacto:
@@ -346,7 +368,7 @@ func _encerrar_pausa_impacto() -> void:
 	if _pausa_impacto == 0:
 		return
 	_pausa_impacto = 0
-	Engine.time_scale = 1.0
+	Engine.time_scale = _escala_base
 
 
 ## KO e ring-out: estouro grande, chuva de faíscas, tremor no teto e um instante de câmera lenta.
@@ -429,3 +451,79 @@ func _criar_ia(l: Lutador, rng: RandomNumberGenerator, npc: NpcDados = null) -> 
 		ia.configurar_npc(npc)
 		l.mult_preparo = npc.mult_preparo
 	l.add_child(ia)
+
+
+# ---------------------------------------------------------------------
+# Sala de Treino (config.modo_treino): sem rounds nem tempo, nada é registrado
+# ---------------------------------------------------------------------
+
+func _preparar_treino() -> void:
+	var t: ConfigTreino = config.treino if config.treino else ConfigTreino.new()
+	var aj_fluxo := Dados.ajustes(&"fluxo") as AjustesFluxo
+	hud.titulo_relogio = "TREINO"
+	hud.sem_tempo = true
+	jogador.definir_energia_infinita(t.energia_infinita)
+	inimigo.definir_energia_infinita(t.energia_infinita)
+	_recargas_instantaneas = t.recargas_instantaneas
+	if t.comportamento == ConfigTreino.Comportamento.ESQUIVA:
+		var boneco := ControleBoneco.new()
+		boneco.name = "Controle"
+		boneco.raio_reacao = aj_fluxo.raio_reacao_boneco
+		inimigo.add_child(boneco)
+	if t.camera_lenta:
+		_escala_base = aj_fluxo.escala_camera_lenta_treino
+		Engine.time_scale = _escala_base
+	treino = TreinoLuta.new()
+	treino.name = "Treino"
+	treino.configurar(self, aj_fluxo, aj_fluxo.caminho_log_treino if caminho_log_treino == "-" else caminho_log_treino)
+	add_child(treino)
+
+
+## Sala de Treino (tecla R, botão Reiniciar e depois de um KO): os dois de volta ao começo com Energia cheia,
+## mão e assinaturas reiniciadas; projéteis e fins de round pendentes somem. Fora do treino não faz nada.
+func reiniciar_treino() -> void:
+	if not config.modo_treino or _encerrada:
+		return
+	_eventos_tick.clear()
+	for p: Node in get_tree().get_nodes_in_group(&"projeteis"):
+		p.queue_free()
+	jogador.preparar_round(_inicio_a)
+	inimigo.preparar_round(_inicio_b)
+	jogador.iniciar_round(0.0)
+	inimigo.iniciar_round(0.0)
+	tempo = 0.0
+	jogador.controles_ativos = true
+	inimigo.controles_ativos = true
+	em_andamento = true
+	hud.banner("Reiniciado", 0.8)
+	treino_reiniciado.emit()
+
+
+func _fim_round_treino(perdeu_a: bool, perdeu_b: bool, motivo: StringName) -> void:
+	em_andamento = false
+	jogador.controles_ativos = false
+	inimigo.controles_ativos = false
+	var vencedor := EMPATE if perdeu_a == perdeu_b else (LADO_B if perdeu_a else LADO_A)
+	round_terminou.emit(round_atual, vencedor, motivo)
+	var aj_fluxo := Dados.ajustes(&"fluxo") as AjustesFluxo
+	hud.banner("%s — reiniciando" % ("FORA!" if motivo == &"ring_out" else "KO"), aj_fluxo.atraso_reinicio_treino)
+	await _esperar(aj_fluxo.atraso_reinicio_treino)
+	if _encerrada or em_andamento or not is_inside_tree():
+		return
+	reiniciar_treino()
+
+
+func _zerar_recargas(l: Lutador) -> void:
+	l.esquiva_recarga = 0.0
+	l.basico_recarga = 0.0
+	for i in l.recarga_assinatura.size():
+		l.recarga_assinatura[i] = 0.0
+	for i in MaoCartas.TAMANHO:
+		if l.mao.slots[i] == null:
+			l.mao.recarga[i] = 0.0
+
+
+func _devolver_escala() -> void:
+	if _escala_base != 1.0:
+		_escala_base = 1.0
+		Engine.time_scale = 1.0

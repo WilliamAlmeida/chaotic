@@ -8,9 +8,11 @@ extends Node3D
 const ESTACAO_PASTA: StringName = &"pasta"
 const ESTACAO_DESAFIAR: StringName = &"desafiar"
 const ESTACAO_SAIDA: StringName = &"saida"
+const ESTACAO_TREINO: StringName = &"treino"
 ## Região de saída quando o contexto não traz outra (Marco A: só a Região cinza).
 const REGIAO_PADRAO: StringName = &"regiao_cinza"
-const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "Sair para a Região"}
+const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
+	&"treino": "Sala de Treino"}
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
 @export var raio_interacao := 2.6
@@ -96,7 +98,21 @@ func interagir(estacao: StringName) -> Node:
 			return desafiar()
 		ESTACAO_SAIDA:
 			sair()
+		ESTACAO_TREINO:
+			return abrir_treino()
 	return null
+
+
+## Estação Treino (e F2): a tela de configuração da Sala de Treino, com as últimas escolhas.
+func abrir_treino() -> TreinoConfig:
+	var tela := _abrir(_ajustes().cena_treino_config) as TreinoConfig
+	if tela == null:
+		return null
+	tela.fechar_pedido.connect(fechar_camada)
+	tela.entrar_pedido.connect(_ao_entrar_treino)
+	tela.bestiario_pedido.connect(_ao_abrir_bestiario)
+	tela.abrir(TreinoConfig.ultima)
+	return tela
 
 
 ## Estação Pasta: a Tela da pasta sem Lutar (a montagem inválida pode ser salva, A6).
@@ -186,8 +202,27 @@ func _abrir(caminho: String) -> Control:
 
 
 func _ao_chegar(tipo: StringName) -> void:
-	if tipo == Fluxo.SALAO:
+	if tipo != Fluxo.SALAO:
+		return
+	if contexto.get("abrir_treino", false):
+		abrir_treino()
+	else:
 		abrir_painel_carta_nova()
+
+
+## Entrar na luta de treino: a partida sai da ConfigTreino com uma semente do mundo (ADR-0005).
+func _ao_entrar_treino(cfg: ConfigTreino) -> void:
+	var semente: int = Sorteio.gerador(Jogo.estado.semente_mundo + _lutas, &"treino").randi()
+	_lutas += 1
+	var partida := cfg.montar_partida(semente)
+	if iniciar_luta.is_valid():
+		iniciar_luta.call(partida)
+	else:
+		Fluxo.iniciar_luta(partida)
+
+
+func _ao_abrir_bestiario(especie_id: StringName) -> void:
+	Fluxo.ir_para_treino_mundo(especie_id)
 
 
 func _ao_fechar_pasta(montagem: Montagem) -> void:

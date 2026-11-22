@@ -10,6 +10,8 @@ extends Resource
 @export var equipamento: EquipamentoDados
 @export var cantico: CanticoDados
 @export var deck: Array[PoderDados] = []
+## Assinaturas no lugar das da espécie (Sala de Treino); vazio = MonstroDados.poderes_assinatura.
+@export var assinaturas: Array[PoderDados] = []
 
 
 ## Carta "normal" com os atributos da espécie (loadouts do protótipo e das simulações, que não têm scan).

@@ -38,6 +38,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Continuar"
 
+[node name="VoltarTreino" type="Button" parent="Centro/Caixa"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Voltar à configuração"
+
 [node name="VoltarSalao" type="Button" parent="Centro/Caixa"]
 unique_name_in_owner = true
 layout_mode = 2

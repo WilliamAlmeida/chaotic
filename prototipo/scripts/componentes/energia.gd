@@ -10,6 +10,8 @@ const DURACAO_ESCUDO := 8.0
 var maximo := 100.0
 var atual := 100.0
 var escudo := 0.0
+## Sala de Treino: quando a Energia zeraria, volta ao máximo (nunca esgota).
+var infinita := false
 
 var _escudo_t := 0.0
 
@@ -47,6 +49,9 @@ func perder(valor: float) -> void:
 	if atual <= 0.0:
 		return
 	atual = maxf(0.0, atual - valor)
+	if atual <= 0.0 and infinita:
+		atual = maximo
+		return
 	if atual <= 0.0:
 		esgotou.emit()
 

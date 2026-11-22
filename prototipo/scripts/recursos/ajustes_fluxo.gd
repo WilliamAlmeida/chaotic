@@ -20,3 +20,22 @@ extends Resource
 @export var cena_menu_pausa := "res://cenas/ui/menu_pausa.tscn"
 ## Resultado da luta (camada). Origem: story luta-com-carta/002.
 @export var cena_resultado := "res://cenas/ui/resultado.tscn"
+
+## Sala de Treino (ferramenta de teste do dono). Telas e cena do bestiário.
+@export var cena_treino_config := "res://cenas/ui/treino_config.tscn"
+@export var cena_treino_mundo := "res://cenas/mundo/sala_bestiario.tscn"
+## Tamanho do deck no treino (sem orçamento). Origem: pedido do dono (3 a 8 cartas).
+@export var deck_treino_min := 3
+@export var deck_treino_max := 8
+## Escala do relógio com "câmera lenta" ligada. Origem: pedido do dono (0,5x).
+@export var escala_camera_lenta_treino := 0.5
+## Pausa (s) entre um KO no treino e o reinício do round. Origem: estimativa do protótipo.
+@export var atraso_reinicio_treino := 1.5
+## Sem acerto nem desvio nesse tempo (s) depois do uso, o golpe conta como erro no log. Origem: estimativa.
+@export var janela_erro_treino := 2.5
+## Distância (m) em que o boneco que só esquiva reage a golpes e projéteis. Origem: estimativa do protótipo.
+@export var raio_reacao_boneco := 7.0
+## Arquivo do log do treino.
+@export var caminho_log_treino := "user://treino_log.txt"
+## Linhas guardadas no painel do log (o arquivo guarda todas).
+@export var linhas_painel_log := 400

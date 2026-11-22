@@ -15,6 +15,14 @@ signal atingido(lutador: Lutador, dano: float, critico: bool)
 signal desviou(lutador: Lutador)
 ## Usou uma carta da mão (assinatura = false) ou um poder-assinatura (true).
 signal poder_usado(poder: PoderDados, assinatura: bool)
+## Combate.aplicar_ataque calculou um golpe deste lutador em `alvo` (detalhamento do log da Sala de Treino).
+signal golpe_calculado(alvo: Lutador, poder: PoderDados, ctx: ContextoDano, res: ResultadoDano, final: float)
+## Um projétil teleguiado deste lutador corrigiu a rota (uma vez por projétil).
+signal rota_corrigida(poder: PoderDados)
+## Foi empurrado; impulso = o que de fato entrou no empurrão (m/s), depois da Força e das passivas.
+signal empurrado(impulso: float)
+## Ficou atordoado por `segundos` (0 = resistiu).
+signal atordoamento_aplicado(segundos: float)
 
 const GRAVIDADE := 24.0
 const RAIO_ARENA := Arena.RAIO
@@ -140,7 +148,9 @@ func _ready() -> void:
 	if ajustes_poderes == null:
 		ajustes_poderes = AjustesPoderes.new()
 	dados = config.monstro
-	assinaturas.assign(dados.poderes_assinatura.slice(0, 2))
+	var fonte_assinaturas: Array[PoderDados] = config.assinaturas if not config.assinaturas.is_empty() \
+		else dados.poderes_assinatura
+	assinaturas.assign(fonte_assinaturas.slice(0, 2))
 	for i in assinaturas.size():
 		recarga_assinatura.append(0.0)
 		recarga_assinatura_total.append(1.0)
@@ -656,6 +666,7 @@ func atordoar(duracao: float) -> void:
 		return
 	if passivas.resistir_atordoamento():
 		mostrar_texto("Resistiu!", Color(1.0, 0.92, 0.6), 44)
+		atordoamento_aplicado.emit(0.0)
 		return
 	var tempo := duracao * (1.0 - resistencia_atordoar())
 	if atordoado():
@@ -665,6 +676,7 @@ func atordoar(duracao: float) -> void:
 		_atordoado.preparar(tempo, false)
 		_estados.ir(&"Atordoado")
 	mostrar_texto("Atordoado!", Color(1.0, 0.9, 0.3), 44)
+	atordoamento_aplicado.emit(tempo)
 
 
 func empurrar(vetor: Vector3) -> void:
@@ -672,6 +684,13 @@ func empurrar(vetor: Vector3) -> void:
 	var fator := Atributos.fator_empurrao(atributo("forca"), ajustes) * passivas.mult_empurrao()
 	_empurrao += vetor * fator
 	passivas.ao_ser_empurrado(vetor)
+	if (vetor * fator).length() > 0.01:
+		empurrado.emit((vetor * fator).length())
+
+
+## Sala de Treino: a Energia nunca esgota (volta ao máximo quando zeraria).
+func definir_energia_infinita(ligada: bool) -> void:
+	_energia.infinita = ligada
 
 
 func curar(valor: float, mostrar := true) -> void:

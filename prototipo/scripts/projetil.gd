@@ -18,6 +18,8 @@ var cone_graus := 55.0
 
 var _vida := 2.5
 var _desviado := false
+## Já avisou (uma vez) que o teleguiado corrigiu a rota.
+var _corrigiu := false
 var _arena: Arena
 
 @onready var _malha: MeshInstance3D = $Malha
@@ -45,8 +47,12 @@ func _physics_process(delta: float) -> void:
 		return
 	var alvo_valido := is_instance_valid(alvo) and alvo.vivo()
 	if alvo_valido and not _desviado and alvo.miragem_t <= 0.0 and not alvo.escondido and ataque != null:
+		var antes: Vector3 = direcao
 		direcao = Combate.guiar(direcao, alvo.centro() - global_position, ataque.teleguiado,
 			ataque.raio_teleguiado, cone_graus, delta)
+		if not _corrigiu and antes.angle_to(direcao) > 0.0005 and is_instance_valid(dono):
+			_corrigiu = true
+			dono.rota_corrigida.emit(ataque)
 	global_position += direcao * velocidade * delta
 
 	if alvo_valido and not _desviado \

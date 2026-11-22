@@ -111,6 +111,26 @@ python ferramentas/riggar_modelo.py entrada.glb referencia.png modelos/nome/nome
 
 `ferramentas/renderizar_vistas.py entrada.glb pasta` renderiza a malha crua (argila cinza) de frente, costas e laterais, em câmera ortográfica com enquadramento fixo (`enquadramento.json`). As vistas servem para pintar num gerador de imagem e depois projetar a pintura de volta no modelo.
 
+## Sala de Treino
+
+Ferramenta para testar criaturas e magias sem mexer no progresso. Abre pela estação **Treino** do Salão
+([E]/[X]) ou, de qualquer lugar, com **F2** (ação `abrir_treino`, só teclado).
+
+- **Configuração**: seu monstro e o do oponente (qualquer um do catálogo, ignorando a coleção), deck com qualquer
+  poder (3 a 8, sem orçamento), assinaturas da espécie em E/F ou trocadas por qualquer poder, qualquer Local,
+  oponente (boneco parado, boneco que só esquiva ou IA Novato) e os interruptores Energia infinita, Recargas
+  instantâneas e Câmera lenta (0,5×). **Entrar** abre a luta.
+- **Luta de treino** (`ConfigPartida.modo_treino`): sem rounds nem tempo; quem zera faz o round reiniciar.
+  Não registra vitória nem muda a coleção. **R** (ou o botão Reiniciar) volta posições e Energia; **L** liga e
+  desliga o log; **Esc** abre a Pausa com "Voltar à configuração" e "Sair para o Salão".
+- **Log de combate**: painel lateral rolável com tempo, quem e o quê (cartas, assinaturas, dano com
+  base + elemento + crítico + condição − escudo = total, esquiva, acerto, erro, recarga pronta, teleguiado
+  corrigindo a rota, empurrão e atordoamento). Também vai para `user://treino_log.txt`; o caminho real aparece
+  no painel.
+- **Criatura no mundo**: sala cinza vazia com o explorador e a criatura escolhida. **1** e **2** forçam o poder 1
+  ou 2 (com o aviso de 0,6 s). O scan funciona, mas não entra na coleção. O log mostra estados e poderes.
+- Os números (3 a 8, 0,5×, atrasos) ficam em `AjustesFluxo`. Capturas: `ferramentas/capturar_treino.tscn`.
+
 ## Simular partidas (balanceamento)
 
 ```bash

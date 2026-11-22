@@ -42,6 +42,12 @@ var _assinatura_pronta: Array[bool] = [false, false]
 @onready var _assinaturas: Array[Control] = [%Assinatura1, %Assinatura2]
 
 
+## Título acima do relógio ("TREINO" na Sala de Treino).
+var titulo_relogio := "DUELO"
+## Sala de Treino: sem tempo de round (o relógio mostra --:--).
+var sem_tempo := false
+
+
 func _ready() -> void:
 	%Relogio.draw.connect(_desenhar_relogio.bind(%Relogio))
 	%PainelCantico.draw.connect(_desenhar_painel_cantico.bind(%PainelCantico))
@@ -201,9 +207,12 @@ func _desenhar_relogio(ci: Control) -> void:
 		var ponta := c + Vector2(lado * 118, 0)
 		ci.draw_colored_polygon(PackedVector2Array([ponta, ponta + Vector2(-lado * 16, -8), ponta + Vector2(-lado * 16, 8)]), Tema.OURO)
 	var restante := maxi(0, ceili(tempo_restante))
-	Tema.texto(ci, Tema.fonte("titulo"), Vector2(0, c.y - 30), "DUELO", 17, Tema.TEXTO_SUAVE, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 3)
+	Tema.texto(ci, Tema.fonte("titulo"), Vector2(0, c.y - 30), titulo_relogio, 17, Tema.TEXTO_SUAVE, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 3)
 	var cor := Tema.TEXTO if restante > 30 else Color("#ff8a6b")
-	Tema.texto(ci, Tema.fonte("numero"), Vector2(0, c.y + 26), "%02d:%02d" % [restante / 60, restante % 60], 58, cor, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
+	var relogio: String = "--:--" if sem_tempo else "%02d:%02d" % [restante / 60, restante % 60]
+	if sem_tempo:
+		cor = Tema.TEXTO
+	Tema.texto(ci, Tema.fonte("numero"), Vector2(0, c.y + 26), relogio, 58, cor, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	if local == null:
 		return
 	Tema.texto(ci, Tema.fonte("titulo"), Vector2(0, 162), local.nome, 17, Tema.OURO_CLARO, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)

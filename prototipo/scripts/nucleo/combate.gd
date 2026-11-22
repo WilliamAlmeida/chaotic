@@ -115,6 +115,7 @@ static func aplicar_ataque(ataque: PoderDados, atacante: Lutador, alvo: Lutador,
 
 	var res := calcular_dano(ctx, atacante.rng_combate)
 	var final := alvo.absorver_escudo(res.dano)
+	atacante.golpe_calculado.emit(alvo, ataque, ctx, res, final)
 	alvo.receber_dano(final, atacante)
 	atacante.registrar_acerto(ataque, final)
 	alvo.notificar_atingido(final, res.critico, atacante.cor_ataque(ataque))
