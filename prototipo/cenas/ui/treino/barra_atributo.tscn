@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/treino/barra_atributo.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="2_exo"]
+[ext_resource type="FontFile" path="res://fontes/Rajdhani-Bold.woff2" id="3_num"]
+
+[node name="BarraAtributo" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 30)
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_script")
+
+[node name="Icone" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Nome" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exo")
+theme_override_font_sizes/font_size = 20
+text = "Agilidade"
+
+[node name="Barra" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Valor" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_num")
+theme_override_font_sizes/font_size = 26
+text = "0"
+horizontal_alignment = 2

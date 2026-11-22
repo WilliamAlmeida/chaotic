@@ -89,3 +89,27 @@ static func brilho_radial(ci: CanvasItem, c: Vector2, raio: float, cor: Color, p
 	for i in passos:
 		var k := 1.0 - float(i) / passos
 		ci.draw_circle(c, raio * k, Color(cor, cor.a * (1.0 / passos) * 1.6))
+
+
+## Interruptor (chave liga/desliga) desenhado em código, sem arquivo de imagem: trilho em pílula e botão
+## redondo. `t` vai de 0 (desligado) a 1 (ligado), para animar a troca; `foco` acende o contorno.
+static func interruptor(ci: CanvasItem, r: Rect2, t: float, foco := false) -> void:
+	var raio := r.size.y / 2.0
+	var trilho := StyleBoxFlat.new()
+	trilho.bg_color = Color("#0a0f17").lerp(VERDE_ATIVO, t)
+	trilho.border_color = OURO_CLARO if foco else MEDIO.lightened(0.15).lerp(Color("#8ff0ae"), t)
+	trilho.set_border_width_all(3 if foco else 2)
+	trilho.set_corner_radius_all(int(raio))
+	trilho.anti_aliasing = true
+	ci.draw_style_box(trilho, r)
+	var c := Vector2(lerpf(r.position.x + raio, r.end.x - raio, t), r.position.y + raio)
+	ci.draw_circle(c + Vector2(0, 1.5), raio - 5.0, Color(0, 0, 0, 0.45), true, -1.0, true)
+	ci.draw_circle(c, raio - 6.0, TEXTO_SUAVE.lerp(Color.WHITE, t), true, -1.0, true)
+
+
+## Marca de "ligado" ou "escolhido": disco com um visto, desenhado em código.
+static func visto(ci: CanvasItem, c: Vector2, r: float, cor := VERDE_ATIVO) -> void:
+	ci.draw_circle(c, r, Color(0.05, 0.03, 0.08, 0.9), true, -1.0, true)
+	ci.draw_circle(c, r - 2.0, cor, true, -1.0, true)
+	ci.draw_polyline(PackedVector2Array([c + Vector2(-0.46, 0.02) * r, c + Vector2(-0.1, 0.38) * r,
+		c + Vector2(0.5, -0.34) * r]), Color.WHITE, maxf(2.0, r * 0.24), true)

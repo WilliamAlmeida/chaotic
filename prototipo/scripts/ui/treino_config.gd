@@ -1,47 +1,53 @@
 class_name TreinoConfig
 extends Control
-## Tela de configuração da Sala de Treino (camada aberta pela estação Treino do Salão ou por F2). Listas simples,
-## montadas em código, fonte de 18–20 px na base 1920×1080. Ignora a coleção: qualquer monstro, poder e Local.
-## Emite entrar_pedido (a raiz monta a partida) ou bestiario_pedido (Criatura no mundo).
+## Tela de configuração da Sala de Treino (cena treino_config.tscn; camada aberta pela estação Treino do Salão
+## ou por F2). Duas abas: "Luta de treino" (confronto Você × Oponente com os modelos 3D, deck em fichas, opções
+## da luta) e "Criatura no mundo" (bestiário). Ignora a coleção: qualquer monstro, poder e Local do catálogo.
+## A cena é feita de nós; este script só liga os dados e os sinais. Emite entrar_pedido (a raiz monta a partida)
+## ou bestiario_pedido (Criatura no mundo). Operável com mouse, teclado ou controle (foco; B/Esc fecha).
 
 signal entrar_pedido(cfg: ConfigTreino)
 signal bestiario_pedido(especie_id: StringName)
 signal fechar_pedido
 
+const CENA_FICHA := preload("res://cenas/ui/treino/ficha_poder.tscn")
+const CENA_MINIATURA_LOCAL := preload("res://cenas/ui/treino/miniatura_local.tscn")
+const ABA_LUTA: StringName = &"luta"
+const ABA_MUNDO: StringName = &"mundo"
+## Arquétipo de cada chip de filtro, na ordem dos botões ("" = todos).
+const FILTROS: Array[String] = ["", "projetil", "area", "investida", "salto"]
+const COR_ERRO := Color("#ff8a78")
+const COR_RESUMO := Color("#d3dbe6")
+const COR_VALIDO := Color("#7fe09d")
+
 ## Últimas escolhas (a tela reabre com elas, inclusive pelo "Voltar à configuração" da Pausa).
 static var ultima: ConfigTreino
+## Aba de onde o jogador saiu por último (a tela reabre nela quando há `ultima`).
+static var ultima_aba: StringName = ABA_LUTA
 
 ## Escolhas atuais.
 var config: ConfigTreino
+## Aba aberta (ABA_LUTA ou ABA_MUNDO).
+var aba: StringName = ABA_LUTA
+## Arquétipo do filtro do deck ("" = todos).
+var filtro := ""
 
 var _aj: AjustesFluxo
 var _monstros: Array[MonstroDados] = []
 var _poderes: Array[PoderDados] = []
 var _locais: Array[LocalDados] = []
 var _com_assinatura: Array[MonstroDados] = []
+var _fichas: Array[FichaPoderTreino] = []
+var _miniaturas_local: Array[MiniaturaLocalTreino] = []
+var _aviso := ""
+var _poder_em_foco: PoderDados
+var _local_em_foco: LocalDados
 
-var _lista_monstro: ItemList
-var _lista_oponente: ItemList
-var _lista_deck: ItemList
-var _rotulo_deck: Label
-var _rotulo_assinaturas: Label
-var _trocar: CheckBox
-var _opcao_e: OptionButton
-var _opcao_f: OptionButton
-var _opcao_local: OptionButton
-var _opcao_comportamento: OptionButton
-var _energia: CheckBox
-var _recargas: CheckBox
-var _lenta: CheckBox
-var _lista_criatura: ItemList
-var _motivo: Label
-var _entrar: Button
-
-
-func _init() -> void:
-	name = "TreinoConfig"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
+@onready var _painel_voce: PainelCombatenteTreino = %PainelVoce
+@onready var _painel_oponente: PainelCombatenteTreino = %PainelOponente
+@onready var _painel_criatura: PainelCombatenteTreino = %PainelCriatura
+@onready var _cache: CacheRetratosTreino = %CacheRetratos
+@onready var _detalhe: DetalhePoderTreino = %Detalhe
 
 
 func _ready() -> void:
@@ -50,20 +56,37 @@ func _ready() -> void:
 	_poderes.assign(Dados.catalogo.poderes)
 	_poderes.sort_custom(func(a: PoderDados, b: PoderDados) -> bool: return a.nome < b.nome)
 	_locais.assign(Dados.catalogo.locais)
+	# Só as espécies com dados de mundo (poderes-assinatura) aparecem no bestiário.
 	for m in _monstros:
 		if not m.poderes_assinatura.is_empty():
 			_com_assinatura.append(m)
-	theme = _tema()
-	_montar()
+	_montar_grades()
+	_ligar_sinais()
+	_cache.pedir(_monstros)
 	if config == null:
 		abrir(ultima)
 
 
-## Mostra as escolhas de `anterior` (cópia) ou as padrão.
+func _draw() -> void:
+	Tema.gradiente(self, Rect2(Vector2.ZERO, size), Color("#0c121c"), Color("#151d2b"))
+	# Faixa de luz atrás do confronto, para a tela não ficar chapada.
+	Tema.gradiente(self, Rect2(0, 0, size.x, size.y * 0.36), Color(0.16, 0.2, 0.3, 0.3), Color(0.16, 0.2, 0.3, 0.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		fechar_pedido.emit()
+
+
+## Mostra as escolhas de `anterior` (cópia, na aba de onde o jogador saiu) ou as padrão e dá o foco inicial.
 func abrir(anterior: ConfigTreino) -> void:
-	config = anterior.duplicate() as ConfigTreino if anterior != null else padrao()
+	config = _copia(anterior) if anterior != null else padrao()
+	aba = ultima_aba if anterior != null else ABA_LUTA
 	if is_node_ready():
-		_atualizar_widgets()
+		_aviso = ""
+		atualizar()
+		foco_inicial.call_deferred()
 
 
 ## Escolhas padrão: o Fumarel (ou o 1º) contra o 2º monstro, deck sugerido (3 a 8), Local Central, boneco parado.
@@ -89,326 +112,392 @@ func padrao() -> ConfigTreino:
 	return c
 
 
-## Motivo de não poder entrar ("" = pode).
+## Motivo de não poder entrar na luta de treino ("" = pode).
 func motivo() -> String:
 	return config.validar(_aj)
 
 
-## Botão Entrar: valida e pede a luta de treino. false se inválida.
+## Botão Entrar na aba da luta: valida e pede a luta de treino. false se inválida.
 func entrar() -> bool:
 	var m := motivo()
-	_motivo.text = m
 	if m != "":
+		_aviso = ""
+		_atualizar_rodape()
 		return false
-	ultima = config.duplicate() as ConfigTreino
-	entrar_pedido.emit(config.duplicate() as ConfigTreino)
+	ultima = _copia(config)
+	ultima_aba = ABA_LUTA
+	entrar_pedido.emit(_copia(config))
 	return true
 
 
-## Botão "Criatura no mundo": pede o bestiário da espécie escolhida. false se nenhuma.
+## Botão Entrar na aba "Criatura no mundo": pede o bestiário da espécie escolhida. false se nenhuma.
 func abrir_bestiario() -> bool:
 	var m: MonstroDados = Dados.monstro(config.especie_mundo_id)
 	if m == null or m.poderes_assinatura.is_empty():
-		_motivo.text = "Escolha uma criatura com poderes-assinatura."
+		_aviso = "Escolha uma criatura."
+		_atualizar_rodape()
 		return false
-	ultima = config.duplicate() as ConfigTreino
+	ultima = _copia(config)
+	ultima_aba = ABA_MUNDO
 	bestiario_pedido.emit(config.especie_mundo_id)
 	return true
 
 
-# ---------------------------------------------------------------------
-# Montagem
-# ---------------------------------------------------------------------
-
-func _tema() -> Theme:
-	var t := Theme.new()
-	t.default_font_size = 20
-	for tipo: StringName in [&"Label", &"Button", &"CheckBox", &"OptionButton", &"ItemList", &"PopupMenu"]:
-		t.set_font_size(&"font_size", tipo, 20)
-	t.set_constant(&"v_separation", &"ItemList", 6)
-	return t
+## Troca de aba (ABA_LUTA ou ABA_MUNDO). Só a aba visível renderiza os modelos 3D.
+func mostrar_aba(nova: StringName) -> void:
+	aba = nova
+	_aviso = ""
+	if aba == ABA_MUNDO and Dados.monstro(config.especie_mundo_id) not in _com_assinatura and not _com_assinatura.is_empty():
+		config.especie_mundo_id = StringName(_com_assinatura[0].id)
+	atualizar()
 
 
-func _montar() -> void:
-	var fundo := ColorRect.new()
-	fundo.color = Color(0.04, 0.06, 0.09, 0.97)
-	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(fundo)
-	var margem := MarginContainer.new()
-	margem.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for lado: String in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 40)
-	add_child(margem)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override(&"separation", 16)
-	margem.add_child(vbox)
-
-	var titulo := Label.new()
-	titulo.text = "Sala de Treino"
-	titulo.add_theme_font_size_override(&"font_size", 40)
-	titulo.add_theme_color_override(&"font_color", Color("#ffe3a0"))
-	vbox.add_child(titulo)
-	var sub := Label.new()
-	sub.text = "Teste qualquer monstro, poder e Local. Nada aqui vale vitória nem muda a coleção."
-	sub.add_theme_color_override(&"font_color", Color("#a9b4c4"))
-	vbox.add_child(sub)
-
-	var colunas := HBoxContainer.new()
-	colunas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	colunas.add_theme_constant_override(&"separation", 28)
-	vbox.add_child(colunas)
-
-	# Coluna 1: os monstros.
-	var c1 := _coluna(colunas, 340)
-	_titulo(c1, "Seu monstro")
-	_lista_monstro = _lista(c1, _nomes_monstros(_monstros))
-	_lista_monstro.item_selected.connect(_ao_monstro)
-	_titulo(c1, "Oponente")
-	_lista_oponente = _lista(c1, _nomes_monstros(_monstros))
-	_lista_oponente.item_selected.connect(_ao_oponente)
-
-	# Coluna 2: o deck.
-	var c2 := _coluna(colunas, 470)
-	_rotulo_deck = _titulo(c2, "Deck")
-	var nomes: Array[String] = []
-	for p in _poderes:
-		nomes.append("%s   (%s · dano %d)" % [p.nome, p.arquetipo, roundi(p.dano_base)])
-	_lista_deck = _lista(c2, nomes)
-	_lista_deck.select_mode = ItemList.SELECT_TOGGLE
-	_lista_deck.multi_selected.connect(_ao_deck)
-	var botoes_deck := HBoxContainer.new()
-	c2.add_child(botoes_deck)
-	_botao(botoes_deck, "Sugerido", _ao_sugerido)
-	_botao(botoes_deck, "Limpar", _ao_limpar)
-
-	# Coluna 3: assinaturas, Local, oponente e interruptores.
-	var c3 := _coluna(colunas, 430)
-	_titulo(c3, "Assinaturas (E / F)")
-	_rotulo_assinaturas = Label.new()
-	_rotulo_assinaturas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rotulo_assinaturas.add_theme_color_override(&"font_color", Color("#a9b4c4"))
-	c3.add_child(_rotulo_assinaturas)
-	_trocar = _caixa(c3, "Trocar as assinaturas por:", _ao_trocar)
-	var nomes_poder: Array[String] = ["(nenhuma)"]
-	for p in _poderes:
-		nomes_poder.append(p.nome)
-	_opcao_e = _opcao(c3, nomes_poder, _ao_assinatura.bind(0))
-	_opcao_f = _opcao(c3, nomes_poder, _ao_assinatura.bind(1))
-	_titulo(c3, "Local")
-	var nomes_local: Array[String] = []
-	for l in _locais:
-		nomes_local.append(l.nome)
-	_opcao_local = _opcao(c3, nomes_local, _ao_local)
-	_titulo(c3, "Oponente faz")
-	_opcao_comportamento = _opcao(c3, ConfigTreino.NOMES_COMPORTAMENTO, _ao_comportamento)
-	_titulo(c3, "Interruptores")
-	_energia = _caixa(c3, "Energia infinita (os dois)", _ao_energia)
-	_recargas = _caixa(c3, "Recargas instantâneas", _ao_recargas)
-	_lenta = _caixa(c3, "Câmera lenta (0,5×)", _ao_lenta)
-
-	# Coluna 4: criatura no mundo.
-	var c4 := _coluna(colunas, 360)
-	_titulo(c4, "Criatura no mundo")
-	var dica := Label.new()
-	dica.text = "Sala cinza com a criatura: 1 e 2 forçam os poderes; o scan não entra na coleção."
-	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dica.add_theme_color_override(&"font_color", Color("#a9b4c4"))
-	c4.add_child(dica)
-	_lista_criatura = _lista(c4, _nomes_monstros(_com_assinatura))
-	_lista_criatura.item_selected.connect(_ao_criatura)
-	_botao(c4, "Abrir criatura no mundo", func() -> void: abrir_bestiario())
-
-	# Rodapé.
-	var rodape := HBoxContainer.new()
-	rodape.add_theme_constant_override(&"separation", 20)
-	vbox.add_child(rodape)
-	_motivo = Label.new()
-	_motivo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_motivo.add_theme_color_override(&"font_color", Color("#ff8a6b"))
-	rodape.add_child(_motivo)
-	_botao(rodape, "Fechar", fechar_pedido.emit)
-	_entrar = _botao(rodape, "Entrar", func() -> void: entrar())
-	_entrar.custom_minimum_size = Vector2(220, 56)
-	if config != null:
-		_atualizar_widgets()
-
-
-func _coluna(pai: Control, largura: float) -> VBoxContainer:
-	var c := VBoxContainer.new()
-	c.custom_minimum_size.x = largura
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_theme_constant_override(&"separation", 8)
-	pai.add_child(c)
-	return c
-
-
-func _titulo(pai: Control, texto: String) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.add_theme_font_size_override(&"font_size", 24)
-	l.add_theme_color_override(&"font_color", Color("#e8b75a"))
-	pai.add_child(l)
-	return l
-
-
-func _lista(pai: Control, nomes: Array[String]) -> ItemList:
-	var lista := ItemList.new()
-	lista.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lista.custom_minimum_size.y = 160
-	for n in nomes:
-		lista.add_item(n)
-	pai.add_child(lista)
-	return lista
-
-
-func _opcao(pai: Control, nomes: Array[String], ao_mudar: Callable) -> OptionButton:
-	var o := OptionButton.new()
-	for n in nomes:
-		o.add_item(n)
-	o.item_selected.connect(ao_mudar)
-	pai.add_child(o)
-	return o
-
-
-func _caixa(pai: Control, texto: String, ao_mudar: Callable) -> CheckBox:
-	var c := CheckBox.new()
-	c.text = texto
-	c.toggled.connect(ao_mudar)
-	pai.add_child(c)
-	return c
-
-
-func _botao(pai: Control, texto: String, ao_apertar: Callable) -> Button:
-	var b := Button.new()
-	b.text = texto
-	b.custom_minimum_size.y = 48
-	b.pressed.connect(ao_apertar)
-	pai.add_child(b)
-	return b
-
-
-func _nomes_monstros(lista: Array[MonstroDados]) -> Array[String]:
-	var nomes: Array[String] = []
-	for m in lista:
-		nomes.append("%s   (%s)" % [m.nome, ", ".join(m.elementos)])
-	return nomes
-
-
-# Mudanças vindas dos widgets (select(), selected e set_pressed_no_signal não emitem sinal).
-
-func _ao_monstro(i: int) -> void:
-	config.monstro_id = StringName(_monstros[i].id)
-	_atualizar_widgets()
-
-
-func _ao_oponente(i: int) -> void:
-	config.oponente_id = StringName(_monstros[i].id)
-	_atualizar_widgets()
-
-
-func _ao_deck(i: int, marcado: bool) -> void:
-	var id := StringName(_poderes[i].id)
-	if marcado and not config.deck_ids.has(id):
-		config.deck_ids.append(id)
-	elif not marcado:
+## Põe o poder `id` no deck ou tira. false se o deck está cheio (o rodapé explica).
+func alternar_poder(id: StringName) -> bool:
+	_aviso = ""
+	if config.deck_ids.has(id):
 		config.deck_ids.erase(id)
-	_atualizar_widgets()
+	elif config.deck_ids.size() >= _aj.deck_treino_max:
+		_aviso = "O deck já tem %d poderes. Tire um para pôr outro." % _aj.deck_treino_max
+		atualizar()
+		return false
+	else:
+		config.deck_ids.append(id)
+	atualizar()
+	return true
 
 
-func _ao_sugerido() -> void:
+## Filtra as fichas do deck por arquétipo ("" = todos).
+func filtrar(arquetipo: String) -> void:
+	filtro = arquetipo
+	atualizar()
+	%RolagemDeck.scroll_vertical = 0
+
+
+## Foco no monstro escolhido da aba aberta (teclado e controle).
+func foco_inicial() -> void:
+	var painel: PainelCombatenteTreino = _painel_voce if aba == ABA_LUTA else _painel_criatura
+	var mini := painel.miniatura_escolhida()
+	if mini == null and not painel.miniaturas().is_empty():
+		mini = painel.miniaturas()[0]
+	if mini != null and mini.is_visible_in_tree():
+		mini.grab_focus()
+	else:
+		%Fechar.grab_focus()
+
+
+## Fichas de poder da grade do deck, na ordem da tela (inclusive as escondidas pelo filtro).
+func fichas() -> Array[FichaPoderTreino]:
+	return _fichas
+
+
+## Ficha do poder `id` (null se não existe).
+func ficha(id: StringName) -> FichaPoderTreino:
+	for f in _fichas:
+		if StringName(f.poder.id) == id:
+			return f
+	return null
+
+
+## Miniaturas de Local, na ordem da tela.
+func miniaturas_local() -> Array[MiniaturaLocalTreino]:
+	return _miniaturas_local
+
+
+## Espécies que aparecem na aba "Criatura no mundo".
+func criaturas_do_mundo() -> Array[MonstroDados]:
+	return _com_assinatura
+
+
+## Texto do rodapé (motivo do bloqueio, aviso ou resumo das escolhas).
+func texto_rodape() -> String:
+	return %Motivo.text
+
+
+## Texto do contador do deck ("5/8 (mín. 3)").
+func texto_contador() -> String:
+	return %Contador.text
+
+
+## Redesenha a tela inteira a partir de `config`.
+func atualizar() -> void:
+	%AbaLuta.set_pressed_no_signal(aba == ABA_LUTA)
+	%AbaMundo.set_pressed_no_signal(aba == ABA_MUNDO)
+	%PaginaLuta.visible = aba == ABA_LUTA
+	%PaginaMundo.visible = aba == ABA_MUNDO
+	_painel_voce.animar(aba == ABA_LUTA)
+	_painel_oponente.animar(aba == ABA_LUTA)
+	_painel_criatura.animar(aba == ABA_MUNDO)
+	_atualizar_confronto()
+	_atualizar_deck()
+	_atualizar_opcoes()
+	_atualizar_mundo()
+	_atualizar_rodape()
+
+
+# ---------------------------------------------------------------------
+# Montagem das grades (uma vez) e sinais
+# ---------------------------------------------------------------------
+
+func _montar_grades() -> void:
+	_painel_voce.preparar(_monstros, _cache)
+	_painel_oponente.preparar(_monstros, _cache)
+	_painel_criatura.preparar(_com_assinatura, _cache)
+	for p in _poderes:
+		var f: FichaPoderTreino = CENA_FICHA.instantiate()
+		f.name = "Ficha_%s" % p.id
+		%GradeDeck.add_child(f)
+		f.definir(p)
+		f.ativada.connect(_ao_ativar_ficha)
+		f.focada.connect(_ao_focar_ficha)
+		_fichas.append(f)
+	for l in _locais:
+		var mini: MiniaturaLocalTreino = CENA_MINIATURA_LOCAL.instantiate()
+		mini.name = "Local_%s" % l.id
+		%GradeLocais.add_child(mini)
+		mini.definir(l)
+		mini.escolhido.connect(_ao_escolher_local)
+		mini.realcado.connect(_ao_realcar_local)
+		mini.solto.connect(_ao_soltar_local)
+		_miniaturas_local.append(mini)
+	for opcao: OptionButton in [%OpcaoE, %OpcaoF]:
+		opcao.add_item("Nenhuma")
+		for p in _poderes:
+			opcao.add_item(p.nome)
+		opcao.get_popup().max_size = Vector2i(520, 640)
+
+
+func _ligar_sinais() -> void:
+	%AbaLuta.pressed.connect(mostrar_aba.bind(ABA_LUTA))
+	%AbaMundo.pressed.connect(mostrar_aba.bind(ABA_MUNDO))
+	_painel_voce.monstro_escolhido.connect(_ao_escolher_monstro)
+	_painel_oponente.monstro_escolhido.connect(_ao_escolher_oponente)
+	_painel_criatura.monstro_escolhido.connect(_ao_escolher_criatura)
+	var chips: Array[Node] = %Filtros.get_children()
+	for i in chips.size():
+		(chips[i] as Button).pressed.connect(filtrar.bind(FILTROS[i]))
+	%Sugerido.pressed.connect(_ao_sugerir)
+	%Limpar.pressed.connect(_ao_limpar)
+	%Trocar.alternado.connect(_ao_trocar)
+	%OpcaoE.item_selected.connect(_ao_assinatura.bind(0))
+	%OpcaoF.item_selected.connect(_ao_assinatura.bind(1))
+	var comportamentos: Array[Node] = %Comportamentos.get_children()
+	for i in comportamentos.size():
+		(comportamentos[i] as Button).pressed.connect(_ao_comportamento.bind(i))
+	%EnergiaInfinita.alternado.connect(func(v: bool) -> void:
+		config.energia_infinita = v
+		atualizar())
+	%RecargasInstantaneas.alternado.connect(func(v: bool) -> void:
+		config.recargas_instantaneas = v
+		atualizar())
+	%CameraLenta.alternado.connect(func(v: bool) -> void:
+		config.camera_lenta = v
+		atualizar())
+	%Fechar.pressed.connect(fechar_pedido.emit)
+	%Entrar.pressed.connect(_ao_apertar_entrar)
+
+
+# ---------------------------------------------------------------------
+# Mudanças vindas dos componentes
+# ---------------------------------------------------------------------
+
+func _ao_escolher_monstro(m: MonstroDados) -> void:
+	config.monstro_id = StringName(m.id)
+	_aviso = ""
+	atualizar()
+
+
+func _ao_escolher_oponente(m: MonstroDados) -> void:
+	config.oponente_id = StringName(m.id)
+	_aviso = ""
+	atualizar()
+
+
+func _ao_escolher_criatura(m: MonstroDados) -> void:
+	config.especie_mundo_id = StringName(m.id)
+	_aviso = ""
+	atualizar()
+
+
+func _ao_ativar_ficha(f: FichaPoderTreino) -> void:
+	_poder_em_foco = f.poder
+	alternar_poder(StringName(f.poder.id))
+
+
+func _ao_focar_ficha(f: FichaPoderTreino) -> void:
+	_poder_em_foco = f.poder
+	_atualizar_detalhe()
+
+
+func _ao_sugerir() -> void:
 	config.deck_ids.clear()
 	for p: PoderDados in Dados.deck_sugerido(Dados.monstro(config.monstro_id)):
 		if config.deck_ids.size() < _aj.deck_treino_max:
 			config.deck_ids.append(StringName(p.id))
-	_atualizar_widgets()
+	_aviso = ""
+	atualizar()
 
 
 func _ao_limpar() -> void:
 	config.deck_ids.clear()
-	_atualizar_widgets()
+	_aviso = ""
+	atualizar()
 
 
 func _ao_trocar(v: bool) -> void:
 	config.trocar_assinaturas = v
-	_atualizar_widgets()
+	atualizar()
 
 
 func _ao_assinatura(i: int, vaga: int) -> void:
 	config.assinatura_ids[vaga] = &"" if i == 0 else StringName(_poderes[i - 1].id)
-	_atualizar_widgets()
+	atualizar()
 
 
-func _ao_local(i: int) -> void:
-	config.local_id = StringName(_locais[i].id)
-	_atualizar_widgets()
+func _ao_escolher_local(l: LocalDados) -> void:
+	config.local_id = StringName(l.id)
+	atualizar()
+
+
+func _ao_realcar_local(l: LocalDados) -> void:
+	_local_em_foco = l
+	_atualizar_local()
+
+
+func _ao_soltar_local(_l: LocalDados) -> void:
+	_local_em_foco = null
+	_atualizar_local()
 
 
 func _ao_comportamento(i: int) -> void:
 	config.comportamento = i as ConfigTreino.Comportamento
-	_atualizar_widgets()
+	atualizar()
 
 
-func _ao_energia(v: bool) -> void:
-	config.energia_infinita = v
-	_atualizar_widgets()
-
-
-func _ao_recargas(v: bool) -> void:
-	config.recargas_instantaneas = v
-	_atualizar_widgets()
-
-
-func _ao_lenta(v: bool) -> void:
-	config.camera_lenta = v
-	_atualizar_widgets()
-
-
-func _ao_criatura(i: int) -> void:
-	config.especie_mundo_id = StringName(_com_assinatura[i].id)
-	_atualizar_widgets()
-
-
-func _atualizar_widgets() -> void:
-	_selecionar(_lista_monstro, _monstros.find(Dados.monstro(config.monstro_id)))
-	_selecionar(_lista_oponente, _monstros.find(Dados.monstro(config.oponente_id)))
-	_selecionar(_lista_criatura, _com_assinatura.find(Dados.monstro(config.especie_mundo_id)))
-	_lista_deck.deselect_all()
-	for i in _poderes.size():
-		if config.deck_ids.has(StringName(_poderes[i].id)):
-			_lista_deck.select(i, false)
-	_rotulo_deck.text = "Deck: %d de %d a %d poderes" % [config.deck_ids.size(), _aj.deck_treino_min,
-		_aj.deck_treino_max]
-	var m: MonstroDados = Dados.monstro(config.monstro_id)
-	var nomes: Array[String] = []
-	if m != null:
-		for p: PoderDados in m.poderes_assinatura.slice(0, 2):
-			nomes.append(p.nome)
-	_rotulo_assinaturas.text = "Da espécie: %s" % (" / ".join(nomes) if not nomes.is_empty() else "nenhuma")
-	_trocar.set_pressed_no_signal(config.trocar_assinaturas)
-	_opcao_e.disabled = not config.trocar_assinaturas
-	_opcao_f.disabled = not config.trocar_assinaturas
-	_opcao_e.selected = _poderes.find(Dados.poder(config.assinatura_ids[0])) + 1
-	_opcao_f.selected = _poderes.find(Dados.poder(config.assinatura_ids[1])) + 1
-	_opcao_local.selected = _locais.find(Dados.local(config.local_id))
-	_opcao_comportamento.selected = int(config.comportamento)
-	_energia.set_pressed_no_signal(config.energia_infinita)
-	_recargas.set_pressed_no_signal(config.recargas_instantaneas)
-	_lenta.set_pressed_no_signal(config.camera_lenta)
-	for caixa: CheckBox in [_trocar, _energia, _recargas, _lenta]:
-		_marcar(caixa)
-	_motivo.text = motivo()
-	_entrar.disabled = _motivo.text != ""
-
-
-## Prefixo [X]/[  ] no texto: o tema do projeto desenha a CheckBox como botão, sem a marca visível.
-func _marcar(caixa: CheckBox) -> void:
-	var base: String = caixa.text.substr(5) if caixa.text.begins_with("[") else caixa.text
-	caixa.text = ("[X]  " if caixa.button_pressed else "[  ] ") + base
-
-
-func _selecionar(lista: ItemList, i: int) -> void:
-	if i >= 0:
-		lista.select(i)
-		lista.ensure_current_is_visible()
+func _ao_apertar_entrar() -> void:
+	if aba == ABA_MUNDO:
+		abrir_bestiario()
 	else:
-		lista.deselect_all()
+		entrar()
+
+
+# ---------------------------------------------------------------------
+# Dados -> nós
+# ---------------------------------------------------------------------
+
+func _atualizar_confronto() -> void:
+	var m: MonstroDados = Dados.monstro(config.monstro_id)
+	_painel_voce.mostrar(m, config.assinaturas_efetivas())
+	var o: MonstroDados = Dados.monstro(config.oponente_id)
+	_painel_oponente.mostrar(o, _assinaturas_de(o))
+
+
+func _atualizar_deck() -> void:
+	var n: int = config.deck_ids.size()
+	var cheio: bool = n >= _aj.deck_treino_max
+	for f in _fichas:
+		var no_deck: bool = config.deck_ids.has(StringName(f.poder.id))
+		f.visible = filtro == "" or f.poder.arquetipo == filtro
+		f.marcar(no_deck, cheio and not no_deck)
+	%Contador.text = "%d/%d (mín. %d)" % [n, _aj.deck_treino_max, _aj.deck_treino_min]
+	var valido: bool = n >= _aj.deck_treino_min and n <= _aj.deck_treino_max
+	%Contador.add_theme_color_override(&"font_color", COR_VALIDO if valido else COR_ERRO)
+	var chips: Array[Node] = %Filtros.get_children()
+	for i in chips.size():
+		(chips[i] as Button).set_pressed_no_signal(FILTROS[i] == filtro)
+	_atualizar_detalhe()
+
+
+func _atualizar_detalhe() -> void:
+	if _poder_em_foco == null:
+		_detalhe.limpar()
+		return
+	_detalhe.mostrar(_poder_em_foco, "", "NO DECK" if config.deck_ids.has(StringName(_poder_em_foco.id)) else "")
+
+
+func _atualizar_opcoes() -> void:
+	%Trocar.definir(config.trocar_assinaturas)
+	var opcoes: Array[OptionButton] = [%OpcaoE as OptionButton, %OpcaoF as OptionButton]
+	for i in opcoes.size():
+		opcoes[i].disabled = not config.trocar_assinaturas
+		opcoes[i].focus_mode = Control.FOCUS_ALL if config.trocar_assinaturas else Control.FOCUS_NONE
+		opcoes[i].selected = _poderes.find(Dados.poder(config.assinatura_ids[i])) + 1
+	_atualizar_local()
+	var comportamentos: Array[Node] = %Comportamentos.get_children()
+	for i in comportamentos.size():
+		(comportamentos[i] as Button).set_pressed_no_signal(i == int(config.comportamento))
+	%EnergiaInfinita.definir(config.energia_infinita)
+	%RecargasInstantaneas.definir(config.recargas_instantaneas)
+	%CameraLenta.definir(config.camera_lenta)
+
+
+func _atualizar_local() -> void:
+	var escolhido: LocalDados = Dados.local(config.local_id)
+	for mini in _miniaturas_local:
+		mini.selecionado = mini.local == escolhido
+	var mostrado: LocalDados = _local_em_foco if _local_em_foco != null else escolhido
+	%NomeLocal.text = mostrado.nome if mostrado != null else "Nenhum Local"
+	%InfoLocal.text = _texto_local(mostrado) if mostrado != null else ""
+
+
+func _atualizar_mundo() -> void:
+	var c: MonstroDados = Dados.monstro(config.especie_mundo_id)
+	if c != null and c not in _com_assinatura:
+		c = null
+	var poderes := _assinaturas_de(c)
+	_painel_criatura.mostrar(c, poderes)
+	%NomeCriatura.text = c.nome if c != null else "Nenhuma criatura"
+	%DescricaoCriatura.text = c.descricao if c != null else ""
+	%PoderMundo1.mostrar(poderes[0] if poderes.size() > 0 else null, "1")
+	%PoderMundo2.mostrar(poderes[1] if poderes.size() > 1 else null, "2")
+
+
+func _atualizar_rodape() -> void:
+	var texto := ""
+	var cor := COR_RESUMO
+	var bloqueado := false
+	if aba == ABA_MUNDO:
+		var c: MonstroDados = Dados.monstro(config.especie_mundo_id)
+		bloqueado = c == null or c not in _com_assinatura
+		texto = "Escolha uma criatura." if bloqueado else "%s solto na sala cinza." % c.nome
+	else:
+		texto = motivo()
+		bloqueado = texto != ""
+		if not bloqueado:
+			texto = "%s × %s  ·  %s  ·  %d poderes no deck" % [Dados.monstro(config.monstro_id).nome,
+				Dados.monstro(config.oponente_id).nome, Dados.local(config.local_id).nome, config.deck_ids.size()]
+	if bloqueado:
+		cor = COR_ERRO
+	elif _aviso != "":
+		texto = _aviso
+		cor = Tema.OURO_CLARO
+	%Motivo.text = texto
+	%Motivo.add_theme_color_override(&"font_color", cor)
+	%Entrar.disabled = bloqueado
+
+
+## Cópia independente: Resource.duplicate() divide as listas (deck e assinaturas) com o original.
+func _copia(c: ConfigTreino) -> ConfigTreino:
+	var nova := c.duplicate() as ConfigTreino
+	nova.deck_ids = c.deck_ids.duplicate()
+	nova.assinatura_ids = c.assinatura_ids.duplicate()
+	return nova
+
+
+func _assinaturas_de(m: MonstroDados) -> Array[PoderDados]:
+	var lista: Array[PoderDados] = []
+	if m != null:
+		lista.assign(m.poderes_assinatura.slice(0, 2))
+	return lista
+
+
+## Duas linhas: "Bônus: Brasa +5" e "Iniciativa: Força  ·  Vento".
+func _texto_local(l: LocalDados) -> String:
+	var bonus := PackedStringArray()
+	for el: String in l.modificadores:
+		if Regras.ELEMENTOS.has(el):
+			bonus.append("%s +%d" % [str(Regras.ELEMENTOS[el]["nome"]), l.modificadores[el]])
+	var linha := "Iniciativa: %s" % str(Regras.ATRIBUTOS.get(l.iniciativa, l.iniciativa))
+	if l.vento:
+		linha += "  ·  Vento"
+	return ("Bônus: " + ", ".join(bonus) if not bonus.is_empty() else "Sem bônus de elemento") + "\n" + linha

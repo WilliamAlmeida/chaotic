@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/treino/faixa_teclas.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="2_exob"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+
+[sub_resource type="StyleBoxFlat" id="fundo"]
+content_margin_left = 16.0
+content_margin_top = 5.0
+content_margin_right = 16.0
+content_margin_bottom = 5.0
+bg_color = Color(0.03, 0.05, 0.08, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9098039, 0.7176471, 0.3529412, 0.4)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="FaixaTeclas" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 202.0
+offset_right = -16.0
+offset_bottom = 242.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("fundo")
+script = ExtResource("1_script")
+
+[node name="Texto" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("3_exo")
+theme_override_fonts/bold_font = ExtResource("2_exob")
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0

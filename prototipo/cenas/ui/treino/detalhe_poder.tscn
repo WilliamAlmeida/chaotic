@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/treino/detalhe_poder.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="2_exob"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
+
+[node name="DetalhePoder" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 156)
+mouse_filter = 2
+theme_type_variation = &"PainelInterno"
+script = ExtResource("1_script")
+
+[node name="Linha" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Tecla" type="Control" parent="Linha"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(40, 52)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icone" type="Control" parent="Linha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Textos" type="VBoxContainer" parent="Linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Cabecalho" type="HBoxContainer" parent="Linha/Textos"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Nome" type="Label" parent="Linha/Textos/Cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 24
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Estado" type="Label" parent="Linha/Textos/Cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.30980393, 0.8235294, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+
+[node name="Numeros" type="Label" parent="Linha/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 20
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Efeito" type="Label" parent="Linha/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_constants/line_spacing = -2
+theme_override_fonts/font = ExtResource("3_exo")
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+max_lines_visible = 3

@@ -1,6 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/treino_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/treino_config.gd" id="1_script"]
+[ext_resource type="Theme" path="res://cenas/ui/treino/tema_treino.tres" id="2_tema"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="3_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="4_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="5_exob"]
+[ext_resource type="Script" path="res://scripts/ui/treino/cache_retratos.gd" id="6_cache"]
+[ext_resource type="PackedScene" path="res://cenas/ui/treino/painel_combatente.tscn" id="7_painel"]
+[ext_resource type="PackedScene" path="res://cenas/ui/treino/detalhe_poder.tscn" id="8_detalhe"]
+[ext_resource type="PackedScene" path="res://cenas/ui/treino/interruptor.tscn" id="9_interruptor"]
+
+[sub_resource type="ButtonGroup" id="grupo_abas"]
+
+[sub_resource type="ButtonGroup" id="grupo_filtros"]
+
+[sub_resource type="ButtonGroup" id="grupo_comportamento"]
 
 [node name="TreinoConfig" type="Control"]
 layout_mode = 3
@@ -9,4 +23,596 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1")
+theme = ExtResource("2_tema")
+script = ExtResource("1_script")
+
+[node name="CacheRetratos" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_cache")
+
+[node name="Margem" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 20
+
+[node name="Coluna" type="VBoxContainer" parent="Margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Cabecalho" type="HBoxContainer" parent="Margem/Coluna"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Titulos" type="VBoxContainer" parent="Margem/Coluna/Cabecalho"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="Titulo" type="Label" parent="Margem/Coluna/Cabecalho/Titulos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_cinzel")
+theme_override_font_sizes/font_size = 46
+text = "SALA DE TREINO"
+
+[node name="Subtitulo" type="Label" parent="Margem/Coluna/Cabecalho/Titulos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+text = "Teste qualquer monstro, poder e Local. Nada aqui vale vitória nem muda a coleção."
+
+[node name="Abas" type="HBoxContainer" parent="Margem/Coluna/Cabecalho"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 8
+
+[node name="AbaLuta" type="Button" parent="Margem/Coluna/Cabecalho/Abas"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"Aba"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("grupo_abas")
+text = "LUTA DE TREINO"
+
+[node name="AbaMundo" type="Button" parent="Margem/Coluna/Cabecalho/Abas"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"Aba"
+toggle_mode = true
+button_group = SubResource("grupo_abas")
+text = "CRIATURA NO MUNDO"
+
+[node name="Paginas" type="MarginContainer" parent="Margem/Coluna"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PaginaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Confronto" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PainelVoce" parent="Margem/Coluna/Paginas/PaginaLuta/Confronto" instance=ExtResource("7_painel")]
+unique_name_in_owner = true
+layout_mode = 2
+teclas = PackedStringArray("E", "F")
+
+[node name="Versus" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/Confronto"]
+custom_minimum_size = Vector2(62, 300)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_colors/font_outline_color = Color(0.47843137, 0.3529412, 0.13333334, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("3_cinzel")
+theme_override_font_sizes/font_size = 40
+text = "VS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PainelOponente" parent="Margem/Coluna/Paginas/PaginaLuta/Confronto" instance=ExtResource("7_painel")]
+unique_name_in_owner = true
+layout_mode = 2
+titulo = "OPONENTE"
+cor_lado = Color(1, 0.47843137, 0.36078432, 1)
+
+[node name="PainelDeck" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PainelTreino"
+
+[node name="ColunaDeck" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CabecalhoDeck" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TituloDeck" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/CabecalhoDeck"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "DECK"
+
+[node name="Contador" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/CabecalhoDeck"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_exob")
+theme_override_font_sizes/font_size = 24
+text = "0/8 (mín. 3)"
+
+[node name="Sugerido" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/CabecalhoDeck"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Sugerido"
+
+[node name="Limpar" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/CabecalhoDeck"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Limpar"
+
+[node name="Filtros" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FiltroTodos" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/Filtros"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("grupo_filtros")
+text = "Todos"
+
+[node name="FiltroProjetil" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/Filtros"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+toggle_mode = true
+button_group = SubResource("grupo_filtros")
+text = "Projétil"
+
+[node name="FiltroArea" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/Filtros"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+toggle_mode = true
+button_group = SubResource("grupo_filtros")
+text = "Área"
+
+[node name="FiltroInvestida" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/Filtros"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+toggle_mode = true
+button_group = SubResource("grupo_filtros")
+text = "Investida"
+
+[node name="FiltroSalto" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/Filtros"]
+layout_mode = 2
+theme_type_variation = &"Chip"
+toggle_mode = true
+button_group = SubResource("grupo_filtros")
+text = "Salto"
+
+[node name="RolagemDeck" type="ScrollContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="MargemGrade" type="MarginContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/RolagemDeck"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="GradeDeck" type="GridContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck/RolagemDeck/MargemGrade"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Detalhe" parent="Margem/Coluna/Paginas/PaginaLuta/PainelDeck/ColunaDeck" instance=ExtResource("8_detalhe")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PainelOpcoes" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+custom_minimum_size = Vector2(384, 0)
+layout_mode = 2
+theme_type_variation = &"PainelTreino"
+
+[node name="ColunaOpcoes" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloOpcoes" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "OPÇÕES DA LUTA"
+
+[node name="TituloAssinaturas" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Assinaturas"
+
+[node name="Trocar" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
+unique_name_in_owner = true
+layout_mode = 2
+texto = "Trocar por outros poderes"
+
+[node name="LinhaE" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TeclaE" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaE"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Tecla"
+text = "E"
+horizontal_alignment = 1
+
+[node name="OpcaoE" type="OptionButton" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaE"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="LinhaF" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TeclaF" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaF"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Tecla"
+text = "F"
+horizontal_alignment = 1
+
+[node name="OpcaoF" type="OptionButton" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaF"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="EspacoLocal" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TituloLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Local"
+
+[node name="GradeLocais" type="GridContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="NomeLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("5_exob")
+theme_override_font_sizes/font_size = 22
+text = "Local"
+clip_text = true
+
+[node name="InfoLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_constants/line_spacing = -2
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="EspacoOponente" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TituloOponente" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Oponente faz"
+
+[node name="Comportamentos" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Parado" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Segmento"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("grupo_comportamento")
+text = "Boneco
+parado"
+
+[node name="Esquiva" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Segmento"
+toggle_mode = true
+button_group = SubResource("grupo_comportamento")
+text = "Só
+esquiva"
+
+[node name="IA" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Segmento"
+toggle_mode = true
+button_group = SubResource("grupo_comportamento")
+text = "IA do
+Novato"
+
+[node name="EspacoModificadores" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TituloModificadores" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Interruptores"
+
+[node name="EnergiaInfinita" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
+unique_name_in_owner = true
+layout_mode = 2
+texto = "Energia infinita"
+
+[node name="RecargasInstantaneas" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
+unique_name_in_owner = true
+layout_mode = 2
+texto = "Recargas instantâneas"
+
+[node name="CameraLenta" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
+unique_name_in_owner = true
+layout_mode = 2
+texto = "Câmera lenta 0,5×"
+
+[node name="PaginaMundo" type="HBoxContainer" parent="Margem/Coluna/Paginas"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="PainelCriatura" parent="Margem/Coluna/Paginas/PaginaMundo" instance=ExtResource("7_painel")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+titulo = "CRIATURA"
+cor_lado = Color(0.9098039, 0.7176471, 0.3529412, 1)
+teclas = PackedStringArray("1", "2")
+lado_miniatura = 78.0
+rotulo_grade = "Escolher criatura"
+
+[node name="PainelMundo" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaMundo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PainelTreino"
+
+[node name="MargemMundo" type="MarginContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="ColunaMundo" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TituloMundo" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("3_cinzel")
+theme_override_font_sizes/font_size = 36
+text = "CRIATURA NO MUNDO"
+
+[node name="TextoMundo" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 26
+text = "Uma sala cinza com a criatura solta, do jeito que ela aparece no mundo. Chegue perto, veja como ela reage e teste os poderes dela sem risco."
+autowrap_mode = 3
+
+[node name="NomeCriatura" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+theme_override_font_sizes/font_size = 24
+text = "Criatura"
+
+[node name="DescricaoCriatura" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="TituloPoderes" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+theme_override_font_sizes/font_size = 24
+text = "Poderes que você força na sala"
+
+[node name="PoderMundo1" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo" instance=ExtResource("8_detalhe")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+texto_vazio = "Esta criatura não tem poder nesta tecla."
+
+[node name="PoderMundo2" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo" instance=ExtResource("8_detalhe")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+texto_vazio = "Esta criatura não tem poder nesta tecla."
+
+[node name="TituloComo" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+theme_override_font_sizes/font_size = 24
+text = "Dentro da sala"
+
+[node name="Dica1" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Tecla1" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica1"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_type_variation = &"Tecla"
+theme_override_font_sizes/font_size = 24
+text = "1"
+horizontal_alignment = 1
+
+[node name="Tecla2" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica1"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_type_variation = &"Tecla"
+theme_override_font_sizes/font_size = 24
+text = "2"
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+text = "forçam os poderes da criatura, com o aviso normal antes do golpe."
+
+[node name="Dica2" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TeclaL" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica2"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_type_variation = &"Tecla"
+theme_override_font_sizes/font_size = 24
+text = "L"
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+text = "mostra ou esconde o registro do que a criatura faz."
+
+[node name="Dica3" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TeclaEsc" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica3"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_type_variation = &"Tecla"
+theme_override_font_sizes/font_size = 24
+text = "Esc"
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/Dica3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+text = "pausa e deixa voltar para esta tela."
+
+[node name="EspacoMundo" type="Control" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="AvisoScan" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
+layout_mode = 2
+theme_type_variation = &"PainelInterno"
+
+[node name="Texto" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo/AvisoScan"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+text = "O scan funciona na sala, mas a carta não entra na sua coleção."
+autowrap_mode = 3
+
+[node name="Rodape" type="HBoxContainer" parent="Margem/Coluna"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Motivo" type="Label" parent="Margem/Coluna/Rodape"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_exo")
+theme_override_font_sizes/font_size = 24
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Fechar" type="Button" parent="Margem/Coluna/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 24
+text = "Fechar"
+
+[node name="Entrar" type="Button" parent="Margem/Coluna/Rodape"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 80)
+layout_mode = 2
+theme_type_variation = &"BotaoLutar"
+theme_override_font_sizes/font_size = 40
+text = "ENTRAR"

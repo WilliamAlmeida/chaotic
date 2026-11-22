@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/treino/interruptor.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="2_exo"]
+
+[node name="Interruptor" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 2
+script = ExtResource("1_script")
+
+[node name="Linha" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Rotulo" type="Label" parent="Linha"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exo")
+theme_override_font_sizes/font_size = 22
+text = "Interruptor"
+clip_text = true
+
+[node name="Chave" type="Control" parent="Linha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2

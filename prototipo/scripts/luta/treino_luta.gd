@@ -1,8 +1,11 @@
 class_name TreinoLuta
 extends Node
 ## Sessão da Sala de Treino dentro da Batalha (criada pela Batalha quando config.modo_treino): liga os sinais dos
-## dois lutadores ao LogCombate, mostra o PainelLog (L) e a barra de dicas com o botão Reiniciar (R).
-## Sinais sobem dos lutadores; este nó só lê e escreve no log (não muda a luta, exceto pedir o reinício).
+## dois lutadores ao LogCombate, mostra o PainelLog (L) e uma faixa discreta com as teclas (R reinicia, L log,
+## Esc pausa; o mouse fica preso na luta, então não há botão). Sinais sobem dos lutadores; este nó só lê e
+## escreve no log (não muda a luta, exceto pedir o reinício).
+
+const CENA_FAIXA := preload("res://cenas/ui/treino/faixa_teclas.tscn")
 
 var batalha: Batalha
 var log_combate := LogCombate.new()
@@ -192,29 +195,8 @@ func _interruptores(t: ConfigTreino) -> String:
 
 
 func _barra_dicas() -> Control:
-	var barra := HBoxContainer.new()
-	barra.name = "DicasTreino"
-	barra.anchor_left = 1.0
-	barra.anchor_right = 1.0
-	barra.offset_left = -640.0
-	barra.offset_right = -16.0
-	barra.offset_top = 196.0
-	barra.offset_bottom = 240.0
-	barra.add_theme_constant_override(&"separation", 12)
-	var dicas := Label.new()
-	dicas.text = "TREINO   R reiniciar · L log · Esc pausa"
-	dicas.add_theme_font_size_override(&"font_size", 20)
-	dicas.add_theme_color_override(&"font_color", Color("#ffe3a0"))
-	dicas.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	dicas.add_theme_constant_override(&"outline_size", 6)
-	dicas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dicas.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	barra.add_child(dicas)
-	var botao := Button.new()
-	botao.name = "Reiniciar"
-	botao.text = "Reiniciar (R)"
-	botao.focus_mode = Control.FOCUS_NONE
-	botao.add_theme_font_size_override(&"font_size", 20)
-	botao.pressed.connect(func() -> void: batalha.reiniciar_treino())
-	barra.add_child(botao)
-	return barra
+	var faixa: FaixaTeclasTreino = CENA_FAIXA.instantiate()
+	faixa.name = "DicasTreino"
+	faixa.definir([PackedStringArray(["R", "reiniciar"]), PackedStringArray(["L", "log"]),
+		PackedStringArray(["Esc", "pausa"])])
+	return faixa

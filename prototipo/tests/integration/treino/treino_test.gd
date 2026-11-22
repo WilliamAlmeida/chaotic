@@ -12,6 +12,7 @@ var _batalha: Batalha
 func before_test() -> void:
 	Jogo.novo_jogo(42)
 	TreinoConfig.ultima = null
+	TreinoConfig.ultima_aba = TreinoConfig.ABA_LUTA
 	_raiz = Node.new()
 	_cena_atual = Node.new()
 	_interface = CanvasLayer.new()
@@ -118,6 +119,9 @@ func test_estacao_treino_abre_a_tela_e_entrar_pede_a_luta() -> void:
 	assert_int(pedidas.size()).is_equal(1)
 	assert_bool(pedidas[0].modo_treino).is_true()
 	assert_object(TreinoConfig.ultima).is_not_null()
+	# A tela nova mostra o confronto com os modelos e as fichas do deck escolhido.
+	assert_str((tela.get_node("%PainelVoce") as PainelCombatenteTreino).monstro.id).is_equal(String(tela.config.monstro_id))
+	assert_int(tela.fichas().size()).is_equal(Dados.catalogo.poderes.size())
 
 
 func test_luta_de_treino_nao_termina_nem_registra_vitoria() -> void:

@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/treino/painel_combatente.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="2_retrato"]
+[ext_resource type="PackedScene" path="res://cenas/ui/treino/barra_atributo.tscn" id="3_barra"]
+[ext_resource type="PackedScene" path="res://cenas/ui/treino/linha_assinatura.tscn" id="4_linha"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="5_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="6_exob"]
+[ext_resource type="Theme" path="res://cenas/ui/treino/tema_treino.tres" id="7_tema"]
+
+[node name="PainelCombatente" type="PanelContainer"]
+custom_minimum_size = Vector2(380, 0)
+theme = ExtResource("7_tema")
+theme_type_variation = &"PainelTreino"
+script = ExtResource("1_script")
+
+[node name="Retrato" parent="." instance=ExtResource("2_retrato")]
+unique_name_in_owner = true
+size = Vector2i(512, 512)
+
+[node name="Coluna" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Palco" type="Control" parent="Coluna"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Imagem" type="TextureRect" parent="Coluna/Palco"]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sombra" type="Control" parent="Coluna/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Lado" type="PanelContainer" parent="Coluna/Palco"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 110.0
+offset_bottom = 46.0
+mouse_filter = 2
+
+[node name="RotuloLado" type="Label" parent="Coluna/Palco/Lado"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("5_cinzel")
+theme_override_font_sizes/font_size = 22
+text = "VOCÊ"
+
+[node name="Elementos" type="Control" parent="Coluna/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -108.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 54.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Identidade" type="VBoxContainer" parent="Coluna/Palco"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -84.0
+offset_right = -14.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = -4
+alignment = 2
+
+[node name="Nome" type="Label" parent="Coluna/Palco/Identidade"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.05, 0.95)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("5_cinzel")
+theme_override_font_sizes/font_size = 36
+text = "Monstro"
+clip_text = true
+
+[node name="LinhaFaccao" type="HBoxContainer" parent="Coluna/Palco/Identidade"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Emblema" type="Control" parent="Coluna/Palco/Identidade/LinhaFaccao"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Faccao" type="Label" parent="Coluna/Palco/Identidade/LinhaFaccao"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.05, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("6_exob")
+theme_override_font_sizes/font_size = 20
+text = "Facção"
+clip_text = true
+
+[node name="Atributos" type="VBoxContainer" parent="Coluna"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Agilidade" parent="Coluna/Atributos" instance=ExtResource("3_barra")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Forca" parent="Coluna/Atributos" instance=ExtResource("3_barra")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Mente" parent="Coluna/Atributos" instance=ExtResource("3_barra")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Animo" parent="Coluna/Atributos" instance=ExtResource("3_barra")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Energia" parent="Coluna/Atributos" instance=ExtResource("3_barra")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Assinaturas" type="VBoxContainer" parent="Coluna"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="TituloAssinaturas" type="Label" parent="Coluna/Assinaturas"]
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Assinaturas"
+
+[node name="Assinatura1" parent="Coluna/Assinaturas" instance=ExtResource("4_linha")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Assinatura2" parent="Coluna/Assinaturas" instance=ExtResource("4_linha")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CabecalhoGrade" type="HBoxContainer" parent="Coluna"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RotuloGrade" type="Label" parent="Coluna/CabecalhoGrade"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TituloSecao"
+text = "Trocar monstro"
+
+[node name="NomeRealce" type="Label" parent="Coluna/CabecalhoGrade"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("6_exob")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+clip_text = true
+
+[node name="Grade" type="GridContainer" parent="Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 5
