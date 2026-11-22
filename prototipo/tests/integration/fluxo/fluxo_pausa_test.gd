@@ -59,6 +59,7 @@ func _abre_e_congela(ir: Callable) -> void:
 	await get_tree().process_frame
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var mouse_antes := Input.mouse_mode  # em --headless o mouse pode não capturar
+	sonda.armar()
 	Fluxo.pausar()
 	assert_bool(Fluxo.pausa_aberta()).is_true()
 	assert_bool(get_tree().paused).is_true()

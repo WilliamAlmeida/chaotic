@@ -6,7 +6,9 @@ var fisicas := 0
 var timer_disparou := false
 
 
-func _ready() -> void:
+## Arma o timer de 0,1 s. O teste chama logo antes de pausar: armado no _ready, um quadro lento de
+## carregamento (arena pesada) deixava o timer disparar antes da pausa e o teste falhava sem motivo.
+func armar() -> void:
 	get_tree().create_timer(0.1, false).timeout.connect(func() -> void: timer_disparou = true)
 
 
