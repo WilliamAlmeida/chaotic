@@ -1,60 +1,687 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/mundo/explorador.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/mundo/controle_explorador.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/mundo/scan.gd" id="3_scan"]
-[ext_resource type="Script" path="res://scripts/mundo/provocacao.gd" id="4_provocacao"]
+[ext_resource type="Script" path="res://scripts/mundo/explorador.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/modelos/modelo_explorador.gd" id="e2"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e3"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e4"]
+[ext_resource type="Script" path="res://scripts/mundo/controle_explorador.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/mundo/scan.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/mundo/provocacao.gd" id="e7"]
 
-[sub_resource type="CapsuleShape3D" id="forma"]
+[sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.35
 height = 1.7
 
-[sub_resource type="StandardMaterial3D" id="mat_corpo"]
-albedo_color = Color(0.25, 0.65, 1, 1)
+[sub_resource type="BoxMesh" id="s2"]
+size = Vector3(0.38, 0.17, 0.25)
 
-[sub_resource type="CapsuleMesh" id="malha_corpo"]
-material = SubResource("mat_corpo")
-radius = 0.35
-height = 1.7
+[sub_resource type="ShaderMaterial" id="s3"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/espessura_px = 2.2
 
-[sub_resource type="StandardMaterial3D" id="mat_visor"]
-albedo_color = Color(0.91, 0.72, 0.35, 1)
+[sub_resource type="ShaderMaterial" id="s4"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.22, 0.24, 0.42, 1)
 
-[sub_resource type="BoxMesh" id="malha_visor"]
-material = SubResource("mat_visor")
-size = Vector3(0.5, 0.15, 0.2)
+[sub_resource type="BoxMesh" id="s5"]
+size = Vector3(0.4, 0.075, 0.28)
 
-[sub_resource type="BoxMesh" id="malha_mochila"]
-material = SubResource("mat_visor")
-size = Vector3(0.45, 0.6, 0.25)
+[sub_resource type="ShaderMaterial" id="s6"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.3, 0.19, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="s7"]
+size = Vector3(0.1, 0.09, 0.03)
+
+[sub_resource type="ShaderMaterial" id="s8"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.97, 0.76, 0.33, 1)
+
+[sub_resource type="BoxMesh" id="s9"]
+size = Vector3(0.1, 0.17, 0.16)
+
+[sub_resource type="ShaderMaterial" id="s10"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.47, 0.3, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="s11"]
+radius = 0.093
+height = 0.48
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="s12"]
+radius = 0.082
+height = 0.3
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CylinderMesh" id="s13"]
+top_radius = 0.105
+bottom_radius = 0.11
+height = 0.25
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s14"]
+top_radius = 0.125
+bottom_radius = 0.12
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s15"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.93, 0.73, 0.36, 1)
+
+[sub_resource type="BoxMesh" id="s16"]
+size = Vector3(0.2, 0.15, 0.33)
+
+[sub_resource type="CylinderMesh" id="s17"]
+top_radius = 0.235
+bottom_radius = 0.19
+height = 0.46
+radial_segments = 12
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s18"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.2, 0.56, 0.9, 1)
+
+[sub_resource type="CylinderMesh" id="s19"]
+top_radius = 0.2
+bottom_radius = 0.215
+height = 0.09
+radial_segments = 12
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s20"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.14, 0.36, 0.68, 1)
+
+[sub_resource type="BoxMesh" id="s21"]
+size = Vector3(0.035, 0.42, 0.02)
+
+[sub_resource type="BoxMesh" id="s22"]
+size = Vector3(0.08, 0.08, 0.03)
+
+[sub_resource type="CylinderMesh" id="s23"]
+top_radius = 0.13
+bottom_radius = 0.16
+height = 0.11
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s24"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.96, 0.38, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="s25"]
+size = Vector3(0.13, 0.44, 0.035)
+
+[sub_resource type="SphereMesh" id="s26"]
+radius = 0.108
+height = 0.216
+radial_segments = 10
+rings = 5
+
+[sub_resource type="BoxMesh" id="s27"]
+size = Vector3(0.04, 0.38, 0.02)
+
+[sub_resource type="CylinderMesh" id="s28"]
+top_radius = 0.065
+bottom_radius = 0.07
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s29"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.9, 0.66, 0.5, 1)
+
+[sub_resource type="SphereMesh" id="s30"]
+radius = 0.19
+height = 0.38
+radial_segments = 14
+rings = 7
+
+[sub_resource type="ShaderMaterial" id="s31"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.9, 0.66, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="s32"]
+size = Vector3(0.07, 0.014, 0.02)
+
+[sub_resource type="ShaderMaterial" id="s33"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.5, 0.22, 0.2, 1)
+
+[sub_resource type="SphereMesh" id="s34"]
+radius = 0.205
+height = 0.205
+radial_segments = 14
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="ShaderMaterial" id="s35"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.27, 0.17, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="s36"]
+size = Vector3(0.3, 0.07, 0.1)
+
+[sub_resource type="SphereMesh" id="s37"]
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="s38"]
+size = Vector3(0.35, 0.12, 0.12)
+
+[sub_resource type="ShaderMaterial" id="s39"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.18, 0.19, 0.31, 1)
+
+[sub_resource type="BoxMesh" id="s40"]
+size = Vector3(0.3, 0.075, 0.13)
+
+[sub_resource type="ShaderMaterial" id="s41"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.22, 0.506, 0.55, 1)
+shader_parameter/emissao = Color(0.4, 0.92, 1, 1)
+shader_parameter/forca_emissao = 0.6
+
+[sub_resource type="CylinderMesh" id="s42"]
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.06
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="s43"]
+size = Vector3(0.35, 0.42, 0.2)
+
+[sub_resource type="ShaderMaterial" id="s44"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.93, 0.73, 0.36, 1)
+
+[sub_resource type="BoxMesh" id="s45"]
+size = Vector3(0.37, 0.13, 0.22)
+
+[sub_resource type="ShaderMaterial" id="s46"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.68, 0.48, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="s47"]
+size = Vector3(0.23, 0.17, 0.06)
+
+[sub_resource type="ShaderMaterial" id="s48"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.68, 0.48, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="s49"]
+size = Vector3(0.06, 0.06, 0.03)
+
+[sub_resource type="CylinderMesh" id="s50"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.42
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s51"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.45, 0.66, 0.56, 1)
+
+[sub_resource type="CylinderMesh" id="s52"]
+top_radius = 0.012
+bottom_radius = 0.014
+height = 0.5
+radial_segments = 6
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s53"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.18, 0.19, 0.31, 1)
+
+[sub_resource type="SphereMesh" id="s54"]
+radius = 0.038
+height = 0.076
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="s55"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.55, 0.22, 0.176, 1)
+shader_parameter/emissao = Color(1, 0.4, 0.32, 1)
+shader_parameter/forca_emissao = 0.75
+
+[sub_resource type="CapsuleMesh" id="s56"]
+radius = 0.072
+height = 0.31
+radial_segments = 12
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="s57"]
+radius = 0.064
+height = 0.28
+radial_segments = 12
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="s58"]
+render_priority = 0
+next_pass = SubResource("s3")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.14, 0.36, 0.68, 1)
+
+[sub_resource type="SphereMesh" id="s59"]
+radius = 0.074
+height = 0.148
+radial_segments = 10
+rings = 5
+
+[sub_resource type="BoxMesh" id="s60"]
+size = Vector3(0.08, 0.2, 0.13)
+
+[sub_resource type="BoxMesh" id="s61"]
+size = Vector3(0.02, 0.13, 0.085)
+
+[sub_resource type="ShaderMaterial" id="s62"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.22, 0.506, 0.55, 1)
+shader_parameter/emissao = Color(0.4, 0.92, 1, 1)
+shader_parameter/forca_emissao = 0.75
+
+[sub_resource type="CylinderMesh" id="s63"]
+top_radius = 0.074
+bottom_radius = 0.074
+height = 0.05
+radial_segments = 10
+rings = 1
 
 [node name="Explorador" type="CharacterBody3D"]
-script = ExtResource("1")
+script = ExtResource("e1")
 
 [node name="Forma" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("forma")
+shape = SubResource("s1")
 
 [node name="Malha" type="Node3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+script = ExtResource("e2")
 
-[node name="Corpo" type="MeshInstance3D" parent="Malha"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("malha_corpo")
+[node name="Quadril" type="Node3D" parent="Malha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
 
-[node name="Visor" type="MeshInstance3D" parent="Malha"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.3)
-mesh = SubResource("malha_visor")
+[node name="Pelve" type="MeshInstance3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("s2")
+surface_material_override/0 = SubResource("s4")
+cast_shadow = 0
 
-[node name="Mochila" type="MeshInstance3D" parent="Malha"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.35)
-mesh = SubResource("malha_mochila")
+[node name="Cinto" type="MeshInstance3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("s5")
+surface_material_override/0 = SubResource("s6")
+cast_shadow = 0
+
+[node name="Fivela" type="MeshInstance3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -0.145)
+mesh = SubResource("s7")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="Bolsa" type="MeshInstance3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0.06, 0)
+mesh = SubResource("s9")
+surface_material_override/0 = SubResource("s10")
+cast_shadow = 0
+
+[node name="PernaEsq" type="Node3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.118, 0, 0)
+
+[node name="Coxa" type="MeshInstance3D" parent="Malha/Quadril/PernaEsq"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("s11")
+surface_material_override/0 = SubResource("s4")
+
+[node name="Canela" type="Node3D" parent="Malha/Quadril/PernaEsq"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+
+[node name="Perna" type="MeshInstance3D" parent="Malha/Quadril/PernaEsq/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("s12")
+surface_material_override/0 = SubResource("s4")
+cast_shadow = 0
+
+[node name="Cano" type="MeshInstance3D" parent="Malha/Quadril/PernaEsq/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("s13")
+surface_material_override/0 = SubResource("s10")
+
+[node name="Dobra" type="MeshInstance3D" parent="Malha/Quadril/PernaEsq/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.185, 0)
+mesh = SubResource("s14")
+surface_material_override/0 = SubResource("s15")
+cast_shadow = 0
+
+[node name="Pe" type="MeshInstance3D" parent="Malha/Quadril/PernaEsq/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.385, -0.06)
+mesh = SubResource("s16")
+surface_material_override/0 = SubResource("s10")
+cast_shadow = 0
+
+[node name="PernaDir" type="Node3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.118, 0, 0)
+
+[node name="Coxa" type="MeshInstance3D" parent="Malha/Quadril/PernaDir"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("s11")
+surface_material_override/0 = SubResource("s4")
+
+[node name="Canela" type="Node3D" parent="Malha/Quadril/PernaDir"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+
+[node name="Perna" type="MeshInstance3D" parent="Malha/Quadril/PernaDir/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("s12")
+surface_material_override/0 = SubResource("s4")
+cast_shadow = 0
+
+[node name="Cano" type="MeshInstance3D" parent="Malha/Quadril/PernaDir/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("s13")
+surface_material_override/0 = SubResource("s10")
+
+[node name="Dobra" type="MeshInstance3D" parent="Malha/Quadril/PernaDir/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.185, 0)
+mesh = SubResource("s14")
+surface_material_override/0 = SubResource("s15")
+cast_shadow = 0
+
+[node name="Pe" type="MeshInstance3D" parent="Malha/Quadril/PernaDir/Canela"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.385, -0.06)
+mesh = SubResource("s16")
+surface_material_override/0 = SubResource("s10")
+cast_shadow = 0
+
+[node name="Tronco" type="Node3D" parent="Malha/Quadril"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+
+[node name="Jaqueta" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.74, 0, 0.21, 0)
+mesh = SubResource("s17")
+surface_material_override/0 = SubResource("s18")
+
+[node name="Barra" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.76, 0, -0.02, 0)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s20")
+cast_shadow = 0
+
+[node name="Ziper" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 0.99619, 0.08716, 0, -0.08716, 0.99619, 0, 0.2, -0.156)
+mesh = SubResource("s21")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="Emblema" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 0, 0, 1, -0.11, 0.3, -0.158)
+mesh = SubResource("s22")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="Lenco" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.85, 0, 0.47, 0)
+mesh = SubResource("s23")
+surface_material_override/0 = SubResource("s24")
+cast_shadow = 0
+
+[node name="Cachecol" type="Node3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.46, 0.1)
+
+[node name="Ponta" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cachecol"]
+transform = Transform3D(0.99452, 0.10453, 0, -0.10453, 0.99452, 0, 0, 0, 1, -0.02, -0.22, 0.03)
+mesh = SubResource("s25")
+surface_material_override/0 = SubResource("s24")
+cast_shadow = 0
+
+[node name="OmbroEsq" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.255, 0.38, 0)
+mesh = SubResource("s26")
+surface_material_override/0 = SubResource("s18")
+cast_shadow = 0
+
+[node name="AlcaEsq" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(0.99619, -0.08716, 0, 0.08682, 0.9924, 0.08716, -0.0076, -0.08682, 0.99619, -0.13, 0.23, -0.157)
+mesh = SubResource("s27")
+surface_material_override/0 = SubResource("s6")
+cast_shadow = 0
+
+[node name="OmbroDir" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.255, 0.38, 0)
+mesh = SubResource("s26")
+surface_material_override/0 = SubResource("s18")
+cast_shadow = 0
+
+[node name="AlcaDir" type="MeshInstance3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(0.99619, 0.08716, 0, -0.08682, 0.9924, 0.08716, 0.0076, -0.08682, 0.99619, 0.13, 0.23, -0.157)
+mesh = SubResource("s27")
+surface_material_override/0 = SubResource("s6")
+cast_shadow = 0
+
+[node name="Cabeca" type="Node3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Pescoco" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("s28")
+surface_material_override/0 = SubResource("s29")
+cast_shadow = 0
+
+[node name="Rosto" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("s30")
+surface_material_override/0 = SubResource("s31")
+
+[node name="Boca" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.005, 0.125, -0.168)
+mesh = SubResource("s32")
+surface_material_override/0 = SubResource("s33")
+cast_shadow = 0
+
+[node name="Cabelo" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0.02)
+mesh = SubResource("s34")
+surface_material_override/0 = SubResource("s35")
+cast_shadow = 0
+
+[node name="Franja" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0, 0, 1, 0.02, 0.335, -0.14)
+mesh = SubResource("s36")
+surface_material_override/0 = SubResource("s35")
+cast_shadow = 0
+
+[node name="Rabo" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1.3, 0, 0, 0, 1, 0, 0.2, 0.2)
+mesh = SubResource("s37")
+surface_material_override/0 = SubResource("s35")
+cast_shadow = 0
+
+[node name="VisorAro" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, -0.125)
+mesh = SubResource("s38")
+surface_material_override/0 = SubResource("s39")
+cast_shadow = 0
+
+[node name="Visor" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, -0.14)
+mesh = SubResource("s40")
+surface_material_override/0 = SubResource("s41")
+cast_shadow = 0
+
+[node name="FoneEsq" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.195, 0.215, 0.01)
+mesh = SubResource("s42")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="FoneDir" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Cabeca"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.195, 0.215, 0.01)
+mesh = SubResource("s42")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="Mochila" type="Node3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.2)
+
+[node name="Corpo" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+mesh = SubResource("s43")
+surface_material_override/0 = SubResource("s44")
+
+[node name="Tampa" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.04)
+mesh = SubResource("s45")
+surface_material_override/0 = SubResource("s46")
+cast_shadow = 0
+
+[node name="Bolso" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.16)
+mesh = SubResource("s47")
+surface_material_override/0 = SubResource("s48")
+cast_shadow = 0
+
+[node name="Fecho" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.155)
+mesh = SubResource("s49")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
+
+[node name="Rolo" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.3, 0.03)
+mesh = SubResource("s50")
+surface_material_override/0 = SubResource("s51")
+cast_shadow = 0
+
+[node name="Antena" type="Node3D" parent="Malha/Quadril/Tronco/Mochila"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.22, 0.1)
+
+[node name="Haste" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila/Antena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("s52")
+surface_material_override/0 = SubResource("s53")
+cast_shadow = 0
+
+[node name="Ponta" type="MeshInstance3D" parent="Malha/Quadril/Tronco/Mochila/Antena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("s54")
+surface_material_override/0 = SubResource("s55")
+cast_shadow = 0
+
+[node name="BracoEsq" type="Node3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.37, 0)
+
+[node name="Manga" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoEsq"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("s56")
+surface_material_override/0 = SubResource("s18")
+
+[node name="Antebraco" type="Node3D" parent="Malha/Quadril/Tronco/BracoEsq"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+
+[node name="Punho" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoEsq/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("s57")
+surface_material_override/0 = SubResource("s58")
+cast_shadow = 0
+
+[node name="Luva" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoEsq/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+mesh = SubResource("s59")
+surface_material_override/0 = SubResource("s10")
+cast_shadow = 0
+
+[node name="Scanner" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoEsq/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, -0.12, 0)
+mesh = SubResource("s60")
+surface_material_override/0 = SubResource("s39")
+cast_shadow = 0
+
+[node name="Tela" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoEsq/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122, -0.12, 0)
+mesh = SubResource("s61")
+surface_material_override/0 = SubResource("s62")
+cast_shadow = 0
+
+[node name="BracoDir" type="Node3D" parent="Malha/Quadril/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.37, 0)
+
+[node name="Manga" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoDir"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("s56")
+surface_material_override/0 = SubResource("s18")
+
+[node name="Antebraco" type="Node3D" parent="Malha/Quadril/Tronco/BracoDir"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+
+[node name="Punho" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoDir/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("s57")
+surface_material_override/0 = SubResource("s58")
+cast_shadow = 0
+
+[node name="Luva" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoDir/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+mesh = SubResource("s59")
+surface_material_override/0 = SubResource("s10")
+cast_shadow = 0
+
+[node name="Bracelete" type="MeshInstance3D" parent="Malha/Quadril/Tronco/BracoDir/Antebraco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
+mesh = SubResource("s63")
+surface_material_override/0 = SubResource("s8")
+cast_shadow = 0
 
 [node name="Controle" type="Node" parent="." node_paths=PackedStringArray("explorador")]
-script = ExtResource("2")
+script = ExtResource("e5")
 explorador = NodePath("..")
 
 [node name="Scan" type="Node" parent="."]
-script = ExtResource("3_scan")
+script = ExtResource("e6")
 
 [node name="Provocacao" type="Node" parent="."]
-script = ExtResource("4_provocacao")
+script = ExtResource("e7")

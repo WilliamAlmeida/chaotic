@@ -1,0 +1,136 @@
+class_name ModeloExplorador
+extends Node3D
+## Boneco do Explorador (primitivas com cel shading; nó `Malha` de explorador.tscn) e sua animação procedural:
+## passada com joelho e cotovelo, quique e inclinação ao correr, braço do scanner erguido ao mirar, pernas
+## recolhidas no ar e a pose agachada. Lê a velocidade do pai (CharacterBody3D) a cada quadro de física;
+## sem um pai desse tipo fica parado (capturas e retratos chamam animar() à mão).
+
+@export_group("Passada")
+## Fase da passada (rad) por metro andado; TAU = um ciclo de dois passos.
+@export var fase_por_metro: float = 2.7
+## Abertura das pernas (rad) andando e correndo.
+@export var abertura_andar: float = 0.5
+@export var abertura_correr: float = 0.9
+## Velocidade (m/s) a partir da qual o boneco começa a correr e em que a corrida está inteira.
+@export var velocidade_andar: float = 3.6
+@export var velocidade_correr: float = 6.0
+## Quanto o quadril desce no meio de cada passo (m).
+@export var quique: float = 0.045
+## Inclinação do tronco para a frente (rad) andando e correndo.
+@export var inclinacao_andar: float = 0.05
+@export var inclinacao_correr: float = 0.28
+
+@export_group("Poses")
+## Quanto o quadril desce agachado (m).
+@export var descida_agachado: float = 0.3
+## Rapidez (1/s) com que o boneco passa de uma pose para outra.
+@export var rapidez: float = 12.0
+
+## Agachado: pose pronta para o Marco B (o movimento ainda não agacha). Também lê `agachado` do pai, se existir.
+var agachado: bool = false
+
+var _corpo: CharacterBody3D
+var _altura_quadril: float = 0.0
+var _fase: float = 0.0
+var _t: float = 0.0
+var _andar: float = 0.0
+var _correr: float = 0.0
+var _ar: float = 0.0
+var _mira: float = 0.0
+var _agachar: float = 0.0
+var _lado: float = 0.0
+
+@onready var _quadril: Node3D = $Quadril
+@onready var _tronco: Node3D = $Quadril/Tronco
+@onready var _cabeca: Node3D = $Quadril/Tronco/Cabeca
+@onready var _braco_esq: Node3D = $Quadril/Tronco/BracoEsq
+@onready var _antebraco_esq: Node3D = $Quadril/Tronco/BracoEsq/Antebraco
+@onready var _braco_dir: Node3D = $Quadril/Tronco/BracoDir
+@onready var _antebraco_dir: Node3D = $Quadril/Tronco/BracoDir/Antebraco
+@onready var _perna_esq: Node3D = $Quadril/PernaEsq
+@onready var _canela_esq: Node3D = $Quadril/PernaEsq/Canela
+@onready var _perna_dir: Node3D = $Quadril/PernaDir
+@onready var _canela_dir: Node3D = $Quadril/PernaDir/Canela
+@onready var _antena: Node3D = $Quadril/Tronco/Mochila/Antena
+@onready var _cachecol: Node3D = $Quadril/Tronco/Cachecol
+
+
+func _ready() -> void:
+	_corpo = get_parent() as CharacterBody3D
+	_altura_quadril = _quadril.position.y
+	set_physics_process(_corpo != null)
+
+
+func _physics_process(delta: float) -> void:
+	var local: Vector3 = _corpo.global_basis.inverse() * _corpo.velocity
+	var mirando: bool = bool(_corpo.get(&"mirando")) if &"mirando" in _corpo else false
+	var abaixado: bool = agachado or (bool(_corpo.get(&"agachado")) if &"agachado" in _corpo else false)
+	animar(delta, local, _corpo.is_on_floor(), mirando, abaixado)
+
+
+## Avança a animação um quadro. `velocidade` no espaço do boneco (-Z é a frente), em m/s.
+func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bool = false,
+		abaixado: bool = false) -> void:
+	_t += delta
+	var plana: float = Vector2(velocidade.x, velocidade.z).length()
+	# Andando de costas (mirando e recuando) a passada roda ao contrário.
+	var sentido: float = -1.0 if velocidade.z > 0.5 else 1.0
+	_fase = fposmod(_fase + delta * plana * fase_por_metro * sentido, TAU)
+
+	var k: float = 1.0 - exp(-rapidez * delta)
+	_andar = lerpf(_andar, clampf(plana / 1.2, 0.0, 1.0) if no_chao else 0.0, k)
+	_correr = lerpf(_correr, clampf((plana - velocidade_andar) / maxf(velocidade_correr - velocidade_andar, 0.1),
+			0.0, 1.0), k)
+	_ar = lerpf(_ar, 0.0 if no_chao else 1.0, k)
+	_mira = lerpf(_mira, 1.0 if mirando else 0.0, k)
+	_agachar = lerpf(_agachar, 1.0 if abaixado else 0.0, k)
+	_lado = lerpf(_lado, clampf(velocidade.x / velocidade_correr, -1.0, 1.0), k)
+
+	var s: float = sin(_fase)
+	var c: float = cos(_fase)
+	var abertura: float = lerpf(abertura_andar, abertura_correr, _correr) * _andar * (1.0 - 0.5 * _agachar)
+	var respiro: float = sin(_t * 2.1)
+
+	# Quadril: quique da passada e descida do agachar.
+	_quadril.position.y = _altura_quadril - quique * absf(s) * _andar * (1.0 + _correr) \
+			- descida_agachado * _agachar + 0.05 * _ar
+	_quadril.rotation.y = s * 0.1 * _andar
+	_quadril.rotation.z = -_lado * 0.12
+
+	# Pernas: a esquerda vai à frente com s > 0; o joelho dobra enquanto a perna avança.
+	var coxa_fixa: float = 1.0 * _agachar + 0.35 * _ar
+	var joelho_fixo: float = 0.06 + 1.7 * _agachar + 0.7 * _ar
+	var dobra: float = (0.85 + 0.6 * _correr) * _andar
+	_perna_esq.rotation.x = s * abertura + coxa_fixa + 0.25 * _ar
+	_perna_dir.rotation.x = -s * abertura + coxa_fixa - 0.3 * _ar
+	_canela_esq.rotation.x = -(joelho_fixo + maxf(c, 0.0) * dobra)
+	_canela_dir.rotation.x = -(joelho_fixo + maxf(-c, 0.0) * dobra)
+
+	# Tronco: inclina para a frente com a velocidade, torce contra as pernas e respira parado.
+	var inclinacao: float = lerpf(inclinacao_andar, inclinacao_correr, _correr) * _andar + 0.38 * _agachar
+	_tronco.rotation.x = -inclinacao + respiro * 0.012 * (1.0 - _andar)
+	_tronco.rotation.y = -s * 0.16 * _andar
+	_tronco.position.y = respiro * 0.006 * (1.0 - _andar)
+	_cabeca.rotation.x = inclinacao * 0.7 - 0.12 * _mira
+	_cabeca.rotation.y = s * 0.1 * _andar + sin(_t * 0.6) * 0.14 * (1.0 - _andar) * (1.0 - _mira)
+
+	# Braços: contrários às pernas; cotovelo mais dobrado na corrida; abertos no ar.
+	var balanco: float = abertura * 0.85
+	var cotovelo: float = 0.22 + 1.05 * _correr * _andar + 0.5 * _agachar
+	var esq_x: float = -s * balanco - 0.25 * _ar
+	var esq_cotovelo: float = cotovelo + maxf(-s, 0.0) * 0.35 * _andar
+	# Mirando, o braço do scanner (esquerdo) sobe à frente do rosto.
+	_braco_esq.rotation.x = lerpf(esq_x, 1.3 + inclinacao, _mira)
+	_braco_esq.rotation.z = lerpf(-0.1 - 0.75 * _ar, 0.3, _mira)
+	_antebraco_esq.rotation.x = lerpf(esq_cotovelo, 0.55, _mira)
+	_braco_dir.rotation.x = s * balanco - 0.25 * _ar
+	_braco_dir.rotation.z = 0.1 + 0.75 * _ar
+	_antebraco_dir.rotation.x = cotovelo + maxf(s, 0.0) * 0.35 * _andar
+
+	# Antena e cachecol: ficam para trás com a velocidade e tremem na passada.
+	_antena.rotation.x = lerpf(_antena.rotation.x, plana * 0.05 + sin(_fase * 2.0) * 0.07 * _andar
+			+ respiro * 0.02, k)
+	_antena.rotation.z = lerpf(_antena.rotation.z, _lado * 0.25, k)
+	_cachecol.rotation.x = lerpf(_cachecol.rotation.x, -(0.12 + plana * 0.15) + sin(_t * 8.0) * 0.07 * _andar
+			+ respiro * 0.03, k)
+	_cachecol.rotation.z = lerpf(_cachecol.rotation.z, _lado * 0.4 + s * 0.1 * _andar, k)

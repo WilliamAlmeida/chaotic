@@ -1,64 +1,163 @@
 extends Node
-## Evidência da story pasta-e-salao/002, lançada pelo jogo (main.tscn): painel de carta nova, Salão com estações,
-## Tela da pasta, Pré-luta, Pré-luta bloqueada e Desafiar sem carta de monstro. Rodar sem --headless:
-##   godot --path prototipo res://ferramentas/capturar_salao.tscn -- --pasta=C:/caminho/production/qa/evidence
+## Evidência do Salão da Rede v2 (cenário do átrio e boneco do Explorador): a chegada pela câmera do jogador,
+## um close de cada estação com o Explorador ao lado (anel aceso e aviso "[E]"), a vista aérea do átrio e o
+## Explorador de frente, de costas, correndo e mirando. Grava salao-v2-*.png. Rodar sem --headless:
+##   godot --path prototipo res://ferramentas/capturar_salao.tscn -- --saida=C:/caminho/production/qa/evidence
+## Sem --saida, grava em production/qa/evidence do repositório. --so=chegada,estacoes,aerea,explorador,desempenho
+## limita as capturas; --so=volta grava 12 quadros girando a câmera 360° no ponto de chegada.
 
-var _pasta := ""
+## Estação, sufixo do arquivo, distância à frente (m), desvio lateral (m), altura do chão ali (m),
+## giro da câmera em relação ao rumo do Explorador (rad) e inclinação da câmera (rad).
+const CLOSES: Array[Array] = [
+	["Pasta", "02-pasta", 2.0, 0.9, 0.0, -0.5, -0.12],
+	["Desafiar", "03-desafiar", 2.2, -1.0, 0.0, 0.45, -0.06],
+	["Treino", "04-treino", 2.1, 1.0, 0.0, -0.5, -0.14],
+	["Saida", "05-saida", 2.2, -0.9, 0.42, 0.3, 0.02],
+]
+
+var _pasta: String = ""
+var _so: PackedStringArray = PackedStringArray()
+var _salao: Salao
+var _livre: Camera3D
 
 
 func _ready() -> void:
-	_pasta = ProjectSettings.globalize_path("res://capturas")
+	_pasta = ProjectSettings.globalize_path("res://").path_join("../production/qa/evidence").simplify_path()
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--pasta="):
+		if arg.begins_with("--saida=") or arg.begins_with("--pasta="):
 			_pasta = arg.get_slice("=", 1)
+		elif arg.begins_with("--so="):
+			_so = arg.get_slice("=", 1).split(",")
 	DirAccess.make_dir_recursive_absolute(_pasta)
-	Jogo.novo_jogo(7)
-	var s := ScanDados.new()
-	s.especie_id = StringName(Dados.catalogo.monstros[0].id)
-	s.estado = &"auge"
-	s.agilidade = 62
-	s.forca = 71
-	s.mente = 48
-	s.animo = 55
-	s.energia = 45
-	s.tracos = [&"noite"]
-	s.data_scan = 1
-	Jogo.registrar_scan(s)
-	Fluxo.fades_zero = true
-	add_child((load("res://main.tscn") as PackedScene).instantiate())
-	await Fluxo.cena_trocada
-	await _quadros(45)
-	await _foto("salao-carta-nova.png")
-	var salao := Fluxo.cena() as Salao
-	salao.fechar_camada()
-	await _quadros(20)
-	await _foto("salao-estacoes.png")
-	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
-	await _quadros(40)
-	await _foto("salao-tela-pasta.png")
-	tela.fechar()
-	await _quadros(5)
-	var pre := salao.interagir(Salao.ESTACAO_DESAFIAR) as PreLuta
-	await _quadros(40)
-	await _foto("salao-pre-luta.png")
-	pre.estado.limpar()
-	pre.atualizar()
-	await _quadros(10)
-	await _foto("salao-pre-luta-bloqueada.png")
-	pre.fechar()
-	Jogo.novo_jogo(8)
-	salao.interagir(Salao.ESTACAO_DESAFIAR)
-	await _quadros(10)
-	await _foto("salao-desafiar-sem-monstro.png")
+	get_tree().create_timer(120.0).timeout.connect(func() -> void: get_tree().quit(1))
+	Jogo.novo_jogo(11)
+	_rodar()
+
+
+func _rodar() -> void:
+	_salao = (load("res://cenas/salao.tscn") as PackedScene).instantiate() as Salao
+	add_child(_salao)
+	Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
+	# A entrada vem daqui: o ControleExplorador não lê o teclado durante as capturas.
+	(_salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	_livre = Camera3D.new()
+	_livre.fov = 55.0
+	add_child(_livre)
+	var inicio := (_salao.get_node(^"Spawns/Inicio") as Marker3D).global_transform
+	await _fisica(70)
+	if _quer("chegada"):
+		await _foto("salao-v2-01-chegada.png")
+	if _quer("desempenho"):
+		await _medir_desempenho()
+	# Volta de 360° no ponto de chegada, para caçar peça estourada ou sem material. Só com --so=volta.
+	if _so.has("volta"):
+		for i in 12:
+			_salao.camera.yaw = TAU * float(i) / 12.0
+			_salao.camera.pitch = -0.25 if i % 2 == 0 else 0.1
+			await _fisica(40)
+			await _foto("salao-v2-volta-%02d.png" % i)
+		_salao.camera.yaw = 0.0
+		_salao.camera.pitch = -0.25
+		await _fisica(40)
+
+	if _quer("estacoes"):
+		for c in CLOSES:
+			var estacao := _salao.get_node("Estacoes/" + String(c[0])) as Node3D
+			var pos: Vector3 = estacao.global_position + estacao.global_basis.z * float(c[2]) \
+					+ estacao.global_basis.x * float(c[3])
+			pos.y = float(c[4])
+			var d: Vector3 = estacao.global_position - pos
+			var rumo: float = atan2(-d.x, -d.z)
+			_salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), pos))
+			_salao.camera.yaw = rumo + float(c[5])
+			_salao.camera.pitch = float(c[6])
+			await _fisica(70)
+			print(c[0], ": estacao_proxima = ", _salao.estacao_proxima)
+			await _foto("salao-v2-%s.png" % c[1])
+
+	_salao.explorador.teleportar(inicio)
+	_salao.camera.yaw = 0.0
+	_salao.camera.pitch = -0.25
+	await _fisica(30)
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = false
+
+	if _quer("aerea"):
+		_livre.fov = 55.0
+		await _de(Vector3(0.0, 26.0, 31.0), Vector3(0.0, 1.0, -2.0))
+		await _foto("salao-v2-06-aerea.png")
+		await _de(Vector3(-19.0, 9.0, 17.0), Vector3(1.0, 2.5, -3.0))
+		await _foto("salao-v2-06b-vista-lateral.png")
+		await _de(Vector3(0.0, 1.7, -3.0), Vector3(0.0, 2.2, 10.0))
+		await _foto("salao-v2-06c-olhando-para-tras.png")
+
+	if _quer("explorador"):
+		var e: Explorador = _salao.explorador
+		_livre.fov = 38.0
+		var p: Vector3 = e.global_position
+		await _de(p + Vector3(0.9, 1.25, -3.3), p + Vector3(0.0, 0.92, 0.0))
+		await _foto("salao-v2-07-explorador-frente.png")
+		await _de(p + Vector3(-0.9, 1.3, 3.3), p + Vector3(0.0, 0.92, 0.0))
+		await _foto("salao-v2-08-explorador-costas.png")
+		# Correndo (visto de lado) e andando.
+		e.direcao = Vector2(0.0, -1.0)
+		e.correr = true
+		await _fisica(26)
+		p = e.global_position
+		await _de(p + Vector3(3.2, 1.1, -1.4), p + Vector3(0.0, 0.9, -0.3), 1)
+		await _foto("salao-v2-09-explorador-correndo.png")
+		e.zerar_comando()
+		await _fisica(30)
+		# Mirando: o braço do scanner sobe.
+		e.mirando = true
+		await _fisica(30)
+		p = e.global_position
+		await _de(p + Vector3(-2.2, 1.35, -2.4), p + Vector3(0.0, 1.0, 0.0), 1)
+		await _foto("salao-v2-10-explorador-mirando.png")
+		# Agachado (pose pronta para o Marco B).
+		e.mirando = false
+		(e.get_node(^"Malha") as ModeloExplorador).agachado = true
+		await _fisica(40)
+		p = e.global_position
+		await _de(p + Vector3(2.4, 1.0, -2.2), p + Vector3(0.0, 0.7, 0.0), 1)
+		await _foto("salao-v2-11-explorador-agachado.png")
 	get_tree().quit()
 
 
-func _quadros(n: int) -> void:
-	for i in n:
+## Observação de custo na vista da chegada: chamadas de desenho e tempo médio de quadro sem V-Sync.
+func _medir_desempenho() -> void:
+	var vsync: DisplayServer.VSyncMode = DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for i in 30:
 		await get_tree().process_frame
+	var quadros: int = 240
+	var inicio: int = Time.get_ticks_usec()
+	for i in quadros:
+		await get_tree().process_frame
+	var ms: float = float(Time.get_ticks_usec() - inicio) / 1000.0 / float(quadros)
+	print("chegada: %d chamadas de desenho, %d objetos, %.2f ms por quadro (%.0f qps sem V-Sync)" % [
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), ms, 1000.0 / ms])
+	DisplayServer.window_set_vsync_mode(vsync)
+
+
+func _quer(nome: String) -> bool:
+	return _so.is_empty() or _so.has(nome)
+
+
+## Põe a câmera livre em `de`, olhando para `para`, e espera a cena assentar.
+func _de(de: Vector3, para: Vector3, quadros: int = 12) -> void:
+	_livre.global_position = de
+	_livre.look_at(para, Vector3.UP)
+	_livre.make_current()
+	await _fisica(quadros)
+
+
+func _fisica(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
 
 
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
-	print("Captura: ", _pasta.path_join(nome))
+	var img: Image = get_viewport().get_texture().get_image()
+	print("foto ", nome, ": ", img.save_png(_pasta.path_join(nome)))

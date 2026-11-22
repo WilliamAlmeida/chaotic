@@ -1,7 +1,8 @@
 class_name Salao
 extends Node3D
-## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) entre as estações Pasta e
-## Desafiar e a Saída para a Região. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
+## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) entre as estações Pasta,
+## Desafiar e Treino e a Saída para a Região. A estação ao alcance acende (anel, linha de energia e rótulo) e o
+## pedestal do Desafiar mostra o monstro do oponente atual. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
 ## contexto a Interface; fechar volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
 ## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
 
@@ -18,6 +19,8 @@ const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "S
 @export var raio_interacao := 2.6
 ## Duração (s) da mensagem "Escaneie uma criatura primeiro".
 @export var duracao_mensagem := 2.5
+## Altura (m) abaixo da qual o Explorador é devolvido ao ponto de chegada (rede de segurança da borda).
+@export var altura_queda: float = -6.0
 
 ## Injeção (testes): Callable(config: ConfigPartida) que inicia a luta. Vazio = Fluxo.iniciar_luta.
 var iniciar_luta: Callable = Callable()
@@ -43,6 +46,7 @@ func _ready() -> void:
 		(corpo as StaticBody3D).collision_mask = 0
 	for filho in $Estacoes.get_children():
 		_estacoes.append(filho as Node3D)
+	_montar_holograma()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	var inicio := $Spawns/Inicio as Marker3D
 	explorador.teleportar(inicio.global_transform)
@@ -80,6 +84,8 @@ func _physics_process(_delta: float) -> void:
 	if proxima != estacao_proxima:
 		estacao_proxima = proxima
 		_atualizar_aviso()
+	if explorador.global_position.y < altura_queda:
+		explorador.teleportar(($Spawns/Inicio as Marker3D).global_transform)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -239,12 +245,36 @@ func _ao_lutar(config: ConfigPartida, montagem: Montagem) -> void:
 
 
 func _atualizar_aviso() -> void:
+	_destacar_estacao()
 	if _aviso == null:
 		return
 	_aviso.visible = estacao_proxima != &""
 	if _aviso.visible:
 		var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
 		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
+
+
+## Acende o anel e a linha de energia da estação ao alcance e apaga os das outras.
+func _destacar_estacao() -> void:
+	for e in _estacoes:
+		var ativa: bool = estacao_proxima != &"" and StringName(String(e.name).to_lower()) == estacao_proxima
+		if e.has_method(&"definir_ativa"):
+			e.call(&"definir_ativa", ativa)
+		var linha := get_node_or_null("Linhas/" + String(e.name)) as BrilhoAtivavel
+		if linha:
+			linha.definir_ativa(ativa)
+
+
+## Põe o monstro do oponente atual no pedestal do Desafiar (sem oponente, o pedestal fica com o marcador vazio).
+func _montar_holograma() -> void:
+	var holograma := get_node_or_null(^"Estacoes/Desafiar/Holograma") as HologramaMonstro
+	if holograma == null:
+		return
+	var npc := oponente()
+	var especie: MonstroDados = null
+	if npc != null and npc.monstro != null:
+		especie = Dados.monstro(npc.monstro.especie_id)
+	holograma.mostrar(especie)
 
 
 func _ajustes() -> AjustesFluxo:

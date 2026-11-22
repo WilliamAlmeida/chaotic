@@ -59,11 +59,25 @@ func definir_transparencia(t: float) -> void:
 		if t <= 0.0:
 			m.material_override = null
 			continue
-		var base := m.mesh.surface_get_material(0) as StandardMaterial3D if m.mesh else null
-		var mat: StandardMaterial3D = (base.duplicate() as StandardMaterial3D) if base else StandardMaterial3D.new()
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = _cor_da_malha(m)
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color.a = 1.0 - t
 		m.material_override = mat
+
+
+## Cor de uma peça do boneco: o material é o toon do projeto (uniform `cor`) ou um StandardMaterial3D.
+func _cor_da_malha(m: MeshInstance3D) -> Color:
+	var base: Material = m.get_surface_override_material(0) if m.get_surface_override_material_count() > 0 else null
+	if base == null and m.mesh and m.mesh.get_surface_count() > 0:
+		base = m.mesh.surface_get_material(0)
+	if base is StandardMaterial3D:
+		return (base as StandardMaterial3D).albedo_color
+	if base is ShaderMaterial:
+		var valor: Variant = (base as ShaderMaterial).get_shader_parameter(&"cor")
+		if valor is Color:
+			return valor
+	return Color.WHITE
 
 
 ## Coloca o explorador num ponto sem "risco" da interpolação (início de cena / reaparecer).
