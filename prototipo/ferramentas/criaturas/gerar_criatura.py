@@ -2,7 +2,7 @@
 Gera uma criatura inteira por script: malha, pintura por cores de vértice, esqueleto (até 24 ossos), pesos e as 12
 animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie ficam num
 arquivo próprio nesta pasta (fumarel.py, talhuno.py...); esqueleto e animações são compartilhados por tipo de corpo
-(CORPO = "quadrupede", "bipede", "gorila", "mistico", "ave" ou "serpente" no arquivo da espécie).
+(CORPO = "quadrupede", "bipede", "raptor", "gorila", "mistico", "ave" ou "serpente" no arquivo da espécie).
 
 Uso (Blender como módulo Python: `pip install bpy`, Python 3.13):
     python gerar_criatura.py <especie> <saida.glb>
@@ -55,13 +55,13 @@ ESPECIE, SAIDA = sys.argv[-2], sys.argv[-1]
 especie = importlib.import_module(ESPECIE)
 FPS = 30
 NOME_COR = "Cor"
-ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, "corrida": "", **getattr(especie, "ANIM", {})}
+ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, **getattr(especie, "ANIM", {})}
 CORPO = getattr(especie, "CORPO", "quadrupede")
 
 NOS = especie.NOS
 P = {nome: Vector(pos) for nome, pos, _r, _pai in NOS}
 # Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m (o Fumarel) ou a 1,0 m (os bípedes).
-ALTURA = 1.0 if CORPO in ("mistico", "ave", "serpente", "gorila") else P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
+ALTURA = 1.0 if CORPO in ("mistico", "ave", "serpente", "gorila", "raptor") else P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
 N_CAUDA = sum(1 for nome in P if nome.startswith("cauda")) - 1  # -1: sem cauda
 
 
@@ -736,38 +736,10 @@ def b_andar(t, amp=1.0, inclinacao=4.0):
 
 
 def b_correr(t):
-    if ANIM["corrida"] == "avestruz":
-        return b_passada_avestruz(t, 1.0)
     base = b_andar(t, 1.65, 14.0)
     base["Forearm.R"] = [(X, -75)]
     base["Forearm.L"] = [(X, -75)]
     return base
-
-
-def _perna_avestruz(lado, f, amp):
-    """Uma perna de pé de corredor (joelho para a frente, calcanhar alto): a coxa quase parada, a canela e o pé fazem
-    a passada, e os dedos dobram ao sair do chão."""
-    s, recolher = math.sin(f), max(0.0, math.sin(f + 1.4))
-    return {f"Thigh.{lado}": [(X, -14 * amp * s)],
-        f"Shin.{lado}": [(X, -26 * amp * s - 30 * amp * recolher)],
-        f"Foot.{lado}": [(X, 55 * amp * recolher)],
-        f"Toe.{lado}": [(X, -45 * amp * max(0.0, math.sin(f + 1.0)))]}
-
-
-def b_passada_avestruz(t, amp):
-    f = t * math.tau
-    voo = abs(math.sin(f))
-    return mescla(_perna_avestruz("R", f, amp), _perna_avestruz("L", f + math.pi, amp), {
-        "Spine": [(X, 10 * amp)], "Chest": [(X, 4 * amp), (Z, 3 * math.sin(f))],
-        "Neck": [(X, -14 * amp + 6 * amp * math.sin(2 * f))], "Head": [(X, -6 * amp * math.sin(2 * f))],
-        "UpperArm.R": [(X, 25), (Y, -6)], "UpperArm.L": [(X, 25), (Y, 6)],
-        "Forearm.R": [(X, -80)], "Forearm.L": [(X, -80)],
-        "Hips_loc": (0, 0, (0.06 * voo - 0.03) * amp),
-    }, cauda(f, 5, -4))
-
-
-def b_andar_avestruz(t):
-    return b_passada_avestruz(t, 0.55)
 
 
 def b_atacar(t):
@@ -1302,6 +1274,150 @@ def s_derrota(t):
     })
 
 
+# --- Raptor -----------------------------------------------------------------
+# Bípede de corpo horizontal: a cabeça na frente e a cauda rígida atrás equilibram em cima das pernas. A pose de
+# repouso já é essa. No passo, a perna que vai para a frente é a que está no ar (o pé sobe enquanto avança e desce
+# para apoiar e empurrar para trás).
+def perna_raptor(lado, fase, amp=1.0):
+    avanco, no_ar = math.sin(fase), max(0.0, math.cos(fase))
+    return {f"Thigh.{lado}": [(X, -24 * amp * avanco)],  # negativo: a ponta da coxa vai para a frente
+        f"Shin.{lado}": [(X, 34 * amp * no_ar)],  # positivo: a canela dobra para trás e ergue o pé
+        f"Foot.{lado}": [(X, -26 * amp * no_ar + 8 * amp * avanco)],
+        f"Toe.{lado}": [(X, 30 * amp * no_ar)]}
+
+
+def bracos_raptor(abrir=0.0, frente=0.0):
+    return {"UpperArm.L": [(Y, -30 * abrir), (X, -45 * frente)], "UpperArm.R": [(Y, 30 * abrir), (X, -45 * frente)],
+        "Forearm.L": [(X, -30 * frente)], "Forearm.R": [(X, -30 * frente)]}
+
+
+def r_parado(t):
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla({
+        "Chest": [(X, 1.5 * s)], "Neck": [(X, -2 * s)], "Head": [(Z, 12 * math.sin(f + 0.8)), (X, 2 * s)],
+        "Forearm.L": [(X, -6 * s)], "Forearm.R": [(X, 6 * s)], "Hips_loc": (0, 0, 0.008 * s),
+    }, cauda(f, 7, 2 * s))
+
+
+def r_andar(t):
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla(perna_raptor("R", f), perna_raptor("L", f + math.pi), {
+        "Hips": [(Z, 3 * s), (Y, 2 * s)], "Chest": [(Z, -3 * s)],
+        "Neck": [(X, 5 * math.sin(2 * f))], "Head": [(X, -5 * math.sin(2 * f))],
+        "Hips_loc": (0, 0, 0.02 * abs(math.cos(f))),
+    }, cauda(f + math.pi, 7, 0))
+
+
+def r_correr(t):
+    # Corrida de caçador: passada larga, corpo mais baixo e esticado, cabeça firme e cauda reta balançando pouco.
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla(perna_raptor("R", f, 1.9), perna_raptor("L", f + math.pi, 1.9), bracos_raptor(0.0, -0.4), {
+        "Hips": [(X, 8), (Z, 4 * s), (Y, 3 * s)], "Chest": [(Z, -4 * s)], "Neck": [(X, -4)], "Head": [(X, -4)],
+        "Hips_loc": (0, 0, 0.05 * abs(s) - 0.06),
+    }, cauda(f + math.pi, 5, 6))
+
+
+def r_atacar(t):
+    # Mordida: recolhe o pescoço (0-0.35) e lança a cabeça para a frente (0.35-0.55), volta.
+    if t < 0.35:
+        k = suave(t / 0.35)
+        arma, bote = k, 0.0
+    elif t < 0.55:
+        k = suave((t - 0.35) / 0.2)
+        arma, bote = 1 - k, k
+    else:
+        arma, bote = 0.0, 1 - suave((t - 0.55) / 0.45)
+    return mescla(bracos_raptor(0.3 * arma, 0.8 * bote), {
+        "Hips": [(X, -6 * arma + 8 * bote)], "Neck": [(X, -24 * arma + 22 * bote)],
+        "Head": [(X, 22 * arma - 20 * bote)], "Hips_loc": (0, 0.06 * arma - 0.20 * bote, -0.04 * bote),
+    }, cauda(0, 0, 10 * arma - 8 * bote))
+
+
+def r_conjurar(t):
+    # Empina com a cabeça para o alto e os braços abertos (0-0.5) e grita para a frente (0.5-0.7).
+    if t < 0.5:
+        k = suave(t / 0.5)
+        ergue, grita = k, 0.0
+    elif t < 0.7:
+        k = suave((t - 0.5) / 0.2)
+        ergue, grita = 1 - k, k
+    else:
+        ergue, grita = 0.0, 1 - suave((t - 0.7) / 0.3)
+    return mescla(bracos_raptor(ergue, 0.6 * grita), {
+        "Hips": [(X, -16 * ergue + 6 * grita)], "Thigh.L": [(X, 16 * ergue)], "Thigh.R": [(X, 16 * ergue)],
+        "Neck": [(X, -22 * ergue + 16 * grita)], "Head": [(X, -14 * ergue - 6 * grita)],
+    }, cauda(t * math.tau, 6, -14 * ergue))
+
+
+def r_investida(t):
+    # Arrancada: uma passada inteira bem larga e rápida, corpo baixo, cabeça apontada para o alvo.
+    f = t * math.tau
+    return mescla(perna_raptor("R", f, 2.1), perna_raptor("L", f + math.pi, 2.1), bracos_raptor(0.0, -0.6), {
+        "Hips": [(X, 12)], "Neck": [(X, 6)], "Head": [(X, -14)], "Hips_loc": (0, 0, -0.10),
+    }, cauda(f, 3, 8))
+
+
+def r_salto(t):
+    # Bote de raptor: agacha (0-0.2), salta com as garras dos pés para a frente (0.2-0.8), pousa (0.8-1).
+    if t < 0.2:
+        k = suave(t / 0.2)
+        return mescla({"Thigh.L": [(X, -20 * k)], "Thigh.R": [(X, -20 * k)], "Shin.L": [(X, 30 * k)],
+            "Shin.R": [(X, 30 * k)], "Foot.L": [(X, -20 * k)], "Foot.R": [(X, -20 * k)],
+            "Hips_loc": (0, 0, -0.16 * k)}, cauda(0, 0, -10 * k))
+    if t < 0.8:
+        return mescla(bracos_raptor(0.5, 0.8), {
+            "Hips": [(X, -28)], "Neck": [(X, 16)], "Head": [(X, 10)],
+            "Thigh.L": [(X, -50)], "Thigh.R": [(X, -50)], "Shin.L": [(X, -15)], "Shin.R": [(X, -15)],
+            "Toe.L": [(X, -35)], "Toe.R": [(X, -35)],
+        }, cauda(0, 0, -20))
+    k = 1 - suave((t - 0.8) / 0.2)
+    return mescla({"Thigh.L": [(X, -18 * k)], "Thigh.R": [(X, -18 * k)], "Shin.L": [(X, 28 * k)], "Shin.R": [(X, 28 * k)],
+        "Foot.L": [(X, -18 * k)], "Foot.R": [(X, -18 * k)], "Hips_loc": (0, 0, -0.14 * k)}, cauda(0, 0, 8 * k))
+
+
+def r_esquiva(t):
+    k = math.sin(t * math.pi)
+    return mescla({"Hips": [(Y, 18 * k)], "Thigh.L": [(X, -18 * k)], "Thigh.R": [(X, -18 * k)],
+        "Shin.L": [(X, 30 * k)], "Shin.R": [(X, 30 * k)], "Foot.L": [(X, -18 * k)], "Foot.R": [(X, -18 * k)],
+        "Head": [(Y, -14 * k)], "Hips_loc": (0.20 * k, 0, -0.10 * k)}, cauda(0, 0, 0))
+
+
+def r_cantar(t):
+    # Cabeça para o alto, uivando, com os braços abertos e a cauda baixa.
+    f = t * math.tau
+    return mescla(bracos_raptor(0.8 + 0.2 * math.sin(f * 2)), {
+        "Hips": [(X, -12)], "Thigh.L": [(X, 12)], "Thigh.R": [(X, 12)],
+        "Neck": [(X, -26)], "Head": [(X, -20), (Z, 8 * math.sin(f))],
+    }, cauda(f, 8, -16))
+
+
+def r_dano(t):
+    k = math.sin(t * math.pi)
+    return mescla(bracos_raptor(0.6 * k), {
+        "Hips": [(X, -8 * k)], "Chest": [(Z, 10 * k)], "Neck": [(X, -14 * k)], "Head": [(X, 18 * k), (Z, 14 * k)],
+        "Hips_loc": (0, 0.07 * k, 0),
+    }, cauda(0, 0, 16 * k))
+
+
+def r_atordoado(t):
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla({"Hips": [(Y, 6 * s)], "Neck": [(X, 22)], "Head": [(Z, 20 * s), (Y, 12 * math.sin(f + 1.2))],
+        "Thigh.L": [(Y, -6)], "Thigh.R": [(Y, 6)], "Hips_loc": (0.03 * s, 0, -0.05)}, cauda(f, 5, -18))
+
+
+def r_derrota(t):
+    # Tomba de lado e fica.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return mescla({"Hips": [(Y, 84 * k)], "Neck": [(X, 16 * k), (Z, -10 * k)], "Head": [(X, 8 * k)],
+        "Thigh.L": [(X, -20 * k)], "Thigh.R": [(X, 14 * k)], "Shin.L": [(X, 24 * k)], "Shin.R": [(X, 14 * k)],
+        "Hips_loc": (0, 0, -(P["bacia"].z - 0.22) * k)}, cauda(0, 0, -10 * k))
+
+
 # --- Gorila -----------------------------------------------------------------
 # Bípede de braços longos apoiado nos punhos: a pose de repouso já é a de quatro apoios (tronco inclinado, punhos no
 # chão à frente dos pés). Anda cruzado (braço de um lado com a perna do outro) e se levanta para golpear.
@@ -1459,7 +1575,14 @@ def g_derrota(t):
 
 ALTURA_GORILA = P["bacia"].z / 1.0
 
-if CORPO == "gorila":
+if CORPO == "raptor":
+    ANIMACOES = [
+        ("parado", 60, r_parado), ("andar", 30, r_andar), ("correr", 16, r_correr),
+        ("atacar", 18, r_atacar), ("conjurar", 21, r_conjurar), ("investida", 12, r_investida),
+        ("salto", 27, r_salto), ("esquiva", 9, r_esquiva), ("cantar", 36, r_cantar),
+        ("dano", 12, r_dano), ("atordoado", 30, r_atordoado), ("derrota", 36, r_derrota),
+    ]
+elif CORPO == "gorila":
     ANIMACOES = [
         ("parado", 60, g_parado), ("andar", 30, g_andar), ("correr", 18, g_correr),
         ("atacar", 18, g_atacar), ("conjurar", 21, g_conjurar), ("investida", 12, g_investida),
@@ -1489,8 +1612,7 @@ elif CORPO == "mistico":
     ]
 elif CORPO == "bipede":
     ANIMACOES = [
-        ("parado", 60, b_parado), ("andar", 30, b_andar_avestruz if ANIM["corrida"] == "avestruz" else b_andar),
-        ("correr", 16 if ANIM["corrida"] == "avestruz" else 18, b_correr),
+        ("parado", 60, b_parado), ("andar", 30, b_andar), ("correr", 18, b_correr),
         ("atacar", 18, b_atacar), ("conjurar", 21, b_conjurar), ("investida", 12, b_investida),
         ("salto", 24, b_salto), ("esquiva", 9, b_esquiva), ("cantar", 36, b_cantar),
         ("dano", 12, b_dano), ("atordoado", 30, b_atordoado), ("derrota", 36, b_derrota),

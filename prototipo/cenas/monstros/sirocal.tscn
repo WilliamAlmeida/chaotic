@@ -131,29 +131,29 @@ animacoes = NodePath("Malha/AnimationPlayer")
 encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir")
 encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
 encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
-distancia_retrato = 0.95
-altura_retrato = 1.15
+distancia_retrato = 1.15
+altura_retrato = 1.0
 
 [node name="Malha" parent="." instance=ExtResource("2_malha")]
-transform = Transform3D(-0.86, 0, 0, 0, 0.86, 0, 0, 0, -0.86, 0, 0, 0)
+transform = Transform3D(-0.82, 0, 0, 0, 0.82, 0, 0, 0, -0.82, 0, 0, 0)
 
 [node name="OssoMaoDir" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
-bone_name = "Hand.R"
+bone_name = "UpperArm.R"
 
 [node name="EncaixeMaoDir" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoDir"]
-transform = Transform3D(-1.1627909, 2.1352747e-07, 2.966566e-07, -4.3308546e-07, -0.57690597, -1.0095853, 2.2840547e-08, -1.0095853, 0.5769063, -2.9802322e-08, 0.13268834, 0.1384573)
+transform = Transform3D(-1.1968473, -0.13598916, 0.19045603, 0.19045526, -1.1427395, 0.3809096, 0.13598995, 0.40357754, 1.1427357, -0.21325383, -0.15236545, 0.08633083)
 
 [node name="OssoMaoEsq" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
-bone_name = "Hand.L"
+bone_name = "UpperArm.L"
 
 [node name="EncaixeMaoEsq" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoEsq"]
-transform = Transform3D(-1.1627909, -2.1352747e-07, -2.966566e-07, 4.3308546e-07, -0.57690597, -1.0095853, -2.2840547e-08, -1.0095853, 0.5769063, 2.9802322e-08, 0.13268834, 0.1384573)
+transform = Transform3D(-1.1968473, 0.13598916, -0.19045603, -0.19045526, -1.1427395, 0.3809096, -0.13598995, 0.40357754, 1.1427357, 0.21325383, -0.15236545, 0.08633083)
 
 [node name="OssoPeito" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "Chest"
 
 [node name="EncaixePeito" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoPeito"]
-transform = Transform3D(-1.1627907, 0, 0, 0, 0.986044, -0.61627847, 0, -0.616278, -0.986044, 0, 0.18488348, 0.29581323)
+transform = Transform3D(-1.2195122, 0, 0, 0, 0.4529172, -1.1322882, 0, -1.132293, -0.45291707, 0, 0.22192842, 0.16757941)
 
 [node name="Animacoes" type="AnimationTree" parent="."]
 tree_root = SubResource("Arvore_sirocal")

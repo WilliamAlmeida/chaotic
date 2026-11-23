@@ -28,7 +28,7 @@ async function listar(pasta: string): Promise<Modelo[]> {
       });
     }
   }
-  return saida.sort((a, b) => a.nome.localeCompare(b.nome));
+  return saida.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
 const servidor = Bun.serve({

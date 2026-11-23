@@ -240,6 +240,7 @@ async function atualizarLista(primeira = false) {
   try {
     nova = await (await fetch("/api/modelos")).json();
   } catch { return; } // servidor fora do ar: tenta de novo na próxima volta
+  nova.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")); // lista sempre em ordem alfabética
   const mudouLista = JSON.stringify(nova.map((m) => m.caminho)) !== JSON.stringify(lista.map((m) => m.caminho));
   lista = nova;
   if (mudouLista) {

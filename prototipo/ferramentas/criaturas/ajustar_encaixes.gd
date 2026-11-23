@@ -17,6 +17,12 @@ const DESLOCAMENTOS := {
 		"OssoMaoEsq": Vector3(0.0, -0.16, -0.04),
 		"OssoPeito": Vector3(0.0, 0.0, -0.30),
 	},
+	# Raptor: braços curtos, então o equipamento de mão vai nos ombros.
+	"raptor": {
+		"OssoMaoDir": Vector3(0.16, 0.16, 0.0),
+		"OssoMaoEsq": Vector3(-0.16, 0.16, 0.0),
+		"OssoPeito": Vector3(0.0, -0.06, -0.22),
+	},
 	# Gorila: os punhos ficam no chão, então o equipamento de mão vai nos ombros.
 	"gorila": {
 		"OssoMaoDir": Vector3(0.20, 0.30, 0.0),

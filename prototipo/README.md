@@ -93,11 +93,11 @@ Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opç�
 
 `ferramentas/criaturas/gerar_criatura.py <especie> <saida.glb>` cria uma criatura inteira (malha, pintura, esqueleto com até 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo, com um conjunto de animações para quadrúpedes e outro para bípedes; cada espécie tem o seu arquivo (`fumarel.py`, `talhuno.py`, `velamar.py` etc.) com:
 
-- `CORPO`: `"quadrupede"` (padrão), `"bipede"`, `"mistico"` (sem pernas, flutuando, com um manto que desce da bacia), `"gorila"` (bípede de braços longos apoiado nos punhos), `"ave"` ou `"serpente"` (voam sempre: a pose base é a de voo, e as asas são os ossos dos braços), que escolhe o esqueleto e o conjunto de animações;
+- `CORPO`: `"quadrupede"` (padrão), `"bipede"`, `"mistico"` (sem pernas, flutuando, com um manto que desce da bacia), `"raptor"` (bípede de corpo horizontal, com a cauda de contrapeso), `"gorila"` (bípede de braços longos apoiado nos punhos), `"ave"` ou `"serpente"` (voam sempre: a pose base é a de voo, e as asas são os ossos dos braços), que escolhe o esqueleto e o conjunto de animações;
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);
 - `pintar()`: a cor de cada vértice, pela região do corpo (ou `(cor, brilho)` para o que acende);
 - `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera`, `caixa`, com chanfro e um tom por face, e `folha`, uma superfície fina com um osso por ponto, para asas, membranas e leques). Os cones nascem da superfície real do corpo (a subdivisão encolhe a malha), para não ficarem soltos nem vazarem; todas as peças aceitam `brilho`;
-- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico e, nos bípedes, `corrida: "avestruz"` para pernas de corredor).
+- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico).
 
 O que brilha (fissuras, núcleos, olhos) vai no alfa da cor de vértice (alfa = 1 - brilho); o shader `toon` acende essas partes com `forca_brilho_vertice`, que o `ModeloGlb` liga, e o visualizador web faz o mesmo.
 
@@ -108,7 +108,7 @@ python ferramentas/criaturas/criar_cena_glb.py cindravil --escala 0.8 --distanci
 godot --headless --path prototipo res://ferramentas/criaturas/ajustar_encaixes.tscn -- --id=cindravil
 ```
 
-Para outro corpo, passe `--corpo bipede` (ou `gorila`, `mistico`, `ave`, `serpente`) às duas (na segunda, `--corpo=bipede`). A cada geração o gerador imprime uma auditoria: vira para fora as faces viradas para dentro e encosta no corpo as peças soltas. A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nas mãos, ou nos ombros de um quadrúpede, e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
+Para outro corpo, passe `--corpo bipede` (ou `raptor`, `gorila`, `mistico`, `ave`, `serpente`) às duas (na segunda, `--corpo=bipede`). A cada geração o gerador imprime uma auditoria: vira para fora as faces viradas para dentro e encosta no corpo as peças soltas. A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nas mãos, ou nos ombros de um quadrúpede, e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
 
 O `bpy` do PyPI hoje só existe para Python 3.13. Nesta máquina ele está num ambiente do WSL (`~/.venvs/bpy`, criado com `uv venv --python 3.13` e `uv pip install bpy numpy pillow`):
 

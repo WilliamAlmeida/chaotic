@@ -339,13 +339,12 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 94 / 42 / 58 / 66 / 242 |
 | Habilidades inatas | **Dardo de Siroco** (projétil, 7) · **Passo de Vendaval** (investida, 10) |
 | Passiva | **Passo sem Rastro**: depois de 2 s em velocidade máxima, o próximo ataque sofre menos interrupção. |
-| Modelo hoje | **GLB com esqueleto (feito).** Bípede corredor muito magro, dourado com peito e garganta claros, tronco inclinado para a frente e pernas longas de avestruz (joelho para a frente, calcanhar alto atrás) com três garras. Crista aerodinâmica e dois pares de véus varridos para trás na cabeça, tiras de armadura clara nas costas, ombros e coxas, olhos grandes e cauda longa e fina com penacho. Cerca de 4.600 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/sirocal.py`. |
-| Animações | As 12 do esqueleto de bípede (as mesmas do Talhuno): passada de corredor, soco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/sirocal-glb-2026-11-23/`. |
+| Modelo hoje | **GLB com esqueleto, no estilo velociraptor (2026-11-23).** Corpo horizontal dourado com listras escuras no dorso e ventre claro, cabeça comprida com dentes à mostra e olhos de predador, crista de penas varrida para trás, braços curtos com penas e garras, pernas de corredor com a garra em foice erguida, tiras de armadura clara no dorso e nas coxas e cauda rígida com leque de penas na ponta. Arquivo: `prototipo/ferramentas/criaturas/sirocal.py`. |
+| Animações | Esqueleto de raptor (2026-11-23), no lugar da passada de avestruz, que estava com o pé subindo no apoio e descendo no avanço (parecia andar de costas). Clipes: anda e corre com a cabeça firme e a cauda de contrapeso, morde lançando o pescoço, empina e grita (conjurar), arrancada baixa, bote com as garras dos pés para a frente, pulo de lado, uivo no Cântico e tombo de lado. Folhas em `production/qa/evidence/sirocal-raptor-2026-11-23/`. |
 
-- **Ainda falta no modelo:** os véus serem ossos próprios, para esvoaçarem com o vento.
+- **Ainda falta no modelo:** penas que esvoacem com o vento (ossos próprios) e a boca abrir na mordida.
 - **Ainda falta nas animações:** clipes por habilidade: no *Dardo de Siroco*, girar e lançar um redemoinho; no
-  *Passo de Vendaval*, passos de vento com mudança de direção no meio. (O andar e a corrida já são de pernas de
-  avestruz: a canela e o pé fazem a passada, com o tronco firme e os braços dobrados.)
+  *Passo de Vendaval*, passos de vento com mudança de direção no meio.
 
 ### Talhuno · Rocha · Pedra
 
