@@ -95,7 +95,7 @@ func _capturar_elenco(lista: Array) -> void:
 	var x := 0.0
 	var total := AABB()
 	for i in lista.size():
-		var m: MonstroDados = lista[i]
+		var m: MonstroDados = lista[lista.size() - 1 - i]  # a câmera olha de frente: +X fica à esquerda
 		var modelo: ModeloMonstro = m.cena.instantiate()
 		modelo.escala_base = m.escala
 		_pivo.add_child(modelo)

@@ -80,7 +80,7 @@ Toda carta nova precisa entrar no `dados/catalogo.tres`.
 
 ## Modelos 3D próprios (GLB riggado)
 
-Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele tem raiz `ModeloGlb` e instancia o GLB (nenhum monstro usa GLB no momento: os modelos definitivos virão do Blender, do Hunyuan3D e do Tripo AI). O modelo:
+Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele tem raiz `ModeloGlb` e instancia o GLB (hoje só o **Fumarel** usa GLB; as outras criaturas ainda são de primitivas). O modelo:
 
 - recebe o cel shading e o contorno usando as **cores de vértice** do GLB;
 - anima por uma `AnimationTree`: um nó Transition `estado` escolhe o clipe conforme o estado do lutador (`parado`, `andar`, `correr`, `atacar`, `conjurar`, `investida`, `salto`, `esquiva`, `cantar`, `dano`, `atordoado` e `derrota`) e um TimeScale `velocidade` encaixa os golpes na duração da ação. Os clipes em loop estão marcados nas opções de importação do GLB;
@@ -88,6 +88,19 @@ Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele te
 - aparece animado (respirando) na carta e no retrato da HUD.
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
+
+### Modelo gerado por script (Fumarel)
+
+`ferramentas/gerar_fumarel.py` cria o Fumarel inteiro (malha, pintura, esqueleto de quadrúpede com 24 ossos e as 12 animações) e exporta `modelos/fumarel/fumarel.glb`. Para mudar a forma, edite a tabela `NOS` (posição e raio de cada trecho do corpo) e as peças rígidas; para mudar um movimento, edite a função do clipe. Depois reimporte no Godot.
+
+O `bpy` do PyPI hoje só existe para Python 3.13. Nesta máquina ele está num ambiente do WSL (`~/.venvs/bpy`, criado com `uv venv --python 3.13` e `uv pip install bpy numpy pillow`):
+
+```bash
+wsl -d Ubuntu-22.04 -- bash -lc 'cd /mnt/c/wamp/www/claude/projects/chaotic/prototipo && ~/.venvs/bpy/bin/python ferramentas/gerar_fumarel.py modelos/fumarel/fumarel.glb'
+godot --headless --path prototipo --import
+```
+
+Os clipes em loop (`parado`, `andar`, `correr`, `cantar`, `atordoado`, `investida`) estão marcados em `modelos/fumarel/fumarel.glb.import`. Para conferir o resultado: `ferramentas/capturar_vistas_criaturas.tscn` (frente, lado e costas) e `ferramentas/capturar_animacoes_glb.tscn -- --id=fumarel` (6 poses de cada clipe).
 
 ### Rig automático de um modelo gerado por IA
 

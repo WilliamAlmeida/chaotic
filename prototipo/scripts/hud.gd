@@ -99,7 +99,7 @@ func banner(texto: String, duracao := 2.0) -> void:
 ## Placar de rounds (●○ por lutador) e o número do round, junto ao cronômetro (hud-luta.md regras 9 e 16).
 ## A Batalha chama no começo da luta e a cada fim de round (sem polling).
 func atualizar_placar(vitorias_a: int, vitorias_b: int, numero_round: int, para_vencer: int) -> void:
-	(%Placar as Label).text = "%s   ROUND %d   %s" % [
+	(%Placar as Label).text = "%s   RODADA %d   %s" % [
 		_bolinhas(vitorias_a, para_vencer), numero_round, _bolinhas(vitorias_b, para_vencer)]
 
 

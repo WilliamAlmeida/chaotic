@@ -1,6 +1,7 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. O Fumarel já tem o modelo novo
+(GLB com esqueleto, 2026-11-23); as outras 14 criaturas continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -29,11 +30,11 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
 - **Primitivas com cel shading.** Cada criatura é uma cena `prototipo/cenas/monstros/<id>.tscn` montada com cápsulas,
   esferas, cones e caixas. Usa o shader `toon` com contorno e não tem textura, rig nem esqueleto. Isso segue a decisão
   de manter modelos provisórios até a fase de arte.
-- **Só três corpos-base.** As 15 criaturas usam três moldes, que mudam só de cor e de acessórios:
+- **Só três corpos-base.** Tirando o Fumarel, as criaturas usam três moldes, que mudam só de cor e de acessórios:
 
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
-  | **Bípede ágil** | `agil` | Aerisca, Cindravil, Cinzalar, Craguil, Fumarel, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
+  | **Bípede ágil** | `agil` | Aerisca, Cindravil, Cinzalar, Craguil, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
   | **Bloco robusto** | `robusto` | Abissarca, Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
   | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
@@ -48,14 +49,14 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. Hoje nenhuma criatura usa esse caminho.
+  com clipes, a partir de um `.glb` com esqueleto. O **Fumarel** é a primeira criatura nesse caminho: o modelo, o
+  esqueleto de quadrúpede e as 12 animações são gerados por `prototipo/ferramentas/gerar_fumarel.py`.
 
 ### Problemas que aparecem nas imagens
 
 1. **Silhuetas repetidas.** Isso fere a regra "silhueta por esqueleto" do `game-concept.md`, segundo a qual dá para
    dizer qual é a criatura em silhueta preta:
    - **Aerisca** e **Sirocal** são quase o mesmo boneco amarelo;
-   - **Fumarel** e **Cindravil** só mudam de cor;
    - **Braseonte**, **Dunamonte**, **Talhuno** e **Abissarca** têm o mesmo bloco;
    - **Nacarim**, **Pirocanto** e **Prismolito** são a mesma esfera sobre cone.
 2. **O corpo não conta a espécie.** Algumas descrições não batem com o boneco:
@@ -234,13 +235,15 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 76 / 70 / 44 / 78 / 235 |
 | Habilidades inatas | **Garra Cinzenta** (investida, 12) · **Bote na Fumaça** (salto, 13) |
 | Passiva | **Instinto de Caça**: depois de esquivar, o próximo golpe básico ou investida causa +8 de dano. |
-| Modelo hoje | Bípede ágil cinza com chifres, barbatanas laranja nos ombros e cauda; igual ao Cindravil. |
-| Corpo proposto | **Quadrúpede felino** (pantera de cinza) que se levanta nas patas traseiras para atacar. |
+| Modelo hoje | **GLB com esqueleto (feito).** Felino quadrúpede cinza com dorso de carvão, chifres, lâminas de brasa nos ombros, três cristas no dorso, garras e olhos em brasa e cauda enrolada com chama. 24 ossos, cerca de 3.500 vértices, pintura por cores de vértice. |
+| Animações | As 12 do jogo: parado, andar (trote), correr (galope), atacar (garra direita), conjurar (rugido), investida (arrancada baixa), salto (bote), esquiva, cantar (senta e uiva), dano, atordoado e derrota (tomba de lado). Folhas de poses em `production/qa/evidence/fumarel-glb-2026-11-23/`. |
+| Equipamento | Preso nos ombros (direito e esquerdo) e no peito, em vez das mãos. |
 
-- **Ideias para o modelo:** pelagem de fumaça (partículas no dorso), garras que acendem em brasa e olhos que brilham
-  à noite, o período favorito dela.
-- **Animações das habilidades:** *Garra Cinzenta*: agacha e avança perseguindo, terminando num arranhão. *Bote na
-  Fumaça*: some numa nuvem, aparece no alto e cai. Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
+- **Ainda falta no modelo:** pelagem de fumaça (partículas no dorso), garras e olhos que acendem de verdade (emissão)
+  à noite, o período favorito dela, e mais definição no rosto e nas juntas das patas.
+- **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Garra Cinzenta* usa o clipe genérico de
+  investida e o *Bote na Fumaça* usa o de salto; o ideal é a Garra terminar num arranhão e o Bote sumir numa nuvem,
+  aparecer no alto e cair. Faltam também os clipes do mundo (farejar, alerta, dormir). Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
   conjunto completo.
 
 ### Miralume · Areia · Tempestade + Brasa
@@ -394,8 +397,10 @@ como pede o `game-concept.md`:
 
 ## Perguntas em aberto
 
-1. Continuar com primitivas melhoradas (mais peças, pivôs e animação procedural por habilidade) ou partir para `.glb`
-   com rig via `ModeloGlb`?
-2. Aceitar os esqueletos propostos? Eles mudam o corpo de criaturas que já têm carta: Fumarel, Cindravil, Craguil,
-   Abissarca, Aerisca e Cinzalar.
-3. Por qual criatura começar? A sugestão é o **Fumarel**, a primeira criatura que o jogador escaneia (Região cinza).
+1. ~~Primitivas melhoradas ou `.glb` com rig?~~ **Resolvido (2026-11-23):** `.glb` com esqueleto via `ModeloGlb`, com
+   a malha gerada por script de Blender.
+2. ~~Aceitar os esqueletos propostos?~~ **Resolvido (2026-11-23):** aceitos.
+3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, já feito. A próxima sugerida é outro
+   quadrúpede (Cindravil ou Craguil), que reaproveita o esqueleto e as animações dele.
+4. O gerador do Fumarel deve virar um gerador genérico de quadrúpedes (tabela de nós, peças e cores por espécie)
+   antes da segunda criatura?
