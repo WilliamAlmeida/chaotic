@@ -252,7 +252,7 @@ novas do Cindravil não deixaram a luta mais difícil. Na Sala de Treino a IA us
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | Como as 21 cartas comuns (fora o kit) entram na coleção? Proposta: prêmio da escada de NPCs (o NPC vencido entrega 2 cartas do deck dele). | William | Antes do Marco B |
-| Em que região cada uma das 13 espécies novas aparece? Hoje só existe a Região cinza. | William + level design | Marco B |
+| ~~Em que região cada espécie aparece?~~ **Resolvida em 2026-11-22**: cada espécie mora na região da sua facção em Teralume (`mundo-de-teralume.md`). | William + level design | Feito |
 | Fumarel e Craguil usam os climas `seco` e `nublado`, que não existem no `tempo-e-clima.md` (limpo, chuva, névoa, vento, calor). Trocar quando o relógio do mundo entrar. | Claude | Marco B |
 | Os efeitos de terreno e movimento da tabela valem como plano? Faltam os dados (`efeito_terreno`) e o cenário que reage. | William | Marco B |
 | O visual de cada assinatura ainda é o do arquétipo com a cor do elemento. Cada uma merece efeito próprio? | William | Vertical Slice |
