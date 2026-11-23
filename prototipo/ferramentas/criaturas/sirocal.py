@@ -18,8 +18,8 @@ BRANCO = (1.00, 0.99, 0.92)
 VENTO = (0.62, 0.86, 0.92)
 PRETO = (0.06, 0.04, 0.03)
 
-# Corredor leve: tronco balança um pouco, cauda solta.
-ANIM = {"ondulacao": 0.7, "erguer_cauda": 1.0}
+# Corredor de pernas de avestruz: andar e correr com a passada própria (canela e pé fazem a passada, tronco firme).
+ANIM = {"ondulacao": 0.7, "erguer_cauda": 1.0, "corrida": "avestruz"}
 
 NOS = [
     ("bacia", (0, 0.18, 1.10), 0.18, None),

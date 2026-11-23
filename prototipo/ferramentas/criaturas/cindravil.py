@@ -78,12 +78,12 @@ def pintar(osso, p, n, P):
             # Placas de carvão no dorso, cortadas por fissuras transversais em brasa.
             cor = mistura(PELE, PLACA, (n.z - 0.25) / 0.25)
             if n.z > 0.4 and _fissura(p.y + 0.05 * math.sin(p.x * 18), 0.22, 0.14):
-                cor = FISSURA
+                return FISSURA, 1.0
     elif osso == "Head":
         if n.z > 0.3:
             cor = mistura(PELE, PLACA, (n.z - 0.3) / 0.25)  # capacete de carvão
             if abs(p.x) < 0.035 and p.y > -1.45:
-                cor = FISSURA  # risco de brasa no meio da cabeça
+                return FISSURA, 1.0  # risco de brasa no meio da cabeça
         elif n.z < -0.3:
             cor = mistura(PELE, BARRIGA, (-n.z - 0.3) / 0.4)  # queixo claro
         if p.y < P["nariz"].y - 0.04:
@@ -92,6 +92,7 @@ def pintar(osso, p, n, P):
         i = int(osso[4])
         cor = PLACA if (n.z > 0.2 and _fissura(p.y, 0.28, 0.5)) else PELE  # anéis de carvão
         cor = mistura(cor, FAISCA_ESCURA, (i - 3.5) / 1.5)  # a ponta esquenta
+        return cor, max(0.0, min(0.8, (i - 4.0) / 1.0))
     elif osso.split(".")[0] in ("Forearm", "Hand", "Shin", "Foot", "Toe"):
         cor = mistura(PELE_ESCURA, PLACA, (0.30 - p.z) / 0.18)  # antebraços e canelas blindados
     elif osso.split(".")[0] in ("UpperArm", "Thigh"):
@@ -103,14 +104,14 @@ def pecas(cone, esfera, P, caixa=None):
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Barbatanas em chama na cabeça, varridas para trás (no lugar dos chifres do Fumarel): duas por lado.
         cone(f"BarbatanaCabeca.{lado}", "Head", (s * 0.13, -1.08, 1.05), (s * 0.34, -0.70, 1.26), 0.12,
-            FISSURA, FAISCA, 0.3)
+            FISSURA, FAISCA, 0.3, brilho=0.35)
         cone(f"BarbatanaCabeca2.{lado}", "Head", (s * 0.17, -1.04, 0.92), (s * 0.40, -0.76, 0.98), 0.08,
             FAISCA_ESCURA, FISSURA, 0.3)
         # Barbatanas nos ombros, varridas para trás e para cima.
         cone(f"BarbatanaOmbro.{lado}", "Chest", (s * 0.22, -0.52, 0.86), (s * 0.50, -0.12, 1.08), 0.14,
             FAISCA_ESCURA, FAISCA, 0.3)
         # Olhos de lagarto nas laterais da cabeça, em brasa e com pupila em fenda.
-        esfera(f"Olho.{lado}", "Head", (s * 0.165, -1.27, 0.99), 0.058, FAISCA)
+        esfera(f"Olho.{lado}", "Head", (s * 0.165, -1.27, 0.99), 0.058, FAISCA, brilho=1.0)
         esfera(f"Pupila.{lado}", "Head", (s * 0.205, -1.285, 0.993), 0.028, PRETO, (0.6, 0.45, 1.3))
         # Garras finas e longas (antebraços longos do concept): três por pata.
         for i, dx in enumerate((-0.05, 0.0, 0.05)):
@@ -125,9 +126,10 @@ def pecas(cone, esfera, P, caixa=None):
         ("Spine", -0.04, 0.89, 0.20, 0.07), ("Spine", 0.20, 0.89, 0.18, 0.065), ("Hips", 0.44, 0.92, 0.17, 0.06),
         ("Tail1", 0.80, 0.84, 0.14, 0.05), ("Tail2", 1.12, 0.74, 0.11, 0.04)]
     for i, (osso, y, z, altura, raio) in enumerate(espinhos):
-        cone(f"Espinho{i}", osso, (0, y, z - 0.03), (0, y + altura * 0.75, z + altura), raio, FAISCA_ESCURA, FISSURA, 0.35)
+        cone(f"Espinho{i}", osso, (0, y, z - 0.03), (0, y + altura * 0.75, z + altura), raio, FAISCA_ESCURA, FISSURA, 0.35,
+            brilho=0.5)
     # Faíscas na ponta da cauda: três pontas em leque.
     ponta = P["cauda5"]
     for i, (dx, dz) in enumerate(((0.0, 0.24), (0.12, 0.14), (-0.12, 0.14))):
         cone(f"Faisca{i}", "Tail5", ponta + Vector((dx * 0.2, -0.02, 0)), ponta + Vector((dx, 0.18, dz)), 0.06,
-            FAISCA_ESCURA, FAISCA)
+            FAISCA_ESCURA, FAISCA, brilho=1.0)

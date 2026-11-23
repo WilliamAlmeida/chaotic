@@ -69,7 +69,7 @@ def pecas(cone, esfera, P, caixa):
     caixa("LajeCostas", "Chest", (0, 0.40, 1.66), (0.96, 0.22, 0.86), ARENITO_ESCURO, (6, 0, 0))
     caixa("Cinta", "Spine", (0, -0.02, 1.20), (0.86, 0.78, 0.18), PEDRA_ESCURA, (0, 0, 0), ARENITO_ESCURO)
     # Núcleo denso que brilha no meio do peito, com uma moldura de pedra.
-    esfera("Nucleo", "Chest", (0, -0.49, 1.62), 0.13, NUCLEO)
+    esfera("Nucleo", "Chest", (0, -0.49, 1.62), 0.13, NUCLEO, brilho=1.0)
     caixa("MolduraNucleo", "Chest", (0, -0.47, 1.62), (0.36, 0.06, 0.36), PEDRA_ESCURA, (0, 0, 45))
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Ombros em bloco, mais altos que a cabeça: a cabeça fica embutida entre eles.
@@ -86,9 +86,10 @@ def pecas(cone, esfera, P, caixa):
         caixa(f"Pe.{lado}", f"Toe.{lado}", (s * 0.34, -0.14, 0.08), (0.38, 0.42, 0.16), PEDRA_ESCURA, (0, 0, 0),
             ARENITO_ESCURO)
         # Olhos: duas frestas do mesmo brilho do núcleo, sob uma testa de bloco.
-        esfera(f"Olho.{lado}", "Head", (s * 0.10, -0.33, 2.10), 0.045, NUCLEO, (1.4, 0.6, 0.6))
+        esfera(f"Olho.{lado}", "Head", (s * 0.10, -0.33, 2.10), 0.045, NUCLEO, (1.4, 0.6, 0.6), brilho=1.0)
         caixa(f"Testa.{lado}", "Head", (s * 0.10, -0.30, 2.20), (0.18, 0.18, 0.10), ARENITO_ESCURO, (10, 0, 0))
     # Rachaduras do núcleo: três lascas que brilham saindo do centro do peito.
     centro = Vector((0, -0.50, 1.62))
     for i, direcao in enumerate(((0.26, 0, 0.16), (-0.26, 0, 0.16), (0, 0, -0.30))):
-        cone(f"Rachadura{i}", "Chest", centro, centro + Vector(direcao), 0.03, NUCLEO, ARENITO, 0.3, segmentos=4)
+        cone(f"Rachadura{i}", "Chest", centro, centro + Vector(direcao), 0.03, NUCLEO, ARENITO, 0.3, segmentos=4,
+            brilho=1.0, ancorado=False)

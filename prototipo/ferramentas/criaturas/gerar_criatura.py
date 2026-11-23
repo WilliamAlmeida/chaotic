@@ -24,24 +24,30 @@ Espaço do Blender: X = esquerda da criatura, -Y = frente, Z = cima. O GLB sai c
 Contrato do arquivo da espécie: NOME; CORPO ("quadrupede" ou "bipede", padrão quadrupede);
 NOS = [(nome, posição, raio, pai)] com bacia, lombo, peito, cernelha, pescoco, cabeca, focinho, nariz, as quatro
 patas (ombro, cotovelo, pulso, pata_d, dedos_d; quadril, joelho, jarrete, pata_t, dedos_t, com .L e .R) e, se tiver
-cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB; pecas(cone, esfera, P, caixa) cria as peças; ANIM (opcional).
+cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB ou (cor, brilho); pecas(cone, esfera, P, caixa) cria as peças; ANIM (opcional).
+
+Brilho: cada vértice leva no alfa da cor 1 - brilho (alfa 1 = não brilha). O shader toon do jogo
+(usar_cor_vertice + forca_brilho_vertice) e o visualizador web acendem a cor onde o alfa é menor que 1. Peças e
+pintura passam o brilho por `brilho=` (0 a 1).
 Nos bípedes, "pata_d" é o punho e "jarrete" é o tornozelo (ou o calcanhar, num pé de corredor).
 """
 import importlib
 import math
 import os
+import random
 import sys
 
 import bpy
 import bmesh
 from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ESPECIE, SAIDA = sys.argv[-2], sys.argv[-1]
 especie = importlib.import_module(ESPECIE)
 FPS = 30
 NOME_COR = "Cor"
-ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, **getattr(especie, "ANIM", {})}
+ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, "corrida": "", **getattr(especie, "ANIM", {})}
 CORPO = getattr(especie, "CORPO", "quadrupede")
 
 NOS = especie.NOS
@@ -72,9 +78,9 @@ for lado in ("L", "R"):
     ]
 
 
-def linear(cor):
-    """sRGB -> linear (as cores de vértice do glTF são lineares)."""
-    return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in cor) + (1.0,)
+def linear(cor, brilho=0.0):
+    """sRGB -> linear (as cores de vértice do glTF são lineares); o alfa guarda 1 - brilho."""
+    return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in cor) + (1.0 - brilho,)
 
 
 def mistura(a, b, k):
@@ -147,7 +153,9 @@ atributo = malha_corpo.color_attributes.new(NOME_COR, "FLOAT_COLOR", "POINT")
 for v in malha_corpo.vertices:
     osso = max(v.groups, key=lambda g: g.weight).group if v.groups else -1
     osso = nome_grupo.get(osso, "")
-    atributo.data[v.index].color = linear(especie.pintar(osso, v.co, v.normal, P))
+    pintura = especie.pintar(osso, v.co, v.normal, P)
+    cor, brilho = pintura if len(pintura) == 2 else (pintura, 0.0)
+    atributo.data[v.index].color = linear(cor, brilho)
 
 # ---------------------------------------------------------------------------
 # 4. Peças rígidas (um osso cada)
@@ -167,9 +175,36 @@ def _fechar_peca(bm, nome, osso):
     pecas.append(obj)
 
 
-def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmentos=10):
-    """Cone da `base` até a `ponta`; `achatar` < 1 vira lâmina (fina no eixo X local)."""
+# Superfície real do corpo (a subdivisão encolhe a malha em relação aos raios dos nós), para ancorar as peças.
+_bvh_corpo = BVHTree.FromObject(corpo, bpy.context.evaluated_depsgraph_get())
+
+
+def ancorar(base, ponta, raio):
+    """Leva a base da peça até onde ela entra no corpo e a afunda um pouco, para não ficar solta nem vazar.
+
+    Lança um raio da ponta em direção à base: o primeiro ponto da superfície é onde a peça "nasce". Se o raio não
+    acha o corpo (peça que sai de outra peça), usa o ponto da superfície mais perto da base."""
+    direcao = (base - ponta).normalized()
+    acerto, _normal, _i, distancia = _bvh_corpo.ray_cast(ponta, direcao, (base - ponta).length + 1.0)
+    if acerto is None:
+        acerto, _normal, _i, distancia = _bvh_corpo.find_nearest(base, 0.5)
+        if acerto is None:
+            return base
+    if (acerto - ponta).length < (base - ponta).length * 0.25:
+        return base  # a ponta já está quase encostada: mantém (evita peças minúsculas)
+    return acerto + direcao * max(raio * 0.9, 0.02)
+
+
+def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmentos=10, brilho=0.0, ancorado=True):
+    """Cone da `base` até a `ponta`; `achatar` < 1 vira lâmina (fina no eixo X local).
+
+    Com `ancorado`, a base é levada até a superfície do corpo (ver ancorar) e o raio acompanha, para a parte que
+    aparece ficar com a grossura pedida."""
     base, ponta = Vector(base), Vector(ponta)
+    if ancorado:
+        nova = ancorar(base, ponta, raio)
+        raio *= max(0.6, min(1.6, (ponta - nova).length / max(1e-6, (ponta - base).length)))
+        base = nova
     eixo = ponta - base
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=segmentos, radius1=raio, radius2=raio * 0.04,
@@ -177,36 +212,53 @@ def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmen
     camada = bm.verts.layers.float_color.new(NOME_COR)
     for v in bm.verts:
         k = v.co.z / eixo.length + 0.5
-        v[camada] = linear(mistura(cor_base, cor_ponta, k))
+        v[camada] = linear(mistura(cor_base, cor_ponta, k), brilho * k)
     giro = Vector((0, 0, 1)).rotation_difference(eixo.normalized()).to_matrix().to_4x4()
     bmesh.ops.transform(bm, verts=bm.verts, matrix=Matrix.Translation((base + ponta) / 2) @ giro
         @ Matrix.Diagonal((achatar, 1.0, 1.0, 1.0)))
     _fechar_peca(bm, nome, osso)
 
 
-def esfera(nome, osso, centro, raio, cor, escala=(1.0, 1.0, 1.0), rotacao=(0.0, 0.0, 0.0)):
+def esfera(nome, osso, centro, raio, cor, escala=(1.0, 1.0, 1.0), rotacao=(0.0, 0.0, 0.0), brilho=0.0):
     """Esfera (ou elipsoide, com `escala`) girada por `rotacao` (graus, X Y Z) antes de ir para o `centro`."""
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=raio)
     camada = bm.verts.layers.float_color.new(NOME_COR)
     for v in bm.verts:
-        v[camada] = linear(cor)
+        v[camada] = linear(cor, brilho)
     giro = Euler(tuple(math.radians(g) for g in rotacao)).to_matrix().to_4x4()
     bmesh.ops.transform(bm, verts=bm.verts,
         matrix=Matrix.Translation(Vector(centro)) @ giro @ Matrix.Diagonal((*escala, 1.0)))
     _fechar_peca(bm, nome, osso)
 
 
-def caixa(nome, osso, centro, tamanho, cor, rotacao=(0.0, 0.0, 0.0), cor_topo=None):
-    """Bloco de `tamanho` (x, y, z) girado por `rotacao` (graus); `cor_topo` pinta a face de cima."""
+def caixa(nome, osso, centro, tamanho, cor, rotacao=(0.0, 0.0, 0.0), cor_topo=None, chanfro=0.0, variar=0.0,
+        brilho=0.0):
+    """Bloco de `tamanho` (x, y, z) girado por `rotacao` (graus).
+
+    `cor_topo` pinta a face de cima; `chanfro` (metros) corta as arestas; `variar` (0 a 1) dá um tom um pouco
+    diferente a cada face (de cima mais claro, de baixo mais escuro), para o bloco não parecer liso."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
-    camada = bm.verts.layers.float_color.new(NOME_COR)
-    for v in bm.verts:
-        v[camada] = linear(cor_topo if (cor_topo and v.co.z > 0) else cor)
     giro = Euler(tuple(math.radians(g) for g in rotacao)).to_matrix().to_4x4()
     bmesh.ops.transform(bm, verts=bm.verts,
         matrix=Matrix.Translation(Vector(centro)) @ giro @ Matrix.Diagonal((*tamanho, 1.0)))
+    if chanfro > 0:
+        bmesh.ops.bevel(bm, geom=list(bm.verts) + list(bm.edges), offset=chanfro, segments=1, affect="EDGES",
+            profile=0.5)
+    # Cada face com os próprios vértices, para poder ter cor própria.
+    bmesh.ops.split_edges(bm, edges=list(bm.edges))
+    camada = bm.verts.layers.float_color.new(NOME_COR)
+    sorteio = random.Random(nome)
+    cima = (giro.to_3x3() @ Vector((0, 0, 1))).normalized()
+    for face in bm.faces:
+        face.normal_update()
+        altura = face.normal.dot(cima)
+        tom = cor_topo if (cor_topo and altura > 0.7) else cor
+        fator = 1.0 + variar * (0.18 * altura + sorteio.uniform(-0.10, 0.10))
+        tom = tuple(max(0.0, min(1.0, c * fator)) for c in tom)
+        for v in face.verts:
+            v[camada] = linear(tom, brilho)
     _fechar_peca(bm, nome, osso)
     for poligono in pecas[-1].data.polygons:
         poligono.use_smooth = False  # bloco de pedra: arestas duras
@@ -512,16 +564,44 @@ def b_andar(t, amp=1.0, inclinacao=4.0):
         "Foot.R": [(X, -10 * amp * s)], "Foot.L": [(X, 10 * amp * s)],
         "UpperArm.R": [(X, 22 * amp * s), (Y, 8)], "UpperArm.L": [(X, -22 * amp * s), (Y, -8)],
         "Forearm.R": [(X, -18 * amp)], "Forearm.L": [(X, -18 * amp)],
-        "Spine": [(Z, 5 * amp * s * ANIM["ondulacao"])], "Chest": [(X, -inclinacao), (Z, -6 * amp * s * ANIM["ondulacao"])],
+        "Spine": [(Z, 5 * amp * s * ANIM["ondulacao"])], "Chest": [(X, inclinacao), (Z, -6 * amp * s * ANIM["ondulacao"])],
         "Hips_loc": (0, 0, 0.025 * amp * abs(math.cos(f))),
     }, cauda(f, 12 * amp, 4))
 
 
 def b_correr(t):
+    if ANIM["corrida"] == "avestruz":
+        return b_passada_avestruz(t, 1.0)
     base = b_andar(t, 1.65, 14.0)
     base["Forearm.R"] = [(X, -75)]
     base["Forearm.L"] = [(X, -75)]
     return base
+
+
+def _perna_avestruz(lado, f, amp):
+    """Uma perna de pé de corredor (joelho para a frente, calcanhar alto): a coxa quase parada, a canela e o pé fazem
+    a passada, e os dedos dobram ao sair do chão."""
+    s, recolher = math.sin(f), max(0.0, math.sin(f + 1.4))
+    return {f"Thigh.{lado}": [(X, -14 * amp * s)],
+        f"Shin.{lado}": [(X, -26 * amp * s - 30 * amp * recolher)],
+        f"Foot.{lado}": [(X, 55 * amp * recolher)],
+        f"Toe.{lado}": [(X, -45 * amp * max(0.0, math.sin(f + 1.0)))]}
+
+
+def b_passada_avestruz(t, amp):
+    f = t * math.tau
+    voo = abs(math.sin(f))
+    return mescla(_perna_avestruz("R", f, amp), _perna_avestruz("L", f + math.pi, amp), {
+        "Spine": [(X, 10 * amp)], "Chest": [(X, 4 * amp), (Z, 3 * math.sin(f))],
+        "Neck": [(X, -14 * amp + 6 * amp * math.sin(2 * f))], "Head": [(X, -6 * amp * math.sin(2 * f))],
+        "UpperArm.R": [(X, 25), (Y, -6)], "UpperArm.L": [(X, 25), (Y, 6)],
+        "Forearm.R": [(X, -80)], "Forearm.L": [(X, -80)],
+        "Hips_loc": (0, 0, (0.06 * voo - 0.03) * amp),
+    }, cauda(f, 5, -4))
+
+
+def b_andar_avestruz(t):
+    return b_passada_avestruz(t, 0.55)
 
 
 def b_atacar(t):
@@ -548,17 +628,21 @@ def b_conjurar(t):
     return mescla({
         "UpperArm.R": [(X, -80 * k), (Y, 15 * k)], "UpperArm.L": [(X, -80 * k), (Y, -15 * k)],
         "Forearm.R": [(X, -10 * k)], "Forearm.L": [(X, -10 * k)],
-        "Chest": [(X, -8 * k)], "Thigh.R": [(X, -12 * k)], "Thigh.L": [(X, 12 * k)],
+        "Chest": [(X, 6 * k)], "Thigh.R": [(X, -12 * k)], "Thigh.L": [(X, 12 * k)],
     }, cauda(t * math.tau, 15, 8))
 
 
 def b_investida(t):
+    # Arrancada com o ombro na frente: tronco bem inclinado para a frente, cabeça erguida olhando o alvo, braços
+    # puxados para trás e pernas em passada longa, com um pulso rápido.
     p = math.sin(t * math.tau)
     return mescla({
-        "Chest": [(X, -30)], "Spine": [(X, -15)], "Head": [(X, 20)],
-        "UpperArm.R": [(X, 50 + 8 * p), (Y, 25)], "UpperArm.L": [(X, 50 - 8 * p), (Y, -25)],
-        "Thigh.R": [(X, -45 - 8 * p)], "Shin.R": [(X, 60)], "Thigh.L": [(X, 30 + 8 * p)], "Shin.L": [(X, 40)],
-    }, cauda(t * math.tau, 4, -10))
+        "Spine": [(X, 18)], "Chest": [(X, 22), (Z, 6 * p)], "Neck": [(X, -18)], "Head": [(X, -12)],
+        "UpperArm.R": [(X, 40 + 10 * p), (Y, 12)], "UpperArm.L": [(X, 40 - 10 * p), (Y, -12)],
+        "Forearm.R": [(X, -50)], "Forearm.L": [(X, -50)],
+        "Thigh.R": [(X, -50 - 10 * p)], "Shin.R": [(X, 55)], "Thigh.L": [(X, 25 + 10 * p)], "Shin.L": [(X, 35)],
+        "Hips_loc": (0, 0, -0.08),
+    }, cauda(t * math.tau, 4, -6))
 
 
 def b_salto(t):
@@ -566,18 +650,20 @@ def b_salto(t):
     return mescla({
         "Thigh.R": [(X, -70 * k)], "Thigh.L": [(X, -70 * k)], "Shin.R": [(X, 100 * k)], "Shin.L": [(X, 100 * k)],
         "UpperArm.R": [(X, -95 * k), (Y, 20)], "UpperArm.L": [(X, -95 * k), (Y, -20)],
-        "Chest": [(X, -15 * k)],
+        "Chest": [(X, 10 * k)],
     }, cauda(t * math.tau, 20, 15))
 
 
 def b_esquiva(t):
+    # Abaixa e tomba o corpo para o lado, com os braços protegendo o rosto (sem inclinar para trás).
     k = math.sin(t * math.pi)
     return mescla({
-        "Spine": [(X, -25 * k)], "Chest": [(X, -20 * k)],
-        "Thigh.R": [(X, -50 * k)], "Thigh.L": [(X, -50 * k)], "Shin.R": [(X, 80 * k)], "Shin.L": [(X, 80 * k)],
-        "UpperArm.R": [(X, -40 * k)], "UpperArm.L": [(X, -40 * k)],
-        "Hips_loc": (0, 0, -0.25 * k),
-    }, cauda(0, 0, -10 * k))
+        "Hips": [(Y, 14 * k)], "Spine": [(X, 12 * k), (Y, 10 * k)], "Chest": [(X, 14 * k)], "Head": [(X, -10 * k)],
+        "Thigh.R": [(X, -35 * k)], "Thigh.L": [(X, -20 * k), (Y, -12 * k)], "Shin.R": [(X, 55 * k)], "Shin.L": [(X, 35 * k)],
+        "UpperArm.R": [(X, -55 * k), (Y, 20 * k)], "UpperArm.L": [(X, -55 * k), (Y, -20 * k)],
+        "Forearm.R": [(X, -70 * k)], "Forearm.L": [(X, -70 * k)],
+        "Hips_loc": (0.06 * k, 0, -0.16 * k),
+    }, cauda(0, 0, -8 * k))
 
 
 def b_cantar(t):
@@ -585,14 +671,14 @@ def b_cantar(t):
     return mescla({
         "UpperArm.R": [(Y, 95), (X, -25 - 10 * math.sin(f))], "UpperArm.L": [(Y, -95), (X, -25 + 10 * math.sin(f))],
         "Forearm.R": [(X, -25)], "Forearm.L": [(X, -25)],
-        "Chest": [(X, 8), (Z, 6 * math.sin(f))], "Head": [(X, -12)],
+        "Chest": [(X, -6), (Z, 6 * math.sin(f))], "Head": [(X, -12)],
     }, cauda(f, 16, 12))
 
 
 def b_dano(t):
     k = math.sin(t * math.pi)
     return mescla({
-        "Chest": [(X, 22 * k)], "Head": [(X, 18 * k)], "Spine": [(X, 10 * k)],
+        "Chest": [(X, -18 * k)], "Head": [(X, -14 * k)], "Spine": [(X, -8 * k)],
         "UpperArm.R": [(Y, 30 * k)], "UpperArm.L": [(Y, -30 * k)],
     }, cauda(0, 0, 20 * k))
 
@@ -619,7 +705,8 @@ def b_derrota(t):
 
 if CORPO == "bipede":
     ANIMACOES = [
-        ("parado", 60, b_parado), ("andar", 30, b_andar), ("correr", 18, b_correr),
+        ("parado", 60, b_parado), ("andar", 30, b_andar_avestruz if ANIM["corrida"] == "avestruz" else b_andar),
+        ("correr", 16 if ANIM["corrida"] == "avestruz" else 18, b_correr),
         ("atacar", 18, b_atacar), ("conjurar", 21, b_conjurar), ("investida", 12, b_investida),
         ("salto", 24, b_salto), ("esquiva", 9, b_esquiva), ("cantar", 36, b_cantar),
         ("dano", 12, b_dano), ("atordoado", 30, b_atordoado), ("derrota", 36, b_derrota),

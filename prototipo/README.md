@@ -95,9 +95,11 @@ Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opç�
 
 - `CORPO`: `"quadrupede"` (padrão) ou `"bipede"`, que escolhe o conjunto de animações;
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);
-- `pintar()`: a cor de cada vértice, pela região do corpo;
-- `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera` e `caixa`);
-- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico).
+- `pintar()`: a cor de cada vértice, pela região do corpo (ou `(cor, brilho)` para o que acende);
+- `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera` e `caixa`, com chanfro e um tom por face). Os cones nascem da superfície real do corpo (a subdivisão encolhe a malha), para não ficarem soltos nem vazarem; todas as peças aceitam `brilho`;
+- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico e, nos bípedes, `corrida: "avestruz"` para pernas de corredor).
+
+O que brilha (fissuras, núcleos, olhos) vai no alfa da cor de vértice (alfa = 1 - brilho); o shader `toon` acende essas partes com `forca_brilho_vertice`, que o `ModeloGlb` liga, e o visualizador web faz o mesmo.
 
 Para uma espécie nova: copie o arquivo de uma espécie parecida, gere o GLB, importe no Godot e rode as duas ferramentas da cena:
 

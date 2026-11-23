@@ -83,6 +83,7 @@
     </div>
     <label class="caixa"><input id="girar" type="checkbox"> Girar sozinho</label>
     <label class="caixa"><input id="toon" type="checkbox" checked> Sombra em faixas (como no jogo)</label>
+    <label class="caixa"><input id="brilho" type="checkbox" checked> Brilho (fissuras, núcleos, olhos)</label>
     <label class="caixa"><input id="ossos" type="checkbox"> Mostrar esqueleto</label>
     <label class="caixa"><input id="arame" type="checkbox"> Mostrar malha (arame)</label>
     <label class="caixa"><input id="chao" type="checkbox" checked> Mostrar chão</label>
@@ -136,13 +137,22 @@ function mostrarErro(texto) {
   el("erro").style.display = texto ? "flex" : "none";
 }
 
+// O alfa da cor de vértice guarda 1 - brilho (mesma regra do shader toon do jogo, forca_brilho_vertice).
+const FORCA_BRILHO = 1.8;
+function acenderBrilho(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>",
+    "#include <emissivemap_fragment>\n#ifdef USE_COLOR_ALPHA\ntotalEmissiveRadiance += vColor.rgb * (1.0 - vColor.a) * "
+    + FORCA_BRILHO.toFixed(2) + ";\n#endif");
+}
+
 function aplicarMaterial() {
-  const toon = el("toon").checked, arame = el("arame").checked;
+  const toon = el("toon").checked, arame = el("arame").checked, brilho = el("brilho").checked;
   for (const malha of malhas) {
     const temCor = !!malha.geometry.attributes.color;
     const base = { vertexColors: temCor, color: temCor ? "#ffffff" : "#8a8894", wireframe: arame };
     malha.material = toon ? new THREE.MeshToonMaterial({ ...base, gradientMap: faixas })
       : new THREE.MeshStandardMaterial({ ...base, roughness: 0.75 });
+    if (brilho) malha.material.onBeforeCompile = acenderBrilho;
   }
 }
 
@@ -260,6 +270,7 @@ el("repetir").addEventListener("change", (e) => {
 });
 el("toon").addEventListener("change", aplicarMaterial);
 el("arame").addEventListener("change", aplicarMaterial);
+el("brilho").addEventListener("change", aplicarMaterial);
 el("ossos").addEventListener("change", (e) => { if (esqueleto) esqueleto.visible = e.target.checked; });
 el("chao").addEventListener("change", (e) => { grade.visible = e.target.checked; });
 el("girar").addEventListener("change", (e) => { controles.autoRotate = e.target.checked; });

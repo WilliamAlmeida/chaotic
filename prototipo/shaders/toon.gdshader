@@ -16,12 +16,18 @@ uniform float forca_emissao = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 // Modelos importados (ex.: GLB riggado) trazem a pintura nas cores de vértice.
 uniform bool usar_cor_vertice = false;
+// Com usar_cor_vertice: o alfa da cor de vértice guarda 1 - brilho, e as partes que brilham (fissuras, núcleos,
+// olhos) acendem com esta força. Quem grava o alfa: ferramentas/criaturas/gerar_criatura.py.
+uniform float forca_brilho_vertice : hint_range(0.0, 4.0) = 0.0;
 
 void fragment() {
 	// A cor de vértice do glTF chega convertida para linear duas vezes; desfaz uma.
 	vec3 base = usar_cor_vertice ? cor.rgb * pow(COLOR.rgb, vec3(1.0 / 2.2)) : cor.rgb;
 	ALBEDO = mix(base, vec3(1.0), flash);
 	EMISSION = emissao.rgb * forca_emissao + vec3(flash * 0.6);
+	// Sem desvio: sem cor de vértice o fator é 0 (o alfa padrão de COLOR é 1, que também dá 0).
+	float brilho_vertice = float(usar_cor_vertice) * (1.0 - COLOR.a);
+	EMISSION += base * brilho_vertice * forca_brilho_vertice;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

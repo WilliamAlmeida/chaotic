@@ -96,7 +96,7 @@ def _altura_casco(x, y):
 def pecas(cone, esfera, P, caixa=None):
     # Casco: cúpula larga sobre o dorso, com a borda turquesa saindo por baixo.
     esfera("Casco", "Spine", CENTRO_CASCO, RAIO_CASCO, CASCO, ESCALA_CASCO)
-    esfera("BordaCasco", "Spine", (0, 0.02, 0.93), 0.98, TURQUESA, (0.87, 1.02, 0.17))
+    esfera("BordaCasco", "Spine", (0, 0.02, 0.93), 0.98, TURQUESA, (0.87, 1.02, 0.17), brilho=0.8)
     # Placas mais claras no alto do casco: uma no meio e um anel de seis.
     esfera("PlacaCasco0", "Spine", (0, 0.02, 1.48), 0.30, CASCO_CLARO, (1.0, 1.1, 0.22))
     for i, (x, y, z, giro_x, giro_y) in enumerate(((0.40, -0.30, 1.34, 12, 28), (-0.40, -0.30, 1.34, 12, -28),
@@ -111,9 +111,9 @@ def pecas(cone, esfera, P, caixa=None):
         # Ombreiras: placas largas que cobrem o alto das patas da frente.
         esfera(f"Ombreira.{lado}", f"UpperArm.{lado}", (s * 0.56, -0.50, 0.66), 0.26, CASCO, (0.9, 1.0, 0.45), (0, -30 * s, 0))
         esfera(f"BordaOmbreira.{lado}", f"UpperArm.{lado}", (s * 0.56, -0.50, 0.62), 0.27, TURQUESA, (0.92, 1.02, 0.16),
-            (0, -30 * s, 0))
+            (0, -30 * s, 0), brilho=0.8)
         # Olhos pequenos e brilhantes, de bicho do fundo do mar.
-        esfera(f"Olho.{lado}", "Head", (s * 0.17, -1.33, 0.98), 0.05, TURQUESA)
+        esfera(f"Olho.{lado}", "Head", (s * 0.17, -1.33, 0.98), 0.05, TURQUESA, brilho=1.0)
         esfera(f"Pupila.{lado}", "Head", (s * 0.19, -1.37, 0.985), 0.024, PRETO)
         # Unhas grossas: três por pata.
         for i, dx in enumerate((-0.08, 0.0, 0.08)):
@@ -125,4 +125,4 @@ def pecas(cone, esfera, P, caixa=None):
                 segmentos=6)
     # Elmo: placa do casco que cobre o alto da cabeça, com borda turquesa.
     esfera("Elmo", "Head", (0, -1.18, 1.08), 0.27, CASCO, (0.95, 1.15, 0.45), (-12, 0, 0))
-    esfera("BordaElmo", "Head", (0, -1.18, 1.04), 0.28, TURQUESA, (0.97, 1.17, 0.16), (-12, 0, 0))
+    esfera("BordaElmo", "Head", (0, -1.18, 1.04), 0.28, TURQUESA, (0.97, 1.17, 0.16), (-12, 0, 0), brilho=0.8)

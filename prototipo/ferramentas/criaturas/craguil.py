@@ -78,7 +78,7 @@ def pintar(osso, p, n, P):
         elif n.z > 0.5:
             cor = mistura(PEDRA, PEDRA_ESCURA, (n.z - 0.5) / 0.3)  # dorso escuro sob as placas
         if -0.2 < n.z < 0.55 and _rachadura(p):
-            cor = AMBAR
+            return AMBAR, 1.0
     elif osso == "Head":
         if n.z < -0.3:
             cor = mistura(PEDRA, PEDRA_CLARA, (-n.z - 0.3) / 0.4)  # queixo claro
@@ -89,7 +89,7 @@ def pintar(osso, p, n, P):
     elif base in ("Forearm", "Hand", "Shin", "Foot", "Toe", "UpperArm", "Thigh"):
         cor = mistura(PEDRA, PEDRA_ESCURA, (0.40 - p.z) / 0.25)
         if base in ("UpperArm", "Thigh") and _rachadura(p):
-            cor = AMBAR
+            return AMBAR, 1.0
     return cor
 
 
@@ -104,18 +104,19 @@ def pecas(cone, esfera, P, caixa=None):
         osso = "Neck" if y < -0.7 else _osso_do_dorso(y)
         esfera(f"PlacaDorso{i}", osso, (0, y, z), raio, PLACA if i % 2 else PLACA_CLARA, (1.25, 1.0, 0.26), (-22, 0, 0))
         # Brilho âmbar saindo por baixo de cada placa (o calor entre as placas).
-        esfera(f"BrilhoDorso{i}", osso, (0, y + 0.03, z - 0.05), raio * 1.04, AMBAR, (1.18, 1.0, 0.18), (-22, 0, 0))
+        esfera(f"BrilhoDorso{i}", osso, (0, y + 0.03, z - 0.05), raio * 1.04, AMBAR, (1.18, 1.0, 0.18), (-22, 0, 0),
+            brilho=1.0)
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Placas laterais nos ombros e nas ancas: alongadas, deitadas para fora e para trás, com brilho por baixo.
         for nome, osso, centro, raio in (("PlacaOmbro", "Chest", (s * 0.36, -0.46, 1.10), 0.21),
                 ("PlacaAnca", "Hips", (s * 0.31, 0.38, 1.04), 0.18)):
             esfera(f"{nome}.{lado}", osso, centro, raio, PLACA, (0.22, 1.45, 0.62), (-18, -48 * s, 0))
             esfera(f"Brilho{nome}.{lado}", osso, (centro[0] - s * 0.02, centro[1] + 0.03, centro[2] - 0.03), raio * 1.03,
-                AMBAR, (0.16, 1.38, 0.58), (-18, -48 * s, 0))
+                AMBAR, (0.16, 1.38, 0.58), (-18, -48 * s, 0), brilho=1.0)
         # Chifres de pedra apontados para a frente, saindo da testa.
         cone(f"Chifre.{lado}", "Head", (s * 0.12, -1.10, 1.28), (s * 0.20, -1.50, 1.36), 0.075, CHIFRE, AMBAR_CLARO)
         # Olhos âmbar, fundos sob a testa.
-        esfera(f"Olho.{lado}", "Head", (s * 0.15, -1.22, 1.16), 0.052, AMBAR)
+        esfera(f"Olho.{lado}", "Head", (s * 0.15, -1.22, 1.16), 0.052, AMBAR, brilho=1.0)
         esfera(f"Pupila.{lado}", "Head", (s * 0.165, -1.262, 1.162), 0.026, PRETO, (0.7, 0.6, 1.0))
         # Garras curtas e grossas de pedra: três por pata.
         for i, dx in enumerate((-0.06, 0.0, 0.06)):
@@ -132,4 +133,4 @@ def pecas(cone, esfera, P, caixa=None):
     esfera("Clava", "Tail5", ponta + Vector((0, 0.06, 0)), 0.16, PLACA, (1.0, 1.3, 0.85))
     for i, (dx, dz) in enumerate(((0.12, 0.08), (-0.12, 0.08))):
         cone(f"EspinhoClava{i}", "Tail5", ponta + Vector((dx * 0.5, 0.08, dz * 0.5)), ponta + Vector((dx * 1.6, 0.14, dz * 1.8)),
-            0.04, CHIFRE, AMBAR)
+            0.04, CHIFRE, AMBAR, brilho=0.6)

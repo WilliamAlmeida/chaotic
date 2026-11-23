@@ -9,6 +9,8 @@ extends ModeloMonstro
 const DURACAO_ACOES := {"basico": 0.35, "projetil": 0.4, "area": 0.75, "investida": Lutador.DURACAO_INVESTIDA, "salto": 0.9}
 const PARAM_ESTADO := &"parameters/estado/transition_request"
 const PARAM_VELOCIDADE := &"parameters/velocidade/scale"
+## Força do brilho das partes marcadas no alfa da cor de vértice (gerar_criatura.py).
+const FORCA_BRILHO := 1.8
 const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "conjurar", "investida": "investida", "salto": "salto"}
 
 @export var arvore: AnimationTree
@@ -24,7 +26,10 @@ func _ready() -> void:
 	for no in find_children("*", "MeshInstance3D", true, false):
 		var malha := no as MeshInstance3D
 		if malha.material_override == null:
-			malha.material_override = Efeitos.material_toon(Color.WHITE, 0.0, true, 2.0, true)
+			var material := Efeitos.material_toon(Color.WHITE, 0.0, true, 2.0, true)
+			# O alfa da cor de vértice marca o que brilha (fissuras, núcleos, olhos); ver toon.gdshader.
+			material.set_shader_parameter(&"forca_brilho_vertice", FORCA_BRILHO)
+			malha.material_override = material
 	super()
 
 

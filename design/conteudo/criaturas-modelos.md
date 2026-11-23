@@ -109,8 +109,8 @@ decisão.
 | Modelo hoje | **GLB com esqueleto (feito).** Tartaruga-guardiã baixa e larga, pele azul-acinzentada com ventre claro em sulcos. O casco é a silhueta: cúpula azul-escura com borda turquesa fina, sete placas mais claras e cracas no alto. Ombreiras de casco nas patas da frente, elmo de casco na cabeça, olhos turquesa, patas curtas e grossas com unhas e cauda curta. Cerca de 4.200 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/abissarca.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de tanque: tronco firme, cauda baixa e, no Cântico, só ergue a frente (o casco não deixa sentar). Folhas de poses em `production/qa/evidence/abissarca-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** a borda turquesa brilhar (emissão) e o casco ser um osso próprio, para a criatura se
-  recolher dentro dele.
+- **Ainda falta no modelo:** o casco ser um osso próprio, para a criatura se recolher dentro dele. (A borda
+  turquesa e os olhos já brilham.)
 - **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Âncora Viva* usa o salto genérico e a *Maré
   Baixa* usa o rugido (conjurar); o ideal é recolher no casco, saltar pesado e afundar no chão com onda, e cravar as
   patas e puxar a água em volta. A passiva pede uma pose de "fincar os pés" ao ser empurrada.
@@ -167,8 +167,8 @@ decisão.
 | Modelo hoje | **GLB com esqueleto (feito).** Lagarto baixo e comprido, pele vermelho-laranja, placas de carvão no dorso com fissuras de brasa, barriga clara, patas abertas para os lados com antebraços e canelas escuros, barbatanas em chama na cabeça e nos ombros, oito espinhos na coluna, olhos de lagarto nas laterais e cauda longa com anéis de carvão e três faíscas na ponta. Cerca de 3.900 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/cindravil.py`. |
 | Animações | As mesmas 12 do Fumarel, com estilo de lagarto: o tronco ondula para os lados ao andar e correr, a cauda fica mais baixa e, no Cântico, ele ergue o peito em vez de sentar. Folhas de poses em `production/qa/evidence/cindravil-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** as fissuras e as faíscas brilharem de verdade (emissão) e um rastro de faíscas na cauda
-  ao correr (partículas).
+- **Ainda falta no modelo:** um rastro de faíscas na cauda ao correr (partículas). (As fissuras, as faíscas e os
+  olhos já brilham.)
 - **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Rajada de Fagulhas* usa o rugido genérico
   (conjurar) e o *Risco Incandescente* usa a investida; o ideal é abrir a boca e cuspir em leque, e correr em
   zigue-zague deixando rastro. A esquiva da passiva pode soltar faísca.
@@ -206,8 +206,8 @@ decisão.
 | Modelo hoje | **GLB com esqueleto (feito).** Quadrúpede atarracado (cão de briga/rinoceronte) cor de arenito, peito mais alto que a bacia e patas grossas e retas. Sete placas escuras sobrepostas como telhas no dorso e placas alongadas nos ombros e nas ancas, todas com brilho âmbar por baixo; rachaduras âmbar nas laterais. Dois chifres de pedra para a frente e um no focinho, olhos âmbar fundos, garras curtas e cauda curta com clava de pedra e dois espinhos. Cerca de 4.300 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/craguil.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de cão de briga: tronco quase sem ondular, cauda curta e baixa, senta no Cântico. Folhas de poses em `production/qa/evidence/craguil-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** o brilho âmbar acender de verdade (emissão) e as placas serem ossos próprios, para se
-  mexerem.
+- **Ainda falta no modelo:** as placas serem ossos próprios, para se mexerem. (O brilho âmbar entre as placas, as
+  rachaduras e os olhos já acendem.)
 - **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Lasca Veloz* e o *Abalo de Placas* usam o
   rugido genérico (conjurar); o ideal é arrancar uma placa do dorso e arremessar, e eriçar as placas e bater no chão.
   Placas que se mexem dariam uma boa reação a dano.
@@ -246,8 +246,9 @@ decisão.
 | Animações | As 12 do jogo: parado, andar (trote), correr (galope), atacar (garra direita), conjurar (rugido), investida (arrancada baixa), salto (bote), esquiva, cantar (senta e uiva), dano, atordoado e derrota (tomba de lado). Folhas de poses em `production/qa/evidence/fumarel-glb-2026-11-23/`. |
 | Equipamento | Preso nos ombros (direito e esquerdo) e no peito, em vez das mãos. |
 
-- **Ainda falta no modelo:** pelagem de fumaça (partículas no dorso), garras e olhos que acendem de verdade (emissão)
-  à noite, o período favorito dela, e mais definição no rosto e nas juntas das patas.
+- **Ainda falta no modelo:** pelagem de fumaça (partículas no dorso), o brilho dos olhos e das garras ficar mais forte
+  à noite, o período favorito dela, e mais definição no rosto e nas juntas das patas. (Olhos, garras, cristas e a
+  chama da cauda já brilham.)
 - **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Garra Cinzenta* usa o clipe genérico de
   investida e o *Bote na Fumaça* usa o de salto; o ideal é a Garra terminar num arranhão e o Bote sumir numa nuvem,
   aparecer no alto e cair. Faltam também os clipes do mundo (farejar, alerta, dormir). Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
@@ -344,9 +345,9 @@ decisão.
 | Animações | As 12 do esqueleto de bípede (as mesmas do Talhuno): passada de corredor, soco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/sirocal-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** os véus serem ossos próprios, para esvoaçarem com o vento.
-- **Ainda falta nas animações:** uma corrida própria de pernas de avestruz (hoje é a passada de bípede genérica, mais
-  larga) e clipes por habilidade: no *Dardo de Siroco*, girar e lançar um redemoinho; no *Passo de Vendaval*, passos
-  de vento com mudança de direção no meio. O ciclo de corrida é o que mais aparece nela.
+- **Ainda falta nas animações:** clipes por habilidade: no *Dardo de Siroco*, girar e lançar um redemoinho; no
+  *Passo de Vendaval*, passos de vento com mudança de direção no meio. (O andar e a corrida já são de pernas de
+  avestruz: a canela e o pé fazem a passada, com o tronco firme e os braços dobrados.)
 
 ### Talhuno · Rocha · Pedra
 
@@ -362,8 +363,13 @@ decisão.
 | Modelo hoje | **GLB com esqueleto (feito).** Gigante bípede de corpo de pedra em faixas (como arenito) coberto de blocos de arestas duras: placa no peito, laje nas costas, cinta na cintura, ombros-bloco mais altos que a cabeça (a cabeça fica afundada entre eles), antebraços e punhos enormes, joelheiras e pés de bloco. Núcleo que brilha no meio do peito com três rachaduras e olhos em fresta do mesmo brilho. Cerca de 2.100 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
 | Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** o núcleo brilhar de verdade (emissão) e só quando a passiva vale (no chão); mais variação
-  de tom entre os blocos; o retrato da HUD enquadra mais os ombros que o rosto.
+- **Ainda falta no modelo:** o núcleo brilhar só quando a passiva vale (no chão). O núcleo, as rachaduras e os olhos
+  já brilham, e o retrato da HUD foi corrigido (enquadrava acima da cabeça).
+- **Versão 2 em avaliação:** `prototipo/ferramentas/criaturas/talhuno_v2.py` gera `modelos/talhuno_v2/talhuno_v2.glb`
+  (cerca de 6.500 vértices) para comparar no visualizador web: lajes de arenito empilhadas e desalinhadas, blocos
+  chanfrados com um tom por face, rosto à mostra (testa, maçãs, queixo e fresta dos olhos acesa), antebraços em dois
+  blocos, nós dos dedos, pernas blindadas, núcleo âmbar numa moldura e cristais âmbar nas costas e no ombro. Ela ainda
+  não está no jogo: se for a escolhida, vira o `talhuno.py`.
 - **Ainda falta nas animações:** clipes por habilidade. No *Avanço do Monólito*, inclinar o corpo inteiro e avançar
   como bloco; no *Pilar Erguido*, bater no chão e erguer uma coluna. Os passos pesados podem ter tremor de câmera.
 
@@ -401,6 +407,13 @@ como pede o `game-concept.md`:
 | Voador (ave) | Aerisca |
 | Serpente alada | Cinzalar |
 | Místico / construto flutuante | Miralume, Nacarim, Pirocanto, Prismolito |
+
+## Plano
+
+1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (6 prontas em 2026-11-23).
+2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
+   todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
+   fichas acima, em "Ainda falta nas animações".
 
 ## Perguntas em aberto
 

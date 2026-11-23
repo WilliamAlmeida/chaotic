@@ -66,6 +66,7 @@ def pintar(osso, p, n, P):
     elif osso.startswith("Tail"):
         cor = mistura(CINZA, CARVAO, (int(osso[4]) - 1) / 2.0)
         cor = mistura(cor, BRASA_ESCURA, (p.z - 1.45) / 0.22)  # a ponta esquenta
+        return cor, max(0.0, min(1.0, (p.z - 1.55) / 0.15))
     elif osso.split(".")[0] in ("Forearm", "Hand", "Shin", "Foot", "Toe", "UpperArm", "Thigh"):
         cor = mistura(CINZA, CARVAO, (0.42 - p.z) / 0.22)  # "meias" de carvão
     return cor
@@ -74,11 +75,13 @@ def pintar(osso, p, n, P):
 def pecas(cone, esfera, P, caixa=None):
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Chifres curvados para trás, no lugar das orelhas.
-        cone(f"Chifre.{lado}", "Head", (s * 0.17, -1.12, 1.64), (s * 0.29, -0.82, 2.00), 0.085, BRASA, BRASA_CLARA)
+        cone(f"Chifre.{lado}", "Head", (s * 0.17, -1.12, 1.64), (s * 0.29, -0.82, 2.00), 0.085, BRASA, BRASA_CLARA,
+            brilho=0.3)
         # Lâminas de brasa nos ombros (as "barbatanas" do Fumarel de primitivas).
-        cone(f"LaminaOmbro.{lado}", "Chest", (s * 0.24, -0.60, 1.24), (s * 0.50, -0.16, 1.70), 0.17, BRASA, BRASA_CLARA, 0.35)
+        cone(f"LaminaOmbro.{lado}", "Chest", (s * 0.24, -0.60, 1.24), (s * 0.50, -0.16, 1.70), 0.17, BRASA, BRASA_CLARA, 0.35,
+            brilho=0.35)
         # Olhos em brasa, com pupila em fenda.
-        esfera(f"Olho.{lado}", "Head", (s * 0.165, -1.385, 1.50), 0.072, BRASA_CLARA)
+        esfera(f"Olho.{lado}", "Head", (s * 0.165, -1.385, 1.50), 0.072, BRASA_CLARA, brilho=1.0)
         esfera(f"Pupila.{lado}", "Head", (s * 0.180, -1.443, 1.503), 0.034, PRETO, (0.45, 0.6, 1.25))
         # Tufos de pelo nas bochechas.
         cone(f"Tufo.{lado}", "Head", (s * 0.22, -1.22, 1.34), (s * 0.44, -1.06, 1.26), 0.09, CINZA, CARVAO, 0.5)
@@ -86,14 +89,14 @@ def pecas(cone, esfera, P, caixa=None):
         for i, dx in enumerate((-0.055, 0.0, 0.055)):
             d = P[f"dedos_d.{lado}"] + Vector((dx, -0.05, -0.01))
             cone(f"GarraD{i}.{lado}", f"Hand.{lado}", d, d + Vector((dx * 0.3, -0.10, -0.045)), 0.022, BRASA, BRASA_CLARA,
-                segmentos=6)
+                segmentos=6, brilho=0.6)
             t = P[f"dedos_t.{lado}"] + Vector((dx, -0.05, -0.01))
             cone(f"GarraT{i}.{lado}", f"Toe.{lado}", t, t + Vector((dx * 0.3, -0.09, -0.045)), 0.020, BRASA, BRASA_CLARA,
-                segmentos=6)
+                segmentos=6, brilho=0.6)
     # Cristas de brasa no dorso, cada vez menores.
-    cone("Crista1", "Chest", (0, -0.50, 1.30), (0, -0.22, 1.66), 0.12, BRASA_ESCURA, BRASA, 0.3)
-    cone("Crista2", "Spine", (0, -0.10, 1.20), (0, 0.12, 1.46), 0.10, BRASA_ESCURA, BRASA, 0.3)
-    cone("Crista3", "Hips", (0, 0.26, 1.22), (0, 0.44, 1.42), 0.08, BRASA_ESCURA, BRASA, 0.3)
+    cone("Crista1", "Chest", (0, -0.50, 1.30), (0, -0.22, 1.66), 0.12, BRASA_ESCURA, BRASA, 0.3, brilho=0.5)
+    cone("Crista2", "Spine", (0, -0.10, 1.20), (0, 0.12, 1.46), 0.10, BRASA_ESCURA, BRASA, 0.3, brilho=0.5)
+    cone("Crista3", "Hips", (0, 0.26, 1.22), (0, 0.44, 1.42), 0.08, BRASA_ESCURA, BRASA, 0.3, brilho=0.5)
     # Chama na ponta da cauda.
     cone("ChamaCauda", "Tail5", P["cauda5"] + Vector((0, 0.02, -0.05)), P["cauda5"] + Vector((0, -0.12, 0.38)), 0.11,
-        BRASA, BRASA_CLARA)
+        BRASA, BRASA_CLARA, brilho=1.0)
