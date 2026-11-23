@@ -2,13 +2,14 @@
 Escreve a cena de uma criatura com modelo GLB (raiz ModeloGlb) e marca os clipes de loop no .import.
 
 Uso (Python do Windows ou do WSL, sem Blender), a partir de prototipo/:
-    python ferramentas/quadrupedes/criar_cena_glb.py <id> [--escala 0.88] [--distancia 1.0] [--altura 1.0]
+    python ferramentas/criaturas/criar_cena_glb.py <id> [--corpo bipede] [--escala 0.88] [--distancia 1.0] [--altura 1.0]
 
 Gera cenas/monstros/<id>.tscn com:
   - a malha modelos/<id>/<id>.glb girada 180° (a frente do GLB é +Z; a do jogo é -Z) e na escala pedida;
   - a AnimationTree que o ModeloGlb espera (Transition "estado" com os 12 clipes e TimeScale "velocidade");
-  - os encaixes do equipamento (BoneAttachment3D nos ombros e no peito, com um Marker3D cada).
-A posição dos encaixes depende do esqueleto: ajuste-a depois com ferramentas/quadrupedes/ajustar_encaixes.gd.
+  - os encaixes do equipamento (BoneAttachment3D nas mãos, ou nos ombros de um quadrúpede, e no peito, com um
+    Marker3D cada).
+A posição dos encaixes depende do esqueleto: ajuste-a depois com ferramentas/criaturas/ajustar_encaixes.tscn.
 O .import do GLB precisa existir (rode `godot --headless --path . --import` antes) para os loops serem marcados.
 """
 import argparse
@@ -18,12 +19,16 @@ import os
 CLIPES = ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
     "atordoado", "derrota"]
 LOOPS = ["parado", "andar", "correr", "cantar", "atordoado", "investida"]
-# Os quadrúpedes não têm mãos: o equipamento de mão vai nos ombros.
-ENCAIXES = [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
-    ("OssoPeito", "EncaixePeito", "Chest")]
+# Os quadrúpedes não têm mãos: o equipamento de mão vai nos ombros. Nos bípedes, vai nas mãos.
+ENCAIXES = {
+    "quadrupede": [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
+        ("OssoPeito", "EncaixePeito", "Chest")],
+    "bipede": [("OssoMaoDir", "EncaixeMaoDir", "Hand.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "Hand.L"),
+        ("OssoPeito", "EncaixePeito", "Chest")],
+}
 
 
-def cena(id_, escala, distancia, altura):
+def cena(id_, escala, distancia, altura, corpo="quadrupede"):
     nome = id_.capitalize()
     t = ('[gd_scene format=3]\n\n'
         '[ext_resource type="Script" path="res://scripts/modelos/modelo_glb.gd" id="1_glb"]\n'
@@ -53,7 +58,7 @@ def cena(id_, escala, distancia, altura):
         f'distancia_retrato = {distancia}\naltura_retrato = {altura}\n\n'
         '[node name="Malha" parent="." instance=ExtResource("2_malha")]\n'
         f'transform = Transform3D(-{escala}, 0, 0, 0, {escala}, 0, 0, 0, -{escala}, 0, 0, 0)\n\n')
-    for osso, encaixe, nome_osso in ENCAIXES:
+    for osso, encaixe, nome_osso in ENCAIXES[corpo]:
         t += (f'[node name="{osso}" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]\n'
             f'bone_name = "{nome_osso}"\n\n'
             f'[node name="{encaixe}" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/{osso}"]\n\n')
@@ -79,12 +84,13 @@ def marcar_loops(caminho):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("id")
+    ap.add_argument("--corpo", choices=sorted(ENCAIXES), default="quadrupede")
     ap.add_argument("--escala", type=float, default=0.88)
     ap.add_argument("--distancia", type=float, default=1.0)
     ap.add_argument("--altura", type=float, default=1.0)
     a = ap.parse_args()
     destino = f"cenas/monstros/{a.id}.tscn"
-    io.open(destino, "w", encoding="utf-8", newline="\n").write(cena(a.id, a.escala, a.distancia, a.altura))
+    io.open(destino, "w", encoding="utf-8", newline="\n").write(cena(a.id, a.escala, a.distancia, a.altura, a.corpo))
     print("cena:", destino)
     importar = f"modelos/{a.id}/{a.id}.glb.import"
     if os.path.exists(importar):

@@ -71,7 +71,7 @@ def pintar(osso, p, n, P):
     return cor
 
 
-def pecas(cone, esfera, P):
+def pecas(cone, esfera, P, caixa=None):
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Chifres curvados para trás, no lugar das orelhas.
         cone(f"Chifre.{lado}", "Head", (s * 0.17, -1.12, 1.64), (s * 0.29, -0.82, 2.00), 0.085, BRASA, BRASA_CLARA)

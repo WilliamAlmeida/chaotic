@@ -97,7 +97,7 @@ def _osso_do_dorso(y):
     return "Chest" if y < -0.2 else ("Spine" if y < 0.24 else "Hips")
 
 
-def pecas(cone, esfera, P):
+def pecas(cone, esfera, P, caixa=None):
     # Placas do dorso, sobrepostas como telhas (cada uma inclinada para trás), da nuca até a bacia.
     for i, (y, z, raio) in enumerate(((-0.80, 1.34, 0.20), (-0.60, 1.40, 0.25), (-0.38, 1.38, 0.27),
             (-0.14, 1.27, 0.26), (0.10, 1.24, 0.25), (0.32, 1.22, 0.24), (0.52, 1.17, 0.20))):

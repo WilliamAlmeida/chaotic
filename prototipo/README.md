@@ -89,28 +89,29 @@ Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele te
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
-### Quadrúpedes gerados por script (Fumarel, Cindravil, Craguil, Abissarca)
+### Criaturas geradas por script (Fumarel, Cindravil, Craguil, Abissarca, Talhuno, Sirocal)
 
-`ferramentas/quadrupedes/gerar_quadrupede.py <especie> <saida.glb>` cria um quadrúpede inteiro (malha, pintura, esqueleto com 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo; cada espécie tem o seu (`fumarel.py`, `cindravil.py`, `craguil.py`, `abissarca.py`) com:
+`ferramentas/criaturas/gerar_criatura.py <especie> <saida.glb>` cria uma criatura inteira (malha, pintura, esqueleto com até 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo, com um conjunto de animações para quadrúpedes e outro para bípedes; cada espécie tem o seu arquivo (`fumarel.py`, `cindravil.py`, `craguil.py`, `abissarca.py`, `talhuno.py`, `sirocal.py`) com:
 
-- `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, cauda e as quatro patas);
+- `CORPO`: `"quadrupede"` (padrão) ou `"bipede"`, que escolhe o conjunto de animações;
+- `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);
 - `pintar()`: a cor de cada vértice, pela região do corpo;
-- `pecas()`: chifres, barbatanas, garras, olhos e outras peças rígidas;
+- `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera` e `caixa`);
 - `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico).
 
 Para uma espécie nova: copie o arquivo de uma espécie parecida, gere o GLB, importe no Godot e rode as duas ferramentas da cena:
 
 ```bash
-python ferramentas/quadrupedes/criar_cena_glb.py cindravil --escala 0.8 --distancia 1.1 --altura 0.62
-godot --headless --path prototipo res://ferramentas/quadrupedes/ajustar_encaixes.tscn -- --id=cindravil
+python ferramentas/criaturas/criar_cena_glb.py cindravil --escala 0.8 --distancia 1.1 --altura 0.62
+godot --headless --path prototipo res://ferramentas/criaturas/ajustar_encaixes.tscn -- --id=cindravil
 ```
 
-A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nos ombros e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
+Para um bípede, passe `--corpo bipede` às duas (na segunda, `--corpo=bipede`). A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nas mãos, ou nos ombros de um quadrúpede, e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
 
 O `bpy` do PyPI hoje só existe para Python 3.13. Nesta máquina ele está num ambiente do WSL (`~/.venvs/bpy`, criado com `uv venv --python 3.13` e `uv pip install bpy numpy pillow`):
 
 ```bash
-wsl -d Ubuntu-22.04 -- bash -lc 'cd /mnt/c/wamp/www/claude/projects/chaotic/prototipo && ~/.venvs/bpy/bin/python ferramentas/quadrupedes/gerar_quadrupede.py cindravil modelos/cindravil/cindravil.glb'
+wsl -d Ubuntu-22.04 -- bash -lc 'cd /mnt/c/wamp/www/claude/projects/chaotic/prototipo && ~/.venvs/bpy/bin/python ferramentas/criaturas/gerar_criatura.py cindravil modelos/cindravil/cindravil.glb'
 godot --headless --path prototipo --import
 ```
 

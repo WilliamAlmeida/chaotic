@@ -1,10 +1,11 @@
 """
-Gera um quadrúpede inteiro por script: malha, pintura por cores de vértice, esqueleto de quadrúpede (24 ossos),
-pesos e as 12 animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie
-ficam num arquivo próprio nesta pasta (fumarel.py, cindravil.py...); esqueleto e animações são compartilhados.
+Gera uma criatura inteira por script: malha, pintura por cores de vértice, esqueleto (até 24 ossos), pesos e as 12
+animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie ficam num
+arquivo próprio nesta pasta (fumarel.py, talhuno.py...); esqueleto e animações são compartilhados por tipo de corpo
+(CORPO = "quadrupede" ou "bipede" no arquivo da espécie).
 
 Uso (Blender como módulo Python: `pip install bpy`, Python 3.13):
-    python gerar_quadrupede.py <especie> <saida.glb>
+    python gerar_criatura.py <especie> <saida.glb>
 
 Como é feito:
   1. Corpo: um "esqueleto de pele" (vértices com raio ligados por arestas) vira malha pelo modificador Skin
@@ -20,8 +21,11 @@ Como é feito:
 Espaço do Blender: X = esquerda da criatura, -Y = frente, Z = cima. O GLB sai com Y para cima e a frente em
 +Z; a cena do Godot gira a malha 180° (a frente do jogo é -Z). Design: design/conteudo/criaturas-modelos.md.
 
-Contrato do arquivo da espécie: NOME; NOS = [(nome, posição, raio, pai)] com os nós da tabela NOS_OBRIGATORIOS;
-pintar(osso, p, n, P) -> cor sRGB; pecas(cone, esfera, P) cria as peças; ANIM (opcional).
+Contrato do arquivo da espécie: NOME; CORPO ("quadrupede" ou "bipede", padrão quadrupede);
+NOS = [(nome, posição, raio, pai)] com bacia, lombo, peito, cernelha, pescoco, cabeca, focinho, nariz, as quatro
+patas (ombro, cotovelo, pulso, pata_d, dedos_d; quadril, joelho, jarrete, pata_t, dedos_t, com .L e .R) e, se tiver
+cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB; pecas(cone, esfera, P, caixa) cria as peças; ANIM (opcional).
+Nos bípedes, "pata_d" é o punho e "jarrete" é o tornozelo (ou o calcanhar, num pé de corredor).
 """
 import importlib
 import math
@@ -38,11 +42,13 @@ especie = importlib.import_module(ESPECIE)
 FPS = 30
 NOME_COR = "Cor"
 ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, **getattr(especie, "ANIM", {})}
+CORPO = getattr(especie, "CORPO", "quadrupede")
 
 NOS = especie.NOS
 P = {nome: Vector(pos) for nome, pos, _r, _pai in NOS}
-# Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m de altura (o Fumarel).
-ALTURA = P["bacia"].z / 0.95
+# Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m (o Fumarel) ou a 1,0 m (os bípedes).
+ALTURA = P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
+N_CAUDA = sum(1 for nome in P if nome.startswith("cauda")) - 1  # -1: sem cauda
 
 
 # (osso, nó da cabeça, nó da ponta, osso pai)
@@ -52,12 +58,8 @@ OSSOS = [
     ("Chest", "peito", "cernelha", "Spine"),
     ("Neck", "cernelha", "pescoco", "Chest"),
     ("Head", "pescoco", "focinho", "Neck"),
-    ("Tail1", "cauda0", "cauda1", "Hips"),
-    ("Tail2", "cauda1", "cauda2", "Tail1"),
-    ("Tail3", "cauda2", "cauda3", "Tail2"),
-    ("Tail4", "cauda3", "cauda4", "Tail3"),
-    ("Tail5", "cauda4", "cauda5", "Tail4"),
 ]
+OSSOS += [(f"Tail{i}", f"cauda{i - 1}", f"cauda{i}", "Hips" if i == 1 else f"Tail{i - 1}") for i in range(1, N_CAUDA + 1)]
 for lado in ("L", "R"):
     OSSOS += [
         (f"UpperArm.{lado}", f"ombro.{lado}", f"cotovelo.{lado}", "Chest"),
@@ -68,7 +70,6 @@ for lado in ("L", "R"):
         (f"Foot.{lado}", f"jarrete.{lado}", f"pata_t.{lado}", f"Shin.{lado}"),
         (f"Toe.{lado}", f"pata_t.{lado}", f"dedos_t.{lado}", f"Foot.{lado}"),
     ]
-N_CAUDA = 5
 
 
 def linear(cor):
@@ -196,7 +197,22 @@ def esfera(nome, osso, centro, raio, cor, escala=(1.0, 1.0, 1.0), rotacao=(0.0, 
     _fechar_peca(bm, nome, osso)
 
 
-especie.pecas(cone, esfera, P)
+def caixa(nome, osso, centro, tamanho, cor, rotacao=(0.0, 0.0, 0.0), cor_topo=None):
+    """Bloco de `tamanho` (x, y, z) girado por `rotacao` (graus); `cor_topo` pinta a face de cima."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    camada = bm.verts.layers.float_color.new(NOME_COR)
+    for v in bm.verts:
+        v[camada] = linear(cor_topo if (cor_topo and v.co.z > 0) else cor)
+    giro = Euler(tuple(math.radians(g) for g in rotacao)).to_matrix().to_4x4()
+    bmesh.ops.transform(bm, verts=bm.verts,
+        matrix=Matrix.Translation(Vector(centro)) @ giro @ Matrix.Diagonal((*tamanho, 1.0)))
+    _fechar_peca(bm, nome, osso)
+    for poligono in pecas[-1].data.polygons:
+        poligono.use_smooth = False  # bloco de pedra: arestas duras
+
+
+especie.pecas(cone, esfera, P, caixa)
 
 bpy.ops.object.select_all(action="DESELECT")
 for peca in pecas:
@@ -234,6 +250,8 @@ def chave(acao_poses, quadro):
         pb.rotation_quaternion = Quaternion()
         pb.location = Vector()
     for nome, rotacoes in acao_poses.items():
+        if nome != "Hips_loc" and nome not in pose.bones:
+            continue  # osso que esta espécie não tem (cauda)
         if nome == "Hips_loc":
             rest = pose.bones["Hips"].bone.matrix_local.to_3x3()
             pose.bones["Hips"].location = rest.inverted() @ (Vector(rotacoes) * ALTURA)
@@ -471,12 +489,148 @@ def derrota(t):
     }, cauda(0, 0, -20 * k))
 
 
-ANIMACOES = [
-    ("parado", 60, parado), ("andar", 30, andar), ("correr", 16, correr),
-    ("atacar", 18, atacar), ("conjurar", 21, conjurar), ("investida", 12, investida),
-    ("salto", 27, salto), ("esquiva", 9, esquiva), ("cantar", 36, cantar),
-    ("dano", 12, dano), ("atordoado", 30, atordoado), ("derrota", 36, derrota),
-]
+# --- Bípedes ---------------------------------------------------------------
+# Mesmos eixos dos quadrúpedes. Vieram do rig humanoide antigo (ferramentas/riggar_modelo.py); "Hips_loc" aqui é
+# o deslocamento do corpo no espaço do esqueleto (z = para cima).
+def b_parado(t):
+    s = math.sin(t * math.tau)
+    return mescla({
+        "Chest": [(X, 2.0 * s)], "Head": [(X, -1.5 * s), (Z, 3 * math.sin(t * math.tau + 1))],
+        "UpperArm.R": [(Y, 3 + 2 * s)], "UpperArm.L": [(Y, -3 - 2 * s)],
+        "Forearm.R": [(X, -8)], "Forearm.L": [(X, -8)],
+        "Hips_loc": (0, 0, 0.006 * s),
+    }, cauda(t * math.tau, 8, 6))
+
+
+def b_andar(t, amp=1.0, inclinacao=4.0):
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla({
+        "Thigh.R": [(X, -28 * amp * s)], "Thigh.L": [(X, 28 * amp * s)],
+        "Shin.R": [(X, 35 * amp * max(0.0, math.sin(f + 1.2)))],
+        "Shin.L": [(X, 35 * amp * max(0.0, math.sin(f + 1.2 + math.pi)))],
+        "Foot.R": [(X, -10 * amp * s)], "Foot.L": [(X, 10 * amp * s)],
+        "UpperArm.R": [(X, 22 * amp * s), (Y, 8)], "UpperArm.L": [(X, -22 * amp * s), (Y, -8)],
+        "Forearm.R": [(X, -18 * amp)], "Forearm.L": [(X, -18 * amp)],
+        "Spine": [(Z, 5 * amp * s * ANIM["ondulacao"])], "Chest": [(X, -inclinacao), (Z, -6 * amp * s * ANIM["ondulacao"])],
+        "Hips_loc": (0, 0, 0.025 * amp * abs(math.cos(f))),
+    }, cauda(f, 12 * amp, 4))
+
+
+def b_correr(t):
+    base = b_andar(t, 1.65, 14.0)
+    base["Forearm.R"] = [(X, -75)]
+    base["Forearm.L"] = [(X, -75)]
+    return base
+
+
+def b_atacar(t):
+    # Golpe: arma o braço direito (0-0.35), desce na diagonal (0.35-0.6), volta (0.6-1).
+    if t < 0.35:
+        k = suave(t / 0.35)
+        ang_braco, giro = -110 * k, 25 * k
+    elif t < 0.6:
+        k = suave((t - 0.35) / 0.25)
+        ang_braco, giro = -110 + 160 * k, 25 - 55 * k
+    else:
+        k = suave((t - 0.6) / 0.4)
+        ang_braco, giro = 50 * (1 - k), -30 * (1 - k)
+    return mescla({
+        "UpperArm.R": [(X, ang_braco), (Y, 20)], "Forearm.R": [(X, -30)],
+        "Chest": [(Z, giro)], "Spine": [(Z, giro * 0.4)],
+        "Thigh.R": [(X, 15)], "Thigh.L": [(X, -15)], "Shin.L": [(X, 20)],
+    }, cauda(t * math.tau, 18, 6))
+
+
+def b_conjurar(t):
+    # Os dois braços se estendem à frente (projéteis e golpes de área).
+    k = math.sin(min(t / 0.6, 1.0) * math.pi * 0.5) if t < 0.6 else 1 - (t - 0.6) / 0.4
+    return mescla({
+        "UpperArm.R": [(X, -80 * k), (Y, 15 * k)], "UpperArm.L": [(X, -80 * k), (Y, -15 * k)],
+        "Forearm.R": [(X, -10 * k)], "Forearm.L": [(X, -10 * k)],
+        "Chest": [(X, -8 * k)], "Thigh.R": [(X, -12 * k)], "Thigh.L": [(X, 12 * k)],
+    }, cauda(t * math.tau, 15, 8))
+
+
+def b_investida(t):
+    p = math.sin(t * math.tau)
+    return mescla({
+        "Chest": [(X, -30)], "Spine": [(X, -15)], "Head": [(X, 20)],
+        "UpperArm.R": [(X, 50 + 8 * p), (Y, 25)], "UpperArm.L": [(X, 50 - 8 * p), (Y, -25)],
+        "Thigh.R": [(X, -45 - 8 * p)], "Shin.R": [(X, 60)], "Thigh.L": [(X, 30 + 8 * p)], "Shin.L": [(X, 40)],
+    }, cauda(t * math.tau, 4, -10))
+
+
+def b_salto(t):
+    k = math.sin(t * math.pi)
+    return mescla({
+        "Thigh.R": [(X, -70 * k)], "Thigh.L": [(X, -70 * k)], "Shin.R": [(X, 100 * k)], "Shin.L": [(X, 100 * k)],
+        "UpperArm.R": [(X, -95 * k), (Y, 20)], "UpperArm.L": [(X, -95 * k), (Y, -20)],
+        "Chest": [(X, -15 * k)],
+    }, cauda(t * math.tau, 20, 15))
+
+
+def b_esquiva(t):
+    k = math.sin(t * math.pi)
+    return mescla({
+        "Spine": [(X, -25 * k)], "Chest": [(X, -20 * k)],
+        "Thigh.R": [(X, -50 * k)], "Thigh.L": [(X, -50 * k)], "Shin.R": [(X, 80 * k)], "Shin.L": [(X, 80 * k)],
+        "UpperArm.R": [(X, -40 * k)], "UpperArm.L": [(X, -40 * k)],
+        "Hips_loc": (0, 0, -0.25 * k),
+    }, cauda(0, 0, -10 * k))
+
+
+def b_cantar(t):
+    f = t * math.tau
+    return mescla({
+        "UpperArm.R": [(Y, 95), (X, -25 - 10 * math.sin(f))], "UpperArm.L": [(Y, -95), (X, -25 + 10 * math.sin(f))],
+        "Forearm.R": [(X, -25)], "Forearm.L": [(X, -25)],
+        "Chest": [(X, 8), (Z, 6 * math.sin(f))], "Head": [(X, -12)],
+    }, cauda(f, 16, 12))
+
+
+def b_dano(t):
+    k = math.sin(t * math.pi)
+    return mescla({
+        "Chest": [(X, 22 * k)], "Head": [(X, 18 * k)], "Spine": [(X, 10 * k)],
+        "UpperArm.R": [(Y, 30 * k)], "UpperArm.L": [(Y, -30 * k)],
+    }, cauda(0, 0, 20 * k))
+
+
+def b_atordoado(t):
+    f = t * math.tau
+    return mescla({
+        "Head": [(Z, 18 * math.sin(f)), (X, 15)], "Chest": [(X, 15), (Y, 8 * math.sin(f))],
+        "UpperArm.R": [(Y, 10)], "UpperArm.L": [(Y, -10)], "Forearm.R": [(X, -5)], "Forearm.L": [(X, -5)],
+    }, cauda(f, 5, -10))
+
+
+def b_derrota(t):
+    # Tomba de lado e fica (de lado funciona com tronco ereto ou inclinado, e com ou sem cauda).
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return mescla({
+        "Hips": [(Y, 84 * k)], "Spine": [(Z, -8 * k)], "Neck": [(X, 15 * k)], "Head": [(Z, -15 * k)],
+        "UpperArm.R": [(Y, 50 * k)], "UpperArm.L": [(X, -30 * k)], "Forearm.L": [(X, -40 * k)],
+        "Thigh.R": [(X, -35 * k)], "Thigh.L": [(X, -15 * k)], "Shin.R": [(X, 45 * k)], "Shin.L": [(X, 25 * k)],
+        "Hips_loc": (0, 0, -0.60 * k),
+    }, cauda(0, 0, -10 * k))
+
+
+if CORPO == "bipede":
+    ANIMACOES = [
+        ("parado", 60, b_parado), ("andar", 30, b_andar), ("correr", 18, b_correr),
+        ("atacar", 18, b_atacar), ("conjurar", 21, b_conjurar), ("investida", 12, b_investida),
+        ("salto", 24, b_salto), ("esquiva", 9, b_esquiva), ("cantar", 36, b_cantar),
+        ("dano", 12, b_dano), ("atordoado", 30, b_atordoado), ("derrota", 36, b_derrota),
+    ]
+else:
+    ANIMACOES = [
+        ("parado", 60, parado), ("andar", 30, andar), ("correr", 16, correr),
+        ("atacar", 18, atacar), ("conjurar", 21, conjurar), ("investida", 12, investida),
+        ("salto", 27, salto), ("esquiva", 9, esquiva), ("cantar", 36, cantar),
+        ("dano", 12, dano), ("atordoado", 30, atordoado), ("derrota", 36, derrota),
+    ]
 cena.render.fps = FPS
 for nome, quadros, funcao in ANIMACOES:
     criar_acao(nome, quadros, funcao)

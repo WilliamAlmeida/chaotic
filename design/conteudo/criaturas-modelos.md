@@ -1,8 +1,8 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. os quatro quadrúpedes (Fumarel,
-Cindravil, Craguil e Abissarca) já têm o modelo novo (GLB com esqueleto, 2026-11-23); as outras 11 criaturas
-continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. seis criaturas já têm o modelo novo
+(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca) e dois bípedes
+(Talhuno e Sirocal). As outras 9 continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -35,8 +35,8 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
 
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
-  | **Bípede ágil** | `agil` | Aerisca, Cinzalar, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
-  | **Bloco robusto** | `robusto` | Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
+  | **Bípede ágil** | `agil` | Aerisca, Cinzalar, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
+  | **Bloco robusto** | `robusto` | Braseonte, Dunamonte | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
   | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
 - **Animação procedural** (`ModeloMonstro.animar`):
@@ -50,10 +50,10 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) já estão nesse caminho. Os
-  quadrúpedes saem de `prototipo/ferramentas/quadrupedes/gerar_quadrupede.py`, que é compartilhado (malha, esqueleto
-  de 24 ossos e as 12 animações); cada espécie tem um arquivo próprio nessa pasta com o corpo, a pintura, as peças e
-  o estilo de movimento.
+  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) e dois bípedes
+  (**Talhuno** e **Sirocal**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
+  que é compartilhado (malha, esqueleto de até 24 ossos e um conjunto de 12 animações por tipo de corpo); cada espécie
+  tem um arquivo próprio nessa pasta com o tipo de corpo, a forma, a pintura, as peças e o estilo de movimento.
 
 ### Problemas que aparecem nas imagens
 
@@ -106,7 +106,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 35 / 86 / 58 / 82 / 318 |
 | Habilidades inatas | **Âncora Viva** (salto, 19) · **Maré Baixa** (área, 15) |
 | Passiva | **Lastro Abissal**: empurrões sofridos têm a distância reduzida pela metade. |
-| Modelo hoje | **GLB com esqueleto (feito).** Tartaruga-guardiã baixa e larga, pele azul-acinzentada com ventre claro em sulcos. O casco é a silhueta: cúpula azul-escura com borda turquesa fina, sete placas mais claras e cracas no alto. Ombreiras de casco nas patas da frente, elmo de casco na cabeça, olhos turquesa, patas curtas e grossas com unhas e cauda curta. Cerca de 4.200 vértices. Arquivo da espécie: `prototipo/ferramentas/quadrupedes/abissarca.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Tartaruga-guardiã baixa e larga, pele azul-acinzentada com ventre claro em sulcos. O casco é a silhueta: cúpula azul-escura com borda turquesa fina, sete placas mais claras e cracas no alto. Ombreiras de casco nas patas da frente, elmo de casco na cabeça, olhos turquesa, patas curtas e grossas com unhas e cauda curta. Cerca de 4.200 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/abissarca.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de tanque: tronco firme, cauda baixa e, no Cântico, só ergue a frente (o casco não deixa sentar). Folhas de poses em `production/qa/evidence/abissarca-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** a borda turquesa brilhar (emissão) e o casco ser um osso próprio, para a criatura se
@@ -164,7 +164,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 92 / 48 / 40 / 72 / 265 |
 | Habilidades inatas | **Rajada de Fagulhas** (projétil, 7) · **Risco Incandescente** (investida, 9) |
 | Passiva | **Rastro Quente**: depois de esquivar, a próxima carta de projétil recarrega 20% mais rápido. |
-| Modelo hoje | **GLB com esqueleto (feito).** Lagarto baixo e comprido, pele vermelho-laranja, placas de carvão no dorso com fissuras de brasa, barriga clara, patas abertas para os lados com antebraços e canelas escuros, barbatanas em chama na cabeça e nos ombros, oito espinhos na coluna, olhos de lagarto nas laterais e cauda longa com anéis de carvão e três faíscas na ponta. Cerca de 3.900 vértices. Arquivo da espécie: `prototipo/ferramentas/quadrupedes/cindravil.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Lagarto baixo e comprido, pele vermelho-laranja, placas de carvão no dorso com fissuras de brasa, barriga clara, patas abertas para os lados com antebraços e canelas escuros, barbatanas em chama na cabeça e nos ombros, oito espinhos na coluna, olhos de lagarto nas laterais e cauda longa com anéis de carvão e três faíscas na ponta. Cerca de 3.900 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/cindravil.py`. |
 | Animações | As mesmas 12 do Fumarel, com estilo de lagarto: o tronco ondula para os lados ao andar e correr, a cauda fica mais baixa e, no Cântico, ele ergue o peito em vez de sentar. Folhas de poses em `production/qa/evidence/cindravil-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** as fissuras e as faíscas brilharem de verdade (emissão) e um rastro de faíscas na cauda
@@ -203,7 +203,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 78 / 68 / 52 / 64 / 275 |
 | Habilidades inatas | **Lasca Veloz** (projétil, 8) · **Abalo de Placas** (área, 9) |
 | Passiva | **Impulso de Lasca**: depois de acertar uma investida, ganha velocidade por 2 s. |
-| Modelo hoje | **GLB com esqueleto (feito).** Quadrúpede atarracado (cão de briga/rinoceronte) cor de arenito, peito mais alto que a bacia e patas grossas e retas. Sete placas escuras sobrepostas como telhas no dorso e placas alongadas nos ombros e nas ancas, todas com brilho âmbar por baixo; rachaduras âmbar nas laterais. Dois chifres de pedra para a frente e um no focinho, olhos âmbar fundos, garras curtas e cauda curta com clava de pedra e dois espinhos. Cerca de 4.300 vértices. Arquivo da espécie: `prototipo/ferramentas/quadrupedes/craguil.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Quadrúpede atarracado (cão de briga/rinoceronte) cor de arenito, peito mais alto que a bacia e patas grossas e retas. Sete placas escuras sobrepostas como telhas no dorso e placas alongadas nos ombros e nas ancas, todas com brilho âmbar por baixo; rachaduras âmbar nas laterais. Dois chifres de pedra para a frente e um no focinho, olhos âmbar fundos, garras curtas e cauda curta com clava de pedra e dois espinhos. Cerca de 4.300 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/craguil.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de cão de briga: tronco quase sem ondular, cauda curta e baixa, senta no Cântico. Folhas de poses em `production/qa/evidence/craguil-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** o brilho âmbar acender de verdade (emissão) e as placas serem ossos próprios, para se
@@ -340,13 +340,13 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 94 / 42 / 58 / 66 / 242 |
 | Habilidades inatas | **Dardo de Siroco** (projétil, 7) · **Passo de Vendaval** (investida, 10) |
 | Passiva | **Passo sem Rastro**: depois de 2 s em velocidade máxima, o próximo ataque sofre menos interrupção. |
-| Modelo hoje | Bípede ágil amarelo com crista, ombreiras e cauda; igual à Aerisca, sem as asas. |
-| Corpo proposto | **Bípede corredor** digitígrado (pernas longas de avestruz/lebre), tronco inclinado. |
+| Modelo hoje | **GLB com esqueleto (feito).** Bípede corredor muito magro, dourado com peito e garganta claros, tronco inclinado para a frente e pernas longas de avestruz (joelho para a frente, calcanhar alto atrás) com três garras. Crista aerodinâmica e dois pares de véus varridos para trás na cabeça, tiras de armadura clara nas costas, ombros e coxas, olhos grandes e cauda longa e fina com penacho. Cerca de 4.600 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/sirocal.py`. |
+| Animações | As 12 do esqueleto de bípede (as mesmas do Talhuno): passada de corredor, soco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/sirocal-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** pernas longas, orelhas ou véus que esvoaçam com o vento e cor de areia mais clara que a
-  Aerisca, para não se confundirem.
-- **Animações das habilidades:** *Dardo de Siroco*: gira e lança um redemoinho. *Passo de Vendaval*: dá passos de
-  vento com mudança de direção no meio. O ciclo de corrida é o que mais aparece nela.
+- **Ainda falta no modelo:** os véus serem ossos próprios, para esvoaçarem com o vento.
+- **Ainda falta nas animações:** uma corrida própria de pernas de avestruz (hoje é a passada de bípede genérica, mais
+  larga) e clipes por habilidade: no *Dardo de Siroco*, girar e lançar um redemoinho; no *Passo de Vendaval*, passos
+  de vento com mudança de direção no meio. O ciclo de corrida é o que mais aparece nela.
 
 ### Talhuno · Rocha · Pedra
 
@@ -359,13 +359,13 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 32 / 94 / 46 / 80 / 320 |
 | Habilidades inatas | **Avanço do Monólito** (investida, 16) · **Pilar Erguido** (área, 14) |
 | Passiva | **Núcleo Pesado**: no chão e sem saltar, recebe 15% menos dano de investidas. |
-| Modelo hoje | Bloco robusto cinza-marrom com ombreiras e punhos em caixa; é o mais "caixa" de todos. |
-| Corpo proposto | **Bípede monolítico**: tronco em monólito alto, cabeça pequena afundada e núcleo visível no peito. |
+| Modelo hoje | **GLB com esqueleto (feito).** Gigante bípede de corpo de pedra em faixas (como arenito) coberto de blocos de arestas duras: placa no peito, laje nas costas, cinta na cintura, ombros-bloco mais altos que a cabeça (a cabeça fica afundada entre eles), antebraços e punhos enormes, joelheiras e pés de bloco. Núcleo que brilha no meio do peito com três rachaduras e olhos em fresta do mesmo brilho. Cerca de 2.100 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
+| Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** blocos de pedra desalinhados, sem pescoço, e núcleo que brilha quando a passiva vale (no
-  chão).
-- **Animações das habilidades:** *Avanço do Monólito*: inclina o corpo inteiro e avança como bloco. *Pilar Erguido*:
-  bate no chão e ergue uma coluna. Os passos pesados podem ter tremor de câmera.
+- **Ainda falta no modelo:** o núcleo brilhar de verdade (emissão) e só quando a passiva vale (no chão); mais variação
+  de tom entre os blocos; o retrato da HUD enquadra mais os ombros que o rosto.
+- **Ainda falta nas animações:** clipes por habilidade. No *Avanço do Monólito*, inclinar o corpo inteiro e avançar
+  como bloco; no *Pilar Erguido*, bater no chão e erguer uma coluna. Os passos pesados podem ter tremor de câmera.
 
 ### Velamar · Marés · Maré + Tempestade
 
@@ -410,4 +410,6 @@ como pede o `game-concept.md`:
 3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, depois Cindravil, Craguil e Abissarca:
    os quatro quadrúpedes estão feitos.
 4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
-   `ferramentas/quadrupedes/gerar_quadrupede.py`, com um arquivo por espécie.
+   `ferramentas/criaturas/gerar_criatura.py`, com um arquivo por espécie, e passou a fazer bípedes também (Talhuno e
+   Sirocal). Faltam os esqueletos de ave (Aerisca), serpente alada (Cinzalar) e místico flutuante (Miralume, Nacarim,
+   Pirocanto e Prismolito), além dos bípedes Braseonte, Dunamonte e Velamar.

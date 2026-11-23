@@ -99,7 +99,7 @@ def pintar(osso, p, n, P):
     return cor
 
 
-def pecas(cone, esfera, P):
+def pecas(cone, esfera, P, caixa=None):
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Barbatanas em chama na cabeça, varridas para trás (no lugar dos chifres do Fumarel): duas por lado.
         cone(f"BarbatanaCabeca.{lado}", "Head", (s * 0.13, -1.08, 1.05), (s * 0.34, -0.70, 1.26), 0.12,
