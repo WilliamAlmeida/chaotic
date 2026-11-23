@@ -1,0 +1,135 @@
+"""Craguil: predador de placas minerais, quadrúpede compacto e musculoso (Rocha, Pedra + Brasa).
+
+Concept (docs/design-teralume.md §2): chifres de pedra para a frente, placas minerais em camadas, rachaduras âmbar e
+patas fortes. Ficha: design/conteudo/criaturas-modelos.md.
+Silhueta pensada para não confundir com os outros quadrúpedes: atarracado como um cão de briga ou um rinoceronte,
+peito mais alto que a bacia, patas retas sob o corpo, placas sobrepostas no dorso como telhas e cauda curta que
+termina numa clava de pedra.
+"""
+import math
+
+from mathutils import Vector
+
+NOME = "Craguil"
+
+# Paleta (sRGB). O arenito é a cor do Craguil de primitivas (MonstroDados.cor); o âmbar, a cor_detalhe dele.
+PEDRA = (0.64, 0.52, 0.36)
+PEDRA_ESCURA = (0.36, 0.29, 0.21)
+PEDRA_CLARA = (0.82, 0.71, 0.53)
+PLACA = (0.27, 0.25, 0.26)
+PLACA_CLARA = (0.36, 0.33, 0.33)
+CHIFRE = (0.86, 0.78, 0.60)
+AMBAR = (1.00, 0.66, 0.22)
+AMBAR_CLARO = (1.00, 0.86, 0.50)
+PRETO = (0.06, 0.04, 0.03)
+
+# Cão de briga: tronco quase sem ondular, cauda curta e baixa; senta no Cântico.
+ANIM = {"ondulacao": 0.7, "erguer_cauda": 0.5, "sentar": 1.0}
+
+NOS = [
+    ("bacia", (0, 0.42, 0.90), 0.32, None),
+    ("lombo", (0, 0.02, 0.94), 0.31, "bacia"),
+    ("peito", (0, -0.38, 0.97), 0.41, "lombo"),
+    ("cernelha", (0, -0.64, 1.07), 0.35, "peito"),
+    ("pescoco", (0, -0.86, 1.10), 0.28, "cernelha"),
+    ("cabeca", (0, -1.06, 1.10), 0.27, "pescoco"),
+    ("focinho", (0, -1.30, 1.00), 0.19, "cabeca"),
+    ("nariz", (0, -1.45, 0.94), 0.13, "focinho"),
+    ("cauda0", (0, 0.72, 0.96), 0.15, "bacia"),
+    ("cauda1", (0, 0.92, 0.98), 0.12, "cauda0"),
+    ("cauda2", (0, 1.10, 0.97), 0.10, "cauda1"),
+    ("cauda3", (0, 1.26, 0.93), 0.09, "cauda2"),
+    ("cauda4", (0, 1.38, 0.88), 0.085, "cauda3"),
+    ("cauda5", (0, 1.48, 0.82), 0.08, "cauda4"),
+]
+for lado, s in (("L", 1.0), ("R", -1.0)):
+    NOS += [
+        # Patas grossas e retas, embaixo do corpo.
+        (f"ombro.{lado}", (s * 0.30, -0.44, 0.74), 0.22, "peito"),
+        (f"cotovelo.{lado}", (s * 0.32, -0.36, 0.48), 0.165, f"ombro.{lado}"),
+        (f"pulso.{lado}", (s * 0.31, -0.46, 0.20), 0.125, f"cotovelo.{lado}"),
+        (f"pata_d.{lado}", (s * 0.31, -0.54, 0.10), 0.145, f"pulso.{lado}"),
+        (f"dedos_d.{lado}", (s * 0.31, -0.68, 0.08), 0.115, f"pata_d.{lado}"),
+        (f"quadril.{lado}", (s * 0.28, 0.42, 0.72), 0.25, "bacia"),
+        (f"joelho.{lado}", (s * 0.32, 0.20, 0.46), 0.175, f"quadril.{lado}"),
+        (f"jarrete.{lado}", (s * 0.31, 0.52, 0.28), 0.115, f"joelho.{lado}"),
+        (f"pata_t.{lado}", (s * 0.31, 0.44, 0.10), 0.135, f"jarrete.{lado}"),
+        (f"dedos_t.{lado}", (s * 0.31, 0.30, 0.08), 0.11, f"pata_t.{lado}"),
+    ]
+
+
+def mistura(a, b, k):
+    k = max(0.0, min(1.0, k))
+    return tuple(a[i] + (b[i] - a[i]) * k for i in range(3))
+
+
+def _rachadura(p):
+    """Rachaduras âmbar: linhas finas e tortas onde uma onda dupla passa perto de zero."""
+    return abs(math.sin(p.y * 9.0 + 2.6 * math.sin(p.x * 7.0 + p.z * 5.0))) < 0.075
+
+
+def pintar(osso, p, n, P):
+    """Arenito, barriga clara, patas escuras embaixo e rachaduras âmbar nas laterais."""
+    base = osso.split(".")[0]
+    cor = PEDRA
+    if osso in ("Hips", "Spine", "Chest", "Neck"):
+        if n.z < -0.25:
+            cor = mistura(PEDRA, PEDRA_CLARA, (-n.z - 0.25) / 0.45)
+        elif n.z > 0.5:
+            cor = mistura(PEDRA, PEDRA_ESCURA, (n.z - 0.5) / 0.3)  # dorso escuro sob as placas
+        if -0.2 < n.z < 0.55 and _rachadura(p):
+            cor = AMBAR
+    elif osso == "Head":
+        if n.z < -0.3:
+            cor = mistura(PEDRA, PEDRA_CLARA, (-n.z - 0.3) / 0.4)  # queixo claro
+        if p.y < P["nariz"].y - 0.05:
+            cor = PRETO  # ponta do focinho
+    elif osso.startswith("Tail"):
+        cor = mistura(PEDRA, PEDRA_ESCURA, (int(osso[4]) - 1) / 4.0)
+    elif base in ("Forearm", "Hand", "Shin", "Foot", "Toe", "UpperArm", "Thigh"):
+        cor = mistura(PEDRA, PEDRA_ESCURA, (0.40 - p.z) / 0.25)
+        if base in ("UpperArm", "Thigh") and _rachadura(p):
+            cor = AMBAR
+    return cor
+
+
+def _osso_do_dorso(y):
+    return "Chest" if y < -0.2 else ("Spine" if y < 0.24 else "Hips")
+
+
+def pecas(cone, esfera, P):
+    # Placas do dorso, sobrepostas como telhas (cada uma inclinada para trás), da nuca até a bacia.
+    for i, (y, z, raio) in enumerate(((-0.80, 1.34, 0.20), (-0.60, 1.40, 0.25), (-0.38, 1.38, 0.27),
+            (-0.14, 1.27, 0.26), (0.10, 1.24, 0.25), (0.32, 1.22, 0.24), (0.52, 1.17, 0.20))):
+        osso = "Neck" if y < -0.7 else _osso_do_dorso(y)
+        esfera(f"PlacaDorso{i}", osso, (0, y, z), raio, PLACA if i % 2 else PLACA_CLARA, (1.25, 1.0, 0.26), (-22, 0, 0))
+        # Brilho âmbar saindo por baixo de cada placa (o calor entre as placas).
+        esfera(f"BrilhoDorso{i}", osso, (0, y + 0.03, z - 0.05), raio * 1.04, AMBAR, (1.18, 1.0, 0.18), (-22, 0, 0))
+    for lado, s in (("L", 1.0), ("R", -1.0)):
+        # Placas laterais nos ombros e nas ancas: alongadas, deitadas para fora e para trás, com brilho por baixo.
+        for nome, osso, centro, raio in (("PlacaOmbro", "Chest", (s * 0.36, -0.46, 1.10), 0.21),
+                ("PlacaAnca", "Hips", (s * 0.31, 0.38, 1.04), 0.18)):
+            esfera(f"{nome}.{lado}", osso, centro, raio, PLACA, (0.22, 1.45, 0.62), (-18, -48 * s, 0))
+            esfera(f"Brilho{nome}.{lado}", osso, (centro[0] - s * 0.02, centro[1] + 0.03, centro[2] - 0.03), raio * 1.03,
+                AMBAR, (0.16, 1.38, 0.58), (-18, -48 * s, 0))
+        # Chifres de pedra apontados para a frente, saindo da testa.
+        cone(f"Chifre.{lado}", "Head", (s * 0.12, -1.10, 1.28), (s * 0.20, -1.50, 1.36), 0.075, CHIFRE, AMBAR_CLARO)
+        # Olhos âmbar, fundos sob a testa.
+        esfera(f"Olho.{lado}", "Head", (s * 0.15, -1.22, 1.16), 0.052, AMBAR)
+        esfera(f"Pupila.{lado}", "Head", (s * 0.165, -1.262, 1.162), 0.026, PRETO, (0.7, 0.6, 1.0))
+        # Garras curtas e grossas de pedra: três por pata.
+        for i, dx in enumerate((-0.06, 0.0, 0.06)):
+            d = P[f"dedos_d.{lado}"] + Vector((dx, -0.07, -0.02))
+            cone(f"GarraD{i}.{lado}", f"Hand.{lado}", d, d + Vector((dx * 0.3, -0.08, -0.03)), 0.03, CHIFRE, AMBAR_CLARO,
+                segmentos=6)
+            t = P[f"dedos_t.{lado}"] + Vector((dx, -0.07, -0.02))
+            cone(f"GarraT{i}.{lado}", f"Toe.{lado}", t, t + Vector((dx * 0.3, -0.07, -0.03)), 0.028, CHIFRE, AMBAR_CLARO,
+                segmentos=6)
+    # Chifre pequeno no focinho.
+    cone("ChifreFocinho", "Head", (0, -1.36, 1.10), (0, -1.50, 1.24), 0.06, CHIFRE, AMBAR_CLARO)
+    # Clava de pedra na ponta da cauda, com dois espinhos âmbar.
+    ponta = P["cauda5"]
+    esfera("Clava", "Tail5", ponta + Vector((0, 0.06, 0)), 0.16, PLACA, (1.0, 1.3, 0.85))
+    for i, (dx, dz) in enumerate(((0.12, 0.08), (-0.12, 0.08))):
+        cone(f"EspinhoClava{i}", "Tail5", ponta + Vector((dx * 0.5, 0.08, dz * 0.5)), ponta + Vector((dx * 1.6, 0.14, dz * 1.8)),
+            0.04, CHIFRE, AMBAR)

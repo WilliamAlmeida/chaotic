@@ -89,9 +89,9 @@ Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele te
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
-### Quadrúpedes gerados por script (Fumarel, Cindravil)
+### Quadrúpedes gerados por script (Fumarel, Cindravil, Craguil)
 
-`ferramentas/quadrupedes/gerar_quadrupede.py <especie> <saida.glb>` cria um quadrúpede inteiro (malha, pintura, esqueleto com 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo; cada espécie tem o seu (`fumarel.py`, `cindravil.py`) com:
+`ferramentas/quadrupedes/gerar_quadrupede.py <especie> <saida.glb>` cria um quadrúpede inteiro (malha, pintura, esqueleto com 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo; cada espécie tem o seu (`fumarel.py`, `cindravil.py`, `craguil.py`) com:
 
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, cauda e as quatro patas);
 - `pintar()`: a cor de cada vértice, pela região do corpo;
