@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualizador de criaturas</title>
+<style>
+  :root {
+    --fundo: #1b222c; --painel: #232d3a; --borda: #34425a; --texto: #f2e7d6; --suave: #a9b4c4;
+    --ouro: #e8b75a; --ativo: #3a2f18; --palco: #2b3442;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--fundo); color: var(--texto); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; }
+  #palco { flex: 1; min-width: 0; position: relative; background: var(--palco); }
+  #palco canvas { display: block; width: 100%; height: 100%; }
+  #aviso { position: absolute; left: 16px; bottom: 12px; color: var(--suave); font-size: 12px; pointer-events: none; }
+  #erro { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px;
+    text-align: center; color: #ffb4a8; background: rgba(27, 34, 44, 0.85); }
+  aside { width: 320px; flex: none; background: var(--painel); border-left: 1px solid var(--borda); padding: 16px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 16px; margin: 0; color: var(--ouro); letter-spacing: 0.04em; text-transform: uppercase; }
+  h2 { font-size: 12px; margin: 0 0 8px; color: var(--suave); letter-spacing: 0.08em; text-transform: uppercase; }
+  select, button, input[type=range] { font: inherit; }
+  select { width: 100%; padding: 8px; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda);
+    border-radius: 6px; }
+  button { padding: 7px 10px; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda);
+    border-radius: 6px; cursor: pointer; }
+  button:hover { border-color: var(--ouro); }
+  button.ativo { background: var(--ativo); border-color: var(--ouro); color: var(--ouro); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .linha { display: flex; gap: 6px; flex-wrap: wrap; }
+  .linha > button { flex: 1; }
+  label.campo { display: grid; grid-template-columns: 86px 1fr 52px; align-items: center; gap: 8px; margin-top: 8px; }
+  label.campo span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--suave); }
+  label.caixa { display: flex; align-items: center; gap: 8px; margin-top: 6px; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: var(--ouro); }
+  #info { color: var(--suave); font-size: 12px; margin: 0; }
+  kbd { background: var(--fundo); border: 1px solid var(--borda); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  @media (max-width: 760px) { body { flex-direction: column; } aside { width: auto; border-left: 0;
+    border-top: 1px solid var(--borda); max-height: 50vh; } #palco { min-height: 50vh; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="palco">
+  <div id="aviso">Arraste para girar · roda do mouse para aproximar · botão direito para mover</div>
+  <div id="erro"></div>
+</div>
+<aside>
+  <h1>Visualizador de criaturas</h1>
+  <section>
+    <h2>Modelo</h2>
+    <select id="modelo" aria-label="Modelo"></select>
+    <p id="info"></p>
+  </section>
+  <section>
+    <h2>Animação</h2>
+    <div id="clipes" class="grade"></div>
+    <div class="linha" style="margin-top:8px">
+      <button id="tocar">Pausar</button>
+      <button id="anterior" title="Quadro anterior">◀ quadro</button>
+      <button id="proximo" title="Próximo quadro">quadro ▶</button>
+    </div>
+    <label class="campo"><span>Tempo</span><input id="tempo" type="range" min="0" max="1" step="0.001" value="0"><span id="tempoTexto">0,00 s</span></label>
+    <label class="campo"><span>Velocidade</span><input id="velocidade" type="range" min="0.1" max="2" step="0.05" value="1"><span id="velocidadeTexto">1,00×</span></label>
+    <label class="caixa"><input id="repetir" type="checkbox" checked> Repetir (loop)</label>
+  </section>
+  <section>
+    <h2>Vista</h2>
+    <div class="linha">
+      <button data-vista="frente">Frente</button>
+      <button data-vista="lado">Lado</button>
+      <button data-vista="costas">Costas</button>
+      <button data-vista="quartos">3/4</button>
+      <button data-vista="cima">Cima</button>
+    </div>
+    <label class="caixa"><input id="girar" type="checkbox"> Girar sozinho</label>
+    <label class="caixa"><input id="toon" type="checkbox" checked> Sombra em faixas (como no jogo)</label>
+    <label class="caixa"><input id="ossos" type="checkbox"> Mostrar esqueleto</label>
+    <label class="caixa"><input id="arame" type="checkbox"> Mostrar malha (arame)</label>
+    <label class="caixa"><input id="chao" type="checkbox" checked> Mostrar chão</label>
+  </section>
+  <section>
+    <h2>Atalhos</h2>
+    <p id="atalhos" style="margin:0;color:var(--suave);font-size:12px">
+      <kbd>Espaço</kbd> tocar/pausar · <kbd>←</kbd> <kbd>→</kbd> quadro · <kbd>1</kbd>–<kbd>9</kbd> animação
+    </p>
+  </section>
+</aside>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const QUADRO = 1 / 30; // os clipes são gerados a 30 quadros por segundo
+const palco = document.getElementById("palco");
+const el = (id) => document.getElementById(id);
+const numero = (v, casas = 2) => v.toFixed(casas).replace(".", ",");
+
+const renderizador = new THREE.WebGLRenderer({ antialias: true });
+renderizador.setPixelRatio(Math.min(devicePixelRatio, 2));
+palco.prepend(renderizador.domElement);
+const cena = new THREE.Scene();
+cena.background = new THREE.Color("#2b3442");
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
+const controles = new OrbitControls(camera, renderizador.domElement);
+controles.enableDamping = true;
+
+cena.add(new THREE.HemisphereLight("#cfd4ff", "#4a4458", 1.5));
+const sol = new THREE.DirectionalLight("#ffffff", 2.4);
+sol.position.set(-2.5, 4, 3.5); // de frente, um pouco de cima e de lado (a frente do GLB é +Z)
+cena.add(sol);
+const grade = new THREE.GridHelper(10, 20, "#56657e", "#3a4658");
+cena.add(grade);
+
+// Faixas da sombra do toon: três tons, sem filtro.
+const faixas = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
+faixas.minFilter = faixas.magFilter = THREE.NearestFilter;
+faixas.needsUpdate = true;
+
+let raiz = null, misturador = null, acao = null, clipes = [], esqueleto = null, malhas = [];
+let tocando = true, centro = new THREE.Vector3(), tamanho = 2;
+let carregado = { caminho: "", modificado: 0 };
+const relogio = new THREE.Clock();
+
+function mostrarErro(texto) {
+  el("erro").textContent = texto;
+  el("erro").style.display = texto ? "flex" : "none";
+}
+
+function aplicarMaterial() {
+  const toon = el("toon").checked, arame = el("arame").checked;
+  for (const malha of malhas) {
+    const temCor = !!malha.geometry.attributes.color;
+    const base = { vertexColors: temCor, color: temCor ? "#ffffff" : "#8a8894", wireframe: arame };
+    malha.material = toon ? new THREE.MeshToonMaterial({ ...base, gradientMap: faixas })
+      : new THREE.MeshStandardMaterial({ ...base, roughness: 0.75 });
+  }
+}
+
+function vista(nome) {
+  // Distância para o modelo caber inteiro, também em janelas estreitas.
+  const d = (tamanho * 1.25) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
+  const direcoes = { frente: [0, 0.12, 1], lado: [1, 0.12, 0], costas: [0, 0.12, -1], quartos: [0.8, 0.45, 1], cima: [0, 1, 0.001] };
+  const dir = new THREE.Vector3(...direcoes[nome]).normalize().multiplyScalar(d);
+  camera.position.copy(centro).add(dir);
+  controles.target.copy(centro);
+  controles.update();
+}
+
+function escolherClipe(indice) {
+  if (!clipes[indice]) return;
+  misturador.stopAllAction();
+  acao = misturador.clipAction(clipes[indice]);
+  acao.reset();
+  acao.setLoop(el("repetir").checked ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+  acao.clampWhenFinished = true;
+  acao.play();
+  misturador.timeScale = Number(el("velocidade").value);
+  el("tempo").max = clipes[indice].duration;
+  [...el("clipes").children].forEach((b, i) => b.classList.toggle("ativo", i === indice));
+  definirTocando(true);
+}
+
+function definirTocando(valor) {
+  tocando = valor;
+  el("tocar").textContent = tocando ? "Pausar" : "Tocar";
+}
+
+function irPara(tempo) {
+  if (!acao) return;
+  const duracao = acao.getClip().duration;
+  acao.paused = false;
+  acao.time = Math.max(0, Math.min(duracao, tempo));
+  misturador.update(0);
+}
+
+async function carregar(modelo) {
+  mostrarErro("");
+  try {
+    const gltf = await new GLTFLoader().loadAsync(`/modelos/${modelo.caminho}?v=${modelo.modificado}`);
+    if (raiz) { cena.remove(raiz); if (esqueleto) cena.remove(esqueleto); }
+    raiz = gltf.scene;
+    cena.add(raiz);
+    malhas = [];
+    let ossos = 0, vertices = 0;
+    raiz.traverse((no) => {
+      if (no.isMesh) { malhas.push(no); no.frustumCulled = false; vertices += no.geometry.attributes.position.count; }
+      if (no.isBone) ossos++;
+    });
+    aplicarMaterial();
+    esqueleto = new THREE.SkeletonHelper(raiz);
+    esqueleto.visible = el("ossos").checked;
+    cena.add(esqueleto);
+    const caixa = new THREE.Box3().setFromObject(raiz);
+    const mesmoModelo = carregado.caminho === modelo.caminho;
+    caixa.getCenter(centro);
+    tamanho = Math.max(...caixa.getSize(new THREE.Vector3()).toArray()) / 2;
+    const clipeAtual = mesmoModelo && acao ? acao.getClip().name : "";
+    misturador = new THREE.AnimationMixer(raiz);
+    clipes = gltf.animations;
+    el("clipes").replaceChildren(...clipes.map((clipe, i) => {
+      const botao = document.createElement("button");
+      botao.textContent = `${clipe.name} · ${numero(clipe.duration)} s`;
+      botao.addEventListener("click", () => escolherClipe(i));
+      return botao;
+    }));
+    acao = null;
+    const inicial = clipes.findIndex((c) => c.name === (clipeAtual || "parado"));
+    if (clipes.length) escolherClipe(Math.max(0, inicial));
+    el("info").textContent = `${numero(vertices, 0)} vértices · ${ossos} ossos · ${clipes.length} animações · ${numero(modelo.bytes / 1024, 0)} KB`;
+    if (!mesmoModelo) vista("quartos"); // ao recarregar o mesmo modelo, mantém a câmera onde estava
+    carregado = { caminho: modelo.caminho, modificado: modelo.modificado };
+  } catch (erro) {
+    mostrarErro(`Não consegui abrir ${modelo.caminho}: ${erro.message}`);
+  }
+}
+
+let lista = [];
+async function atualizarLista(primeira = false) {
+  let nova;
+  try {
+    nova = await (await fetch("/api/modelos")).json();
+  } catch { return; } // servidor fora do ar: tenta de novo na próxima volta
+  const mudouLista = JSON.stringify(nova.map((m) => m.caminho)) !== JSON.stringify(lista.map((m) => m.caminho));
+  lista = nova;
+  if (mudouLista) {
+    const atual = el("modelo").value;
+    el("modelo").replaceChildren(...lista.map((m) => new Option(`${m.nome}  (${m.caminho})`, m.caminho)));
+    if (lista.some((m) => m.caminho === atual)) el("modelo").value = atual;
+  }
+  if (!lista.length) { mostrarErro("Nenhum .glb em prototipo/modelos."); return; }
+  const escolhido = lista.find((m) => m.caminho === el("modelo").value) ?? lista[0];
+  if (primeira || escolhido.caminho !== carregado.caminho || escolhido.modificado !== carregado.modificado) {
+    await carregar(escolhido);
+  }
+}
+
+el("modelo").addEventListener("change", () => atualizarLista());
+el("tocar").addEventListener("click", () => definirTocando(!tocando));
+el("anterior").addEventListener("click", () => { definirTocando(false); irPara(acao.time - QUADRO); });
+el("proximo").addEventListener("click", () => { definirTocando(false); irPara(acao.time + QUADRO); });
+el("tempo").addEventListener("input", (e) => { definirTocando(false); irPara(Number(e.target.value)); });
+el("velocidade").addEventListener("input", (e) => {
+  if (misturador) misturador.timeScale = Number(e.target.value);
+  el("velocidadeTexto").textContent = `${numero(Number(e.target.value))}×`;
+});
+el("repetir").addEventListener("change", (e) => {
+  if (!acao) return;
+  acao.setLoop(e.target.checked ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+  if (e.target.checked) { acao.paused = false; acao.enabled = true; }
+});
+el("toon").addEventListener("change", aplicarMaterial);
+el("arame").addEventListener("change", aplicarMaterial);
+el("ossos").addEventListener("change", (e) => { if (esqueleto) esqueleto.visible = e.target.checked; });
+el("chao").addEventListener("change", (e) => { grade.visible = e.target.checked; });
+el("girar").addEventListener("change", (e) => { controles.autoRotate = e.target.checked; });
+document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => vista(b.dataset.vista)));
+addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLSelectElement) return;
+  if (e.code === "Space") { e.preventDefault(); definirTocando(!tocando); }
+  else if (e.code === "ArrowLeft") { definirTocando(false); irPara(acao.time - QUADRO); }
+  else if (e.code === "ArrowRight") { definirTocando(false); irPara(acao.time + QUADRO); }
+  else if (/^Digit[1-9]$/.test(e.code)) escolherClipe(Number(e.code.slice(5)) - 1);
+});
+
+function ajustarTamanho() {
+  const { clientWidth: w, clientHeight: h } = palco;
+  renderizador.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(ajustarTamanho).observe(palco);
+ajustarTamanho();
+
+renderizador.setAnimationLoop(() => {
+  const delta = relogio.getDelta();
+  if (misturador && tocando) misturador.update(delta);
+  if (acao) {
+    el("tempo").value = acao.time;
+    el("tempoTexto").textContent = `${numero(acao.time)} s`;
+  }
+  controles.update();
+  renderizador.render(cena, camera);
+});
+
+await atualizarLista(true);
+setInterval(atualizarLista, 1500); // recarrega quando o .glb é gerado de novo
+</script>
+</body>
+</html>

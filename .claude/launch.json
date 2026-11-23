@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "visualizador-criaturas",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["prototipo/ferramentas/visualizador/servidor.ts"],
+      "port": 5180
+    }
+  ]
+}

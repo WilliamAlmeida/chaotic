@@ -102,6 +102,16 @@ godot --headless --path prototipo --import
 
 Os clipes em loop (`parado`, `andar`, `correr`, `cantar`, `atordoado`, `investida`) estão marcados em `modelos/fumarel/fumarel.glb.import`. Para conferir o resultado: `ferramentas/capturar_vistas_criaturas.tscn` (frente, lado e costas) e `ferramentas/capturar_animacoes_glb.tscn -- --id=fumarel` (6 poses de cada clipe).
 
+### Visualizador de modelos (fora do jogo)
+
+Para ver um `.glb` em 3D sem abrir o Godot, rode o servidor com o [bun](https://bun.sh) e abra `http://localhost:5180`:
+
+```bash
+bun prototipo/ferramentas/visualizador/servidor.ts
+```
+
+A página lista todos os `.glb` de `prototipo/modelos`, deixa girar e aproximar com o mouse, tocar cada animação, pausar, mudar a velocidade e andar quadro a quadro (`Espaço`, `←` `→`, `1`–`9`), além de mostrar o esqueleto e a malha. Quando o `.glb` é gerado de novo, o modelo recarrega sozinho, mantendo a câmera e a animação. A sombra em faixas imita o cel shading do jogo, mas não é o mesmo shader: o visual final é o do Godot. O Three.js vem de uma CDN, então a página precisa de internet. Outra porta: `PORTA=5200 bun ...`.
+
 ### Rig automático de um modelo gerado por IA
 
 `ferramentas/riggar_modelo.py` transforma um GLB **só com geometria** (como o do Hunyuan3D) num personagem pronto para o jogo. Ele usa o Blender como módulo Python (`pip install bpy`, Python 3.13). O modelo de entrada deve estar em **pose T** (braços abertos, sem encostar no corpo):
