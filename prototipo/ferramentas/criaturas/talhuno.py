@@ -9,6 +9,8 @@ os ombros, antebraços enormes, desenho mineral geométrico. Ficha: design/conte
   - antebraços em dois blocos, punhos com nós dos dedos, coxas, joelhos e canelas blindados;
   - núcleo âmbar (não branco) numa moldura, com rachaduras acesas, e cristais âmbar crescendo nas costas e no ombro.
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Talhuno"
@@ -123,3 +125,63 @@ def pecas(cone, esfera, P, caixa):
             ("Chest", (-0.20, 0.52, 1.96), (-0.30, 0.66, 2.20), 0.06), ("UpperArm.L", (0.62, 0.10, 2.18), (0.66, 0.18, 2.42), 0.06),
             ("UpperArm.L", (0.74, 0.0, 2.18), (0.84, 0.04, 2.36), 0.045))):
         cone(f"Cristal{i}", osso, base, ponta, raio, AMBAR, AMBAR_CLARO, segmentos=5, brilho=0.7)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def _agachar_b(a, k):
+    """Bípede: dobra as duas pernas (k de 0 a 1) para o corpo descer sem os pés afundarem."""
+    return {"Thigh.L": [(a.X, -50 * k)], "Thigh.R": [(a.X, -50 * k)], "Shin.L": [(a.X, 85 * k)],
+        "Shin.R": [(a.X, 85 * k)], "Foot.L": [(a.X, -35 * k)], "Foot.R": [(a.X, -35 * k)], "Hips_loc": (0, 0, -0.22 * k)}
+
+
+def _muralha(a, k):
+    """Braços cruzados à frente do peito, como um paredão."""
+    return {"UpperArm.L": [(a.X, -70 * k), (a.Y, 24 * k)], "UpperArm.R": [(a.X, -70 * k), (a.Y, -24 * k)],
+        "Forearm.L": [(a.X, -95 * k)], "Forearm.R": [(a.X, -95 * k)]}
+
+
+def clipe_027(t, a):
+    # Avanço do Monólito (investida): baixa o ombro e cruza os braços como um paredão, firmando os pés (0-0,5),
+    # avança em passadas pesadas (0,5-0,84) e termina num tranco de ombro (0,84-1).
+    firme = a.mescla(_agachar_b(a, 0.45), _muralha(a, 1.0), {
+        "Spine": [(a.X, 16)], "Chest": [(a.X, 14), (a.Z, -12)], "Head": [(a.X, -14)],
+    })
+    if t < 0.5:
+        return a.pesar(firme, a.suave(t / 0.45))
+    f = (t - 0.5) * 3 * math.tau
+    passadas = a.mescla(a.b_andar((t - 0.5) * 3, 1.3, 0.0), _muralha(a, 1.0), {
+        "Spine": [(a.X, 20)], "Chest": [(a.X, 16), (a.Z, -12)], "Head": [(a.X, -16)],
+        "Hips_loc": (0, 0, -0.06 + 0.03 * abs(math.cos(f))),
+    })
+    passadas["UpperArm.L"] = [(a.X, -70), (a.Y, 24)]
+    passadas["UpperArm.R"] = [(a.X, -70), (a.Y, -24)]
+    if t < 0.84:
+        return a.transicao(firme, passadas, a.suave((t - 0.5) / 0.08))
+    tranco = a.mescla(_agachar_b(a, 0.3), _muralha(a, 1.0), {
+        "Spine": [(a.X, 26)], "Chest": [(a.X, 20), (a.Z, -28)], "Head": [(a.X, -18), (a.Z, 14)],
+        "Thigh.L": [(a.X, -30)], "Thigh.R": [(a.X, 20)],
+    })
+    u = (t - 0.84) / 0.16
+    return a.pesar(a.transicao(passadas, tranco, a.suave(u / 0.35)), 1 - a.suave((u - 0.5) / 0.5))
+
+
+def clipe_028(t, a):
+    # Pilar Erguido (área): agacha e enfia as mãos no chão (0-0,4), arranca o pilar puxando os dois braços para o
+    # alto e se esticando (0,4-0,55), segura e volta.
+    baixo = a.mescla(_agachar_b(a, 0.9), {
+        "Spine": [(a.X, 20)], "Chest": [(a.X, 30)], "Head": [(a.X, -24)],
+        "UpperArm.L": [(a.X, -40), (a.Y, -10)], "UpperArm.R": [(a.X, -40), (a.Y, 10)],
+    })
+    alto = {
+        "Chest": [(a.X, -12)], "Head": [(a.X, -16)], "UpperArm.L": [(a.X, -165), (a.Y, -12)],
+        "UpperArm.R": [(a.X, -165), (a.Y, 12)], "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)],
+        "Hips_loc": (0, 0, 0.04),
+    }
+    if t < 0.4:
+        tremor = 2 * math.sin(t * math.tau * 10) * a.suave((t - 0.25) / 0.1)
+        return a.mescla(a.pesar(baixo, a.suave(t / 0.3)), {"Chest": [(a.Z, tremor)]})
+    if t < 0.55:
+        return a.transicao(baixo, alto, a.suave((t - 0.4) / 0.15))
+    return a.pesar(alto, 1 - a.suave((t - 0.68) / 0.32))
+
+
+CLIPES = {"clipe_027": (30, clipe_027), "clipe_028": (30, clipe_028)}

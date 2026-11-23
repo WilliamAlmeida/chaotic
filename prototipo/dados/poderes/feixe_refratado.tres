@@ -24,4 +24,5 @@ velocidade = 34.0
 tamanho = 0.3
 condicao = SubResource("Resource_cond")
 origem = &"prismolito"
+clipe = &"clipe_023"
 recarga_base = 7.0

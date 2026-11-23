@@ -83,3 +83,48 @@ def pecas(cone, esfera, P, caixa):
             esfera(f"Dedo{i}.{lado}", f"Hand.{lado}", (s * 0.78 + dx, -0.28, 0.50), 0.09, AREIA_ESCURA, (1.0, 1.3, 1.0))
     # Aba de arenito sobre os olhos, encostada na testa.
     esfera("Aba", "Head", (0, -0.28, 2.02), 0.18, PLACA, (1.2, 1.0, 0.35), (-25, 0, 0))
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def _agachar_b(a, k):
+    """Bípede: dobra as duas pernas (k de 0 a 1) para o corpo descer sem os pés afundarem."""
+    return {"Thigh.L": [(a.X, -50 * k)], "Thigh.R": [(a.X, -50 * k)], "Shin.L": [(a.X, 85 * k)],
+        "Shin.R": [(a.X, 85 * k)], "Foot.L": [(a.X, -35 * k)], "Foot.R": [(a.X, -35 * k)], "Hips_loc": (0, 0, -0.22 * k)}
+
+
+def clipe_015(t, a):
+    # Areia Movediça (área): afunda os joelhos e mexe a areia com os dois braços em círculos (0-0,5), bate as duas
+    # mãos no chão (0,5) e fica afundado até a areia assentar.
+    if t < 0.5:
+        k = a.suave(t / 0.25)
+        f = t / 0.5 * 2 * math.tau
+        return a.pesar(a.mescla(_agachar_b(a, 0.8), {
+            "Chest": [(a.X, 22), (a.Z, 10 * math.sin(f))], "Spine": [(a.Z, 6 * math.sin(f))],
+            "UpperArm.L": [(a.X, -50 + 20 * math.cos(f)), (a.Y, -30 - 20 * math.sin(f))],
+            "UpperArm.R": [(a.X, -50 + 20 * math.cos(f + math.pi)), (a.Y, 30 + 20 * math.sin(f + math.pi))],
+            "Forearm.L": [(a.X, -30)], "Forearm.R": [(a.X, -30)],
+        }), k)
+    bate = a.mescla(_agachar_b(a, 1.0), {
+        "Chest": [(a.X, 40)], "Head": [(a.X, -20)], "UpperArm.L": [(a.X, -30), (a.Y, -14)],
+        "UpperArm.R": [(a.X, -30), (a.Y, 14)], "Forearm.L": [(a.X, -6)], "Forearm.R": [(a.X, -6)],
+    })
+    return a.pesar(bate, 1 - a.suave((t - 0.62) / 0.38))
+
+
+def clipe_016(t, a):
+    # Duna Rolante (investida): se enrola numa bola de areia (0-0,5), rola duas voltas para a frente (0,5-0,86) e se
+    # desenrola em pé (0,86-1).
+    bola = a.mescla(_agachar_b(a, 1.0), {
+        "Thigh.L": [(a.X, -95)], "Thigh.R": [(a.X, -95)], "Shin.L": [(a.X, 125)], "Shin.R": [(a.X, 125)],
+        "Spine": [(a.X, 34)], "Chest": [(a.X, 38)], "Neck": [(a.X, 20)], "Head": [(a.X, 18)],
+        "UpperArm.L": [(a.X, -50), (a.Y, 20)], "UpperArm.R": [(a.X, -50), (a.Y, -20)],
+        "Forearm.L": [(a.X, -100)], "Forearm.R": [(a.X, -100)], "Hips_loc": (0, 0, -0.30),
+    })
+    if t < 0.5:
+        return a.pesar(bola, a.suave(t / 0.4))
+    if t < 0.86:
+        u = a.suave((t - 0.5) / 0.36)
+        return a.mescla(bola, {"Hips": [(a.X, 720 * u)]})
+    return a.pesar(bola, 1 - a.suave((t - 0.86) / 0.14))
+
+
+CLIPES = {"clipe_015": (36, clipe_015), "clipe_016": (30, clipe_016)}

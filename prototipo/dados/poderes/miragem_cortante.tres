@@ -23,4 +23,5 @@ bonus_elemento = Dictionary[String, int]({
 tamanho = 2.0
 condicao = SubResource("Resource_cond")
 origem = &"miralume"
+clipe = &"clipe_017"
 recarga_base = 8.0

@@ -13,6 +13,7 @@ bonus_elemento = Dictionary[String, int]({
 })
 tamanho = 2.1
 origem = &"talhuno"
+clipe = &"clipe_028"
 recarga_base = 9.0
 alcance = 9.0
 atordoamento = 0.9

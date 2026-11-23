@@ -126,3 +126,48 @@ def pecas(cone, esfera, P, caixa=None):
     # Elmo: placa do casco que cobre o alto da cabeça, com borda turquesa.
     esfera("Elmo", "Head", (0, -1.18, 1.08), 0.27, CASCO, (0.95, 1.15, 0.45), (-12, 0, 0))
     esfera("BordaElmo", "Head", (0, -1.18, 1.04), 0.28, TURQUESA, (0.97, 1.17, 0.16), (-12, 0, 0), brilho=0.8)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_007(t, a):
+    # Âncora Viva (salto): crava as quatro patas abertas e encolhe a cabeça (0-0,5), salta pesado com as patas
+    # recolhidas como uma tartaruga (0,5-0,89) e cai de barriga, esmagando o chão (0,89-1).
+    plantado = a.mescla(a.agachar(0.9), {
+        "Neck": [(a.X, 18)], "Head": [(a.X, -12)], "UpperArm.L": [(a.Y, -12)], "UpperArm.R": [(a.Y, 12)],
+        "Thigh.L": [(a.Y, -8)], "Thigh.R": [(a.Y, 8)], "Hips_loc": (0, 0, -0.16),
+    }, a.cauda(0, 0, -10))
+    if t < 0.5:
+        return a.pesar(plantado, a.suave(t / 0.4))
+    if t < 0.89:
+        u = (t - 0.5) / 0.39
+        ar = a.mescla(a.agachar(1.15), {
+            "Hips": [(a.X, -16 + 30 * a.suave(u))], "Neck": [(a.X, 22)], "Head": [(a.X, -14)],
+        }, a.cauda(0, 0, -16))
+        return a.transicao(plantado, ar, a.suave(u / 0.2))
+    impacto = a.mescla(a.agachar(1.0), {"Neck": [(a.X, 26)], "Head": [(a.X, -4)], "Hips_loc": (0, 0, -0.24)},
+        a.cauda(0, 0, -6))
+    u = (t - 0.89) / 0.11
+    if u < 0.35:
+        ar = a.mescla(a.agachar(1.15), {"Hips": [(a.X, 14)], "Neck": [(a.X, 22)], "Head": [(a.X, -14)]})
+        return a.transicao(ar, impacto, a.suave(u / 0.35))
+    return a.pesar(impacto, 1 - a.suave((u - 0.35) / 0.65))
+
+
+def clipe_008(t, a):
+    # Maré Baixa (área): recolhe-se no casco, patas e cabeça para dentro (0-0,5), e se abre de uma vez, patas
+    # esticadas para os lados e cabeça para o alto, empurrando a água em volta (0,5-0,65); volta devagar.
+    casco = a.mescla(a.agachar(1.1), {
+        "Neck": [(a.X, 30)], "Head": [(a.X, 10)], "Hips_loc": (0, 0, -0.20),
+    }, a.cauda(0, 0, -20))
+    aberto = a.mescla(a.agachar(0.4), {
+        "UpperArm.L": [(a.Y, -34)], "UpperArm.R": [(a.Y, 34)], "Thigh.L": [(a.Y, -26)], "Thigh.R": [(a.Y, 26)],
+        "Neck": [(a.X, -22)], "Head": [(a.X, -16)], "Hips_loc": (0, 0, -0.04),
+    }, a.cauda(0, 0, 18))
+    if t < 0.5:
+        k = a.suave(t / 0.42)
+        return a.mescla(a.pesar(casco, k), {"Chest": [(a.Z, 3 * k * math.sin(t * math.tau * 8))]})
+    if t < 0.62:
+        return a.transicao(casco, aberto, a.suave((t - 0.5) / 0.12))
+    return a.pesar(aberto, 1 - a.suave((t - 0.68) / 0.32))
+
+
+CLIPES = {"clipe_007": (36, clipe_007), "clipe_008": (30, clipe_008)}

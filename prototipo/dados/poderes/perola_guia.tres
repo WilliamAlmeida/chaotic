@@ -24,6 +24,7 @@ velocidade = 16.0
 tamanho = 0.42
 condicao = SubResource("Resource_cond")
 origem = &"nacarim"
+clipe = &"clipe_020"
 recarga_base = 9.0
 teleguiado = 220.0
 raio_teleguiado = 20.0

@@ -5,6 +5,8 @@ longas, crista aerodinâmica, dourado e amarelo-claro. Ficha: design/conteudo/cr
 Corpo horizontal de raptor: cabeça comprida à frente, cauda rígida atrás como contrapeso, braços curtos com garras,
 pernas dobradas de corredor com a garra em foice, e penas (crista, braços e ponta da cauda) varridas para trás.
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Sirocal"
@@ -121,3 +123,48 @@ def pecas(cone, esfera, P, caixa, folha):
     frente = [(P["cauda4"] + Vector((dx, 0, 0)), "Tail5") for dx in (-0.04, 0.0, 0.04)]
     tras = [(fim + Vector((dx, 0.26 - abs(dx) * 0.4, 0.04)), "Tail5") for dx in (-0.16, 0.0, 0.16)]
     folha("LequeCauda", frente, tras, CLARO, VENTO)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_025(t, a):
+    # Dardo de Siroco (projétil): torce o pescoço e o peito para a esquerda e abre os braços (0-0,5), chicoteia a
+    # cabeça para a frente com a cauda indo para o outro lado (0,5-0,66) e volta.
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla(a.bracos_raptor(0.7 * k), {
+            "Hips": [(a.X, -8 * k)], "Chest": [(a.Z, 20 * k)], "Neck": [(a.Z, 26 * k), (a.X, -14 * k)],
+            "Head": [(a.Z, 10 * k)],
+        }, a.cauda(0, 0, 6 * k), {f"Tail{i}": [(a.Z, -5 * k)] for i in range(1, 9)})
+    u = a.suave((t - 0.5) / 0.16)
+    golpe = a.mescla(a.bracos_raptor(0.7 - 0.7 * u, 0.5 * u), {
+        "Hips": [(a.X, -8 + 16 * u)], "Chest": [(a.Z, 20 - 34 * u)], "Neck": [(a.Z, 26 - 40 * u), (a.X, -14 + 20 * u)],
+        "Head": [(a.Z, 10 - 16 * u), (a.X, -10 * u)], "Hips_loc": (0, -0.08 * u, 0),
+    }, {f"Tail{i}": [(a.Z, -5 + 11 * u)] for i in range(1, 9)})
+    return a.pesar(golpe, 1 - a.suave((t - 0.66) / 0.34))
+
+
+def clipe_026(t, a):
+    # Passo de Vendaval (investida): agacha como um velocista com a cabeça baixa (0-0,5), dispara em passadas
+    # enormes com o corpo quase deitado (0,5-0,82) e salta chutando com a garra do pé direito (0,82-1).
+    largada = a.mescla({
+        "Hips": [(a.X, 14)], "Neck": [(a.X, 8)], "Head": [(a.X, -18)],
+        "Thigh.L": [(a.X, -34)], "Shin.L": [(a.X, 46)], "Foot.L": [(a.X, -24)],
+        "Thigh.R": [(a.X, 10)], "Shin.R": [(a.X, 30)], "Foot.R": [(a.X, -20)], "Hips_loc": (0, 0, -0.16),
+    }, a.bracos_raptor(0.0, -0.6), a.cauda(0, 0, 6))
+    if t < 0.5:
+        return a.pesar(largada, a.suave(t / 0.42))
+    f = (t - 0.5) / 0.32 * 2 * math.tau
+    corrida = a.mescla(a.perna_raptor("R", f, 2.4), a.perna_raptor("L", f + math.pi, 2.4), a.bracos_raptor(0.0, -0.8), {
+        "Hips": [(a.X, 16)], "Neck": [(a.X, 8)], "Head": [(a.X, -18)], "Hips_loc": (0, 0, -0.12),
+    }, a.cauda(f, 3, 10))
+    if t < 0.82:
+        return a.transicao(largada, corrida, a.suave((t - 0.5) / 0.06))
+    u = (t - 0.82) / 0.18
+    chute = a.mescla(a.bracos_raptor(0.6, 0.4), {
+        "Hips": [(a.X, -18)], "Neck": [(a.X, 12)], "Head": [(a.X, 6)],
+        "Thigh.R": [(a.X, -75)], "Shin.R": [(a.X, -20)], "Toe.R": [(a.X, -50)],
+        "Thigh.L": [(a.X, 10)], "Shin.L": [(a.X, 40)], "Hips_loc": (0, 0, 0.08),
+    }, a.cauda(0, 0, -12))
+    return a.pesar(a.transicao(corrida, chute, a.suave(u / 0.3)), 1 - a.suave((u - 0.55) / 0.45))
+
+
+CLIPES = {"clipe_025": (24, clipe_025), "clipe_026": (30, clipe_026)}

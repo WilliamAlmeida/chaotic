@@ -111,3 +111,55 @@ def pecas(cone, esfera, P, caixa):
     for i, dz in enumerate((0.26, -0.18)):
         cone(f"NadadeiraCauda{i}", "Tail5", ponta + Vector((0, -0.06, 0)), ponta + Vector((0, 0.26, dz)), 0.10,
             BARBATANA, TURQUESA, 0.2, brilho=0.3)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def _agachar_b(a, k):
+    """Bípede: dobra as duas pernas (k de 0 a 1) para o corpo descer sem os pés afundarem."""
+    return {"Thigh.L": [(a.X, -50 * k)], "Thigh.R": [(a.X, -50 * k)], "Shin.L": [(a.X, 85 * k)],
+        "Shin.R": [(a.X, 85 * k)], "Foot.L": [(a.X, -35 * k)], "Foot.R": [(a.X, -35 * k)], "Hips_loc": (0, 0, -0.22 * k)}
+
+
+def clipe_029(t, a):
+    # Borrifo em Leque (área): torce o corpo para a direita com os braços abertos (0-0,3), gira uma volta inteira
+    # espalhando a água, com a cauda aberta (0,3-0,5), e volta à guarda.
+    abertos = {"UpperArm.L": [(a.Y, -85), (a.X, -10)], "UpperArm.R": [(a.Y, 85), (a.X, -10)],
+        "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)]}
+    if t < 0.3:
+        k = a.suave(t / 0.3)
+        return a.mescla(a.pesar(_agachar_b(a, 0.3), k), a.pesar(abertos, k), {
+            "Chest": [(a.Z, -36 * k)], "Spine": [(a.Z, -18 * k)], "Head": [(a.Z, 24 * k)],
+        }, a.cauda(0, 0, 10 * k))
+    if t < 0.5:
+        u = a.suave((t - 0.3) / 0.2)
+        return a.mescla(_agachar_b(a, 0.3), abertos, {
+            "Hips": [(a.Z, 360 * u)], "Chest": [(a.Z, -36 + 36 * u)], "Spine": [(a.Z, -18 + 18 * u)],
+            "Head": [(a.Z, 24 - 24 * u)],
+        }, a.cauda(u * math.pi, 22, 14))
+    return a.pesar(a.mescla(_agachar_b(a, 0.3), abertos, a.cauda(0, 0, 14)), 1 - a.suave((t - 0.55) / 0.45))
+
+
+def clipe_030(t, a):
+    # Corte de Corrente (investida): agacha de lado como quem surfa, braço esquerdo à frente (0-0,5), desliza sem
+    # passos subindo e descendo numa onda (0,5-0,8) e corta com a nadadeira do braço direito (0,8-1).
+    def surfe(onda):
+        return a.mescla(_agachar_b(a, 0.8), {
+            "Hips": [(a.Z, 32)], "Spine": [(a.X, 12)], "Chest": [(a.Z, -24), (a.X, 18)], "Head": [(a.Z, -12), (a.X, -14)],
+            "Thigh.L": [(a.X, -14)], "Thigh.R": [(a.X, 18)],
+            "UpperArm.L": [(a.X, -80), (a.Y, -30)], "UpperArm.R": [(a.X, 50), (a.Y, 40)],
+            "Forearm.L": [(a.X, -20)], "Forearm.R": [(a.X, -30)],
+            "Hips_loc": (0, 0, -0.10 + 0.07 * onda),
+        }, a.cauda(onda * 2, 16, -8))
+    if t < 0.5:
+        return a.pesar(surfe(0.0), a.suave(t / 0.42))
+    if t < 0.8:
+        return surfe(math.sin((t - 0.5) / 0.3 * math.tau))
+    u = (t - 0.8) / 0.2
+    risco = a.suave(u / 0.45)
+    corte = surfe(0.0)
+    corte["UpperArm.R"] = [(a.X, 40 - 150 * risco), (a.Y, 20 + 30 * risco)]
+    corte["Forearm.R"] = [(a.X, -30 + 30 * risco)]
+    corte["Chest"] = [(a.Z, -22 + 50 * risco), (a.X, 14)]
+    return a.pesar(corte, 1 - a.suave((u - 0.55) / 0.45))
+
+
+CLIPES = {"clipe_029": (30, clipe_029), "clipe_030": (30, clipe_030)}

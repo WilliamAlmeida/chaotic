@@ -102,3 +102,52 @@ def pecas(cone, esfera, P, caixa=None):
     for i, (x, comprimento) in enumerate(((0.0, 0.34), (0.08, 0.26), (-0.08, 0.26))):
         cone(f"ChamaCabeca{i}", "Head", (x, -0.02, 1.96), (x * 1.8, 0.20, 1.96 + comprimento), 0.07, BRASA, BRASA_CLARA,
             brilho=0.9)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_021(t, a):
+    # Coro de Brasas (área): abre os braços e os ergue devagar, num crescendo trêmulo com a cabeça para trás (0-0,5),
+    # e corta o coro baixando os dois braços à frente com o corpo curvado (0,5-0,6); volta devagar.
+    if t < 0.5:
+        k = a.suave(t / 0.46)
+        tremor = 6 * math.sin(t * math.tau * 10) * k
+        return a.mescla({
+            "Chest": [(a.X, -14 * k)], "Head": [(a.X, -20 * k)],
+            "UpperArm.L": [(a.Y, -100 * k), (a.X, -40 * k + tremor)], "UpperArm.R": [(a.Y, 100 * k), (a.X, -40 * k - tremor)],
+            "Forearm.L": [(a.X, -20 * k)], "Forearm.R": [(a.X, -20 * k)], "Hips_loc": (0, 0, 0.14 * k),
+        }, a.manto(t * math.tau * 2, 6 + 6 * k))
+    corte = a.mescla({
+        "Spine": [(a.X, 14)], "Chest": [(a.X, 26)], "Head": [(a.X, 18)],
+        "UpperArm.L": [(a.X, -50), (a.Y, -20)], "UpperArm.R": [(a.X, -50), (a.Y, 20)],
+        "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)], "Hips_loc": (0, 0, -0.04),
+    }, a.manto(0, 0, 30))
+    alto = a.mescla({
+        "Chest": [(a.X, -14)], "Head": [(a.X, -20)], "UpperArm.L": [(a.Y, -100), (a.X, -40)],
+        "UpperArm.R": [(a.Y, 100), (a.X, -40)], "Forearm.L": [(a.X, -20)], "Forearm.R": [(a.X, -20)],
+        "Hips_loc": (0, 0, 0.14),
+    })
+    if t < 0.6:
+        return a.transicao(alto, corte, a.suave((t - 0.5) / 0.1))
+    return a.pesar(corte, 1 - a.suave((t - 0.66) / 0.34))
+
+
+def clipe_022(t, a):
+    # Estrofe Ardente (projétil): ergue a batuta (braço direito) e marca dois tempos no alto, com a mão esquerda
+    # aberta (0-0,5); o terceiro tempo desce apontando o alvo e solta a nota (0,5-0,65).
+    if t < 0.5:
+        k = a.suave(t / 0.3)
+        compasso = 14 * math.sin(t / 0.5 * 2 * math.tau)
+        return a.mescla({
+            "Chest": [(a.X, -6 * k), (a.Z, 8 * k)], "Head": [(a.X, -8 * k)],
+            "UpperArm.R": [(a.X, -140 * k + compasso * k), (a.Y, 14 * k)], "Forearm.R": [(a.X, -30 * k)],
+            "UpperArm.L": [(a.Y, -50 * k), (a.X, -30 * k)], "Forearm.L": [(a.X, -20 * k)],
+        }, a.manto(t * math.tau, 6))
+    u = a.suave((t - 0.5) / 0.15)
+    tempo = a.mescla({
+        "Chest": [(a.X, -6 + 16 * u), (a.Z, 8 - 14 * u)], "Head": [(a.X, -8 + 4 * u)],
+        "UpperArm.R": [(a.X, -140 + 55 * u), (a.Y, 14 - 6 * u)], "Forearm.R": [(a.X, -30 * (1 - u))],
+        "UpperArm.L": [(a.Y, -50), (a.X, -30)], "Forearm.L": [(a.X, -20)],
+    }, a.manto(t * math.tau, 6, -15 * u))
+    return a.pesar(tempo, 1 - a.suave((t - 0.68) / 0.32))
+
+
+CLIPES = {"clipe_021": (36, clipe_021), "clipe_022": (24, clipe_022)}

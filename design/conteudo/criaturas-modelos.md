@@ -413,7 +413,8 @@ O movimento é escrito no arquivo da espécie (`CLIPES`, em `prototipo/ferrament
 metade do clipe é o preparo, que o jogo estica ou encolhe para caber no tempo do aviso; no meio, a investida ou o salto
 arranca e o golpe de área acerta; a segunda metade é o golpe e a volta.
 
-**Piloto (2026-11-23):** três criaturas. Próximo id livre: `clipe_007`.
+**Piloto (2026-11-23):** Fumarel, Braseonte e Aerisca (001 a 006). **Depois, as outras 12** (007 a 030), no mesmo
+dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `clipe_031`.
 
 | Id | Habilidade | Criatura | O que o clipe faz |
 |---|---|---|---|
@@ -423,6 +424,30 @@ arranca e o golpe de área acerta; a segunda metade é o golpe e a volta.
 | `clipe_004` | Erupção Contida | Braseonte | Fica de pé com os dois punhos tremendo no alto e os crava no chão; fica cravado e se levanta. |
 | `clipe_005` | Rasante | Aerisca | Sobe com as asas no alto, fecha as asas, mergulha em flecha quase até o chão e arremete com as garras à frente. |
 | `clipe_006` | Chuva de Seixos | Aerisca | Paira em pé e dá três batidas de asa para a frente, cada uma mais forte; a terceira derruba os seixos. |
+| `clipe_007` | Âncora Viva | Abissarca | Crava as quatro patas abertas e encolhe a cabeça, salta pesado com as patas recolhidas como uma tartaruga e cai de barriga. |
+| `clipe_008` | Maré Baixa | Abissarca | Recolhe-se no casco, tremendo, e se abre de uma vez com as patas esticadas para os lados e a cabeça para o alto. |
+| `clipe_009` | Rajada de Fagulhas | Cindravil | Puxa o ar com o pescoço para trás e cospe três vezes seguidas, recuando a cada uma. |
+| `clipe_010` | Risco Incandescente | Cindravil | Enrola o corpo em S rente ao chão, dispara serpenteando como um lagarto e termina girando a cauda. |
+| `clipe_011` | Mergulho em Brasa | Cinzalar | Sobe com as asas no alto e a cauda enrolada, cai de bico em espiral com as asas fechadas e as abre no impacto. |
+| `clipe_012` | Pena Cadente | Cinzalar | Ergue as asas e as sacode, soltando brasas, e dá uma batida forte para a frente que lança a pena. |
+| `clipe_013` | Abalo de Placas | Craguil | Empina nas patas de trás com as da frente no alto e desaba as duas no chão, tremendo. |
+| `clipe_014` | Lasca Veloz | Craguil | Gira o tronco e leva a pata direita para trás; varre a pata para a frente arremessando a lasca. |
+| `clipe_015` | Areia Movediça | Dunamonte | Afunda os joelhos mexendo a areia com os dois braços em círculos e bate as duas mãos no chão. |
+| `clipe_016` | Duna Rolante | Dunamonte | Se enrola numa bola, rola duas voltas para a frente e se desenrola em pé. |
+| `clipe_017` | Miragem Cortante | Miralume | Cruza as lâminas no peito girando como quem some, atravessa o ar rodopiando e reaparece num corte duplo. |
+| `clipe_018` | Reflexo Solar | Miralume | Vira de lado girando as lâminas no alto para juntar a luz e se volta apontando as duas para o alvo. |
+| `clipe_019` | Concha Ecoante | Nacarim | Fecha os véus e os braços como uma concha, encolhido, e se abre de uma vez soltando a onda. |
+| `clipe_020` | Pérola Guia | Nacarim | Junta as mãos em concha diante do peito e estende a mão direita para o alvo, soltando a pérola. |
+| `clipe_021` | Coro de Brasas | Pirocanto | Abre e ergue os braços num crescendo trêmulo e corta o coro baixando os dois braços à frente. |
+| `clipe_022` | Estrofe Ardente | Pirocanto | Ergue a batuta e marca dois tempos no alto; o terceiro desce apontando o alvo e solta a nota. |
+| `clipe_023` | Feixe Refratado | Prismolito | Dá uma volta recolhendo os braços até as faces se alinharem e dispara com os dois braços juntos. |
+| `clipe_024` | Prisma Fincado | Prismolito | Sobe com os braços juntos acima da cabeça, como a ponta do cristal, e desce cravando-os no chão. |
+| `clipe_025` | Dardo de Siroco | Sirocal | Torce pescoço e peito para o lado com os braços abertos e chicoteia a cabeça para a frente. |
+| `clipe_026` | Passo de Vendaval | Sirocal | Agacha como um velocista, dispara em passadas enormes e salta chutando com a garra do pé. |
+| `clipe_027` | Avanço do Monólito | Talhuno | Baixa o ombro com os braços à frente como um paredão, avança em passadas pesadas e dá um tranco de ombro. |
+| `clipe_028` | Pilar Erguido | Talhuno | Agacha com as mãos no chão e arranca o pilar puxando os dois braços para o alto. |
+| `clipe_029` | Borrifo em Leque | Velamar | Torce o corpo com os braços abertos e gira uma volta inteira espalhando a água. |
+| `clipe_030` | Corte de Corrente | Velamar | Agacha de lado como quem surfa, desliza sem passos numa onda e corta com a nadadeira do braço direito. |
 
 Folhas de poses: `production/qa/evidence/clipes-habilidade-2026-11-23/`. Um teste automático
 (`tests/unit/dados/clipes_habilidade_test.gd`) confere que todo id gravado numa habilidade existe no modelo da
@@ -431,9 +456,9 @@ criatura de origem.
 ## Plano
 
 1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (as 15 prontas em 2026-11-23).
-2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): piloto feito com Fumarel, Braseonte e
-   Aerisca (seção "Clipes de habilidade"). As outras 12 ainda usam os clipes genéricos (investida, salto e
-   rugido/conjurar) e esperam a avaliação do piloto.
+2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): feito para as 15 (seção "Clipes de
+   habilidade"): cada habilidade inata tem o seu clipe. Quem usa a carta de outra espécie continua no clipe
+   genérico do tipo de golpe.
 3. **Conferência automática:** o gerador corrige sozinho faces viradas para dentro (que deixavam o corpo "vazado" nos
    místicos) e encosta no corpo as peças soltas, e escreve um relatório ("auditoria") a cada geração.
 

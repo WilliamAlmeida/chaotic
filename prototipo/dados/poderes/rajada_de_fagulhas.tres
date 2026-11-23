@@ -14,6 +14,7 @@ bonus_elemento = Dictionary[String, int]({
 velocidade = 30.0
 tamanho = 0.32
 origem = &"cindravil"
+clipe = &"clipe_009"
 recarga_base = 7.0
 teleguiado = 90.0
 raio_teleguiado = 14.0

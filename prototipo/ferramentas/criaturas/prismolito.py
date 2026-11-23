@@ -5,6 +5,8 @@ cristal ciano luminoso, silhueta geométrica e simétrica. Ficha: design/conteud
 É o único "geométrico" do elenco: o corpo liso por baixo é coberto de placas chanfradas em ângulo, a cabeça é um
 octaedro, o corpo de baixo termina numa ponta de cristal, e os prismas dos ombros crescem presos a eles (nada solto).
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Prismolito"
@@ -98,3 +100,42 @@ def pecas(cone, esfera, P, caixa):
     ponta = P["cauda5"]
     cone("CristalBase", "Tail5", ponta + Vector((0, 0, 0.10)), ponta + Vector((0, 0, -0.20)), 0.08, CRISTAL, CRISTAL_CLARO,
         segmentos=5, brilho=0.8)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_023(t, a):
+    # Feixe Refratado (projétil): gira meia volta e volta, recolhendo os braços, até as faces se alinharem (0-0,5),
+    # e junta os dois braços apontados para o alvo, recuando com o disparo (0,5-0,66).
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla({
+            "Hips": [(a.Z, 360 * a.suave(t / 0.5))], "Chest": [(a.X, 8 * k)],
+            "UpperArm.L": [(a.X, -20 * k), (a.Y, 20 * k)], "UpperArm.R": [(a.X, -20 * k), (a.Y, -20 * k)],
+            "Forearm.L": [(a.X, -70 * k)], "Forearm.R": [(a.X, -70 * k)], "Hips_loc": (0, 0, 0.05 * k),
+        }, a.manto(0, 0, 0))
+    u = a.suave((t - 0.5) / 0.14)
+    disparo = {
+        "Chest": [(a.X, 8 - 14 * u)], "UpperArm.L": [(a.X, -20 - 70 * u), (a.Y, 20 - 12 * u)],
+        "UpperArm.R": [(a.X, -20 - 70 * u), (a.Y, -20 + 12 * u)],
+        "Forearm.L": [(a.X, -70 * (1 - u))], "Forearm.R": [(a.X, -70 * (1 - u))],
+        "Hips_loc": (0, 0.10 * u, 0.05),
+    }
+    return a.pesar(disparo, 1 - a.suave((t - 0.68) / 0.32))
+
+
+def clipe_024(t, a):
+    # Prisma Fincado (área): sobe com os braços juntos acima da cabeça, formando a ponta do cristal (0-0,42), desce
+    # de uma vez cravando os braços no chão à frente (0,42-0,5), fica fincado e se ergue.
+    alto = {"Chest": [(a.X, -10)], "UpperArm.L": [(a.X, -170), (a.Y, 10)], "UpperArm.R": [(a.X, -170), (a.Y, -10)],
+        "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)], "Hips_loc": (0, 0, 0.26)}
+    fincado = {"Spine": [(a.X, 20)], "Chest": [(a.X, 34)], "Head": [(a.X, 10)],
+        "UpperArm.L": [(a.X, -50), (a.Y, 8)], "UpperArm.R": [(a.X, -50), (a.Y, -8)],
+        "Hips_loc": (0, 0, -0.14)}
+    if t < 0.42:
+        return a.pesar(alto, a.suave(t / 0.36))
+    if t < 0.5:
+        k = (t - 0.42) / 0.08
+        return a.transicao(alto, fincado, k * k)
+    return a.pesar(fincado, 1 - a.suave((t - 0.66) / 0.34))
+
+
+CLIPES = {"clipe_023": (24, clipe_023), "clipe_024": (30, clipe_024)}

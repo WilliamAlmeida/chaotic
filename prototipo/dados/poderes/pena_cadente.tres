@@ -24,6 +24,7 @@ velocidade = 26.0
 tamanho = 0.3
 condicao = SubResource("Resource_cond")
 origem = &"cinzalar"
+clipe = &"clipe_012"
 recarga_base = 8.0
 teleguiado = 100.0
 raio_teleguiado = 12.0

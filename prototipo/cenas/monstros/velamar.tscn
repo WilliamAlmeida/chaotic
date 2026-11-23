@@ -39,6 +39,12 @@ animation = &"atordoado"
 [sub_resource type="AnimationNodeAnimation" id="Anim_derrota"]
 animation = &"derrota"
 
+[sub_resource type="AnimationNodeAnimation" id="Anim_clipe_029"]
+animation = &"clipe_029"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_clipe_030"]
+animation = &"clipe_030"
+
 [sub_resource type="AnimationNodeTransition" id="Transicao_estado"]
 xfade_time = 0.12
 allow_transition_to_self = true
@@ -90,6 +96,14 @@ input_11/name = "derrota"
 input_11/auto_advance = false
 input_11/break_loop_at_end = false
 input_11/reset = true
+input_12/name = "clipe_029"
+input_12/auto_advance = false
+input_12/break_loop_at_end = false
+input_12/reset = true
+input_13/name = "clipe_030"
+input_13/auto_advance = false
+input_13/break_loop_at_end = false
+input_13/reset = true
 
 [sub_resource type="AnimationNodeTimeScale" id="Escala_velocidade"]
 
@@ -118,11 +132,15 @@ nodes/atordoado/node = SubResource("Anim_atordoado")
 nodes/atordoado/position = Vector2(0, 1200)
 nodes/derrota/node = SubResource("Anim_derrota")
 nodes/derrota/position = Vector2(0, 1320)
+nodes/clipe_029/node = SubResource("Anim_clipe_029")
+nodes/clipe_029/position = Vector2(0, 1440)
+nodes/clipe_030/node = SubResource("Anim_clipe_030")
+nodes/clipe_030/position = Vector2(0, 1560)
 nodes/estado/node = SubResource("Transicao_estado")
 nodes/estado/position = Vector2(400, 300)
 nodes/velocidade/node = SubResource("Escala_velocidade")
 nodes/velocidade/position = Vector2(650, 300)
-node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"velocidade", 0, &"estado"]
+node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"estado", 12, &"clipe_029", &"estado", 13, &"clipe_030", &"velocidade", 0, &"estado"]
 
 [node name="Velamar" type="Node3D" node_paths=PackedStringArray("arvore", "animacoes", "encaixe_mao_dir", "encaixe_mao_esq", "encaixe_peito")]
 script = ExtResource("1_glb")

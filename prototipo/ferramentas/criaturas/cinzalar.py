@@ -4,6 +4,8 @@ Ficha: design/conteudo/criaturas-modelos.md. Esqueleto de serpente alada. Ela vo
 na vertical, como um dragão oriental: a cabeça no alto e à frente, o corpo desce para trás e a cauda longa (9 ossos)
 sobe na ponta. As asas são de membrana contínua (uma folha que dobra com os ossos do braço), com os dedos marcados.
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Cinzalar"
@@ -108,3 +110,42 @@ def pecas(cone, esfera, P, caixa, folha):
     for i, (dx, dz) in enumerate(((0.0, 0.16), (0.08, 0.10), (-0.08, 0.10))):
         cone(f"ChamaCauda{i}", "Tail9", ponta + Vector((0, 0.03, -0.03)), ponta + Vector((dx, -0.16, dz)), 0.05, BRASA,
             BRASA_CLARA, brilho=1.0, ancorado=False)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_011(t, a):
+    # Mergulho em Brasa (salto): sobe com as asas no alto e enrola a cauda (0-0,5), cai de bico em espiral com as
+    # asas fechadas (0,5-0,89) e abre as asas no impacto (0,89-1).
+    alto = a.mescla(a.serpentear(0, 0, 0, 0.4, 7), a.bater(0, 0, 52), {
+        "Hips": [(a.X, -24)], "Neck": [(a.X, -14)], "Head": [(a.X, 26)], "Hips_loc": (0, 0, 0.24),
+    })
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla(a.pesar(alto, k), a.bater(t * math.tau * 4, 10 * k, 0))
+    if t < 0.89:
+        u = (t - 0.5) / 0.39
+        espiral = a.mescla(a.serpentear(0, 0, 0, 0.4, -3), a.bater(0, 0, 8, 16, 46), {
+            "Hips": [(a.Y, 360 * a.suave(u)), (a.X, 54)], "Neck": [(a.X, -18)], "Head": [(a.X, -22)],
+        })
+        return a.transicao(alto, espiral, a.suave(u / 0.2))
+    impacto = a.mescla(a.serpentear(0, 0, 0, 0.4, 4), a.bater(0, 0, 34, 0, -18), {
+        "Hips": [(a.X, -18)], "Neck": [(a.X, 10)], "Head": [(a.X, 10)], "Hips_loc": (0, 0, -0.10),
+    })
+    return a.pesar(impacto, 1 - a.suave((t - 0.92) / 0.08))
+
+
+def clipe_012(t, a):
+    # Pena Cadente (projétil): ergue as asas e as sacode, soltando brasas (0-0,5), dá uma batida forte para a frente
+    # que lança a pena (0,5-0,68) e volta a pairar.
+    if t < 0.5:
+        k = a.suave(t / 0.35)
+        return a.mescla(a.serpentear(t * math.tau, 6, 2, 0.4, 3 * k), a.bater(t * math.tau * 8, 9 * k, 46 * k), {
+            "Hips": [(a.X, -14 * k)], "Neck": [(a.X, -12 * k)], "Head": [(a.X, 12 * k)],
+        })
+    u = a.suave((t - 0.5) / 0.18)
+    golpe = a.mescla(a.serpentear(0, 0, 0, 0.4, 3), a.bater(0, 0, 46 - 66 * u, 0, -40 * u), {
+        "Hips": [(a.X, -14 + 20 * u)], "Neck": [(a.X, -12 + 22 * u)], "Head": [(a.X, 12 - 20 * u)],
+    })
+    return a.pesar(golpe, 1 - a.suave((t - 0.68) / 0.32))
+
+
+CLIPES = {"clipe_011": (36, clipe_011), "clipe_012": (24, clipe_012)}

@@ -6,6 +6,8 @@ Corpo de gênio: tronco fino com armadura dourada e o corpo afinando para baixo 
 "lâminas" do Miralume de primitivas viram barbatanas de calor em leque nos dois lados, e a auréola vira uma coroa de
 lâminas presa à cabeça (nada solto no ar, para não parecer peça descolada).
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Miralume"
@@ -96,3 +98,49 @@ def pecas(cone, esfera, P, caixa=None):
     ponta = P["cauda5"]
     cone("PontaCorpo", "Tail5", ponta + Vector((0, -0.02, 0.06)), ponta + Vector((0, 0.06, -0.16)), 0.05, CALOR, TURQUESA,
         brilho=0.8)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_017(t, a):
+    # Miragem Cortante (salto): cruza as lâminas no peito e se encolhe girando, como quem some (0-0,5), atravessa o
+    # ar rodopiando (0,5-0,89) e reaparece abrindo as lâminas num corte duplo (0,89-1).
+    cruzado = a.mescla({
+        "Chest": [(a.X, 22)], "Head": [(a.X, 14)],
+        "UpperArm.L": [(a.X, -60), (a.Y, 22)], "UpperArm.R": [(a.X, -60), (a.Y, -22)],
+        "Forearm.L": [(a.X, -95)], "Forearm.R": [(a.X, -95)], "Hips_loc": (0, 0, -0.06),
+    }, a.manto(0, 0, -20))
+    if t < 0.5:
+        k = a.suave(t / 0.4)
+        return a.mescla(a.pesar(cruzado, k), {"Hips": [(a.Z, 180 * a.suave(t / 0.5))]})
+    if t < 0.89:
+        u = (t - 0.5) / 0.39
+        return a.mescla(cruzado, {"Hips": [(a.Z, 180 + 540 * a.suave(u))]}, a.manto(u * math.tau * 2, 10, 30))
+    u = (t - 0.89) / 0.11
+    corte = a.mescla({
+        "Chest": [(a.X, -8)], "UpperArm.L": [(a.X, -20), (a.Y, -100)], "UpperArm.R": [(a.X, -20), (a.Y, 100)],
+        "Forearm.L": [(a.X, -5)], "Forearm.R": [(a.X, -5)],
+    }, a.manto(0, 0, 20))
+    return a.pesar(a.transicao(cruzado, corte, a.suave(u / 0.4)), 1 - a.suave((u - 0.5) / 0.5))
+
+
+def clipe_018(t, a):
+    # Reflexo Solar (projétil): vira de lado e gira as lâminas no alto juntando a luz (0-0,5), volta-se de frente e
+    # aponta as duas lâminas para o alvo (0,5-0,7).
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        giro = 30 * math.sin(t / 0.5 * math.tau * 1.5)
+        return a.mescla({
+            "Hips": [(a.Z, 40 * k)], "Chest": [(a.X, -10 * k)], "Head": [(a.Z, -30 * k)],
+            "UpperArm.L": [(a.X, -150 * k), (a.Y, -30 * k + giro * k)], "UpperArm.R": [(a.X, -150 * k), (a.Y, 30 * k - giro * k)],
+            "Forearm.L": [(a.X, -30 * k)], "Forearm.R": [(a.X, -30 * k)], "Hips_loc": (0, 0, 0.06 * k),
+        }, a.manto(t * math.tau * 2, 6))
+    u = a.suave((t - 0.5) / 0.14)
+    aponta = a.mescla({
+        "Hips": [(a.Z, 40 * (1 - u))], "Chest": [(a.X, -10 + 18 * u)], "Head": [(a.Z, -30 * (1 - u))],
+        "UpperArm.L": [(a.X, -150 + 65 * u), (a.Y, -30 + 22 * u)], "UpperArm.R": [(a.X, -150 + 65 * u), (a.Y, 30 - 22 * u)],
+        "Forearm.L": [(a.X, -30 * (1 - u))], "Forearm.R": [(a.X, -30 * (1 - u))],
+        "Hips_loc": (0, 0.06 * u, 0.06 * (1 - u)),
+    }, a.manto(0, 0, -20 * u))
+    return a.pesar(aponta, 1 - a.suave((t - 0.7) / 0.3))
+
+
+CLIPES = {"clipe_017": (36, clipe_017), "clipe_018": (24, clipe_018)}

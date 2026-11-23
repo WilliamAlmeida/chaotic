@@ -133,3 +133,46 @@ def pecas(cone, esfera, P, caixa=None):
     for i, (dx, dz) in enumerate(((0.0, 0.24), (0.12, 0.14), (-0.12, 0.14))):
         cone(f"Faisca{i}", "Tail5", ponta + Vector((dx * 0.2, -0.02, 0)), ponta + Vector((dx, 0.18, dz)), 0.06,
             FAISCA_ESCURA, FAISCA, brilho=1.0)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_009(t, a):
+    # Rajada de Fagulhas (projétil): puxa o ar com o pescoço para trás e o peito cheio (0-0,5), cospe três vezes
+    # seguidas com o corpo recuando a cada uma (0,5-0,8) e volta.
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla(a.agachar(0.35 * k, 0.3, 1.0), {
+            "Hips": [(a.X, -10 * k)], "Neck": [(a.X, -24 * k)], "Head": [(a.X, 18 * k)],
+            "Hips_loc": (0, 0.05 * k, 0),
+        }, a.cauda(t * math.tau * 3, 10 * k, 24 * k))
+    u = min(1.0, (t - 0.5) / 0.3)
+    pulso = abs(math.sin(u * math.pi * 3)) * (1.0 if t < 0.8 else 0.0)
+    fim = 1 - a.suave((t - 0.8) / 0.2)
+    return a.pesar(a.mescla({
+        "Hips": [(a.X, 4)], "Neck": [(a.X, 10 + 8 * pulso)], "Head": [(a.X, -18 - 10 * pulso)],
+        "Chest": [(a.X, 4 * pulso)], "Hips_loc": (0, 0.04 * pulso, 0),
+    }, a.cauda(t * math.tau * 4, 14, 10)), fim if t >= 0.8 else 1.0)
+
+
+def clipe_010(t, a):
+    # Risco Incandescente (investida): enrola o corpo em S, rente ao chão (0-0,5), dispara serpenteando como um
+    # lagarto (0,5-0,82) e termina girando a cauda num risco de fogo (0,82-1).
+    enrolado = a.mescla(a.agachar(0.9, 1.0, 0.9), {
+        "Spine": [(a.Z, 18)], "Chest": [(a.Z, -22)], "Neck": [(a.Z, 14), (a.X, -10)], "Head": [(a.Z, -10)],
+        "Hips_loc": (0, 0, -0.18),
+    }, a.cauda(1.5, 18, 6))
+    if t < 0.5:
+        return a.pesar(enrolado, a.suave(t / 0.42))
+    f = (t - 0.5) * 6 * math.tau
+    corrida = a.mescla(a.investida((t - 0.5) * 6), {
+        "Spine": [(a.Z, 14 * math.sin(f))], "Chest": [(a.Z, -16 * math.sin(f))], "Head": [(a.Z, 8 * math.sin(f))],
+    }, a.cauda(f, 16, -14))
+    if t < 0.82:
+        return a.transicao(enrolado, corrida, a.suave((t - 0.5) / 0.08))
+    u = (t - 0.82) / 0.18
+    giro = a.mescla({"Hips": [(a.Z, -40 * math.sin(u * math.pi))], "Chest": [(a.Z, 20 * math.sin(u * math.pi))],
+        "Hips_loc": (0, 0, -0.10)}, a.cauda(0, 0, 0),
+        {f"Tail{i}": [(a.Z, 16 * math.sin(u * math.pi))] for i in range(1, 9)})
+    return a.pesar(a.transicao(corrida, giro, a.suave(u / 0.3)), 1 - a.suave((u - 0.6) / 0.4))
+
+
+CLIPES = {"clipe_009": (30, clipe_009), "clipe_010": (30, clipe_010)}

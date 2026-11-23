@@ -134,3 +134,47 @@ def pecas(cone, esfera, P, caixa=None):
     for i, (dx, dz) in enumerate(((0.12, 0.08), (-0.12, 0.08))):
         cone(f"EspinhoClava{i}", "Tail5", ponta + Vector((dx * 0.5, 0.08, dz * 0.5)), ponta + Vector((dx * 1.6, 0.14, dz * 1.8)),
             0.04, CHIFRE, AMBAR, brilho=0.6)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_013(t, a):
+    # Abalo de Placas (área): empina nas patas de trás com as da frente no alto (0-0,42), desaba as duas no chão
+    # (0,42-0,5), fica cravado com a cabeça baixa e se recompõe.
+    alto = a.mescla({
+        "Hips": [(a.X, -34)], "Thigh.L": [(a.X, 30)], "Thigh.R": [(a.X, 30)], "Shin.L": [(a.X, 14)],
+        "Shin.R": [(a.X, 14)], "UpperArm.L": [(a.X, -60)], "UpperArm.R": [(a.X, -60)],
+        "Forearm.L": [(a.X, 50)], "Forearm.R": [(a.X, 50)], "Neck": [(a.X, 20)], "Head": [(a.X, 10)],
+    }, a.cauda(0, 0, -16))
+    baque = a.mescla(a.agachar(0.8, 1.0, 0.3), {
+        "Hips": [(a.X, 10)], "Neck": [(a.X, 24)], "Head": [(a.X, -6)],
+        "UpperArm.L": [(a.Y, -10)], "UpperArm.R": [(a.Y, 10)], "Hips_loc": (0, 0, -0.14),
+    }, a.cauda(0, 0, 10))
+    if t < 0.42:
+        return a.pesar(alto, a.suave(t / 0.34))
+    if t < 0.5:
+        k = (t - 0.42) / 0.08
+        return a.transicao(alto, baque, k * k)
+    tremor = 3 * math.sin(t * math.tau * 12) * (1 - a.suave((t - 0.5) / 0.2))
+    return a.mescla(a.pesar(baque, 1 - a.suave((t - 0.66) / 0.34)), {"Chest": [(a.Z, tremor)]})
+
+
+def clipe_014(t, a):
+    # Lasca Veloz (projétil): gira o tronco para a esquerda e leva a pata direita para trás (0-0,5), varre a pata
+    # para a frente e para o lado arremessando a lasca (0,5-0,7) e volta.
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla({
+            "Hips": [(a.X, -10 * k)], "Thigh.L": [(a.X, 10 * k)], "Thigh.R": [(a.X, 10 * k)],
+            "Chest": [(a.Z, 22 * k)], "Spine": [(a.Z, 8 * k)], "Head": [(a.Z, -16 * k)],
+            "UpperArm.R": [(a.X, 40 * k), (a.Y, 14 * k)], "Forearm.R": [(a.X, 30 * k)],
+        }, a.cauda(0, 0, 14 * k))
+    u = a.suave((t - 0.5) / 0.2)
+    volta = 1 - a.suave((t - 0.7) / 0.3)
+    return a.pesar(a.mescla({
+        "Hips": [(a.X, -10)], "Thigh.L": [(a.X, 10)], "Thigh.R": [(a.X, 10)],
+        "Chest": [(a.Z, 22 - 46 * u)], "Spine": [(a.Z, 8 - 16 * u)], "Head": [(a.Z, -16 + 26 * u)],
+        "UpperArm.R": [(a.X, 40 - 110 * u), (a.Y, 14 - 30 * u)], "Forearm.R": [(a.X, 30 * (1 - u))],
+        "Hand.R": [(a.X, -20 * u)],
+    }, a.cauda(0, 0, 14)), volta)
+
+
+CLIPES = {"clipe_013": (30, clipe_013), "clipe_014": (24, clipe_014)}

@@ -97,3 +97,46 @@ def pecas(cone, esfera, P, caixa=None):
         osso = "Tail1" if i % 2 else "Tail2"
         cone(f"Veu{i}", osso, (x, y, 0.94), (x * 2.2, y * 2.2 + 0.08, 0.36), 0.08, NACAR, CIANO, 0.18, brilho=0.4,
             ancorado=False)
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_019(t, a):
+    # Concha Ecoante (área): fecha os véus e os braços na frente do corpo como uma concha, encolhido (0-0,5), e se
+    # abre de uma vez soltando a onda, braços e véus esticados para fora (0,5-0,62); volta a boiar.
+    concha = a.mescla({
+        "Spine": [(a.X, 16)], "Chest": [(a.X, 26)], "Head": [(a.X, 20)],
+        "UpperArm.L": [(a.X, -55), (a.Y, 26)], "UpperArm.R": [(a.X, -55), (a.Y, -26)],
+        "Forearm.L": [(a.X, -80)], "Forearm.R": [(a.X, -80)], "Hips_loc": (0, 0, -0.06),
+    }, a.manto(0, 0, -50))
+    aberto = a.mescla({
+        "Chest": [(a.X, -14)], "Head": [(a.X, -12)],
+        "UpperArm.L": [(a.X, -20), (a.Y, -110)], "UpperArm.R": [(a.X, -20), (a.Y, 110)],
+        "Forearm.L": [(a.X, -6)], "Forearm.R": [(a.X, -6)], "Hips_loc": (0, 0, 0.12),
+    }, a.manto(0, 12, 40))
+    if t < 0.5:
+        k = a.suave(t / 0.42)
+        return a.mescla(a.pesar(concha, k), {"Chest": [(a.Y, 3 * k * math.sin(t * math.tau * 6))]})
+    if t < 0.62:
+        return a.transicao(concha, aberto, a.suave((t - 0.5) / 0.12))
+    return a.mescla(a.pesar(aberto, 1 - a.suave((t - 0.66) / 0.34)), a.manto(t * math.tau * 2, 6))
+
+
+def clipe_020(t, a):
+    # Pérola Guia (projétil): junta as mãos em concha diante do peito (0-0,5) e estende a mão direita para o alvo,
+    # soltando a pérola, enquanto a esquerda se abre (0,5-0,7).
+    if t < 0.5:
+        k = a.suave(t / 0.45)
+        return a.mescla({
+            "Chest": [(a.X, 10 * k)], "Head": [(a.X, 14 * k)],
+            "UpperArm.L": [(a.X, -40 * k), (a.Y, 18 * k)], "UpperArm.R": [(a.X, -40 * k), (a.Y, -18 * k)],
+            "Forearm.L": [(a.X, -80 * k)], "Forearm.R": [(a.X, -80 * k)],
+        }, a.manto(t * math.tau, 5))
+    u = a.suave((t - 0.5) / 0.2)
+    solta = a.mescla({
+        "Chest": [(a.X, 10 - 14 * u), (a.Z, 10 * u)], "Head": [(a.X, 14 - 18 * u)],
+        "UpperArm.L": [(a.X, -40 + 20 * u), (a.Y, 18 - 70 * u)], "UpperArm.R": [(a.X, -40 - 55 * u), (a.Y, -18 + 26 * u)],
+        "Forearm.L": [(a.X, -80 + 60 * u)], "Forearm.R": [(a.X, -80 + 80 * u)],
+    }, a.manto(t * math.tau, 5, -15 * u))
+    return a.pesar(solta, 1 - a.suave((t - 0.72) / 0.28))
+
+
+CLIPES = {"clipe_019": (30, clipe_019), "clipe_020": (24, clipe_020)}
