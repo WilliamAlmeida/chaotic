@@ -17,6 +17,12 @@ const DESLOCAMENTOS := {
 		"OssoMaoEsq": Vector3(0.0, -0.16, -0.04),
 		"OssoPeito": Vector3(0.0, 0.0, -0.30),
 	},
+	# Gorila: os punhos ficam no chão, então o equipamento de mão vai nos ombros.
+	"gorila": {
+		"OssoMaoDir": Vector3(0.20, 0.30, 0.0),
+		"OssoMaoEsq": Vector3(-0.20, 0.30, 0.0),
+		"OssoPeito": Vector3(0.0, -0.25, -0.35),
+	},
 	# Ave e serpente: o equipamento de mão vai na raiz das asas, por cima.
 	"ave": {
 		"OssoMaoDir": Vector3(0.10, 0.18, 0.0),

@@ -124,9 +124,9 @@ decisão.
 | Habilidades inatas | **Rasante** (investida, 9) · **Chuva de Seixos** (área, 11) |
 | Passiva | **Vantagem de Altura**: voa; no alto, os projéteis causam +20% de dano. |
 | Modelo hoje | **GLB com esqueleto (feito).** Ave de rapina: corpo inclinado, peito creme com pintas, asas abertas (os ossos dos braços) com sete penas deitadas cada, rêmiges abertas como dedos na ponta e pontas azul-tempestade e escuras, cauda em leque de cinco penas, bico curvo amarelo, olhos de águia sob sobrancelhas escuras, crista de penas atrás da cabeça, pernas de ave com tarsos amarelos e garras. Cerca de 5.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/aerisca.py`. |
-| Animações | As 12 do esqueleto de ave: paira batendo as asas, plana, voa rápido inclinada, ataca com as garras, ergue as asas e bate para a frente (conjurar), rasante com as asas recolhidas, sobe com uma grande batida, rola de lado na esquiva, abre as asas no Cântico e cai de lado na derrota. Folhas em `production/qa/evidence/aerisca-glb-2026-11-23/`. |
+| Animações | Esqueleto de ave, refeito em 2026-11-23. Ela voa sempre, então a pose base já é a de planar (corpo inclinado, asas abertas, pernas recolhidas sob a cauda). As asas são uma superfície contínua em duas camadas, que dobra com os ossos. Clipes: paira com o corpo em pé e as pernas soltas, voo lento e rápido, garras para a frente com o corpo empinado, fecha as asas para a frente (conjurar), rasante com as asas varridas, subida, tonel na esquiva, asas abertas no Cântico e tombo na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
-- **Ainda falta no modelo:** recolher de verdade as pernas no voo (hoje mudam pouco) e penas que se mexam com o vento.
+- **Ainda falta no modelo:** penas que se mexam com o vento e mais detalhe na cabeça.
 - **Animações das habilidades:** *Rasante*: fecha as asas, mergulha em linha e sobe. *Chuva de Seixos*: plana parada
   e bate as asas para soltar pedras. Planar e bater asas precisam ser clipes próprios, e não só a rotação de hoje.
 
@@ -141,13 +141,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 38 / 88 / 42 / 78 / 320 |
 | Habilidades inatas | **Punho de Magma** (investida, 18) · **Erupção Contida** (área, 18) |
 | Passiva | **Crosta Térmica**: depois de 4 s sem levar golpe, o primeiro dano é reduzido em 35%. |
-| Modelo hoje | **GLB com esqueleto (feito).** Colosso curvado como um gorila: cabeça baixa e para a frente, braços longos com punhos enormes que quase tocam o chão. Rocha avermelhada com fissuras de magma acesas, blocos de basalto preto no peito, nas costas, nos ombros e nos antebraços com o magma brilhando só nas arestas, frente dos punhos em brasa, três chaminés vulcânicas nas costas com a boca acesa, olhos e boca de fornalha. Cerca de 4.300 vértices. Arquivo: `prototipo/ferramentas/criaturas/braseonte.py`. |
-| Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço (passo de gorila). Folhas em `production/qa/evidence/braseonte-glb-2026-11-23/`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Gorila de pedra apoiado nos punhos: tronco inclinado, cabeça baixa e para a frente, braços longos com punhos enormes no chão. Rocha avermelhada com fissuras de magma acesas, blocos de basalto preto no peito, nas costas, nos ombros e nos antebraços com o magma brilhando só nas arestas, frente dos punhos em brasa, três chaminés vulcânicas nas costas com a boca acesa, olhos e boca de fornalha. Cerca de 4.300 vértices. Arquivo: `prototipo/ferramentas/criaturas/braseonte.py`. |
+| Animações | Esqueleto de gorila (2026-11-23): a pose base é de quatro apoios, com o tronco inclinado e os punhos no chão. Clipes: anda cruzado sobre os punhos, galopa, levanta o tronco e desce o punho direito (atacar), fica de pé e desce os dois punhos no chão (conjurar, para os golpes de área), carga baixa, salto com os punhos no alto, pulo de lado, bate no peito e ruge no Cântico e desaba de bruços na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
 - **Ainda falta no modelo:** a crosta "fechar" quando a passiva está pronta (o brilho diminui), para a passiva ter
   leitura no corpo.
-- **Decidido para os clipes próprios (2026-11-23):** andar e correr apoiado nos punhos, como gorila (hoje anda ereto,
-  com os braços soltos).
 - **Animações das habilidades:** *Punho de Magma*: recua o braço, arrasta os pés e soca. *Erupção Contida*: bate os
   dois punhos no chão e as fissuras acendem antes da explosão.
 
@@ -183,10 +181,10 @@ decisão.
 | Habilidades inatas | **Mergulho em Brasa** (salto, 7) · **Pena Cadente** (projétil, 4) |
 | Passiva | **Mergulho Ígneo**: voa; ao descer do alto, a próxima investida ou salto causa +6 de dano. |
 | Modelo hoje | **GLB com esqueleto (feito).** Serpe sem pernas, corpo longo em S flutuando: escamas vermelhas com anéis escuros, ventre laranja aceso, asas de membrana nos ossos dos braços (quatro lâminas por asa, como dedos de morcego, com garra na dobra), chifres para trás, olhos em brasa, crista de brasa da nuca à cauda e chama em leque na ponta da cauda. Cerca de 3.700 vértices. Arquivo: `prototipo/ferramentas/criaturas/cinzalar.py`. |
-| Animações | As 12 do esqueleto de serpente alada: o corpo ondula em S (de lado e para cima e para baixo) enquanto as asas batem; dá o bote com o pescoço, mergulha reta com as asas recolhidas e só a cauda ondulando, e cai de lado na derrota. Folhas em `production/qa/evidence/cinzalar-glb-2026-11-23/`. |
+| Animações | Esqueleto de serpente alada, refeito em 2026-11-23. A pose base é um S na vertical, como um dragão oriental: cabeça no alto e à frente, o corpo desce para trás e a cauda longa (9 ossos) sobe na ponta. Uma onda corre do corpo para a cauda e a cabeça fica firme olhando o alvo. Clipes: paira, avança inclinada, voo rápido com o corpo deitado, bote com o pescoço, empina e sopra (conjurar), mergulho em lança, esquiva de lado com a cauda chicoteando, Cântico de asas abertas e tombo na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
-- **Ainda falta no modelo:** a membrana ser uma superfície contínua (hoje são lâminas lado a lado, que de perto deixam
-  frestas entre si).
+- **Ainda falta no modelo:** a membrana agora é uma superfície contínua que dobra com a asa; falta deixá-la translúcida e
+  suavizar as dobras quando a asa fecha muito.
 - **Animações das habilidades:** *Mergulho em Brasa*: sobe, enrola o corpo e cai em espiral. *Pena Cadente*: sacode
   as asas e solta penas incandescentes. Pede um loop de voo ondulado.
 
@@ -325,8 +323,8 @@ decisão.
 | Modelo hoje | **GLB com esqueleto (feito).** Construto de pedra lilás coberto de placas chanfradas em ângulo, núcleo de cristal ciano aceso numa janela do peito, cabeça em octaedro com o olho em fresta aceso, três prismas crescendo de cada ombro, ombreiras e braçadeiras facetadas, cristal violeta nas mãos e o corpo de baixo terminando numa ponta de cristal acesa. Cerca de 3.200 vértices. Arquivo: `prototipo/ferramentas/criaturas/prismolito.py`. |
 | Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/prismolito-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** a cintura ainda é o corpo liso por baixo das placas (falta cobri-la), cristais
-  translúcidos e o núcleo mudar de cor conforme o elemento.
+- **Ainda falta no modelo:** cristais translúcidos e o núcleo mudar de cor conforme o elemento. (A cintura e o corpo de
+  baixo agora são cobertos por anéis de placas facetadas.)
 - **Animações das habilidades:** *Feixe Refratado*: as faces se alinham e disparam. *Prisma Fincado*: um cristal desce
   e se crava no chão. Pede uma animação de "remontar as faces".
 

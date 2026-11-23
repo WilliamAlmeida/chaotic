@@ -131,29 +131,29 @@ animacoes = NodePath("Malha/AnimationPlayer")
 encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir")
 encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
 encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
-distancia_retrato = 0.95
-altura_retrato = 1.0
+distancia_retrato = 1.0
+altura_retrato = 0.95
 
 [node name="Malha" parent="." instance=ExtResource("2_malha")]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 0, 0, 0)
 
 [node name="OssoMaoDir" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
-bone_name = "Hand.R"
+bone_name = "UpperArm.R"
 
 [node name="EncaixeMaoDir" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoDir"]
-transform = Transform3D(-1.2471493, -0.06842215, 0.049372308, 0.04937212, -1.1849295, -0.3949761, 0.06842222, -0.39212522, 1.184929, 0.008972704, 0.20538777, 0.015342832)
+transform = Transform3D(-1.141456, -0.40316364, 0.31150848, 0.31150818, -1.1570307, -0.35600898, 0.40316376, -0.24746494, 1.1570307, -0.3492403, -0.28480768, 0.006393254)
 
 [node name="OssoMaoEsq" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
-bone_name = "Hand.L"
+bone_name = "UpperArm.L"
 
 [node name="EncaixeMaoEsq" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoEsq"]
-transform = Transform3D(-1.2471493, 0.06842215, -0.049372308, -0.04937212, -1.1849295, -0.3949761, -0.06842222, -0.39212522, 1.184929, -0.008972704, 0.20538777, 0.015342832)
+transform = Transform3D(-1.141456, 0.40316364, -0.31150848, -0.31150818, -1.1570307, -0.35600898, -0.40316376, -0.24746494, 1.1570307, 0.3492403, -0.28480768, 0.006393254)
 
 [node name="OssoPeito" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "Chest"
 
 [node name="EncaixePeito" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoPeito"]
-transform = Transform3D(-1.2499999, 0, 0, 0, 1.185854, -0.39528492, 0, -0.39528492, -1.1858538, 0, 0.11858547, 0.3557562)
+transform = Transform3D(-1.2499999, 0, 0, 0, 0.5590168, -1.1180339, 0, -1.1180339, -0.5590168, 0, 0.2515576, 0.4751643)
 
 [node name="Animacoes" type="AnimationTree" parent="."]
 tree_root = SubResource("Arvore_braseonte")

@@ -67,7 +67,13 @@ def pecas(cone, esfera, P, caixa):
     placa("PeitoEsq", "Chest", (0.17, -0.20, 1.38), (0.16, 0.10, 0.26), (0, 0, 18))
     placa("PeitoBaixo", "Spine", (0, -0.17, 1.20), (0.34, 0.10, 0.14), (15, 0, 0), PEDRA_CLARA)
     placa("Costas", "Chest", (0, 0.20, 1.44), (0.46, 0.10, 0.40), (12, 0, 0), PEDRA_ESCURA)
-    placa("Cinta", "Spine", (0, 0.0, 1.06), (0.40, 0.40, 0.08), (0, 45, 0), PEDRA_ESCURA)
+    # Cintura e corpo de baixo: anéis de placas em volta (frente, costas e lados), cada vez mais estreitos, para o
+    # corpo liso não aparecer.
+    for i, (osso, z, largura, altura) in enumerate((("Spine", 1.13, 0.40, 0.16), ("Hips", 0.98, 0.44, 0.14),
+            ("Tail1", 0.84, 0.40, 0.14), ("Tail2", 0.70, 0.32, 0.14), ("Tail3", 0.58, 0.22, 0.12))):
+        cor = PEDRA_CLARA if i % 2 else PEDRA
+        giro = 45 if i % 2 else 0  # anéis alternados giram 45 graus, como facetas
+        placa(f"Anel{i}", osso, (0, 0.01, z), (largura, largura, altura), (0, 0, giro), cor)
     # Núcleo de cristal ciano, aceso.
     esfera("Nucleo", "Chest", (0, -0.20, 1.38), 0.08, CRISTAL_CLARO, (1.0, 0.6, 1.0), (0, 0, 45), brilho=1.0)
     # Cabeça em octaedro: duas pirâmides de 4 lados, uma para cima e outra para baixo, com o olho em fresta.

@@ -132,7 +132,7 @@ encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir"
 encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
 encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
 distancia_retrato = 1.05
-altura_retrato = 1.0
+altura_retrato = 1.05
 
 [node name="Malha" parent="." instance=ExtResource("2_malha")]
 transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 0, 0, 0)
@@ -141,19 +141,19 @@ transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 0, 0, 0)
 bone_name = "UpperArm.R"
 
 [node name="EncaixeMaoDir" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoDir"]
-transform = Transform3D(-0.41267785, 0.4166062, 1.0199085, 1.0199096, 0.5563053, 0.18543664, -0.41661066, 0.94922423, -0.5563109, 0.033721328, 0.2021259, 0.1291995)
+transform = Transform3D(-0.4924838, 0.48063877, 0.9542158, 0.9542166, 0.67052937, 0.15473737, -0.48063886, 0.8387244, -0.67053014, 0.03726664, 0.21611702, 0.102906525)
 
 [node name="OssoMaoEsq" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "UpperArm.L"
 
 [node name="EncaixeMaoEsq" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoEsq"]
-transform = Transform3D(-0.41267785, -0.4166062, -1.0199085, -1.0199096, 0.5563053, 0.18543664, 0.41661066, 0.94922423, -0.5563109, -0.033721328, 0.2021259, 0.1291995)
+transform = Transform3D(-0.4924838, -0.48063877, -0.9542158, -0.9542166, 0.67052937, 0.15473737, 0.48063886, 0.8387244, -0.67053014, -0.03726664, 0.21611702, 0.102906525)
 
 [node name="OssoPeito" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "Chest"
 
 [node name="EncaixePeito" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoPeito"]
-transform = Transform3D(-1.1764705, 0, 0, 0, 0.48682252, -1.0710208, 0, -1.071012, -0.48682272, 0, 0.219073, 0.22880697)
+transform = Transform3D(-1.1764705, 0, 0, 0, 1.1056385, -0.40205154, 0, -0.4020508, -1.1056384, 0, -0.010051012, 0.3166147)
 
 [node name="Animacoes" type="AnimationTree" parent="."]
 tree_root = SubResource("Arvore_cinzalar")

@@ -132,7 +132,7 @@ encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir"
 encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
 encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
 distancia_retrato = 1.0
-altura_retrato = 1.0
+altura_retrato = 0.75
 
 [node name="Malha" parent="." instance=ExtResource("2_malha")]
 transform = Transform3D(-0.9, 0, 0, 0, 0.9, 0, 0, 0, -0.9, 0, 0, 0)
@@ -141,19 +141,19 @@ transform = Transform3D(-0.9, 0, 0, 0, 0.9, 0, 0, 0, -0.9, 0, 0, 0)
 bone_name = "UpperArm.R"
 
 [node name="EncaixeMaoDir" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoDir"]
-transform = Transform3D(-0.23227076, 0.16478364, 1.0739954, 1.0739949, 0.20137481, 0.20137396, -0.16478297, 1.080215, -0.20137444, 0.0064339787, 0.14364693, 0.1779604)
+transform = Transform3D(-0.19408384, 0.14479284, 1.084405, 1.084405, 0.17122155, 0.17122155, -0.1447937, 1.0882484, -0.17122151, 0.006654322, 0.13926041, 0.18140525)
 
 [node name="OssoMaoEsq" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "UpperArm.L"
 
 [node name="EncaixeMaoEsq" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoMaoEsq"]
-transform = Transform3D(-0.23227076, -0.16478364, -1.0739954, -1.0739949, 0.20137481, 0.20137396, 0.16478297, 1.080215, -0.20137444, -0.0064339787, 0.14364693, 0.1779604)
+transform = Transform3D(-0.19408384, -0.14479284, -1.084405, -1.084405, 0.17122155, 0.17122155, 0.1447937, 1.0882484, -0.17122151, -0.006654322, 0.13926041, 0.18140525)
 
 [node name="OssoPeito" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]
 bone_name = "Chest"
 
 [node name="EncaixePeito" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/OssoPeito"]
-transform = Transform3D(-1.1111112, 0, 0, 0, 0.9041491, -0.6458198, 0, -0.64582056, -0.9041492, 0, 0.071040034, 0.2906194)
+transform = Transform3D(-1.1111112, 0, 0, 0, 0.6163331, -0.9245006, 0, -0.9244998, -0.616333, 0, 0.16949183, 0.24653322)
 
 [node name="Animacoes" type="AnimationTree" parent="."]
 tree_root = SubResource("Arvore_aerisca")
