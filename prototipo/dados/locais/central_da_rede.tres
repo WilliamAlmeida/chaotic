@@ -11,3 +11,4 @@ iniciativa = "animo"
 cor_chao = Color(0.44705883, 0.44313726, 0.42745098, 1)
 cor_ceu_topo = Color(0.3372549, 0.40392157, 0.49803922, 1)
 cor_ceu_horizonte = Color(0.8392157, 0.72156864, 0.5568628, 1)
+paisagem = "torres"

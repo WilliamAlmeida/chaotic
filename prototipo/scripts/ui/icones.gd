@@ -290,6 +290,86 @@ static func emblema(ci: CanvasItem, f: FaccaoDados, c: Vector2, r: float) -> voi
 		marca(ci, f.marca, c, r * 0.62, f.cor.lightened(0.2))
 
 
+## Ícone de efeito de golpe (chips das cartas na luta): "persegue", "empurra", "arremessa", "atordoa", "cura",
+## "distancia", "dano" e "carga". Traço grosso com contorno escuro, legível com r a partir de 8 px.
+static func efeito(ci: CanvasItem, nome: String, c: Vector2, r: float, cor: Color) -> void:
+	var traco := maxf(2.0, r * 0.26)
+	match nome:
+		"persegue":
+			# Seta que faz a curva até o alvo (ponto à direita).
+			var arco := PackedVector2Array()
+			for i in 14:
+				var t := float(i) / 13.0
+				arco.append(c + Vector2(-0.95 + 1.35 * t, 0.55 - sin(t * PI * 0.9) * 1.05) * r)
+			ci.draw_polyline(arco, CONTORNO, traco * 1.6, true)
+			ci.draw_polyline(arco, cor, traco, true)
+			var ponta := arco[arco.size() - 1]
+			var d := (ponta - arco[arco.size() - 3]).normalized()
+			var n := Vector2(-d.y, d.x)
+			var cabeca := PackedVector2Array([ponta + d * r * 0.4, ponta + n * r * 0.38, ponta - n * r * 0.38])
+			ci.draw_colored_polygon(cabeca, cor)
+			ci.draw_circle(c + Vector2(0.75, 0.55) * r, r * 0.26, CONTORNO)
+			ci.draw_circle(c + Vector2(0.75, 0.55) * r, r * 0.17, cor)
+		"empurra":
+			poligono(ci, [[-0.2, -0.45], [0.35, -0.45], [0.35, -0.85], [1.0, 0.0], [0.35, 0.85], [0.35, 0.45], [-0.2, 0.45]], c, r, cor)
+			for y in [-0.5, 0.5]:
+				ci.draw_line(c + Vector2(-1.0, y) * r, c + Vector2(-0.5, y) * r, cor, traco * 0.8, true)
+		"arremessa":
+			var arco := PackedVector2Array()
+			for i in 12:
+				var t := float(i) / 11.0
+				arco.append(c + Vector2(-0.9 + 1.5 * t, 0.85 - (1.0 - (1.0 - t) * (1.0 - t)) * 1.6) * r)
+			ci.draw_polyline(arco, CONTORNO, traco * 1.6, true)
+			ci.draw_polyline(arco, cor, traco, true)
+			var ponta := arco[arco.size() - 1]
+			var d := (ponta - arco[arco.size() - 3]).normalized()
+			var n := Vector2(-d.y, d.x)
+			ci.draw_colored_polygon(PackedVector2Array([ponta + d * r * 0.45, ponta + n * r * 0.4, ponta - n * r * 0.4]), cor)
+		"atordoa":
+			# Três estrelas girando sobre a cabeça.
+			ci.draw_arc(c + Vector2(0, 0.25) * r, r * 0.85, PI * 1.05, PI * 1.95, 12, Color(cor, 0.6), traco * 0.5, true)
+			for p in [Vector2(-0.75, 0.05), Vector2(0.0, -0.55), Vector2(0.75, 0.05)]:
+				estrela(ci, c + p * r, r * 0.42, cor)
+		"cura":
+			var b := r * 0.32
+			var pts := PackedVector2Array([c + Vector2(-b, -r), c + Vector2(b, -r), c + Vector2(b, -b), c + Vector2(r, -b),
+				c + Vector2(r, b), c + Vector2(b, b), c + Vector2(b, r), c + Vector2(-b, r), c + Vector2(-b, b),
+				c + Vector2(-r, b), c + Vector2(-r, -b), c + Vector2(-b, -b)])
+			ci.draw_colored_polygon(pts, cor)
+			ci.draw_polyline(fechar(pts), CONTORNO, maxf(1.0, r * 0.1), true)
+		"distancia":
+			ci.draw_arc(c, r * 0.82, 0, TAU, 24, CONTORNO, traco * 1.5, true)
+			ci.draw_arc(c, r * 0.82, 0, TAU, 24, cor, traco * 0.8, true)
+			ci.draw_circle(c, r * 0.24, cor)
+			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				ci.draw_line(c + d * r * 0.5, c + d * r * 1.05, cor, traco * 0.7, true)
+		"dano":
+			var pts := []
+			for i in 16:
+				var a := -PI / 2.0 + i * TAU / 16.0
+				var raio := 1.0 if i % 2 == 0 else 0.5
+				pts.append([cos(a) * raio, sin(a) * raio])
+			poligono(ci, pts, c, r, cor)
+		"carga":
+			nota(ci, c, r * 0.85, cor)
+		_:
+			ci.draw_circle(c, r * 0.5, cor)
+
+
+## Estrela de 4 pontas (brilhos, atordoamento).
+static func estrela(ci: CanvasItem, c: Vector2, r: float, cor: Color) -> void:
+	var q := r * 0.28
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(q, -q), c + Vector2(r, 0), c + Vector2(q, q),
+		c + Vector2(0, r), c + Vector2(-q, q), c + Vector2(-r, 0), c + Vector2(-q, -q)]), cor)
+
+
+## Relógio pequeno (recarga): aro e ponteiros.
+static func relogio(ci: CanvasItem, c: Vector2, r: float, cor: Color) -> void:
+	ci.draw_arc(c, r, 0, TAU, 20, cor, maxf(1.5, r * 0.22), true)
+	ci.draw_line(c, c + Vector2(0, -r * 0.6), cor, maxf(1.5, r * 0.2), true)
+	ci.draw_line(c, c + Vector2(r * 0.45, 0), cor, maxf(1.5, r * 0.2), true)
+
+
 ## Glifo do arquétipo de um poder (projétil, área, investida, salto ou golpe básico), em volta de c com raio r.
 static func arquetipo(ci: CanvasItem, nome: String, c: Vector2, r: float, cor: Color) -> void:
 	var traco := maxf(2.0, r * 0.16)

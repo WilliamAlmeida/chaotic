@@ -22,7 +22,7 @@ verified-by: William
 ## Summary
 
 A HUD da luta mostra os dois lutadores (retrato 3D, Energia com rastro de dano, escudo), o cronômetro, a mão de 3
-cartas com recarga e o selo ATIVA, o combo, os banners e o resultado. O desenho novo acrescenta o **placar de rounds**,
+cartas com recarga e o chip de condição que acende, o combo, os banners e o resultado. O desenho novo acrescenta o **placar de rounds**,
 a **assinatura** no LT/L3, a **prévia da próxima carta**, os selos do **Teste de Ânimo** (INSPIRADO / ABALADO) e de
 **traço**, o aviso de **round refeito** e os avisos de **arena**. As cargas, o painel e o ritmo do Cântico existem no
 protótipo, mas são recurso de Vertical Slice e ficam fora da HUD do MVP (A4).
@@ -46,7 +46,8 @@ tempo no centro. Este GDD documenta o que existe e lista o que os sistemas novos
    aparecem no Vertical Slice; no MVP a luta não tem Cântico (A4).
 2. **Cronômetro** octogonal no topo, centro.
 3. **Mão de 3 cartas** (inferior, centro): cada carta com o botão (LB / Y / RB ou 1 / 2 / 3), recarga radial, estado
-   desabilitado (atordoado; no VS, também cantando) e o selo **ATIVA** quando a condição vale contra o oponente.
+   desabilitado (atordoado; no VS, também cantando) e o **chip de condição**, que acende quando a condição vale
+   contra o oponente atual e fica apagado quando não vale.
 4. **Painel de Cântico** e, ao cantar, o **ritmo** (sequência de 4 notas com as teclas/direções): *Vertical Slice*
    (A4). Existe no protótipo e fica desligado no MVP.
 5. **Combo**: "N GOLPES – Boa Sequência!".
@@ -92,7 +93,7 @@ tempo no centro. Este GDD documenta o que existe e lista o que os sistemas novos
 | Sistema | Fornece à HUD |
 |---|---|
 | Combate na Rede | Energia, escudo, rounds, tempo, combo, textos, ring-out, empate e round refeito (R15) |
-| Cartas de Ataque e mão | cartas, recargas, ATIVA, próxima |
+| Cartas de Ataque e mão | cartas, recargas, chip de condição, próxima |
 | Poderes-assinatura | assinatura e recarga |
 | Atributos e estado | resultado do Teste de Ânimo (inspirado / abalado, A3), traço (R14) |
 | Cântico *(VS, A4)* | cargas, ritmo |
@@ -172,7 +173,7 @@ Este GDD **é** o requisito de UI da luta; a especificação de tela vem no `/ux
 > Lente de QA (lean, Section H) aplicada. 1–6 e 8–11 automatizáveis; 7 captura de tela.
 
 1. **GIVEN** um lutador que perde 30 de Energia, **WHEN** o golpe acontece, **THEN** a barra cai na hora e o rastro desce até o novo valor.
-2. **GIVEN** uma carta com condição valendo contra o oponente, **WHEN** está na mão, **THEN** mostra o selo ATIVA.
+2. **GIVEN** uma carta com condição valendo contra o oponente, **WHEN** está na mão, **THEN** o chip de condição da carta aparece aceso.
 3. **GIVEN** o round 1 vencido pelo jogador, **WHEN** o intervalo começa, **THEN** o placar mostra ●○ para ele e o banner diz a mudança do Local.
 4. **GIVEN** a assinatura em recarga, **WHEN** a HUD é desenhada, **THEN** o ícone do LT mostra a recarga radial.
 5. **GIVEN** o monte com cartas, **WHEN** a HUD é desenhada, **THEN** a próxima carta aparece ao lado da mão; com o monte vazio, "?".

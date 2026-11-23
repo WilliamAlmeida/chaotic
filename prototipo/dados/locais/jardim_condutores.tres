@@ -15,3 +15,4 @@ vento = true
 cor_chao = Color(0.2, 0.26666668, 0.29803923, 1)
 cor_ceu_topo = Color(0.14901961, 0.21176471, 0.2784314, 1)
 cor_ceu_horizonte = Color(0.5019608, 0.6, 0.65882355, 1)
+paisagem = "condutores"

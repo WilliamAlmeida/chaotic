@@ -51,6 +51,7 @@ func _exibir() -> void:
 		return
 	var m := Dados.monstro(s.especie_id)
 	if m != null:
+		(%Carta as CartaVisual).scan = s
 		%Carta.definir("monstro", m)
 	%Especie.text = m.nome if m != null else String(s.especie_id)
 	%Estado.text = "Estado: %s" % ESTADOS_TEXTO.get(s.estado, String(s.estado))

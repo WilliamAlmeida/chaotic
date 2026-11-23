@@ -1,8 +1,8 @@
 class_name Hud
 extends CanvasLayer
 ## HUD da luta (cena hud.tscn, mockup em docs/gui-conceito.md): painéis dos lutadores no topo,
-## cronômetro octogonal, painel de Cântico, 3 cartas na mão, os 2 poderes-assinatura (E/F) com a
-## recarga, ritmo do Cântico, contador de combo, banners e tela de resultado. Base de 1920x1080.
+## cronômetro octogonal, painel de Cântico, 3 cartas na mão (CartaMao), os 2 poderes-assinatura (ChipAssinatura)
+## com a recarga, ritmo do Cântico, contador de combo, banners e tela de resultado. Base de 1920x1080.
 ## Os ornamentos vetoriais são Controls simples desenhados aqui pelo sinal draw.
 
 signal revanche
@@ -11,9 +11,13 @@ signal menu
 const LETRAS_CANTICO := {"mover_frente": "W", "mover_esq": "A", "mover_tras": "S", "mover_dir": "D"}
 ## Rótulo das assinaturas e da esquiva por dispositivo (ADR-0006: os ícones seguem Entrada.dispositivo_mudou).
 const TECLAS_ASSINATURA := {&"teclado_mouse": ["E", "F"], &"controle": ["LT", "L3"]}
+## Rótulo das 3 cartas da mão por dispositivo (cartas-e-mao.md regra 2).
+const TECLAS_MAO := {&"teclado_mouse": ["1", "2", "3"], &"controle": ["LB", "Y", "RB"]}
 const TECLA_ESQUIVA := {&"teclado_mouse": "Botão direito", &"controle": "B"}
 ## Quanto tempo o nome do golpe usado fica na tela (s).
 const DURACAO_GOLPE_USADO := 1.1
+## Quanto tempo as dicas de controle ficam na tela no começo do 1º round (s); depois só com F1.
+const DURACAO_DICAS_INICIO := 8.0
 
 var jogador: Lutador
 var inimigo: Lutador
@@ -28,18 +32,19 @@ var _t := 0.0
 ## Último estado desenhado de cada ornamento (Control -> chave): só redesenha quando muda.
 var _desenhado: Dictionary = {}
 var _golpe_t := 0.0
-## Brilho de "ficou pronta" de cada assinatura (1 → 0) e se ela estava pronta no quadro anterior.
-var _brilho_assinatura: Array[float] = [0.0, 0.0]
-var _assinatura_pronta: Array[bool] = [false, false]
+## Carta de cada espaço no quadro anterior (detecta a carta que chegou e a que foi usada).
+var _carta_anterior: Array[PoderDados] = [null, null, null]
+## As dicas do começo da luta já foram mostradas.
+var _dicas_mostradas := false
 
-@onready var _cartas: Array[CartaVisual] = [%Carta1, %Carta2, %Carta3]
+@onready var _cartas: Array[CartaMao] = [%Carta1, %Carta2, %Carta3]
 @onready var _banner: Label = %Banner
 @onready var _ajuda: Label = %Ajuda
 @onready var _resultado: Control = %Resultado
 @onready var _resultado_titulo: Label = %TituloResultado
 @onready var _resultado_sub: Label = %SubtituloResultado
 @onready var _golpe_usado: Label = %GolpeUsado
-@onready var _assinaturas: Array[Control] = [%Assinatura1, %Assinatura2]
+@onready var _assinaturas: Array[ChipAssinatura] = [%Assinatura1, %Assinatura2]
 
 
 ## Título acima do relógio ("TREINO" na Sala de Treino).
@@ -54,12 +59,8 @@ func _ready() -> void:
 	%Ritmo.draw.connect(_desenhar_ritmo.bind(%Ritmo))
 	%Status.draw.connect(_desenhar_status.bind(%Status))
 	%Combo.draw.connect(_desenhar_combo.bind(%Combo))
-	for i in 3:
-		var aba: Control = get_node("%%Aba%d" % (i + 1))
-		aba.draw.connect(_desenhar_aba.bind(aba, str(i + 1)))
-	for i in _assinaturas.size():
-		_assinaturas[i].draw.connect(_desenhar_assinatura.bind(_assinaturas[i], i))
 	Entrada.dispositivo_mudou.connect(_on_dispositivo_mudou)
+	_aplicar_teclas()
 	_golpe_usado.modulate.a = 0.0
 	%Revanche.pressed.connect(revanche.emit)
 	%Menu.pressed.connect(menu.emit)
@@ -74,12 +75,18 @@ func configurar(j: Lutador, i: Lutador, loc: LocalDados) -> void:
 	local = loc
 	%PainelJogador.configurar(j)
 	%PainelInimigo.configurar(i)
+	var cantico := CartaVisual.cantico_habilitado()
 	for carta in _cartas:
 		carta.dono = jogador
 		carta.alvo = inimigo
-		carta.definir("ataque", null)
+		carta.cantico = cantico
+		carta.atualizar(null, LeituraCarta.Estado.VAZIA)
 	for n in _assinaturas.size():
 		_assinaturas[n].visible = n < jogador.assinaturas.size()
+		_assinaturas[n].dono = jogador
+		_assinaturas[n].alvo = inimigo
+		_assinaturas[n].cantico = cantico
+	_carta_anterior = [null, null, null]
 	jogador.poder_usado.connect(_on_poder_usado)
 
 
@@ -115,16 +122,11 @@ func _process(delta: float) -> void:
 	if jogador == null or inimigo == null:
 		return
 	_t += delta
-	for i in _cartas.size():
-		var carta := _cartas[i]
-		var atk := jogador.mao.slots[i]
-		if carta.recurso != atk:
-			carta.definir("ataque", atk)
-			if atk != null:
-				# Carta nova na mão: pulso de "pronta".
-				carta.pulsar()
-		carta.progresso = jogador.mao.progresso_recarga(i) if atk == null else 1.0
-		carta.desabilitada = atk != null and (jogador.atordoado() or jogador.cantando())
+	if not _dicas_mostradas and jogador.controles_ativos:
+		# Começo do 1º round: as dicas de controle aparecem por alguns segundos e somem (F1 as traz de volta).
+		_dicas_mostradas = true
+		(%DicasControle as DicasControle).mostrar_por(DURACAO_DICAS_INICIO)
+	_atualizar_mao()
 	_atualizar_ornamentos()
 	_atualizar_assinaturas(delta)
 	if _golpe_t > 0.0:
@@ -156,17 +158,34 @@ func _atualizar_ornamentos() -> void:
 	_redesenhar(%Combo, [_combo_t > 0.0, _combo_mostrado], _combo_t > 0.0)
 
 
-## Chips das assinaturas: redesenha quando a recarga anda e acende um brilho quando ficam prontas.
-func _atualizar_assinaturas(delta: float) -> void:
+## As 3 cartas da mão: a carta (ou a que volta ao espaço), o estado, a recarga e os pulsos de chegada e uso.
+## Só lê a mão (MaoCartas); as regras não mudam aqui.
+func _atualizar_mao() -> void:
+	var mao := jogador.mao
+	var bloqueado := jogador.atordoado() or jogador.cantando()
+	var motivo := "CANTANDO" if jogador.cantando() else "ATORDOADO"
+	var voltam := LeituraCarta.cartas_que_voltam(mao)
+	for i in _cartas.size():
+		var carta := _cartas[i]
+		var atk := mao.slots[i]
+		var estado := LeituraCarta.estado_espaco(mao, i, bloqueado)
+		var mostrada := atk if atk != null else voltam[i]
+		carta.atualizar(mostrada, estado, LeituraCarta.restante(mao, i), mao.progresso_recarga(i), motivo)
+		if atk != _carta_anterior[i]:
+			if atk != null:
+				# Carta nova na mão: pulso de "pronta".
+				carta.pulsar()
+			elif _carta_anterior[i] != null:
+				carta.marcar_usada()
+			_carta_anterior[i] = atk
+
+
+## Chips das assinaturas: recarga, bloqueio e o brilho quando ficam prontas (o chip cuida do brilho).
+func _atualizar_assinaturas(_delta: float) -> void:
+	var bloqueada := jogador.atordoado() or jogador.cantando()
 	for i in mini(_assinaturas.size(), jogador.assinaturas.size()):
-		var pronta := jogador.assinatura_pronta(i)
-		if pronta and not _assinatura_pronta[i]:
-			_brilho_assinatura[i] = 1.0
-		_assinatura_pronta[i] = pronta
-		_brilho_assinatura[i] = maxf(0.0, _brilho_assinatura[i] - delta * 1.5)
-		var bloqueada := jogador.atordoado() or jogador.cantando()
-		_redesenhar(_assinaturas[i], [snappedf(jogador.recarga_assinatura[i], 0.1), bloqueada, Entrada.dispositivo],
-			pronta or _brilho_assinatura[i] > 0.0)
+		_assinaturas[i].atualizar(jogador.assinaturas[i], jogador.assinatura_pronta(i), bloqueada,
+			jogador.recarga_assinatura[i], jogador.progresso_assinatura(i))
 
 
 ## Nome do golpe (carta ou assinatura) que o jogador acabou de usar, sobre a mão.
@@ -184,6 +203,19 @@ func _on_poder_usado(poder: PoderDados, assinatura: bool) -> void:
 
 func _on_dispositivo_mudou(_tipo: StringName) -> void:
 	_desenhado.clear()
+	_aplicar_teclas()
+
+
+## Rótulos de tecla das cartas e das assinaturas conforme o dispositivo (ADR-0006).
+func _aplicar_teclas() -> void:
+	var teclas_mao: Array = TECLAS_MAO.get(Entrada.dispositivo, TECLAS_MAO[&"teclado_mouse"])
+	for i in _cartas.size():
+		_cartas[i].tecla = str(teclas_mao[i])
+		_cartas[i].queue_redraw()
+	var teclas: Array = TECLAS_ASSINATURA.get(Entrada.dispositivo, TECLAS_ASSINATURA[&"teclado_mouse"])
+	for i in _assinaturas.size():
+		_assinaturas[i].tecla = str(teclas[i])
+		_assinaturas[i].queue_redraw()
 
 
 func _redesenhar(controle: Control, chave: Variant, animado := false) -> void:
@@ -295,63 +327,13 @@ func _desenhar_ritmo(ci: Control) -> void:
 		ci.draw_rect(Rect2(26, 148, 300 * fracao, 8), cor.lightened(0.3))
 
 
-func _desenhar_aba(ci: Control, tecla: String) -> void:
-	var pts := PackedVector2Array([Vector2(6, 0), Vector2(ci.size.x - 6, 0), Vector2(ci.size.x, ci.size.y), Vector2(0, ci.size.y)])
-	ci.draw_colored_polygon(pts, Color(Tema.CARVAO, 0.95))
-	ci.draw_polyline(Icones.fechar(pts), Tema.OURO, 2.0, true)
-	Tema.texto(ci, Tema.fonte("numero"), Vector2(0, 27), tecla, 26, Tema.OURO_CLARO, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 3)
-
-
 func _desenhar_status(ci: Control) -> void:
 	if jogador == null:
 		return
 	var esquiva := "pronta" if jogador.esquiva_recarga <= 0.0 else "%.1fs" % jogador.esquiva_recarga
 	var tecla: String = TECLA_ESQUIVA.get(Entrada.dispositivo, TECLA_ESQUIVA[&"teclado_mouse"])
 	var texto := "Deck %d   •   Descarte %d   •   Esquiva [%s]: %s" % [jogador.mao.compra.size(), jogador.mao.descarte.size(), tecla, esquiva]
-	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(0, 22), texto, 16, Tema.TEXTO, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
-
-
-## Chip de poder-assinatura: tecla, nome, arquétipo e dano; escurece e mostra os segundos enquanto recarrega.
-func _desenhar_assinatura(ci: Control, indice: int) -> void:
-	if jogador == null or indice >= jogador.assinaturas.size():
-		return
-	var poder := jogador.assinaturas[indice]
-	var el := poder.elemento_principal()
-	var cor: Color = Regras.cor_elemento(el) if el != "" else Tema.OURO
-	var pronta := jogador.assinatura_pronta(indice)
-	var bloqueada := jogador.atordoado() or jogador.cantando()
-	var w := ci.size.x
-	var h := ci.size.y
-	# Em degraus: Tema.caixa guarda cada combinação de cores em cache.
-	var brilho := snappedf(_brilho_assinatura[indice], 0.125)
-	var pulso := snappedf(0.5 + 0.5 * sin(_t * 4.0 + indice), 0.125)
-	var borda := cor.lightened(0.25 + 0.25 * pulso) if pronta and not bloqueada else Color(Tema.MEDIO, 0.9)
-	var halo := Color(cor, 0.35 + 0.3 * pulso + 0.35 * brilho) if pronta and not bloqueada else Color(0, 0, 0, 0)
-	ci.draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.92), borda, 3, 12, halo, 10 + int(10.0 * brilho)), Rect2(0, 0, w, h))
-	# Tecla (E/F ou LT/L3) à esquerda.
-	var teclas: Array = TECLAS_ASSINATURA.get(Entrada.dispositivo, TECLAS_ASSINATURA[&"teclado_mouse"])
-	var caixa_tecla := Rect2(10, 12, 52, 44)
-	ci.draw_style_box(Tema.caixa(cor.darkened(0.55), cor, 2, 8), caixa_tecla)
-	Tema.texto(ci, Tema.fonte("numero"), Vector2(caixa_tecla.position.x, caixa_tecla.position.y + 33), str(teclas[indice]), 28,
-		Tema.OURO_CLARO, caixa_tecla.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
-	if el != "":
-		Icones.elemento(ci, el, Vector2(36, 82), 15, true)
-	Tema.texto(ci, Tema.fonte("texto"), Vector2(72, 24), "ASSINATURA", 13, Tema.TEXTO_SUAVE, w - 80, HORIZONTAL_ALIGNMENT_LEFT, 3)
-	Tema.texto(ci, Tema.fonte("titulo"), Vector2(72, 50), poder.nome, 20, Tema.TEXTO, w - 80, HORIZONTAL_ALIGNMENT_LEFT, 4)
-	var linha := "%s  ·  Dano %d" % [PoderDados.ARQUETIPOS.get(poder.arquetipo, ""), int(poder.dano_base)]
-	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(72, 74), linha, 15, cor.lightened(0.45), w - 80, HORIZONTAL_ALIGNMENT_LEFT, 3)
-	# Barra de recarga na base.
-	var barra := Rect2(72, h - 22, w - 86, 10)
-	ci.draw_rect(barra, Color(0, 0, 0, 0.6))
-	ci.draw_rect(Rect2(barra.position, Vector2(barra.size.x * jogador.progresso_assinatura(indice), barra.size.y)),
-		cor.lightened(0.3) if pronta else Color("#7fd3ff"))
-	if pronta and not bloqueada:
-		Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(72, h - 26), "PRONTA", 13, Tema.OURO_CLARO, w - 86, HORIZONTAL_ALIGNMENT_RIGHT, 3)
-	else:
-		ci.draw_style_box(Tema.caixa(Color(0.03, 0.04, 0.07, 0.55), Color(0, 0, 0, 0), 0, 12), Rect2(0, 0, w, h))
-		if not pronta:
-			Tema.texto(ci, Tema.fonte("numero"), Vector2(0, 30), "%.1fs" % jogador.recarga_assinatura[indice], 26,
-				Tema.TEXTO, w - 12, HORIZONTAL_ALIGNMENT_RIGHT, 5)
+	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(0, 24), texto, 21, Tema.TEXTO, ci.size.x, HORIZONTAL_ALIGNMENT_CENTER, 4)
 
 
 func _desenhar_combo(ci: Control) -> void:

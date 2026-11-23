@@ -18,6 +18,9 @@ extends Resource
 @export var cor_chao := Color("#443")
 @export var cor_ceu_topo := Color("#334")
 @export var cor_ceu_horizonte := Color("#889")
+## Paisagem desenhada no fundo da carta (ArteLocal.PAISAGENS): só apresentação, não muda a arena.
+@export_enum("montanhas", "floresta", "vulcao", "dunas", "farol", "torres", "pedreira", "coliseu", "condutores")
+var paisagem := "montanhas"
 
 var id: String:
 	get:

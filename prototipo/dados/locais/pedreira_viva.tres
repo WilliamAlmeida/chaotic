@@ -13,3 +13,4 @@ modificadores = Dictionary[String, int]({
 cor_chao = Color(0.3764706, 0.34509805, 0.28627452, 1)
 cor_ceu_topo = Color(0.34901962, 0.38039216, 0.42745098, 1)
 cor_ceu_horizonte = Color(0.7176471, 0.6627451, 0.5529412, 1)
+paisagem = "pedreira"

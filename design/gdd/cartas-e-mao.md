@@ -60,8 +60,8 @@ são **poderes escaneados de outras espécies** (`poderes-assinatura.md`) e o de
 8. **Passivas que mexem na mão** *(implementadas)*: **Rastro Quente** encurta a recarga de um espaço (×0,8);
    **Refrão Ígneo** e **Memória das Ondas** tiram 0,8 s / 0,6 s do espaço que está há mais tempo esperando.
    *(Os nomes exatos dos gatilhos estão em `passivas.gd`; INTENT UNKNOWN quanto a mantê-los iguais com o deck novo.)*
-9. **Condição ATIVA** *(implementado)*: cada carta na mão mostra se a condição dela (Desafio / Teste / Falha) vale
-   contra o oponente atual.
+9. **Chip de condição** *(implementado)*: cada carta na mão mostra a condição dela (Desafio / Teste / Falha) como um
+   chip que acende quando ela vale contra o oponente atual e fica apagado quando não vale.
 10. **IA** *(implementado)*: a IA de duelista escolhe, entre as cartas prontas, a mais útil contra o alvo (distância,
     voo, cobertura) — detalhe no GDD de IA de duelista.
 
@@ -82,7 +82,7 @@ são **poderes escaneados de outras espécies** (`poderes-assinatura.md`) e o de
 | Passivas | → Mão | acelerar / reduzir recarga |
 | IA de duelista | → Mão | escolha da carta |
 | Pasta | ↔ Mão | o deck montado entra; a Pasta usa as regras de validação do deck (3–8 cartas, orçamento 20) (A1) |
-| HUD de luta | Mão → HUD | 3 cartas, recargas, ATIVA, prévia da próxima |
+| HUD de luta | Mão → HUD | 3 cartas, recargas, chip de condição aceso/apagado, prévia da próxima |
 
 ## Formulas
 
@@ -149,7 +149,8 @@ nenhuma variedade. Um deck de 8 cartas baratas recarrega rápido e varia mais.
 
 ## UI Requirements
 
-- Três cartas com recarga, selo ATIVA e o botão correspondente (LB / Y / RB); mini-ícone da **próxima carta**.
+- Três cartas com recarga, chip de condição (aceso quando vale contra o oponente) e o botão correspondente
+  (LB / Y / RB); mini-ícone da **próxima carta**.
 
 > **📌 UX Flag — Cartas de Ataque e mão**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -165,7 +166,7 @@ nenhuma variedade. Um deck de 8 cartas baratas recarrega rápido e varia mais.
 | `design/gdd/combate-na-rede.md` | O deck reinicia e é reembaralhado a cada round e no round refeito (R1, R15); condições |
 | `design/gdd/dados-de-cartas.md` | Condições e efeitos das cartas |
 | `design/gdd/pasta.md` | Montagem do deck e validação (A1, A6) |
-| `design/gdd/hud-luta.md` | Mão, recargas, ATIVA, prévia da próxima |
+| `design/gdd/hud-luta.md` | Mão, recargas, chip de condição, prévia da próxima |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R1, R15, A1, A6 |
 
 ## Acceptance Criteria

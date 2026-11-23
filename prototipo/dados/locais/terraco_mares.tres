@@ -15,3 +15,4 @@ vento = true
 cor_chao = Color(0.16078432, 0.3647059, 0.4117647, 1)
 cor_ceu_topo = Color(0.19607843, 0.43529412, 0.65882355, 1)
 cor_ceu_horizonte = Color(0.60784316, 0.8509804, 0.9019608, 1)
+paisagem = "farol"
