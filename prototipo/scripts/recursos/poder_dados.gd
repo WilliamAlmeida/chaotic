@@ -26,6 +26,11 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 @export var raio_terreno := 0.0
 ## Efeito de movimento (&"nenhum" por padrão; Marco B).
 @export var efeito_movimento: StringName = &"nenhum"
+## Clipe de animação próprio desta habilidade (ex.: &"clipe_001"), tocado pela criatura que o tiver no modelo;
+## vazio (ou modelo sem o clipe) usa o clipe genérico do arquétipo. O id é só um número de registro: não muda quando
+## a habilidade muda de nome, e criaturas diferentes podem ter cada uma a sua versão do mesmo clipe. A lista dos ids
+## está em design/conteudo/criaturas-modelos.md ("Clipes de habilidade").
+@export var clipe: StringName = &""
 
 @export_group("Forma do golpe na luta")
 ## Teleguiado: quantos graus por segundo o golpe corrige o rumo para o alvo (0 = segue reto).

@@ -217,9 +217,14 @@ async function carregar(modelo) {
     const clipeAtual = mesmoModelo && acao ? acao.getClip().name : "";
     misturador = new THREE.AnimationMixer(raiz);
     clipes = gltf.animations;
+    // Clipes próprios de habilidade (clipe_001...): a dica do botão (tooltip) mostra o nome da habilidade vinculada.
+    let nomes = {};
+    try { nomes = (await (await fetch("/api/habilidades")).json())[modelo.nome] ?? {}; } catch { /* sem nomes */ }
     el("clipes").replaceChildren(...clipes.map((clipe, i) => {
       const botao = document.createElement("button");
+      const habilidade = nomes[clipe.name];
       botao.textContent = `${clipe.name} · ${numero(clipe.duration)} s`;
+      if (habilidade) botao.title = `Clipe próprio da habilidade ${habilidade}`;
       botao.addEventListener("click", () => escolherClipe(i));
       return botao;
     }));

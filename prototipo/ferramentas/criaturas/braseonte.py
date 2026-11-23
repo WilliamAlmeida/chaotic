@@ -118,3 +118,63 @@ def pecas(cone, esfera, P, caixa):
     # Testa de basalto e a boca de fornalha.
     placa("Testa", "Head", P["cabeca"] + Vector((0, -0.06, 0.20)), (0.40, 0.26, 0.12), (-14, 0, 0))
     esfera("Boca", "Head", P["nariz"] + Vector((0, 0.02, -0.06)), 0.07, MAGMA, (1.6, 0.6, 0.45), brilho=1.0)
+
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_003(t, a):
+    # Levanta e recua o punho direito torcendo o tronco (0-0,5), avança em passadas com o punho armado (0,5-0,72),
+    # solta o soco reto (0,72-0,85) e volta.
+    tremor = 2.5 * math.sin(t * math.tau * 9)
+    armado = a.mescla(a.em_pe(0.7), {
+        "UpperArm.R": [(a.X, 55 + tremor), (a.Y, 12)], "Forearm.R": [(a.X, -85)],
+        "UpperArm.L": [(a.X, 8), (a.Y, -10)], "Forearm.L": [(a.X, -75)],
+        "Chest": [(a.Z, -26)], "Spine": [(a.Z, -10)], "Head": [(a.Z, 22)],
+    })
+    if t < 0.5:
+        return a.pesar(armado, a.suave(t / 0.45))
+    f = (t - 0.5) * 4 * math.tau
+    passadas = a.mescla(a.passo_perna("L", f, 1.5), a.passo_perna("R", f + math.pi, 1.5),
+        {"Hips_loc": (0, 0, -0.05 + 0.04 * abs(math.sin(f)))})
+    if t < 0.72:
+        return a.mescla(armado, a.pesar(passadas, a.suave((t - 0.5) / 0.06)))
+    soco = a.mescla(a.em_pe(0.4), {
+        "UpperArm.R": [(a.X, -74), (a.Y, -6)], "Forearm.R": [(a.X, -4)], "Hand.R": [(a.X, -10)],
+        "UpperArm.L": [(a.X, 34)], "Forearm.L": [(a.X, -50)],
+        "Chest": [(a.Z, 30), (a.X, 8)], "Spine": [(a.Z, 12)], "Head": [(a.Z, -24)],
+        "Thigh.L": [(a.X, -24)], "Shin.L": [(a.X, 30)], "Thigh.R": [(a.X, 22)],
+        "Hips_loc": (0, 0, -0.06),
+    })
+    if t < 0.9:
+        return a.transicao(a.mescla(armado, passadas), soco, a.suave((t - 0.72) / 0.11))
+    return a.pesar(soco, 1 - a.suave((t - 0.9) / 0.1))
+
+
+def clipe_004(t, a):
+    # Fica de pé e sobe os dois punhos (0-0,28), segura a erupção com os punhos tremendo no alto (0,28-0,42), desce os
+    # dois no chão (0,42-0,5), fica cravado e se levanta (0,5-1).
+    if t < 0.42:
+        k = a.suave(t / 0.28)
+        tremor = 5 * math.sin(t * math.tau * 14) * a.suave((t - 0.2) / 0.1)
+        return a.mescla(a.em_pe(k), {
+            "UpperArm.L": [(a.X, -155 * k + tremor), (a.Y, -12 * k)], "UpperArm.R": [(a.X, -155 * k - tremor), (a.Y, 12 * k)],
+            "Forearm.L": [(a.X, -40 * k)], "Forearm.R": [(a.X, -40 * k)],
+            "Chest": [(a.X, -10 * k)], "Hips_loc": (0, 0, 0.03 * k),
+        })
+    cravado = {
+        "Hips": [(a.X, 10)], "Chest": [(a.X, 10)], "Head": [(a.X, -18)],
+        "UpperArm.L": [(a.X, 16), (a.Y, 8)], "UpperArm.R": [(a.X, 16), (a.Y, -8)],
+        "Forearm.L": [(a.X, -12)], "Forearm.R": [(a.X, -12)],
+        "Thigh.L": [(a.X, -34)], "Thigh.R": [(a.X, -34)], "Shin.L": [(a.X, 50)], "Shin.R": [(a.X, 50)],
+        "Hips_loc": (0, 0, -0.20),
+    }
+    if t < 0.5:
+        alto = a.mescla(a.em_pe(1.0), {
+            "UpperArm.L": [(a.X, -155), (a.Y, -12)], "UpperArm.R": [(a.X, -155), (a.Y, 12)],
+            "Forearm.L": [(a.X, -40)], "Forearm.R": [(a.X, -40)], "Chest": [(a.X, -10)], "Hips_loc": (0, 0, 0.03),
+        })
+        k = (t - 0.42) / 0.08
+        return a.transicao(alto, cravado, k * k)  # acelera até bater
+    return a.pesar(cravado, 1 - a.suave((t - 0.68) / 0.32))
+
+
+CLIPES = {"clipe_003": (30, clipe_003), "clipe_004": (36, clipe_004)}

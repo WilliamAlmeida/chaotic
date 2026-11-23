@@ -19,6 +19,10 @@ const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "
 var _atual := "parado"
 var _acao_t_anterior := 0.0
 var _dano_t := 0.0
+## Clipe próprio de habilidade em curso: quanto dele já passou (s) e os tempos de jogo das suas duas metades.
+var _proprio_t := 0.0
+var _proprio_preparo := 0.0
+var _proprio_golpe := 0.0
 
 
 func _ready() -> void:
@@ -49,13 +53,27 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 		var tipo := l.acao_atual()
 		var t := l.tempo_acao()
 		var nome: String = ANIMACAO_DA_ACAO.get(tipo, "atacar")
+		var poder := l.poder_atual()
+		var proprio := poder != null and poder.clipe != &"" and animacoes.has_animation(poder.clipe)
+		if proprio:
+			nome = String(poder.clipe)
 		var nova := t < _acao_t_anterior or _atual != nome
 		_acao_t_anterior = t
 		var velocidade := 1.0
-		if animacoes.has_animation(nome):
-			velocidade = animacoes.get_animation(nome).length / float(DURACAO_ACOES.get(tipo, 0.5))
+		if proprio:
+			_proprio_t = t
+			_proprio_preparo = maxf(0.05, l.tempo_preparo(poder))
+			_proprio_golpe = _duracao_golpe(l, poder)
+			velocidade = _velocidade_clipe_proprio(nome)
+		else:
+			_proprio_preparo = 0.0
+			if animacoes.has_animation(nome):
+				velocidade = animacoes.get_animation(nome).length / float(DURACAO_ACOES.get(tipo, 0.5))
 		_tocar(nome, nova, velocidade)
 		return
+	elif not l.esquivando() and _clipe_proprio_sobrando(delta):
+		# A ação do jogo já acabou (a área lançada solta o lutador antes do impacto), mas o clipe vai até o fim.
+		pass
 	elif l.esquivando():
 		_tocar("esquiva", _atual != "esquiva", 1.5)
 	elif _dano_t > 0.0:
@@ -71,17 +89,47 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 	_acao_t_anterior = 0.0
 
 
-## Animação no mundo (criatura selvagem, sem Lutador): acao = arquétipo do poder em curso, ou "" para andar/parado
-## pela velocidade horizontal.
+## Animação no mundo (criatura selvagem, sem Lutador): acao = clipe próprio da habilidade em curso (PoderDados.clipe)
+## ou o arquétipo dela, ou "" para andar/parado pela velocidade horizontal.
 func animar_mundo(horizontal: Vector3, acao: String) -> void:
 	if acao != "":
-		_tocar(ANIMACAO_DA_ACAO.get(acao, "conjurar"))
+		_tocar(acao if animacoes.has_animation(acao) else String(ANIMACAO_DA_ACAO.get(acao, "conjurar")))
 		return
 	var v := Vector2(horizontal.x, horizontal.z).length()
 	if v > 0.5:
 		_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
 	else:
 		_tocar("parado")
+
+
+## Tempo de jogo (s) da segunda metade de um clipe próprio: do fim do aviso até a ação acabar (EstadoAcao).
+func _duracao_golpe(l: Lutador, poder: PoderDados) -> float:
+	match poder.arquetipo:
+		"investida":
+			return poder.duracao_investida(Lutador.DURACAO_INVESTIDA)
+		"salto":
+			return l.ajustes.duracao_salto + 0.2
+	return 0.25
+
+
+## Clipe próprio: a primeira metade dura o aviso (em t = metade a investida arranca ou a área acerta) e a segunda, o
+## golpe. Devolve a velocidade que faz cada metade caber no seu tempo.
+func _velocidade_clipe_proprio(nome: String) -> float:
+	var metade := animacoes.get_animation(nome).length * 0.5
+	return metade / (_proprio_preparo if _proprio_t < _proprio_preparo else _proprio_golpe)
+
+
+## Depois da ação: true enquanto o clipe próprio que estava tocando ainda não chegou ao fim.
+func _clipe_proprio_sobrando(delta: float) -> bool:
+	if _proprio_preparo <= 0.0 or _dano_t > 0.0:
+		_proprio_preparo = 0.0
+		return false
+	_proprio_t += delta
+	if _proprio_t >= _proprio_preparo + _proprio_golpe:
+		_proprio_preparo = 0.0
+		return false
+	arvore.set(PARAM_VELOCIDADE, _velocidade_clipe_proprio(_atual))
+	return true
 
 
 func derrotar() -> void:

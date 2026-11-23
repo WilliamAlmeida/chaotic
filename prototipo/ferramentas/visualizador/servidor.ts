@@ -7,7 +7,8 @@ import { join, relative, resolve, sep } from "node:path";
 
 const AQUI = import.meta.dir;
 const MODELOS = resolve(AQUI, "..", "..", "modelos");
-const PORTA = Number(process.env.PORTA ?? 5180);
+const PODERES = resolve(AQUI, "..", "..", "dados", "poderes");
+const PORTA =Number(process.env.PORTA ?? 5180);
 
 type Modelo = { caminho: string; nome: string; modificado: number; bytes: number };
 
@@ -31,6 +32,20 @@ async function listar(pasta: string): Promise<Modelo[]> {
   return saida.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+/** Clipes próprios de habilidade: { criatura: { clipe_001: "Nome da habilidade" } }, lidos de dados/poderes/*.tres. */
+async function habilidades(): Promise<Record<string, Record<string, string>>> {
+  const saida: Record<string, Record<string, string>> = {};
+  for (const arquivo of await readdir(PODERES)) {
+    if (!arquivo.endsWith(".tres")) continue;
+    const texto = await Bun.file(join(PODERES, arquivo)).text();
+    const clipe = texto.match(/^clipe = &"([^"]+)"/m)?.[1];
+    const origem = texto.match(/^origem = &"([^"]+)"/m)?.[1];
+    const nome = texto.match(/^nome = "([^"]+)"/m)?.[1];
+    if (clipe && origem && nome) (saida[origem] ??= {})[clipe] = nome;
+  }
+  return saida;
+}
+
 const servidor = Bun.serve({
   port: PORTA,
   hostname: "127.0.0.1",
@@ -41,6 +56,9 @@ const servidor = Bun.serve({
     }
     if (url.pathname === "/api/modelos") {
       return Response.json(await listar(MODELOS), { headers: { "Cache-Control": "no-store" } });
+    }
+    if (url.pathname === "/api/habilidades") {
+      return Response.json(await habilidades(), { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname.startsWith("/modelos/")) {
       // Só arquivos .glb de dentro da pasta de modelos (nada de "../").

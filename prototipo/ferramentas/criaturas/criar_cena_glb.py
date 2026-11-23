@@ -6,7 +6,8 @@ Uso (Python do Windows ou do WSL, sem Blender), a partir de prototipo/:
 
 Gera cenas/monstros/<id>.tscn com:
   - a malha modelos/<id>/<id>.glb girada 180° (a frente do GLB é +Z; a do jogo é -Z) e na escala pedida;
-  - a AnimationTree que o ModeloGlb espera (Transition "estado" com os 12 clipes e TimeScale "velocidade");
+  - a AnimationTree que o ModeloGlb espera (Transition "estado" com os 12 clipes base, mais os clipes próprios de
+    habilidade que o GLB tiver, e TimeScale "velocidade");
   - os encaixes do equipamento (BoneAttachment3D nas mãos, ou nos ombros de um quadrúpede, e no peito, com um
     Marker3D cada).
 A posição dos encaixes depende do esqueleto: ajuste-a depois com ferramentas/criaturas/ajustar_encaixes.tscn.
@@ -14,9 +15,11 @@ O .import do GLB precisa existir (rode `godot --headless --path . --import` ante
 """
 import argparse
 import io
+import json
 import os
+import struct
 
-CLIPES = ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
+CLIPES_BASE = ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
     "atordoado", "derrota"]
 LOOPS = ["parado", "andar", "correr", "cantar", "atordoado", "investida"]
 # Os quadrúpedes não têm mãos: o equipamento de mão vai nos ombros. Nos bípedes, vai nas mãos.
@@ -38,7 +41,18 @@ ENCAIXES = {
 }
 
 
+def clipes_do_glb(caminho):
+    """Nomes das animações de um GLB (lidos do bloco JSON), para a árvore incluir os clipes próprios de habilidade."""
+    with open(caminho, "rb") as arquivo:
+        arquivo.seek(12)
+        tamanho, _tipo = struct.unpack("<II", arquivo.read(8))
+        dados = json.loads(arquivo.read(tamanho))
+    return [a["name"] for a in dados.get("animations", [])]
+
+
 def cena(id_, escala, distancia, altura, corpo="quadrupede"):
+    extras = sorted(n for n in clipes_do_glb(f"modelos/{id_}/{id_}.glb") if n not in CLIPES_BASE)
+    CLIPES = CLIPES_BASE + extras
     nome = id_.capitalize()
     t = ('[gd_scene format=3]\n\n'
         '[ext_resource type="Script" path="res://scripts/modelos/modelo_glb.gd" id="1_glb"]\n'

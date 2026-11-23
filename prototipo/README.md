@@ -97,7 +97,8 @@ Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opç�
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);
 - `pintar()`: a cor de cada vértice, pela região do corpo (ou `(cor, brilho)` para o que acende);
 - `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera`, `caixa`, com chanfro e um tom por face, e `folha`, uma superfície fina com um osso por ponto, para asas, membranas e leques). Os cones nascem da superfície real do corpo (a subdivisão encolhe a malha), para não ficarem soltos nem vazarem; todas as peças aceitam `brilho`;
-- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico).
+- `ANIM` (opcional): o estilo de movimento (`ondulacao` lateral do tronco, `erguer_cauda`, quanto `sentar` no Cântico);
+- `CLIPES` (opcional): clipes próprios de habilidade, `{"clipe_001": (quadros, funcao(t, a))}`. O id é neutro e o vínculo fica no campo `clipe` do `.tres` da habilidade; a primeira metade do clipe é o preparo e a segunda é o golpe. A tabela dos ids está em `design/conteudo/criaturas-modelos.md` ("Clipes de habilidade"). Depois de mexer nos clipes, rode de novo o `criar_cena_glb.py`, que lê os clipes do GLB e os põe na árvore de animação.
 
 O que brilha (fissuras, núcleos, olhos) vai no alfa da cor de vértice (alfa = 1 - brilho); o shader `toon` acende essas partes com `forca_brilho_vertice`, que o `ModeloGlb` liga, e o visualizador web faz o mesmo.
 
@@ -117,7 +118,7 @@ wsl -d Ubuntu-22.04 -- bash -lc 'cd /mnt/c/wamp/www/claude/projects/chaotic/prot
 godot --headless --path prototipo --import
 ```
 
-Os clipes em loop (`parado`, `andar`, `correr`, `cantar`, `atordoado`, `investida`) ficam marcados no `.import` de cada GLB. Para conferir o resultado: `ferramentas/capturar_vistas_criaturas.tscn` (frente, lado e costas), `ferramentas/capturar_animacoes_glb.tscn -- --id=<id>` (6 poses de cada clipe), `ferramentas/capturar_telas.tscn -- --jogador=<id> --inimigo=<id>` (uma luta) e o visualizador web.
+Os clipes em loop (`parado`, `andar`, `correr`, `cantar`, `atordoado`, `investida`) ficam marcados no `.import` de cada GLB. Para conferir o resultado: `ferramentas/capturar_vistas_criaturas.tscn` (frente, lado e costas), `ferramentas/capturar_animacoes_glb.tscn -- --id=<id>` (6 poses de cada clipe; com `--proprios`, 8 poses dos clipes de habilidade), `ferramentas/capturar_telas.tscn -- --jogador=<id> --inimigo=<id>` (uma luta) e o visualizador web.
 
 ### Visualizador de modelos (fora do jogo)
 

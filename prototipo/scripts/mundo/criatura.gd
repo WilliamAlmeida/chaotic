@@ -274,7 +274,7 @@ func _ao_anunciar(poder: PoderDados, _ator: Node3D) -> void:
 	aviso.text = poder.nome
 	aviso.modulate = especie.cor
 	aviso.visible = true
-	_clipe = poder.arquetipo
+	_clipe = String(poder.clipe) if poder.clipe != &"" else poder.arquetipo
 	# O telégrafo é só aparência: nasce no fim do quadro, fora do tick da IA (o custo do AgendadorIA não o conta).
 	# Mesmo raio e mesmo tempo de antes; o VisualPoder só dá o desenho da skill (cores e estilo do aviso).
 	var raio: float = poder.raio()

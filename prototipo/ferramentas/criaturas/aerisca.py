@@ -5,6 +5,8 @@ então a pose de repouso já é a de planar: corpo inclinado, asas abertas e per
 os ossos dos braços, e a superfície de cada asa é uma folha contínua que dobra com eles (duas camadas: as penas
 grandes, de borda recortada, e as coberteiras claras por cima). A cauda é um leque.
 """
+import math
+
 from mathutils import Vector
 
 NOME = "Aerisca"
@@ -131,3 +133,52 @@ def pecas(cone, esfera, P, caixa, folha):
         comprimento = 0.46 * (1.0 - 0.5 * k * k) * (1.0 - 0.12 * (i % 2))
         tras.append((fim + Vector((k * 0.70, comprimento - 0.24, -0.04)), osso))
     folha("LequeCauda", frente, tras, DOURADO, TEMPESTADE)
+
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def clipe_005(t, a):
+    # Sobe com as asas no alto (0-0,32), fecha as asas e vira o bico para baixo (0,32-0,5), mergulha em flecha quase
+    # até o chão (0,5-0,72), abre as garras no fim do mergulho e arremete para cima de asas abertas (0,72-1).
+    alto = a.mescla(a.bater(0, 0, 58), a.garras(0.6), {
+        "Hips": [(a.X, -38)], "Neck": [(a.X, 18)], "Head": [(a.X, 14)], "Hips_loc": (0, 0, 0.30),
+    }, a.cauda(0, 0, -26))
+    flecha = a.mescla(a.bater(0, 0, 8, 22, 52), a.garras(0.0), {
+        "Hips": [(a.X, 46)], "Neck": [(a.X, -16)], "Head": [(a.X, -14)],
+    }, a.cauda(0, 0, 8))
+    if t < 0.32:
+        return a.pesar(alto, a.suave(t / 0.32))
+    if t < 0.5:
+        return a.transicao(alto, a.mescla(flecha, {"Hips_loc": (0, 0, 0.22)}), a.suave((t - 0.32) / 0.18))
+    if t < 0.72:
+        k = (t - 0.5) / 0.22
+        return a.mescla(flecha, a.garras(0.0, a.suave((k - 0.5) / 0.5)), {"Hips_loc": (0, 0, 0.22 - 0.72 * k)})
+    arremete = a.mescla(a.bater(0, 0, 34, 0, -14), a.garras(0.2, 1.0), {
+        "Hips": [(a.X, -34)], "Neck": [(a.X, 16)], "Head": [(a.X, 12)], "Hips_loc": (0, 0, -0.50),
+    }, a.cauda(0, 0, -30))
+    if t < 0.84:
+        return a.transicao(a.mescla(flecha, a.garras(0.0, 1.0), {"Hips_loc": (0, 0, -0.50)}), arremete,
+            a.suave((t - 0.72) / 0.12))
+    return a.pesar(arremete, 1 - a.suave((t - 0.84) / 0.16))
+
+
+def clipe_006(t, a):
+    # Paira em pé e dá três batidas de asa para a frente, cada uma mais forte (0-0,5): a terceira fecha em t = 0,5 e
+    # derruba os seixos. Depois abre as asas e volta a pairar.
+    if t < 0.5:
+        entra = a.suave(t / 0.08)
+        f = t / 0.5 * 3 * math.tau - math.pi / 2  # três batidas terminando embaixo
+        batida = int(t / 0.5 * 3)
+        forca = (0.6, 0.8, 1.0)[min(batida, 2)]
+        frente = max(0.0, -math.sin(f)) * forca  # 1 quando a asa está embaixo e à frente
+        return a.pesar(a.mescla(a.bater(f + math.pi, 44 * forca, 14, 0, -18 - 34 * frente), a.garras(0.9), {
+            "Hips": [(a.X, -46 + 12 * frente)], "Neck": [(a.X, 20 - 14 * frente)], "Head": [(a.X, 16 - 16 * frente)],
+            "Hips_loc": (0, 0, 0.10 - 0.08 * frente),
+        }, a.cauda(0, 0, -30 + 14 * frente)), entra)
+    k = 1 - a.suave((t - 0.56) / 0.34)
+    fim = a.mescla(a.bater(0, 0, -18, 0, -34), a.garras(0.9), {
+        "Hips": [(a.X, -34)], "Neck": [(a.X, 6)], "Head": [(a.X, 0)], "Hips_loc": (0, 0, 0.02),
+    }, a.cauda(0, 0, -16))
+    return a.pesar(fim, k)
+
+
+CLIPES = {"clipe_005": (30, clipe_005), "clipe_006": (36, clipe_006)}

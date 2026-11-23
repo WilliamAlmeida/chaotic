@@ -249,6 +249,11 @@ func acao_atual() -> String:
 func tempo_acao() -> float:
 	return _acao.t
 
+
+## Habilidade (ou golpe básico) em execução; null fora de uma ação.
+func poder_atual() -> PoderDados:
+	return _acao.ataque if _acao.tipo != "" else null
+
 ## Voador subindo (Pular): fica no alto por DURACAO_SUBIDA segundos.
 func subindo() -> bool:
 	return _subida_t > 0.0

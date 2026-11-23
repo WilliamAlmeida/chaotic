@@ -26,7 +26,7 @@ padrão quadrupede);
 NOS = [(nome, posição, raio, pai)] com bacia, lombo, peito, cernelha, pescoco, cabeca, focinho, nariz, as quatro
 patas (ombro, cotovelo, pulso, pata_d, dedos_d; quadril, joelho, jarrete, pata_t, dedos_t, com .L e .R) e, se tiver
 cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB ou (cor, brilho); pecas(cone, esfera, P, caixa[, folha]) cria as peças; ANIM
-(opcional).
+(opcional); CLIPES (opcional): clipes próprios de habilidade, {"clipe_001": (quadros, funcao(t, a))}.
 
 Brilho: cada vértice leva no alfa da cor 1 - brilho (alfa 1 = não brilha). O shader toon do jogo
 (usar_cor_vertice + forca_brilho_vertice) e o visualizador web acendem a cor onde o alfa é menor que 1. Peças e
@@ -44,6 +44,7 @@ import math
 import os
 import random
 import sys
+import types
 
 import bpy
 import bmesh
@@ -504,6 +505,20 @@ def mescla(*dicts):
                 saida[k] = v
             else:
                 saida.setdefault(k, []).extend(v)
+    return saida
+
+
+def pesar(poses, k):
+    """A mesma pose com todos os ângulos e o deslocamento do corpo multiplicados por k."""
+    return {nome: tuple(v * k for v in valor) if nome == "Hips_loc" else [(eixo, graus * k) for eixo, graus in valor]
+        for nome, valor in poses.items()}
+
+
+def transicao(de, para, k):
+    """Passa da pose `de` para a pose `para` (k de 0 a 1), somando os ângulos pesados e o deslocamento do corpo."""
+    a, b = pesar(de, 1 - k), pesar(para, k)
+    saida = mescla(a, b)
+    saida["Hips_loc"] = tuple(x + y for x, y in zip(a.get("Hips_loc", (0, 0, 0)), b.get("Hips_loc", (0, 0, 0))))
     return saida
 
 
@@ -1624,6 +1639,13 @@ else:
         ("salto", 27, salto), ("esquiva", 9, esquiva), ("cantar", 36, cantar),
         ("dano", 12, dano), ("atordoado", 30, atordoado), ("derrota", 36, derrota),
     ]
+# Clipes próprios de habilidade da espécie: CLIPES = {"clipe_001": (quadros, funcao)}, com funcao(t, a) -> poses,
+# em que `a` dá acesso às funções e aos eixos deste gerador (a.mescla, a.agachar, a.bater, a.X...). Em cada clipe, a
+# primeira metade (t de 0 a 0,5) é o preparo, que o jogo encaixa no tempo do aviso: em t = 0,5 a investida ou o salto
+# arranca e o golpe de área acerta. A segunda metade é o golpe (investida, voo do salto) e a volta à pose de repouso.
+AJUDA = types.SimpleNamespace(**{nome: valor for nome, valor in list(globals().items()) if not nome.startswith("_")})
+for nome_clipe, (quadros_clipe, funcao_clipe) in getattr(especie, "CLIPES", {}).items():
+    ANIMACOES.append((nome_clipe, quadros_clipe, lambda t, f=funcao_clipe: f(t, AJUDA)))
 cena.render.fps = FPS
 for nome, quadros, funcao in ANIMACOES:
     criar_acao(nome, quadros, funcao)

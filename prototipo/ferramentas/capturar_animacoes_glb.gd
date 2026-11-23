@@ -1,11 +1,12 @@
 extends Node
-## Folha de poses das animações de uma criatura com modelo GLB (ModeloGlb): para cada clipe, QUADROS poses
+## Folha de poses das animações de uma criatura com modelo GLB (ModeloGlb): para cada clipe, quadros poses
 ## igualmente espaçadas, vistas de três quartos, numa grade (uma linha por clipe). Sai em duas folhas de
 ## 6 clipes: <id>-animacoes-1.png e <id>-animacoes-2.png. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_animacoes_glb.tscn -- --id=fumarel --pasta=C:/.../evidence
+## Com --proprios, a folha é só dos clipes próprios de habilidade (clipe_NNN), em 8 poses: <id>-clipes-1.png.
 
 const CELULA := Vector2i(320, 250)
-const QUADROS := 6
+const QUADROS_PROPRIOS := 8
 const CLIPES_POR_FOLHA := 6
 const FUNDO := Color("#2b3442")
 const ORDEM := ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
@@ -13,6 +14,7 @@ const ORDEM := ["parado", "andar", "correr", "atacar", "conjurar", "investida", 
 
 var _pasta := ""
 var _id := "fumarel"
+var _proprios := false
 var _vp: SubViewport
 
 
@@ -23,6 +25,8 @@ func _ready() -> void:
 			_pasta = arg.get_slice("=", 1)
 		elif arg.begins_with("--id="):
 			_id = arg.get_slice("=", 1)
+		elif arg == "--proprios":
+			_proprios = true
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	var m: MonstroDados = Dados.monstro(StringName(_id))
 	var modelo := m.cena.instantiate() as ModeloGlb
@@ -35,16 +39,21 @@ func _ready() -> void:
 	_vp.add_child(modelo)
 	modelo.arvore.active = false
 	var clipes: Array = ORDEM.filter(func(n: String) -> bool: return modelo.animacoes.has_animation(n))
+	var quadros := 6
+	if _proprios:
+		quadros = QUADROS_PROPRIOS
+		clipes = Array(modelo.animacoes.get_animation_list()).filter(func(n: String) -> bool: return n.begins_with("clipe_"))
+		clipes.sort()
 	var folha: Image
 	for i in clipes.size():
 		if i % CLIPES_POR_FOLHA == 0:
-			folha = Image.create(CELULA.x * QUADROS, CELULA.y * CLIPES_POR_FOLHA, false, Image.FORMAT_RGBA8)
+			folha = Image.create(CELULA.x * quadros, CELULA.y * mini(CLIPES_POR_FOLHA, clipes.size() - i), false, Image.FORMAT_RGBA8)
 			folha.fill(FUNDO)
 		var nome: String = clipes[i]
 		var duracao := modelo.animacoes.get_animation(nome).length
-		for q in QUADROS:
+		for q in quadros:
 			modelo.animacoes.play(nome)
-			modelo.animacoes.seek(duracao * float(q) / float(QUADROS - 1) * 0.999, true)
+			modelo.animacoes.seek(duracao * float(q) / float(quadros - 1) * 0.999, true)
 			modelo.animacoes.pause()
 			for _k in 3:
 				await RenderingServer.frame_post_draw
@@ -53,7 +62,7 @@ func _ready() -> void:
 			folha.blit_rect(imagem, Rect2i(Vector2i.ZERO, CELULA), Vector2i(CELULA.x * q, CELULA.y * (i % CLIPES_POR_FOLHA)))
 		print("[animacoes] %s (%.2f s)" % [nome, duracao])
 		if i % CLIPES_POR_FOLHA == CLIPES_POR_FOLHA - 1 or i == clipes.size() - 1:
-			var caminho := _pasta.path_join("%s-animacoes-%d.png" % [_id, i / CLIPES_POR_FOLHA + 1])
+			var caminho := _pasta.path_join("%s-%s-%d.png" % [_id, "clipes" if _proprios else "animacoes", i / CLIPES_POR_FOLHA + 1])
 			folha.save_png(caminho)
 			print("[animacoes] ", caminho)
 	get_tree().quit()

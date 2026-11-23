@@ -1,4 +1,6 @@
 """Fumarel: felino quadrúpede de cinza (Cinzas, Brasa + Pedra). Ficha: design/conteudo/criaturas-modelos.md."""
+import math
+
 from mathutils import Vector
 
 NOME = "Fumarel"
@@ -100,3 +102,62 @@ def pecas(cone, esfera, P, caixa=None):
     # Chama na ponta da cauda.
     cone("ChamaCauda", "Tail5", P["cauda5"] + Vector((0, 0.02, -0.05)), P["cauda5"] + Vector((0, -0.12, 0.38)), 0.11,
         BRASA, BRASA_CLARA, brilho=1.0)
+
+
+# --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+def _bote(a, k, rebolar=0.0):
+    """Encolhido para o bote: frente rente ao chão, garupa alta, cauda erguida."""
+    return a.mescla(a.agachar(1.25 * k, 1.0, 0.8), {
+        "Hips": [(a.X, 11 * k), (a.Z, rebolar)], "Neck": [(a.X, -16 * k)], "Head": [(a.X, -6 * k)],
+        "Hips_loc": (0, 0, -0.27 * k),
+    })
+
+
+def clipe_001(t, a):
+    # Arma o bote com a garra direita recolhida (0-0,5), dispara rente ao chão (0,5-0,75) e risca com a garra no fim.
+    if t < 0.5:
+        k = a.suave(t / 0.5)
+        return a.mescla(_bote(a, k), {"UpperArm.R": [(a.X, -30 * k)], "Forearm.R": [(a.X, 40 * k)],
+            "Chest": [(a.Z, -10 * k)]}, a.cauda(t * math.tau * 4, 8 * k, 28 * k))
+    armado = a.mescla(_bote(a, 1.0), {"UpperArm.R": [(a.X, -30)], "Forearm.R": [(a.X, 40)], "Chest": [(a.Z, -10)]})
+    corrida = a.investida((t - 0.5) * 4)
+    if t < 0.75:
+        return a.mescla(a.transicao(armado, corrida, a.suave((t - 0.5) / 0.08)), a.cauda(0, 0, -18))
+    # Garra: a pata direita sobe, risca na diagonal e o corpo gira junto; nos últimos quadros volta ao repouso.
+    u = (t - 0.75) / 0.25
+    risco = a.suave(u / 0.6)
+    golpe = {
+        "Hips": [(a.X, -12)], "Thigh.L": [(a.X, 12)], "Thigh.R": [(a.X, 12)],
+        "UpperArm.R": [(a.X, -85 + 120 * risco), (a.Y, 16)], "Forearm.R": [(a.X, 30 * (1 - risco))],
+        "Hand.R": [(a.X, -35)], "UpperArm.L": [(a.X, 14)], "Chest": [(a.Z, 20 - 46 * risco)],
+        "Spine": [(a.Z, 8 - 18 * risco)], "Neck": [(a.X, 10)], "Head": [(a.Z, -10 + 20 * risco)],
+    }
+    pose = a.transicao(corrida, golpe, a.suave(u / 0.25))
+    return a.mescla(a.pesar(pose, 1 - a.suave((u - 0.75) / 0.25)), a.cauda(t * math.tau, 12, 20))
+
+
+def clipe_002(t, a):
+    # Rebola encolhido como um gato (0-0,5), salta com as quatro garras abertas e mergulha de focinho (0,5-0,89),
+    # amortece (0,89-1).
+    if t < 0.5:
+        k = a.suave(t / 0.3)
+        f = t * math.tau * 5
+        return a.mescla(_bote(a, k, 7 * k * math.sin(f)), a.cauda(f, 16 * k, 22 * k))
+    if t < 0.89:
+        u = (t - 0.5) / 0.39
+        abrir = 26 * math.sin(u * math.pi)
+        inclinar = -30 + 66 * a.suave(u)  # sobe com a frente erguida e desce de focinho
+        ar = a.mescla({
+            "Hips": [(a.X, inclinar)], "Spine": [(a.X, -10)], "Neck": [(a.X, 14)], "Head": [(a.X, -8)],
+            "UpperArm.L": [(a.X, -72), (a.Y, -abrir)], "UpperArm.R": [(a.X, -72), (a.Y, abrir)],
+            "Forearm.L": [(a.X, -8)], "Forearm.R": [(a.X, -8)], "Hand.L": [(a.X, -40)], "Hand.R": [(a.X, -40)],
+            "Thigh.L": [(a.X, 54), (a.Y, -abrir * 0.5)], "Thigh.R": [(a.X, 54), (a.Y, abrir * 0.5)],
+            "Shin.L": [(a.X, -18)], "Shin.R": [(a.X, -18)], "Foot.L": [(a.X, 30)], "Foot.R": [(a.X, 30)],
+        }, a.cauda(0, 0, 30))
+        return a.transicao(a.mescla(_bote(a, 1.0), a.cauda(0, 0, 22)), ar, a.suave(u / 0.15))
+    k = 1 - a.suave((t - 0.89) / 0.11)
+    return a.mescla(a.agachar(0.9 * k, 1.0, 0.6), {"Hips": [(a.X, 10 * k)], "Neck": [(a.X, -10 * k)],
+        "Hips_loc": (0, 0, -0.20 * k)}, a.cauda(0, 0, 12 * k))
+
+
+CLIPES = {"clipe_001": (30, clipe_001), "clipe_002": (36, clipe_002)}

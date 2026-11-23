@@ -401,12 +401,39 @@ como pede o `game-concept.md`:
 | Serpente alada | Cinzalar |
 | Místico / construto flutuante | Miralume, Nacarim, Pirocanto, Prismolito |
 
+## Clipes de habilidade
+
+Cada habilidade pode ter um clipe de animação próprio. O clipe tem um **id neutro** (`clipe_001`, `clipe_002`...),
+que é só um número de registro: não leva o nome da habilidade, então trocar o nome não quebra nada. O vínculo fica na
+própria habilidade, no campo `clipe` do arquivo `prototipo/dados/poderes/<habilidade>.tres`, ao lado do nome. Quem
+usa a habilidade sem ter o clipe no modelo (outra criatura com a carta no deck) cai no clipe genérico do tipo de golpe.
+Se duas criaturas tiverem no futuro a mesma habilidade, cada modelo pode trazer a sua versão do mesmo id.
+
+O movimento é escrito no arquivo da espécie (`CLIPES`, em `prototipo/ferramentas/criaturas/<especie>.py`). A primeira
+metade do clipe é o preparo, que o jogo estica ou encolhe para caber no tempo do aviso; no meio, a investida ou o salto
+arranca e o golpe de área acerta; a segunda metade é o golpe e a volta.
+
+**Piloto (2026-11-23):** três criaturas. Próximo id livre: `clipe_007`.
+
+| Id | Habilidade | Criatura | O que o clipe faz |
+|---|---|---|---|
+| `clipe_001` | Garra Cinzenta | Fumarel | Encolhe para o bote com a garra recolhida, dispara rente ao chão e risca com a pata direita no fim. |
+| `clipe_002` | Bote na Fumaça | Fumarel | Rebola encolhido como um gato, salta com as quatro patas abertas, mergulha de focinho e amortece. |
+| `clipe_003` | Punho de Magma | Braseonte | Levanta, recua o punho direito torcendo o tronco, avança em passadas e solta o soco reto. |
+| `clipe_004` | Erupção Contida | Braseonte | Fica de pé com os dois punhos tremendo no alto e os crava no chão; fica cravado e se levanta. |
+| `clipe_005` | Rasante | Aerisca | Sobe com as asas no alto, fecha as asas, mergulha em flecha quase até o chão e arremete com as garras à frente. |
+| `clipe_006` | Chuva de Seixos | Aerisca | Paira em pé e dá três batidas de asa para a frente, cada uma mais forte; a terceira derruba os seixos. |
+
+Folhas de poses: `production/qa/evidence/clipes-habilidade-2026-11-23/`. Um teste automático
+(`tests/unit/dados/clipes_habilidade_test.gd`) confere que todo id gravado numa habilidade existe no modelo da
+criatura de origem.
+
 ## Plano
 
 1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (as 15 prontas em 2026-11-23).
-2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
-   todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
-   fichas acima, em "Ainda falta nas animações".
+2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): piloto feito com Fumarel, Braseonte e
+   Aerisca (seção "Clipes de habilidade"). As outras 12 ainda usam os clipes genéricos (investida, salto e
+   rugido/conjurar) e esperam a avaliação do piloto.
 3. **Conferência automática:** o gerador corrige sozinho faces viradas para dentro (que deixavam o corpo "vazado" nos
    místicos) e encosta no corpo as peças soltas, e escreve um relatório ("auditoria") a cada geração.
 
