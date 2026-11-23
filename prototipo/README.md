@@ -89,9 +89,9 @@ Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele te
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
-### Criaturas geradas por script (Fumarel, Cindravil, Craguil, Abissarca, Talhuno, Sirocal)
+### Criaturas geradas por script (9 de 15: quadrúpedes e bípedes)
 
-`ferramentas/criaturas/gerar_criatura.py <especie> <saida.glb>` cria uma criatura inteira (malha, pintura, esqueleto com até 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo, com um conjunto de animações para quadrúpedes e outro para bípedes; cada espécie tem o seu arquivo (`fumarel.py`, `cindravil.py`, `craguil.py`, `abissarca.py`, `talhuno.py`, `sirocal.py`) com:
+`ferramentas/criaturas/gerar_criatura.py <especie> <saida.glb>` cria uma criatura inteira (malha, pintura, esqueleto com até 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo, com um conjunto de animações para quadrúpedes e outro para bípedes; cada espécie tem o seu arquivo (`fumarel.py`, `talhuno.py`, `velamar.py` etc.) com:
 
 - `CORPO`: `"quadrupede"` (padrão) ou `"bipede"`, que escolhe o conjunto de animações;
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);

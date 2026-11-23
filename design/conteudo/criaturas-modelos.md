@@ -1,8 +1,8 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. seis criaturas já têm o modelo novo
-(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca) e dois bípedes
-(Talhuno e Sirocal). As outras 9 continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. nove criaturas já têm o modelo novo
+(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca) e cinco bípedes
+(Talhuno, Sirocal, Braseonte, Dunamonte e Velamar). As outras 6 continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -35,8 +35,7 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
 
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
-  | **Bípede ágil** | `agil` | Aerisca, Cinzalar, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
-  | **Bloco robusto** | `robusto` | Braseonte, Dunamonte | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
+  | **Bípede ágil** | `agil` | Aerisca, Cinzalar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
   | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
 - **Animação procedural** (`ModeloMonstro.animar`):
@@ -50,8 +49,8 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) e dois bípedes
-  (**Talhuno** e **Sirocal**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
+  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) e cinco bípedes
+  (**Talhuno**, **Sirocal**, **Braseonte**, **Dunamonte** e **Velamar**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
   que é compartilhado (malha, esqueleto de até 24 ossos e um conjunto de 12 animações por tipo de corpo); cada espécie
   tem um arquivo próprio nessa pasta com o tipo de corpo, a forma, a pintura, as peças e o estilo de movimento.
 
@@ -145,11 +144,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 38 / 88 / 42 / 78 / 320 |
 | Habilidades inatas | **Punho de Magma** (investida, 18) · **Erupção Contida** (área, 18) |
 | Passiva | **Crosta Térmica**: depois de 4 s sem levar golpe, o primeiro dano é reduzido em 35%. |
-| Modelo hoje | Bloco robusto vermelho; punhos em caixa e três placas amarelas nas costas. |
-| Corpo proposto | **Bípede robusto** (colosso), com braços maiores que as pernas. |
+| Modelo hoje | **GLB com esqueleto (feito).** Colosso curvado como um gorila: cabeça baixa e para a frente, braços longos com punhos enormes que quase tocam o chão. Rocha avermelhada com fissuras de magma acesas, blocos de basalto preto no peito, nas costas, nos ombros e nos antebraços com o magma brilhando só nas arestas, frente dos punhos em brasa, três chaminés vulcânicas nas costas com a boca acesa, olhos e boca de fornalha. Cerca de 4.300 vértices. Arquivo: `prototipo/ferramentas/criaturas/braseonte.py`. |
+| Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço (passo de gorila). Folhas em `production/qa/evidence/braseonte-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** rocha escura com fissuras de magma que brilham. A crosta pode "fechar" quando a passiva
-  está pronta (o brilho diminui), o que dá leitura da passiva no corpo.
+- **Ainda falta no modelo:** a crosta "fechar" quando a passiva está pronta (o brilho diminui), para a passiva ter
+  leitura no corpo; andar apoiado nos punhos, como gorila (hoje anda ereto, com os braços soltos).
 - **Animações das habilidades:** *Punho de Magma*: recua o braço, arrasta os pés e soca. *Erupção Contida*: bate os
   dois punhos no chão e as fissuras acendem antes da explosão.
 
@@ -223,11 +222,12 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 40 / 82 / 60 / 76 / 310 |
 | Habilidades inatas | **Duna Rolante** (investida, 16) · **Areia Movediça** (área, 12) |
 | Passiva | **Corpo de Duna**: ao resistir a um empurrão, reduz parte da recarga de uma carta de investida. |
-| Modelo hoje | Bloco robusto areia com ombreiras em esfera e três placas nas costas. |
-| Corpo proposto | **Bípede robusto** sem forma fixa: corpo de areia que escorre, com placas boiando. |
+| Modelo hoje | **GLB com esqueleto (feito).** Monte de areia de pé: base larga, ombros caídos, corpo arredondado sem arestas e pernas curtas quase escondidas. Areia com ondulações de duna, placas curvas de arenito sobrepostas como escamas nas costas e no peito, ombreiras arredondadas, aba de arenito sobre os olhos pálidos (brilham um pouco) e dedos grossos. Cerca de 3.500 vértices. Arquivo: `prototipo/ferramentas/criaturas/dunamonte.py`. |
+| Animações | As 12 do esqueleto de bípede, com passo arrastado. Folhas em `production/qa/evidence/dunamonte-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** silhueta de duna (ombros caídos, base larga) e areia escorrendo como partículas.
-  Precisa ser bem diferente do Braseonte e do Talhuno.
+- **Ainda falta no modelo:** areia escorrendo como partículas e uma silhueta mais "duna" (é o mais simples dos três
+  novos: lembra um boneco arredondado). Tentei pingos de areia nos braços e um véu de vento na cintura, mas viravam
+  peças soltas; ficam para partículas.
 - **Animações das habilidades:** *Duna Rolante*: se enrola numa bola de areia e rola. *Areia Movediça*: afunda até a
   cintura e o chão gira. A passiva pede uma deformação (o corpo "absorve" o empurrão).
 
@@ -384,11 +384,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 84 / 55 / 63 / 68 / 245 |
 | Habilidades inatas | **Corte de Corrente** (investida, 6) · **Borrifo em Leque** (área, 6) |
 | Passiva | **Corrente Lateral**: mover-se por 2 s seguidos melhora a esquiva por um tempo. |
-| Modelo hoje | Bípede ágil azul com barbatanas nos braços, crista e cauda com ponta. |
-| Corpo proposto | **Bípede anfíbio** esguio (salamandra/peixe-lutador), cauda longa e nadadeiras amplas. |
+| Modelo hoje | **GLB com esqueleto (feito).** Anfíbio esguio e ereto, pernas de rã com pés de pato, cauda longa com nadadeira em V. Dorso azul-escuro, ventre claro, faixas turquesa nos antebraços e canelas, pintas que brilham nos flancos, barbatanas grandes nos antebraços, três guelras em leque de cada lado da cabeça, crista contínua da nuca à cauda e olhos grandes. Cerca de 4.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/velamar.py`. |
+| Animações | As 12 do esqueleto de bípede, com o tronco ondulando bastante (movimento em fluxo). Folhas em `production/qa/evidence/velamar-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** nadadeiras grandes e translúcidas que seguem o movimento, para mostrar o "fluxo", e pele
-  com brilho molhado.
+- **Ainda falta no modelo:** nadadeiras translúcidas e com ossos próprios, para seguirem o movimento; pele com brilho
+  molhado.
 - **Animações das habilidades:** *Corte de Corrente*: desliza como numa onda e corta com a nadadeira. *Borrifo em
   Leque*: gira e espalha água. Pede um andar ondulante e a cauda balançando.
 
@@ -410,7 +410,7 @@ como pede o `game-concept.md`:
 
 ## Plano
 
-1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (6 prontas em 2026-11-23).
+1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (9 prontas em 2026-11-23).
 2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
    todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
    fichas acima, em "Ainda falta nas animações".
@@ -425,4 +425,4 @@ como pede o `game-concept.md`:
 4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
    `ferramentas/criaturas/gerar_criatura.py`, com um arquivo por espécie, e passou a fazer bípedes também (Talhuno e
    Sirocal). Faltam os esqueletos de ave (Aerisca), serpente alada (Cinzalar) e místico flutuante (Miralume, Nacarim,
-   Pirocanto e Prismolito), além dos bípedes Braseonte, Dunamonte e Velamar.
+   Pirocanto e Prismolito).
