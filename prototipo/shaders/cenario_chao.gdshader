@@ -21,6 +21,11 @@ uniform vec4 cor_limite : source_color = vec4(1.0, 0.85, 0.35, 1.0);
 uniform float emissao_limite : hint_range(0.0, 4.0) = 0.5;
 // Tom da faixa além do limite.
 uniform vec4 cor_fora : source_color = vec4(0.15, 0.15, 0.15, 1.0);
+// Quanto a faixa de fora cobre o chão (0 a 1).
+uniform float forca_fora : hint_range(0.0, 1.0) = 0.8;
+// Brilho suave da cor do limite por dentro (0 = sem), numa faixa de `largura_brilho` metros.
+uniform float brilho_borda : hint_range(0.0, 1.0) = 0.0;
+uniform float largura_brilho = 1.6;
 
 group_uniforms manchas;
 uniform float manchas : hint_range(0.0, 1.0) = 0.6;
@@ -157,7 +162,9 @@ void fragment() {
 
 	// Limite da luta: faixa de fora, linha e tracejado de aviso.
 	float fora = smoothstep(raio_limite, raio_limite + 0.15, r);
-	base = mix(base, cor_fora.rgb, fora * 0.8);
+	float dentro_brilho = (1.0 - fora) * smoothstep(raio_limite - largura_brilho, raio_limite, r);
+	base = mix(base, cor_fora.rgb, fora * forca_fora);
+	base = mix(base, cor_limite.rgb, dentro_brilho * brilho_borda * 0.55);
 	float limite = traco(abs(r - raio_limite), largura_limite * 0.5);
 	float tracejado = step(0.5, fract(angulo * TRACOS)) * traco(abs(r - (raio_limite - RECUO_TRACEJADO)), MEIA_LINHA);
 	base = mix(base, cor_limite.rgb, max(limite, tracejado * 0.7));
@@ -167,7 +174,7 @@ void fragment() {
 	ALBEDO = mix(lateral, base, topo);
 	EMISSION = (cor_rachadura.rgb * rachadura * emissao_rachadura * (1.0 - fora)
 			+ cor_linha.rgb * linha * emissao_linha * (1.0 - fora)
-			+ cor_limite.rgb * limite * emissao_limite) * topo;
+			+ cor_limite.rgb * (limite + dentro_brilho * brilho_borda * 0.5) * emissao_limite) * topo;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

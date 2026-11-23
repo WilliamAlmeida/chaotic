@@ -13,6 +13,24 @@ const GRUPO_FINO: StringName = &"fino"
 ## Quantos obstáculos finos um mesmo raio atravessa no máximo por quadro.
 const MAX_FINOS_POR_RAIO: int = 4
 
+## Enquadramento do modo Luta (substitui os campos *_luta de AjustesExploracao, que o modo Luta não lê mais).
+## A órbita fica alta (inclinação) e a lente é erguida por `inclinacao_olhar_luta`: o fundo ganha tela sem
+## achatar os círculos de aviso no chão. Valores medidos em 720p com a HUD (barras ~110 px em cima, cartas
+## ~190 px embaixo); a conta está em production/qa/evidence/arena-v3-*.
+@export_group("Luta")
+## Distância da lente ao pivô (m).
+@export var distancia_luta: float = 8.5
+## Deslocamento lateral da lente (m): o jogador fica um pouco à esquerda do centro.
+@export var lateral_luta: float = 0.8
+## Campo de visão vertical (graus).
+@export var fov_luta: float = 74.0
+## Inclinação da órbita (rad, negativa = olhando para baixo): define a altura da lente.
+@export var pitch_luta: float = -0.30
+## Quanto a lente olha para cima da linha da órbita (rad): mostra mais horizonte sem baixar a lente.
+@export var inclinacao_olhar_luta: float = 0.13
+## Altura do pivô sobre o chão, vezes a escala do lutador (m).
+@export var altura_pivo_luta: float = 1.0
+
 ## Valores de câmera (Dados.ajustes(&"exploracao")).
 var ajustes: AjustesExploracao
 var modo: Modo = Modo.LUTA
@@ -25,6 +43,7 @@ var yaw := 0.0
 var travada := true
 
 var _zona_morta := 0.35
+var _altura_pivo := 1.6
 var _distancia_modo := 7.5
 var _lateral := 0.8
 var _distancia := 7.5
@@ -55,12 +74,14 @@ func iniciar(seguir: Node3D, enquadrar: Lutador) -> void:
 	foco = enquadrar
 	modo = Modo.LUTA
 	travada = true
-	pitch = ajustes.pitch_luta
-	_lateral = ajustes.lateral_luta
-	_distancia_modo = ajustes.distancia_luta
+	pitch = pitch_luta
+	_altura_pivo = altura_pivo_luta
+	_lateral = lateral_luta
+	_distancia_modo = distancia_luta
 	_distancia = _distancia_modo
 	camera.position = Vector3(_lateral, 0, _distancia)
-	camera.fov = ajustes.fov_luta
+	camera.rotation = Vector3(inclinacao_olhar_luta, 0, 0)
+	camera.fov = fov_luta
 	global_position = _destino(alvo.global_position)
 	var d := foco.global_position - alvo.global_position
 	yaw = atan2(-d.x, -d.z)
@@ -75,6 +96,8 @@ func iniciar_exploracao(seguir: Node3D, yaw_inicial: float) -> void:
 	modo = Modo.EXPLORAR
 	travada = false
 	pitch = ajustes.pitch_explorar
+	_altura_pivo = ajustes.altura_pivo
+	camera.rotation = Vector3.ZERO
 	yaw = yaw_inicial
 	_lateral = ajustes.lateral_explorar
 	_distancia_modo = ajustes.distancia_explorar
@@ -145,7 +168,7 @@ func _process(delta: float) -> void:
 func _destino(pos: Vector3) -> Vector3:
 	var escala: Variant = alvo.get(&"escala") if is_instance_valid(alvo) else null
 	var e: float = float(escala) if escala != null else 1.0
-	return pos + Vector3(0, ajustes.altura_pivo * e, 0)
+	return pos + Vector3(0, _altura_pivo * e, 0)
 
 
 func _alinhar_trava(pos_alvo: Vector3, delta: float) -> void:
