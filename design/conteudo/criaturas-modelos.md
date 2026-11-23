@@ -1,0 +1,401 @@
+# Criaturas: modelos atuais e o que melhorar
+
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação.*
+
+> **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
+> costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
+> fazer. Os números e as habilidades vêm de `prototipo/dados/monstros/*.tres`. As regras de cada habilidade estão em
+> [bestiario.md](bestiario.md), e os prompts de concept art estão em `docs/design-teralume.md` §2.
+>
+> **Como atualizar as imagens.** Rode a ferramenta abaixo **sem** `--headless`, porque o renderer precisa de janela.
+> Ela salva `<id>-frente.png`, `<id>-lado.png`, `<id>-costas.png`, a tira `<id>-vistas.png` e `elenco-frente.png`:
+>
+> ```
+> godot --path prototipo res://ferramentas/capturar_vistas_criaturas.tscn -- --pasta=C:/.../design/conteudo/criaturas
+> ```
+>
+> A câmera é ortográfica, fica parada, e quem gira é a criatura. Assim a luz é a mesma nas três vistas e é a mesma
+> das cartas. A vista "lado" mostra o lado direito da criatura. Nas tiras, a ordem é sempre **frente · lado · costas**.
+
+## Elenco na mesma escala
+
+![Elenco de frente, na mesma escala](criaturas/elenco-frente.png)
+
+Ordem da esquerda para a direita: Abissarca, Aerisca, Braseonte, Cindravil, Cinzalar, Craguil, Dunamonte, Fumarel,
+Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
+
+## Como os modelos são feitos hoje
+
+- **Primitivas com cel shading.** Cada criatura é uma cena `prototipo/cenas/monstros/<id>.tscn` montada com cápsulas,
+  esferas, cones e caixas. Usa o shader `toon` com contorno e não tem textura, rig nem esqueleto. Isso segue a decisão
+  de manter modelos provisórios até a fase de arte.
+- **Só três corpos-base.** As 15 criaturas usam três moldes, que mudam só de cor e de acessórios:
+
+  | Corpo atual | Forma | Quem usa | Aparência |
+  |---|---|---|---|
+  | **Bípede ágil** | `agil` | Aerisca, Cindravil, Cinzalar, Craguil, Fumarel, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
+  | **Bloco robusto** | `robusto` | Abissarca, Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
+  | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
+
+- **Animação procedural** (`ModeloMonstro.animar`):
+  - flutuação para quem voa ou é místico;
+  - quique ao correr;
+  - achatamento de 0,2 s ao agir e estiramento na esquiva;
+  - tremida quando atordoada e giro enquanto canta;
+  - batida das asas e giro da órbita;
+  - flash branco ao levar dano e tombo na derrota.
+
+  Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
+  diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
+- **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
+  com clipes, a partir de um `.glb` com esqueleto. Hoje nenhuma criatura usa esse caminho.
+
+### Problemas que aparecem nas imagens
+
+1. **Silhuetas repetidas.** Isso fere a regra "silhueta por esqueleto" do `game-concept.md`, segundo a qual dá para
+   dizer qual é a criatura em silhueta preta:
+   - **Aerisca** e **Sirocal** são quase o mesmo boneco amarelo;
+   - **Fumarel** e **Cindravil** só mudam de cor;
+   - **Braseonte**, **Dunamonte**, **Talhuno** e **Abissarca** têm o mesmo bloco;
+   - **Nacarim**, **Pirocanto** e **Prismolito** são a mesma esfera sobre cone.
+2. **O corpo não conta a espécie.** Algumas descrições não batem com o boneco:
+   - Cinzalar é uma "serpe", mas é bípede;
+   - Aerisca é uma "ave de rapina", mas é bípede com asas nas costas;
+   - Abissarca é um "guardião com casco", mas o casco é um disco nas costas;
+   - Craguil é um "predador de placas", mas é um boneco liso com três placas.
+3. **De lado, os braços atravessam o tronco.** As cápsulas dos braços ficam inclinadas para a frente e aparecem
+   cruzando o corpo, como se vê nas vistas de lado.
+4. **Os robustos não têm volume de lado.** O tronco em caixa vira um retângulo fino, e de lado eles parecem placas.
+5. **Os místicos não têm costas.** As costas são só a esfera lisa, sem nada que indique para onde a criatura olha.
+
+## Base de animação que toda criatura precisa
+
+Esta lista é a mesma para todas as criaturas. Os clipes de cada habilidade estão nas fichas abaixo.
+
+| Grupo | Clipes |
+|---|---|
+| Locomoção | parado (idle), andar, correr, virar, pular/subir, cair, pousar |
+| Luta | golpe básico (2–3 em sequência), esquiva, levar dano (leve/forte), atordoada, empurrada, derrota, vitória |
+| Habilidades (por tipo) | **projétil**: preparar + disparar; **área**: carregar + liberar; **investida**: agachar + arrancada + freio; **salto**: impulso + no ar + impacto |
+| Rede | Cântico (loop de canto, interrompido por dano), entrada na arena, anúncio do equipamento |
+| Mundo | rotina (farejar/olhar em volta), alerta (? / !), anúncio de habilidade (0,6 s, bem legível), fugir, dormir |
+
+> O **anúncio** (no mundo) e o **preparar** (na luta) são o que o jogador lê. Pelo pilar *Leitura no Grande*, essas
+> poses têm de ser claras na silhueta antes de qualquer detalhe.
+
+---
+
+## Fichas
+
+Atributos: **AGI** Agilidade, **FOR** Força, **MEN** Mente, **COR** Coragem. A Vida está em pontos. Nas linhas
+"Corpo proposto", "Ideias para o modelo" e "Animações das habilidades", tudo é **sugestão para discutir**, não
+decisão.
+
+### Abissarca · Marés · Maré + Pedra
+
+![Abissarca: frente, lado e costas](criaturas/abissarca-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Guardião oceânico coberto por placas densas e estruturas semelhantes a conchas. |
+| Escala · voo · temperamento | 1,20 · não · territorial (noite; chuva, névoa) |
+| AGI / FOR / MEN / COR / Vida | 35 / 86 / 58 / 82 / 318 |
+| Habilidades inatas | **Âncora Viva** (salto, 19) · **Maré Baixa** (área, 15) |
+| Passiva | **Lastro Abissal**: empurrões sofridos têm a distância reduzida pela metade. |
+| Modelo hoje | Bloco robusto azul; casco em disco nas costas, aro turquesa e ombreiras em cone. |
+| Corpo proposto | **Quadrúpede pesado** (tartaruga/caranguejo) ou bípede curvado sob o casco. |
+
+- **Ideias para o modelo:** fazer do casco a silhueta (cúpula que cobre costas e cabeça), com patas curtas e grossas,
+  placas com borda turquesa e cracas.
+- **Animações das habilidades:** *Âncora Viva*: recolhe no casco, salta pesado e afunda no chão com onda. *Maré
+  Baixa*: crava as patas e puxa a água em volta. A passiva pede uma pose de "fincar os pés" ao ser empurrada.
+
+### Aerisca · Areia · Tempestade + Pedra
+
+![Aerisca: frente, lado e costas](criaturas/aerisca-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Ave de rapina das dunas que caça planando nas correntes quentes. |
+| Escala · voo · temperamento | 0,95 · **voa** · arisca (amanhecer; vento, limpo) |
+| AGI / FOR / MEN / COR / Vida | 86 / 44 / 62 / 64 / 250 |
+| Habilidades inatas | **Rasante** (investida, 9) · **Chuva de Seixos** (área, 11) |
+| Passiva | **Vantagem de Altura**: voa; no alto, os projéteis causam +20% de dano. |
+| Modelo hoje | Bípede ágil amarelo com asas triangulares nas costas, crista e cauda; igual ao Sirocal. |
+| Corpo proposto | **Voador** (ave): asas como braços, pernas com garras, bico. |
+
+- **Ideias para o modelo:** ave de verdade, com asas longas de pontas separadas, bico curvo, cauda em leque e
+  plumagem areia com detalhe tempestade.
+- **Animações das habilidades:** *Rasante*: fecha as asas, mergulha em linha e sobe. *Chuva de Seixos*: plana parada
+  e bate as asas para soltar pedras. Planar e bater asas precisam ser clipes próprios, e não só a rotação de hoje.
+
+### Braseonte · Cinzas · Brasa + Pedra
+
+![Braseonte: frente, lado e costas](criaturas/braseonte-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Colosso de minério queimado que avança lentamente enquanto absorve impactos. |
+| Escala · voo · temperamento | 1,18 · não · territorial (dia, entardecer; calor) |
+| AGI / FOR / MEN / COR / Vida | 38 / 88 / 42 / 78 / 320 |
+| Habilidades inatas | **Punho de Magma** (investida, 18) · **Erupção Contida** (área, 18) |
+| Passiva | **Crosta Térmica**: depois de 4 s sem levar golpe, o primeiro dano é reduzido em 35%. |
+| Modelo hoje | Bloco robusto vermelho; punhos em caixa e três placas amarelas nas costas. |
+| Corpo proposto | **Bípede robusto** (colosso), com braços maiores que as pernas. |
+
+- **Ideias para o modelo:** rocha escura com fissuras de magma que brilham. A crosta pode "fechar" quando a passiva
+  está pronta (o brilho diminui), o que dá leitura da passiva no corpo.
+- **Animações das habilidades:** *Punho de Magma*: recua o braço, arrasta os pés e soca. *Erupção Contida*: bate os
+  dois punhos no chão e as fissuras acendem antes da explosão.
+
+### Cindravil · Cinzas · Brasa + Tempestade
+
+![Cindravil: frente, lado e costas](criaturas/cindravil-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Predador vulcânico leve que converte movimento contínuo em rajadas ofensivas. |
+| Escala · voo · temperamento | 0,92 · não · arisca (dia; calor, vento) |
+| AGI / FOR / MEN / COR / Vida | 92 / 48 / 40 / 72 / 265 |
+| Habilidades inatas | **Rajada de Fagulhas** (projétil, 7) · **Risco Incandescente** (investida, 9) |
+| Passiva | **Rastro Quente**: depois de esquivar, a próxima carta de projétil recarrega 20% mais rápido. |
+| Modelo hoje | Bípede ágil laranja com chifres, barbatanas nos ombros e cauda; igual ao Fumarel. |
+| Corpo proposto | **Quadrúpede ágil** (lagarto/felino magro) ou bípede inclinado para a frente. |
+
+- **Ideias para o modelo:** corpo baixo e comprido, com rastro de faíscas na cauda e espinhos em brasa no dorso.
+- **Animações das habilidades:** *Rajada de Fagulhas*: abre a boca e cospe em leque, com recuo curto.
+  *Risco Incandescente*: abaixa e corre em zigue-zague, deixando rastro. A esquiva da passiva pode soltar faísca.
+
+### Cinzalar · Cinzas · Brasa + Tempestade
+
+![Cinzalar: frente, lado e costas](criaturas/cinzalar-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Serpe vulcânica que mergulha do céu envolta em brasas. |
+| Escala · voo · temperamento | 1,05 · **voa** · arisca (amanhecer; vento, calor) |
+| AGI / FOR / MEN / COR / Vida | 76 / 60 / 50 / 70 / 225 |
+| Habilidades inatas | **Mergulho em Brasa** (salto, 7) · **Pena Cadente** (projétil, 4) |
+| Passiva | **Mergulho Ígneo**: voa; ao descer do alto, a próxima investida ou salto causa +6 de dano. |
+| Modelo hoje | Bípede ágil vermelho com asas de membrana, chifres e cauda com ponta. |
+| Corpo proposto | **Serpente alada** (serpe): corpo longo, dois pares de asas ou asas-braço, sem pernas. |
+
+- **Ideias para o modelo:** a silhueta em "S" no ar é o que a separa da Aerisca, com escamas escuras e bordas em
+  brasa.
+- **Animações das habilidades:** *Mergulho em Brasa*: sobe, enrola o corpo e cai em espiral. *Pena Cadente*: sacode
+  as asas e solta penas incandescentes. Pede um loop de voo ondulado.
+
+### Craguil · Rocha · Pedra + Brasa
+
+![Craguil: frente, lado e costas](criaturas/craguil-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Predador de placas minerais que usa aceleração curta para quebrar formações inimigas. |
+| Escala · voo · temperamento | 1,03 · não · curiosa (dia; limpo) |
+| AGI / FOR / MEN / COR / Vida | 78 / 68 / 52 / 64 / 275 |
+| Habilidades inatas | **Lasca Veloz** (projétil, 8) · **Abalo de Placas** (área, 9) |
+| Passiva | **Impulso de Lasca**: depois de acertar uma investida, ganha velocidade por 2 s. |
+| Modelo hoje | Bípede ágil marrom com chifres curtos, três placas nas costas e cauda com ponta. |
+| Corpo proposto | **Quadrúpede ágil** (cão/raptor de pedra) coberto de placas. |
+
+- **Ideias para o modelo:** placas sobrepostas como armadura (em lugar do boneco liso), cabeça em cunha e brilho
+  quente entre as placas, por causa do elemento Brasa.
+- **Animações das habilidades:** *Lasca Veloz*: arranca uma placa do dorso e arremessa. *Abalo de Placas*: eriça as
+  placas e bate no chão. Placas que se mexem dariam uma boa reação a dano.
+
+### Dunamonte · Areia · Pedra + Tempestade
+
+![Dunamonte: frente, lado e costas](criaturas/dunamonte-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Massa ambulante de placas arenosas que redistribui impacto pelo próprio corpo. |
+| Escala · voo · temperamento | 1,16 · não · territorial (entardecer; calor, vento) |
+| AGI / FOR / MEN / COR / Vida | 40 / 82 / 60 / 76 / 310 |
+| Habilidades inatas | **Duna Rolante** (investida, 16) · **Areia Movediça** (área, 12) |
+| Passiva | **Corpo de Duna**: ao resistir a um empurrão, reduz parte da recarga de uma carta de investida. |
+| Modelo hoje | Bloco robusto areia com ombreiras em esfera e três placas nas costas. |
+| Corpo proposto | **Bípede robusto** sem forma fixa: corpo de areia que escorre, com placas boiando. |
+
+- **Ideias para o modelo:** silhueta de duna (ombros caídos, base larga) e areia escorrendo como partículas.
+  Precisa ser bem diferente do Braseonte e do Talhuno.
+- **Animações das habilidades:** *Duna Rolante*: se enrola numa bola de areia e rola. *Areia Movediça*: afunda até a
+  cintura e o chão gira. A passiva pede uma deformação (o corpo "absorve" o empurrão).
+
+### Fumarel · Cinzas · Brasa + Pedra
+
+![Fumarel: frente, lado e costas](criaturas/fumarel-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Caçador das encostas de cinza. Some na fumaça e volta com as garras em brasa. |
+| Escala · voo · temperamento | 1,00 · não · territorial (noite; limpo, névoa) |
+| AGI / FOR / MEN / COR / Vida | 76 / 70 / 44 / 78 / 235 |
+| Habilidades inatas | **Garra Cinzenta** (investida, 12) · **Bote na Fumaça** (salto, 13) |
+| Passiva | **Instinto de Caça**: depois de esquivar, o próximo golpe básico ou investida causa +8 de dano. |
+| Modelo hoje | Bípede ágil cinza com chifres, barbatanas laranja nos ombros e cauda; igual ao Cindravil. |
+| Corpo proposto | **Quadrúpede felino** (pantera de cinza) que se levanta nas patas traseiras para atacar. |
+
+- **Ideias para o modelo:** pelagem de fumaça (partículas no dorso), garras que acendem em brasa e olhos que brilham
+  à noite, o período favorito dela.
+- **Animações das habilidades:** *Garra Cinzenta*: agacha e avança perseguindo, terminando num arranhão. *Bote na
+  Fumaça*: some numa nuvem, aparece no alto e cai. Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
+  conjunto completo.
+
+### Miralume · Areia · Tempestade + Brasa
+
+![Miralume: frente, lado e costas](criaturas/miralume-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Entidade do horizonte quente que distorce distância e direção ao redor do corpo. |
+| Escala · voo · temperamento | 0,98 · não (flutua) · curiosa (dia; calor, limpo) |
+| AGI / FOR / MEN / COR / Vida | 72 / 38 / 90 / 70 / 250 |
+| Habilidades inatas | **Miragem Cortante** (salto, 12) · **Reflexo Solar** (projétil, 10) |
+| Passiva | **Duplo Horizonte**: depois de um salto, deixa uma imagem residual que confunde a direção. |
+| Modelo hoje | Místico laranja com auréola, lâminas laterais e três gotas em órbita. |
+| Corpo proposto | **Místico flutuante**, mantido, com corpo mais alto e esguio (efeito de miragem). |
+
+- **Ideias para o modelo:** corpo parcialmente translúcido, com ondulação de calor (shader) e lâminas que refletem.
+  A imagem residual da passiva pode ser uma cópia do modelo com o shader de miragem.
+- **Animações das habilidades:** *Miragem Cortante*: some e reaparece no alvo com corte das lâminas. *Reflexo Solar*:
+  gira as lâminas para refletir um feixe.
+
+### Nacarim · Marés · Maré + Tempestade
+
+![Nacarim: frente, lado e costas](criaturas/nacarim-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Oráculo marinho que manipula campos líquidos e padrões de energia acumulada. |
+| Escala · voo · temperamento | 1,00 · não (flutua) · arisca (noite; névoa, limpo) |
+| AGI / FOR / MEN / COR / Vida | 50 / 36 / 96 / 72 / 272 |
+| Habilidades inatas | **Pérola Guia** (projétil, 6) · **Concha Ecoante** (área, 9) |
+| Passiva | **Memória das Ondas**: sempre que recupera Vida, reduz um pouco a recarga da carta parada há mais tempo. |
+| Modelo hoje | Místico azul com manto em cone, barbatanas nos braços e pérolas no peito. |
+| Corpo proposto | **Místico flutuante**, mantido; mais "água-viva/oráculo" que "sorvete". |
+
+- **Ideias para o modelo:** cabeça e manto de nácar, tentáculos ou véus no lugar do cone e pérolas em órbita, que
+  podem ser as próprias pérolas da *Pérola Guia*.
+- **Animações das habilidades:** *Pérola Guia*: uma pérola sai da órbita e vai ao alvo. *Concha Ecoante*: fecha os
+  véus como concha e solta uma onda.
+
+### Pirocanto · Cinzas · Brasa + Tempestade
+
+![Pirocanto: frente, lado e costas](criaturas/pirocanto-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Entidade cerimonial que transforma ressonância mental em combustão controlada. |
+| Escala · voo · temperamento | 1,02 · não (flutua) · curiosa (entardecer; calor, limpo) |
+| AGI / FOR / MEN / COR / Vida | 52 / 38 / 94 / 76 / 275 |
+| Habilidades inatas | **Estrofe Ardente** (projétil, 11) · **Coro de Brasas** (área, 12) |
+| Passiva | **Refrão Ígneo**: depois de um Cântico, o próximo ataque com bônus de Brasa recebe +20% de dano elemental. |
+| Modelo hoje | Místico vermelho com núcleo, manto e chamas em órbita; igual ao Nacarim em outra cor. |
+| Corpo proposto | **Místico flutuante**, como cantor ou maestro: braços longos e "boca" que é uma fornalha. |
+
+- **Ideias para o modelo:** é a criatura dos Cânticos, então vale ter um instrumento no corpo (tubos de órgão nas
+  costas, sino) e chamas que pulsam no ritmo.
+- **Animações das habilidades:** *Estrofe Ardente*: gesto de regente e nota de fogo. *Coro de Brasas*: braços
+  abertos e coro de chamas em volta. O loop de Cântico dele deve ser o melhor do elenco.
+
+### Prismolito · Rocha · Pedra + Tempestade
+
+![Prismolito: frente, lado e costas](criaturas/prismolito-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Construto cristalino capaz de reorganizar energia elemental pelas suas faces. |
+| Escala · voo · temperamento | 1,05 · não (flutua) · curiosa (amanhecer, entardecer; limpo) |
+| AGI / FOR / MEN / COR / Vida | 44 / 50 / 92 / 72 / 270 |
+| Habilidades inatas | **Feixe Refratado** (projétil, 9) · **Prisma Fincado** (área, 13) |
+| Passiva | **Refração Tática**: o primeiro ataque elemental depois de cada Cântico tem a condição facilitada. |
+| Modelo hoje | Místico lilás com quatro cristais em órbita e núcleo branco; os cristais parecem chifres. |
+| Corpo proposto | **Construto facetado**: corpo de prisma (sem esfera), com faces que se reorganizam. |
+
+- **Ideias para o modelo:** usar só formas angulosas (é o único "geométrico" do elenco), com cristais translúcidos e
+  núcleo que muda de cor conforme o elemento.
+- **Animações das habilidades:** *Feixe Refratado*: as faces se alinham e disparam. *Prisma Fincado*: um cristal desce
+  e se crava no chão. Pede uma animação de "remontar as faces".
+
+### Sirocal · Areia · Tempestade + Pedra
+
+![Sirocal: frente, lado e costas](criaturas/sirocal-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Corredor das dunas que usa correntes de ar para mudar de direção durante ataques. |
+| Escala · voo · temperamento | 0,90 · não · arisca (dia; vento) |
+| AGI / FOR / MEN / COR / Vida | 94 / 42 / 58 / 66 / 242 |
+| Habilidades inatas | **Dardo de Siroco** (projétil, 7) · **Passo de Vendaval** (investida, 10) |
+| Passiva | **Passo sem Rastro**: depois de 2 s em velocidade máxima, o próximo ataque sofre menos interrupção. |
+| Modelo hoje | Bípede ágil amarelo com crista, ombreiras e cauda; igual à Aerisca, sem as asas. |
+| Corpo proposto | **Bípede corredor** digitígrado (pernas longas de avestruz/lebre), tronco inclinado. |
+
+- **Ideias para o modelo:** pernas longas, orelhas ou véus que esvoaçam com o vento e cor de areia mais clara que a
+  Aerisca, para não se confundirem.
+- **Animações das habilidades:** *Dardo de Siroco*: gira e lança um redemoinho. *Passo de Vendaval*: dá passos de
+  vento com mudança de direção no meio. O ciclo de corrida é o que mais aparece nela.
+
+### Talhuno · Rocha · Pedra
+
+![Talhuno: frente, lado e costas](criaturas/talhuno-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Gigante mineral construído em torno de um núcleo extremamente denso. |
+| Escala · voo · temperamento | 1,22 (a maior) · não · territorial (dia; limpo) |
+| AGI / FOR / MEN / COR / Vida | 32 / 94 / 46 / 80 / 320 |
+| Habilidades inatas | **Avanço do Monólito** (investida, 16) · **Pilar Erguido** (área, 14) |
+| Passiva | **Núcleo Pesado**: no chão e sem saltar, recebe 15% menos dano de investidas. |
+| Modelo hoje | Bloco robusto cinza-marrom com ombreiras e punhos em caixa; é o mais "caixa" de todos. |
+| Corpo proposto | **Bípede monolítico**: tronco em monólito alto, cabeça pequena afundada e núcleo visível no peito. |
+
+- **Ideias para o modelo:** blocos de pedra desalinhados, sem pescoço, e núcleo que brilha quando a passiva vale (no
+  chão).
+- **Animações das habilidades:** *Avanço do Monólito*: inclina o corpo inteiro e avança como bloco. *Pilar Erguido*:
+  bate no chão e ergue uma coluna. Os passos pesados podem ter tremor de câmera.
+
+### Velamar · Marés · Maré + Tempestade
+
+![Velamar: frente, lado e costas](criaturas/velamar-vistas.png)
+
+| | |
+|---|---|
+| Descrição | Caçador anfíbio de movimentos largos que combina velocidade e ataques em fluxo. |
+| Escala · voo · temperamento | 0,96 · não · curiosa (noite, amanhecer; chuva) |
+| AGI / FOR / MEN / COR / Vida | 84 / 55 / 63 / 68 / 245 |
+| Habilidades inatas | **Corte de Corrente** (investida, 6) · **Borrifo em Leque** (área, 6) |
+| Passiva | **Corrente Lateral**: mover-se por 2 s seguidos melhora a esquiva por um tempo. |
+| Modelo hoje | Bípede ágil azul com barbatanas nos braços, crista e cauda com ponta. |
+| Corpo proposto | **Bípede anfíbio** esguio (salamandra/peixe-lutador), cauda longa e nadadeiras amplas. |
+
+- **Ideias para o modelo:** nadadeiras grandes e translúcidas que seguem o movimento, para mostrar o "fluxo", e pele
+  com brilho molhado.
+- **Animações das habilidades:** *Corte de Corrente*: desliza como numa onda e corta com a nadadeira. *Borrifo em
+  Leque*: gira e espalha água. Pede um andar ondulante e a cauda balançando.
+
+---
+
+## Resumo das propostas de corpo
+
+A proposta reorganiza os 3 corpos atuais em **6 esqueletos compartilhados**, para manter o custo de rig baixo,
+como pede o `game-concept.md`:
+
+| Esqueleto proposto | Criaturas |
+|---|---|
+| Bípede ágil / corredor | Sirocal, Velamar |
+| Bípede robusto | Braseonte, Dunamonte, Talhuno |
+| Quadrúpede (ágil e pesado) | Fumarel, Cindravil, Craguil, Abissarca |
+| Voador (ave) | Aerisca |
+| Serpente alada | Cinzalar |
+| Místico / construto flutuante | Miralume, Nacarim, Pirocanto, Prismolito |
+
+## Perguntas em aberto
+
+1. Continuar com primitivas melhoradas (mais peças, pivôs e animação procedural por habilidade) ou partir para `.glb`
+   com rig via `ModeloGlb`?
+2. Aceitar os esqueletos propostos? Eles mudam o corpo de criaturas que já têm carta: Fumarel, Cindravil, Craguil,
+   Abissarca, Aerisca e Cinzalar.
+3. Por qual criatura começar? A sugestão é o **Fumarel**, a primeira criatura que o jogador escaneia (Região cinza).
