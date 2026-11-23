@@ -1,9 +1,9 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. doze criaturas já têm o modelo novo
-(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca), cinco bípedes
-(Talhuno, Sirocal, Braseonte, Dunamonte e Velamar) e três místicos (Miralume, Nacarim e Pirocanto). As outras 3
-(Aerisca, Cinzalar e Prismolito) continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. as 15 criaturas têm o modelo novo
+(GLB com esqueleto, 2026-11-23): quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca), cinco bípedes
+(Talhuno, Sirocal, Braseonte, Dunamonte e Velamar), quatro místicos (Miralume, Nacarim, Pirocanto e Prismolito), uma
+ave (Aerisca) e uma serpente alada (Cinzalar). As imagens abaixo são as do modelo atual.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -32,14 +32,10 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
 - **Primitivas com cel shading.** Cada criatura é uma cena `prototipo/cenas/monstros/<id>.tscn` montada com cápsulas,
   esferas, cones e caixas. Usa o shader `toon` com contorno e não tem textura, rig nem esqueleto. Isso segue a decisão
   de manter modelos provisórios até a fase de arte.
-- **Só três corpos-base.** Tirando os que já viraram GLB, as criaturas usam três moldes, que mudam só de cor e de acessórios:
+- **Antes eram só três corpos-base** (bípede ágil, bloco robusto e místico flutuante), que mudavam só de cor e de
+  acessórios. Desde 2026-11-23 nenhuma criatura usa mais esse molde: as 15 estão em GLB.
 
-  | Corpo atual | Forma | Quem usa | Aparência |
-  |---|---|---|---|
-  | **Bípede ágil** | `agil` | Aerisca, Cinzalar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
-  | **Místico flutuante** | `mistico` | Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
-
-- **Animação procedural** (`ModeloMonstro.animar`):
+- **Animação procedural** (`ModeloMonstro.animar`, que as criaturas de primitivas usavam):
   - flutuação para quem voa ou é místico;
   - quique ao correr;
   - achatamento de 0,2 s ao agir e estiramento na esquiva;
@@ -51,8 +47,8 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
   com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) cinco bípedes
-  (**Talhuno**, **Sirocal**, **Braseonte**, **Dunamonte** e **Velamar**) e três místicos (**Miralume**, **Nacarim** e
-  **Pirocanto**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
+  (**Talhuno**, **Sirocal**, **Braseonte**, **Dunamonte** e **Velamar**) quatro místicos (**Miralume**, **Nacarim**,
+  **Pirocanto** e **Prismolito**), uma ave (**Aerisca**) e uma serpente alada (**Cinzalar**) estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
   que é compartilhado (malha, esqueleto de até 24 ossos e um conjunto de 12 animações por tipo de corpo); cada espécie
   tem um arquivo próprio nessa pasta com o tipo de corpo, a forma, a pintura, as peças e o estilo de movimento.
 
@@ -127,11 +123,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 86 / 44 / 62 / 64 / 250 |
 | Habilidades inatas | **Rasante** (investida, 9) · **Chuva de Seixos** (área, 11) |
 | Passiva | **Vantagem de Altura**: voa; no alto, os projéteis causam +20% de dano. |
-| Modelo hoje | Bípede ágil amarelo com asas triangulares nas costas, crista e cauda; igual ao Sirocal. |
-| Corpo proposto | **Voador** (ave): asas como braços, pernas com garras, bico. |
+| Modelo hoje | **GLB com esqueleto (feito).** Ave de rapina: corpo inclinado, peito creme com pintas, asas abertas (os ossos dos braços) com sete penas deitadas cada, rêmiges abertas como dedos na ponta e pontas azul-tempestade e escuras, cauda em leque de cinco penas, bico curvo amarelo, olhos de águia sob sobrancelhas escuras, crista de penas atrás da cabeça, pernas de ave com tarsos amarelos e garras. Cerca de 5.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/aerisca.py`. |
+| Animações | As 12 do esqueleto de ave: paira batendo as asas, plana, voa rápido inclinada, ataca com as garras, ergue as asas e bate para a frente (conjurar), rasante com as asas recolhidas, sobe com uma grande batida, rola de lado na esquiva, abre as asas no Cântico e cai de lado na derrota. Folhas em `production/qa/evidence/aerisca-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** ave de verdade, com asas longas de pontas separadas, bico curvo, cauda em leque e
-  plumagem areia com detalhe tempestade.
+- **Ainda falta no modelo:** recolher de verdade as pernas no voo (hoje mudam pouco) e penas que se mexam com o vento.
 - **Animações das habilidades:** *Rasante*: fecha as asas, mergulha em linha e sobe. *Chuva de Seixos*: plana parada
   e bate as asas para soltar pedras. Planar e bater asas precisam ser clipes próprios, e não só a rotação de hoje.
 
@@ -187,11 +182,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 76 / 60 / 50 / 70 / 225 |
 | Habilidades inatas | **Mergulho em Brasa** (salto, 7) · **Pena Cadente** (projétil, 4) |
 | Passiva | **Mergulho Ígneo**: voa; ao descer do alto, a próxima investida ou salto causa +6 de dano. |
-| Modelo hoje | Bípede ágil vermelho com asas de membrana, chifres e cauda com ponta. |
-| Corpo proposto | **Serpente alada** (serpe): corpo longo, dois pares de asas ou asas-braço, sem pernas. |
+| Modelo hoje | **GLB com esqueleto (feito).** Serpe sem pernas, corpo longo em S flutuando: escamas vermelhas com anéis escuros, ventre laranja aceso, asas de membrana nos ossos dos braços (quatro lâminas por asa, como dedos de morcego, com garra na dobra), chifres para trás, olhos em brasa, crista de brasa da nuca à cauda e chama em leque na ponta da cauda. Cerca de 3.700 vértices. Arquivo: `prototipo/ferramentas/criaturas/cinzalar.py`. |
+| Animações | As 12 do esqueleto de serpente alada: o corpo ondula em S (de lado e para cima e para baixo) enquanto as asas batem; dá o bote com o pescoço, mergulha reta com as asas recolhidas e só a cauda ondulando, e cai de lado na derrota. Folhas em `production/qa/evidence/cinzalar-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** a silhueta em "S" no ar é o que a separa da Aerisca, com escamas escuras e bordas em
-  brasa.
+- **Ainda falta no modelo:** a membrana ser uma superfície contínua (hoje são lâminas lado a lado, que de perto deixam
+  frestas entre si).
 - **Animações das habilidades:** *Mergulho em Brasa*: sobe, enrola o corpo e cai em espiral. *Pena Cadente*: sacode
   as asas e solta penas incandescentes. Pede um loop de voo ondulado.
 
@@ -327,11 +322,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 44 / 50 / 92 / 72 / 270 |
 | Habilidades inatas | **Feixe Refratado** (projétil, 9) · **Prisma Fincado** (área, 13) |
 | Passiva | **Refração Tática**: o primeiro ataque elemental depois de cada Cântico tem a condição facilitada. |
-| Modelo hoje | Místico lilás com quatro cristais em órbita e núcleo branco; os cristais parecem chifres. |
-| Corpo proposto | **Construto facetado**: corpo de prisma (sem esfera), com faces que se reorganizam. |
+| Modelo hoje | **GLB com esqueleto (feito).** Construto de pedra lilás coberto de placas chanfradas em ângulo, núcleo de cristal ciano aceso numa janela do peito, cabeça em octaedro com o olho em fresta aceso, três prismas crescendo de cada ombro, ombreiras e braçadeiras facetadas, cristal violeta nas mãos e o corpo de baixo terminando numa ponta de cristal acesa. Cerca de 3.200 vértices. Arquivo: `prototipo/ferramentas/criaturas/prismolito.py`. |
+| Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/prismolito-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** usar só formas angulosas (é o único "geométrico" do elenco), com cristais translúcidos e
-  núcleo que muda de cor conforme o elemento.
+- **Ainda falta no modelo:** a cintura ainda é o corpo liso por baixo das placas (falta cobri-la), cristais
+  translúcidos e o núcleo mudar de cor conforme o elemento.
 - **Animações das habilidades:** *Feixe Refratado*: as faces se alinham e disparam. *Prisma Fincado*: um cristal desce
   e se crava no chão. Pede uma animação de "remontar as faces".
 
@@ -411,7 +406,7 @@ como pede o `game-concept.md`:
 
 ## Plano
 
-1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (12 prontas em 2026-11-23).
+1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (as 15 prontas em 2026-11-23).
 2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
    todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
    fichas acima, em "Ainda falta nas animações".
@@ -428,4 +423,5 @@ como pede o `game-concept.md`:
 4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
    `ferramentas/criaturas/gerar_criatura.py`, com um arquivo por espécie, e passou a fazer bípedes também (Talhuno e
    Sirocal). O esqueleto de místico flutuante (sem pernas, com um manto que desce da bacia) entrou em 2026-11-23 para Miralume,
-   Nacarim e Pirocanto; o Prismolito usa o mesmo. Faltam os esqueletos de ave (Aerisca) e serpente alada (Cinzalar).
+   Nacarim e Pirocanto; o Prismolito usa o mesmo. Depois entraram os esqueletos de ave (Aerisca) e serpente alada (Cinzalar), com as asas
+   nos ossos dos braços.

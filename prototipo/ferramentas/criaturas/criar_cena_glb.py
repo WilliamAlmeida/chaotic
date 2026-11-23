@@ -25,6 +25,10 @@ ENCAIXES = {
         ("OssoPeito", "EncaixePeito", "Chest")],
     "bipede": [("OssoMaoDir", "EncaixeMaoDir", "Hand.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "Hand.L"),
         ("OssoPeito", "EncaixePeito", "Chest")],
+    "ave": [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
+        ("OssoPeito", "EncaixePeito", "Chest")],
+    "serpente": [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
+        ("OssoPeito", "EncaixePeito", "Chest")],
     "mistico": [("OssoMaoDir", "EncaixeMaoDir", "Hand.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "Hand.L"),
         ("OssoPeito", "EncaixePeito", "Chest")],
 }

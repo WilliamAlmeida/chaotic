@@ -2,7 +2,7 @@
 Gera uma criatura inteira por script: malha, pintura por cores de vértice, esqueleto (até 24 ossos), pesos e as 12
 animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie ficam num
 arquivo próprio nesta pasta (fumarel.py, talhuno.py...); esqueleto e animações são compartilhados por tipo de corpo
-(CORPO = "quadrupede", "bipede" ou "mistico" no arquivo da espécie).
+(CORPO = "quadrupede", "bipede", "mistico", "ave" ou "serpente" no arquivo da espécie).
 
 Uso (Blender como módulo Python: `pip install bpy`, Python 3.13):
     python gerar_criatura.py <especie> <saida.glb>
@@ -21,7 +21,8 @@ Como é feito:
 Espaço do Blender: X = esquerda da criatura, -Y = frente, Z = cima. O GLB sai com Y para cima e a frente em
 +Z; a cena do Godot gira a malha 180° (a frente do jogo é -Z). Design: design/conteudo/criaturas-modelos.md.
 
-Contrato do arquivo da espécie: NOME; CORPO ("quadrupede", "bipede" ou "mistico", padrão quadrupede);
+Contrato do arquivo da espécie: NOME; CORPO ("quadrupede", "bipede", "mistico", "ave" ou "serpente", padrão
+quadrupede);
 NOS = [(nome, posição, raio, pai)] com bacia, lombo, peito, cernelha, pescoco, cabeca, focinho, nariz, as quatro
 patas (ombro, cotovelo, pulso, pata_d, dedos_d; quadril, joelho, jarrete, pata_t, dedos_t, com .L e .R) e, se tiver
 cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB ou (cor, brilho); pecas(cone, esfera, P, caixa) cria as peças; ANIM (opcional).
@@ -31,7 +32,8 @@ Brilho: cada vértice leva no alfa da cor 1 - brilho (alfa 1 = não brilha). O s
 pintura passam o brilho por `brilho=` (0 a 1).
 Nos bípedes, "pata_d" é o punho e "jarrete" é o tornozelo (ou o calcanhar, num pé de corredor).
 Nos místicos não há pernas (sem os nós de quadril a dedos_t): a cadeia "cauda0..cauda5" desce da bacia e é o manto
-(ou a base em ponta), e o corpo inteiro flutua acima do chão.
+(ou a base em ponta), e o corpo inteiro flutua acima do chão. Na ave e na serpente, os nós dos braços ficam abertos
+para os lados e viram as asas (penas ou membrana são peças presas a eles); a serpente não tem pernas.
 """
 import importlib
 import math
@@ -55,7 +57,7 @@ CORPO = getattr(especie, "CORPO", "quadrupede")
 NOS = especie.NOS
 P = {nome: Vector(pos) for nome, pos, _r, _pai in NOS}
 # Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m (o Fumarel) ou a 1,0 m (os bípedes).
-ALTURA = 1.0 if CORPO == "mistico" else P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
+ALTURA = 1.0 if CORPO in ("mistico", "ave", "serpente") else P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
 N_CAUDA = sum(1 for nome in P if nome.startswith("cauda")) - 1  # -1: sem cauda
 
 
@@ -202,9 +204,10 @@ def ancorar(base, ponta, raio):
 
 
 def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmentos=10, brilho=0.0, ancorado=True,
-        afinar=0.04):
+        afinar=0.04, lamina=None):
     """Cone da `base` até a `ponta`; `achatar` < 1 vira lâmina (fina no eixo X local); `afinar` é o raio da ponta em
-    relação ao da base (perto de 1 vira um cano, para tubos e chaminés).
+    relação ao da base (perto de 1 vira um cano, para tubos e chaminés); `lamina` é a direção em que a peça achatada fica
+    fina (ex.: (0, 0, 1) deita a lâmina na horizontal, como uma pena de asa).
 
     Com `ancorado`, a base é levada até a superfície do corpo (ver ancorar) e o raio acompanha, para a parte que
     aparece ficar com a grossura pedida."""
@@ -221,7 +224,15 @@ def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmen
     for v in bm.verts:
         k = v.co.z / eixo.length + 0.5
         v[camada] = linear(mistura(cor_base, cor_ponta, k), brilho * k)
-    giro = Vector((0, 0, 1)).rotation_difference(eixo.normalized()).to_matrix().to_4x4()
+    eixo_z = eixo.normalized()
+    if lamina is None:
+        giro = Vector((0, 0, 1)).rotation_difference(eixo_z).to_matrix().to_4x4()
+    else:
+        # O X local (o lado achatado) aponta para `lamina`, sem sair do plano perpendicular ao eixo.
+        eixo_x = Vector(lamina) - eixo_z * Vector(lamina).dot(eixo_z)
+        eixo_x = eixo_x.normalized() if eixo_x.length > 1e-6 else eixo_z.orthogonal().normalized()
+        eixo_y = eixo_z.cross(eixo_x)
+        giro = Matrix((eixo_x, eixo_y, eixo_z)).transposed().to_4x4()
     bmesh.ops.transform(bm, verts=bm.verts, matrix=Matrix.Translation((base + ponta) / 2) @ giro
         @ Matrix.Diagonal((achatar, 1.0, 1.0, 1.0)))
     _fechar_peca(bm, nome, osso)
@@ -956,7 +967,255 @@ def m_derrota(t):
     }, manto(0, 0, 50 * k))
 
 
-if CORPO == "mistico":
+
+# --- Asas (ave e serpente) -------------------------------------------------
+# As asas usam os ossos dos braços (UpperArm, Forearm, Hand), estendidos para os lados. Em torno do eixo Y do esqueleto
+# (que aponta para trás), ângulo positivo sobe a asa direita e o negativo sobe a esquerda; em torno de Z, ângulo
+# negativo leva a asa direita para trás e o positivo leva a esquerda para trás (asa recolhida).
+def asas(fase, amp=40.0, base=10.0, recolher=0.0):
+    """Batida de asas: o ombro lidera e o antebraço e a mão vêm atrasados (a ponta chicoteia)."""
+    saida = {}
+    for lado, sinal in (("R", 1.0), ("L", -1.0)):
+        saida[f"UpperArm.{lado}"] = [(Y, sinal * (base + amp * math.sin(fase))), (Z, -sinal * recolher)]
+        saida[f"Forearm.{lado}"] = [(Y, sinal * 0.5 * amp * math.sin(fase - 0.7)), (Z, -sinal * recolher * 0.6)]
+        saida[f"Hand.{lado}"] = [(Y, sinal * 0.35 * amp * math.sin(fase - 1.3))]
+    return saida
+
+
+def pernas_recolhidas(k=1.0):
+    return {"Thigh.R": [(X, 35 * k)], "Thigh.L": [(X, 35 * k)], "Shin.R": [(X, -55 * k)], "Shin.L": [(X, -55 * k)],
+        "Toe.R": [(X, 40 * k)], "Toe.L": [(X, 40 * k)]}
+
+
+def a_parado(t):
+    # Paira batendo as asas, com as pernas recolhidas e o corpo subindo e descendo no ritmo.
+    f = t * math.tau * 2
+    return mescla(asas(f, 38, 12), pernas_recolhidas(), {
+        "Neck": [(X, 3 * math.sin(f))], "Head": [(Z, 6 * math.sin(t * math.tau))],
+        "Hips_loc": (0, 0, 0.06 * math.sin(f - 1.6)),
+    }, cauda(t * math.tau, 4, 6))
+
+
+def a_andar(t):
+    # Plana: asas abertas quase paradas, uma batida curta por ciclo, corpo inclinado para a frente.
+    f = t * math.tau
+    return mescla(asas(f, 14, 6), pernas_recolhidas(), {
+        "Spine": [(X, 10)], "Chest": [(Z, 4 * math.sin(f))], "Head": [(X, -8)],
+        "Hips_loc": (0, 0, 0.04 * math.sin(f)),
+    }, cauda(f, 5, 4))
+
+
+def a_correr(t):
+    # Voo rápido: batidas fortes e corpo bem inclinado.
+    f = t * math.tau * 2
+    return mescla(asas(f, 50, 8), pernas_recolhidas(), {
+        "Spine": [(X, 22)], "Chest": [(X, 6)], "Head": [(X, -18)],
+        "Hips_loc": (0, 0, 0.05 * math.sin(f - 1.6)),
+    }, cauda(f, 3, -6))
+
+
+def a_atacar(t):
+    # Garras para a frente: abre as asas para frear e lança as pernas (0.35-0.6).
+    if t < 0.35:
+        k = suave(t / 0.35)
+        pe, asa = k * 0.3, k
+    elif t < 0.6:
+        k = suave((t - 0.35) / 0.25)
+        pe, asa = 0.3 + 0.7 * k, 1.0
+    else:
+        k = suave((t - 0.6) / 0.4)
+        pe, asa = 1 - k, 1 - k
+    return mescla(asas(asa * 1.4, 30, 20 * asa), {
+        "Spine": [(X, -15 * asa)], "Head": [(X, 10 * asa)],
+        "Thigh.R": [(X, -70 * pe)], "Thigh.L": [(X, -70 * pe)], "Shin.R": [(X, 20 * pe)], "Shin.L": [(X, 20 * pe)],
+        "Toe.R": [(X, -30 * pe)], "Toe.L": [(X, -30 * pe)],
+    }, cauda(0, 0, 25 * asa))
+
+
+def a_conjurar(t):
+    # Ergue as asas bem alto (0-0.5) e bate para a frente de uma vez (0.5-0.7), soltando o golpe.
+    if t < 0.5:
+        k = suave(t / 0.5)
+        ergue, bate = k, 0.0
+    elif t < 0.7:
+        k = suave((t - 0.5) / 0.2)
+        ergue, bate = 1 - k, k
+    else:
+        ergue, bate = 0.0, 1 - suave((t - 0.7) / 0.3)
+    saida = asas(0, 0, 70 * ergue - 40 * bate, -25 * bate)
+    return mescla(saida, pernas_recolhidas(), {"Spine": [(X, -10 * ergue + 15 * bate)], "Head": [(X, -10 * ergue)],
+        "Hips_loc": (0, 0, 0.12 * ergue)}, cauda(0, 0, 15 * ergue))
+
+
+def a_investida(t):
+    # Rasante: asas recolhidas para trás, corpo esticado como uma flecha.
+    p = math.sin(t * math.tau)
+    return mescla(asas(0, 0, 5 + 4 * p, 65), pernas_recolhidas(), {
+        "Spine": [(X, 35)], "Chest": [(X, 10)], "Neck": [(X, -20)], "Head": [(X, -15)],
+        "Hips_loc": (0, 0, -0.1),
+    }, cauda(t * math.tau * 2, 3, -15))
+
+
+def a_salto(t):
+    # Grande batida para cima: asas embaixo (0-0.3), sobe batendo (0.3-1).
+    k = math.sin(t * math.pi)
+    return mescla(asas(t * math.tau * 1.5 - 1.6, 55, 10), pernas_recolhidas(k), {
+        "Spine": [(X, -10 * k)], "Hips_loc": (0, 0, 0.4 * k),
+    }, cauda(0, 0, 10 * k))
+
+
+def a_esquiva(t):
+    # Gira de lado: rola o corpo inteiro com uma asa para cima e a outra para baixo.
+    k = math.sin(t * math.pi)
+    return mescla(asas(0, 0, 0), {
+        "Hips": [(Y, 55 * k)], "UpperArm.R": [(Z, 20 * k)], "UpperArm.L": [(Z, -20 * k)],
+        "Hips_loc": (0.25 * k, 0, 0),
+    }, pernas_recolhidas(), cauda(0, 0, 0))
+
+
+def a_cantar(t):
+    # Asas abertas e erguidas, balançando devagar; a cabeça para o alto.
+    f = t * math.tau
+    return mescla(asas(f, 12, 45), pernas_recolhidas(), {
+        "Spine": [(X, -12)], "Neck": [(X, -18)], "Head": [(X, -20), (Z, 8 * math.sin(f))],
+        "Hips_loc": (0, 0, 0.05 * math.sin(f * 2)),
+    }, cauda(f, 8, 20))
+
+
+def a_dano(t):
+    k = math.sin(t * math.pi)
+    return mescla(asas(0, 0, 30 * k, -20 * k), pernas_recolhidas(), {
+        "Spine": [(X, -25 * k)], "Head": [(X, 20 * k)], "Hips_loc": (0, 0.10 * k, 0.04 * k),
+    }, cauda(0, 0, -20 * k))
+
+
+def a_atordoado(t):
+    f = t * math.tau
+    return mescla(asas(f * 2, 12, -15), pernas_recolhidas(), {
+        "Hips": [(Y, 10 * math.sin(f))], "Head": [(Z, 22 * math.sin(f)), (X, 15)],
+        "Hips_loc": (0, 0, -0.12 + 0.03 * math.sin(f)),
+    }, cauda(f, 4, -15))
+
+
+def a_derrota(t):
+    # Perde o voo: asas moles e cai de lado no chão.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return mescla(asas(0, 0, -30 * k, 20 * k), {
+        "Hips": [(Y, 80 * k)], "Neck": [(X, 20 * k)], "Head": [(X, 15 * k)],
+        "Thigh.R": [(X, -20 * k)], "Thigh.L": [(X, 10 * k)],
+        "Hips_loc": (0, 0, -P["bacia"].z * 0.75 * k),
+    }, cauda(0, 0, -15 * k))
+
+
+# Serpente alada: o corpo ondula em S (lado a lado e para cima e para baixo) enquanto as asas batem.
+COLUNA = ("Hips", "Spine", "Chest", "Neck", "Head")
+
+
+def ondular(fase, lado=12.0, cima=6.0):
+    saida = {}
+    for i, osso in enumerate(COLUNA):
+        saida[osso] = [(Z, lado * math.sin(fase - i * 0.9)), (X, cima * math.sin(fase - i * 0.9 + 1.2))]
+    for i in range(1, N_CAUDA + 1):
+        saida[f"Tail{i}"] = [(Z, lado * 1.3 * math.sin(fase + i * 0.9)), (X, cima * math.sin(fase + i * 0.9 + 1.2))]
+    return saida
+
+
+def s_parado(t):
+    f = t * math.tau
+    return mescla(ondular(f, 8, 4), asas(f * 2, 32, 12), {"Hips_loc": (0, 0, 0.06 * math.sin(f * 2 - 1.6))})
+
+
+def s_andar(t):
+    f = t * math.tau
+    return mescla(ondular(f, 14, 5), asas(f, 18, 8), {"Hips_loc": (0, 0, 0.04 * math.sin(f))})
+
+
+def s_correr(t):
+    f = t * math.tau
+    return mescla(ondular(f * 2, 18, 6), asas(f * 2, 48, 6), {"Hips_loc": (0, 0, 0.05 * math.sin(f * 2))})
+
+
+def s_atacar(t):
+    # Bote: recolhe o pescoço em S (0-0.4) e dá o bote com a cabeça (0.4-0.6).
+    if t < 0.4:
+        k = suave(t / 0.4)
+        arma, bote = k, 0.0
+    elif t < 0.6:
+        k = suave((t - 0.4) / 0.2)
+        arma, bote = 1 - k, k
+    else:
+        arma, bote = 0.0, 1 - suave((t - 0.6) / 0.4)
+    return mescla(asas(0, 0, 25 * arma), {
+        "Chest": [(X, -25 * arma + 15 * bote)], "Neck": [(X, 40 * arma - 20 * bote)], "Head": [(X, -30 * arma + 10 * bote)],
+        "Hips_loc": (0, -0.15 * bote, 0),
+    }, ondular(t * math.tau, 4, 2))
+
+
+def s_conjurar(t):
+    k = math.sin(min(t / 0.6, 1.0) * math.pi * 0.5) if t < 0.6 else 1 - (t - 0.6) / 0.4
+    return mescla(asas(0, 0, 50 * k), {"Chest": [(X, -15 * k)], "Neck": [(X, -15 * k)], "Head": [(X, 10 * k)],
+        "Hips_loc": (0, 0, 0.10 * k)}, ondular(t * math.tau, 6, 3))
+
+
+def s_investida(t):
+    # Mergulho: asas recolhidas, corpo reto como uma lança, só a cauda ondulando.
+    f = t * math.tau
+    saida = mescla(asas(0, 0, 0, 65), {"Hips_loc": (0, 0, -0.08)})
+    for i in range(1, N_CAUDA + 1):
+        saida[f"Tail{i}"] = [(Z, 10 * math.sin(f * 2 + i * 0.9))]
+    return saida
+
+
+def s_salto(t):
+    k = math.sin(t * math.pi)
+    return mescla(asas(t * math.tau * 1.5 - 1.6, 50, 10), {"Hips_loc": (0, 0, 0.4 * k)}, ondular(t * math.tau, 8, 10))
+
+
+def s_esquiva(t):
+    k = math.sin(t * math.pi)
+    return mescla(asas(0, 0, 0), {"Hips": [(Y, 60 * k)], "Hips_loc": (0.25 * k, 0, 0)}, ondular(0, 0, 0))
+
+
+def s_cantar(t):
+    f = t * math.tau
+    return mescla(asas(f, 10, 45), {"Neck": [(X, -20)], "Head": [(X, -15)], "Hips_loc": (0, 0, 0.05 * math.sin(f * 2))},
+        ondular(f, 10, 4))
+
+
+def s_dano(t):
+    k = math.sin(t * math.pi)
+    return mescla(asas(0, 0, 30 * k, -20 * k), {"Chest": [(X, 20 * k)], "Neck": [(X, -25 * k)], "Hips_loc": (0, 0.1 * k, 0)},
+        ondular(0, 0, 0))
+
+
+def s_atordoado(t):
+    f = t * math.tau
+    return mescla(asas(f * 2, 10, -15), {"Head": [(Z, 25 * math.sin(f))], "Hips_loc": (0, 0, -0.12)}, ondular(f, 6, 3))
+
+
+def s_derrota(t):
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return mescla(asas(0, 0, -30 * k, 20 * k), {"Hips": [(Y, 70 * k)], "Hips_loc": (0, 0, -P["bacia"].z * 0.8 * k)},
+        ondular(0.5, 15 * k, 0))
+
+
+if CORPO == "ave":
+    ANIMACOES = [
+        ("parado", 30, a_parado), ("andar", 30, a_andar), ("correr", 18, a_correr),
+        ("atacar", 18, a_atacar), ("conjurar", 21, a_conjurar), ("investida", 12, a_investida),
+        ("salto", 24, a_salto), ("esquiva", 9, a_esquiva), ("cantar", 36, a_cantar),
+        ("dano", 12, a_dano), ("atordoado", 30, a_atordoado), ("derrota", 36, a_derrota),
+    ]
+elif CORPO == "serpente":
+    ANIMACOES = [
+        ("parado", 60, s_parado), ("andar", 30, s_andar), ("correr", 18, s_correr),
+        ("atacar", 18, s_atacar), ("conjurar", 21, s_conjurar), ("investida", 12, s_investida),
+        ("salto", 24, s_salto), ("esquiva", 9, s_esquiva), ("cantar", 36, s_cantar),
+        ("dano", 12, s_dano), ("atordoado", 30, s_atordoado), ("derrota", 36, s_derrota),
+    ]
+elif CORPO == "mistico":
     ANIMACOES = [
         ("parado", 60, m_parado), ("andar", 30, m_andar), ("correr", 18, m_correr),
         ("atacar", 18, m_atacar), ("conjurar", 21, m_conjurar), ("investida", 12, m_investida),

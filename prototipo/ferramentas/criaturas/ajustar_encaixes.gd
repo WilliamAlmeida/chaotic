@@ -17,6 +17,17 @@ const DESLOCAMENTOS := {
 		"OssoMaoEsq": Vector3(0.0, -0.16, -0.04),
 		"OssoPeito": Vector3(0.0, 0.0, -0.30),
 	},
+	# Ave e serpente: o equipamento de mão vai na raiz das asas, por cima.
+	"ave": {
+		"OssoMaoDir": Vector3(0.10, 0.18, 0.0),
+		"OssoMaoEsq": Vector3(-0.10, 0.18, 0.0),
+		"OssoPeito": Vector3(0.0, -0.10, -0.25),
+	},
+	"serpente": {
+		"OssoMaoDir": Vector3(0.10, 0.18, 0.0),
+		"OssoMaoEsq": Vector3(-0.10, 0.18, 0.0),
+		"OssoPeito": Vector3(0.0, -0.10, -0.25),
+	},
 	"mistico": {
 		"OssoMaoDir": Vector3(0.0, -0.10, -0.04),
 		"OssoMaoEsq": Vector3(0.0, -0.10, -0.04),
