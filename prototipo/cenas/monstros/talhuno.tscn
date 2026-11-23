@@ -132,7 +132,7 @@ encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir"
 encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")
 encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")
 distancia_retrato = 0.9
-altura_retrato = 1.1
+altura_retrato = 1.25
 
 [node name="Malha" parent="." instance=ExtResource("2_malha")]
 transform = Transform3D(-0.78, 0, 0, 0, 0.78, 0, 0, 0, -0.78, 0, 0, 0)
