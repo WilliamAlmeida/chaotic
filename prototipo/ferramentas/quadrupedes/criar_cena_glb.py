@@ -1,0 +1,93 @@
+"""
+Escreve a cena de uma criatura com modelo GLB (raiz ModeloGlb) e marca os clipes de loop no .import.
+
+Uso (Python do Windows ou do WSL, sem Blender), a partir de prototipo/:
+    python ferramentas/quadrupedes/criar_cena_glb.py <id> [--escala 0.88] [--distancia 1.0] [--altura 1.0]
+
+Gera cenas/monstros/<id>.tscn com:
+  - a malha modelos/<id>/<id>.glb girada 180° (a frente do GLB é +Z; a do jogo é -Z) e na escala pedida;
+  - a AnimationTree que o ModeloGlb espera (Transition "estado" com os 12 clipes e TimeScale "velocidade");
+  - os encaixes do equipamento (BoneAttachment3D nos ombros e no peito, com um Marker3D cada).
+A posição dos encaixes depende do esqueleto: ajuste-a depois com ferramentas/quadrupedes/ajustar_encaixes.gd.
+O .import do GLB precisa existir (rode `godot --headless --path . --import` antes) para os loops serem marcados.
+"""
+import argparse
+import io
+import os
+
+CLIPES = ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
+    "atordoado", "derrota"]
+LOOPS = ["parado", "andar", "correr", "cantar", "atordoado", "investida"]
+# Os quadrúpedes não têm mãos: o equipamento de mão vai nos ombros.
+ENCAIXES = [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
+    ("OssoPeito", "EncaixePeito", "Chest")]
+
+
+def cena(id_, escala, distancia, altura):
+    nome = id_.capitalize()
+    t = ('[gd_scene format=3]\n\n'
+        '[ext_resource type="Script" path="res://scripts/modelos/modelo_glb.gd" id="1_glb"]\n'
+        f'[ext_resource type="PackedScene" path="res://modelos/{id_}/{id_}.glb" id="2_malha"]\n\n')
+    for c in CLIPES:
+        t += f'[sub_resource type="AnimationNodeAnimation" id="Anim_{c}"]\nanimation = &"{c}"\n\n'
+    t += '[sub_resource type="AnimationNodeTransition" id="Transicao_estado"]\nxfade_time = 0.12\nallow_transition_to_self = true\n'
+    for i, c in enumerate(CLIPES):
+        t += (f'input_{i}/name = "{c}"\ninput_{i}/auto_advance = false\ninput_{i}/break_loop_at_end = false\n'
+            f'input_{i}/reset = true\n')
+    t += f'\n[sub_resource type="AnimationNodeTimeScale" id="Escala_velocidade"]\n\n[sub_resource type="AnimationNodeBlendTree" id="Arvore_{id_}"]\n'
+    for i, c in enumerate(CLIPES):
+        t += f'nodes/{c}/node = SubResource("Anim_{c}")\nnodes/{c}/position = Vector2(0, {i * 120})\n'
+    t += ('nodes/estado/node = SubResource("Transicao_estado")\nnodes/estado/position = Vector2(400, 300)\n'
+        'nodes/velocidade/node = SubResource("Escala_velocidade")\nnodes/velocidade/position = Vector2(650, 300)\n')
+    conexoes = ['&"output", 0, &"velocidade"'] + [f'&"estado", {i}, &"{c}"' for i, c in enumerate(CLIPES)]
+    conexoes.append('&"velocidade", 0, &"estado"')
+    t += 'node_connections = [' + ", ".join(conexoes) + ']\n\n'
+    t += (f'[node name="{nome}" type="Node3D" node_paths=PackedStringArray("arvore", "animacoes", "encaixe_mao_dir", '
+        '"encaixe_mao_esq", "encaixe_peito")]\n'
+        'script = ExtResource("1_glb")\n'
+        'arvore = NodePath("Animacoes")\n'
+        'animacoes = NodePath("Malha/AnimationPlayer")\n'
+        'encaixe_mao_dir = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoDir/EncaixeMaoDir")\n'
+        'encaixe_mao_esq = NodePath("Malha/Esqueleto/Skeleton3D/OssoMaoEsq/EncaixeMaoEsq")\n'
+        'encaixe_peito = NodePath("Malha/Esqueleto/Skeleton3D/OssoPeito/EncaixePeito")\n'
+        f'distancia_retrato = {distancia}\naltura_retrato = {altura}\n\n'
+        '[node name="Malha" parent="." instance=ExtResource("2_malha")]\n'
+        f'transform = Transform3D(-{escala}, 0, 0, 0, {escala}, 0, 0, 0, -{escala}, 0, 0, 0)\n\n')
+    for osso, encaixe, nome_osso in ENCAIXES:
+        t += (f'[node name="{osso}" type="BoneAttachment3D" parent="Malha/Esqueleto/Skeleton3D"]\n'
+            f'bone_name = "{nome_osso}"\n\n'
+            f'[node name="{encaixe}" type="Marker3D" parent="Malha/Esqueleto/Skeleton3D/{osso}"]\n\n')
+    t += ('[node name="Animacoes" type="AnimationTree" parent="."]\n'
+        f'tree_root = SubResource("Arvore_{id_}")\n'
+        'anim_player = NodePath("../Malha/AnimationPlayer")\n\n'
+        '[editable path="Malha"]\n')
+    return t
+
+
+def marcar_loops(caminho):
+    s = io.open(caminho, encoding="utf-8").read()
+    if '"animations"' in s:
+        return False
+    bloco = ('_subresources={\n"animations": {\n'
+        + ",\n".join(f'"{n}": {{\n"settings/loop_mode": 1\n}}' for n in LOOPS) + "\n}\n}")
+    if "_subresources={}" not in s:
+        raise SystemExit(f"{caminho}: _subresources já tem conteúdo; marque os loops à mão")
+    io.open(caminho, "w", encoding="utf-8", newline="\n").write(s.replace("_subresources={}", bloco))
+    return True
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("id")
+    ap.add_argument("--escala", type=float, default=0.88)
+    ap.add_argument("--distancia", type=float, default=1.0)
+    ap.add_argument("--altura", type=float, default=1.0)
+    a = ap.parse_args()
+    destino = f"cenas/monstros/{a.id}.tscn"
+    io.open(destino, "w", encoding="utf-8", newline="\n").write(cena(a.id, a.escala, a.distancia, a.altura))
+    print("cena:", destino)
+    importar = f"modelos/{a.id}/{a.id}.glb.import"
+    if os.path.exists(importar):
+        print("loops marcados:" if marcar_loops(importar) else "loops já marcados:", importar)
+    else:
+        print("aviso: falta", importar, "(rode o import do Godot e chame de novo)")

@@ -1,7 +1,7 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. O Fumarel já tem o modelo novo
-(GLB com esqueleto, 2026-11-23); as outras 14 criaturas continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. O Fumarel e o Cindravil já têm o
+modelo novo (GLB com esqueleto, 2026-11-23); as outras 13 criaturas continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -30,11 +30,11 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
 - **Primitivas com cel shading.** Cada criatura é uma cena `prototipo/cenas/monstros/<id>.tscn` montada com cápsulas,
   esferas, cones e caixas. Usa o shader `toon` com contorno e não tem textura, rig nem esqueleto. Isso segue a decisão
   de manter modelos provisórios até a fase de arte.
-- **Só três corpos-base.** Tirando o Fumarel, as criaturas usam três moldes, que mudam só de cor e de acessórios:
+- **Só três corpos-base.** Tirando o Fumarel e o Cindravil, as criaturas usam três moldes, que mudam só de cor e de acessórios:
 
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
-  | **Bípede ágil** | `agil` | Aerisca, Cindravil, Cinzalar, Craguil, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
+  | **Bípede ágil** | `agil` | Aerisca, Cinzalar, Craguil, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
   | **Bloco robusto** | `robusto` | Abissarca, Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
   | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
@@ -49,8 +49,10 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. O **Fumarel** é a primeira criatura nesse caminho: o modelo, o
-  esqueleto de quadrúpede e as 12 animações são gerados por `prototipo/ferramentas/gerar_fumarel.py`.
+  com clipes, a partir de um `.glb` com esqueleto. O **Fumarel** e o **Cindravil** já estão nesse caminho. Os
+  quadrúpedes saem de `prototipo/ferramentas/quadrupedes/gerar_quadrupede.py`, que é compartilhado (malha, esqueleto
+  de 24 ossos e as 12 animações); cada espécie tem um arquivo próprio nessa pasta com o corpo, a pintura, as peças e
+  o estilo de movimento.
 
 ### Problemas que aparecem nas imagens
 
@@ -160,12 +162,14 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 92 / 48 / 40 / 72 / 265 |
 | Habilidades inatas | **Rajada de Fagulhas** (projétil, 7) · **Risco Incandescente** (investida, 9) |
 | Passiva | **Rastro Quente**: depois de esquivar, a próxima carta de projétil recarrega 20% mais rápido. |
-| Modelo hoje | Bípede ágil laranja com chifres, barbatanas nos ombros e cauda; igual ao Fumarel. |
-| Corpo proposto | **Quadrúpede ágil** (lagarto/felino magro) ou bípede inclinado para a frente. |
+| Modelo hoje | **GLB com esqueleto (feito).** Lagarto baixo e comprido, pele vermelho-laranja, placas de carvão no dorso com fissuras de brasa, barriga clara, patas abertas para os lados com antebraços e canelas escuros, barbatanas em chama na cabeça e nos ombros, oito espinhos na coluna, olhos de lagarto nas laterais e cauda longa com anéis de carvão e três faíscas na ponta. Cerca de 3.900 vértices. Arquivo da espécie: `prototipo/ferramentas/quadrupedes/cindravil.py`. |
+| Animações | As mesmas 12 do Fumarel, com estilo de lagarto: o tronco ondula para os lados ao andar e correr, a cauda fica mais baixa e, no Cântico, ele ergue o peito em vez de sentar. Folhas de poses em `production/qa/evidence/cindravil-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** corpo baixo e comprido, com rastro de faíscas na cauda e espinhos em brasa no dorso.
-- **Animações das habilidades:** *Rajada de Fagulhas*: abre a boca e cospe em leque, com recuo curto.
-  *Risco Incandescente*: abaixa e corre em zigue-zague, deixando rastro. A esquiva da passiva pode soltar faísca.
+- **Ainda falta no modelo:** as fissuras e as faíscas brilharem de verdade (emissão) e um rastro de faíscas na cauda
+  ao correr (partículas).
+- **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Rajada de Fagulhas* usa o rugido genérico
+  (conjurar) e o *Risco Incandescente* usa a investida; o ideal é abrir a boca e cuspir em leque, e correr em
+  zigue-zague deixando rastro. A esquiva da passiva pode soltar faísca.
 
 ### Cinzalar · Cinzas · Brasa + Tempestade
 
@@ -400,7 +404,7 @@ como pede o `game-concept.md`:
 1. ~~Primitivas melhoradas ou `.glb` com rig?~~ **Resolvido (2026-11-23):** `.glb` com esqueleto via `ModeloGlb`, com
    a malha gerada por script de Blender.
 2. ~~Aceitar os esqueletos propostos?~~ **Resolvido (2026-11-23):** aceitos.
-3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, já feito. A próxima sugerida é outro
-   quadrúpede (Cindravil ou Craguil), que reaproveita o esqueleto e as animações dele.
-4. O gerador do Fumarel deve virar um gerador genérico de quadrúpedes (tabela de nós, peças e cores por espécie)
-   antes da segunda criatura?
+3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, depois Cindravil, os dois feitos. Os
+   quadrúpedes que faltam são Craguil e Abissarca.
+4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
+   `ferramentas/quadrupedes/gerar_quadrupede.py`, com um arquivo por espécie.

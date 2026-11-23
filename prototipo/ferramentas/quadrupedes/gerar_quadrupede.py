@@ -1,75 +1,49 @@
 """
-Gera o modelo 3D do Fumarel (felino quadrúpede de cinza) inteiro por script: malha, pintura por cores de
-vértice, esqueleto de quadrúpede, pesos e as 12 animações que o jogo usa (ModeloGlb). Exporta um GLB.
+Gera um quadrúpede inteiro por script: malha, pintura por cores de vértice, esqueleto de quadrúpede (24 ossos),
+pesos e as 12 animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie
+ficam num arquivo próprio nesta pasta (fumarel.py, cindravil.py...); esqueleto e animações são compartilhados.
 
 Uso (Blender como módulo Python: `pip install bpy`, Python 3.13):
-    python gerar_fumarel.py <saida.glb>
+    python gerar_quadrupede.py <especie> <saida.glb>
 
 Como é feito:
   1. Corpo: um "esqueleto de pele" (vértices com raio ligados por arestas) vira malha pelo modificador Skin
-     e é alisado por subdivisão. Os raios da tabela NOS são o raio final de cada trecho.
+     e é alisado por subdivisão. Os raios da tabela NOS da espécie são o raio final de cada trecho.
   2. Esqueleto: ossos nas mesmas posições dos nós; pesos automáticos (difusão de calor).
-  3. Peças rígidas (chifres, lâminas de brasa, garras, olhos, chama da cauda): cones e esferas presos a um
-     osso só, unidos à malha depois dos pesos.
-  4. Pintura: cores de vértice por região (dorso carvão, barriga clara, patas escuras, brasa nas pontas).
+  3. Peças rígidas (chifres, lâminas, garras, olhos...): cones e esferas presos a um osso só, unidos à malha
+     depois dos pesos.
+  4. Pintura: cores de vértice por região, pela função pintar() da espécie.
   5. Animações: 12 clipes por funções de pose (ângulos em torno dos eixos do esqueleto), um por trilha NLA.
+     A espécie ajusta o estilo por ANIM (ondulação lateral, altura da cauda, quanto senta no Cântico); deslocamentos verticais acompanham
+     a altura da bacia.
 
 Espaço do Blender: X = esquerda da criatura, -Y = frente, Z = cima. O GLB sai com Y para cima e a frente em
 +Z; a cena do Godot gira a malha 180° (a frente do jogo é -Z). Design: design/conteudo/criaturas-modelos.md.
+
+Contrato do arquivo da espécie: NOME; NOS = [(nome, posição, raio, pai)] com os nós da tabela NOS_OBRIGATORIOS;
+pintar(osso, p, n, P) -> cor sRGB; pecas(cone, esfera, P) cria as peças; ANIM (opcional).
 """
+import importlib
 import math
+import os
 import sys
 
 import bpy
 import bmesh
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
-SAIDA = sys.argv[-1]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ESPECIE, SAIDA = sys.argv[-2], sys.argv[-1]
+especie = importlib.import_module(ESPECIE)
 FPS = 30
 NOME_COR = "Cor"
+ANIM = {"ondulacao": 1.0, "erguer_cauda": 1.0, "sentar": 1.0, **getattr(especie, "ANIM", {})}
 
-# Paleta (sRGB). O cinza é a cor do Fumarel de primitivas; a brasa vem das barbatanas e dos chifres dele.
-CINZA = (0.44, 0.42, 0.47)
-CARVAO = (0.20, 0.19, 0.23)
-CLARO = (0.63, 0.61, 0.66)
-BRASA = (1.00, 0.52, 0.12)
-BRASA_CLARA = (1.00, 0.84, 0.30)
-BRASA_ESCURA = (0.78, 0.24, 0.08)
-PRETO = (0.05, 0.04, 0.06)
-
-# ---------------------------------------------------------------------------
-# 1. Corpo: nós do esqueleto de pele. (nome, posição, raio, pai)
-# ---------------------------------------------------------------------------
-NOS = [
-    ("bacia", (0, 0.50, 0.95), 0.36, None),
-    ("lombo", (0, 0.06, 0.96), 0.30, "bacia"),
-    ("peito", (0, -0.40, 0.97), 0.42, "lombo"),
-    ("cernelha", (0, -0.70, 1.08), 0.36, "peito"),
-    ("pescoco", (0, -0.95, 1.26), 0.28, "cernelha"),
-    ("cabeca", (0, -1.17, 1.42), 0.35, "pescoco"),
-    ("focinho", (0, -1.45, 1.32), 0.20, "cabeca"),
-    ("nariz", (0, -1.60, 1.28), 0.12, "focinho"),
-    ("cauda0", (0, 0.85, 1.02), 0.16, "bacia"),
-    ("cauda1", (0, 1.12, 1.00), 0.125, "cauda0"),
-    ("cauda2", (0, 1.38, 1.08), 0.105, "cauda1"),
-    ("cauda3", (0, 1.56, 1.26), 0.09, "cauda2"),
-    ("cauda4", (0, 1.62, 1.50), 0.075, "cauda3"),
-    ("cauda5", (0, 1.55, 1.72), 0.055, "cauda4"),
-]
-for lado, s in (("L", 1.0), ("R", -1.0)):
-    NOS += [
-        (f"ombro.{lado}", (s * 0.27, -0.48, 0.80), 0.22, "peito"),
-        (f"cotovelo.{lado}", (s * 0.29, -0.36, 0.52), 0.16, f"ombro.{lado}"),
-        (f"pulso.{lado}", (s * 0.29, -0.48, 0.22), 0.12, f"cotovelo.{lado}"),
-        (f"pata_d.{lado}", (s * 0.29, -0.58, 0.11), 0.14, f"pulso.{lado}"),
-        (f"dedos_d.{lado}", (s * 0.29, -0.74, 0.09), 0.11, f"pata_d.{lado}"),
-        (f"quadril.{lado}", (s * 0.27, 0.50, 0.78), 0.27, "bacia"),
-        (f"joelho.{lado}", (s * 0.31, 0.26, 0.50), 0.18, f"quadril.{lado}"),
-        (f"jarrete.{lado}", (s * 0.30, 0.62, 0.33), 0.11, f"joelho.{lado}"),
-        (f"pata_t.{lado}", (s * 0.30, 0.52, 0.11), 0.13, f"jarrete.{lado}"),
-        (f"dedos_t.{lado}", (s * 0.30, 0.36, 0.09), 0.11, f"pata_t.{lado}"),
-    ]
+NOS = especie.NOS
 P = {nome: Vector(pos) for nome, pos, _r, _pai in NOS}
+# Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m de altura (o Fumarel).
+ALTURA = P["bacia"].z / 0.95
+
 
 # (osso, nó da cabeça, nó da ponta, osso pai)
 OSSOS = [
@@ -131,8 +105,8 @@ for i, (_nome, _pos, raio, pai) in enumerate(NOS):
 sub = obj_nos.modifiers.new("Subdivisao", "SUBSURF")
 sub.levels = 2
 malha_corpo = bpy.data.meshes.new_from_object(obj_nos.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-malha_corpo.name = "Fumarel"
-corpo = bpy.data.objects.new("Fumarel", malha_corpo)
+malha_corpo.name = especie.NOME
+corpo = bpy.data.objects.new(especie.NOME, malha_corpo)
 cena.collection.objects.link(corpo)
 bpy.data.objects.remove(obj_nos)
 for poligono in malha_corpo.polygons:
@@ -172,26 +146,7 @@ atributo = malha_corpo.color_attributes.new(NOME_COR, "FLOAT_COLOR", "POINT")
 for v in malha_corpo.vertices:
     osso = max(v.groups, key=lambda g: g.weight).group if v.groups else -1
     osso = nome_grupo.get(osso, "")
-    p, n = v.co, v.normal
-    cor = CINZA
-    if osso in ("Hips", "Spine", "Chest", "Neck"):
-        if n.z < -0.25:
-            cor = mistura(CINZA, CLARO, (-n.z - 0.25) / 0.45)  # barriga e peito claros
-        elif n.z > 0.35 and abs(p.x) < 0.24:
-            cor = mistura(CINZA, CARVAO, (0.24 - abs(p.x)) / 0.10)  # faixa de carvão no dorso
-    elif osso == "Head":
-        if p.y < -1.40 and p.z < 1.36:
-            cor = mistura(CINZA, CLARO, (-1.40 - p.y) / 0.08)  # focinho claro
-        elif n.z > 0.35 and abs(p.x) < 0.20:
-            cor = mistura(CINZA, CARVAO, (0.20 - abs(p.x)) / 0.08)
-        if p.y < P["nariz"].y - 0.03 and p.z > P["nariz"].z - 0.02:
-            cor = PRETO  # ponta do nariz
-    elif osso.startswith("Tail"):
-        cor = mistura(CINZA, CARVAO, (int(osso[4]) - 1) / 2.0)
-        cor = mistura(cor, BRASA_ESCURA, (p.z - 1.45) / 0.22)  # a ponta esquenta
-    elif osso.split(".")[0] in ("Forearm", "Hand", "Shin", "Foot", "Toe", "UpperArm", "Thigh"):
-        cor = mistura(CINZA, CARVAO, (0.42 - p.z) / 0.22)  # "meias" de carvão
-    atributo.data[v.index].color = linear(cor)
+    atributo.data[v.index].color = linear(especie.pintar(osso, v.co, v.normal, P))
 
 # ---------------------------------------------------------------------------
 # 4. Peças rígidas (um osso cada)
@@ -228,42 +183,20 @@ def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmen
     _fechar_peca(bm, nome, osso)
 
 
-def esfera(nome, osso, centro, raio, cor, escala=(1.0, 1.0, 1.0)):
+def esfera(nome, osso, centro, raio, cor, escala=(1.0, 1.0, 1.0), rotacao=(0.0, 0.0, 0.0)):
+    """Esfera (ou elipsoide, com `escala`) girada por `rotacao` (graus, X Y Z) antes de ir para o `centro`."""
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=raio)
     camada = bm.verts.layers.float_color.new(NOME_COR)
     for v in bm.verts:
         v[camada] = linear(cor)
+    giro = Euler(tuple(math.radians(g) for g in rotacao)).to_matrix().to_4x4()
     bmesh.ops.transform(bm, verts=bm.verts,
-        matrix=Matrix.Translation(Vector(centro)) @ Matrix.Diagonal((*escala, 1.0)))
+        matrix=Matrix.Translation(Vector(centro)) @ giro @ Matrix.Diagonal((*escala, 1.0)))
     _fechar_peca(bm, nome, osso)
 
 
-for lado, s in (("L", 1.0), ("R", -1.0)):
-    # Chifres curvados para trás, no lugar das orelhas.
-    cone(f"Chifre.{lado}", "Head", (s * 0.17, -1.12, 1.64), (s * 0.29, -0.82, 2.00), 0.085, BRASA, BRASA_CLARA)
-    # Lâminas de brasa nos ombros (as "barbatanas" do Fumarel de primitivas).
-    cone(f"LaminaOmbro.{lado}", "Chest", (s * 0.24, -0.60, 1.24), (s * 0.50, -0.16, 1.70), 0.17, BRASA, BRASA_CLARA, 0.35)
-    # Olhos em brasa, com pupila em fenda.
-    esfera(f"Olho.{lado}", "Head", (s * 0.165, -1.385, 1.50), 0.072, BRASA_CLARA)
-    esfera(f"Pupila.{lado}", "Head", (s * 0.180, -1.443, 1.503), 0.034, PRETO, (0.45, 0.6, 1.25))
-    # Tufos de pelo nas bochechas.
-    cone(f"Tufo.{lado}", "Head", (s * 0.22, -1.22, 1.34), (s * 0.44, -1.06, 1.26), 0.09, CINZA, CARVAO, 0.5)
-    # Garras em brasa: três por pata.
-    for i, dx in enumerate((-0.055, 0.0, 0.055)):
-        d = P[f"dedos_d.{lado}"] + Vector((dx, -0.05, -0.01))
-        cone(f"GarraD{i}.{lado}", f"Hand.{lado}", d, d + Vector((dx * 0.3, -0.10, -0.045)), 0.022, BRASA, BRASA_CLARA,
-            segmentos=6)
-        t = P[f"dedos_t.{lado}"] + Vector((dx, -0.05, -0.01))
-        cone(f"GarraT{i}.{lado}", f"Toe.{lado}", t, t + Vector((dx * 0.3, -0.09, -0.045)), 0.020, BRASA, BRASA_CLARA,
-            segmentos=6)
-# Cristas de brasa no dorso, cada vez menores.
-cone("Crista1", "Chest", (0, -0.50, 1.30), (0, -0.22, 1.66), 0.12, BRASA_ESCURA, BRASA, 0.3)
-cone("Crista2", "Spine", (0, -0.10, 1.20), (0, 0.12, 1.46), 0.10, BRASA_ESCURA, BRASA, 0.3)
-cone("Crista3", "Hips", (0, 0.26, 1.22), (0, 0.44, 1.42), 0.08, BRASA_ESCURA, BRASA, 0.3)
-# Chama na ponta da cauda.
-cone("ChamaCauda", "Tail5", P["cauda5"] + Vector((0, 0.02, -0.05)), P["cauda5"] + Vector((0, -0.12, 0.38)), 0.11,
-    BRASA, BRASA_CLARA)
+especie.pecas(cone, esfera, P)
 
 bpy.ops.object.select_all(action="DESELECT")
 for peca in pecas:
@@ -273,7 +206,7 @@ bpy.context.view_layer.objects.active = corpo
 bpy.ops.object.join()
 malha_corpo.color_attributes.active_color = malha_corpo.color_attributes[NOME_COR]
 malha_corpo.color_attributes.render_color_index = malha_corpo.color_attributes.find(NOME_COR)
-material = bpy.data.materials.new("Fumarel")
+material = bpy.data.materials.new(especie.NOME)
 malha_corpo.materials.append(material)
 print("modelo final:", len(malha_corpo.vertices), "vértices,", len(malha_corpo.polygons), "faces")
 
@@ -303,7 +236,7 @@ def chave(acao_poses, quadro):
     for nome, rotacoes in acao_poses.items():
         if nome == "Hips_loc":
             rest = pose.bones["Hips"].bone.matrix_local.to_3x3()
-            pose.bones["Hips"].location = rest.inverted() @ Vector(rotacoes)
+            pose.bones["Hips"].location = rest.inverted() @ (Vector(rotacoes) * ALTURA)
             continue
         q = Quaternion()
         for eixo, graus in rotacoes:
@@ -340,6 +273,7 @@ def mescla(*dicts):
 
 def cauda(fase, amp=10.0, erguer=0.0):
     """Onda lateral que corre pela cauda; `erguer` > 0 levanta a ponta."""
+    erguer *= ANIM["erguer_cauda"]
     return {f"Tail{i}": [(Z, amp * math.sin(fase - i * 0.8)), (X, erguer / N_CAUDA)] for i in range(1, N_CAUDA + 1)}
 
 
@@ -389,7 +323,8 @@ def andar(t):
     s = math.sin(f)
     return mescla(pata_dianteira("L", f), pata_traseira("R", f + 0.4),
         pata_dianteira("R", f + math.pi), pata_traseira("L", f + math.pi + 0.4), {
-            "Spine": [(Z, 4 * s)], "Chest": [(Z, -5 * s)], "Neck": [(X, 2 * math.sin(2 * f))],
+            "Spine": [(Z, 4 * s * ANIM["ondulacao"])], "Chest": [(Z, -5 * s * ANIM["ondulacao"])],
+            "Neck": [(X, 2 * math.sin(2 * f))],
             "Head": [(Z, 2 * s)], "Hips_loc": (0, 0, 0.018 * abs(math.cos(f))),
         }, cauda(f, 12, 8))
 
@@ -400,7 +335,8 @@ def correr(t):
     s = math.sin(f)
     return mescla(pata_dianteira("L", f, 1.9), pata_dianteira("R", f + 0.5, 1.9),
         pata_traseira("L", f + math.pi, 1.9), pata_traseira("R", f + math.pi + 0.5, 1.9), {
-            "Hips": [(X, 5 * s)], "Spine": [(X, -9 * s)], "Chest": [(X, 4 * s)],
+            "Hips": [(X, 5 * s)], "Spine": [(X, -9 * s), (Z, 5 * (ANIM["ondulacao"] - 1) * s)],
+            "Chest": [(X, 4 * s), (Z, -6 * (ANIM["ondulacao"] - 1) * s)],
             "Neck": [(X, 10 - 5 * s)], "Head": [(X, -8)],
             "Hips_loc": (0, 0, 0.07 * abs(math.sin(f)) - 0.05),
         }, cauda(f, 6, -12))
@@ -486,19 +422,22 @@ def esquiva(t):
 
 
 def cantar(t):
-    # Senta e uiva: bacia no chão, frente erguida, cabeça para o alto balançando.
+    # Senta e uiva: bacia no chão, frente erguida, cabeça para o alto balançando. ANIM["sentar"] < 1 só ergue
+    # o peito (bichos de cauda longa e baixa, que afundariam a cauda no chão ao sentar).
     f = t * math.tau
     s = math.sin(f)
+    k = ANIM["sentar"]
     saida = {
-        "Hips": [(X, -27)], "Hips_loc": (0, 0, -0.44),
-        "Neck": [(X, -8 - 3 * s)], "Head": [(X, -20 - 6 * s), (Z, 7 * math.sin(f + 0.8))],
-        "Chest": [(X, -4)],
+        "Hips": [(X, -27 * k)], "Hips_loc": (0, 0, -0.44 * k),
+        "Neck": [(X, -8 - 3 * s - 14 * (1 - k))], "Head": [(X, -20 - 6 * s), (Z, 7 * math.sin(f + 0.8))],
+        "Chest": [(X, -4 - 10 * (1 - k))],
     }
     for lado in ("L", "R"):
-        saida[f"UpperArm.{lado}"] = [(X, 27)]
-        saida[f"Thigh.{lado}"] = [(X, -40)]
-        saida[f"Shin.{lado}"] = [(X, 62)]
-        saida[f"Foot.{lado}"] = [(X, -22)]
+        saida[f"UpperArm.{lado}"] = [(X, 27 * k)]
+        saida[f"Forearm.{lado}"] = [(X, -12 * (1 - k))]
+        saida[f"Thigh.{lado}"] = [(X, -40 * k)]
+        saida[f"Shin.{lado}"] = [(X, 62 * k)]
+        saida[f"Foot.{lado}"] = [(X, -22 * k)]
     return mescla(saida, cauda(f, 16, 30))
 
 
