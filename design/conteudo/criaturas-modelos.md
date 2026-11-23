@@ -1,7 +1,8 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. Fumarel, Cindravil e Craguil já têm
-o modelo novo (GLB com esqueleto, 2026-11-23); as outras 12 criaturas continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. os quatro quadrúpedes (Fumarel,
+Cindravil, Craguil e Abissarca) já têm o modelo novo (GLB com esqueleto, 2026-11-23); as outras 11 criaturas
+continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -35,7 +36,7 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
   | **Bípede ágil** | `agil` | Aerisca, Cinzalar, Sirocal, Velamar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
-  | **Bloco robusto** | `robusto` | Abissarca, Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
+  | **Bloco robusto** | `robusto` | Braseonte, Dunamonte, Talhuno | Tronco em caixa, braços em cápsulas grossas, pernas em caixa |
   | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
 - **Animação procedural** (`ModeloMonstro.animar`):
@@ -49,7 +50,7 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. **Fumarel**, **Cindravil** e **Craguil** já estão nesse caminho. Os
+  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) já estão nesse caminho. Os
   quadrúpedes saem de `prototipo/ferramentas/quadrupedes/gerar_quadrupede.py`, que é compartilhado (malha, esqueleto
   de 24 ossos e as 12 animações); cada espécie tem um arquivo próprio nessa pasta com o corpo, a pintura, as peças e
   o estilo de movimento.
@@ -105,13 +106,14 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 35 / 86 / 58 / 82 / 318 |
 | Habilidades inatas | **Âncora Viva** (salto, 19) · **Maré Baixa** (área, 15) |
 | Passiva | **Lastro Abissal**: empurrões sofridos têm a distância reduzida pela metade. |
-| Modelo hoje | Bloco robusto azul; casco em disco nas costas, aro turquesa e ombreiras em cone. |
-| Corpo proposto | **Quadrúpede pesado** (tartaruga/caranguejo) ou bípede curvado sob o casco. |
+| Modelo hoje | **GLB com esqueleto (feito).** Tartaruga-guardiã baixa e larga, pele azul-acinzentada com ventre claro em sulcos. O casco é a silhueta: cúpula azul-escura com borda turquesa fina, sete placas mais claras e cracas no alto. Ombreiras de casco nas patas da frente, elmo de casco na cabeça, olhos turquesa, patas curtas e grossas com unhas e cauda curta. Cerca de 4.200 vértices. Arquivo da espécie: `prototipo/ferramentas/quadrupedes/abissarca.py`. |
+| Animações | As 12 do esqueleto de quadrúpede, com estilo de tanque: tronco firme, cauda baixa e, no Cântico, só ergue a frente (o casco não deixa sentar). Folhas de poses em `production/qa/evidence/abissarca-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** fazer do casco a silhueta (cúpula que cobre costas e cabeça), com patas curtas e grossas,
-  placas com borda turquesa e cracas.
-- **Animações das habilidades:** *Âncora Viva*: recolhe no casco, salta pesado e afunda no chão com onda. *Maré
-  Baixa*: crava as patas e puxa a água em volta. A passiva pede uma pose de "fincar os pés" ao ser empurrada.
+- **Ainda falta no modelo:** a borda turquesa brilhar (emissão) e o casco ser um osso próprio, para a criatura se
+  recolher dentro dele.
+- **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Âncora Viva* usa o salto genérico e a *Maré
+  Baixa* usa o rugido (conjurar); o ideal é recolher no casco, saltar pesado e afundar no chão com onda, e cravar as
+  patas e puxar a água em volta. A passiva pede uma pose de "fincar os pés" ao ser empurrada.
 
 ### Aerisca · Areia · Tempestade + Pedra
 
@@ -405,7 +407,7 @@ como pede o `game-concept.md`:
 1. ~~Primitivas melhoradas ou `.glb` com rig?~~ **Resolvido (2026-11-23):** `.glb` com esqueleto via `ModeloGlb`, com
    a malha gerada por script de Blender.
 2. ~~Aceitar os esqueletos propostos?~~ **Resolvido (2026-11-23):** aceitos.
-3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, depois Cindravil e Craguil, todos feitos.
-   O quadrúpede que falta é a Abissarca.
+3. ~~Por qual criatura começar?~~ **Resolvido (2026-11-23):** Fumarel, depois Cindravil, Craguil e Abissarca:
+   os quatro quadrúpedes estão feitos.
 4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
    `ferramentas/quadrupedes/gerar_quadrupede.py`, com um arquivo por espécie.
