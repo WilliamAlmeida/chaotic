@@ -13,13 +13,13 @@
 O explorador é o duelista a pé em Teralume: anda, corre, se agacha, pula e escala bordas baixas. Cada
 modo de andar faz um nível de ruído que as criaturas percebem, e uma barra de **Fôlego** que regenera
 mede quanto dano ele aguenta (ataques, armadilhas, perigos do ambiente e quedas) antes de ser derrotado
-e voltar ao Nó.
+e voltar ao Portal.
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Entrada e controle, Câmera em 3ª pessoa`
 
 ## Overview
 
-Na exploração o jogador não controla o monstro: controla o **explorador**, a pessoa com o scanner. O
+Na exploração o jogador não controla a criatura: controla o **explorador**, a pessoa com o scanner. O
 movimento dele é o meio de chegar perto das criaturas sem ser notado e de atravessar regiões com
 cavernas, penhascos e água. Ele tem três ritmos (agachado, andar, correr), um pulo que também escala
 bordas baixas e uma barra de Fôlego. O sistema não decide se uma criatura percebe o jogador (isso é da
@@ -39,9 +39,9 @@ dele no mundo.
 3. **Direção.** O movimento é relativo à câmera (`entrada-e-controle.md`, regra 3); o explorador vira para a direção em que anda, exceto no modo **Mirar**, em que ele fica de frente para a mira e anda de lado.
 4. **Mirando.** Segurando Mirar, o explorador **não corre** (anda ou agacha) e se move a 60% do ritmo atual.
 5. **Ruído.** Cada ritmo tem um nível de ruído e um raio (Formulas). O sistema publica, a cada passo, a posição, o nível e o raio; a **Percepção** decide quem ouve. Pulos e aterrissagens fazem um ruído pontual.
-6. **Pulo.** O pulo tem altura fixa (1,2 m). Pular de frente para uma **borda de até 1,8 m** (a partir do pé) agarra e sobe a borda automaticamente, em 0,6 s. Bordas mais altas não são escaláveis sem um poder (Travessia).
+6. **Pulo.** O pulo tem altura fixa (1,2 m). Pular de frente para uma **borda de até 1,8 m** (a partir do pé) agarra e sobe a borda automaticamente, em 0,6 s. Bordas mais altas não são escaláveis sem uma habilidade (Travessia).
 7. **Rampas.** Inclinações até 40° são andáveis; acima disso o explorador escorrega.
-8. **Água.** Água **rasa** (até a cintura) reduz a velocidade a 60% e torna o ruído de qualquer ritmo um nível acima (agachado vira andar). Água **funda** é uma barreira no MVP: o explorador não entra (Travessia decide os poderes que permitem passar).
+8. **Água.** Água **rasa** (até a cintura) reduz a velocidade a 60% e torna o ruído de qualquer ritmo um nível acima (agachado vira andar). Água **funda** é uma barreira no MVP: o explorador não entra (Travessia decide as habilidades que permitem passar).
 9. **Fôlego.** O explorador tem **Fôlego 100**. Ele cai com:
    - ataques de criaturas: golpe **leve 15**, **médio 30**, **pesado 50**. A IA de criatura é a dona do multiplicador de dano: a criatura no auge causa ×1,2 (valor de `ia-de-criatura.md`; este GDD só cita, A3). A IA classifica cada golpe;
    - armadilhas (valor definido pelo cenário). As armadilhas naturais de uso único voltam quando a região é recarregada (A3);
@@ -49,7 +49,7 @@ dele no mundo.
    - quedas (Formulas).
    **Janela após golpe (A5)**: depois de receber um golpe, o explorador fica **1,0 s sem receber outro golpe**, de qualquer fonte (ataques e armadilhas), para que várias Territoriais não somem golpes. O dano contínuo de perigo (capim em chamas) e o dano de queda não são golpes: não abrem a janela e não são bloqueados por ela.
    Após **4 s** sem sofrer dano (de qualquer tipo), o Fôlego regenera **20 por segundo** até 100.
-10. **Derrota.** Fôlego 0 = **derrota**: o explorador volta ao Salão pelo último Nó usado (`fluxo-de-cenas.md`). Um jogo novo registra o **Nó da região inicial** como "último Nó usado", então a derrota sempre tem destino (R10). O scan em andamento é perdido; cartas já obtidas não. Se o scan **termina no mesmo quadro** da derrota, a conclusão do scan tem prioridade e a carta fica com o jogador; o painel de carta nova aparece ao chegar ao Salão (R12, `scan-por-observacao.md`).
+10. **Derrota.** Fôlego 0 = **derrota**: o explorador volta ao Salão pelo último Portal usado (`fluxo-de-cenas.md`). Um jogo novo registra o **Portal da região inicial** como "último Portal usado", então a derrota sempre tem destino (R10). O scan em andamento é perdido; cartas já obtidas não. Se o scan **termina no mesmo quadro** da derrota, a conclusão do scan tem prioridade e a carta fica com o jogador; o painel de carta nova aparece ao chegar ao Salão (R12, `scan-por-observacao.md`).
 11. **Quedas.** Cair até 5 m não causa dano. Entre 5 m e 12 m tira Fôlego proporcional à altura; a partir de 12 m derrota (Formulas). Cair em água funda não causa dano (o explorador sai na borda mais próxima). Uma queda com o eco **planar** ativo não causa dano (`poderes-assinatura.md`).
 12. **Durante ações.** Interagir, arremessar a provocação e escalar uma borda param o movimento enquanto duram; escanear não para o movimento (o Scan decide se o movimento atrapalha a leitura). Segurar Provocar para mirar o arco e cancelar com Interagir (E / X) seguem `provocacao-e-estimulos.md` (A2); só o arremesso (ao soltar) para o movimento.
 13. **Capim e névoa** (R13). O capim em chamas, o capim queimado e a névoa aberta **não escondem**: o explorador dentro deles perde o "escondido" na hora (regra da Percepção; este sistema só publica a posição e a postura). O capim queimado volta quando a região é recarregada.
@@ -65,7 +65,7 @@ dele no mundo.
 | No ar | Pular ou sair de uma borda | Tocar o chão (aplica dano de queda) |
 | Escalando borda | Pular de frente para borda de até 1,8 m | Fim dos 0,6 s |
 | Na água rasa | Entrar em água rasa | Sair dela |
-| Derrotado | Fôlego chega a 0 | Fluxo de cenas leva ao Salão pelo último Nó usado (ou o Nó da região inicial, R10) |
+| Derrotado | Fôlego chega a 0 | Fluxo de cenas leva ao Salão pelo último Portal usado (ou o Portal da região inicial, R10) |
 
 A **janela após golpe** (1,0 s, A5) é um temporizador paralelo a esses estados, não um estado de movimento: o explorador continua se movendo normalmente.
 
@@ -77,10 +77,10 @@ A **janela após golpe** (1,0 s, A5) é um temporizador paralelo a esses estados
 | Câmera em 3ª pessoa | Câmera → Movimento | frente e direita da câmera; modo Mirar |
 | Percepção e furtividade | Movimento → Percepção | posição, ritmo, nível e raio de ruído por passo; agachado (silhueta baixa); a Percepção decide o "escondido" (capim em chamas, queimado e névoa aberta não escondem, R13) |
 | Provocação e estímulos | Movimento → Provocação | posição e direção do arremesso; o arremesso para o movimento |
-| Travessia e bloqueios | Travessia → Movimento | bordas escaláveis, água funda, caminhos abertos por poderes |
+| Travessia e bloqueios | Travessia → Movimento | bordas escaláveis, água funda, caminhos abertos por habilidades |
 | IA de criatura | IA → Movimento | golpes ao Fôlego (leve/médio/pesado; ×1,2 no auge, valor da IA, A3) |
-| Cenário / Poderes-assinatura | → Movimento | armadilhas; perigos do ambiente, incluindo o capim em chamas (10/s, R13), que o poder de uma criatura selvagem pode acender ao aplicar o uso de terreno no mundo (R13) |
-| Fluxo de cenas | Movimento → Fluxo | derrota (Fôlego 0); o Fluxo leva ao último Nó usado (Nó da região inicial num jogo novo, R10) |
+| Cenário / Habilidades inatas | → Movimento | armadilhas; perigos do ambiente, incluindo o capim em chamas (10/s, R13), que a habilidade de uma criatura selvagem pode acender ao aplicar o uso de terreno no mundo (R13) |
+| Fluxo de cenas | Movimento → Fluxo | derrota (Fôlego 0); o Fluxo leva ao último Portal usado (Portal da região inicial num jogo novo, R10) |
 | Scan por observação | Scan ↔ Movimento | scan concluído no quadro da derrota tem prioridade (R12) |
 | HUD de exploração | Movimento → HUD | Fôlego, ritmo atual (ícone de ruído) |
 
@@ -98,7 +98,7 @@ The **velocidade_explorador** formula is defined as:
 
 **Output Range:** 0 a 6,0 m/s com os valores propostos; mínimo útil ~0,4 m/s (agachado, mirando, na água).
 **Example:** correndo com o analógico no fim → 6,0 m/s; agachado mirando → 1,8 × 0,6 = 1,08 m/s.
-> Comparação: o monstro mais lento da luta anda 5,6 m/s e o mais rápido 8,7 m/s (`atributos-e-estado.md`); correndo, o explorador fica perto dos monstros lentos.
+> Comparação: a criatura mais lenta da luta anda 5,6 m/s e a mais rápida 8,7 m/s (`atributos-e-estado.md`); correndo, o explorador fica perto das criaturas lentas.
 
 ---
 
@@ -194,10 +194,10 @@ The **regeneracao_folego** formula is defined as:
 - **If o explorador estiver escondido no capim e ele pegar fogo**: perde o "escondido" na hora e passa a tomar 10 de Fôlego por segundo enquanto estiver dentro (R13).
 - **If o explorador cair em água funda**: sem dano; ele é colocado na borda mais próxima (regra 11).
 - **If o explorador for derrotado durante um arremesso ou escalada**: a ação é cancelada e a derrota acontece na hora.
-- **If o explorador for derrotado antes de usar algum Nó**: volta ao Salão pelo Nó da região inicial, que um jogo novo registra como "último Nó usado" (R10).
+- **If o explorador for derrotado antes de usar algum Portal**: volta ao Salão pelo Portal da região inicial, que um jogo novo registra como "último Portal usado" (R10).
 - **If o scan terminar no mesmo quadro da derrota**: a conclusão do scan tem prioridade, a carta fica com o jogador e o painel de carta nova aparece ao chegar ao Salão (R12).
 - **If o explorador estiver numa rampa acima de 40° parado**: escorrega até uma inclinação andável; escorregar conta como queda só a partir do momento em que perde contato com o chão.
-- **If o jogador entrar num Nó com Fôlego baixo**: o Fôlego volta a 100 ao sair do Salão.
+- **If o jogador entrar num Portal com Fôlego baixo**: o Fôlego volta a 100 ao sair do Salão.
 
 ## Dependencies
 
@@ -242,13 +242,13 @@ Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma o
 |---|---|
 | `design/gdd/entrada-e-controle.md` | Mapa da exploração (agora com correr); cancelar a provocação com Interagir (A2) |
 | `design/gdd/camera-terceira-pessoa.md` | Modo Mirar e direção relativa à câmera |
-| `design/gdd/fluxo-de-cenas.md` | Derrota do explorador volta ao último Nó; Nó da região inicial num jogo novo (R10) |
+| `design/gdd/fluxo-de-cenas.md` | Derrota do explorador volta ao último Portal; Portal da região inicial num jogo novo (R10) |
 | `design/gdd/ia-de-criatura.md` | Classificação dos golpes e o ×1,2 no auge (dona, A3); várias Territoriais (A5) |
 | `design/gdd/percepcao-e-furtividade.md` | Capim em chamas, capim queimado e névoa aberta não escondem (R13) |
-| `design/gdd/poderes-assinatura.md` | Eco planar anula dano de queda; poder de criatura selvagem aplica uso de terreno no mundo (R13) |
+| `design/gdd/poderes-assinatura.md` | Eco planar anula dano de queda; habilidade de criatura selvagem aplica uso de terreno no mundo (R13) |
 | `design/gdd/provocacao-e-estimulos.md` | Arremesso segurando e cancelando (A2); armadilhas de uso único voltam ao recarregar (A3) |
 | `design/gdd/scan-por-observacao.md` | Scan concluído no quadro da derrota (R12) |
-| `design/gdd/atributos-e-estado.md` | Velocidades dos monstros (comparação para perseguição) |
+| `design/gdd/atributos-e-estado.md` | Velocidades das criaturas (comparação para perseguição) |
 | `design/gdd/tempo-e-clima.md` | A chuva pode reduzir o ruído (Percepção decide) |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R10, R12, R13, A1, A2, A3, A5 |
 
@@ -263,13 +263,13 @@ Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma o
 5. **GIVEN** quedas de 4 m, 7 m e 12 m, **WHEN** o explorador aterrissa, **THEN** perde 0, ≈ 29 e 100 de Fôlego (a última é derrota).
 6. **GIVEN** Fôlego 40, **WHEN** passam 4 s sem dano e mais 3 s, **THEN** o Fôlego é 100; **AND** se houver dano no segundo 2 da espera, a espera recomeça.
 7. **GIVEN** uma borda de 1,7 m e outra de 2,0 m, **WHEN** o jogador pula de frente para cada uma, **THEN** escala a primeira em 0,6 s e não escala a segunda.
-8. **GIVEN** Fôlego 10 e um ataque de 15, **WHEN** o ataque acerta, **THEN** o explorador é derrotado e o Fluxo de cenas leva ao Salão pelo último Nó.
+8. **GIVEN** Fôlego 10 e um ataque de 15, **WHEN** o ataque acerta, **THEN** o explorador é derrotado e o Fluxo de cenas leva ao Salão pelo último Portal.
 9. **GIVEN** o explorador agachado a 3 m de uma criatura, **WHEN** ele se move devagar, **THEN** o anel de ruído não aparece e a criatura não reage ao som (com Percepção implementada).
 10. **GIVEN** o jogador soltando o analógico, **WHEN** o explorador para, **THEN** ele para em até 0,1 s, sem deslizar.
 11. **(interação) GIVEN** uma criatura a 10 m, **WHEN** o explorador corre na direção dela, **THEN** a Percepção recebe ruído de raio 16 m a cada passo.
 12. **GIVEN** Fôlego 100 e duas criaturas que acertam golpes médios (30) com 0,4 s de diferença, **WHEN** os dois golpes chegam, **THEN** o Fôlego fica em 70; **AND** um terceiro golpe médio 1,0 s após o primeiro deixa o Fôlego em 40 (A5).
 13. **GIVEN** Fôlego 100, **WHEN** o explorador fica 3 s dentro de capim em chamas, **THEN** o Fôlego cai para 70 (±1) e ele não está "escondido" em nenhum momento (R13).
-14. **GIVEN** um jogo novo em que nenhum Nó foi usado, **WHEN** o Fôlego chega a 0, **THEN** o Fluxo de cenas leva o explorador ao Salão pelo Nó da região inicial (R10).
+14. **GIVEN** um jogo novo em que nenhum Portal foi usado, **WHEN** o Fôlego chega a 0, **THEN** o Fluxo de cenas leva o explorador ao Salão pelo Portal da região inicial (R10).
 15. **(interação) GIVEN** um scan que termina no mesmo quadro em que o Fôlego chega a 0, **WHEN** a derrota é processada, **THEN** a carta fica na coleção e o painel de carta nova aparece ao chegar ao Salão (R12).
 
 ## Open Questions
@@ -279,4 +279,4 @@ Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma o
 | ~~Velocidades e raio de ruído~~ **Decidido 2026-11-15**: 1,8 / 3,5 / 6,0 m/s e 16 m são os valores base do MVP; o playtest só faz ajuste fino dentro das faixas da tabela de Formulas | Playtest | MVP |
 | ~~Quanto Fôlego tira cada criatura?~~ **Decidido 2026-11-15**: escala base por peso do golpe — leve 15, médio 30, pesado 50; uma criatura no auge causa ×1,2 (dona: IA de criatura, A3). A IA de criatura classifica cada golpe nessa escala | GDD de IA de criatura (aplica) | Antes do protótipo do scan |
 | ~~Correr gasta recurso?~~ **Decidido 2026-11-15**: não. Correr é livre; o custo é o ruído (16 m), que já cria a decisão | — | — |
-| ~~Natação?~~ **Decidido 2026-11-15**: não haverá natação. Água funda continua barreira, atravessada só por poderes (preserva o pilar *Kit Multiuso*: a água é uma porta que um poder abre) | — | — |
+| ~~Natação?~~ **Decidido 2026-11-15**: não haverá natação. Água funda continua barreira, atravessada só por habilidades (preserva o pilar *Kit Multiuso*: a água é uma porta que uma habilidade abre) | — | — |

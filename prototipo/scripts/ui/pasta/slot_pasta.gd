@@ -9,7 +9,7 @@ signal mudou(passo: int)
 ## Ganhou o foco ou o mouse: a Tela mostra a carta no painel de detalhe.
 signal focado
 
-const TITULOS := {"equipamento": "EQUIPAMENTO", "cantico": "CÂNTICO", "local": "LOCAL"}
+const TITULOS := {"equipamento": "EQUIPAMENTO", "cantico": "CÂNTICO", "local": "CENÁRIO"}
 
 @export_enum("equipamento", "cantico", "local") var tipo := "equipamento"
 

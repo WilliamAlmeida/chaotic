@@ -5,7 +5,7 @@
 > **Author**: William + Claude (`/design-system`)
 > **Last Updated**: 2026-11-15
 > **Last Verified**: 2026-11-15
-> **Implements Pillar**: Kit Multiuso (o poder escaneado é a chave); O Lugar Luta Junto
+> **Implements Pillar**: Kit Multiuso (a habilidade escaneada é a chave); O Lugar Luta Junto
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 
 ## Summary
@@ -14,12 +14,12 @@ As regiões têm **bloqueios**, obstáculos que só um uso de terreno ou de movi
 seco (fogo), rocha rachada (quebrar), poço seco (água), borda alta (salto ou pilar), névoa (vento), vão (investida)
 e água funda (ponte). Escanear uma criatura é o que dá ao jogador a chave para o próximo caminho.
 
-> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Movimento do explorador, Poderes-assinatura`
+> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Movimento do explorador, Habilidades inatas`
 
 ## Overview
 
-Travessia é o que faz o scan abrir o mundo: o jogador escaneia uma criatura, registra os poderes dela, equipa um
-deles como **eco** no scanner e usa o **uso de terreno ou de movimento** desse poder para passar onde antes não
+Travessia é o que faz o scan abrir o mundo: o jogador escaneia uma criatura, registra as habilidades dela, equipa uma
+delas como **eco** no scanner e usa o **uso de terreno ou de movimento** dessa habilidade para passar onde antes não
 passava. Os bloqueios são marcados em dourado e, ao mirar, mostram o ícone do efeito que os abre; alguns aceitam
 dois efeitos diferentes. O que é aberto fica aberto (exceto efeitos temporários, como a ponte). Este sistema define
 o catálogo de bloqueios, as regras de abertura, a persistência e as regras de desenho que impedem o jogador de ficar
@@ -67,7 +67,7 @@ preso. A disposição concreta nas regiões é trabalho de level design.
    **antes** dele, na mesma região ou numa anterior, e é escaneável naquele ponto.
 8. **Sem beco sem saída**: nenhum bloqueio de mão única (ex.: descer por um vão sem volta) leva a uma área de onde
    não se volta sem um eco que o jogador ainda não pode ter. Toda área tem saída com os ecos exigidos para entrar.
-9. **Opcional = recompensa**: bloqueios fora do caminho principal levam a segredos (local escaneável, criatura rara,
+9. **Opcional = recompensa**: bloqueios fora do caminho principal levam a segredos (cenário escaneável, criatura rara,
    item); podem exigir efeitos de criaturas de regiões posteriores (revisitar).
 10. **Medidas**: obstáculos respeitam os alcances de `poderes-assinatura.md` (vão ≤ 4 m para investir, borda ≤ 4 m
     para saltar_alto, água ≤ 8 m para ponte, borda ≤ 1,8 m sem eco). Nenhum bloqueio exige mais.
@@ -76,10 +76,10 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 
 **Criaturas e bloqueios**
 
-12. Criaturas selvagens também usam poderes no mundo (`ia-de-criatura.md`): uma criatura de Brasa pode **queimar um
-    espinheiro** sozinha. O poder de uma criatura selvagem **aplica o uso de terreno no mundo**, como na luta (R13). O
-    resultado vale igual (o caminho abre e persiste). Isso é desejado: observar a criatura também ensina o que o poder
-    faz. Abrir assim **não emite estímulo**: poderes de criaturas não são estímulos para outras criaturas no MVP (A5).
+12. Criaturas selvagens também usam habilidades no mundo (`ia-de-criatura.md`): uma criatura de Brasa pode **queimar um
+    espinheiro** sozinha. A habilidade de uma criatura selvagem **aplica o uso de terreno no mundo**, como na luta (R13). O
+    resultado vale igual (o caminho abre e persiste). Isso é desejado: observar a criatura também ensina o que a habilidade
+    faz. Abrir assim **não emite estímulo**: habilidades de criaturas não são estímulos para outras criaturas no MVP (A5).
 
 ### States and Transitions
 
@@ -93,11 +93,11 @@ preso. A disposição concreta nas regiões é trabalho de level design.
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Poderes-assinatura | → Travessia | efeito de terreno/movimento do eco, ponto da mira, alcance |
+| Habilidades inatas | → Travessia | efeito de terreno/movimento do eco, ponto da mira, alcance |
 | Movimento do explorador | ↔ Travessia | escalada ≤ 1,8 m, água funda, quedas; os efeitos de movimento deslocam o explorador; capim em chamas tira 10 de Fôlego/s (R13) |
 | Câmera | → Travessia | mira (visor a 40% da altura, A2) para mostrar o ícone do bloqueio |
 | Provocação | Travessia → Provocação | abrir com um eco emite só o estímulo do eco: 1, tipo elemento, no ponto do eco (A3); criatura que abre não emite (A5) |
-| IA de criatura | → Travessia | criaturas também podem abrir bloqueios com seus poderes (uso de terreno no mundo, R13) |
+| IA de criatura | → Travessia | criaturas também podem abrir bloqueios com suas habilidades (uso de terreno no mundo, R13) |
 | Percepção e furtividade | ← Travessia | capim em chamas ou queimado e névoa aberta não escondem (R13) |
 | Fluxo de cenas / Save | ↔ Travessia | estado permanente dos bloqueios por região |
 | Progressão de regiões (Alpha) | Travessia → Progressão | quais regiões são alcançáveis com quais ecos |
@@ -146,7 +146,7 @@ The **custo_alternativa** rule is defined as:
 - **If uma criatura queimar o espinheiro antes do jogador**: o caminho abre e persiste normalmente (regra 12).
 - **If o jogador sair da região com a névoa aberta**: ao voltar, a névoa está densa de novo (temporária).
 - **If um bloqueio permanente for aberto e o jogador for derrotado em seguida**: continua aberto (persistência por
-  região não depende de chegar a um Nó; é salva ao descarregar a região).
+  região não depende de chegar a um Portal; é salva ao descarregar a região).
 - **If o eco usado não alcançar o bloqueio (> 12 m)**: o efeito acontece no limite do alcance; o bloqueio não abre.
 - **If o explorador incendiar um espinheiro com capim em volta**: o capim pega fogo. Capim em chamas é perigo do
   ambiente e tira **10 de Fôlego por segundo** de quem está dentro; em chamas ou queimado, **não esconde** (R13;
@@ -162,7 +162,7 @@ The **custo_alternativa** rule is defined as:
 
 ## Dependencies
 
-- **Depende de**: Movimento do explorador (dura), Poderes-assinatura (dura).
+- **Depende de**: Movimento do explorador (dura), Habilidades inatas (dura).
 - **Dependem deste**: Progressão de regiões (Alpha, dura), Onboarding (VS: o primeiro bloqueio ensina o eco).
   **Usa este**: HUD de exploração (ícones; A1).
 - **Usa**: Câmera (mira no visor), Provocação (contrato de estímulo do eco, A3), IA de criatura (criaturas abrem
@@ -205,7 +205,7 @@ The **custo_alternativa** rule is defined as:
 | `design/gdd/poderes-assinatura.md` | Efeitos de terreno e movimento, alcances, ecos |
 | `design/gdd/movimento-do-explorador.md` | Escalada 1,8 m, água funda, quedas, planar |
 | `design/gdd/fluxo-de-cenas.md` | Persistência de caminhos abertos |
-| `design/gdd/game-concept.md` | MVP: "um poder multiuso que abre um caminho"; antipilar de mundo contínuo |
+| `design/gdd/game-concept.md` | MVP: "uma habilidade multiuso que abre um caminho"; antipilar de mundo contínuo |
 | `design/gdd/provocacao-e-estimulos.md` | Estímulo do eco (A3); armadilhas naturais de uso único (A3) |
 | `design/gdd/ia-de-criatura.md` | Criaturas aplicam o uso de terreno no mundo (R13) |
 | `design/gdd/percepcao-e-furtividade.md` | Capim em chamas ou queimado e névoa aberta não escondem (R13) |

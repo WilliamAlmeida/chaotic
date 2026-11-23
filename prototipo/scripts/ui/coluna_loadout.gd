@@ -5,10 +5,10 @@ extends Control
 
 signal mudou(passo: int)
 
-const TITULOS := {"monstro": "Monstro", "equipamento": "Equipamento", "cantico": "Cântico", "local": "Local"}
+const TITULOS := {"monstro": "Criatura", "equipamento": "Equipamento", "cantico": "Cântico", "local": "Cenário"}
 const SUBTITULOS := {
 	"monstro": "O Eco que você controla na arena.",
-	"equipamento": "Bônus ao monstro, oculto até a luta.",
+	"equipamento": "Bônus à criatura, oculto até a luta.",
 	"cantico": "Magia musical: Q e a sequência.",
 	"local": "A arena e quem tem a iniciativa.",
 }

@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_cr")
-nome = "Central da Rede"
-descricao = "Arena neutra da Rede, usada quando um lado não tem carta de Local. Neutra: não dá bônus de elemento nem de clima."
+nome = "Santuário"
+descricao = "Cenário neutro da Rede, usado quando um lado não tem carta de Cenário. Neutro: não dá bônus de elemento nem de clima."
 cena_arena = "res://cenas/arenas/central_da_rede.tscn"
 iniciativa = "animo"
 cor_chao = Color(0.44705883, 0.44313726, 0.42745098, 1)

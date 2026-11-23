@@ -1,7 +1,7 @@
 # Mundo de Teralume: regiões, climas e criaturas
 
 > Documento de conteúdo (não é GDD de sistema). Define o mapa único que substitui a Região cinza como o lugar
-> onde o jogador explora. As regras dos sistemas continuam nos GDDs: `fluxo-de-cenas.md` (Nós e Salão),
+> onde o jogador explora. As regras dos sistemas continuam nos GDDs: `fluxo-de-cenas.md` (Portais e Salão),
 > `tempo-e-clima.md` (períodos, climas, índice de momento), `ia-de-criatura.md`, `scan-por-observacao.md` e
 > `percepcao-e-furtividade.md`. Onde este documento escolhe um número, a origem é "decisão de conteúdo de
 > 2026-11-22".
@@ -10,10 +10,10 @@
 
 Um mapa contínuo, sem tela de carregamento entre as partes. No centro fica a **Clareira da Rede**, onde o
 jogador chega vindo do Salão. Em volta dela, o **Bosque Sussurrante**; nos quatro lados, uma região para cada
-facção. Cada região tem cara, clima, marco visível de longe, um Nó próprio e as suas espécies. O jogador
+facção. Cada região tem cara, clima, marco visível de longe, um Portal próprio e as suas espécies. O jogador
 escolhe para onde ir pelo que quer escanear.
 
-Tamanho: cerca de **360 m de lado** (raio útil de ~170 m). Correndo, o jogador cruza da Clareira até o Nó de
+Tamanho: cerca de **360 m de lado** (raio útil de ~170 m). Correndo, o jogador cruza da Clareira até o Portal de
 uma região em 20 a 25 s. A borda do mundo é sempre cenário (paredão, mar, penhasco), nunca parede invisível à
 vista.
 
@@ -50,12 +50,12 @@ vista.
 | **Mar de Dunas** | leste | Areia | Arco de ossada gigante | areia dourada em dunas onduladas | cacos e espigões de vidro, ruínas meio enterradas | vento forte, areia soprando |
 
 Reaproveite os componentes de cenário das arenas (`prototipo/scripts/cenario/`: relevo, espalhador de props,
-líquido, partículas de ambiente, formas) e o visual que cada Local já tem: a região deve parecer o lugar de
+líquido, partículas de ambiente, formas) e o visual que cada Cenário já tem: a região deve parecer o lugar de
 onde aquela arena foi tirada.
 
-## Nós
+## Portais
 
-| Nó | Onde | Uso |
+| Portal | Onde | Uso |
 |---|---|---|
 | `central` | Clareira da Rede | chegada do jogo novo (já é o `NO_INICIAL`) |
 | `cinzas` | entrada das Encostas | volta ao Salão; sair do Salão devolve o jogador aqui se foi o último usado |
@@ -63,7 +63,7 @@ onde aquela arena foi tirada.
 | `rocha` | boca do cânion | idem |
 | `dunas` | pé da primeira duna | idem |
 
-O Nó tem a mesma cara do portal da Saída do Salão (anel com redemoinho), menor. Vale a regra que já existe:
+O Portal tem a mesma cara do portal da Saída do Salão (anel com redemoinho), menor. Vale a regra que já existe:
 `Jogo.estado.ultimo_no` guarda o último usado.
 
 ## Criaturas por região
@@ -81,7 +81,7 @@ da chegada.
 
 São 28 criaturas. Só as que estão a até ~60 m do jogador pensam e se movem; as outras ficam paradas e sem
 custo (o `AgendadorIA` já limita quantas decidem por quadro). As regras do Marco A continuam: nenhuma ação do
-explorador fere criatura, a pedra provoca, o scan registra os poderes vistos.
+explorador fere criatura, a pedra provoca, o scan registra as habilidades vistas.
 
 Cada espécie tem um **ponto de rotina** que combina com ela (o Abissarca na poça funda, o Talhuno no fundo
 do cânion, o Cinzalar em cima das colunas). Tanques e territoriais ficam mais fundo na região; ariscas ficam
@@ -98,7 +98,7 @@ Implementa o `tempo-e-clima.md`:
 - 4 períodos (amanhecer 3 min, dia 9 min, entardecer 3 min, noite 9 min); um relógio só para o mundo todo.
 - A cada virada de período, cada região sorteia o clima pela tabela abaixo, com a regra de não repetir 3
   vezes.
-- Descansar num Nó pula para o próximo período.
+- Descansar num Portal pula para o próximo período.
 - Criatura no período e no clima favoritos está **no auge**, e a carta escaneada sai "no auge".
 - O HUD mostra período, clima da região e se a criatura marcada está no momento favorito.
 
@@ -122,9 +122,9 @@ Craguil troca `seco` por `limpo` (os ids antigos não existem no `tempo-e-clima.
 
 - A **Região cinza** (`cenas/regiao_cinza.tscn`) continua existindo: é a base da sala do bestiário e de vários
   testes. Só deixa de ser o destino da Saída do Salão.
-- Travessia com ecos (abrir caminho com poderes) e bloqueios continuam no Marco B.
+- Travessia com ecos (abrir caminho com habilidades) e bloqueios continuam no Marco B.
 - Sem mapa de tela cheia nesta rodada: a orientação é pelos marcos, pelo nome da região no HUD e por uma
-  bússola simples apontando os Nós.
+  bússola simples apontando os Portais.
 
 ## Perguntas em aberto
 
@@ -132,4 +132,4 @@ Craguil troca `seco` por `limpo` (os ids antigos não existem no `tempo-e-clima.
 |---|---|---|
 | O tamanho de 360 m serve, ou o mundo fica vazio/apertado jogando? | William, no playtest | depois desta rodada |
 | As espécies devem visitar regiões vizinhas conforme o clima (ex.: Velamar sobe ao Bosque na chuva)? | William | Marco B |
-| Cada região vira carta de Local escaneável (o `tempo-e-clima.md` prevê escanear locais)? | William | Marco B |
+| Cada região vira carta de Cenário escaneável (o `tempo-e-clima.md` prevê escanear cenários)? | William | Marco B |

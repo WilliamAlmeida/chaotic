@@ -12,7 +12,7 @@ const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
-const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
+const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
 	&"treino": "Sala de Treino"}
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.

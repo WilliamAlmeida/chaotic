@@ -5,7 +5,7 @@ extends PanelContainer
 ## as teclas 1 e 2 forçam (com a tecla desenhada).
 
 ## Texto mostrado quando não há poder.
-@export_multiline var texto_vazio := "Passe o mouse ou o foco por um poder para ver o efeito completo."
+@export_multiline var texto_vazio := "Passe o mouse ou o foco por uma habilidade para ver o efeito completo."
 
 ## Poder mostrado (null = vazio).
 var poder: PoderDados
@@ -40,7 +40,7 @@ func mostrar(p: PoderDados, tecla := "", estado := "") -> void:
 	var efeito := EstiloTreino.texto_efeito(p)
 	var dono: MonstroDados = Dados.monstro(p.origem)
 	if dono != null:
-		efeito += " Assinatura de %s." % dono.nome
+		efeito += " Habilidade inata de %s." % dono.nome
 	%Efeito.text = efeito
 	%Tecla.queue_redraw()
 	%Icone.queue_redraw()

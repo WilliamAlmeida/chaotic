@@ -22,7 +22,7 @@ func mostrar(npc: NpcDados, monstro: MonstroDados, candidatos: Array[LocalDados]
 		%NomeMonstro.text = monstro.nome
 		%Elementos.definir(monstro.elementos)
 	else:
-		%NomeMonstro.text = "Monstro desconhecido"
+		%NomeMonstro.text = "Criatura desconhecida"
 		%Elementos.definir([])
 	%Formato.text = "Melhor de %d" % (rounds_para_vencer * 2 - 1)
 	var seu := candidatos[0].nome if candidatos.size() > 0 and candidatos[0] != null else "?"

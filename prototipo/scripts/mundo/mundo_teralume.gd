@@ -360,5 +360,5 @@ func _alvos_bussola() -> Array[Dictionary]:
 func _atualizar_aviso() -> void:
 	_aviso.visible = perto_saida
 	var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
-	var nome := no_perto.nome if no_perto != null else "Nó"
+	var nome := no_perto.nome if no_perto != null else "Portal"
 	_aviso.text = "[%s]  Voltar ao Salão  (%s)" % [botao, nome]

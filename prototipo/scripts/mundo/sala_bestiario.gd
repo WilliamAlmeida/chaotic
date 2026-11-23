@@ -62,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func forcar_poder(indice: int) -> bool:
 	var lista: Array[PoderDados] = criatura.executor.assinaturas()
 	if indice < 0 or indice >= lista.size():
-		registrar("Treino", "a criatura não tem o poder %d" % (indice + 1))
+		registrar("Treino", "a criatura não tem a habilidade %d" % (indice + 1))
 		return false
 	if criatura.executor.ocupado():
 		registrar("Treino", "a criatura já está anunciando %s" % criatura.executor.poder_atual().nome)
@@ -71,7 +71,7 @@ func forcar_poder(indice: int) -> bool:
 	if not criatura.executor.pode_usar(poder):
 		registrar("Treino", "recarga de %s zerada para forçar" % poder.nome)
 		criatura.executor.reiniciar_round()
-	registrar("Treino", "forçou o poder %d: %s" % [indice + 1, poder.nome])
+	registrar("Treino", "forçou a habilidade %d: %s" % [indice + 1, poder.nome])
 	criatura.parar()
 	var aj := Dados.ajustes(&"criatura") as AjustesCriatura
 	criatura.executor.usar(poder, criatura.global_position - criatura.global_basis.z * aj.distancia_mira_poder)
@@ -95,7 +95,7 @@ func ao_sair() -> void:
 
 ## Treino: o scan concluído vai só para o log, nunca para Jogo (coleção e poderes registrados intactos).
 func _ao_concluir_scan(s: ScanDados) -> void:
-	registrar("Scan", "carta concluída (%s, %s) — NÃO registrada na coleção (treino)" % [
+	registrar("Scan", "carta concluída (%s, %s) — NÃO registrada no Acervo (treino)" % [
 		Dados.monstro(s.especie_id).nome if Dados.monstro(s.especie_id) else String(s.especie_id), s.estado])
 
 
@@ -175,7 +175,7 @@ func _montar_interface() -> void:
 
 func _ligar_log() -> void:
 	var nome: String = especie.nome
-	registrar("Treino", "bestiário: %s (assinaturas: %s)" % [nome, ", ".join(
+	registrar("Treino", "bestiário: %s (habilidades inatas: %s)" % [nome, ", ".join(
 		criatura.executor.assinaturas().map(func(p: PoderDados) -> String: return p.nome))])
 	criatura.poder_anunciado.connect(func(p: PoderDados, _c: Criatura) -> void:
 		registrar(nome, "anunciou %s (aviso %s s)" % [p.nome, LogCombate.numero(criatura.executor.duracao_anuncio())]))
@@ -184,15 +184,15 @@ func _ligar_log() -> void:
 	criatura.executor.poder_interrompido.connect(func(p: PoderDados, _a: Node3D) -> void:
 		registrar(nome, "%s interrompido" % p.nome))
 	criatura.preparando_poder.connect(func(_c: Criatura, s: float) -> void:
-		registrar(nome, "vai usar um poder em %s s" % LogCombate.numero(s)))
+		registrar(nome, "vai usar uma habilidade em %s s" % LogCombate.numero(s)))
 	criatura.estimulo_recebido.connect(func(_c: Criatura, tipo: StringName, faixa: StringName) -> void:
 		registrar(nome, "estímulo %s → %s" % [tipo, faixa]))
 	criatura.cerebro.comportamento_mudou.connect(func(novo: StringName) -> void:
 		registrar(nome, "estado: %s" % novo))
 	scan.criatura_marcada.connect(func(_c: Criatura, total: int) -> void:
-		registrar("Scan", "criatura marcada (%d poderes para registrar)" % total))
+		registrar("Scan", "criatura marcada (%d habilidades para registrar)" % total))
 	scan.poder_registrado.connect(func(p: PoderDados, n: int, total: int) -> void:
-		registrar("Scan", "poder registrado: %s (%d/%d)" % [p.nome, n, total]))
+		registrar("Scan", "habilidade registrada: %s (%d/%d)" % [p.nome, n, total]))
 	scan.poder_ignorado.connect(func(p: PoderDados, motivo: StringName) -> void:
-		registrar("Scan", "poder ignorado: %s (%s)" % [p.nome, motivo]))
+		registrar("Scan", "habilidade ignorada: %s (%s)" % [p.nome, motivo]))
 	scan.marca_perdida.connect(func(_c: Criatura) -> void: registrar("Scan", "marca perdida"))

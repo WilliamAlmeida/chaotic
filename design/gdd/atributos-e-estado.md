@@ -24,23 +24,23 @@ verified-by: William
 ## Summary
 
 - **Sistema**: #2 do `systems-index.md` (Core, MVP).
-- **Implementado**: 4 atributos + Energia, derivados de combate, escudo, iniciativa, crítico.
-- **Decidido em 2026-11-15, não implementado**: o **estado da carta** (ferida / normal / auge) vem do scan; na luta, o **bônus de luta** (traço + Teste de Ânimo "inspirado"/"abalado") tem teto conjunto de +10% (R8, A3); a carta ferida ganha o traço **Calejada** (R8); o Ânimo ganha mais peso.
-- **PROPOSTA (valores a validar no `/balance-check`)**: Teste de Ânimo abaixo de 35% de Energia; faixa de Ânimo do elenco 40–95.
+- **Implementado**: 4 atributos + Vida, derivados de combate, escudo, iniciativa, crítico.
+- **Decidido em 2026-11-15, não implementado**: o **estado da carta** (ferida / normal / auge) vem do scan; na luta, o **bônus de luta** (traço + Teste de Coragem "inspirado"/"abalado") tem teto conjunto de +10% (R8, A3); a carta ferida ganha o traço **Calejada** (R8); a Coragem ganha mais peso.
+- **PROPOSTA (valores a validar no `/balance-check`)**: Teste de Coragem abaixo de 35% de Vida; faixa de Coragem do elenco 40–95.
 - **Suspeita**: a Agilidade pode estar forte demais (controla 3 derivados).
 
 ---
 
 ## 1. Overview
 
-Cada criatura tem quatro atributos de 0 a 100 (**Agilidade**, **Força**, **Mente**, **Ânimo**) e uma
-reserva de **Energia** (a vida). Os atributos não são números de dano diretos: cada um alimenta
+Cada criatura tem quatro atributos de 0 a 100 (**Agilidade**, **Força**, **Mente**, **Coragem**) e uma
+reserva de **Vida** (os pontos de vida). Os atributos não são números de dano diretos: cada um alimenta
 derivados da ação (velocidade, recargas, resistência, crítico) e as condições das cartas
-(Desafio, Teste, Falha). O lutador começa a luta com os atributos da carta mais o bônus do
-equipamento. A partir do conceito novo, a carta de monstro guarda um **estado**: **ferida**, **normal** ou
+(Duelo, Requisito, Brecha). O lutador começa a luta com os atributos da carta mais o bônus do
+equipamento. A partir do conceito novo, a carta de criatura guarda um **estado**: **ferida**, **normal** ou
 **auge**, gravado pelo scan no mundo (pilar *Momento Capturado*). Na luta, os nomes ferida/normal/auge
 ficam só para a carta (A3): o lutador recebe um **bônus de luta** pequeno, do traço que combina com o
-Local e do **Teste de Ânimo** (resultados **inspirado** ou **abalado**), com teto conjunto de +10% (R8).
+Cenário e do **Teste de Coragem** (resultados **inspirado** ou **abalado**), com teto conjunto de +10% (R8).
 
 ---
 
@@ -58,18 +58,18 @@ Local e do **Teste de Ânimo** (resultados **inspirado** ou **abalado**), com te
 |---|---|
 | Agilidade | velocidade de movimento, recarga da esquiva, recarga do golpe básico |
 | Força | dano do golpe básico, resistência a empurrão |
-| Mente | recarga das cartas de Ataque e dos poderes-assinatura, força dos Cânticos (Cântico só no Vertical Slice, A4) |
-| Ânimo | chance de crítico, resistência a atordoamento, Teste de Ânimo |
-Todos os quatro também entram nas condições das cartas e na iniciativa do Local.
+| Mente | recarga das cartas de Ataque e das habilidades inatas, força dos Cânticos (Cântico só no Vertical Slice, A4) |
+| Coragem | chance de crítico, resistência a atordoamento, Teste de Coragem |
+Todos os quatro também entram nas condições das cartas e na iniciativa do Cenário.
 
-**Energia (implementado)**
+**Vida (implementado)**
 - Começa no máximo da carta. Perde com dano de golpes e do ambiente (lava etc.); cura não passa do máximo.
-- **Escudo** (do Cântico de escudo): absorve dano **antes** da Energia e dura 8 s; um escudo novo substitui o anterior. O Cântico fica no **Vertical Slice** (A4): no MVP a luta não tem escudo, e a regra fica pronta para quando ele entrar.
-- Energia chega a 0 → o lutador é **derrotado** (a luta termina quando um lutador vence 2 rounds, `combate-na-rede.md`, R6).
+- **Escudo** (do Cântico de escudo): absorve dano **antes** da Vida e dura 8 s; um escudo novo substitui o anterior. O Cântico fica no **Vertical Slice** (A4): no MVP a luta não tem escudo, e a regra fica pronta para quando ele entrar.
+- Vida chega a 0 → o lutador é **derrotado** (a luta termina quando um lutador vence 2 rodadas, `combate-na-rede.md`, R6).
 - **Dano mínimo × escudo (R2)**: o dano final de um golpe nunca é menor que 1, e esse mínimo vale **antes do escudo**. O escudo pode absorver o golpe inteiro. Ordem: `dano_golpe = absorver_escudo(max(1, passiva_recebido(critico(passiva_causado(dano_base + elemental_final × mult_elemental_passiva + dano_extra_condicao)))))` (fórmula completa em `combate-na-rede.md`). O escudo é finito (valor e 8 s), então não trava a luta.
 
 **Iniciativa (implementado)**
-- O Local da luta (sorteado entre o do jogador e o do oponente, R7, `fluxo-de-cenas.md`) escolhe um atributo. Quem tiver o maior começa com a mão de cartas pronta; o outro começa com **2,5 s** de recarga em todos os espaços.
+- O Cenário da luta (sorteado entre o do jogador e o do oponente, R7, `fluxo-de-cenas.md`) escolhe um atributo. Quem tiver o maior começa com a mão de cartas pronta; o outro começa com **2,5 s** de recarga em todos os espaços.
 - Empate: vence o **jogador** (inferido do código: `>=`; INTENT UNKNOWN se o empate deve favorecer o jogador ou ser sorteado).
 
 **Crítico (implementado)**
@@ -79,42 +79,42 @@ Todos os quatro também entram nas condições das cartas e na iniciativa do Loc
 - Três estados, só na **carta** (A3): **ferida** (`fator_estado` 0,7), **normal** (1,0), **auge** (1,1 fixo, A3).
 - **No mundo**: o estado depende da situação da criatura (vida, hora, clima, terreno); as regras de entrada em cada estado são do GDD de IA de criatura e de Tempo e clima. O **auge** vem só do momento (`indice_momento = 2`); a fúria não dá mais auge (R8). O scan grava o estado na carta (`fator_estado` em `dados-de-cartas.md`).
 - O lutador **começa neutro em relação à própria carta**: os atributos capturados já embutem o estado do scan (ferida ×0,7, auge ×1,1), então não há novo ajuste de estado no início.
-- **Calejada (R8)**: toda carta **ferida** ganha o traço "Calejada". Na luta, o Teste de Ânimo dela **nunca dá o resultado ruim**: falhar = neutro (sem "abalado"). É uma carta mais fraca, mas boa de virada.
+- **Calejada (R8)**: toda carta **ferida** ganha o traço "Calejada". Na luta, o Teste de Coragem dela **nunca dá o resultado ruim**: falhar = neutro (sem "abalado"). É uma carta mais fraca, mas boa de virada.
 
 **Bônus de luta (decidido; números do Teste são PROPOSTA)**
-- **Bônus de traço** (+10%): vale se algum traço da carta combina com o **estado inicial do Local** (R14). É avaliado **uma vez, no início da luta**, e fica fixo durante toda a luta, mesmo que os estados por round mudem o clima da arena. Um Local **sem traços declarados** (como a Central da Rede) **nunca** dá bônus de traço (R14). Como o Local é sorteado (R7), o traço não é garantido.
-- **Teste de Ânimo (PROPOSTA)**: na **primeira vez** em cada round que a Energia cair abaixo de **35%**, o lutador rola uma chance igual ao seu Ânimo (%). Passou → **inspirado** (+10%) até o fim do round; falhou → **abalado** (−10%) até o fim do round, ou neutro se a carta é Calejada (R8). Os nomes "inspirado"/"abalado" substituem "auge"/"ferida" na luta (A3).
+- **Bônus de traço** (+10%): vale se algum traço da carta combina com o **estado inicial do Cenário** (R14). É avaliado **uma vez, no início da luta**, e fica fixo durante toda a luta, mesmo que os estados por rodada mudem o clima da arena. Um Cenário **sem traços declarados** (como o Santuário) **nunca** dá bônus de traço (R14). Como o Cenário é sorteado (R7), o traço não é garantido.
+- **Teste de Coragem (PROPOSTA)**: na **primeira vez** em cada rodada que a Vida cair abaixo de **35%**, o lutador rola uma chance igual à sua Coragem (%). Passou → **inspirado** (+10%) até o fim da rodada; falhou → **abalado** (−10%) até o fim da rodada, ou neutro se a carta é Calejada (R8). Os nomes "inspirado"/"abalado" substituem "auge"/"ferida" na luta (A3).
 - **Teto conjunto (R8)**: o bônus de traço e o Teste somam, com teto de **+10%** (`bonus_luta_max = 0,10`). Traço + inspirado = +10%, não +20%; traço + abalado = 0%.
 - O resultado do Teste tem aviso visual e texto: selos **INSPIRADO** e **ABALADO** (A3); o bônus de traço tem selo próprio, que aparece no início e não some (R14). Detalhe no GDD de HUD de luta.
-- **Round refeito (R15)**: repete o mesmo número de round; o Teste de Ânimo pode disparar de novo (a flag do round é zerada); o bônus de traço continua o mesmo (mesmo estado do Local).
+- **Rodada refeita (R15)**: repete o mesmo número de rodada; o Teste de Coragem pode disparar de novo (a flag da rodada é zerada); o bônus de traço continua o mesmo (mesmo estado do Cenário).
 
-**Peso do Ânimo (decidido; números são PROPOSTA)**
-- Ampliar a faixa de Ânimo do elenco de 64–82 para cerca de **40–95**, para que crítico, resistência e o Teste de Ânimo diferenciem os monstros.
-- Os valores exatos por monstro saem do `/balance-check`.
+**Peso da Coragem (decidido; números são PROPOSTA)**
+- Ampliar a faixa de Coragem do elenco de 64–82 para cerca de **40–95**, para que crítico, resistência e o Teste de Coragem diferenciem as criaturas.
+- Os valores exatos por criatura saem do `/balance-check`.
 
 ### 3.2 State and Data
 
 - `Lutador.atributos`: dicionário atributo → valor, montado no `_ready()`.
 - Componente `Energia`: `maximo`, `atual`, `escudo`, timer do escudo; sinais `esgotou` e `escudo_mudou`.
-- **Novo**: `bonus_traco` do lutador (0 ou 0,10, fixado no início da luta, R14), `resultado_teste` (nenhum / inspirado / abalado, A3), a flag por round de "Teste de Ânimo já feito" (zerada a cada round, inclusive no refeito, R15) e `calejada` (lida da carta ferida, R8).
+- **Novo**: `bonus_traco` do lutador (0 ou 0,10, fixado no início da luta, R14), `resultado_teste` (nenhum / inspirado / abalado, A3), a flag por rodada de "Teste de Coragem já feito" (zerada a cada rodada, inclusive na rodada refeita, R15) e `calejada` (lida da carta ferida, R8).
 
 ### 3.3 Integration Points
 
 - **Combate**: usa crítico, dano mínimo (antes do escudo, R2), escudo, resistência a atordoamento e a empurrão.
 - **Cartas de Ataque e mão**: recarga = custo × Mente.
-- **Poderes-assinatura**: recarga da assinatura com o mesmo fator de Mente.
+- **Habilidades inatas**: recarga da habilidade inata com o mesmo fator de Mente.
 - **Cântico** (Vertical Slice, A4): força = Mente (e bônus de facção).
-- **Arenas e locais vivos**: atributo de iniciativa; estado inicial do Local para o bônus de traço (R14).
+- **Arenas e cenários vivos**: atributo de iniciativa; estado inicial do Cenário para o bônus de traço (R14).
 - **Passivas** (`componentes/passivas.gd`): multiplicam derivados (velocidade, esquiva, empurrão, dano, elemental) — ficam no GDD de Combate.
 - **Scan / IA de criatura**: definem o estado da carta no mundo.
 - **IA de duelista** (A1): lê os atributos para decidir.
-- **HUD de luta**: mostra Energia, escudo e os selos INSPIRADO/ABALADO e de traço.
+- **HUD de luta**: mostra Vida, escudo e os selos INSPIRADO/ABALADO e de traço.
 
 ---
 
 ## 4. Formulas
 
-Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Mente 40–96, Ânimo 64–82.
+Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Mente 40–96, Coragem 64–82.
 
 | Derivado | Fórmula | Faixa no elenco |
 |---|---|---|
@@ -133,12 +133,12 @@ Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Me
 
 **Bônus de luta (R8, R14; números do Teste são PROPOSTA)**
 - `bonus_teste` = +0,10 (inspirado), −0,10 (abalado), 0 (sem Teste, ou carta Calejada que falhou).
-- `bonus_traco` = 0,10 se algum traço da carta combina com o estado inicial do Local; senão 0 (sempre 0 num Local sem traços).
+- `bonus_traco` = 0,10 se algum traço da carta combina com o estado inicial do Cenário; senão 0 (sempre 0 num Cenário sem traços).
 - `bonus_luta = min(bonus_luta_max; bonus_traco + bonus_teste)`, com `bonus_luta_max = 0,10`. Faixa: −0,10 a +0,10.
 - `atributo_luta = atributo_lutador × (1 + bonus_luta)`; sem teto de 100 na luta (INTENT UNKNOWN se deve haver teto).
 - Em relação à espécie: `fator_estado × (1 + bonus_luta)`. Extremos da fórmula: ferida com Teste ruim = 0,7 × 0,9 = **×0,63**; auge com traço = 1,1 × 1,1 = **×1,21** (R8). Com Calejada, a carta ferida não chega ao piso: fica entre ×0,70 e ×0,77.
-- Teste de Ânimo: `sucesso se rand(0..100) < Ânimo`, disparado quando `Energia / Energia_max < 0,35`, uma vez por round.
-- Ex.: Talhuno (Ânimo 70) cai para 30% de Energia → 70% de chance de ficar inspirado. Com bônus de traço ativo, inspirado não soma nada (teto de +10%); abalado leva o bônus a 0%.
+- Teste de Coragem: `sucesso se rand(0..100) < Ânimo`, disparado quando `Energia / Energia_max < 0,35`, uma vez por rodada.
+- Ex.: Talhuno (Coragem 70) cai para 30% de Vida → 70% de chance de ficar inspirado. Com bônus de traço ativo, inspirado não soma nada (teto de +10%); abalado leva o bônus a 0%.
 
 ---
 
@@ -147,54 +147,54 @@ Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Me
 - **Atributo acima de 100** (bônus de equipamento ou bônus de luta): os derivados com `clamp`/`max` limitam (esquiva ≥ 0,6 s, básico ≥ 0,3 s, recarga ≥ 40%, empurrão ≥ 30%, resistência ≤ 60%); velocidade, dano básico, crítico e Cântico **não têm teto** e crescem além.
 - **Atributo 0 ou negativo** (equipamento com bônus negativo): velocidade mínima 4 m/s, sem crítico; resistência e empurrão continuam limitados pelos `clamp`.
 - **Empate na iniciativa**: o jogador começa com a mão pronta.
-- **Cura com Energia cheia**: não passa do máximo.
+- **Cura com Vida cheia**: não passa do máximo.
 - **Escudo novo com escudo ativo** (VS): substitui o valor e reinicia os 8 s (não soma).
-- **Dano maior que o escudo** (VS): o escudo absorve o que tem e o restante vai para a Energia.
-- **Golpe de dano 0 ou negativo contra escudo** (R2): o mínimo de 1 é aplicado antes; o escudo absorve esse 1 e a Energia não muda.
-- **Teste de Ânimo com Energia indo direto a 0**: não dispara (o lutador é derrotado antes).
-- **Teste de Ânimo já feito no round**: cair abaixo de 35% de novo após curar não dispara outro teste.
-- **Round refeito** (R15): a flag do Teste é zerada e ele pode disparar de novo; o bônus de traço continua o mesmo.
+- **Dano maior que o escudo** (VS): o escudo absorve o que tem e o restante vai para a Vida.
+- **Golpe de dano 0 ou negativo contra escudo** (R2): o mínimo de 1 é aplicado antes; o escudo absorve esse 1 e a Vida não muda.
+- **Teste de Coragem com Vida indo direto a 0**: não dispara (o lutador é derrotado antes).
+- **Teste de Coragem já feito na rodada**: cair abaixo de 35% de novo após curar não dispara outro teste.
+- **Rodada refeita** (R15): a flag do Teste é zerada e ele pode disparar de novo; o bônus de traço continua o mesmo.
 - **Carta Calejada que falha no Teste** (R8): fica neutra (sem selo ABALADO); se passar, fica inspirada normalmente.
 - **Bônus de traço + inspirado** (R8): o bônus de luta para em +10%; o selo INSPIRADO aparece mesmo sem ganho extra.
-- **Clima da arena muda num round** (R14): o bônus de traço não muda; ele foi fixado pelo estado inicial do Local.
-- **Local sem traços declarados** (Central da Rede, R14): bônus de traço sempre 0.
-- **Carta escaneada "ferida" que fica inspirada na luta**: os atributos dela (já ×0,7) ganham +10% até o fim do round; no round seguinte voltam aos atributos da carta.
+- **Clima da arena muda numa rodada** (R14): o bônus de traço não muda; ele foi fixado pelo estado inicial do Cenário.
+- **Cenário sem traços declarados** (Santuário, R14): bônus de traço sempre 0.
+- **Carta escaneada "ferida" que fica inspirada na luta**: os atributos dela (já ×0,7) ganham +10% até o fim da rodada; na rodada seguinte voltam aos atributos da carta.
 
 ---
 
 ## 6. Dependencies
 
 - **Depende de**: Dados de cartas e catálogo (atributos base, `ScanDados`).
-- **Dependem deste** (A1, conforme o `systems-index.md`): Poderes-assinatura, Combate na Rede, IA de criatura no mundo, Scan por observação.
-- **Usam este** (leitura opcional, A1): Cartas de Ataque e mão (recarga), Arenas e locais vivos (iniciativa), IA de duelista na Rede, HUD de luta (Energia, escudo, selos); no Vertical Slice, Cântico e Equipamento multiuso.
+- **Dependem deste** (A1, conforme o `systems-index.md`): Habilidades inatas, Combate na Rede, IA de criatura no mundo, Scan por observação.
+- **Usam este** (leitura opcional, A1): Cartas de Ataque e mão (recarga), Arenas e cenários vivos (iniciativa), IA de duelista na Rede, HUD de luta (Vida, escudo, selos); no Vertical Slice, Cântico e Equipamento multiuso.
 
 ---
 
 ## 8. Acceptance Criteria
 
 1. Com equipamento de +10 Força, o lutador começa com `Força_carta + 10`.
-2. Cada derivado da tabela de Formulas devolve o valor da fórmula para Agilidade, Força, Mente e Ânimo em 0, 50 e 100 (e os limites `clamp`/`max` valem nos extremos).
-3. **(R2)** Com escudo de 40 ativo, um golpe de 30 não reduz a Energia; um golpe de 60 reduz 20; um golpe de dano calculado 0 vira 1 e é absorvido pelo escudo.
+2. Cada derivado da tabela de Formulas devolve o valor da fórmula para Agilidade, Força, Mente e Coragem em 0, 50 e 100 (e os limites `clamp`/`max` valem nos extremos).
+3. **(R2)** Com escudo de 40 ativo, um golpe de 30 não reduz a Vida; um golpe de 60 reduz 20; um golpe de dano calculado 0 vira 1 e é absorvido pelo escudo.
 4. O escudo some após 8 s sem ser consumido.
 5. O lutador com maior atributo de iniciativa começa com a mão pronta; o outro, com 2,5 s de recarga; empate favorece o jogador.
 6. Um crítico causa 1,5× o dano antes do escudo.
-7. **(A3)** Ao cair abaixo de 35% de Energia pela primeira vez no round, o Teste de Ânimo dispara uma vez e deixa o lutador **inspirado** (+10%) ou **abalado** (−10%) até o fim do round, com o selo INSPIRADO ou ABALADO na tela.
+7. **(A3)** Ao cair abaixo de 35% de Vida pela primeira vez na rodada, o Teste de Coragem dispara uma vez e deixa o lutador **inspirado** (+10%) ou **abalado** (−10%) até o fim da rodada, com o selo INSPIRADO ou ABALADO na tela.
 8. **(R8)** Com bônus de traço ativo, um lutador inspirado tem os atributos ×1,10 (não ×1,20); um lutador abalado com traço tem ×1,00.
-9. **(R8)** Uma carta ferida (Calejada) que falha no Teste de Ânimo continua com os atributos da carta, sem o selo ABALADO.
-10. **(R14)** O bônus de traço é decidido no início da luta pelo estado inicial do Local e não muda quando um estado de round troca o clima; numa luta na Central da Rede ele é sempre 0.
-11. **(R15)** Num round refeito, o Teste de Ânimo pode disparar de novo.
+9. **(R8)** Uma carta ferida (Calejada) que falha no Teste de Coragem continua com os atributos da carta, sem o selo ABALADO.
+10. **(R14)** O bônus de traço é decidido no início da luta pelo estado inicial do Cenário e não muda quando um estado de rodada troca o clima; numa luta no Santuário ele é sempre 0.
+11. **(R15)** Numa rodada refeita, o Teste de Coragem pode disparar de novo.
 
 ---
 
 ## Open Questions and Follow-Up Work
 
 ### Questions Needing User Decision
-- Valores do Teste de Ânimo (limiar de 35%, ±10%) — PROPOSTA a validar no protótipo e no `/balance-check`.
+- Valores do Teste de Coragem (limiar de 35%, ±10%) — PROPOSTA a validar no protótipo e no `/balance-check`.
 - Empate na iniciativa: favorecer o jogador ou sortear? (INTENT UNKNOWN)
 - Teto de 100 para atributos com bônus de luta? (INTENT UNKNOWN)
 
 ### Flagged Follow-Up Work
-- `/balance-check`: peso da Agilidade (3 derivados) e nova faixa de Ânimo (40–95); peso do Ânimo (iniciativa da Central, crítico, Teste).
+- `/balance-check`: peso da Agilidade (3 derivados) e nova faixa de Coragem (40–95); peso da Coragem (iniciativa do Santuário, crítico, Teste).
 - Implementar bônus de luta (traço + Teste, teto R8), Calejada e os selos na HUD.
 - Testes automatizados dos critérios 1–11 após o `/test-setup`.
 
@@ -204,5 +204,5 @@ Valores "no elenco" usam as faixas atuais: Agilidade 32–94, Força 36–94, Me
 
 | Data | Mudança |
 |---|---|
-| 2026-11-15 | Criado por `/reverse-document`; estado também na luta, mais peso ao Ânimo e Agilidade para o balance-check confirmados pelo usuário |
-| 2026-11-15 | Revisão cruzada: R2 (mínimo antes do escudo), R8 (teto conjunto +10%, Calejada, auge só por momento), R14 (traço pelo estado inicial do Local), R15 (round refeito), A1, A3 (inspirado/abalado, auge 1,1), A4 (Cântico no VS) |
+| 2026-11-15 | Criado por `/reverse-document`; estado também na luta, mais peso à Coragem e Agilidade para o balance-check confirmados pelo usuário |
+| 2026-11-15 | Revisão cruzada: R2 (mínimo antes do escudo), R8 (teto conjunto +10%, Calejada, auge só por momento), R14 (traço pelo estado inicial do Cenário), R15 (rodada refeita), A1, A3 (inspirado/abalado, auge 1,1), A4 (Cântico no VS) |

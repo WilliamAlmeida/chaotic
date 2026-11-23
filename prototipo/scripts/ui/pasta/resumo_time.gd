@@ -59,7 +59,7 @@ static func poderes_apagados(estado: EstadoTelaPasta) -> Array[PoderDados]:
 static func _linhas_deck(estado: EstadoTelaPasta, elementos: Array[String]) -> PackedStringArray:
 	var saida := PackedStringArray()
 	var deck := estado.poderes_no_deck()
-	saida.append("%s %d de %d poderes, custo %d de %d." % [_rotulo("Deck"), estado.montagem.poderes.size(),
+	saida.append("%s %d de %d habilidades, custo %d de %d." % [_rotulo("Deck"), estado.montagem.poderes.size(),
 		estado.deck_max(), estado.custo(), estado.orcamento()])
 	if deck.is_empty():
 		return saida
@@ -73,14 +73,14 @@ static func _linhas_deck(estado: EstadoTelaPasta, elementos: Array[String]) -> P
 	saida.append("%s %s." % [_rotulo("Tipos"), " · ".join(partes)])
 	var acesos := bonus_acesos(estado)
 	if acesos.is_empty():
-		saida.append("[color=%s]Nenhum poder do deck ganha bônus de elemento com este time.[/color]" % COR_FRACO)
+		saida.append("[color=%s]Nenhuma habilidade do deck ganha bônus de elemento com este time.[/color]" % COR_FRACO)
 	for el: String in elementos:
 		if not acesos.has(el):
 			continue
 		var item: Dictionary = acesos[el]
 		var n := int(item["poderes"])
 		saida.append("[color=%s]Bônus aceso:[/color] %s em %d %s (+%d de dano ao todo)." % [COR_BOM,
-			EstiloPasta.bb_elemento(el), n, "poder" if n == 1 else "poderes", int(item["dano"])])
+			EstiloPasta.bb_elemento(el), n, "habilidade" if n == 1 else "habilidades", int(item["dano"])])
 	var apagados := poderes_apagados(estado)
 	if not apagados.is_empty():
 		var nomes := PackedStringArray()
@@ -100,9 +100,9 @@ static func _linhas_local(estado: EstadoTelaPasta, elementos: Array[String]) -> 
 	var valor := 0
 	if estado.montagem.scan != null:
 		valor = int(Atributos.do_lutador(estado.montagem.scan, estado.equipamento_dados()).get(loc.iniciativa, 0.0))
-	saida.append("%s %s. Iniciativa por %s (o seu: %d)." % [_rotulo("Seu Local"), loc.nome, attr, valor])
+	saida.append("%s %s. Iniciativa por %s (o seu: %d)." % [_rotulo("Seu Cenário"), loc.nome, attr, valor])
 	if loc.modificadores.is_empty():
-		saida.append("Este Local não dá bônus de elemento.")
+		saida.append("Este Cenário não dá bônus de elemento.")
 	for el: String in loc.modificadores:
 		var quantos := 0
 		for p: PoderDados in estado.poderes_no_deck():
@@ -110,12 +110,12 @@ static func _linhas_local(estado: EstadoTelaPasta, elementos: Array[String]) -> 
 				quantos += 1
 		if elementos.has(el) and quantos > 0:
 			saida.append("[color=%s]Sinergia:[/color] +%d de dano em %s para %d %s do deck." % [COR_BOM,
-				loc.modificadores[el], EstiloPasta.bb_elemento(el), quantos, "poder" if quantos == 1 else "poderes"])
+				loc.modificadores[el], EstiloPasta.bb_elemento(el), quantos, "habilidade" if quantos == 1 else "habilidades"])
 		else:
-			saida.append("[color=%s]Sem sinergia:[/color] o Local dá +%d em %s, mas o time não aproveita." % [COR_FRACO,
+			saida.append("[color=%s]Sem sinergia:[/color] o Cenário dá +%d em %s, mas o time não aproveita." % [COR_FRACO,
 				loc.modificadores[el], EstiloPasta.bb_elemento(el)])
 	if estado.modo == EstadoTelaPasta.Modo.PRE_LUTA:
-		saida.append("O Local da luta é sorteado entre o seu e o do oponente.")
+		saida.append("O Cenário da luta é sorteado entre o seu e o do oponente.")
 	return saida
 
 

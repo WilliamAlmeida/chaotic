@@ -12,6 +12,10 @@ var _valor := 0
 var _bonus := 0
 
 
+func _ready() -> void:
+	tooltip_text = str(Regras.AJUDA_ATRIBUTOS.get(chave, ""))
+
+
 ## Valor da carta escaneada e bônus do equipamento.
 func definir(valor: int, bonus: int = 0) -> void:
 	_valor = valor

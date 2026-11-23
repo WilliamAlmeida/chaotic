@@ -111,7 +111,7 @@ func _bolinhas(vitorias: int, total: int) -> String:
 func mostrar_resultado(vitoria: bool, detalhes: Dictionary) -> void:
 	_resultado_titulo.text = "VITÓRIA!" if vitoria else "DERROTA"
 	_resultado_titulo.add_theme_color_override("font_color", Tema.OURO_CLARO if vitoria else Color("#ff6b5a"))
-	var motivo := "Tempo esgotado: vence quem tiver mais Energia (%)." if detalhes.get("motivo") == "tempo" else ""
+	var motivo := "Tempo esgotado: vence quem tiver mais Vida (%)." if detalhes.get("motivo") == "tempo" else ""
 	_resultado_sub.text = "%s\nDuração: %ds\n\n[R] Lutar de novo    [M] Voltar ao loadout" % [motivo, int(detalhes.get("tempo", 0))]
 	_resultado.visible = true
 

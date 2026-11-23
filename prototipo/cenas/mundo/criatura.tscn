@@ -24,7 +24,7 @@ billboard = 1
 no_depth_test = true
 font_size = 72
 outline_size = 18
-text = "Poder"
+text = "Habilidade"
 
 [node name="CerebroCriatura" type="Node" parent="."]
 script = ExtResource("2")

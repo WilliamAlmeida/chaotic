@@ -48,7 +48,7 @@ func corpo() -> String:
 
 ## Poder: tipo, custo, dano, bônus, recarga, o efeito inteiro e onde ele está.
 func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: float, cantico: bool) -> void:
-	_cabecalho(&"poder", p, "PODER  ·  NO DECK" if no_deck else "PODER  ·  DISPONÍVEL", p.nome)
+	_cabecalho(&"poder", p, "HABILIDADE  ·  NO DECK" if no_deck else "HABILIDADE  ·  DISPONÍVEL", p.nome)
 	var linhas := PackedStringArray()
 	linhas.append(_linha("Tipo", "%s. %s" % [str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), PainelDetalhe.como_funciona(p)]))
 	linhas.append(_linha("Custo", "%d %s do orçamento" % [p.custo, "ponto" if p.custo == 1 else "pontos"]))
@@ -79,7 +79,7 @@ func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: floa
 
 ## Carta de monstro: os números da carta escaneada, a passiva e as assinaturas por extenso.
 func mostrar_monstro(m: MonstroDados, scan: ScanDados, equipamento: EquipamentoDados = null, elementos: Array = []) -> void:
-	_cabecalho(&"monstro", m, "MONSTRO", m.nome)
+	_cabecalho(&"monstro", m, "CRIATURA", m.nome)
 	var linhas := PackedStringArray()
 	if m.faccao != null:
 		linhas.append(_linha("Facção", m.faccao.nome))
@@ -95,11 +95,11 @@ func mostrar_monstro(m: MonstroDados, scan: ScanDados, equipamento: EquipamentoD
 	if m.passiva_descricao != "":
 		linhas.append(_linha(m.passiva_nome if m.passiva_nome != "" else "Passiva", m.passiva_descricao))
 	for p: PoderDados in m.poderes_assinatura.slice(0, 2):
-		linhas.append(_linha("Assinatura", "%s. %s, dano %d. %s" % [p.nome,
+		linhas.append(_linha("Habilidade inata", "%s. %s, dano %d. %s" % [p.nome,
 			str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), FichaDeck.dano_total(p, elementos),
 			FichaDeck.texto_efeito(p, false)]))
 	linhas.append("")
-	linhas.append("Setas ou Enter/A para trocar de carta de monstro.")
+	linhas.append("Setas ou Enter/A para trocar de carta de criatura.")
 	_corpo(linhas)
 
 
@@ -113,7 +113,7 @@ func mostrar_equipamento(e: EquipamentoDados) -> void:
 	if not bonus.is_empty():
 		linhas.append(_linha("Bônus", ", ".join(bonus)))
 	if e.elemento != "":
-		linhas.append(_linha("Elemento", "%s (acende os bônus de %s dos poderes)" % [EstiloPasta.bb_elemento(e.elemento),
+		linhas.append(_linha("Elemento", "%s (acende os bônus de %s das habilidades)" % [EstiloPasta.bb_elemento(e.elemento),
 			EstiloPasta.bb_elemento(e.elemento)]))
 	linhas.append(e.descricao)
 	linhas.append("[color=%s]O oponente só vê o equipamento no início da luta.[/color]" % COR_SUAVE)
@@ -152,7 +152,7 @@ static func como_funciona(p: PoderDados) -> String:
 		"area":
 			if p.area_lancada():
 				return "Cai sobre o alvo, à distância, depois do aviso no chão."
-			return "Explode em volta do seu monstro."
+			return "Explode em volta da sua criatura."
 		"investida":
 			return "Avança em linha reta e acerta quem estiver no caminho."
 		"salto":

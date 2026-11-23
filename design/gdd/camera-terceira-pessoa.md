@@ -23,7 +23,7 @@ verified-by: William
 
 ## Summary
 
-A câmera em terceira pessoa acompanha o explorador no mundo e o monstro na Rede, em três modos
+A câmera em terceira pessoa acompanha o explorador no mundo e a criatura na Rede, em três modos
 (**Explorar**, **Mirar o scanner** e **Luta**). Ela segue o personagem com suavização, pode travar
 num alvo (o inimigo na luta, uma criatura no mundo), define o **visor do scanner** e nunca fica atrás
 de paredes: aproxima-se em espaços fechados e deixa transparentes os obstáculos finos.
@@ -44,7 +44,7 @@ a caverna vira um borrão de parede.
 
 ### Core Rules
 
-1. **Pivô.** A câmera gira em torno de um pivô **1,6 m × escala** acima do personagem (monstro ou explorador). *(implementado)*
+1. **Pivô.** A câmera gira em torno de um pivô **1,6 m × escala** acima do personagem (criatura ou explorador). *(implementado)*
 2. **Seguir.** O pivô segue a posição **interpolada** do personagem (passo de física interpolado), com suavização exponencial (Formulas). Isso deixa a câmera lisa em 60, 120 e 144 Hz. *(implementado)*
 3. **Enquadramento sobre o ombro.** A câmera fica atrás e um pouco à direita do pivô, com distância, deslocamento e FOV definidos pelo **modo** (regra 6). *(Luta implementada: 7,5 m atrás, 0,8 m à direita, FOV 70°)*
 4. **Giro e inclinação.** Mouse e analógico direito giram (yaw) e inclinam (pitch); a inclinação é limitada a −1,1–0,25 rad (`entrada-e-controle.md`). *(mouse implementado)*
@@ -90,7 +90,7 @@ Mirar mantém a trava se ela estiver ativa (útil para escanear uma criatura tra
 | IA de criatura | IA → Câmera | lista de criaturas ativas, candidatas à trava no mundo (A1) |
 | HUD de exploração | Câmera → HUD | posição do visor (centro horizontal, 40% da altura) para o retículo (A2) |
 | Percepção e furtividade | — | nenhum dado: a câmera não revela criaturas escondidas (a regra de visibilidade é da Percepção) |
-| Arenas e locais vivos / Regiões | Cenário → Câmera | obstáculos no grupo `fino` (A3) e colisores de cenário |
+| Arenas e cenários vivos / Regiões | Cenário → Câmera | obstáculos no grupo `fino` (A3) e colisores de cenário |
 | Fluxo de cenas | Fluxo → Câmera | modo inicial ao carregar (Explorar ou Luta) |
 
 ## Formulas
@@ -103,7 +103,7 @@ The **seguir_pivo** formula is defined as *(implementado)*:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | k_seguir | float (1/s) | 4–20 | data file | rapidez com que o pivô alcança o personagem (hoje 10) |
-| escala | float | 0,6–1,6 | data file (monstro) | escala do monstro; o explorador usa 1 |
+| escala | float | 0,6–1,6 | data file (criatura) | escala da criatura; o explorador usa 1 |
 | delta | float (s) | — | calculated | tempo do quadro |
 
 **Output Range:** com k = 10, o pivô percorre 63% da distância em 0,1 s e 95% em 0,3 s, independente da taxa de quadros.
@@ -187,7 +187,7 @@ The **posicao_visor** formula is defined as (A2):
 - **If a criatura travada se esconder no capim ou na névoa** (Percepção): conta como "fora de vista"; após 2 s a trava solta. A câmera não marca a posição de uma criatura escondida.
 - **If a criatura travada sair de cena** (a Arisca que passa de 30 m é removida, `ia-de-criatura.md`): a trava solta na hora.
 - **If o jogador soltar Mirar com a trava ativa**: volta ao modo Explorar mantendo a trava.
-- **If o jogador apertar Tab no campo**: a câmera alterna a trava; Tab não abre a Pasta nem o Ecodex no campo (R3; Ecodex = I / Back).
+- **If o jogador apertar Tab no campo**: a câmera alterna a trava; Tab não abre o Acervo nem o Bestiário no campo (R3; Bestiário = I / Back).
 - **If um voador da luta subir alto** (4,6 m): o pivô sobe junto; a inclinação pode precisar olhar para baixo até −1,1 rad. *(INTENT UNKNOWN: hoje não há ajuste de inclinação automático para o voo alto.)*
 - **If o mouse estiver solto** (menu, pausa): a câmera não responde ao mouse.
 

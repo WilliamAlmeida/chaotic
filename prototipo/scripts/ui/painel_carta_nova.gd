@@ -55,7 +55,7 @@ func _exibir() -> void:
 		%Carta.definir("monstro", m)
 	%Especie.text = m.nome if m != null else String(s.especie_id)
 	%Estado.text = "Estado: %s" % ESTADOS_TEXTO.get(s.estado, String(s.estado))
-	%Atributos.text = "Agilidade %d   •   Força %d   •   Mente %d   •   Ânimo %d   •   Energia %d" % [
+	%Atributos.text = "Agilidade %d   •   Força %d   •   Mente %d   •   Coragem %d   •   Vida %d" % [
 		s.agilidade, s.forca, s.mente, s.animo, s.energia]
-	%Contador.text = "Carta %d de %d  •  já está na sua Pasta" % [_indice + 1, _cartas.size()]
+	%Contador.text = "Carta %d de %d  •  já está no seu Acervo" % [_indice + 1, _cartas.size()]
 	%Fechar.text = "Próxima" if _indice + 1 < _cartas.size() else "Fechar"

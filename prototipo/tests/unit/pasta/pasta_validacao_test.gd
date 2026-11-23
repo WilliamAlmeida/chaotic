@@ -126,7 +126,7 @@ func test_montagem_cuja_carta_foi_descartada_e_incompleta_e_nao_sem_monstro() ->
 	var r := Pasta.validar(_montagem(s, _rede().slice(0, 3)), c, _cat)
 	assert_bool(r.tem(M.INCOMPLETA)).is_true()
 	assert_bool(r.tem(M.SEM_MONSTRO)).is_false()
-	assert_str(r.textos()[0]).is_equal("A montagem perdeu o monstro: escolha outro")
+	assert_str(r.textos()[0]).is_equal("A Formação perdeu a criatura: escolha outra")
 	assert_bool(r.pode_abrir_pre_luta()).is_true()
 	assert_bool(r.pode_lutar()).is_false()
 

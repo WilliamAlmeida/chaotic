@@ -81,7 +81,7 @@ static func texto_bonus(p: PoderDados) -> String:
 	var partes := PackedStringArray()
 	for el: String in p.bonus_elemento:
 		if Regras.ELEMENTOS.has(el):
-			partes.append("+%d de dano se o monstro for de %s." % [p.bonus_elemento[el], str(Regras.ELEMENTOS[el]["nome"])])
+			partes.append("+%d de dano se a criatura for de %s." % [p.bonus_elemento[el], str(Regras.ELEMENTOS[el]["nome"])])
 	return " ".join(partes)
 
 

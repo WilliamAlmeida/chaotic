@@ -74,11 +74,11 @@ static func texto(obj: StringName, dispositivo: StringName, e: Dictionary) -> St
 		PROVOCAR:
 			return "Jogue a pedra (%s) para provocar" % tecla(&"provocar", dispositivo)
 		ACOMPANHAR:
-			return "Mantenha na tela: poderes %d/%d" % [int(e.get("registrados", 0)), int(e.get("total", 2))]
+			return "Mantenha na tela: habilidades %d/%d" % [int(e.get("registrados", 0)), int(e.get("total", 2))]
 		VOLTAR_NO:
-			return "Volte ao Nó azul"
+			return "Volte ao Portal azul"
 		ABRIR_PASTA:
-			return "Abra a Pasta"
+			return "Abra o Acervo"
 		DESAFIAR:
 			return "Desafie o %s" % String(e.get("oponente", "Novato"))
 		LIVRE:
@@ -100,13 +100,13 @@ static func dica(obj: StringName, dispositivo: StringName, _e: Dictionary) -> St
 		PROVOCAR:
 			return "Segure %s para ver o arco e solte: nela ou bem perto. A pedra não fere." % provocar
 		ACOMPANHAR:
-			return "Não precisa mirar. Jogue outra pedra (%s) para ela usar o próximo poder." % provocar
+			return "Não precisa mirar. Jogue outra pedra (%s) para ela usar a próxima habilidade." % provocar
 		VOLTAR_NO:
-			return "Siga o feixe azul e aperte %s. Ou escaneie a outra criatura: os poderes dela viram cartas do seu deck." % interagir
+			return "Siga o feixe azul e aperte %s. Ou escaneie a outra criatura: as habilidades dela viram cartas do seu deck." % interagir
 		ABRIR_PASTA:
-			return "Carta nova! Vá até a estação Pasta e aperte %s para montar o deck." % interagir
+			return "Carta nova! Vá até a estação Acervo e aperte %s para montar o deck." % interagir
 		DESAFIAR:
 			return "Vá até a estação Desafiar e aperte %s." % interagir
 		LIVRE:
-			return "Saia pela Saída: poderes de outras espécies viram cartas do seu deck."
+			return "Saia pela Saída: habilidades de outras espécies viram cartas do seu deck."
 	return ""

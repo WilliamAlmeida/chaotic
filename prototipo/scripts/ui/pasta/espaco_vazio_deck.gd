@@ -1,7 +1,7 @@
 class_name EspacoVazioDeck
 extends Control
 ## Espaço vazio do deck (cena espaco_vazio_deck.tscn): retângulo tracejado com "+". Os que faltam para o mínimo
-## aparecem em vermelho, com "Falta um poder"; os demais, discretos, com "Espaço livre".
+## aparecem em vermelho, com "Falta uma habilidade"; os demais, discretos, com "Espaço livre".
 ## Clicar emite `clicado` (a Tela leva o foco para a coleção).
 
 signal clicado
@@ -39,7 +39,7 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-2)
 	draw_style_box(Tema.caixa(Color(0.04, 0.06, 0.09, 0.35), Color(0, 0, 0, 0), 0, 10), r)
 	EstiloPasta.tracejado(self, r.grow(-1), cor, 2.0, 9.0)
-	var texto := "Falta um poder" if obrigatorio else "Espaço livre"
+	var texto := "Falta uma habilidade" if obrigatorio else "Espaço livre"
 	var f := Tema.fonte("texto")
 	var largura := f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 	var x := (size.x - largura - 34.0) / 2.0

@@ -40,7 +40,7 @@ static func desenhar(c: CartaVisual) -> void:
 		Tema.texto(c, Tema.fonte("texto"), Vector2(x, faixa.get_center().y + 6), "Neutro", 16, Tema.TEXTO_SUAVE, -1,
 			HORIZONTAL_ALIGNMENT_LEFT, 3)
 	PartesCarta.caixa_texto(c, Rect2(14, 288, 252, 102), "", loc.descricao + texto_perigos(loc), 5)
-	PartesCarta.rodape(c, "Local", "castelo", cor)
+	PartesCarta.rodape(c, "Cenário", "castelo", cor)
 	if c.selecionada:
 		PartesCarta.fita(c, "Selecionada", cor)
 
@@ -77,6 +77,6 @@ static func verso(c: CartaVisual) -> void:
 	for i in 4:
 		c.draw_polyline(Icones.fechar(Icones.octogono(r.get_center(), 40.0 + i * 28.0)), Color(cor, 0.18 - i * 0.03), 2.0, true)
 	Icones.simbolo_cantico(c, r.get_center() + Vector2(0, -20), 70, cor, "interrogacao", 0.7)
-	Tema.texto(c, Tema.fonte("titulo"), Vector2(14, 330), "Local Sorteado", 22, Tema.OURO_CLARO, c.base.x - 28, HORIZONTAL_ALIGNMENT_CENTER, 4)
-	c.draw_multiline_string(Tema.fonte("texto"), Vector2(30, 360), "O cenário é sorteado entre as cartas de Local no início da luta.",
+	Tema.texto(c, Tema.fonte("titulo"), Vector2(14, 330), "Cenário Sorteado", 22, Tema.OURO_CLARO, c.base.x - 28, HORIZONTAL_ALIGNMENT_CENTER, 4)
+	c.draw_multiline_string(Tema.fonte("texto"), Vector2(30, 360), "O Cenário é sorteado entre as cartas de Cenário no início da luta.",
 		HORIZONTAL_ALIGNMENT_CENTER, c.base.x - 60, 15, 3, Tema.TEXTO_SUAVE)

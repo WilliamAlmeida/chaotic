@@ -95,27 +95,27 @@ script = ExtResource("sc_cenario")
 [node name="central" parent="Cenario/Nos" instance=ExtResource("cn_no")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 9)
 id_no = &"central"
-nome = "Nó da Clareira"
+nome = "Portal da Clareira"
 
 [node name="cinzas" parent="Cenario/Nos" instance=ExtResource("cn_no")]
 transform = Transform3D(-0.9981, 0, 0.0624, 0, 1, 0, -0.0624, 0, -0.9981, 6, 0, -96)
 id_no = &"cinzas"
-nome = "Nó das Cinzas"
+nome = "Portal das Cinzas"
 
 [node name="mares" parent="Cenario/Nos" instance=ExtResource("cn_no")]
 transform = Transform3D(0.9968, 0, -0.0797, 0, 1, 0, 0.0797, 0, 0.9968, -8, 0, 100)
 id_no = &"mares"
-nome = "Nó das Marés"
+nome = "Portal das Marés"
 
 [node name="rocha" parent="Cenario/Nos" instance=ExtResource("cn_no")]
 transform = Transform3D(0.2272, 0, -0.9738, 0, 1, 0, 0.9738, 0, 0.2272, -90, 0, 21)
 id_no = &"rocha"
-nome = "Nó da Rocha"
+nome = "Portal da Rocha"
 
 [node name="dunas" parent="Cenario/Nos" instance=ExtResource("cn_no")]
 transform = Transform3D(-0.0599, 0, 0.9982, 0, 1, 0, -0.9982, 0, -0.0599, 100, 0, -6)
 id_no = &"dunas"
-nome = "Nó das Dunas"
+nome = "Portal das Dunas"
 
 [node name="Navegacao" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")

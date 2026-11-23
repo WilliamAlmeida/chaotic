@@ -71,7 +71,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
 theme_override_fonts/font = ExtResource("4_exo")
 theme_override_font_sizes/font_size = 24
-text = "Teste qualquer monstro, poder e Local. Nada aqui vale vitória nem muda a coleção."
+text = "Teste qualquer criatura, habilidade e Cenário. Nada aqui vale vitória nem muda o seu Acervo."
 
 [node name="Abas" type="HBoxContainer" parent="Margem/Coluna/Cabecalho"]
 layout_mode = 2
@@ -261,12 +261,12 @@ text = "OPÇÕES DA LUTA"
 [node name="TituloAssinaturas" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 layout_mode = 2
 theme_type_variation = &"TituloSecao"
-text = "Assinaturas"
+text = "Habilidades inatas"
 
 [node name="Trocar" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
 unique_name_in_owner = true
 layout_mode = 2
-texto = "Trocar por outros poderes"
+texto = "Trocar por outras habilidades"
 
 [node name="LinhaE" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 layout_mode = 2
@@ -317,7 +317,7 @@ mouse_filter = 2
 [node name="TituloLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 layout_mode = 2
 theme_type_variation = &"TituloSecao"
-text = "Local"
+text = "Cenário"
 
 [node name="GradeLocais" type="GridContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 unique_name_in_owner = true
@@ -332,7 +332,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("5_exob")
 theme_override_font_sizes/font_size = 22
-text = "Local"
+text = "Cenário"
 clip_text = true
 
 [node name="InfoLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
@@ -407,7 +407,7 @@ text = "Interruptores"
 [node name="EnergiaInfinita" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
 unique_name_in_owner = true
 layout_mode = 2
-texto = "Energia infinita"
+texto = "Vida infinita"
 
 [node name="RecargasInstantaneas" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes" instance=ExtResource("9_interruptor")]
 unique_name_in_owner = true
@@ -464,7 +464,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
 theme_override_fonts/font = ExtResource("4_exo")
 theme_override_font_sizes/font_size = 26
-text = "Uma sala cinza com a criatura solta, do jeito que ela aparece no mundo. Chegue perto, veja como ela reage e teste os poderes dela sem risco."
+text = "Uma sala cinza com a criatura solta, do jeito que ela aparece no mundo. Chegue perto, veja como ela reage e teste as habilidades dela sem risco."
 autowrap_mode = 3
 
 [node name="NomeCriatura" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
@@ -486,19 +486,19 @@ autowrap_mode = 3
 layout_mode = 2
 theme_type_variation = &"TituloSecao"
 theme_override_font_sizes/font_size = 24
-text = "Poderes que você força na sala"
+text = "Habilidades que você força na sala"
 
 [node name="PoderMundo1" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo" instance=ExtResource("8_detalhe")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
-texto_vazio = "Esta criatura não tem poder nesta tecla."
+texto_vazio = "Esta criatura não tem habilidade nesta tecla."
 
 [node name="PoderMundo2" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo" instance=ExtResource("8_detalhe")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
-texto_vazio = "Esta criatura não tem poder nesta tecla."
+texto_vazio = "Esta criatura não tem habilidade nesta tecla."
 
 [node name="TituloComo" type="Label" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
 layout_mode = 2
@@ -531,7 +531,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("4_exo")
 theme_override_font_sizes/font_size = 24
-text = "forçam os poderes da criatura, com o aviso normal antes do golpe."
+text = "forçam as habilidades da criatura, com o aviso normal antes do golpe."
 
 [node name="Dica2" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo"]
 layout_mode = 2
@@ -585,7 +585,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("4_exo")
 theme_override_font_sizes/font_size = 24
-text = "O scan funciona na sala, mas a carta não entra na sua coleção."
+text = "O scan funciona na sala, mas a carta não entra no seu Acervo."
 autowrap_mode = 3
 
 [node name="Rodape" type="HBoxContainer" parent="Margem/Coluna"]

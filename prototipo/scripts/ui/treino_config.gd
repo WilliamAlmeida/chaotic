@@ -163,7 +163,7 @@ func alternar_poder(id: StringName) -> bool:
 		config.deck_ids.erase(id)
 		carta_saiu.emit(Dados.poder(id))
 	elif config.deck_ids.size() >= _aj.deck_treino_max:
-		_aviso = "O deck já tem %d poderes. Tire um para pôr outro." % _aj.deck_treino_max
+		_aviso = "O deck já tem %d habilidades. Tire um para pôr outro." % _aj.deck_treino_max
 		atualizar()
 		return false
 	else:
@@ -442,7 +442,7 @@ func _atualizar_local() -> void:
 	for mini in _miniaturas_local:
 		mini.selecionado = mini.local == escolhido
 	var mostrado: LocalDados = _local_em_foco if _local_em_foco != null else escolhido
-	%NomeLocal.text = mostrado.nome if mostrado != null else "Nenhum Local"
+	%NomeLocal.text = mostrado.nome if mostrado != null else "Nenhum Cenário"
 	%InfoLocal.text = _texto_local(mostrado) if mostrado != null else ""
 
 
@@ -470,7 +470,7 @@ func _atualizar_rodape() -> void:
 		texto = motivo()
 		bloqueado = texto != ""
 		if not bloqueado:
-			texto = "%s × %s  ·  %s  ·  %d poderes no deck" % [Dados.monstro(config.monstro_id).nome,
+			texto = "%s × %s  ·  %s  ·  %d habilidades no deck" % [Dados.monstro(config.monstro_id).nome,
 				Dados.monstro(config.oponente_id).nome, Dados.local(config.local_id).nome, config.deck_ids.size()]
 	if bloqueado:
 		cor = COR_ERRO

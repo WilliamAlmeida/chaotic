@@ -5,31 +5,31 @@
 > **Author**: William + Claude (`/design-system`, informado pelo protótipo `prototypes/scan-observacao-concept/`)
 > **Last Updated**: 2026-11-15
 > **Last Verified**: 2026-11-15
-> **Implements Pillar**: Momento Capturado (pilar central); Kit Multiuso (registrar os poderes)
+> **Implements Pillar**: Momento Capturado (pilar central); Kit Multiuso (registrar as habilidades)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 
 ## Summary
 
 Escanear é "tirar a foto" de uma criatura em dois passos: **marcar** (mirar, enquadrar no visor e segurar Escanear
-cerca de 1,2 s) e **acompanhar** (todo poder que ela usar com ela visível na tela é registrado sozinho). Com
-todos os poderes registrados, sai a carta, que guarda o **estado** (ferida / normal / auge) e os **traços**
+cerca de 1,2 s) e **acompanhar** (toda habilidade que ela usar com ela visível na tela é registrada sozinha). Com
+todas as habilidades registradas, sai a carta, que guarda o **estado** (ferida / normal / auge) e os **traços**
 (período e clima) do instante em que o scan terminou. O jogador pode guardar várias cartas da mesma espécie, mas
 só uma delas pode ser levada para cada luta. Validado no protótipo: PROCEED.
 
-> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, Poderes-assinatura, IA de criatura no mundo`
+> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Tempo e clima do mundo, Atributos e estado da criatura, Habilidades inatas, IA de criatura no mundo`
 
 ## Overview
 
 O scan é o verbo central do jogo: é como o jogador consegue cartas. Ele não exige lutar nem acertar um
 instante exato: o jogador **marca** a criatura (mira, enquadra no visor [ ] e segura Escanear até a barra encher)
-e depois **acompanha** — vê a criatura usar cada poder, por conta própria, provocada ou atacando. O que torna
-o scan uma decisão é o **momento**: a carta copia o estado da criatura no instante em que o último poder é
+e depois **acompanha** — vê a criatura usar cada habilidade, por conta própria, provocada ou atacando. O que torna
+o scan uma decisão é o **momento**: a carta copia o estado da criatura no instante em que a última habilidade é
 registrado. Uma criatura ferida rende uma carta fraca; uma no auge (no período e no clima favoritos da espécie,
 R8) rende a melhor carta, ao custo de estar perto dela quando ela está mais perigosa. Provocar acelera o scan; o
 **momento** decide a qualidade da carta (R8). Cada scan gera uma **carta nova**: a coleção pode ter várias da
 mesma espécie (de momentos diferentes), mas **só uma por espécie** vai para a luta. O protótipo mostrou que esse
 formato é fácil de aprender (uma criança de 6 anos aprendeu só com os comandos) e que a versão anterior — ler no
-instante do poder — era impraticável.
+instante da habilidade — era impraticável.
 
 ## Detailed Design
 
@@ -50,69 +50,69 @@ instante do poder — era impraticável.
 4. **Assistência de mira:** mirando e segurando Escanear antes de marcar, com a criatura a até 20° da mira e linha
    de visão, a câmera gira suavemente em direção a ela (Formulas).
 5. Ao encher, a criatura fica **marcada** (texto "MARCADA!" e som). Só uma criatura pode estar marcada por vez;
-   marcar outra solta a anterior (os poderes registrados da anterior se perdem, regra 9).
+   marcar outra solta a anterior (as habilidades registradas da anterior se perdem, regra 9).
 
 **Acompanhar**
 
-6. Com a criatura marcada, cada **anúncio de poder** (`ia-de-criatura.md`, regra 5) é avaliado na hora:
+6. Com a criatura marcada, cada **anúncio de habilidade** (`ia-de-criatura.md`, regra 5) é avaliado na hora:
    - criatura **visível na tela** (dentro do campo da câmera), a até **35 m**, com linha de visão a partir da
-     câmera ou do explorador → o poder é **registrado** ("REGISTRADO: [poder]");
-   - fora disso → não conta ("[poder] fora da tela: não contou").
-   O jogador **não precisa** mirar nem segurar Escanear para acompanhar (A2). Um poder interrompido depois do
-   anúncio **conta**, porque o anúncio foi visto e o poder começou (A3).
-7. **Em Alerta também conta.** Uma criatura que notou o explorador e ataca usa poderes; se estiver marcada e na
+     câmera ou do explorador → a habilidade é **registrada** ("REGISTRADO: [habilidade]");
+   - fora disso → não conta ("[habilidade] fora da tela: não contou").
+   O jogador **não precisa** mirar nem segurar Escanear para acompanhar (A2). Uma habilidade interrompida depois do
+   anúncio **conta**, porque o anúncio foi visto e a habilidade começou (A3).
+7. **Em Alerta também conta.** Uma criatura que notou o explorador e ataca usa habilidades; se estiver marcada e na
    tela, eles são registrados. O jogo avisa isso ao entrar em Alerta.
 8. **Perder a marca:** se o explorador ficar a mais de 35 m da criatura marcada por **5 s** seguidos, a marca se
-   perde (aviso antes, com contagem). Os poderes já registrados **continuam** para aquela criatura.
-9. **O progresso é da criatura, não da espécie.** Os poderes registrados pertencem àquela criatura enquanto ela
+   perde (aviso antes, com contagem). As habilidades já registradas **continuam** para aquela criatura.
+9. **O progresso é da criatura, não da espécie.** As habilidades registradas pertencem àquela criatura enquanto ela
    existir. Se a região for recarregada (ela renasce, `fluxo-de-cenas.md`), se o explorador for derrotado ou se
    outra criatura for marcada, o progresso dela se perde. Exceção: se o scan **termina no mesmo quadro da
    derrota**, a conclusão tem prioridade e a carta fica com o jogador (R12, ver Edge Cases).
 
 **A carta**
 
-10. Quando **todos** os poderes-assinatura da espécie (1 ou 2, lidos de `poderes_assinatura` da espécie;
+10. Quando **todas** as habilidades inatas da espécie (1 ou 2, lidas de `poderes_assinatura` da espécie;
     `poderes-assinatura.md`) estão registrados, o scan **termina** naquele instante e gera uma `ScanDados`
     (`dados-de-cartas.md`) com:
     - o **estado** da criatura naquele instante (ferida / normal / auge; `ia-de-criatura.md`). O auge é
       `indice_momento = 2` (período e clima favoritos); a fúria **não** dá auge, só muda o comportamento (R8);
     - os **atributos capturados** = atributos da espécie × fator do estado (Formulas), já calculados;
     - os **traços**: período e clima vigentes, e a região (`tempo-e-clima.md`, regra 11);
-    - se o estado for **ferida**, o traço **"Calejada"**: na luta, o Teste de Ânimo dessa carta nunca dá o
+    - se o estado for **ferida**, o traço **"Calejada"**: na luta, o Teste de Coragem dessa carta nunca dá o
       resultado ruim (falhar = neutro; `atributos-e-estado.md`). É uma carta mais fraca, mas boa de virada (R8);
-    - os poderes registrados entram em `poderes_registrados` do jogador (para o deck e os ecos;
+    - as habilidades registradas entram em `poderes_registrados` do jogador (para o deck e os ecos;
       `poderes-assinatura.md`).
-    O estado e os traços são lidos **no fim do quadro** em que o último poder é registrado, para virem sempre do
+    O estado e os traços são lidos **no fim do quadro** em que a última habilidade é registrada, para virem sempre do
     mesmo instante (R11, ver Edge Cases).
 11. **Várias na coleção, uma na luta** (decisão de 2026-11-15, corrigida pelo usuário). Cada scan concluído gera
     uma **carta nova** e a guarda na coleção, mesmo que já exista outra da mesma espécie; a tela da carta nova mostra a
-    **comparação** com a melhor carta que o jogador já tem daquela espécie. Na **Pasta**, só **uma carta por espécie**
+    **comparação** com a melhor carta que o jogador já tem daquela espécie. No **Acervo**, só **uma carta por espécie**
     pode ser escolhida para a luta (hoje a luta é 1 contra 1; a regra importa quando houver equipe/tabuleiro). Não há
     limite de cartas por espécie na coleção; o jogador pode **descartar** cartas (com confirmação; A6).
-12. **Primeira carta da espécie** também registra a espécie no **Ecodex** (Vertical Slice).
+12. **Primeira carta da espécie** também registra a espécie no **Bestiário** (Vertical Slice).
 
 **Na luta** (decisões de 2026-11-15)
 
 13. **A carta guarda o número.** Os atributos capturados já embutem o estado. Na luta, o lutador começa **neutro em
-    relação à própria carta** (sem novo ±10%); só o **Teste de Ânimo** muda o lutador durante a luta, com os
-    resultados **"inspirado" (+10%)** e **"abalado" (−10%)** (`atributos-e-estado.md`; A3). Os nomes
+    relação à própria carta** (sem novo ±10%); só o **Teste de Coragem** muda o lutador durante a luta, com os
+    resultados **"inspirada" (+10%)** e **"abalada" (−10%)** (`atributos-e-estado.md`; A3). Os nomes
     ferida/normal/auge ficam só para o estado capturado na carta. Não há penalidade dobrada.
-14. **Bônus de traço.** Se **algum** traço da carta (período ou clima) combina com o **estado inicial do Local** da
+14. **Bônus de traço.** Se **algum** traço da carta (período ou clima) combina com o **estado inicial do Cenário** da
     luta (mesmo período ou mesmo clima), o lutador ganha **+10%** nos atributos naquela luta (R14). Não acumula:
     dois traços combinando continuam dando +10%. Regras:
     - o bônus é **avaliado uma vez, no início da luta**, e fica **fixo** durante toda a luta, mesmo que os estados
-      por round mudem o clima da arena (R14);
-    - um Local **sem traços declarados** (como a Central da Rede) **nunca** dá bônus de traço (R14);
-    - o Local da luta é **sorteado** entre a carta de Local do jogador e a do oponente (R7), então o traço **não é
+      por rodada mudem o clima da arena (R14);
+    - um Cenário **sem traços declarados** (como o Santuário) **nunca** dá bônus de traço (R14);
+    - o Cenário da luta é **sorteado** entre a carta de Cenário do jogador e a do oponente (R7), então o traço **não é
       garantido** (R8);
-    - o bônus de traço e o Teste de Ânimo **somam** e têm **teto conjunto de +10%** (`bonus_luta_max = 0,10`; R8;
+    - o bônus de traço e o Teste de Coragem **somam** e têm **teto conjunto de +10%** (`bonus_luta_max = 0,10`; R8;
       dono: `atributos-e-estado.md`);
-    - o traço Calejada não combina com Local (só período e clima contam).
+    - o traço Calejada não combina com Cenário (só período e clima contam).
 
-**Locais e itens** (Vertical Slice)
+**Cenários e itens** (Vertical Slice)
 
-15. **Scan de local:** em pontos marcados da região (mirantes, ruínas), mirar e segurar Escanear **3 s** registra a
-    carta de Local com o período e o clima do instante (a arena começa nesse estado; `tempo-e-clima.md`, regra 12).
+15. **Scan de Cenário:** em pontos marcados da região (mirantes, ruínas), mirar e segurar Escanear **3 s** registra a
+    carta de Cenário com o período e o clima do instante (a arena começa nesse estado; `tempo-e-clima.md`, regra 12).
 16. **Scan de item:** itens/equipamentos encontrados no mundo são registrados mirando e segurando Escanear **1,2 s**
     sobre eles (sem acompanhamento; itens não têm momento no MVP).
 
@@ -122,25 +122,25 @@ instante do poder — era impraticável.
 |---|---|---|
 | Não marcada | Início; marca perdida; outra marcada | Barra de marcação enche |
 | Marcando | Mirar e segurar Escanear com a criatura no visor (A2) | Barra enche (→ Marcada); soltar Escanear ou a mira, ou perder o enquadramento (barra esvazia devagar, A2) |
-| Marcada | Barra cheia | Todos os poderes registrados (→ Concluída); > 35 m por 5 s (→ Não marcada, poderes mantidos); renasceu / derrota / outra marcada (→ Não marcada, poderes perdidos; se o scan concluir no quadro da derrota, → Concluída, R12) |
-| Concluída | Último poder registrado | Carta gerada com estado e traços lidos no fim do quadro (R11), e comparação, se houver carta da espécie; painel adiado até o Salão se houve derrota no mesmo quadro (R12) |
+| Marcada | Barra cheia | Todas as habilidades registradas (→ Concluída); > 35 m por 5 s (→ Não marcada, habilidades mantidas); renasceu / derrota / outra marcada (→ Não marcada, habilidades perdidas; se o scan concluir no quadro da derrota, → Concluída, R12) |
+| Concluída | Última habilidade registrada | Carta gerada com estado e traços lidos no fim do quadro (R11), e comparação, se houver carta da espécie; painel adiado até o Salão se houve derrota no mesmo quadro (R12) |
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| IA de criatura no mundo | IA → Scan | anúncio de poder (qual poder, instante); estado atual da criatura (recalculado no próprio sinal de virada de período, R11) |
+| IA de criatura no mundo | IA → Scan | anúncio de habilidade (qual habilidade, instante); estado atual da criatura (recalculado no próprio sinal de virada de período, R11) |
 | Tempo e clima | → Scan | período e clima no instante da conclusão, lidos no fim do quadro (R11) |
 | Câmera em 3ª pessoa | ↔ Scan | raio da mira (visor a 40%), campo de visão (na tela), assistência de mira |
 | Entrada e controle | → Scan | Mirar (botão direito / LT) e Escanear (botão esquerdo / RT), Escanear só enquanto mira (A2) |
 | Percepção e furtividade | → Scan (usa) | nada bloqueia o scan; Alerta só muda o aviso (A1) |
 | Dados de cartas | Scan → Dados | cria `ScanDados` (estado, atributos, traços, Calejada); adiciona `poderes_registrados` |
-| Poderes-assinatura | ↔ Scan | Poderes → Scan: `poderes_assinatura` da espécie (A1); Scan → Poderes: poderes registrados disponíveis para deck e ecos |
-| Combate na Rede | Scan → Combate (usa, via Atributos) | atributos capturados; bônus de traço avaliado no início da luta pelo estado inicial do Local (R14) |
-| Pasta | Scan → Pasta | carta nova (selo "NOVA", R12) / comparação |
+| Habilidades inatas | ↔ Scan | Habilidades → Scan: `poderes_assinatura` da espécie (A1); Scan → Habilidades: habilidades registradas disponíveis para deck e ecos |
+| Combate na Rede | Scan → Combate (usa, via Atributos) | atributos capturados; bônus de traço avaliado no início da luta pelo estado inicial do Cenário (R14) |
+| Acervo | Scan → Acervo | carta nova (selo "NOVA", R12) / comparação |
 | Fluxo de cenas | Fluxo → Scan | recarga da região e derrota (progresso perdido); chegada ao Salão (painel de carta nova adiado, R12) |
-| Ecodex (VS) | Scan → Ecodex | espécie registrada |
-| HUD de exploração | Scan → HUD | barra (visor e topo), segmentos [Marca][Poder 1][Poder 2], status, textos, painel de carta nova |
+| Bestiário (VS) | Scan → Bestiário | espécie registrada |
+| HUD de exploração | Scan → HUD | barra (visor e topo), segmentos [Marca][Habilidade 1][Habilidade 2], status, textos, painel de carta nova |
 
 ## Formulas
 
@@ -178,7 +178,7 @@ The **assistencia_mira** formula is defined as:
 
 The **atributo_capturado** formula is defined as:
 
-`atributo_capturado = min(100, round(atributo_especie × fator_estado))`; a Energia usa a mesma regra sem o teto de 100
+`atributo_capturado = min(100, round(atributo_especie × fator_estado))`; a Vida usa a mesma regra sem o teto de 100
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -186,12 +186,12 @@ The **atributo_capturado** formula is defined as:
 | atributo_especie | int | 0–100 | data file (`MonstroDados`) | valor de base da espécie |
 | fator_estado | float | 0,7 / 1,0 / 1,1 | data file (constantes registradas) | ferida / normal / auge (auge = 1,1 fixo, A3) |
 
-**Output Range:** 0 a 100 (Energia sem teto). A diferença entre a pior e a melhor carta de uma espécie é ~57% (0,7 → 1,1).
+**Output Range:** 0 a 100 (Vida sem teto). A diferença entre a pior e a melhor carta de uma espécie é ~57% (0,7 → 1,1).
 **Example:** Brasaurio Agilidade 70: ferida 49, normal 70, auge 77.
 
 ---
 
-The **bonus_luta** formula (traço + Teste de Ânimo, R8) is defined as:
+The **bonus_luta** formula (traço + Teste de Coragem, R8) is defined as:
 
 `bonus_luta = min(bonus_luta_max, bonus_traco_ativo + bonus_animo)` e `atributo_na_luta = atributo_capturado × (1 + bonus_luta)`
 
@@ -199,14 +199,14 @@ The **bonus_luta** formula (traço + Teste de Ânimo, R8) is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | bonus_traco | float | 0–0,2 | data file (constante registrada) | +0,10 |
-| bonus_traco_ativo | float | 0 ou bonus_traco | calculated (uma vez, no início da luta) | `bonus_traco` se algum traço de período ou clima combina com o estado inicial do Local; 0 se não combina ou se o Local não tem traços (R14) |
-| bonus_animo | float | −0,10 / 0 / +0,10 | `atributos-e-estado.md` | abalado / neutro / inspirado (A3); com a Calejada, nunca −0,10 (R8) |
-| bonus_luta_max | float | 0,10 | data file (constante registrada, dona: `atributos-e-estado.md`) | teto conjunto de traço + Teste de Ânimo (R8) |
+| bonus_traco_ativo | float | 0 ou bonus_traco | calculated (uma vez, no início da luta) | `bonus_traco` se algum traço de período ou clima combina com o estado inicial do Cenário; 0 se não combina ou se o Cenário não tem traços (R14) |
+| bonus_animo | float | −0,10 / 0 / +0,10 | `atributos-e-estado.md` | abalada / neutra / inspirada (A3); com a Calejada, nunca −0,10 (R8) |
+| bonus_luta_max | float | 0,10 | data file (constante registrada, dona: `atributos-e-estado.md`) | teto conjunto de traço + Teste de Coragem (R8) |
 
 **Output Range:** `bonus_luta` de −0,10 a +0,10, ou seja ×0,9 a ×1,1 sobre a carta. Em relação à espécie (R8): o
-teto é **auge com traço = ×1,21** (1,1 × 1,1); a ferida abalada daria ×0,63 (0,7 × 0,9), mas a Calejada impede o
-abalado na ferida, que fica em ×0,7.
-**Example:** carta de auge, noturna (Agilidade 77) num Local que começa à noite → 84,7. Se ela também ficar
+teto é **auge com traço = ×1,21** (1,1 × 1,1); a ferida abalada daria ×0,63 (0,7 × 0,9), mas a Calejada impede que a ferida
+fique abalada, e ela fica em ×0,7.
+**Example:** carta de auge, noturna (Agilidade 77) num Cenário que começa à noite → 84,7. Se ela também ficar
 inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 
 > **Lente de sistemas (lean, Section D):** limites conferidos. `tempo_marcar` 0 marcaria na hora (fora da faixa
@@ -216,56 +216,56 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 
 ## Edge Cases
 
-- **If a criatura usar um poder durante a marcação (antes de a barra encher)**: não conta (ainda não está marcada).
+- **If a criatura usar uma habilidade durante a marcação (antes de a barra encher)**: não conta (ainda não está marcada).
   O texto diz "Marque a criatura para registrar".
-- **If a criatura usar o mesmo poder duas vezes**: a segunda é ignorada ("já registrado").
-- **If o poder for interrompido depois do anúncio**: conta para o scan, porque o anúncio foi visto e o poder
+- **If a criatura usar a mesma habilidade duas vezes**: a segunda é ignorada ("já registrada").
+- **If a habilidade for interrompida depois do anúncio**: conta para o scan, porque o anúncio foi visto e a habilidade
   começou (A3).
 - **If o jogador soltar a mira com a criatura já marcada**: a marca continua; acompanhar não exige mirar (A2).
 - **If o jogador apertar Escanear sem mirar**: nada acontece; Escanear só funciona enquanto mira (A2).
-- **If o último poder for registrado no mesmo quadro de uma virada de período**: a ordem no quadro é fixa (R11):
+- **If a última habilidade for registrada no mesmo quadro de uma virada de período**: a ordem no quadro é fixa (R11):
   1. o Tempo e clima emite o sinal de virada;
   2. a IA de criatura recalcula o estado **no próprio sinal** (não espera o tick de 10 Hz);
   3. o Scan lê o estado e os traços **no fim do quadro**.
   A carta grava o período **novo** e o estado recalculado, vindos do mesmo instante.
-- **If o estado mudar entre o 1º e o último poder** (ex.: o clima vira para o favorito e ela entra no auge): vale o
-  estado no instante do **último** poder (regra 10).
+- **If o estado mudar entre a 1ª e a última habilidade** (ex.: o clima vira para o favorito e ela entra no auge): vale o
+  estado no instante da **última** habilidade (regra 10).
 - **If a criatura estiver enfurecida quando o scan termina**: a fúria não dá auge (R8); o estado da carta segue o
-  `indice_momento`. A fúria só faz a criatura reagir mais rápido e usar poderes com mais frequência, o que acelera o
+  `indice_momento`. A fúria só faz a criatura reagir mais rápido e usar habilidades com mais frequência, o que acelera o
   scan.
 - **If o explorador for derrotado com a criatura marcada**: o progresso dela se perde (regra 9).
 - **If o scan terminar no mesmo quadro da derrota**: a conclusão tem prioridade e a carta fica com o jogador (R12).
-  O painel de carta nova fica adiado e aparece **ao chegar ao Salão**; a carta também ganha o selo "NOVA" na Pasta.
+  O painel de carta nova fica adiado e aparece **ao chegar ao Salão**; a carta também ganha o selo "NOVA" no Acervo.
 - **If o scan terminar com a criatura ferida**: a carta sai com o traço Calejada (regra 10; R8).
-- **If o jogador tentar levar duas cartas da mesma espécie para uma luta em equipe**: a Pasta recusa e explica (uma por espécie por luta).
-- **If o jogador descartar a única carta de uma espécie**: pede confirmação (A6); os poderes registrados continuam
-  na coleção; a espécie continua no Ecodex.
-- **If a espécie tiver só 1 poder**: o scan termina no primeiro poder registrado após a marcação.
-- **If a criatura estiver dormindo**: pode ser marcada, mas não usa poderes até acordar (`ia-de-criatura.md`).
+- **If o jogador tentar levar duas cartas da mesma espécie para uma luta em equipe**: o Acervo recusa e explica (uma por espécie por luta).
+- **If o jogador descartar a única carta de uma espécie**: pede confirmação (A6); as habilidades registradas continuam
+  na coleção; a espécie continua no Bestiário.
+- **If a espécie tiver só 1 habilidade**: o scan termina na primeira habilidade registrada após a marcação.
+- **If a criatura estiver dormindo**: pode ser marcada, mas não usa habilidades até acordar (`ia-de-criatura.md`).
 - **If o jogador marcar uma criatura e entrar no Salão**: a região é descarregada; progresso perdido (regra 9).
 - **If a criatura estiver escondida no capim**: pode ser marcada se estiver no visor com linha de visão; a
   Câmera/Percepção não revelam a posição dela.
-- **If a carta tiver traço "noite" e o Local começar à noite com chuva e o traço "chuva" também combinar**: +10%
+- **If a carta tiver traço "noite" e o Cenário começar à noite com chuva e o traço "chuva" também combinar**: +10%
   (não acumula, regra 14).
-- **If os estados por round mudarem o clima da arena** (ex.: o Local começa limpo e chove no round 2): o bônus de
-  traço não muda; ele foi avaliado no início da luta pelo estado inicial do Local (R14).
-- **If a luta for na Central da Rede (ou em outro Local sem traços declarados)**: nunca há bônus de traço (R14).
-- **If a carta tiver bônus de traço e o Teste de Ânimo der inspirado**: o total fica em +10% (teto conjunto, R8).
+- **If os estados por rodada mudarem o clima da arena** (ex.: o Cenário começa limpo e chove na rodada 2): o bônus de
+  traço não muda; ele foi avaliado no início da luta pelo estado inicial do Cenário (R14).
+- **If a luta for no Santuário (ou em outro Cenário sem traços declarados)**: nunca há bônus de traço (R14).
+- **If a carta tiver bônus de traço e o Teste de Coragem der inspirada**: o total fica em +10% (teto conjunto, R8).
 
 ## Dependencies
 
 - **Depende de**: Dados de cartas e catálogo (dura), Tempo e clima (dura), Atributos e estado (dura),
-  Poderes-assinatura (dura: o Scan lê `poderes_assinatura` da espécie; A1), IA de criatura no mundo (dura).
+  Habilidades inatas (dura: o Scan lê `poderes_assinatura` da espécie; A1), IA de criatura no mundo (dura).
   Usa: Câmera (mira e visibilidade), Entrada (Mirar e Escanear), Percepção (aviso de Alerta; A1).
-- **Dependem deste**: Pasta (dura), HUD de exploração (dura), Ecodex (VS, dura), Salvar e carregar (VS),
+- **Dependem deste**: Acervo (dura), HUD de exploração (dura), Bestiário (VS, dura), Salvar e carregar (VS),
   Onboarding (VS). **Usa este**: Combate na Rede (atributos capturados via Atributos, bônus de traço; A1).
-  Poderes-assinatura não é dependente do Scan: é o Scan que depende dele (A1).
+  Habilidades inatas não é dependente do Scan: é o Scan que depende dele (A1).
 - **Mudanças em outros GDDs feitas junto com este**:
   - `dados-de-cartas.md`: `fator_estado` 0,7 / 1,0 / 1,1 deixa de ser proposta; várias cartas por espécie na
     coleção, **uma por espécie por luta**.
-  - `atributos-e-estado.md`: o lutador começa **neutro** em relação à carta; só o Teste de Ânimo (inspirado /
-    abalado, A3) muda o lutador na luta; bônus de traço +10% com teto conjunto (R8); traço Calejada (R8).
-  - `ia-de-criatura.md`: poder espontâneo a cada **20–35 s** (protótipo).
+  - `atributos-e-estado.md`: o lutador começa **neutro** em relação à carta; só o Teste de Coragem (inspirada /
+    abalada, A3) muda o lutador na luta; bônus de traço +10% com teto conjunto (R8); traço Calejada (R8).
+  - `ia-de-criatura.md`: habilidade espontânea a cada **20–35 s** (protótipo).
   - `camera-terceira-pessoa.md`: obstáculos **transparentes**; só o terreno empurra a câmera (protótipo).
 
 ## Visual/Audio Requirements
@@ -274,7 +274,7 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 
 - **Visor [ ]** de quatro cantos com contorno escuro; branco sem alvo, **verde** com a criatura enquadrada ou
   marcada; barra de marcação logo abaixo dele.
-- "MARCADA!" e "REGISTRADO: [poder]" sobre a criatura, com som distinto para cada um; som curto de falha para
+- "MARCADA!" e "REGISTRADO: [habilidade]" sobre a criatura, com som distinto para cada um; som curto de falha para
   "fora da tela".
 - A carta nova aparece com o **estado em destaque** (ferida apagada, auge com brilho) e os ícones dos traços; a
   carta ferida mostra o ícone do traço **Calejada** (R8).
@@ -291,11 +291,11 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 
 ## UI Requirements
 
-- HUD: segmentos **[Marca] [Poder 1] [Poder 2]**, barra no topo e no visor, linha de status ("Marcada e na tela:
-  falta ver 1 poder. Provoque!", "fora da tela", "longe demais: volte em 4 s").
-- Tela da carta nova com a comparação; na Pasta, aviso de "uma por espécie por luta".
+- HUD: segmentos **[Marca] [Habilidade 1] [Habilidade 2]**, barra no topo e no visor, linha de status ("Marcada e na tela:
+  falta ver 1 habilidade. Provoque!", "fora da tela", "longe demais: volte em 4 s").
+- Tela da carta nova com a comparação; no Acervo, aviso de "uma por espécie por luta".
 - Se o scan terminou no quadro da derrota, o painel de carta nova aparece ao chegar ao Salão, e a carta tem o selo
-  "NOVA" na Pasta (R12).
+  "NOVA" no Acervo (R12).
 
 > **📌 UX Flag — Scan por observação**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -309,14 +309,14 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 | `prototypes/scan-observacao-concept/REPORT.md` | Validação (PROCEED), valores 1,2 s / 12° / 20° / 30 m / 35 m |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R5, R7, R8, R11, R12, R14, A1, A2, A3, A6 citadas no texto |
 | `design/gdd/dados-de-cartas.md` | `ScanDados`, `fator_estado` (auge 1,1 fixo), uma carta por espécie por luta |
-| `design/gdd/ia-de-criatura.md` | Anúncio de 0,6 s; estados; auge = índice 2, fúria só muda comportamento (R8); recálculo no sinal de virada (R11); poder espontâneo 20–35 s |
-| `design/gdd/tempo-e-clima.md` | Traços período/clima; ordem no quadro da virada (R11); estado inicial do Local (R14) |
-| `design/gdd/atributos-e-estado.md` | Luta começa neutra; Teste de Ânimo inspirado/abalado (A3); teto conjunto +10% e Calejada (R8) |
-| `design/gdd/poderes-assinatura.md` | `poderes_assinatura` da espécie (A1); poderes registrados viram deck e ecos |
+| `design/gdd/ia-de-criatura.md` | Anúncio de 0,6 s; estados; auge = índice 2, fúria só muda comportamento (R8); recálculo no sinal de virada (R11); habilidade espontânea 20–35 s |
+| `design/gdd/tempo-e-clima.md` | Traços período/clima; ordem no quadro da virada (R11); estado inicial do Cenário (R14) |
+| `design/gdd/atributos-e-estado.md` | Luta começa neutra; Teste de Coragem inspirada/abalada (A3); teto conjunto +10% e Calejada (R8) |
+| `design/gdd/poderes-assinatura.md` | `poderes_assinatura` da espécie (A1); habilidades registradas viram deck e ecos |
 | `design/gdd/camera-terceira-pessoa.md` | Visor a 40% da altura (A2); transparência |
 | `design/gdd/entrada-e-controle.md` | Mirar (botão direito / LT) e Escanear (botão esquerdo / RT) (A2); MVP só PC (R5) |
-| `design/gdd/fluxo-de-cenas.md` | Derrota, recarga da região, painel adiado no Salão (R12); Local sorteado (R7) |
-| `design/gdd/arenas-e-locais-vivos.md` | Estado inicial do Local; estados por round (R14) |
+| `design/gdd/fluxo-de-cenas.md` | Derrota, recarga da região, painel adiado no Salão (R12); Cenário sorteado (R7) |
+| `design/gdd/arenas-e-locais-vivos.md` | Estado inicial do Cenário; estados por rodada (R14) |
 | `design/gdd/pasta.md` | Uma carta por espécie por luta; selo "NOVA" (R12); descarte com confirmação (A6) |
 | `design/gdd/game-concept.md` | Pilar *Momento Capturado* |
 
@@ -327,21 +327,21 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 1. **GIVEN** a criatura a 20 m no visor com linha de visão, **WHEN** o jogador mira e segura Escanear 1,2 s, **THEN** ela fica marcada.
 2. **GIVEN** a barra em 0,67, **WHEN** a criatura sai do visor (ou o jogador solta a mira) por 0,4 s, **THEN** a barra cai para 0,47 (±0,02) e volta a encher ao reenquadrar mirando (A2).
 3. **GIVEN** a criatura a 35 m no visor, **WHEN** o jogador mira e segura Escanear, **THEN** a barra não enche (alcance de marcar 30 m).
-4. **GIVEN** a criatura marcada e visível na tela a 20 m, **WHEN** ela anuncia um poder, **THEN** o poder é registrado, mesmo sem mirar nem segurar Escanear.
-5. **GIVEN** a criatura marcada fora do campo da câmera, **WHEN** ela anuncia um poder, **THEN** não é registrado e aparece "fora da tela".
-6. **GIVEN** a criatura marcada e em Alerta atacando, **WHEN** usa um poder na tela, **THEN** é registrado.
-7. **GIVEN** a criatura marcada e o explorador a 40 m, **WHEN** passam 5 s, **THEN** a marca se perde e os poderes registrados continuam.
-8. **GIVEN** uma espécie de 2 poderes com Agilidade 70 no auge, **WHEN** o 2º poder é registrado, **THEN** a carta tem Agilidade 77, estado auge e os traços do instante.
-9. **GIVEN** o jogador já com uma carta normal da espécie, **WHEN** conclui um scan no auge, **THEN** fica com as duas cartas na coleção e vê a comparação; na Pasta, só uma delas pode ser escolhida para a luta.
-10. **GIVEN** um jogador que nunca jogou, **WHEN** recebe só a explicação dos comandos, **THEN** completa um scan de 2 poderes (meta do protótipo: aprendido rapidamente, inclusive por uma criança).
+4. **GIVEN** a criatura marcada e visível na tela a 20 m, **WHEN** ela anuncia uma habilidade, **THEN** a habilidade é registrada, mesmo sem mirar nem segurar Escanear.
+5. **GIVEN** a criatura marcada fora do campo da câmera, **WHEN** ela anuncia uma habilidade, **THEN** não é registrada e aparece "fora da tela".
+6. **GIVEN** a criatura marcada e em Alerta atacando, **WHEN** usa uma habilidade na tela, **THEN** é registrada.
+7. **GIVEN** a criatura marcada e o explorador a 40 m, **WHEN** passam 5 s, **THEN** a marca se perde e as habilidades registradas continuam.
+8. **GIVEN** uma espécie de 2 habilidades com Agilidade 70 no auge, **WHEN** a 2ª habilidade é registrada, **THEN** a carta tem Agilidade 77, estado auge e os traços do instante.
+9. **GIVEN** o jogador já com uma carta normal da espécie, **WHEN** conclui um scan no auge, **THEN** fica com as duas cartas na coleção e vê a comparação; no Acervo, só uma delas pode ser escolhida para a luta.
+10. **GIVEN** um jogador que nunca jogou, **WHEN** recebe só a explicação dos comandos, **THEN** completa um scan de 2 habilidades (meta do protótipo: aprendido rapidamente, inclusive por uma criança).
 11. **GIVEN** a criatura andando, **WHEN** o jogador marca com mouse ou controle, mirando e girando a câmera enquanto segura Escanear, **THEN** consegue encher a barra (assistência ativa) (R5).
-12. **(interação) GIVEN** uma carta noturna e um Local cujo estado inicial é noite, **WHEN** a luta começa, **THEN** os atributos do lutador são os capturados × 1,1.
+12. **(interação) GIVEN** uma carta noturna e um Cenário cujo estado inicial é noite, **WHEN** a luta começa, **THEN** os atributos do lutador são os capturados × 1,1.
 13. **GIVEN** a criatura no visor a 20 m, **WHEN** o jogador segura Escanear sem mirar, **THEN** a barra não enche (A2).
-14. **(interação) GIVEN** uma criatura marcada com 1 poder faltando, de espécie com período favorito noite e clima favorito chuva, numa região cujo único clima com peso > 0 é chuva, **WHEN** o último poder é registrado no mesmo quadro da virada para a noite, **THEN** a carta tem traço noite e estado auge (R11).
-15. **(interação) GIVEN** uma criatura marcada com 1 poder faltando, **WHEN** o último poder é registrado no mesmo quadro da derrota do explorador, **THEN** a carta está na coleção com o selo "NOVA" e o painel de carta nova aparece ao chegar ao Salão (R12).
-16. **GIVEN** uma luta com bônus de traço ativo (Local começa limpo, carta com traço limpo), **WHEN** o round 2 muda o clima da arena para chuva, **THEN** o bônus de +10% continua; **e GIVEN** uma luta na Central da Rede, **THEN** nenhuma carta recebe bônus de traço (R14).
-17. **GIVEN** uma carta com bônus de traço ativo, **WHEN** o Teste de Ânimo dá inspirado, **THEN** os atributos ficam em capturados × 1,1, não × 1,2 (R8).
-18. **GIVEN** uma criatura ferida marcada com 1 poder faltando, **WHEN** o último poder é registrado, **THEN** a carta tem estado ferida e o traço Calejada (R8).
+14. **(interação) GIVEN** uma criatura marcada com 1 habilidade faltando, de espécie com período favorito noite e clima favorito chuva, numa região cujo único clima com peso > 0 é chuva, **WHEN** a última habilidade é registrada no mesmo quadro da virada para a noite, **THEN** a carta tem traço noite e estado auge (R11).
+15. **(interação) GIVEN** uma criatura marcada com 1 habilidade faltando, **WHEN** a última habilidade é registrada no mesmo quadro da derrota do explorador, **THEN** a carta está na coleção com o selo "NOVA" e o painel de carta nova aparece ao chegar ao Salão (R12).
+16. **GIVEN** uma luta com bônus de traço ativo (Cenário começa limpo, carta com traço limpo), **WHEN** a rodada 2 muda o clima da arena para chuva, **THEN** o bônus de +10% continua; **e GIVEN** uma luta no Santuário, **THEN** nenhuma carta recebe bônus de traço (R14).
+17. **GIVEN** uma carta com bônus de traço ativo, **WHEN** o Teste de Coragem dá inspirada, **THEN** os atributos ficam em capturados × 1,1, não × 1,2 (R8).
+18. **GIVEN** uma criatura ferida marcada com 1 habilidade faltando, **WHEN** a última habilidade é registrada, **THEN** a carta tem estado ferida e o traço Calejada (R8).
 19. **GIVEN** uma criatura enfurecida com `indice_momento` = 1, **WHEN** o scan termina, **THEN** a carta tem estado normal, não auge (R8).
 
 ## Open Questions
@@ -349,5 +349,5 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 | Pergunta | Dono | Resolver até |
 |---|---|---|
 | A motivação de buscar o auge funciona quando a carta tem uso na luta? (não avaliada no protótipo) | Vertical slice | Vertical Slice |
-| Scan de local e de item: tempos (3 s / 1,2 s) e onde ficam os pontos | GDD de Progressão de regiões / level design | Vertical Slice |
+| Scan de Cenário e de item: tempos (3 s / 1,2 s) e onde ficam os pontos | GDD de Progressão de regiões / level design | Vertical Slice |
 | Itens deveriam ter "momento" (estado) também? | William | Vertical Slice |

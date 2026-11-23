@@ -52,7 +52,7 @@ func _montar_segmentos(total: int) -> void:
 	_segmentos.clear()
 	var nomes: Array[String] = ["Marca"]
 	for i in total:
-		nomes.append("Poder %d" % (i + 1))
+		nomes.append("Habilidade %d" % (i + 1))
 	for n in nomes:
 		var l := Label.new()
 		l.text = n
@@ -113,7 +113,7 @@ func _ao_marcar(c: Criatura, total: int) -> void:
 	_segmentos[0].text = "MARCADA"
 	_cor_barra(Tema.VERDE_ATIVO)
 	barra.value = 0.0
-	status.text = "MARCADA! Acompanhe os poderes de %s na tela (não precisa mirar)" % _nome_especie
+	status.text = "MARCADA! Acompanhe as habilidades de %s na tela (não precisa mirar)" % _nome_especie
 
 
 func _ao_registrar(poder: PoderDados, registrados: int, total: int) -> void:
@@ -142,7 +142,7 @@ func _ao_contar_perda(restante: float) -> void:
 func _ao_perder_marca(_c: Criatura) -> void:
 	_pintar(_segmentos[0], COR_APAGADO, Tema.TEXTO_SUAVE)
 	_segmentos[0].text = "Marca"
-	status.text = "Marca perdida (os poderes registrados continuam)"
+	status.text = "Marca perdida (as habilidades registradas continuam)"
 
 
 func _ao_concluir(scan: ScanDados) -> void:

@@ -25,16 +25,16 @@ const NOMES_COMPORTAMENTO: Array[String] = ["Boneco parado", "Boneco que só esq
 ## "" se dá para entrar; senão, o motivo em texto para a tela.
 func validar(aj: AjustesFluxo) -> String:
 	if Dados.monstro(monstro_id) == null:
-		return "Escolha o seu monstro."
+		return "Escolha a sua criatura."
 	if Dados.monstro(oponente_id) == null:
-		return "Escolha o monstro do oponente."
+		return "Escolha a criatura do oponente."
 	if Dados.local(local_id) == null:
-		return "Escolha um Local."
+		return "Escolha um Cenário."
 	var n: int = poderes_do_deck().size()
 	if n < aj.deck_treino_min or n > aj.deck_treino_max:
-		return "O deck precisa de %d a %d poderes (tem %d)." % [aj.deck_treino_min, aj.deck_treino_max, n]
+		return "O deck precisa de %d a %d habilidades (tem %d)." % [aj.deck_treino_min, aj.deck_treino_max, n]
 	if trocar_assinaturas and assinaturas_trocadas().is_empty():
-		return "Escolha ao menos uma assinatura para trocar."
+		return "Escolha ao menos uma habilidade inata para trocar."
 	return ""
 
 

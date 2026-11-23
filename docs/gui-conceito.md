@@ -34,7 +34,7 @@ No código: `prototipo/scripts/ui/tema.gd` e `prototipo/data/faccoes.json`.
 
 | Componente | Tamanho |
 |---|---|
-| Carta retrato (Monstro, Equipamento, Cântico, Local) | 280 × 420 |
+| Carta retrato (Criatura, Equipamento, Cântico, Cenário) | 280 × 420 |
 | Carta de Ataque | 240 × 300 (exibida a 180 × 225 no deck e 200 × 250 na mão) |
 | Borda principal | 4–5 px, cantos de 16 px |
 | Margem externa das telas | 32 px |
@@ -43,8 +43,8 @@ A resolução base do projeto passou a ser **1920x1080** (`stretch = canvas_item
 
 ## 4. Layout da carta
 
-1. **Faixa de nome** (pergaminho) + **selo** circular dourado (custo do ataque, cargas de Cântico do monstro, elemento do equipamento ou iniciativa do local).
-2. **Arte**: o monstro é o **modelo 3D em tempo real** com cel shading, renderizado num `SubViewport`. Os outros tipos usam arte procedural: ícone do equipamento, símbolo do Cântico sobre uma pauta musical, paisagem da arena, glifo do arquétipo do ataque.
+1. **Faixa de nome** (pergaminho) + **selo** circular dourado (custo do ataque, cargas de Cântico da criatura, elemento do equipamento ou iniciativa do cenário).
+2. **Arte**: a criatura é o **modelo 3D em tempo real** com cel shading, renderizado num `SubViewport`. Os outros tipos usam arte procedural: ícone do equipamento, símbolo do Cântico sobre uma pauta musical, paisagem da arena, glifo do arquétipo do ataque.
    *Arte final:* coloque `prototipo/arte/cartas/<id>.png` e ela substitui a procedural automaticamente.
 3. **Painel de atributos**: chips octogonais com ícone e valor.
 4. **Caixa de texto** (pergaminho): passiva, descrição ou condição do ataque.
@@ -62,7 +62,7 @@ A resolução base do projeto passou a ser **1920x1080** (`stretch = canvas_item
 
 ## 6. Ícones e símbolos
 
-- **Atributos** em chip octogonal: Agilidade (raio verde), Força (punho laranja), Mente (cabeça com estrela roxa), Ânimo (estrela dourada).
+- **Atributos** em chip octogonal: Agilidade (raio verde), Força (punho laranja), Mente (cabeça com estrela roxa), Coragem (estrela dourada).
 - **Elementos** aceso/apagado: Brasa (chama), Tempestade (espiral), Pedra (favo de hexágonos), Maré (onda).
 - **Símbolo de Cântico**: anel octogonal chanfrado, com 4 cravos dourados e a marca da facção. Aparece embaixo das cartas no loadout, nas cargas da HUD e no painel de ritmo.
 

@@ -11,7 +11,7 @@ const GRUPO: StringName = &"no_portal"
 ## Id do Nó (central, cinzas, mares, rocha, dunas).
 @export var id_no: StringName = &"central"
 ## Nome mostrado na placa, no aviso e na bússola.
-@export var nome := "Nó da Rede"
+@export var nome := "Portal da Rede"
 ## Distância (m) da chegada à frente do portal.
 @export var distancia_chegada := 6.5
 

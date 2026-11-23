@@ -1,7 +1,7 @@
 class_name BarraAtributoTreino
 extends HBoxContainer
 ## Uma linha de atributo (cena barra_atributo.tscn): ícone, nome, barra e número. Serve para Agilidade, Força,
-## Mente e Ânimo (0 a 100) e para a Energia (chave "energia", com o maior valor do catálogo como teto).
+## Mente e Coragem (0 a 100) e para a Vida (chave "energia", com o maior valor do catálogo como teto).
 
 const COR_TRILHO := Color("#0a0f17")
 
@@ -22,8 +22,9 @@ func definir(chave: String, valor: float, maximo: float) -> void:
 	_chave = chave
 	_valor = valor
 	_maximo = maxf(1.0, maximo)
-	%Nome.text = "Energia" if chave == "energia" else str(Regras.ATRIBUTOS.get(chave, chave))
+	%Nome.text = "Vida" if chave == "energia" else str(Regras.ATRIBUTOS.get(chave, chave))
 	%Valor.text = str(int(valor))
+	tooltip_text = str(Regras.AJUDA_ATRIBUTOS.get(chave, ""))
 	%Icone.queue_redraw()
 	if _animacao != null:
 		_animacao.kill()

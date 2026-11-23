@@ -6,7 +6,7 @@ extends RefCounted
 
 enum Modo { ESTACAO, PRE_LUTA }
 
-const DICA_VALIDA := "DICA: monstros lutam, equipamentos os fortalecem e Locais transformam o campo. Sugerir monta um deck que combina com o seu monstro."
+const DICA_VALIDA := "DICA: criaturas lutam, equipamentos as fortalecem e Cenários transformam o campo. Sugerir monta um deck que combina com a sua criatura."
 ## Dica da Pré-luta com a montagem pronta.
 const DICA_PRONTA := "Tudo pronto: aperte LUTAR para entrar na Rede."
 ## Aviso de que a Pré-luta montou o deck sozinha na abertura.
@@ -234,7 +234,7 @@ func dica() -> String:
 			var nomes := PackedStringArray()
 			for p: PoderDados in fora:
 				nomes.append(p.nome)
-			return aviso + "Poderes escaneados fora do deck: %s. Mova-os de Disponíveis para o deck ou aperte Sugerir." % ", ".join(nomes)
+			return aviso + "Habilidades escaneadas fora do deck: %s. Mova-as de Disponíveis para o deck ou aperte Sugerir." % ", ".join(nomes)
 		if modo == Modo.PRE_LUTA:
 			return aviso + DICA_PRONTA
 		return DICA_VALIDA

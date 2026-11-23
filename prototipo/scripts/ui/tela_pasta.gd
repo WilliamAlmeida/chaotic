@@ -158,9 +158,9 @@ func atualizar(foco_id: StringName = &"") -> void:
 		if focada != null and focada.poder != null and is_ancestor_of(focada):
 			foco_id = StringName(focada.poder.id)
 	var pre := estado.modo == EstadoTelaPasta.Modo.PRE_LUTA
-	%Titulo.text = "PRÉ-LUTA" if pre else "PASTA"
-	%Subtitulo.text = "Confira o time e entre na Rede." if pre \
-		else "Monte o seu time: monstro, equipamento, Local e o deck de poderes."
+	%Titulo.text = "PREPARAÇÃO" if pre else "ACERVO"
+	%Subtitulo.text = "Confira a Formação e entre na Rede." if pre \
+		else "Monte a sua Formação: criatura, equipamento, Cenário e o deck de habilidades."
 	_mostrar_monstro()
 	_mostrar_equipamento()
 	if _cantico:
@@ -204,7 +204,7 @@ func _mostrar_medidores() -> void:
 	(%Marcadores as MarcadoresDeck).definir(quantidade, estado.deck_min(), estado.deck_max())
 	(%Custo as BarraCustoDeck).definir(custo, estado.orcamento())
 	var fora := quantidade < estado.deck_min() or quantidade > estado.deck_max()
-	%Contagem.text = "%d de %d poderes  ·  mínimo %d" % [quantidade, estado.deck_max(), estado.deck_min()]
+	%Contagem.text = "%d de %d habilidades  ·  mínimo %d" % [quantidade, estado.deck_max(), estado.deck_min()]
 	%Contagem.add_theme_color_override(&"font_color", EstiloPasta.COR_ERRO if fora else EstiloPasta.COR_DECK)
 
 
@@ -247,9 +247,9 @@ func _montar_grades(foco_id: StringName = &"") -> void:
 	var vazia: ColecaoVazia = %ColecaoVazia
 	vazia.visible = mostrados == 0
 	if livres.is_empty():
-		vazia.mostrar("Todos os poderes no deck", "Escaneie criaturas na Região para aprender poderes novos.")
+		vazia.mostrar("Todas as habilidades no deck", "Escaneie criaturas na Região para aprender habilidades novas.")
 	else:
-		vazia.mostrar("Nenhum poder desse tipo", "Troque o filtro para ver os outros poderes disponíveis.", false)
+		vazia.mostrar("Nenhuma habilidade desse tipo", "Troque o filtro para ver as outras habilidades disponíveis.", false)
 	%CabecalhoDisponiveis.text = "DISPONÍVEIS (%d)" % livres.size() if mostrados == livres.size() \
 		else "DISPONÍVEIS (%d de %d)" % [mostrados, livres.size()]
 	_ligar_foco()
@@ -352,7 +352,7 @@ func _mostrar_aviso(pre: bool) -> void:
 	if not frases.is_empty():
 		var titulo := "FALTA PARA LUTAR" if pre else "AJUSTE A MONTAGEM"
 		if estado.sem_monstro():
-			titulo = "SEM CARTA DE MONSTRO"
+			titulo = "SEM CARTA DE CRIATURA"
 		_aviso.mostrar(AvisoMontagem.Tipo.ERRO, titulo, "\n".join(frases))
 	elif pre:
 		_aviso.mostrar(AvisoMontagem.Tipo.PRONTO, "PRONTO PARA LUTAR", estado.dica())
@@ -364,12 +364,12 @@ func _mostrar_aviso(pre: bool) -> void:
 ## "SUA COLEÇÃO · 3 monstros · 20 poderes · 4 equipamentos · 3 Locais" (cabeçalho da estação Pasta).
 func _texto_colecao() -> String:
 	var col := estado.colecao
-	var partes := PackedStringArray(["SUA COLEÇÃO"])
-	partes.append("%d %s" % [col.scans.size(), "monstro" if col.scans.size() == 1 else "monstros"])
+	var partes := PackedStringArray(["SEU ACERVO"])
+	partes.append("%d %s" % [col.scans.size(), "criatura" if col.scans.size() == 1 else "criaturas"])
 	var poderes := estado.poderes_disponiveis().size()
-	partes.append("%d %s" % [poderes, "poder" if poderes == 1 else "poderes"])
+	partes.append("%d %s" % [poderes, "habilidade" if poderes == 1 else "habilidades"])
 	partes.append("%d %s" % [col.equipamentos.size(), "equipamento" if col.equipamentos.size() == 1 else "equipamentos"])
-	partes.append("%d %s" % [col.locais.size(), "Local" if col.locais.size() == 1 else "Locais"])
+	partes.append("%d %s" % [col.locais.size(), "Cenário" if col.locais.size() == 1 else "Cenários"])
 	return "  ·  ".join(partes)
 
 
@@ -384,7 +384,7 @@ func _mostrar_oponente() -> void:
 
 func _mostrar_monstro() -> void:
 	if estado.sem_monstro():
-		_monstro.bloquear("Escaneie uma criatura na Região para ganhar a sua primeira carta de monstro.")
+		_monstro.bloquear("Escaneie uma criatura na Região para ganhar a sua primeira carta de criatura.")
 		return
 	var scan := estado.montagem.scan
 	var na_colecao := estado.carta_monstro()
@@ -414,7 +414,7 @@ func _mostrar_local() -> void:
 	var slot: SlotPasta = _slots[&"local"]
 	var loc := estado.local_jogador()
 	if loc == null:
-		slot.bloquear("Sem Local")
+		slot.bloquear("Sem Cenário")
 	else:
 		slot.mostrar(loc, SlotPasta.resumo_local(loc), estado.posicao(&"local"), estado.total(&"local"))
 
@@ -434,7 +434,7 @@ func _detalhar_item(item: Control) -> void:
 	elif item == _slots[&"local"] and estado.local_jogador() != null:
 		var pre := estado.modo == EstadoTelaPasta.Modo.PRE_LUTA
 		_detalhe.mostrar_local(estado.local_jogador(),
-			"Na Pré-luta, o Local da luta é sorteado entre o seu e o do oponente." if pre else "")
+			"Na Preparação, o Cenário da luta é sorteado entre o seu e o do oponente." if pre else "")
 	else:
 		_detalhe.mostrar_resumo(ResumoTime.linhas(estado))
 

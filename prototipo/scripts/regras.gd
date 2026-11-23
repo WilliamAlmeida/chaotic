@@ -3,7 +3,16 @@ extends RefCounted
 ## Constantes de regra usadas pelas cartas, pelo combate e pela interface.
 ## Fica fora do autoload Dados para que os Resources das cartas não dependam dele.
 
-const ATRIBUTOS := {"agilidade": "Agilidade", "forca": "Força", "mente": "Mente", "animo": "Ânimo"}
+const ATRIBUTOS := {"agilidade": "Agilidade", "forca": "Força", "mente": "Mente", "animo": "Coragem"}
+
+## Texto de ajuda (tooltip) de cada atributo e da Vida (chave "energia"); fonte: design/glossario.md.
+const AJUDA_ATRIBUTOS := {
+	"agilidade": "Agilidade: velocidade de movimento e recarga da esquiva.",
+	"forca": "Força: dano físico, força do empurrão e resistência a golpes.",
+	"mente": "Mente: recarga das habilidades e força dos Cânticos.",
+	"animo": "Coragem: chance de crítico e resistência a atordoamento. No início da luta, decide se a criatura fica inspirada (bônus) ou abalada (penalidade).",
+	"energia": "Vida: quanto dano a criatura aguenta antes de perder a rodada.",
+}
 
 ## Paleta dos elementos (docs/gui-conceito.md). "escura"/"clara" pintam as cartas de Ataque.
 const ELEMENTOS := {

@@ -6,7 +6,7 @@
 
 [node name="BarraAtributo" type="HBoxContainer"]
 custom_minimum_size = Vector2(0, 30)
-mouse_filter = 2
+mouse_filter = 1
 theme_override_constants/separation = 8
 script = ExtResource("1_script")
 

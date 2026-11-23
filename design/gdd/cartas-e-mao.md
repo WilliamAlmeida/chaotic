@@ -13,7 +13,7 @@ verified-by: William
 > This records what the code **does**; intent marked `INTENT UNKNOWN` below was
 > inferred, not confirmed by the author. Where this document and the code
 > disagree, do not assume the document is the requirement.
-> As cartas agora são **poderes de outras espécies** (`poderes-assinatura.md`); deck 3–8 e a prévia da próxima carta
+> As cartas agora são **habilidades de outras espécies** (`poderes-assinatura.md`); deck 3–8 e a prévia da próxima carta
 > são **design novo** (2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
@@ -23,27 +23,27 @@ verified-by: William
 
 ## Summary
 
-Na luta, o monstro tem uma **mão de 3 cartas** (LB / Y / RB) tiradas de um deck **embaralhado** de 3 a 8 poderes de
+Na luta, a criatura tem uma **mão de 3 cartas** (LB / Y / RB) tiradas de um deck **embaralhado** de 3 a 8 habilidades de
 outras espécies. Usar uma carta libera o espaço, que recarrega (mais devagar para cartas caras, mais rápido com Mente
-alta) e compra a próxima. A **próxima carta** do monte fica visível ao lado da mão. A cada round, o deck inteiro é
+alta) e compra a próxima. A **próxima carta** do monte fica visível ao lado da mão. A cada rodada, o deck inteiro é
 juntado e reembaralhado (R1).
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Combate na Rede`
 
 ## Overview
 
-A mão é o "moveset rotativo" do jogo: o monstro não tem todos os golpes à disposição, tem três, e o que chega depois
+A mão é o "moveset rotativo" do jogo: a criatura não tem todos os golpes à disposição, tem três, e o que chega depois
 é sorte do embaralhamento — com uma espiada na próxima carta. Isso transforma cada luta numa sequência de decisões:
 usar a carta cara agora ou guardar para o oponente encurralado; gastar uma carta para puxar a próxima, que serve
 melhor. A mão já existe e funciona no protótipo; este GDD a documenta e a ajusta ao conceito novo, em que as cartas
-são **poderes escaneados de outras espécies** (`poderes-assinatura.md`) e o deck tem de 3 a 8 cartas.
+são **habilidades escaneadas de outras espécies** (`poderes-assinatura.md`) e o deck tem de 3 a 8 cartas.
 
 ## Detailed Design
 
 ### Core Rules
 
-1. **Deck** (`poderes-assinatura.md`, regra 11): de **3 a 8** poderes registrados de **outras espécies** e/ou poderes
-   da Rede, **orçamento 20**, uma cópia de cada, nenhum poder-assinatura da própria espécie do monstro.
+1. **Deck** (`poderes-assinatura.md`, regra 11): de **3 a 8** habilidades registradas de **outras espécies** e/ou habilidades
+   básicas, **orçamento 20**, uma cópia de cada, nenhuma habilidade inata da própria espécie da criatura.
 2. **Mão de 3** *(implementado)*: três espaços (LB / Y / RB; teclas 1 / 2 / 3).
 3. **Início da luta** *(implementado)*: o deck é **embaralhado** (ordem aleatória, decisão de 2026-11-15) e vira o
    monte de compra; cada espaço compra uma carta. Quem **perdeu a iniciativa** começa com os 3 espaços recarregando
@@ -53,14 +53,14 @@ são **poderes escaneados de outras espécies** (`poderes-assinatura.md`) e o de
 5. **Monte vazio** *(implementado)*: quando o monte acaba, o descarte é **embaralhado** e vira o novo monte.
 6. **Próxima carta** *(novo, decisão de 2026-11-15)*: a carta do **topo do monte** fica visível ao lado da mão
    (mini-ícone). Quando o monte está vazio e o descarte vai ser embaralhado, a prévia mostra "?" até o embaralhamento.
-7. **Rounds** (`combate-na-rede.md`, regra 3): a cada round, **monte, descarte e mão voltam juntos** e são
-   **reembaralhados**, e a mão é reposta: começa cheia (a iniciativa vale só para o 1º round). O deck **reinicia** a
-   cada round; as cartas usadas não ficam no fundo do monte de um round para o outro (R1). Um **round refeito** após
+7. **Rodadas** (`combate-na-rede.md`, regra 3): a cada rodada, **monte, descarte e mão voltam juntos** e são
+   **reembaralhados**, e a mão é reposta: começa cheia (a iniciativa vale só para a 1ª rodada). O deck **reinicia** a
+   cada rodada; as cartas usadas não ficam no fundo do monte de uma rodada para a outra (R1). Uma **rodada refeita** após
    empate reinicia o deck do mesmo jeito (R15, `combate-na-rede.md` regra 22).
 8. **Passivas que mexem na mão** *(implementadas)*: **Rastro Quente** encurta a recarga de um espaço (×0,8);
    **Refrão Ígneo** e **Memória das Ondas** tiram 0,8 s / 0,6 s do espaço que está há mais tempo esperando.
    *(Os nomes exatos dos gatilhos estão em `passivas.gd`; INTENT UNKNOWN quanto a mantê-los iguais com o deck novo.)*
-9. **Chip de condição** *(implementado)*: cada carta na mão mostra a condição dela (Desafio / Teste / Falha) como um
+9. **Chip de condição** *(implementado)*: cada carta na mão mostra a condição dela (Duelo / Requisito / Brecha) como um
    chip que acende quando ela vale contra o oponente atual e fica apagado quando não vale.
 10. **IA** *(implementado)*: a IA de duelista escolhe, entre as cartas prontas, a mais útil contra o alvo (distância,
     voo, cobertura) — detalhe no GDD de IA de duelista.
@@ -69,19 +69,19 @@ são **poderes escaneados de outras espécies** (`poderes-assinatura.md`) e o de
 
 | Espaço da mão | Entra quando | Sai quando |
 |---|---|---|
-| Pronto (com carta) | Compra após a recarga; início da luta/round | Carta usada |
+| Pronto (com carta) | Compra após a recarga; início da luta/rodada | Carta usada |
 | Recarregando (vazio) | Carta usada; início com iniciativa perdida | Fim da recarga (compra) |
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Poderes-assinatura | → Mão | as cartas (poderes de outras espécies), regras do deck |
+| Habilidades inatas | → Mão | as cartas (habilidades de outras espécies), regras do deck |
 | Atributos e estado | → Mão | fator de Mente da recarga; iniciativa |
-| Combate na Rede | ↔ Mão | usar carta (arquétipo, dano, condição); cada round (e o round refeito) junta e reembaralha o deck (R1, R15) |
+| Combate na Rede | ↔ Mão | usar carta (arquétipo, dano, condição); cada rodada (e a rodada refeita) junta e reembaralha o deck (R1, R15) |
 | Passivas | → Mão | acelerar / reduzir recarga |
 | IA de duelista | → Mão | escolha da carta |
-| Pasta | ↔ Mão | o deck montado entra; a Pasta usa as regras de validação do deck (3–8 cartas, orçamento 20) (A1) |
+| Acervo | ↔ Mão | o deck montado entra; o Acervo usa as regras de validação do deck (3–8 cartas, orçamento 20) (A1) |
 | HUD de luta | Mão → HUD | 3 cartas, recargas, chip de condição aceso/apagado, prévia da próxima |
 
 ## Formulas
@@ -95,7 +95,7 @@ The **recarga_carta** formula is defined as *(implementado)*:
 |----------|------|-------|--------|-------------|
 | base_recarga | float (s) | 1,5–5 | data file | 2,8 |
 | recarga_por_custo | float (s) | 0,5–2 | data file | 1,1 |
-| custo | int | 0–5 | data file (poder) | custo da carta |
+| custo | int | 0–5 | data file (habilidade) | custo da carta |
 | mente | float | 0–100 | calculated | Mente do lutador |
 
 **Output Range:** custo 0 com Mente 96: 1,7 s; custo 5 com Mente 40: 7,0 s. Típico 3–6 s.
@@ -122,22 +122,22 @@ nenhuma variedade. Um deck de 8 cartas baratas recarrega rápido e varia mais.
 - **If o deck tiver exatamente 3 cartas**: depois de usar uma, o monte está vazio e o descarte só tem ela → a mesma
   carta volta àquele espaço após a recarga *(comportamento do código)*. A prévia mostra essa carta.
 - **If monte e descarte estiverem vazios ao comprar** (todas as cartas na mão): o espaço fica vazio até haver carta
-  no descarte *(implementado)*. Com deck ≥ 3 isso só acontece se o deck tiver menos de 3, o que a validação impede (a Pasta inválida bloqueia o
-  **Lutar** na Pré-luta, A6).
+  no descarte *(implementado)*. Com deck ≥ 3 isso só acontece se o deck tiver menos de 3, o que a validação impede (a Formação inválida bloqueia o
+  **Lutar** na Preparação, A6).
 - **If o lutador for atordoado**: não pode usar cartas; as recargas continuam correndo.
-- **If o round acabar com espaços recarregando**: o próximo round começa com a mão cheia (regra 7).
-- **If o round acabar com cartas no descarte e o monte quase vazio**: no round seguinte monte, descarte e mão são
-  juntados e reembaralhados; nada do estado do monte passa de um round para o outro (R1).
-- **If o round for refeito por empate**: o deck reinicia como num round novo (R15).
+- **If a rodada acabar com espaços recarregando**: a próxima rodada começa com a mão cheia (regra 7).
+- **If a rodada acabar com cartas no descarte e o monte quase vazio**: na rodada seguinte monte, descarte e mão são
+  juntados e reembaralhados; nada do estado do monte passa de uma rodada para a outra (R1).
+- **If a rodada for refeita por empate**: o deck reinicia como numa rodada nova (R15).
 - **If uma passiva reduzir a recarga abaixo de 0**: a recarga para em 0 e a compra acontece no quadro seguinte.
 - **If a carta usada não tiver alvo** (oponente derrotado no mesmo quadro): a carta não é usada (o código exige alvo).
 
 ## Dependencies
 
 - **Depende de** (duras): Dados de cartas e catálogo, Combate na Rede.
-- **Usa** (opcional): Poderes-assinatura (as cartas são poderes; A1), Atributos e estado (Mente, iniciativa).
+- **Usa** (opcional): Habilidades inatas (as cartas são habilidades; A1), Atributos e estado (Mente, iniciativa).
 - **Dependem deste** (duras): IA de duelista na Rede.
-- **Usam este** (A1): Pasta (validação do deck), HUD de luta (a HUD depende da Mão; a Mão a lista como "usa").
+- **Usam este** (A1): Acervo (validação do deck), HUD de luta (a HUD depende da Mão; a Mão a lista como "usa").
 - **Bidirecionalidade**: `poderes-assinatura.md`, `combate-na-rede.md`, `dados-de-cartas.md`, `pasta.md`,
   `ia-de-duelista.md` e `hud-luta.md` citam a mão. A coluna **Depends On** do `systems-index.md` é a referência (A1).
 
@@ -161,9 +161,9 @@ nenhuma variedade. Um deck de 8 cartas baratas recarrega rápido e varia mais.
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/poderes-assinatura.md` | Cartas = poderes de outras espécies; deck 3–8 / 20 |
+| `design/gdd/poderes-assinatura.md` | Cartas = habilidades de outras espécies; deck 3–8 / 20 |
 | `design/gdd/atributos-e-estado.md` | Fator de Mente; iniciativa 2,5 s |
-| `design/gdd/combate-na-rede.md` | O deck reinicia e é reembaralhado a cada round e no round refeito (R1, R15); condições |
+| `design/gdd/combate-na-rede.md` | O deck reinicia e é reembaralhado a cada rodada e na rodada refeita (R1, R15); condições |
 | `design/gdd/dados-de-cartas.md` | Condições e efeitos das cartas |
 | `design/gdd/pasta.md` | Montagem do deck e validação (A1, A6) |
 | `design/gdd/hud-luta.md` | Mão, recargas, chip de condição, prévia da próxima |
@@ -178,11 +178,11 @@ nenhuma variedade. Um deck de 8 cartas baratas recarrega rápido e varia mais.
 3. **GIVEN** uma carta de custo 3 e Mente 63, **WHEN** é usada, **THEN** o espaço volta a ter carta em 4,6 s (±0,1).
 4. **GIVEN** o monte vazio e 2 cartas no descarte, **WHEN** um espaço termina de recarregar, **THEN** o descarte é embaralhado e o espaço compra uma delas.
 5. **GIVEN** a mão em jogo, **WHEN** o jogador olha a HUD, **THEN** a próxima carta do monte aparece ao lado da mão; com o monte vazio, aparece "?".
-6. **GIVEN** o fim do round 1 com 2 cartas no descarte e 1 no monte, **WHEN** o round 2 começa, **THEN** monte,
+6. **GIVEN** o fim da rodada 1 com 2 cartas no descarte e 1 no monte, **WHEN** a rodada 2 começa, **THEN** monte,
    descarte e mão foram juntados e reembaralhados, o descarte está vazio, a mão está cheia e o monte tem o resto do
    deck (R1).
-7. **GIVEN** a Pasta, **WHEN** o jogador monta um deck de 2 cartas, 9 cartas ou 21 pontos, **THEN** a validação da
-   Mão o marca como inválido e o **Lutar** fica bloqueado na Pré-luta (A6).
+7. **GIVEN** o Acervo, **WHEN** o jogador monta um deck de 2 cartas, 9 cartas ou 21 pontos, **THEN** a validação da
+   Mão o marca como inválido e o **Lutar** fica bloqueado na Preparação (A6).
 8. **GIVEN** 10 lutas de playtest, **WHEN** o jogador vê a próxima carta, **THEN** em pelo menos algumas ele usa uma carta para puxar a próxima (a prévia gera decisão).
 
 ## Open Questions

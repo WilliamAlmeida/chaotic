@@ -39,13 +39,13 @@ func pode_lutar() -> bool:
 static func texto(motivo: Motivo) -> String:
 	match motivo:
 		Motivo.SEM_MONSTRO: return "Escaneie uma criatura primeiro"
-		Motivo.INCOMPLETA: return "A montagem perdeu o monstro: escolha outro"
+		Motivo.INCOMPLETA: return "A Formação perdeu a criatura: escolha outra"
 		Motivo.DECK_CURTO: return "O deck tem cartas de menos"
 		Motivo.DECK_LONGO: return "O deck tem cartas demais"
 		Motivo.ORCAMENTO: return "O deck passa do orçamento de pontos"
-		Motivo.ASSINATURA_PROPRIA: return "O deck tem o poder de assinatura da própria espécie"
+		Motivo.ASSINATURA_PROPRIA: return "O deck tem a habilidade inata da própria espécie"
 		Motivo.CARTA_REPETIDA: return "O deck tem uma carta repetida"
-		Motivo.PODER_NAO_REGISTRADO: return "O deck tem um poder que você não tem"
+		Motivo.PODER_NAO_REGISTRADO: return "O deck tem uma habilidade que você não tem"
 	return ""
 
 

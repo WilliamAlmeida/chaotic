@@ -13,7 +13,7 @@ verified-by: William
 > This records what the code **does**; intent marked `INTENT UNKNOWN` below was
 > inferred, not confirmed by the author. Where this document and the code
 > disagree, do not assume the document is the requirement.
-> Melhor de 3, ring-out, 90 s por round e o poder-assinatura no combate são **design novo**
+> Melhor de 3, queda, 90 s por rodada e a habilidade inata no combate são **design novo**
 > (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
@@ -23,22 +23,22 @@ verified-by: William
 
 ## Summary
 
-O duelo na Rede: dois monstros lutam em tempo real numa arena, em **melhor de 3 rounds** de até **90 s**.
-O golpe básico e a esquiva são rápidos e fluidos; os poderes-assinatura e as cartas da mão são golpes
-grandes com aviso. Vence o round quem zerar a Energia do outro, jogá-lo para fora num penhasco
-(**ring-out**) ou estiver na frente pelo critério de desempate quando o tempo acabar (R15).
+O duelo na Rede: duas criaturas lutam em tempo real numa arena, em **melhor de 3 rodadas** de até **90 s**.
+O golpe básico e a esquiva são rápidos e fluidos; as habilidades inatas e as cartas da mão são golpes
+grandes com aviso. Vence a rodada quem zerar a Vida do outro, jogá-lo para fora num penhasco
+(**queda**) ou estiver na frente pelo critério de desempate quando o tempo acabar (R15).
 
-> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Entrada e controle, Fluxo de cenas mundo-Nó-Rede, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura`
+> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Entrada e controle, Fluxo de cenas mundo-Portal-Rede, Atributos e estado da criatura, Câmera em 3ª pessoa, Habilidades inatas`
 
 ## Overview
 
-O combate é onde a pasta é posta à prova. O jogador vira o monstro escaneado e luta contra um duelista
-NPC: anda, pula, esquiva, encadeia golpes básicos e escolhe o momento de cada golpe grande (o
-poder-assinatura no LT e as três cartas da mão; o Cântico entra só no Vertical Slice, A4). Os atributos do
-monstro mudam o ritmo da luta (Agilidade, Força, Mente, Ânimo), os elementos, o clima e o Local mudam o dano,
+O combate é onde a Formação é posta à prova. O jogador vira a criatura escaneada e luta contra um duelista
+NPC: anda, pula, esquiva, encadeia golpes básicos e escolhe o momento de cada golpe grande (a
+habilidade inata no LT e as três cartas da mão; o Cântico entra só no Vertical Slice, A4). Os atributos da
+criatura mudam o ritmo da luta (Agilidade, Força, Mente, Coragem), os elementos, o clima e o Cenário mudam o dano,
 e o cenário participa: lava, água, capim, névoa, vento e, agora, penhascos. O protótipo já tem quase tudo
-isso numa luta de um round só; este GDD documenta o que existe e acrescenta o melhor de 3, o ring-out e o
-lugar do poder-assinatura.
+isso numa luta de uma rodada só; este GDD documenta o que existe e acrescenta o melhor de 3, a queda e o
+lugar da habilidade inata.
 
 ## Detailed Design
 
@@ -46,11 +46,11 @@ lugar do poder-assinatura.
 
 **Estrutura da luta**
 
-1. **Introdução** *(implementado)*: banner do Local (2,2 s) → iniciativa (2,0 s; `atributos-e-estado.md`) → equipamentos revelados (1,6 s) → "LUTEM!". Os controles só liberam no "LUTEM!". O Local da luta é **sorteado entre a carta de Local do jogador e a do oponente** na transição para a luta (R7, `fluxo-de-cenas.md`); um NPC sem Local usa a Central da Rede. A Revanche sorteia de novo.
-2. **Melhor de 3** *(novo)*: vence a luta quem ganhar **2 rounds**. Entre os rounds há uma pausa de 3 s com o placar.
-3. **O que reinicia a cada round** *(novo, decisão de 2026-11-15)*: Energia cheia; escudo removido; recargas de cartas, assinatura, esquiva e básico prontos (a iniciativa vale só para o 1º round); **o deck**: monte, descarte e mão voltam juntos, são reembaralhados e a mão é reposta (R1, `cartas-e-mao.md`); estado do lutador volta ao da carta, e o Teste de Ânimo pode disparar de novo, com os resultados **"inspirado" (+10%)** ou **"abalado" (−10%)** (A3, `atributos-e-estado.md`); posições iniciais. **Não reiniciam**: as cargas de Cântico (recurso de Vertical Slice, A4; são da luta inteira) e o bônus de traço (regra 24).
-4. **Vitória do round**: (a) a Energia do oponente chega a 0; (b) o oponente sofre **ring-out**; (c) o tempo do round (**90 s**) acaba e o lutador vence pelo critério de desempate (Formulas, `vencedor_por_tempo`; R15).
-5. **Fim da luta** *(implementado)*: quando **um lutador vence 2 rounds**, a luta vai para "VITÓRIA!" / "DERROTA" e a tela de Resultado (R6, `fluxo-de-cenas.md`). A Energia chegar a 0 encerra só o round.
+1. **Introdução** *(implementado)*: banner do Cenário (2,2 s) → iniciativa (2,0 s; `atributos-e-estado.md`) → equipamentos revelados (1,6 s) → "LUTEM!". Os controles só liberam no "LUTEM!". O Cenário da luta é **sorteado entre a carta de Cenário do jogador e a do oponente** na transição para a luta (R7, `fluxo-de-cenas.md`); um NPC sem Cenário usa o Santuário. A Revanche sorteia de novo.
+2. **Melhor de 3** *(novo)*: vence a luta quem ganhar **2 rodadas**. Entre as rodadas há uma pausa de 3 s com o placar.
+3. **O que reinicia a cada rodada** *(novo, decisão de 2026-11-15)*: Vida cheia; escudo removido; recargas de cartas, habilidade inata, esquiva e básico prontos (a iniciativa vale só para a 1ª rodada); **o deck**: monte, descarte e mão voltam juntos, são reembaralhados e a mão é reposta (R1, `cartas-e-mao.md`); estado do lutador volta ao da carta, e o Teste de Coragem pode disparar de novo, com os resultados **"inspirado" (+10%)** ou **"abalado" (−10%)** (A3, `atributos-e-estado.md`); posições iniciais. **Não reiniciam**: as cargas de Cântico (recurso de Vertical Slice, A4; são da luta inteira) e o bônus de traço (regra 24).
+4. **Vitória da rodada**: (a) a Vida do oponente chega a 0; (b) o oponente sofre **queda**; (c) o tempo da rodada (**90 s**) acaba e o lutador vence pelo critério de desempate (Formulas, `vencedor_por_tempo`; R15).
+5. **Fim da luta** *(implementado)*: quando **um lutador vence 2 rodadas**, a luta vai para "VITÓRIA!" / "DERROTA" e a tela de Resultado (R6, `fluxo-de-cenas.md`). A Vida chegar a 0 encerra só a rodada.
 
 **Ações do lutador** *(implementadas)*
 
@@ -58,42 +58,42 @@ lugar do poder-assinatura.
 7. **Pular**: impulso vertical de 9 m/s; voadores (`voa`) sobem alto por 2,2 s até 4,6 m, onde só projéteis os atingem.
 8. **Esquivar**: avanço de 0,2 s a 17 m/s na direção do movimento (para trás se parado), com **0,3 s de invulnerabilidade** (0,4 s com a passiva Corrente Lateral); recarga pela Agilidade.
 9. **Golpe básico**: alcance 2,3 m × a maior escala dos dois; dano e recarga pela Força e Agilidade; sem custo e sem aviso (o pequeno e fluido do pilar).
-10. **Cartas da mão** (LB / Y / RB): poderes de outras espécies (`poderes-assinatura.md`). Cada arquétipo:
+10. **Cartas da mão** (LB / Y / RB): habilidades de outras espécies (`poderes-assinatura.md`). Cada arquétipo:
     - **projétil**: 22 m/s (ou a velocidade da carta), persegue o alvo visível, bate em obstáculos;
     - **área**: aviso no chão de 0,5 s em volta do lutador, raio = tamanho × 2,2;
     - **salto**: aviso de 0,7 s no ponto de pouso (encostado no alvo, dentro da arena, fora de obstáculos);
     - **investida**: 0,45 s em linha a 20 m/s (ou a da carta).
-11. **Poder-assinatura** (LT / L3) *(novo)*: executa como o arquétipo do poder, com aviso, e aplica também o uso de terreno na arena (`poderes-assinatura.md`).
+11. **Habilidade inata** (LT / L3) *(novo)*: executa como o arquétipo da habilidade, com aviso, e aplica também o uso de terreno na arena (`poderes-assinatura.md`).
 12. **Cântico** (RT) *(Vertical Slice, A4)*: sequência de 4 notas; dano, erro ou atordoamento interrompem (GDD de Cântico). **No MVP a luta não tem Cântico**: o kit inicial não traz Cânticos e o RT não tem função na luta.
 
 **Dano e efeitos** *(implementados)*
 
-13. Cada acerto de carta ou poder: dano (Formulas, com `f_clima`) → condição da carta (Desafio/Teste/Falha) → passivas → crítico ×1,5 (Ânimo) → **dano mínimo 1** → **escudo** → Energia. O mínimo de 1 vale **antes do escudo**, e o escudo pode absorver o golpe inteiro (R2).
+13. Cada acerto de carta ou habilidade: dano (Formulas, com `f_clima`) → condição da carta (Duelo/Requisito/Brecha) → passivas → crítico ×1,5 (Coragem) → **dano mínimo 1** → **escudo** → Vida. O mínimo de 1 vale **antes do escudo**, e o escudo pode absorver o golpe inteiro (R2).
 14. Todo acerto empurra o alvo para longe do atacante (impulso 3 m/s, reduzido pela Força do alvo); o efeito de condição "empurrar" soma `força × 3` m/s.
-15. Atordoamento: o lutador fica sem agir pela duração × (1 − resistência do Ânimo); atordoar quem já está atordoado prolonga.
+15. Atordoamento: o lutador fica sem agir pela duração × (1 − resistência da Coragem); atordoar quem já está atordoado prolonga.
 16. **Combo**: acertos em até 2,5 s um do outro somam um contador ("3 GOLPES – Boa Sequência!"); é só feedback, sem efeito de jogo.
 17. **Invulnerabilidade** (esquiva): o golpe que chega mostra "Esquivou!" e não causa nada.
 
 **Cenário na luta** *(implementado; Arenas detalha)*
 
-18. Lava: 9 de Energia por segundo para quem está no chão (voadores não). Água: velocidade × 0,55 (voadores não). Capim e névoa: escondem quem não está atacando nem no alto (projéteis não perseguem quem está escondido). Vento: a cada 6–9 s, empurra os dois com 16 m/s numa direção aleatória. Na Rede, o esconderijo tem exceções (regra 23, A7).
+18. Lava: 9 de Vida por segundo para quem está no chão (voadores não). Água: velocidade × 0,55 (voadores não). Capim e névoa: escondem quem não está atacando nem no alto (projéteis não perseguem quem está escondido). Vento: a cada 6–9 s, empurra os dois com 16 m/s numa direção aleatória. Na Rede, o esconderijo tem exceções (regra 23, A7).
 19. Golpes de área e salto causam `dano_base × 2` aos obstáculos no raio; obstáculos destruídos deixam de bloquear projéteis.
-20. **Ring-out** *(novo, decisão de 2026-11-15)*: arenas com **penhasco** têm trechos de borda abertos. Um lutador que sai da arena por um trecho aberto (empurrado, por vento, por investida ou por erro) **perde o round na hora**. Voadores voando não caem; um voador no chão (ou atordoado) cai. As arenas sem penhasco mantêm a borda fechada atual.
+20. **Queda** *(novo, decisão de 2026-11-15)*: arenas com **penhasco** têm trechos de borda abertos. Um lutador que sai da arena por um trecho aberto (empurrado, por vento, por investida ou por erro) **perde a rodada na hora**. Voadores voando não caem; um voador no chão (ou atordoado) cai. As arenas sem penhasco mantêm a borda fechada atual.
 
 **Passivas** *(implementadas; decisão de 2026-11-15: continuam)*
 
-21. Cada espécie mantém sua passiva (15 tipos: Rastro Quente, Crosta Térmica, Refrão Ígneo, Corrente Lateral, Lastro Abissal, Memória das Ondas, Núcleo Pesado, Refração Tática, Impulso de Lasca, Passo sem Rastro, Corpo de Duna, Duplo Horizonte, Vantagem de Altura, Mergulho Ígneo, Instinto Felino), ao lado do poder-assinatura. Os efeitos de cada uma estão em `prototipo/scripts/componentes/passivas.gd` e em `docs/design-teralume.md`.
+21. Cada espécie mantém sua passiva (15 tipos: Rastro Quente, Crosta Térmica, Refrão Ígneo, Corrente Lateral, Lastro Abissal, Memória das Ondas, Núcleo Pesado, Refração Tática, Impulso de Lasca, Passo sem Rastro, Corpo de Duna, Duplo Horizonte, Vantagem de Altura, Mergulho Ígneo, Instinto Felino), ao lado da habilidade inata. Os efeitos de cada uma estão em `prototipo/scripts/componentes/passivas.gd` e em `docs/design-teralume.md`.
 
-**Rounds, esconderijo e Local** *(novo, revisão cruzada de 2026-11-15)*
+**Rodadas, esconderijo e Cenário** *(novo, revisão cruzada de 2026-11-15)*
 
-22. **Round refeito** *(R15)*: um empate no fim do round (regra 26 e Edge Cases) refaz o round **uma vez**. O round refeito repete o **mesmo número de round**, com o **mesmo estado do Local**; Energia, recargas e deck reiniciam como num round novo (regra 3); as cargas de Cântico (VS) gastas não voltam; o Teste de Ânimo pode disparar de novo; o placar não muda. Um segundo empate é decidido pelo critério de desempate (Formulas).
-23. **Esconder-se não ganha no tempo** *(A7)*: na Rede, quem está escondido é **revelado** se o oponente chegar a até **4 m**; nos **últimos 15 s** do round, o capim e a névoa **não escondem**.
-24. **Clima e traço no Local** *(R14)*: os estados por round (`arenas-e-locais-vivos.md`) **podem mudar o clima lógico da arena**, o que afeta `f_clima`, a visão e o ruído. O **bônus de traço** é avaliado **uma vez, no início da luta**, pelo **estado inicial do Local**, e fica fixo durante toda a luta. Um Local **sem traços declarados** (como a Central da Rede) **nunca** dá bônus de traço. Como o Local é sorteado (R7), o traço não é garantido. O bônus de traço e o Teste de Ânimo somam e têm **teto conjunto de +10%** (`bonus_luta_max = 0,10`; R8, `atributos-e-estado.md`).
+22. **Rodada refeita** *(R15)*: um empate no fim da rodada (regra 26 e Edge Cases) refaz a rodada **uma vez**. A rodada refeita repete o **mesmo número de rodada**, com o **mesmo estado do Cenário**; Vida, recargas e deck reiniciam como numa rodada nova (regra 3); as cargas de Cântico (VS) gastas não voltam; o Teste de Coragem pode disparar de novo; o placar não muda. Um segundo empate é decidido pelo critério de desempate (Formulas).
+23. **Esconder-se não ganha no tempo** *(A7)*: na Rede, quem está escondido é **revelado** se o oponente chegar a até **4 m**; nos **últimos 15 s** da rodada, o capim e a névoa **não escondem**.
+24. **Clima e traço no Cenário** *(R14)*: os estados por rodada (`arenas-e-locais-vivos.md`) **podem mudar o clima lógico da arena**, o que afeta `f_clima`, a visão e o ruído. O **bônus de traço** é avaliado **uma vez, no início da luta**, pelo **estado inicial do Cenário**, e fica fixo durante toda a luta. Um Cenário **sem traços declarados** (como o Santuário) **nunca** dá bônus de traço. Como o Cenário é sorteado (R7), o traço não é garantido. O bônus de traço e o Teste de Coragem somam e têm **teto conjunto de +10%** (`bonus_luta_max = 0,10`; R8, `atributos-e-estado.md`).
 
 **Empates** *(R15)*
 
-25. **Critério de desempate único**, usado no fim por tempo e no segundo empate: (1) maior % de Energia; (2) maior dano causado no round; (3) maior dano causado na luta; (4) sorteio com semente (também vale na IA contra IA).
-26. **Empate no fim do round**: os dois zerarem a Energia no mesmo quadro, os dois sofrerem ring-out no mesmo quadro, ou um KO e um ring-out no mesmo quadro contam como empate (regra 22).
+25. **Critério de desempate único**, usado no fim por tempo e no segundo empate: (1) maior % de Vida; (2) maior dano causado na rodada; (3) maior dano causado na luta; (4) sorteio com semente (também vale na IA contra IA).
+26. **Empate no fim da rodada**: os dois zerarem a Vida no mesmo quadro, os dois sofrerem queda no mesmo quadro, ou um KO e uma queda no mesmo quadro contam como empate (regra 22).
 
 ### States and Transitions
 
@@ -101,37 +101,37 @@ lugar do poder-assinatura.
 
 | Estado | Entra quando | Sai quando |
 |---|---|---|
-| Livre | Fim de outra ação | Esquivar, golpe, carta, poder, Cântico (VS), atordoado, derrotado |
+| Livre | Fim de outra ação | Esquivar, golpe, carta, habilidade, Cântico (VS), atordoado, derrotado |
 | Esquiva | Esquivar | 0,2 s |
-| Ação | Golpe básico, carta ou poder | Fim do arquétipo |
+| Ação | Golpe básico, carta ou habilidade | Fim do arquétipo |
 | Cantando *(VS, A4)* | Iniciar o Cântico | Sequência completa ou interrompida |
 | Atordoado | Efeito de atordoar | Fim da duração |
-| Derrotado | Energia 0 ou ring-out | Fim do round |
+| Derrotado | Vida 0 ou queda | Fim da rodada |
 
 **Luta** *(novo)*
 
 | Estado | Entra quando | Sai quando |
 |---|---|---|
-| Introdução | Luta carregada (Local já sorteado, R7) | "LUTEM!" |
-| Round em andamento | "LUTEM!" / fim do intervalo | Vitória do round (regra 4) ou empate (regra 26) |
-| Intervalo | Fim de um round, ninguém com 2 vitórias | 3 s |
-| Round refeito *(R15)* | 1º empate do round | Volta a "Round em andamento" com o mesmo número de round e o mesmo estado do Local |
+| Introdução | Luta carregada (Cenário já sorteado, R7) | "LUTEM!" |
+| Rodada em andamento | "LUTEM!" / fim do intervalo | Vitória da rodada (regra 4) ou empate (regra 26) |
+| Intervalo | Fim de uma rodada, ninguém com 2 vitórias | 3 s |
+| Rodada refeita *(R15)* | 1º empate da rodada | Volta a "Rodada em andamento" com o mesmo número de rodada e o mesmo estado do Cenário |
 | Fim | Alguém com 2 vitórias (R6) | Resultado |
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Atributos e estado | → Combate | derivados (velocidade, recargas, crítico, resistências), Energia, estado, Teste de Ânimo (inspirado/abalado, A3), teto de bônus (R8) |
+| Atributos e estado | → Combate | derivados (velocidade, recargas, crítico, resistências), Vida, estado, Teste de Coragem (inspirado/abalado, A3), teto de bônus (R8) |
 | Scan por observação (via Atributos) | → Combate | estado e traços capturados na carta (A1) |
-| Poderes-assinatura | → Combate | arquétipo, dano, condição, efeito de terreno da assinatura e das cartas |
-| Cartas de Ataque e mão | ↔ Combate | mão de 3, recargas, reposição; deck reembaralhado a cada round (R1) |
-| Arenas e locais vivos | ↔ Combate | perigos, obstáculos, penhascos (ring-out), estado e clima lógico por round (R14), `f_clima`, modificadores elementais, traços do Local, iniciativa |
+| Habilidades inatas | → Combate | arquétipo, dano, condição, efeito de terreno da habilidade inata e das cartas |
+| Cartas de Ataque e mão | ↔ Combate | mão de 3, recargas, reposição; deck reembaralhado a cada rodada (R1) |
+| Arenas e cenários vivos | ↔ Combate | perigos, obstáculos, penhascos (queda), estado e clima lógico por rodada (R14), `f_clima`, modificadores elementais, traços do Cenário, iniciativa |
 | Cântico / Equipamento *(VS)* | → Combate | cura, dano, escudo; bônus e elemento |
 | IA de duelista | → Combate | as mesmas ações do jogador |
 | Entrada / Câmera | → Combate | ações e direção |
-| HUD de luta | Combate → HUD | Energia, mão, recargas, placar de rounds, tempo do round, combo, textos, empate e round refeito |
-| Fluxo de cenas | ↔ Combate | `ConfigPartida` (os dois candidatos a Local, o oponente) entra; o resultado da luta (2 rounds, R6) sai |
+| HUD de luta | Combate → HUD | Vida, mão, recargas, placar de rodadas, tempo da rodada, combo, textos, empate e rodada refeita |
+| Fluxo de cenas | ↔ Combate | `ConfigPartida` (os dois candidatos a Cenário, o oponente) entra; o resultado da luta (2 rodadas, R6) sai |
 
 ## Formulas
 
@@ -139,20 +139,20 @@ The **dano_golpe** formula is defined as *(implementado; ordem do mínimo e `f_c
 
 `dano_golpe = absorver_escudo(max(1, passiva_recebido(critico(passiva_causado(dano_base + elemental_final × mult_elemental_passiva + dano_extra_condicao)))))`
 
-com `elemental = Σ (bonus_elemento[e] + modificador_local[e])` para cada elemento `e` do poder que o atacante possui, `elemental_final = elemental × f_clima` (A3) e `critico(x) = x × 1,5` com chance `Ânimo × 0,002`. O mínimo de 1 vale antes do escudo; o escudo pode absorver o golpe inteiro (R2).
+com `elemental = Σ (bonus_elemento[e] + modificador_local[e])` para cada elemento `e` da habilidade que o atacante possui, `elemental_final = elemental × f_clima` (A3) e `critico(x) = x × 1,5` com chance `Ânimo × 0,002`. O mínimo de 1 vale antes do escudo; o escudo pode absorver o golpe inteiro (R2).
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| dano_base | float | 4–13 (cartas); 5,8–8,7 (básico) | data file (poder) / calculated (básico = 4 + Força × 0,05) | dano do golpe |
-| bonus_elemento[e] | int | 0–12 | data file (poder) | bônus se o atacante tem o elemento `e` |
-| modificador_local[e] | int | 0–6 | data file (Local) | bônus do Local para o elemento |
+| dano_base | float | 4–13 (cartas); 5,8–8,7 (básico) | data file (habilidade) / calculated (básico = 4 + Força × 0,05) | dano do golpe |
+| bonus_elemento[e] | int | 0–12 | data file (habilidade) | bônus se o atacante tem o elemento `e` |
+| modificador_local[e] | int | 0–6 | data file (Cenário) | bônus do Cenário para o elemento |
 | f_clima | float | 0,5–1,5 | data file (`arenas-e-locais-vivos.md`) | multiplicador por clima lógico da arena e elemento (A3, R14) |
 | mult_elemental_passiva | float | 1,0–1,3 | calculated (passivas) | multiplicador de algumas passivas |
 | dano_extra_condicao | float | 0–8 | data file (condição) | se a condição vale e o efeito é dano_extra |
 
-**Output Range:** 1 a ~67 num crítico com bônus máximos (sem clima) (A3); típico 8–20. Com escudo, o golpe pode chegar a 0 na Energia (o escudo absorve tudo, R2).
-**Example:** carta de Maré dano 8, bônus Maré 6, Local +3, monstro de Maré, sem passiva, `f_clima` 1 → 8 + 9 = 17; crítico → 25,5; escudo de 10 → 15,5 na Energia. Com chuva (`f_clima` Maré 1,25): 8 + 11,25 = 19,25.
+**Output Range:** 1 a ~67 num crítico com bônus máximos (sem clima) (A3); típico 8–20. Com escudo, o golpe pode chegar a 0 na Vida (o escudo absorve tudo, R2).
+**Example:** carta de Maré dano 8, bônus Maré 6, Cenário +3, criatura de Maré, sem passiva, `f_clima` 1 → 8 + 9 = 17; crítico → 25,5; escudo de 10 → 15,5 na Vida. Com chuva (`f_clima` Maré 1,25): 8 + 11,25 = 19,25.
 
 ---
 
@@ -167,7 +167,7 @@ The **impulso_empurrao** formula is defined as *(implementado)*:
 | Força_alvo | float | 0–100 | calculated | Força do lutador empurrado |
 | mult_passiva_empurrao | float | 0,5–1 | calculated (passivas) | redução por passiva |
 
-**Output Range:** 0,9 a 33 m/s. Com o ring-out, empurrões fortes perto de um penhasco decidem o round.
+**Output Range:** 0,9 a 33 m/s. Com a queda, empurrões fortes perto de um penhasco decidem a rodada.
 **Example:** carta com empurrar 6 contra um alvo de Força 40 → (3 + 18) × 0,8 = 16,8 m/s.
 
 ---
@@ -176,54 +176,54 @@ The **vencedor_por_tempo** formula (critério de desempate único, R15) is defin
 
 `vence = primeiro critério que separa os dois: (1) argmax(Energia / Energia_max); (2) argmax(dano_causado_round); (3) argmax(dano_causado_luta); (4) sorteio(semente_luta)`
 
-Vale no fim por tempo e no segundo empate de um round. *(Os critérios 2–4 são novos; hoje o empate vai direto ao jogador.)*
+Vale no fim por tempo e no segundo empate de uma rodada. *(Os critérios 2–4 são novos; hoje o empate vai direto ao jogador.)*
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| Energia / Energia_max | float | 0–1 | calculated | fração de Energia ao fim do round |
-| dano_causado_round | float | 0–∞ | calculated | dano que o lutador causou no round |
+| Energia / Energia_max | float | 0–1 | calculated | fração de Vida ao fim da rodada |
+| dano_causado_round | float | 0–∞ | calculated | dano que o lutador causou na rodada |
 | dano_causado_luta | float | 0–∞ | calculated | dano que o lutador causou na luta inteira |
 | semente_luta | int | — | calculated (ConfigPartida) | semente do sorteio final; determinística, vale também na IA contra IA |
-| duracao_round | float (s) | 60–180 | data file | tempo de um round (proposta 90) |
+| duracao_round | float (s) | 60–180 | data file | tempo de uma rodada (proposta 90) |
 
 **Output Range:** um vencedor sempre.
-**Example:** jogador 40% contra NPC 35% aos 90 s → o jogador vence o round. Os dois a 40% → vence quem causou mais dano no round.
+**Example:** jogador 40% contra NPC 35% aos 90 s → o jogador vence a rodada. Os dois a 40% → vence quem causou mais dano na rodada.
 
 ---
 
 The **duracao_luta** estimate is:
 
-`duracao_luta = n_rounds × (duracao_media_round + 3) + introducao (≈ 6 s)`, com `n_rounds` 2 ou 3 (mais um round refeito, raro)
+`duracao_luta = n_rounds × (duracao_media_round + 3) + introducao (≈ 6 s)`, com `n_rounds` 2 ou 3 (mais uma rodada refeita, raro)
 
-**Output Range:** com rounds de 40–90 s: de ~1,5 a ~5 minutos.
+**Output Range:** com rodadas de 40–90 s: de ~1,5 a ~5 minutos.
 
-> **Lente de sistemas (lean, Section D):** limites conferidos. O escudo pode absorver um golpe inteiro (R2), mas é finito (tem valor e duração), então nenhuma luta trava. Empurrão máximo (33 m/s) com ring-out pode decidir rounds em um golpe: limitar a margem de 3 m da borda (Edge Cases) e vigiar no `/balance-check`. Esconder-se para ganhar no tempo é contido pela revelação a 4 m e pelos últimos 15 s (A7). Cargas de Cântico que não voltam criam uma decisão entre rounds (intencional; só no VS, A4).
+> **Lente de sistemas (lean, Section D):** limites conferidos. O escudo pode absorver um golpe inteiro (R2), mas é finito (tem valor e duração), então nenhuma luta trava. Empurrão máximo (33 m/s) com queda pode decidir rodadas em um golpe: limitar a margem de 3 m da borda (Edge Cases) e vigiar no `/balance-check`. Esconder-se para ganhar no tempo é contido pela revelação a 4 m e pelos últimos 15 s (A7). Cargas de Cântico que não voltam criam uma decisão entre rodadas (intencional; só no VS, A4).
 
 ## Edge Cases
 
-- **If os dois lutadores zerarem a Energia no mesmo quadro**: é empate; o round é **refeito** uma vez, com o mesmo número de round e o mesmo estado do Local, sem mudar o placar (R15). Um segundo empate é decidido pelo critério de desempate único (Formulas).
-- **If os dois sofrerem ring-out no mesmo quadro, ou um sofrer KO e o outro ring-out no mesmo quadro**: mesma regra do empate acima (R15).
-- **If o round for refeito**: Energia, recargas e deck reiniciam como num round novo; as cargas de Cântico (VS) gastas não voltam; o Teste de Ânimo pode disparar de novo (R15).
-- **If um lutador for empurrado para fora enquanto invulnerável na esquiva**: a esquiva não protege de sair da arena; o ring-out vale.
-- **If um voador estiver voando sobre o trecho aberto do penhasco**: não cai; se o voo terminar (2,2 s de voo alto, ou ele pousar) fora da arena, sofre ring-out.
-- **If o vento empurrar um lutador para fora**: vale o ring-out (o vento é parte do Local). Para não ser injusto, o vento só sopra quando os dois estão a mais de **3 m** de um trecho aberto.
-- **If um golpe causar menos que o escudo ativo**: o dano mínimo de 1 é aplicado antes do escudo, e o escudo absorve o golpe inteiro; a Energia não muda (R2).
-- **If o escudo estiver ativo no fim do round**: o escudo some no round seguinte (regra 3).
-- **If o lutador estiver no meio de um Cântico quando o round acaba** *(VS)*: o Cântico é cancelado e a carga **não** é gasta.
+- **If os dois lutadores zerarem a Vida no mesmo quadro**: é empate; a rodada é **refeita** uma vez, com o mesmo número de rodada e o mesmo estado do Cenário, sem mudar o placar (R15). Um segundo empate é decidido pelo critério de desempate único (Formulas).
+- **If os dois sofrerem queda no mesmo quadro, ou um sofrer KO e a outra queda no mesmo quadro**: mesma regra do empate acima (R15).
+- **If a rodada for refeita**: Vida, recargas e deck reiniciam como numa rodada nova; as cargas de Cântico (VS) gastas não voltam; o Teste de Coragem pode disparar de novo (R15).
+- **If um lutador for empurrado para fora enquanto invulnerável na esquiva**: a esquiva não protege de sair da arena; a queda vale.
+- **If um voador estiver voando sobre o trecho aberto do penhasco**: não cai; se o voo terminar (2,2 s de voo alto, ou ele pousar) fora da arena, sofre queda.
+- **If o vento empurrar um lutador para fora**: vale a queda (o vento é parte do Cenário). Para não ser injusto, o vento só sopra quando os dois estão a mais de **3 m** de um trecho aberto.
+- **If um golpe causar menos que o escudo ativo**: o dano mínimo de 1 é aplicado antes do escudo, e o escudo absorve o golpe inteiro; a Vida não muda (R2).
+- **If o escudo estiver ativo no fim da rodada**: o escudo some na rodada seguinte (regra 3).
+- **If o lutador estiver no meio de um Cântico quando a rodada acaba** *(VS)*: o Cântico é cancelado e a carga **não** é gasta.
 - **If a carta usada for a última do monte**: o descarte é reembaralhado e vira o novo monte (comportamento da Mão, R1).
 - **If o alvo estiver escondido no capim quando um projétil é lançado**: o projétil vai reto, sem perseguir *(implementado)*.
-- **If um lutador escondido estiver a até 4 m do oponente, ou faltarem 15 s ou menos no round**: ele não fica escondido (A7).
-- **If o estado do round mudar o clima da arena** (ex.: chuva no round 2): o `f_clima`, a visão e o ruído mudam, mas o bônus de traço não (foi fixado no início da luta, R14).
-- **If o Local sorteado não tiver traços declarados** (ex.: Central da Rede): nenhum lutador recebe bônus de traço (R14).
-- **If o tempo do round acabar no mesmo quadro de um nocaute**: o nocaute vale (é checado antes do tempo).
-- **If o jogador vencer 2 rounds**: a luta acaba sem jogar o 3º (R6).
+- **If um lutador escondido estiver a até 4 m do oponente, ou faltarem 15 s ou menos na rodada**: ele não fica escondido (A7).
+- **If o estado da rodada mudar o clima da arena** (ex.: chuva na rodada 2): o `f_clima`, a visão e o ruído mudam, mas o bônus de traço não (foi fixado no início da luta, R14).
+- **If o Cenário sorteado não tiver traços declarados** (ex.: Santuário): nenhum lutador recebe bônus de traço (R14).
+- **If o tempo da rodada acabar no mesmo quadro de um nocaute**: o nocaute vale (é checado antes do tempo).
+- **If o jogador vencer 2 rodadas**: a luta acaba sem jogar o 3º (R6).
 
 ## Dependencies
 
-- **Depende de** (duras): Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Poderes-assinatura, Fluxo de cenas (`ConfigPartida`: oponente e os dois candidatos a Local, R7) (A1).
-- **Usa** (opcional): Scan por observação, via Atributos (estado e traços da carta) (A1); Arenas e locais vivos (Local, estado e clima por round).
-- **Dependem deste** (duras): Cartas de Ataque e mão, Arenas e locais vivos, IA de duelista na Rede, Equipamento multiuso (VS), Cântico (VS), Circuitos da Rede e chefes (VS), Áudio (VS), Onboarding (VS).
+- **Depende de** (duras): Entrada e controle, Atributos e estado da criatura, Câmera em 3ª pessoa, Habilidades inatas, Fluxo de cenas (`ConfigPartida`: oponente e os dois candidatos a Cenário, R7) (A1).
+- **Usa** (opcional): Scan por observação, via Atributos (estado e traços da carta) (A1); Arenas e cenários vivos (Cenário, estado e clima por rodada).
+- **Dependem deste** (duras): Cartas de Ataque e mão, Arenas e cenários vivos, IA de duelista na Rede, Equipamento multiuso (VS), Cântico (VS), Circuitos da Rede e chefes (VS), Áudio (VS), Onboarding (VS).
 - **Usam este**: HUD de luta (a HUD depende do Combate; o Combate a lista como "usa", A1).
 - **Bidirecionalidade**: `poderes-assinatura.md`, `atributos-e-estado.md`, `entrada-e-controle.md`, `camera-terceira-pessoa.md`, `fluxo-de-cenas.md` e `scan-por-observacao.md` citam o Combate. A coluna **Depends On** do `systems-index.md` é a referência (A1).
 
@@ -231,25 +231,25 @@ The **duracao_luta** estimate is:
 
 > `art-director` não consultado — Lean mode. Revisar manualmente antes da produção.
 
-- **Avisos** (pilar *Leitura no Grande*): círculo no chão para área e salto, brilho de carga no corpo para a assinatura; nunca cobertos por efeitos.
-- **Impacto**: tremor curto da câmera e parada de 0,05 s em acertos de cartas e poderes (não no básico).
-- **Placar de rounds** e cronômetro do round sempre visíveis.
-- **Ring-out**: queda em câmera lenta de 0,5 s e texto "FORA!".
-- **Empate**: texto "EMPATE — round refeito" (R15).
-- Sons por arquétipo e elemento; som distinto para crítico, esquiva perfeita e ring-out.
+- **Avisos** (pilar *Leitura no Grande*): círculo no chão para área e salto, brilho de carga no corpo para a habilidade inata; nunca cobertos por efeitos.
+- **Impacto**: tremor curto da câmera e parada de 0,05 s em acertos de cartas e habilidades (não no básico).
+- **Placar de rodadas** e cronômetro da rodada sempre visíveis.
+- **Queda**: câmera lenta de 0,5 s e texto "FORA!".
+- **Empate**: texto "EMPATE — rodada refeita" (R15).
+- Sons por arquétipo e elemento; som distinto para crítico, esquiva perfeita e queda.
 
 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:combate-na-rede` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
 ## Game Feel
 
 - Básico e esquiva respondem no quadro seguinte; o básico encadeia sem esperar a animação terminar quando a recarga (0,31–0,51 s) permite.
-- Cartas e assinatura têm **compromisso**: depois de apertar, o golpe acontece (não dá para cancelar), e o aviso dá ao oponente tempo de reagir (0,5–0,7 s).
+- Cartas e habilidade inata têm **compromisso**: depois de apertar, o golpe acontece (não dá para cancelar), e o aviso dá ao oponente tempo de reagir (0,5–0,7 s).
 - O empurrão precisa ser **sentido**: o alvo desliza visivelmente; perto de um penhasco o jogador deve perceber o perigo antes de cair (borda aberta marcada em dourado).
 
 ## UI Requirements
 
-- HUD de luta: Energia e escudo dos dois, mão de 3 com recargas e o selo ATIVA das condições, assinatura no LT/L3, **placar de rounds** (●○), **cronômetro do round**, combo, selos INSPIRADO/ABALADO e de traço (A3, R14). Cargas de Cântico só no VS (A4).
-- Intervalo entre rounds: placar e "ROUND 2". Round refeito: "EMPATE — round refeito" e o mesmo número de round (R15).
+- HUD de luta: Vida e escudo dos dois, mão de 3 com recargas e o selo ATIVA das condições, habilidade inata no LT/L3, **placar de rodadas** (●○), **cronômetro da rodada**, combo, selos INSPIRADO/ABALADO e de traço (A3, R14). Cargas de Cântico só no VS (A4).
+- Intervalo entre rodadas: placar e "RODADA 2". Rodada refeita: "EMPATE — rodada refeita" e o mesmo número de rodada (R15).
 
 > **📌 UX Flag — Combate na Rede**: This system has UI requirements. In Phase 4
 > (Pre-Production), run `/ux-design` to create a UX spec for each screen or
@@ -260,45 +260,45 @@ The **duracao_luta** estimate is:
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/atributos-e-estado.md` | Derivados, Energia, escudo (mínimo antes do escudo, R2), crítico, iniciativa, Teste de Ânimo inspirado/abalado (A3), teto de +10% (R8) |
-| `design/gdd/poderes-assinatura.md` | Assinatura no LT/L3, cartas como poderes, terreno na luta |
-| `design/gdd/cartas-e-mao.md` | Deck reembaralhado a cada round (R1) |
-| `design/gdd/dados-de-cartas.md` | Condições Desafio/Teste/Falha e efeitos |
-| `design/gdd/arenas-e-locais-vivos.md` | `f_clima`, estado e clima lógico por round, traços do Local (R14), esconderijo na Rede (A7) |
-| `design/gdd/fluxo-de-cenas.md` | `ConfigPartida`, Local sorteado (R7), Resultado ao vencer 2 rounds (R6), revanche; oponentes NPC |
-| `design/gdd/scan-por-observacao.md` | Traços da carta avaliados pelo estado inicial do Local (R14) |
-| `design/gdd/hud-luta.md` | Placar, empate e round refeito, selos |
+| `design/gdd/atributos-e-estado.md` | Derivados, Vida, escudo (mínimo antes do escudo, R2), crítico, iniciativa, Teste de Coragem inspirado/abalado (A3), teto de +10% (R8) |
+| `design/gdd/poderes-assinatura.md` | Habilidade inata no LT/L3, cartas como habilidades, terreno na luta |
+| `design/gdd/cartas-e-mao.md` | Deck reembaralhado a cada rodada (R1) |
+| `design/gdd/dados-de-cartas.md` | Condições Duelo/Requisito/Brecha e efeitos |
+| `design/gdd/arenas-e-locais-vivos.md` | `f_clima`, estado e clima lógico por rodada, traços do Cenário (R14), esconderijo na Rede (A7) |
+| `design/gdd/fluxo-de-cenas.md` | `ConfigPartida`, Cenário sorteado (R7), Resultado ao vencer 2 rodadas (R6), revanche; oponentes NPC |
+| `design/gdd/scan-por-observacao.md` | Traços da carta avaliados pelo estado inicial do Cenário (R14) |
+| `design/gdd/hud-luta.md` | Placar, empate e rodada refeita, selos |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R1, R2, R6, R7, R8, R14, R15, A1, A3, A4, A7 |
-| `design/gdd/game-concept.md` | Melhor de 3; estados do local por round; ring-out |
+| `design/gdd/game-concept.md` | Melhor de 3; estados do Cenário por rodada; queda |
 | `docs/design-teralume.md` | As 15 passivas e o balanceamento do elenco |
 
 ## Acceptance Criteria
 
 > Lente de QA (lean, Section H) aplicada. Os critérios 1–9 e 13–17 pedem teste automatizado (o modo `--simular` ajuda); 10–12 pedem playtest.
 
-1. **GIVEN** uma luta, **WHEN** um lutador vence 2 rounds, **THEN** a luta termina sem 3º round e vai para o Resultado (R6).
-2. **GIVEN** o fim do round 1 com o jogador a 30% de Energia e 2 cartas no descarte, **WHEN** o round 2 começa, **THEN** a Energia está cheia, as recargas prontas, e monte, descarte e mão foram juntados, reembaralhados e a mão reposta (R1). *(VS: as cargas de Cântico gastas continuam gastas.)*
-3. **GIVEN** uma arena com penhasco, **WHEN** um lutador no chão sai pela borda aberta, **THEN** perde o round na hora; um voador voando sobre a borda não perde.
-4. **GIVEN** 90 s de round com o jogador a 40% e o NPC a 35%, **WHEN** o tempo acaba, **THEN** o jogador vence o round.
-5. **GIVEN** os dois lutadores zerados no mesmo quadro no round 2, **WHEN** o round acaba, **THEN** o round 2 é refeito uma vez, com o mesmo estado do Local e o placar inalterado (R15).
-6. **GIVEN** uma carta de dano 8, bônus Maré 6, Local Maré +3, atacante de Maré e `f_clima` 1, sem passivas nem crítico, **WHEN** acerta um alvo sem escudo, **THEN** o alvo perde 17 de Energia.
-7. **GIVEN** o mesmo golpe com escudo 10 ativo e crítico, **WHEN** acerta, **THEN** o alvo perde 15,5 de Energia e o escudo some.
+1. **GIVEN** uma luta, **WHEN** um lutador vence 2 rodadas, **THEN** a luta termina sem 3ª rodada e vai para o Resultado (R6).
+2. **GIVEN** o fim da rodada 1 com o jogador a 30% de Vida e 2 cartas no descarte, **WHEN** a rodada 2 começa, **THEN** a Vida está cheia, as recargas prontas, e monte, descarte e mão foram juntados, reembaralhados e a mão reposta (R1). *(VS: as cargas de Cântico gastas continuam gastas.)*
+3. **GIVEN** uma arena com penhasco, **WHEN** um lutador no chão sai pela borda aberta, **THEN** perde a rodada na hora; um voador voando sobre a borda não perde.
+4. **GIVEN** 90 s de rodada com o jogador a 40% e o NPC a 35%, **WHEN** o tempo acaba, **THEN** o jogador vence a rodada.
+5. **GIVEN** os dois lutadores zerados no mesmo quadro na rodada 2, **WHEN** a rodada acaba, **THEN** a rodada 2 é refeita uma vez, com o mesmo estado do Cenário e o placar inalterado (R15).
+6. **GIVEN** uma carta de dano 8, bônus Maré 6, Cenário Maré +3, atacante de Maré e `f_clima` 1, sem passivas nem crítico, **WHEN** acerta um alvo sem escudo, **THEN** o alvo perde 17 de Vida.
+7. **GIVEN** o mesmo golpe com escudo 10 ativo e crítico, **WHEN** acerta, **THEN** o alvo perde 15,5 de Vida e o escudo some.
 8. **GIVEN** um lutador esquivando (0,3 s de invulnerabilidade), **WHEN** um golpe chega no meio da esquiva, **THEN** não há dano e aparece "Esquivou!".
 9. **GIVEN** uma carta com empurrar 6 contra um alvo de Força 40, **WHEN** acerta, **THEN** o impulso aplicado é 16,8 m/s (±0,1).
-10. **GIVEN** uma assinatura de área, **WHEN** é usada, **THEN** o aviso no chão aparece por 0,5 s antes do golpe e nenhum efeito visual o cobre.
+10. **GIVEN** uma habilidade inata de área, **WHEN** é usada, **THEN** o aviso no chão aparece por 0,5 s antes do golpe e nenhum efeito visual o cobre.
 11. **GIVEN** uma luta típica entre NPCs no `--simular`, **WHEN** 100 lutas rodam, **THEN** a duração média fica entre 1,5 e 5 minutos.
-12. **(interação) GIVEN** o round 2 numa arena com estado por round (ex.: maré subindo), **WHEN** o round começa, **THEN** a arena está no estado do round 2 (definido pelo GDD de Arenas).
-13. **GIVEN** um golpe que causaria 0,4 contra um escudo de 40, **WHEN** acerta, **THEN** o dano vira 1 antes do escudo, o escudo absorve tudo e a Energia não muda (R2).
-14. **GIVEN** a mesma carta de Maré do AC6 com `f_clima` Maré 1,25 (chuva), **WHEN** acerta um alvo sem escudo, **THEN** o alvo perde 19,25 de Energia (A3).
-15. **GIVEN** fim por tempo com os dois a 40% e o jogador com mais dano causado no round, **WHEN** o tempo acaba, **THEN** o jogador vence o round; com tudo igual até o dano na luta, o sorteio com a mesma semente dá sempre o mesmo vencedor (R15).
-16. **GIVEN** uma carta com traço que combina com o estado inicial do Local, **WHEN** o round 2 muda o clima da arena, **THEN** o bônus de traço continua o mesmo; e numa luta na Central da Rede nenhum lutador tem bônus de traço (R14).
-17. **GIVEN** o jogador escondido no capim, **WHEN** o oponente chega a 4 m ou faltam 15 s no round, **THEN** o jogador deixa de estar escondido (A7).
+12. **(interação) GIVEN** a rodada 2 numa arena com estado por rodada (ex.: maré subindo), **WHEN** a rodada começa, **THEN** a arena está no estado da rodada 2 (definido pelo GDD de Arenas).
+13. **GIVEN** um golpe que causaria 0,4 contra um escudo de 40, **WHEN** acerta, **THEN** o dano vira 1 antes do escudo, o escudo absorve tudo e a Vida não muda (R2).
+14. **GIVEN** a mesma carta de Maré do AC6 com `f_clima` Maré 1,25 (chuva), **WHEN** acerta um alvo sem escudo, **THEN** o alvo perde 19,25 de Vida (A3).
+15. **GIVEN** fim por tempo com os dois a 40% e o jogador com mais dano causado na rodada, **WHEN** o tempo acaba, **THEN** o jogador vence a rodada; com tudo igual até o dano na luta, o sorteio com a mesma semente dá sempre o mesmo vencedor (R15).
+16. **GIVEN** uma carta com traço que combina com o estado inicial do Cenário, **WHEN** a rodada 2 muda o clima da arena, **THEN** o bônus de traço continua o mesmo; e numa luta no Santuário nenhum lutador tem bônus de traço (R14).
+17. **GIVEN** o jogador escondido no capim, **WHEN** o oponente chega a 4 m ou faltam 15 s na rodada, **THEN** o jogador deixa de estar escondido (A7).
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| O empurrão máximo (até 33 m/s) com ring-out decide rounds rápido demais? | `/balance-check` | MVP |
-| A passiva Vantagem de Altura e o voo deixam voadores imunes demais ao ring-out? | `/balance-check` | MVP |
+| O empurrão máximo (até 33 m/s) com queda decide rodadas rápido demais? | `/balance-check` | MVP |
+| A passiva Vantagem de Altura e o voo deixam voadores imunes demais à queda? | `/balance-check` | MVP |
 | O combo deveria ter efeito de jogo (ex.: carregar algo)? Hoje é só feedback. | William | Vertical Slice |
 | Margem de 3 m da borda para o vento é suficiente? | Playtest | MVP |

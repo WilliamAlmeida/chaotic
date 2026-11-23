@@ -177,7 +177,7 @@ func _atualizar() -> void:
 		problemas.append("cartas demais (máximo %d)" % Regras.DECK_MAX)
 	%Lutar.disabled = not problemas.is_empty()
 	if problemas.is_empty():
-		%Dica.text = "DICA: monstros lutam, equipamentos os fortalecem, Cânticos mudam o curso da batalha e Locais transformam o campo. Bônus elementais acesos valem para o seu monstro."
+		%Dica.text = "DICA: criaturas lutam, equipamentos as fortalecem, Cânticos mudam o curso da batalha e Cenários transformam o campo. Bônus elementais acesos valem para a sua criatura."
 		%Dica.add_theme_color_override("font_color", Tema.TEXTO_SUAVE)
 	else:
 		%Dica.text = "Deck inválido: " + ", ".join(problemas) + "."

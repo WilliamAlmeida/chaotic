@@ -76,16 +76,16 @@ func test_guia_avanca_na_regiao_de_encontrar_ate_voltar_ao_no() -> void:
 
 	assert_bool(regiao.provocacao.arremessar_para(c.global_position)).is_true()
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: poderes 0/2")
+	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: habilidades 0/2")
 
 	c.poder_anunciado.emit(c.especie.poderes_assinatura[0], c)
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: poderes 1/2")
+	assert_str(guia.texto_objetivo()).is_equal("Mantenha na tela: habilidades 1/2")
 
 	c.poder_anunciado.emit(c.especie.poderes_assinatura[1], c)
 	regiao.scan.concluir_pendente()
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Volte ao Nó azul")
+	assert_str(guia.texto_objetivo()).is_equal("Volte ao Portal azul")
 
 
 func test_guia_no_controle_mostra_os_botoes_do_controle() -> void:
@@ -107,7 +107,7 @@ func test_guia_no_salao_vai_da_saida_a_pasta_e_ao_desafio() -> void:
 	assert_str(guia.texto_objetivo()).is_equal("Vá até a Saída")
 	Jogo.registrar_scan(_carta())
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Abra a Pasta")
+	assert_str(guia.texto_objetivo()).is_equal("Abra o Acervo")
 	# A Pasta foi aberta com essa carta.
 	GuiaObjetivos.pasta_vista_cartas = 1
 	guia.atualizar()

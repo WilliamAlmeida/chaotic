@@ -40,7 +40,7 @@ static func desenhar(c: CartaVisual) -> void:
 		Tema.OURO_CLARO, -1, HORIZONTAL_ALIGNMENT_LEFT, 3)
 	Icones.emblema(c, f, Vector2(faixa.end.x - 22, faixa.get_center().y), 16)
 
-	PartesCarta.caixa_texto(c, Rect2(14, 308, 252, 82), "", "%s Monstro da mesma facção: +15%%." % cantico.descricao)
+	PartesCarta.caixa_texto(c, Rect2(14, 308, 252, 82), "", "%s Criatura da mesma facção: +15%%." % cantico.descricao)
 	PartesCarta.rodape(c, "Cântico", "nota", cor)
 	if c.selecionada:
 		PartesCarta.fita(c, "Selecionada", cor)

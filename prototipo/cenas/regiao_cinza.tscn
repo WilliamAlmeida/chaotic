@@ -412,7 +412,7 @@ surface_material_override/0 = SubResource("mat_feixe")
 [node name="Rotulo" type="Label3D" parent="Saida"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 billboard = 1
-text = "Nó: voltar ao Salão"
+text = "Portal: voltar ao Salão"
 font_size = 64
 outline_size = 12
 

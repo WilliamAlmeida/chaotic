@@ -45,14 +45,14 @@ horizontal_alignment = 1
 [node name="Detalhe" type="Label" parent="Centro/Painel/Conteudo"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Rounds: 2-0"
+text = "Rodadas: 2-0"
 horizontal_alignment = 1
 
 [node name="Recompensa" type="Label" parent="Centro/Painel/Conteudo"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "Nova carta de Local"
+text = "Nova carta de Cenário"
 horizontal_alignment = 1
 
 [node name="Botoes" type="HBoxContainer" parent="Centro/Painel/Conteudo"]

@@ -20,9 +20,9 @@ const CENA_MINIATURA := preload("res://cenas/ui/treino/miniatura_monstro.tscn")
 ## Lado (px) de cada miniatura.
 @export var lado_miniatura := 66.0
 ## Título acima da grade.
-@export var rotulo_grade := "Trocar monstro"
+@export var rotulo_grade := "Trocar criatura"
 ## Texto da linha de assinatura quando a espécie não tem nenhuma.
-@export var texto_sem_assinatura := "Sem poder de assinatura"
+@export var texto_sem_assinatura := "Sem habilidade inata"
 
 ## Espécie mostrada.
 var monstro: MonstroDados

@@ -294,7 +294,7 @@ func _ao_concluir(s: ScanDados) -> void:
 		var nomes := PackedStringArray()
 		for p: PoderDados in especie.poderes_assinatura:
 			nomes.append(p.nome)
-		mostrar_aviso("+ cartas de poder para o deck: %s" % ", ".join(nomes), VERDE, 34, Vector2(0.5, 0.44), 4.0)
+		mostrar_aviso("+ cartas de habilidade para o deck: %s" % ", ".join(nomes), VERDE, 34, Vector2(0.5, 0.44), 4.0)
 	_piscar(Tema.OURO)
 	_bip(1.7)
 
@@ -513,7 +513,7 @@ func _desenhar_marcada() -> void:
 		var perp := Vector2(-dir.y, dir.x)
 		draw_colored_polygon(PackedVector2Array([pos + dir * 26.0, pos - dir * 12.0 + perp * 20.0,
 				pos - dir * 12.0 - perp * 20.0]), cor)
-		var aviso: String = "VAI USAR PODER: VIRE!" if vai_usar else "MARCADA"
+		var aviso: String = "VAI USAR HABILIDADE: VIRE!" if vai_usar else "MARCADA"
 		_texto_centro(aviso, pos - dir * 54.0 + Vector2(0, 8), 26, cor)
 		return
 	var topo: Vector2 = _olho.unproject_position(base3 + Vector3.UP * altura)

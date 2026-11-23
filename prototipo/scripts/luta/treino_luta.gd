@@ -94,7 +94,7 @@ func registrar(quem: String, oque: String) -> String:
 
 
 func _ao_usar(poder: PoderDados, assinatura: bool, l: Lutador) -> void:
-	registrar(rotulo(l), "usou a %s %s" % ["assinatura" if assinatura else "carta", poder.nome])
+	registrar(rotulo(l), "usou a %s %s" % ["habilidade inata" if assinatura else "carta", poder.nome])
 	if poder.dano_base > 0.0:
 		(_pendentes[l] as Array).append({"poder": poder, "limite": tempo + l.tempo_preparo(poder) + _aj.janela_erro_treino})
 
@@ -133,7 +133,7 @@ func _ao_atordoar(segundos: float, l: Lutador) -> void:
 
 
 func _ao_terminar_round(_numero: int, vencedor: int, motivo: StringName) -> void:
-	var texto := "ring-out" if motivo == &"ring_out" else "KO"
+	var texto := "queda" if motivo == &"ring_out" else "KO"
 	if vencedor == Batalha.EMPATE:
 		registrar("Treino", "%s dos dois lados; reiniciando" % texto)
 	else:
@@ -145,7 +145,7 @@ func _ao_reiniciar() -> void:
 	for l: Lutador in [batalha.jogador, batalha.inimigo]:
 		(_pendentes[l] as Array).clear()
 		_anterior[l] = _estado(l)
-	registrar("Treino", "reiniciado (posições e Energia)")
+	registrar("Treino", "reiniciado (posições e Vida)")
 
 
 func _tirar_pendente(l: Lutador, poder: PoderDados) -> void:
@@ -167,7 +167,7 @@ func _comparar_estado(l: Lutador) -> void:
 		return
 	for i in l.assinaturas.size():
 		if agora["assinaturas"][i] and not antes["assinaturas"][i]:
-			registrar(rotulo(l), "recarga pronta: assinatura %s" % l.assinaturas[i].nome)
+			registrar(rotulo(l), "recarga pronta: habilidade inata %s" % l.assinaturas[i].nome)
 	for i in MaoCartas.TAMANHO:
 		var carta: PoderDados = agora["mao"][i]
 		if carta != null and antes["mao"][i] == null:
@@ -186,7 +186,7 @@ func _interruptores(t: ConfigTreino) -> String:
 		return ""
 	var lista: Array[String] = []
 	if t.energia_infinita:
-		lista.append("Energia infinita")
+		lista.append("Vida infinita")
 	if t.recargas_instantaneas:
 		lista.append("recargas instantâneas")
 	if t.camera_lenta:

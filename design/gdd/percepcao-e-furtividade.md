@@ -50,7 +50,7 @@ exploração: o jogador sente diretamente cada passo que dá perto de uma criatu
 9. **Estímulos não denunciam.** Os estímulos da Provocação e dos ecos (pedra arremessada, fogo, impacto) **não** enchem o medidor sobre o explorador: eles fazem a criatura **investigar o ponto do estímulo** (a IA decide). Só o que vem do explorador (vê-lo, ouvir seus passos, senti-lo perto) enche o medidor. Assim, provocar de longe é a forma segura de fazer a criatura agir. O estímulo de um eco nasce no **ponto do eco**, não no explorador (A3). **Exceção** (A5): um **impacto_direto** numa criatura **dormindo** põe o medidor em **60** (Desconfiada) e a acorda.
 10. **Chamado de alerta.** Quando uma criatura entra em Alerta, criaturas da **mesma espécie** a até **15 m** ganham **+40** no medidor (ficam no mínimo Desconfiadas).
 11. **Independência.** Cada criatura tem o próprio medidor; o jogador pode estar Alerta para uma e invisível para outra.
-12. **Só no mundo.** Este sistema vale na exploração. Na luta da Rede, a regra de esconder no capim e na névoa é do Combate (`combate-na-rede.md`, regra 18): lá, quem está escondido é revelado se o oponente chegar a até 4 m, e nos últimos 15 s do round o capim e a névoa não escondem (A7).
+12. **Só no mundo.** Este sistema vale na exploração. Na luta da Rede, a regra de esconder no capim e na névoa é do Combate (`combate-na-rede.md`, regra 18): lá, quem está escondido é revelado se o oponente chegar a até 4 m, e nos últimos 15 s da rodada o capim e a névoa não escondem (A7).
 13. **Modificadores do estado da criatura** (A3: a Percepção é a dona destes valores; a IA só cita). O estado vem da IA (`ia-de-criatura.md`):
     - **auge**: taxa de visão × **1,25** (mais atenta);
     - **dormindo**: visão desligada e audição × **0,5** (raio efetivo pela metade; ela acorda com ruído forte, com estímulo ≥ 0,6 ou com o medidor em 40).
@@ -73,7 +73,7 @@ A criatura **dormindo** (estado da IA) não vê e ouve com audição × 0,5 (reg
 | Movimento do explorador | → Percepção | eventos de ruído (posição, raio), postura agachada, correndo, posição |
 | Tempo e clima | → Percepção | período, clima, afinidades da espécie |
 | Provocação e estímulos | → Percepção | estímulos (para "investigar", não para o medidor); impacto_direto numa criatura dormindo → medidor 60 (A5) |
-| Poderes-assinatura | → Percepção | uso de eco revela o explorador por 1 s; o eco abre a névoa por 30 s (A3) |
+| Habilidades inatas | → Percepção | uso de eco revela o explorador por 1 s; o eco abre a névoa por 30 s (A3) |
 | Cenário (regiões) | → Percepção | zonas de capim alto, névoa densa, sombra de caverna; capim em chamas ou queimado e névoa aberta, que não escondem (R13); colisores para linha de visão |
 | IA de criatura no mundo | ↔ Percepção | Percepção → IA: estado (Calma / Desconfiada / Alerta / Procurando), medidor, direção percebida, última posição vista. IA → Percepção: dormindo, auge (modificadores da regra 13) |
 | Scan por observação | Percepção → Scan (o Scan usa) | estado da criatura (aviso de Alerta; o Scan decide se o Alerta interrompe a leitura) (A1) |
@@ -157,7 +157,7 @@ The **esvaziamento** formula is defined as:
 - **If o explorador for derrotado**: todos os medidores vão a 0 (a região é recarregada no retorno, `fluxo-de-cenas.md`).
 - **If uma criatura estiver dormindo** (comportamento da IA): a visão fica desligada e a audição usa `f_sono = 0,5` (regra 13; ela acorda com ruído forte).
 - **If uma criatura dormindo levar um impacto_direto** (A5): o medidor vai a 60 (Desconfiada) e ela acorda; os outros estímulos continuam sem mexer no medidor.
-- **If o explorador estiver escondido no capim e o capim pegar fogo** (por um eco ou pelo poder de uma criatura, R13): ele perde o "escondido" no mesmo quadro e perde 10 de Fôlego por segundo enquanto ficar dentro; depois de apagado, o capim queimado também não esconde até a região ser recarregada.
+- **If o explorador estiver escondido no capim e o capim pegar fogo** (por um eco ou pela habilidade de uma criatura, R13): ele perde o "escondido" no mesmo quadro e perde 10 de Fôlego por segundo enquanto ficar dentro; depois de apagado, o capim queimado também não esconde até a região ser recarregada.
 - **If chover sobre capim em chamas**: a chuva prevalece e o fogo apaga em 5 s (A3); o capim fica queimado e continua sem esconder.
 - **If o explorador estiver na névoa densa e um eco abrir a névoa** (A3): a névoa aberta não esconde por 30 s (R13); depois ela volta a esconder.
 - **If o período virar com a criatura Desconfiada**: o alcance muda no mesmo quadro (`tempo-e-clima.md`, regra 8); o medidor não muda.
@@ -168,7 +168,7 @@ The **esvaziamento** formula is defined as:
 Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = não funciona sem; "usa" = lê dados de forma opcional.
 
 - **Depende de**: Movimento do explorador (dura: ruído e postura), Tempo e clima do mundo (suave: período, clima e afinidade).
-- **Usa**: Provocação e estímulos (estímulos para investigar; impacto_direto que acorda), Poderes-assinatura (eco revela e abre a névoa), IA de criatura (estado dormindo / auge para os modificadores) e o cenário (zonas de capim alto, névoa densa e sombra; capim em chamas ou queimado; colisores para linha de visão).
+- **Usa**: Provocação e estímulos (estímulos para investigar; impacto_direto que acorda), Habilidades inatas (eco revela e abre a névoa), IA de criatura (estado dormindo / auge para os modificadores) e o cenário (zonas de capim alto, névoa densa e sombra; capim em chamas ou queimado; colisores para linha de visão).
 - **Dependem deste**: IA de criatura no mundo (dura), HUD de exploração e scanner (dura: ícone de alerta, conforme o `systems-index.md`).
 - **Usam este**: Scan por observação (aviso de Alerta, A1).
 - **Bidirecionalidade**: `movimento-do-explorador.md`, `tempo-e-clima.md`, `ia-de-criatura.md`, `scan-por-observacao.md` e `hud-exploracao.md` citam a Percepção. Os valores de dano ao explorador quando a criatura ataca ficam no Movimento (leve 15 / médio 30 / pesado 50; 10 de Fôlego/s no capim em chamas) e o ataque em si na IA.

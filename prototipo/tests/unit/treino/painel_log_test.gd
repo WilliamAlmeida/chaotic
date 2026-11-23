@@ -9,7 +9,7 @@ const ACERTO := "[  10.3 s] Oponente (Cindravil) — acertou Salto Miragem em Vo
 func test_formatar_pinta_voce_e_oponente_de_cores_diferentes() -> void:
 	var voce := PainelLog.formatar("[   1.0 s] Você (Fumarel) — usou a carta Brasa")
 	var oponente := PainelLog.formatar("[   1.0 s] Oponente (Cindravil) — usou a carta Brasa")
-	var treino := PainelLog.formatar("[   1.0 s] Treino — reiniciado (posições e Energia)")
+	var treino := PainelLog.formatar("[   1.0 s] Treino — reiniciado (posições e Vida)")
 	assert_str(voce).contains("[color=%s]Você[/color]" % PainelLog.COR_VOCE)
 	assert_str(oponente).contains("[color=%s]Oponente[/color]" % PainelLog.COR_OPONENTE)
 	assert_str(treino).contains("[color=%s]Treino[/color]" % PainelLog.COR_TREINO)
@@ -48,8 +48,8 @@ func test_formatar_destaca_numeros_e_apaga_avisos_de_recarga() -> void:
 	var recarga := PainelLog.formatar("[   3.0 s] Você (Fumarel) — recarga pronta: Brasa entrou na mão")
 	assert_str(empurrao).contains("[color=%s]1,9 m/s[/color]" % PainelLog.COR_NUMERO)
 	assert_str(recarga).contains("[color=%s]Brasa na mão[/color]" % PainelLog.COR_APAGADO)
-	var assinatura := PainelLog.formatar("[   3.0 s] Você (Fumarel) — recarga pronta: assinatura Garra Cinzenta")
-	assert_str(assinatura).contains("[color=%s]assinatura Garra Cinzenta pronta[/color]" % PainelLog.COR_APAGADO)
+	var assinatura := PainelLog.formatar("[   3.0 s] Você (Fumarel) — recarga pronta: habilidade inata Garra Cinzenta")
+	assert_str(assinatura).contains("[color=%s]habilidade inata Garra Cinzenta pronta[/color]" % PainelLog.COR_APAGADO)
 	assert_str(PainelLog.formatar("[   3.0 s] Você (Fumarel) — usou a carta Brasa")).contains("usou Brasa")
 
 

@@ -218,7 +218,7 @@ func _comecar_round(primeiro: bool) -> void:
 	var attr := config.local.iniciativa
 	var jogador_primeiro := jogador.atributo(attr) >= inimigo.atributo(attr)
 	var quem := jogador.nome if jogador_primeiro else inimigo.nome
-	hud.banner("ROUND %d · Iniciativa (%s): %s" % [round_atual, Regras.ATRIBUTOS[attr], quem], ajustes.intro_iniciativa)
+	hud.banner("RODADA %d · Iniciativa (%s): %s" % [round_atual, Regras.ATRIBUTOS[attr], quem], ajustes.intro_iniciativa)
 	jogador.iniciar_round(0.0 if jogador_primeiro else ajustes.atraso_iniciativa)
 	inimigo.iniciar_round(ajustes.atraso_iniciativa if jogador_primeiro else 0.0)
 	await _esperar(ajustes.intro_iniciativa)
@@ -281,7 +281,7 @@ func _encerrar_round(perdeu_a: bool, perdeu_b: bool, motivo: StringName) -> void
 	if desfecho == PlacarLutador.Desfecho.REFAZER:
 		_refeito_neste_round = true
 		round_terminou.emit(round_atual, EMPATE, motivo)
-		_entre_rounds("EMPATE — round refeito")
+		_entre_rounds("EMPATE — rodada refeita")
 		return
 	if perdeu_a and perdeu_b:
 		motivo = &"desempate"
@@ -295,8 +295,8 @@ func _encerrar_round(perdeu_a: bool, perdeu_b: bool, motivo: StringName) -> void
 	var vencedor := _lutador(lado)
 	round_atual += 1
 	_refeito_neste_round = false
-	_entre_rounds("FORA! %s vence o round" % vencedor.nome if motivo == &"ring_out" \
-		else "%s vence o round!" % vencedor.nome)
+	_entre_rounds("QUEDA! %s vence a rodada" % vencedor.nome if motivo == &"ring_out" \
+		else "%s vence a rodada!" % vencedor.nome)
 
 
 ## Intervalo entre rounds (3 s com o placar), depois lutadores de volta ao começo (R1).
@@ -331,7 +331,7 @@ func _motivo_texto(motivo: StringName) -> String:
 		&"ko":
 			return "derrota"
 		&"ring_out":
-			return "ring-out"
+			return "queda"
 	return String(motivo)
 
 
@@ -515,7 +515,7 @@ func _fim_round_treino(perdeu_a: bool, perdeu_b: bool, motivo: StringName) -> vo
 	var vencedor := EMPATE if perdeu_a == perdeu_b else (LADO_B if perdeu_a else LADO_A)
 	round_terminou.emit(round_atual, vencedor, motivo)
 	var aj_fluxo := Dados.ajustes(&"fluxo") as AjustesFluxo
-	hud.banner("%s — reiniciando" % ("FORA!" if motivo == &"ring_out" else "KO"), aj_fluxo.atraso_reinicio_treino)
+	hud.banner("%s — reiniciando" % ("QUEDA!" if motivo == &"ring_out" else "KO"), aj_fluxo.atraso_reinicio_treino)
 	await _esperar(aj_fluxo.atraso_reinicio_treino)
 	if _encerrada or em_andamento or not is_inside_tree():
 		return

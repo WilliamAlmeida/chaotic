@@ -19,7 +19,7 @@ criaturas** — o mínimo na tela, aparecendo quando importa.
 ## Overview
 
 A exploração é furtiva e de observação; a tela não pode ficar poluída. Esta HUD junta, num lugar só, os elementos de
-interface que os GDDs de Tempo e clima, Movimento, Percepção, Poderes, Provocação, Scan e Travessia pediram, e define
+interface que os GDDs de Tempo e clima, Movimento, Percepção, Habilidades, Provocação, Scan e Travessia pediram, e define
 onde cada um fica e quando aparece. O protótipo do scan validou a parte mais importante (visor, painel do scan,
 textos de registro, ajuda e controles de toque) e mostrou que **feedback é metade da mecânica**.
 
@@ -32,7 +32,7 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
 1. | Área | Elemento | Quando aparece |
    |---|---|---|
    | Centro horizontal, a 40% da altura (posição definida pela Câmera, A2) | **Visor [ ]** (`camera-terceira-pessoa.md`) | sempre; verde com criatura enquadrada ou marcada; barra de marcação embaixo, que **esvazia devagar** (sem zerar de uma vez) se a mira for solta no meio da marcação (A2) |
-   | Topo, centro | **Painel do scan**: segmentos `[Marca] [Poder 1] [Poder 2]`, barra e linha de status | com uma criatura marcada ou marcando; recolhe para só os segmentos sem atividade por 5 s |
+   | Topo, centro | **Painel do scan**: segmentos `[Marca] [Habilidade 1] [Habilidade 2]`, barra e linha de status | com uma criatura marcada ou marcando; recolhe para só os segmentos sem atividade por 5 s |
    | Topo, esquerda | **Momento**: ícone de período + ícone de clima + anel de tempo até a virada | sempre (discreto) |
    | Abaixo do painel do scan | **Dica de contexto** (uma frase) | quando há algo a fazer ("Ela te viu! ...", "Mire e segure para marcar a criatura...", com os ícones de mirar e escanear; A2) |
    | Inferior, centro | **Fôlego** (barra) | só abaixo de 100 |
@@ -44,14 +44,14 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
    | Chão (mundo) | **Anel de alvo** da pedra e do eco | pedra: enquanto segura F / Y (arco + anel; soltar arremessa), com o aviso "Interagir (E / X): cancelar" (A2); eco: sempre que pode usá-lo |
    | Contextual | Aviso de botão ("Escalar", "Interagir", "Descansar") com o ícone do dispositivo | perto do alvo da ação |
 
-2. **Textos de evento** (flutuam no mundo, 1,6 s): "MARCADA!", "REGISTRADO: [poder]", "[poder] fora da tela: não
+2. **Textos de evento** (flutuam no mundo, 1,6 s): "MARCADA!", "REGISTRADO: [habilidade]", "[habilidade] fora da tela: não
    contou", reações da criatura ("notou algo", "investigando...", "vai reagir!", "acostumou...", "acordou!"),
    "toc!"/"ACERTOU!", "ECO DE ÁGUA", "o capim pegou fogo!", recargas ("pedra recarregando"). Todos validados no
    protótipo.
 3. **Carta nova** (ao concluir um scan): painel central com a carta (estado em destaque, atributos, traços) e a
    **comparação** com a melhor carta da espécie que o jogador já tem (`scan-por-observacao.md`). Se o scan concluir no
    mesmo quadro da derrota, a conclusão tem prioridade e a carta fica com o jogador; o painel adiado aparece **ao
-   chegar ao Salão**, e a carta ganha o selo **NOVA** na Pasta (R12).
+   chegar ao Salão**, e a carta ganha o selo **NOVA** no Acervo (R12).
 4. **Seletor radial de ecos** (segurar LB / Q): 3 fatias com ícone e nome; tempo a 30% (`poderes-assinatura.md`).
 5. **Ícones por dispositivo**: todo aviso de botão usa o ícone do último dispositivo usado (`entrada-e-controle.md`).
 6. **Recolher** (PROPOSTA): sem ameaça, sem marca e parado por 8 s, a HUD esconde ecos, postura e momento (só o visor
@@ -61,8 +61,8 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
 8. **Avisos de botão da exploração** (A2, `entrada-e-controle.md`): a dica, a ajuda e os avisos seguem o mapa de
    botões: **escanear** = botão esquerdo / RT, **só enquanto mira** (botão direito / LT); depois de marcada, **acompanhar
    não exige mirar**; **provocar** = segurar F / Y para mirar o arco e soltar para arremessar; **cancelar** = Interagir
-   (E / X); **travar câmera** = Tab / R3 (R3); **Ecodex** = I / Back (VS; R3). A **Pasta não abre no campo** (R3): a HUD
-   nunca sugere abrir a Pasta fora do Salão.
+   (E / X); **travar câmera** = Tab / R3 (R3); **Bestiário** = I / Back (VS; R3). O **Acervo não abre no campo** (R3): a HUD
+   nunca sugere abrir o Acervo fora do Salão.
 
 ### States and Transitions
 
@@ -79,17 +79,17 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
 
 | Sistema | Fornece à HUD |
 |---|---|
-| Scan por observação | progresso de marcação, marcada, poderes registrados, status, carta nova e comparação |
+| Scan por observação | progresso de marcação, marcada, habilidades registradas, status, carta nova e comparação |
 | Percepção e furtividade | estado de alerta por criatura, escondido |
 | Tempo e clima | período, clima, tempo até a virada |
 | Movimento do explorador | Fôlego, ritmo |
-| Poderes-assinatura | ecos equipados, ativo, recargas |
+| Habilidades inatas | ecos equipados, ativo, recargas |
 | Provocação | ponto de queda, recarga do arremesso |
 | Travessia | bloqueio mirado e efeitos que o abrem |
 | Entrada e controle | último dispositivo usado; mapa de botões da exploração (A2, R3) |
 | Câmera em 3ª pessoa | posição do visor: centro horizontal, a 40% da altura (A2) |
 | Fluxo de cenas | chegada ao Salão, que mostra o painel de carta nova adiado (R12) |
-| Pasta | selo NOVA na carta recém-escaneada (R12) |
+| Acervo | selo NOVA na carta recém-escaneada (R12) |
 
 ## Formulas
 
@@ -100,12 +100,12 @@ alcances). O único valor próprio é o tempo para recolher (8 s, PROPOSTA), um 
 
 - **If duas criaturas estiverem em Alerta fora da tela**: uma seta para cada (máximo 4 setas; as mais próximas).
 - **If a criatura marcada sair da tela**: seta verde na borda + status "fora da tela".
-- **If o jogador abrir o seletor de ecos sem ecos equipados**: o seletor mostra "Equipe ecos na Pasta (Salão)".
+- **If o jogador abrir o seletor de ecos sem ecos equipados**: o seletor mostra "Equipe ecos no Acervo (Salão)".
 - **If um scan terminar durante uma perseguição**: a carta nova **não** pausa o jogo; aparece como aviso no topo
-  ("CARTA NOVA: Brasaurio — AUGE") e o painel completo fica para quando a ameaça passar (a Pasta não abre no campo,
+  ("CARTA NOVA: Brasaurio — AUGE") e o painel completo fica para quando a ameaça passar (o Acervo não abre no campo,
   R3). Se o explorador for derrotado antes, o painel aparece ao chegar ao Salão (R12).
 - **If o scan terminar no mesmo quadro da derrota**: a conclusão do scan tem prioridade e a carta fica com o jogador;
-  o painel de carta nova aparece ao chegar ao Salão, e a carta tem o selo NOVA na Pasta (R12).
+  o painel de carta nova aparece ao chegar ao Salão, e a carta tem o selo NOVA no Acervo (R12).
 - **If o jogador soltar a mira no meio da marcação**: a barra embaixo do visor esvazia devagar e não zera de uma vez;
   com a criatura já marcada, soltar a mira não muda nada, porque acompanhar não exige mirar (A2).
 - **If o jogador cancelar a pedra com Interagir (E / X) enquanto segura F / Y**: o arco e o anel somem e nada é
@@ -116,8 +116,8 @@ alcances). O único valor próprio é o tempo para recolher (8 s, PROPOSTA), um 
 
 - **Depende de**: Percepção e furtividade, Scan por observação (duras; A1: a HUD depende só dos seus sistemas
   centrais).
-- **Usa**: Tempo e clima, Movimento, Poderes, Provocação, Travessia, Entrada, Câmera (posição do visor, A2), Fluxo de
-  cenas (chegada ao Salão, R12), Pasta (selo NOVA, R12).
+- **Usa**: Tempo e clima, Movimento, Habilidades, Provocação, Travessia, Entrada, Câmera (posição do visor, A2), Fluxo de
+  cenas (chegada ao Salão, R12), Acervo (selo NOVA, R12).
 - **Bidirecionalidade** (A1): os sistemas de jogo acima listam a HUD de exploração como dependente "usa".
 - **Dependem deste**: Onboarding (VS), Acessibilidade (Alpha: tamanho de texto, contraste).
 
@@ -153,7 +153,7 @@ Este GDD **é** o requisito de UI da exploração; a especificação de tela vem
 |---|---|
 | `design/gdd/scan-por-observacao.md` | Visor, segmentos, textos, carta nova; marcar só mirando (A2); scan × derrota (R12) |
 | `design/gdd/camera-terceira-pessoa.md` | Visor no centro horizontal, a 40% da altura (A2) |
-| `design/gdd/entrada-e-controle.md` | Botões de mirar, escanear, provocar e cancelar (A2); Tab / R3 e Ecodex em I / Back (R3) |
+| `design/gdd/entrada-e-controle.md` | Botões de mirar, escanear, provocar e cancelar (A2); Tab / R3 e Bestiário em I / Back (R3) |
 | `design/gdd/fluxo-de-cenas.md` | Painel de carta nova adiado até o Salão (R12) |
 | `design/gdd/pasta.md` | Selo NOVA (R12) |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R3, R5, R12, A1, A2 |
@@ -178,7 +178,7 @@ Este GDD **é** o requisito de UI da exploração; a especificação de tela vem
 6. **GIVEN** 5 eventos de texto no mesmo segundo, **WHEN** aparecem, **THEN** no máximo 3 ficam visíveis.
 7. **GIVEN** um playtest, **WHEN** o jogador escaneia pela primeira vez, **THEN** entende o que fazer só pela dica e pelo painel (como no protótipo).
 8. **GIVEN** capturas à noite, na névoa e de dia, **WHEN** comparadas, **THEN** todos os textos e ícones estão legíveis.
-9. **(R12) GIVEN** um scan que conclui no mesmo quadro da derrota, **WHEN** o explorador chega ao Salão, **THEN** o painel de carta nova aparece e a carta tem o selo NOVA na Pasta.
+9. **(R12) GIVEN** um scan que conclui no mesmo quadro da derrota, **WHEN** o explorador chega ao Salão, **THEN** o painel de carta nova aparece e a carta tem o selo NOVA no Acervo.
 10. **(A2) GIVEN** a marcação a 60%, **WHEN** o jogador solta a mira, **THEN** a barra começa a esvaziar devagar e não volta a 0 de uma vez.
 11. **(A2) GIVEN** o jogador segurando Y no controle, **WHEN** a HUD é desenhada, **THEN** aparecem o arco e o anel da pedra e o aviso de cancelar com o ícone do botão X.
 12. **(A2) GIVEN** a tela em 1920×1080, **WHEN** a HUD é desenhada, **THEN** o centro do visor está em x = 960, y = 432.

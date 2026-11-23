@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Bosque Sussurrante"
 no_id = &"central"
-nome_no = "Nó da Clareira"
+nome_no = "Portal da Clareira"
 cor_destaque = Color(0.62, 0.92, 0.66, 1)
 cor_chao = Color(0.25, 0.4, 0.2, 1)
 cor_chao_alto = Color(0.36, 0.52, 0.27, 1)

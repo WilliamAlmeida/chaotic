@@ -27,10 +27,10 @@ func mostrar(resultado: ResultadoLuta) -> void:
 		Tema.OURO_CLARO if resultado.vitoria_jogador else Color("#ff6b5a"))
 	var linhas := PackedStringArray()
 	if resultado.rounds != "":
-		linhas.append("Rounds: %s" % resultado.rounds)
+		linhas.append("Rodadas: %s" % resultado.rounds)
 	linhas.append("Duração: %ds" % int(resultado.tempo))
 	_detalhe.text = "\n".join(linhas)
 	_recompensa.visible = resultado.local_ganho != null
 	if resultado.local_ganho != null:
-		_recompensa.text = "Nova carta de Local: %s" % resultado.local_ganho.nome
+		_recompensa.text = "Nova carta de Cenário: %s" % resultado.local_ganho.nome
 	_revanche.grab_focus()

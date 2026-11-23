@@ -2,7 +2,7 @@
 
 Conteúdo gerado no Codex a partir do prompt de game design. Os JSON estão em `prototipo/data/` e foram adaptados assim:
 
-- cada monstro ganhou um campo `pecas`, a lista de partes da silhueta tirada da coluna "Construção da silhueta";
+- cada criatura ganhou um campo `pecas`, a lista de partes da silhueta tirada da coluna "Construção da silhueta";
 - cada passiva ganhou um `nome` com acentos;
 - foi criado `faccoes.json`.
 
@@ -15,7 +15,7 @@ Teralume é um mundo-fonte formado por regiões onde matéria, memória e energi
 
 Séculos depois, estudiosos desenvolveram a Rede dos Ecos, uma infraestrutura distribuída de arenas capazes de materializar temporariamente essas assinaturas. Na Rede, duelistas não transportam exércitos reais. Eles configuram um loadout de cartas que determina qual Eco será manifestado, qual equipamento ele receberá, qual Cântico poderá invocar e em qual ambiente o confronto ocorrerá.
 
-As cartas de Ataque representam padrões de combate registrados na Rede. Um mesmo ataque pode ser executado por monstros diferentes, mas sua eficiência muda conforme atributos, elemento, equipamento e arena. Assim, montar um deck não significa apenas procurar o maior dano: significa escolher quais situações o duelista quer criar.
+As cartas de Ataque representam padrões de combate registrados na Rede. Um mesmo ataque pode ser executado por criaturas diferentes, mas sua eficiência muda conforme atributos, elemento, equipamento e arena. Assim, montar um deck não significa apenas procurar o maior dano: significa escolher quais situações o duelista quer criar.
 
 O Clã das Cinzas nasceu nas regiões vulcânicas do oeste. Seus combatentes acreditam que hesitação é uma forma de derrota. Seus Ecos favorecem pressão ofensiva, dano explosivo, investidas e efeitos que recompensam sequências agressivas. A Brasa é predominante, embora algumas criaturas tenham absorvido Pedra ou Tempestade.
 
@@ -27,11 +27,11 @@ Os Nômades da Areia atravessam regiões onde tempestades alteram completamente 
 
 Todas as quatro facções acreditavam que a Rede apenas reproduzia registros de Teralume. Isso mudou quando arenas começaram a manifestar assinaturas que jamais haviam sido registradas.
 
-Essas manifestações pertencem ao Coro do Horizonte Partido, uma quinta facção que parece existir fora do mundo-fonte. Seus monstros não são invocados pela Rede: eles parecem estar usando a própria Rede para entrar em Teralume. Seus Ecos apresentam padrões incompatíveis com os quatro elementos conhecidos e serão o núcleo de uma futura expansão, introduzindo arenas corrompidas, regras alteradas e uma possível quinta afinidade.
+Essas manifestações pertencem ao Coro do Horizonte Partido, uma quinta facção que parece existir fora do mundo-fonte. Suas criaturas não são invocadas pela Rede: elas parecem estar usando a própria Rede para entrar em Teralume. Seus Ecos apresentam padrões incompatíveis com os quatro elementos conhecidos e serão o núcleo de uma futura expansão, introduzindo arenas corrompidas, regras alteradas e uma possível quinta afinidade.
 
-## 2. Concept art e silhueta dos monstros
+## 2. Concept art e silhueta das criaturas
 
-| Monstro | Prompt de concept art | Construção da silhueta |
+| Criatura | Prompt de concept art | Construção da silhueta |
 |---|---|---|
 | Cindravil | Original volcanic predator creature, frontal full-body concept art, lean humanoid-beast anatomy, dark charcoal armor plates, glowing orange fissures, elongated forearms, swept-back flame-shaped fins, agile stance, anime cel-shaded rendering, clean line art, neutral gray background, game character turnaround quality, no text, no logo | Tronco = cápsula fina; cabeça = esfera achatada; braços/pernas = cápsulas longas; ombros = cones para trás; cauda = sequência de cones. |
 | Braseonte | Original massive volcanic guardian creature, frontal full-body concept art, extremely broad stone torso, black volcanic plates, magma glow between armor segments, heavy fists, short thick legs, anime cel-shaded style, neutral background, clean game character design, no text | Torso = caixa grande; cabeça = esfera pequena; braços = cápsulas grossas; punhos = caixas; pernas = cilindros; costas = cones irregulares. |
@@ -48,20 +48,20 @@ Essas manifestações pertencem ao Coro do Horizonte Partido, uma quinta facçã
 
 ## 3. Balanceamento
 
-| Monstro | Papel | Pontos fortes | Pontos fracos | Combinações fortes |
+| Criatura | Papel | Pontos fortes | Pontos fracos | Combinações fortes |
 |---|---|---|---|---|
-| Cindravil | Rápido | Maior mobilidade, ótimo crítico, projéteis eficientes | Pouca Energia, Mente baixa | Cinza Agulha + Centelha Lance + Agulha de Siroco + Sabre do Siroco |
-| Braseonte | Tanque ofensivo | Energia máxima, Força alta, excelente anti-empurrão | Muito lento, recargas inferiores | Investida da Fornalha + Muralha em Marcha + Lâmina de Basalto + Voto da Brasa |
-| Pirocanto | Mago ofensivo | Mente 94, 3 Cânticos, grande explosão elemental | Força e Energia baixas | Pulso de Carvão + Queda Meteora + Concha da Memória + Coro da Fornalha |
+| Cindravil | Rápido | Maior mobilidade, ótimo crítico, projéteis eficientes | Pouca Vida, Mente baixa | Cinza Agulha + Centelha Lance + Agulha de Siroco + Sabre do Siroco |
+| Braseonte | Tanque ofensivo | Vida máxima, Força alta, excelente anti-empurrão | Muito lento, recargas inferiores | Investida da Fornalha + Muralha em Marcha + Lâmina de Basalto + Voto da Brasa |
+| Pirocanto | Mago ofensivo | Mente 94, 3 Cânticos, grande explosão elemental | Força e Vida baixas | Pulso de Carvão + Queda Meteora + Concha da Memória + Coro da Fornalha |
 | Velamar | Híbrido móvel | Mobilidade alta com Mente aceitável | Não domina nenhum atributo ofensivo | Jato Laminar + Onda Reversa + Passo de Duna + Lâmina de Fluxo |
-| Abissarca | Tanque | Energia alta, resistência a controle, Força 86 | Agilidade muito baixa | Aríete de Espuma + Mergulho Abissal + Círculo de Nácar + Acorde do Monólito |
+| Abissarca | Tanque | Vida alta, resistência a controle, Força 86 | Agilidade muito baixa | Aríete de Espuma + Mergulho Abissal + Círculo de Nácar + Acorde do Monólito |
 | Nacarim | Mago de sustain | Maior Mente do elenco, cura e recarga | Vulnerável a pressão corpo a corpo | Gota Ressonante + Círculo de Nácar + Concha da Memória + Canção da Renovação |
-| Talhuno | Tanque pesado | Força 94, Energia máxima, excelente troca direta | Mobilidade e Mente ruins | Muralha em Marcha + Colapso Raso + Martelo Orbital + Lâmina de Basalto |
+| Talhuno | Tanque pesado | Força 94, Vida máxima, excelente troca direta | Mobilidade e Mente ruins | Muralha em Marcha + Colapso Raso + Martelo Orbital + Lâmina de Basalto |
 | Prismolito | Mago híbrido | Mente alta, dois elementos, condições consistentes | Agilidade mediana e pressão direta menor | Anel Prismático + Lança de Vidro + Seixo de Retorno + Selo Prismático |
-| Craguil | Híbrido agressivo | Força + Agilidade equilibradas | Mente e Ânimo apenas medianos | Passo de Duna + Investida da Fornalha + Colapso Raso + Lâmina de Basalto |
-| Sirocal | Rápido | Maior Agilidade, excelente para kite | Menor Energia do elenco e Força baixa | Agulha de Siroco + Passo de Duna + Salto Miragem + Sabre do Siroco |
-| Dunamonte | Tanque híbrido | Boa Força, Mente razoável e alta Energia | Pouca capacidade de perseguição | Muralha em Marcha + Frente Arenosa + Poço Seco + Talismã da Duna |
-| Miralume | Mago móvel | Mente 90 + Agilidade 72 + 3 Cânticos | Pouca Força e baixa Energia | Salto Miragem + Agulha de Siroco + Pulso de Carvão + Coro da Fornalha |
+| Craguil | Híbrido agressivo | Força + Agilidade equilibradas | Mente e Coragem apenas medianos | Passo de Duna + Investida da Fornalha + Colapso Raso + Lâmina de Basalto |
+| Sirocal | Rápido | Maior Agilidade, excelente para kite | Menor Vida do elenco e Força baixa | Agulha de Siroco + Passo de Duna + Salto Miragem + Sabre do Siroco |
+| Dunamonte | Tanque híbrido | Boa Força, Mente razoável e alta Vida | Pouca capacidade de perseguição | Muralha em Marcha + Frente Arenosa + Poço Seco + Talismã da Duna |
+| Miralume | Mago móvel | Mente 90 + Agilidade 72 + 3 Cânticos | Pouca Força e baixa Vida | Salto Miragem + Agulha de Siroco + Pulso de Carvão + Coro da Fornalha |
 
 ### Curvas de poder pretendidas
 
@@ -71,7 +71,7 @@ Agilidade 90+ vence por posicionamento, mas deve perder rapidamente se for preso
 
 Força 85+ domina trocas frontais e desafio, mas sofre contra kite e ataques de alta velocidade.
 
-Mente 90+ aproveita recarga, Cânticos e efeitos condicionais, mas possui Energia ou Força deliberadamente inferiores.
+Mente 90+ aproveita recarga, Cânticos e efeitos condicionais, mas possui Vida ou Força deliberadamente inferiores.
 
 Os híbridos ficam aproximadamente na faixa 55–80 em vários atributos e devem possuir mais possibilidades de montagem, mas nunca superar os especialistas em sua função principal.
 
@@ -111,7 +111,7 @@ Exploração e escaneamento
 
 Fora da Rede competitiva, o jogador explora pequenas regiões de Teralume.
 
-Monstros não precisam ser capturados diretamente. Ao encontrar uma criatura, o jogador inicia um escaneamento de Eco.
+Criaturas não precisam ser capturadas diretamente. Ao encontrar uma criatura, o jogador inicia um escaneamento de Eco.
 
 Cada encontro aumenta o percentual de registro:
 
@@ -121,11 +121,11 @@ Cada encontro aumenta o percentual de registro:
 
 75% revela passiva.
 
-100% permite sintetizar sua carta de Monstro.
+100% permite sintetizar sua carta de Criatura.
 
 Isso cria uma razão mecânica para encontrar novamente criaturas conhecidas.
 
-Versões raras poderiam possuir assinatura diferente, aparência alternativa ou pequena redistribuição de atributos sem criar um novo monstro completamente independente.
+Versões raras poderiam possuir habilidade inata diferente, aparência alternativa ou pequena redistribuição de atributos sem criar uma nova criatura completamente independente.
 
 Progressão por arenas
 
@@ -137,7 +137,7 @@ Circuito das Cinzas → Circuito das Marés → Circuito Mineral → Circuito Er
 
 Cada circuito ensina um aspecto específico do sistema.
 
-Os chefes devem alterar regras, não apenas possuir mais Energia. Um chefe poderia possuir duas fases, bloquear temporariamente um slot da mão, alterar o modificador elemental da arena ou possuir uma reação específica contra determinadas cartas.
+Os chefes devem alterar regras, não apenas possuir mais Vida. Um chefe poderia possuir duas fases, bloquear temporariamente um slot da mão, alterar o modificador elemental da arena ou possuir uma reação específica contra determinadas cartas.
 
 Isso também prepara narrativamente a invasão do Coro do Horizonte Partido.
 
@@ -156,7 +156,7 @@ Nos episódios de *Chaotic* o cenário era parte da luta. No protótipo isso vir
 - **Cobertura:** pilares, rochas e árvores bloqueiam projéteis. Ficar atrás de um obstáculo enquanto as cartas recarregam é uma tática válida.
 - **Cenário destrutível:** obstáculos têm resistência (40 + altura × 12 + raio × 25). Projéteis, golpes de Área e Saltos os quebram, e a cobertura some.
 - **Esconderijos:** capim alto (`mato`) e névoa (`nevoa`) escondem quem não está atacando. Projéteis não perseguem quem está escondido, e a IA vai até a última posição em que viu o alvo. Arenas com esconderijo: Bosque Sussurrante (nova), Terraço das Marés e Dunas de Vidro.
-- **Voo:** monstros alados pairam a 1,6 m, ignoram lava e água, e com Espaço sobem a 4,6 m por cerca de 2 s. No alto, apenas projéteis os atingem. A troca é Energia mais baixa e o risco de ser alvo fácil de projéteis.
+- **Voo:** criaturas alados pairam a 1,6 m, ignoram lava e água, e com Espaço sobem a 4,6 m por cerca de 2 s. No alto, apenas projéteis os atingem. A troca é Vida mais baixa e o risco de ser alvo fácil de projéteis.
   - **Aerisca** (Nômades da Areia): *Vantagem de Altura*, com +20% de dano em projéteis quando está no alto.
   - **Cinzalar** (Clã das Cinzas): *Mergulho Ígneo*. Ao descer, a próxima investida ou salto causa +6 de dano.
 - **IA "rápida":** quando tem 12 ou mais de Agilidade sobre o alvo, a IA faz kiting: ataca de longe, recua e esquiva investidas.

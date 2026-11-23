@@ -47,9 +47,9 @@ func test_textos_dos_oito_objetivos_no_teclado() -> void:
 	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, TECLADO, e)).is_equal(
 			"Mire (botão direito) e segure o esquerdo para MARCAR")
 	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, TECLADO, e)).is_equal("Jogue a pedra (F) para provocar")
-	assert_str(RegrasGuia.texto(RegrasGuia.ACOMPANHAR, TECLADO, e)).is_equal("Mantenha na tela: poderes 1/2")
-	assert_str(RegrasGuia.texto(RegrasGuia.VOLTAR_NO, TECLADO, e)).is_equal("Volte ao Nó azul")
-	assert_str(RegrasGuia.texto(RegrasGuia.ABRIR_PASTA, TECLADO, e)).is_equal("Abra a Pasta")
+	assert_str(RegrasGuia.texto(RegrasGuia.ACOMPANHAR, TECLADO, e)).is_equal("Mantenha na tela: habilidades 1/2")
+	assert_str(RegrasGuia.texto(RegrasGuia.VOLTAR_NO, TECLADO, e)).is_equal("Volte ao Portal azul")
+	assert_str(RegrasGuia.texto(RegrasGuia.ABRIR_PASTA, TECLADO, e)).is_equal("Abra o Acervo")
 	assert_str(RegrasGuia.texto(RegrasGuia.DESAFIAR, TECLADO, e)).is_equal("Desafie o Novato")
 
 

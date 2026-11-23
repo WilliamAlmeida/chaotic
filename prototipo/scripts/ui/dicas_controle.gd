@@ -9,19 +9,19 @@ const TEXTOS := {
 	&"regiao": {
 		&"teclado_mouse": "WASD mover · Mouse câmera · Shift liga/desliga correr · Espaço pular · Esc pausa\n"
 			+ "Scan: segure Botão direito (mirar) + Botão esquerdo (escanear) sobre a criatura até MARCADA\n"
-			+ "Pedra: segure F (arco) e solte para provocar; E cancela · E no Nó azul: voltar ao Salão",
+			+ "Pedra: segure F (arco) e solte para provocar; E cancela · E no Portal azul: voltar ao Salão",
 		&"controle": "Analógico esq. mover · Analógico dir. câmera · L3 liga/desliga correr · A pular · Start pausa\n"
 			+ "Scan: segure LT (mirar) + RT (escanear) sobre a criatura até MARCADA\n"
-			+ "Pedra: segure Y (arco) e solte para provocar; X cancela · X no Nó azul: voltar ao Salão",
+			+ "Pedra: segure Y (arco) e solte para provocar; X cancela · X no Portal azul: voltar ao Salão",
 	},
 	&"salao": {
-		&"teclado_mouse": "WASD mover · Mouse câmera · Shift liga/desliga correr · E usar estação (Pasta, Desafiar, Saída) · Esc pausa",
-		&"controle": "Analógico esq. mover · Analógico dir. câmera · X usar estação (Pasta, Desafiar, Saída) · Start pausa",
+		&"teclado_mouse": "WASD mover · Mouse câmera · Shift liga/desliga correr · E usar estação (Acervo, Desafiar, Saída) · Esc pausa",
+		&"controle": "Analógico esq. mover · Analógico dir. câmera · X usar estação (Acervo, Desafiar, Saída) · Start pausa",
 	},
 	&"luta": {
-		&"teclado_mouse": "WASD mover · Clique ou J ataque · 1 2 3 cartas · E F poderes\n"
+		&"teclado_mouse": "WASD mover · Clique ou J ataque · 1 2 3 cartas · E F habilidades\n"
 			+ "Botão direito esquiva · Espaço pula · Tab trava câmera · Esc pausa",
-		&"controle": "Analógico mover · X ataque · LB Y RB cartas · LT L3 poderes\n"
+		&"controle": "Analógico mover · X ataque · LB Y RB cartas · LT L3 habilidades\n"
 			+ "B esquiva · A pula · R3 trava câmera · Start pausa",
 	},
 }

@@ -56,6 +56,6 @@ static func desenhar(c: CartaVisual) -> void:
 
 	var titulo := m.passiva_nome if m.passiva_nome != "" else m.passiva.capitalize()
 	PartesCarta.caixa_texto(c, Rect2(14, 308, 252, 82), titulo, m.passiva_descricao)
-	PartesCarta.rodape(c, "Monstro", f.marca, cor)
+	PartesCarta.rodape(c, "Criatura", f.marca, cor)
 	if c.selecionada:
 		PartesCarta.fita(c, "Selecionada", cor)

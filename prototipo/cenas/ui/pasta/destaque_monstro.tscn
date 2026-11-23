@@ -161,14 +161,14 @@ alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("6_barra")
 
 [node name="Forca" type="Control" parent="Conteudo/Meio/Lado"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "forca"
 
@@ -176,7 +176,7 @@ chave = "forca"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "mente"
 
@@ -184,7 +184,7 @@ chave = "mente"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "animo"
 
@@ -192,7 +192,7 @@ chave = "animo"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 
 [node name="Tira" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
@@ -206,7 +206,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("4_exob")
 theme_override_font_sizes/font_size = 20
-text = "PODERES DE ASSINATURA"
+text = "HABILIDADES INATAS"
 
 [node name="Assinatura1" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
@@ -227,7 +227,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
 theme_override_fonts/font = ExtResource("3_exo")
 theme_override_font_sizes/font_size = 21
-text = "Esta espécie ainda não tem poder de assinatura."
+text = "Esta espécie ainda não tem habilidade inata."
 
 [node name="Passiva" type="RichTextLabel" parent="Conteudo"]
 unique_name_in_owner = true

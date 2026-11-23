@@ -5,7 +5,7 @@ extends Resource
 ##   Teste:   atributo do atacante >= valor
 ##   Falha:   atributo do alvo < valor
 
-const NOMES := {"desafio": "Desafio", "teste": "Teste", "falha": "Falha"}
+const NOMES := {"desafio": "Duelo", "teste": "Requisito", "falha": "Brecha"}
 
 @export_enum("desafio", "teste", "falha") var tipo := "teste"
 @export_enum("agilidade", "forca", "mente", "animo") var atributo := "agilidade"
