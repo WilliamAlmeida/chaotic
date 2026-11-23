@@ -60,33 +60,38 @@ height = 1
 radius = 16.2
 
 [sub_resource type="BoxShape3D" id="s7"]
-size = Vector3(8.185, 7, 0.8)
+size = Vector3(8.372, 7, 0.8)
 
 [sub_resource type="BoxShape3D" id="s8"]
 size = Vector3(1.9, 1.1, 0.7)
 
-[sub_resource type="BoxShape3D" id="s9"]
-size = Vector3(0.85, 0.8, 0.85)
+[sub_resource type="CylinderShape3D" id="s9"]
+height = 2.2
+radius = 0.51
 
-[sub_resource type="BoxShape3D" id="s10"]
-size = Vector3(0.722, 0.68, 0.722)
+[sub_resource type="CylinderShape3D" id="s10"]
+height = 2.2
+radius = 0.433
 
 [sub_resource type="CylinderShape3D" id="s11"]
 height = 3
 radius = 0.2
 
-[sub_resource type="BoxShape3D" id="s12"]
-size = Vector3(0.68, 0.64, 0.68)
+[sub_resource type="CylinderShape3D" id="s12"]
+height = 2.2
+radius = 0.408
 
-[sub_resource type="BoxShape3D" id="s13"]
-size = Vector3(0.595, 0.56, 0.595)
+[sub_resource type="CylinderShape3D" id="s13"]
+height = 2.2
+radius = 0.357
 
 [sub_resource type="CylinderShape3D" id="s14"]
 height = 1.6
 radius = 1.05
 
-[sub_resource type="BoxShape3D" id="s15"]
-size = Vector3(0.765, 0.72, 0.765)
+[sub_resource type="CylinderShape3D" id="s15"]
+height = 2.2
+radius = 0.459
 
 [sub_resource type="ShaderMaterial" id="s16"]
 resource_local_to_scene = true
@@ -639,51 +644,51 @@ collision_layer = 8
 collision_mask = 0
 
 [node name="Borda01" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 14.85)
 shape = SubResource("s7")
 
 [node name="Borda02" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 7.25, 3.5, 12.55737)
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 7.425, 3.5, 12.86048)
 shape = SubResource("s7")
 
 [node name="Borda03" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 12.55737, 3.5, 7.25)
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 12.86048, 3.5, 7.425)
 shape = SubResource("s7")
 
 [node name="Borda04" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.5, 3.5, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14.85, 3.5, 0)
 shape = SubResource("s7")
 
 [node name="Borda05" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(-0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.5, 12.55737, 3.5, -7.25)
+transform = Transform3D(-0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.5, 12.86048, 3.5, -7.425)
 shape = SubResource("s7")
 
 [node name="Borda06" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 7.25, 3.5, -12.55737)
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 7.425, 3.5, -12.86048)
 shape = SubResource("s7")
 
 [node name="Borda07" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -14.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -14.85)
 shape = SubResource("s7")
 
 [node name="Borda08" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, -7.25, 3.5, -12.55737)
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, -7.425, 3.5, -12.86048)
 shape = SubResource("s7")
 
 [node name="Borda09" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, -12.55737, 3.5, -7.25)
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, -12.86048, 3.5, -7.425)
 shape = SubResource("s7")
 
 [node name="Borda10" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.5, 3.5, 0)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.85, 3.5, 0)
 shape = SubResource("s7")
 
 [node name="Borda11" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -12.55737, 3.5, 7.25)
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -12.86048, 3.5, 7.425)
 shape = SubResource("s7")
 
 [node name="Borda12" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -7.25, 3.5, 12.55737)
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -7.425, 3.5, 12.86048)
 shape = SubResource("s7")
 
 [node name="Estrutura_BancoRecantoA_Banco" type="CollisionShape3D" parent="Estrutura/Colisores"]
@@ -695,15 +700,15 @@ transform = Transform3D(0.08789, 0, -0.99613, 0, 1, 0, 0.99613, 0, 0.08789, 9.94
 shape = SubResource("s8")
 
 [node name="Estrutura_CaixoteRecantoA_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 10.3, 0.4, 3.6)
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 10.3, 1.1, 3.6)
 shape = SubResource("s9")
 
 [node name="Estrutura_CaixoteRecantoB_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 11.2, 0.4, 3.1)
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 11.2, 1.1, 3.1)
 shape = SubResource("s9")
 
 [node name="Estrutura_CaixoteRecantoC_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 10.7, 1.14, 3.35)
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 10.7, 1.735, 3.35)
 shape = SubResource("s10")
 
 [node name="Estrutura_PosteRecanto_Poste" type="CollisionShape3D" parent="Estrutura/Colisores"]
@@ -711,15 +716,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1.5, 4.9)
 shape = SubResource("s11")
 
 [node name="Estrutura_CaixotePastaA_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -10.6, 0.4, -1.9)
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -10.6, 1.1, -1.9)
 shape = SubResource("s9")
 
 [node name="Estrutura_CaixotePastaB_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -11.4, 0.32, -1.2)
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -11.4, 0.88, -1.2)
 shape = SubResource("s12")
 
 [node name="Estrutura_CaixotePastaC_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -10.75, 1.08, -1.85)
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -10.75, 1.57, -1.85)
 shape = SubResource("s13")
 
 [node name="Estrutura_PostePasta_Poste" type="CollisionShape3D" parent="Estrutura/Colisores"]
@@ -779,11 +784,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.40174, 1.5, 8.12673)
 shape = SubResource("s11")
 
 [node name="Estrutura_CaixoteFundoA_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.4, 0.4, 12)
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -5.4, 1.1, 12)
 shape = SubResource("s9")
 
 [node name="Estrutura_CaixoteFundoB_Caixote" type="CollisionShape3D" parent="Estrutura/Colisores"]
-transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -6.3, 0.36, 11.6)
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -6.3, 0.99, 11.6)
 shape = SubResource("s15")
 
 [node name="Longe" type="Node3D" parent="."]

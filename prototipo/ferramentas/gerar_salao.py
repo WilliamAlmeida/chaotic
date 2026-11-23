@@ -607,7 +607,8 @@ def caixote(c, q_, colisores, esc=1.0):
         c.malha("Quina", q_, c.caixa(0.11, 0.8, 0.11), escuro, (x, 0.4, z))
     c.malha("Selo", q_, c.caixa(0.24, 0.24, 0.03), c.toon(OURO, contorno=False), (0, 0.4, 0.41), (0, 0, 45))
     lado = round(0.85 * esc, 3)
-    forma(c, colisores, "Caixote", forma_caixa(c, lado, round(0.8 * esc, 3), lado), (0, 0.4, 0), quadro=q_)
+    # Cilindro alto (sem quina para entalar e sem dar para subir em cima; playtest de 2026-11-23).
+    forma(c, colisores, "Caixote", forma_cil(c, round(lado * 0.6, 3), 2.2), (0, 1.1, 0), quadro=q_)
 
 
 def poste_luz(c, q_, colisores):
@@ -795,7 +796,7 @@ def salao():
         x, z = polar(RAIO_COLUNAS, ang)
         coluna(c, c.quadro(f"Coluna{i + 1:02d}", estrutura, (x, 0, z), (0, ang, 0)), rng.random())
     # Barreira invisível da borda: um polígono de 12 lados por dentro da mureta.
-    apotema = 14.1
+    apotema = 14.45
     espessura = 0.8
     lado_barreira = 2 * (apotema + espessura) * math.tan(math.radians(15)) + 0.2
     caixa_barreira = forma_caixa(c, round(lado_barreira, 3), 7.0, espessura)
