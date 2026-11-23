@@ -16,11 +16,11 @@ script = ExtResource("2_pd")
 nome = "Miragem Cortante"
 custo = 3
 arquetipo = "salto"
-dano_base = 10.0
+dano_base = 12.0
 bonus_elemento = Dictionary[String, int]({
 "tempestade": 5
 })
-tamanho = 1.4
+tamanho = 2.0
 condicao = SubResource("Resource_cond")
 origem = &"miralume"
 recarga_base = 8.0

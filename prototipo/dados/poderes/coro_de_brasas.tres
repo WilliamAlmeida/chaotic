@@ -16,7 +16,7 @@ script = ExtResource("2_pd")
 nome = "Coro de Brasas"
 custo = 3
 arquetipo = "area"
-dano_base = 10.0
+dano_base = 12.0
 bonus_elemento = Dictionary[String, int]({
 "tempestade": 4
 })
@@ -26,3 +26,4 @@ origem = &"pirocanto"
 recarga_base = 10.0
 alcance = 12.0
 preparo = 1.0
+atordoamento = 0.6

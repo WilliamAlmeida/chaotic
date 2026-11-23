@@ -16,13 +16,13 @@ script = ExtResource("2_pd")
 nome = "Erupção Contida"
 custo = 4
 arquetipo = "area"
-dano_base = 11.0
+dano_base = 18.0
 bonus_elemento = Dictionary[String, int]({
 "brasa": 5
 })
 tamanho = 2.4
 condicao = SubResource("Resource_cond")
 origem = &"braseonte"
-recarga_base = 11.0
-preparo = 0.9
-empurrao = 4.0
+recarga_base = 9.0
+preparo = 0.7
+empurrao = 3.0

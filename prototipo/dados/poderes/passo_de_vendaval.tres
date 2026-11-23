@@ -16,7 +16,7 @@ script = ExtResource("2_pd")
 nome = "Passo de Vendaval"
 custo = 2
 arquetipo = "investida"
-dano_base = 8.0
+dano_base = 10.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 3
 })

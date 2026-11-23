@@ -7,15 +7,15 @@ script = ExtResource("2_pd")
 nome = "Duna Rolante"
 custo = 3
 arquetipo = "investida"
-dano_base = 11.0
+dano_base = 16.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 5
 })
 velocidade = 15.0
 tamanho = 1.0
 origem = &"dunamonte"
-recarga_base = 8.0
-teleguiado = 50.0
+recarga_base = 7.0
+teleguiado = 70.0
 raio_teleguiado = 9.0
 alcance = 11.0
 empurrao = 6.0

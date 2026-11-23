@@ -16,12 +16,12 @@ script = ExtResource("2_pd")
 nome = "Prisma Fincado"
 custo = 3
 arquetipo = "area"
-dano_base = 9.0
+dano_base = 13.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 5
 })
 tamanho = 1.8
 condicao = SubResource("Resource_cond")
 origem = &"prismolito"
-recarga_base = 10.0
+recarga_base = 9.0
 alcance = 11.0

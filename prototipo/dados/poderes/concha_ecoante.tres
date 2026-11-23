@@ -9,7 +9,7 @@ tipo = "desafio"
 atributo = "mente"
 margem = 1
 efeito = "atordoar"
-efeito_valor = 1.0
+efeito_valor = 0.7
 
 [resource]
 script = ExtResource("2_pd")

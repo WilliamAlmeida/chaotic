@@ -160,8 +160,8 @@ w("- **%d poderes** no catálogo: %d assinaturas (2 por espécie) e %d cartas co
     len(poderes), sum(1 for p in poderes.values() if p["origem"] != "rede"), sum(1 for p in poderes.values() if p["origem"] == "rede")))
 w("  protótipo, sem dono). Isso fecha a pergunta em aberto do `poderes-assinatura.md`: as assinaturas são poderes")
 w("  **novos**, e os 24 antigos ficam como cartas comuns.")
-w("- **No mundo**, só o Fumarel e o Craguil aparecem (Região cinza). As outras 13 espécies podem ser vistas e")
-w("  testadas na Sala de Treino (luta e \"Criatura no mundo\"), mas ainda não têm região.")
+w("- **No mundo**, as 15 espécies aparecem em Teralume, cada uma na região da sua facção (28 criaturas; ver")
+w("  `mundo-de-teralume.md`). Todas também podem ser testadas na Sala de Treino (luta e \"Criatura no mundo\").")
 w("")
 w("## Como ler uma assinatura")
 w("")
@@ -224,15 +224,28 @@ w("novas do Cindravil não deixaram a luta mais difícil. Na Sala de Treino a IA
 w("")
 w("## Critérios usados nos números")
 w("")
-w("- Faixas das assinaturas já existentes (Fumarel e Craguil): dano base 8 a 13, bônus de elemento 4 a 5, recarga")
-w("  6 a 9 s, custo 2 a 3. As novas ficam em dano 6 a 14, bônus 3 a 6, recarga 6 a 11 s, custo 2 a 4.")
+ASS = [p for p in poderes.values() if p["origem"] != "rede"]
+
+
+def faixa(valores):
+    return "%s a %s" % (num(min(valores)), num(max(valores)))
+
+
+w("- **Os números passaram pelo simulador** `prototipo/ferramentas/simular_balanco.tscn` (2026-11-22): lutas IA x IA")
+w("  com o código real da luta, cada espécie contra cada outra nos dois lados, 4 sementes por lado (840 lutas), deck")
+w("  sugerido, sem equipamento nem Cântico, na Central da Rede. Meta: toda espécie entre 40% e 60% de vitória. O")
+w("  método, as taxas antes e depois e cada mudança estão em `production/qa/balanceamento-2026-11-22.md`.")
+w("- Faixas finais das 30 assinaturas: dano base %s, bônus de elemento %s, recarga base %s s, custo %s." % (
+    faixa([float(p["dano"]) for p in ASS]), faixa([float(b) for p in ASS for _, b in p["bonus"]]),
+    faixa([p["recarga_base"] or 9.0 for p in ASS]), faixa([float(p["custo"]) for p in ASS])))
 w("- Rápidos (Agilidade 84+): dano menor, recarga curta, golpe veloz ou que persegue pouco.")
-w("- Tanques (Força 82+): dano alto, aviso mais longo (dá para esquivar), empurrão ou atordoamento.")
+w("- Tanques (Força 82+): dano alto, aviso mais longo (dá para esquivar), empurrão ou atordoamento. No simulador os")
+w("  tanques perdiam quase tudo para os rápidos; as assinaturas deles ganharam dano, alcance e um pouco de perseguição.")
 w("- Magos (Mente 90+): condição ligada à Mente e projéteis lentos que perseguem muito.")
 w("- Cada espécie tem dois arquétipos diferentes, e os bônus de elemento batem com os elementos dela.")
-w("- **Nada disso foi balanceado jogando.** Os números são uma primeira proposta coerente com as faixas; o ajuste")
-w("  fino pede `/balance-check` e playtest na Sala de Treino.")
+w("- IA contra IA não é jogador contra IA: o ajuste fino ainda pede playtest na Sala de Treino.")
 w("")
+
 w("## Perguntas em aberto")
 w("")
 w("| Pergunta | Dono | Resolver até |")

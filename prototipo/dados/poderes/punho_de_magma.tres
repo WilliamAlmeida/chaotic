@@ -5,16 +5,19 @@
 [resource]
 script = ExtResource("2_pd")
 nome = "Punho de Magma"
-custo = 3
+custo = 4
 arquetipo = "investida"
-dano_base = 13.0
+dano_base = 18.0
 bonus_elemento = Dictionary[String, int]({
 "brasa": 5
 })
-velocidade = 16.0
+velocidade = 18.0
 tamanho = 0.9
 origem = &"braseonte"
-recarga_base = 8.0
-alcance = 8.0
-preparo = 0.7
-empurrao = 6.0
+recarga_base = 7.0
+alcance = 11.0
+preparo = 0.6
+empurrao = 4.0
+teleguiado = 60.0
+raio_teleguiado = 10.0
+atordoamento = 0.3

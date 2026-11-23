@@ -27,5 +27,5 @@ passiva_nome = "Instinto de Caça"
 passiva_descricao = "Após esquivar, o próximo golpe básico ou investida causa +8 de dano."
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_gc"), ExtResource("5_bf")])
 periodos_favoritos = Array[StringName]([&"noite"])
-climas_favoritos = Array[StringName]([&"seco", &"nublado"])
+climas_favoritos = Array[StringName]([&"limpo", &"nevoa"])
 temperamento = &"territorial"

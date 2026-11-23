@@ -7,7 +7,7 @@ script = ExtResource("2_pd")
 nome = "Reflexo Solar"
 custo = 3
 arquetipo = "projetil"
-dano_base = 8.0
+dano_base = 10.0
 bonus_elemento = Dictionary[String, int]({
 "brasa": 5
 })

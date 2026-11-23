@@ -7,14 +7,14 @@ script = ExtResource("2_pd")
 nome = "Corte de Corrente"
 custo = 2
 arquetipo = "investida"
-dano_base = 10.0
+dano_base = 6.0
 bonus_elemento = Dictionary[String, int]({
 "mare": 4
 })
 velocidade = 26.0
 tamanho = 0.7
 origem = &"velamar"
-recarga_base = 6.0
+recarga_base = 9.0
 teleguiado = 90.0
 raio_teleguiado = 10.0
 alcance = 13.0

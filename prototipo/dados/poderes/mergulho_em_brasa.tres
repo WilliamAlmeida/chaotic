@@ -7,11 +7,11 @@ script = ExtResource("2_pd")
 nome = "Mergulho em Brasa"
 custo = 3
 arquetipo = "salto"
-dano_base = 12.0
+dano_base = 7.0
 bonus_elemento = Dictionary[String, int]({
 "brasa": 5
 })
 tamanho = 1.5
 origem = &"cinzalar"
-recarga_base = 8.0
-atordoamento = 0.5
+recarga_base = 11.0
+atordoamento = 0.3

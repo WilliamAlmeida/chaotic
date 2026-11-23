@@ -9,7 +9,7 @@ tipo = "desafio"
 atributo = "agilidade"
 margem = 1
 efeito = "dano_extra"
-efeito_valor = 5.0
+efeito_valor = 3.0
 
 [resource]
 script = ExtResource("2_pd")

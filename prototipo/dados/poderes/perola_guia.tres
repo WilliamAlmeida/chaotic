@@ -9,14 +9,14 @@ tipo = "teste"
 atributo = "mente"
 valor = 80
 efeito = "cura"
-efeito_valor = 8.0
+efeito_valor = 5.0
 
 [resource]
 script = ExtResource("2_pd")
 nome = "Pérola Guia"
 custo = 2
 arquetipo = "projetil"
-dano_base = 7.0
+dano_base = 6.0
 bonus_elemento = Dictionary[String, int]({
 "mare": 5
 })
@@ -24,6 +24,6 @@ velocidade = 16.0
 tamanho = 0.42
 condicao = SubResource("Resource_cond")
 origem = &"nacarim"
-recarga_base = 6.0
+recarga_base = 9.0
 teleguiado = 220.0
 raio_teleguiado = 20.0

@@ -7,12 +7,12 @@ script = ExtResource("2_pd")
 nome = "Borrifo em Leque"
 custo = 2
 arquetipo = "area"
-dano_base = 8.0
+dano_base = 6.0
 bonus_elemento = Dictionary[String, int]({
 "tempestade": 4
 })
 tamanho = 1.8
 origem = &"velamar"
-recarga_base = 8.0
+recarga_base = 9.0
 alcance = 6.0
-empurrao = 5.0
+empurrao = 4.0

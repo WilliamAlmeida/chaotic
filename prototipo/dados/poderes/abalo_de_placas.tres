@@ -7,7 +7,7 @@ script = ExtResource("1_ap")
 nome = "Abalo de Placas"
 custo = 3
 arquetipo = "area"
-dano_base = 10.0
+dano_base = 9.0
 bonus_elemento = Dictionary[String, int]({
 "pedra": 5
 })
