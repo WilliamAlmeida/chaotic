@@ -95,9 +95,10 @@ def pecas(cone, esfera, P, caixa):
     placa("Costas3", "Spine", (0, 0.34, 1.60), (0.78, 0.36, 0.16), (60, 0, -2), BASALTO_CLARO)
     # Chaminés vulcânicas nas costas, com a boca acesa.
     for i, (x, y, z, altura) in enumerate(((0.24, 0.10, 2.16, 0.40), (-0.26, 0.16, 2.10, 0.34), (0.0, 0.30, 2.02, 0.28))):
-        cone(f"Chamine{i}", "Chest", (x, y, z - 0.1), (x * 1.2, y + 0.16, z + altura), 0.13, BASALTO, BASALTO_CLARO,
-            segmentos=7)
-        esfera(f"BocaChamine{i}", "Chest", (x * 1.2, y + 0.14, z + altura - 0.05), 0.05, MAGMA_CLARO, brilho=1.0)
+        topo = (x * 1.2, y + 0.16, z + altura)
+        cone(f"Chamine{i}", "Chest", (x, y, z - 0.1), topo, 0.13, BASALTO, BASALTO_CLARO, segmentos=7, afinar=0.6)
+        esfera(f"BocaChamine{i}", "Chest", (topo[0], topo[1], topo[2] - 0.01), 0.075, MAGMA_CLARO, (1.0, 1.0, 0.45),
+            brilho=1.0)
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Ombros de basalto empilhados, inclinados para fora.
         placa(f"Ombro.{lado}", f"UpperArm.{lado}", (s * 0.74, -0.24, 2.02), (0.50, 0.56, 0.20), (0, -20 * s, 0))

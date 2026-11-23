@@ -201,8 +201,10 @@ def ancorar(base, ponta, raio):
     return acerto + direcao * max(raio * 0.9, 0.02)
 
 
-def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmentos=10, brilho=0.0, ancorado=True):
-    """Cone da `base` até a `ponta`; `achatar` < 1 vira lâmina (fina no eixo X local).
+def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmentos=10, brilho=0.0, ancorado=True,
+        afinar=0.04):
+    """Cone da `base` até a `ponta`; `achatar` < 1 vira lâmina (fina no eixo X local); `afinar` é o raio da ponta em
+    relação ao da base (perto de 1 vira um cano, para tubos e chaminés).
 
     Com `ancorado`, a base é levada até a superfície do corpo (ver ancorar) e o raio acompanha, para a parte que
     aparece ficar com a grossura pedida."""
@@ -213,7 +215,7 @@ def cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, achatar=1.0, segmen
         base = nova
     eixo = ponta - base
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=segmentos, radius1=raio, radius2=raio * 0.04,
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=segmentos, radius1=raio, radius2=raio * afinar,
         depth=eixo.length)
     camada = bm.verts.layers.float_color.new(NOME_COR)
     for v in bm.verts:
@@ -271,6 +273,102 @@ def caixa(nome, osso, centro, tamanho, cor, rotacao=(0.0, 0.0, 0.0), cor_topo=No
 
 
 especie.pecas(cone, esfera, P, caixa)
+
+# ---------------------------------------------------------------------------
+# 4b. Auditoria e correção: faces viradas para dentro e peças soltas
+# ---------------------------------------------------------------------------
+# Faces viradas para dentro não são desenhadas (o jogo e o visualizador descartam o lado de trás), e o corpo parece
+# "vazado". O modificador Skin às vezes vira algumas faces onde os raios mudam muito ou onde há galhos (ombros, quadril).
+# Peças que não encostam em nada ficam soltas no ar. As duas coisas são medidas e corrigidas aqui, e o relatório sai no
+# console (a tela do gerador mostra as linhas "auditoria").
+SOBRA_ENCAIXE = 0.02  # quanto a peça solta afunda na superfície depois de encostada (m)
+LIMIAR_SOLTA = 0.008  # distância a partir da qual uma peça conta como solta (m)
+
+
+def _normais_para_fora(malha):
+    """Recalcula as normais para fora; devolve (faces que estavam viradas, arestas abertas ou com mais de 2 faces).
+
+    Só mexe em malhas fechadas: nos blocos (caixa) cada face é uma ilha separada, para ter cor própria, e uma face
+    isolada não tem "lado de fora" para o cálculo; lá as normais já saem certas do cubo."""
+    bm = bmesh.new()
+    bm.from_mesh(malha)
+    bm.faces.ensure_lookup_table()
+    abertas = sum(1 for e in bm.edges if not e.is_manifold)
+    if abertas:
+        bm.free()
+        return 0, abertas
+    antes = [f.normal.copy() for f in bm.faces]
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    viradas = sum(1 for f, n in zip(bm.faces, antes) if f.normal.dot(n) < 0)
+    bm.to_mesh(malha)
+    bm.free()
+    malha.update()
+    return viradas, abertas
+
+
+def _bvh(obj):
+    """Árvore de busca direto dos dados da malha (as peças recém-criadas ainda não estão na cena avaliada)."""
+    malha = obj.data
+    return BVHTree.FromPolygons([v.co.copy() for v in malha.vertices], [tuple(p.vertices) for p in malha.polygons])
+
+
+def _contato(pontos, bvh):
+    """Menor distância dos pontos até a superfície (0 se algum ponto está dentro dela) e o par (ponto, alvo) mais perto."""
+    melhor = (float("inf"), None, None)
+    for ponto in pontos:
+        alvo, normal, _i, distancia = bvh.find_nearest(ponto)
+        if alvo is None:
+            continue
+        if (ponto - alvo).dot(normal) < 0:
+            return (0.0, ponto, alvo)  # dentro: encosta
+        if distancia < melhor[0]:
+            melhor = (distancia, ponto, alvo)
+    return melhor
+
+
+viradas, abertas = _normais_para_fora(malha_corpo)
+print(f"auditoria corpo: {viradas} faces viradas corrigidas, {abertas} arestas abertas")
+viradas_pecas = sum(_normais_para_fora(peca.data)[0] for peca in pecas)
+print(f"auditoria peças: {viradas_pecas} faces viradas corrigidas em {len(pecas)} peças")
+bvh_corpo = _bvh(corpo)
+pontos_peca = {peca.name: [v.co.copy() for v in peca.data.vertices] for peca in pecas}
+bvh_peca = {peca.name: _bvh(peca) for peca in pecas}
+# Grupos de peças que se tocam (a placa e o magma atrás dela, o olho e a pupila) andam juntos.
+grupo = {peca.name: {peca.name} for peca in pecas}
+nomes = [peca.name for peca in pecas]
+for i, a in enumerate(nomes):
+    for b in nomes[i + 1:]:
+        if grupo[a] is grupo[b]:
+            continue
+        if (bvh_peca[a].overlap(bvh_peca[b]) or _contato(pontos_peca[a], bvh_peca[b])[0] <= LIMIAR_SOLTA
+                or _contato(pontos_peca[b], bvh_peca[a])[0] <= LIMIAR_SOLTA):
+            unido = grupo[a] | grupo[b]
+            for nome in unido:
+                grupo[nome] = unido
+vistos = set()
+soltas = 0
+objetos = {peca.name: peca for peca in pecas}
+for nome in nomes:
+    membros = grupo[nome]
+    if id(membros) in vistos:
+        continue
+    vistos.add(id(membros))
+    if any(bvh_peca[m].overlap(bvh_corpo) for m in membros):
+        continue  # a superfície da peça cruza a do corpo: está presa nele
+    contatos = [_contato(pontos_peca[m], bvh_corpo) for m in membros]
+    distancia, ponto, alvo = min(contatos, key=lambda c: c[0])
+    if distancia <= LIMIAR_SOLTA:
+        continue
+    # Grupo solto: leva o grupo inteiro até o corpo, pelo ponto mais próximo, e afunda um pouco.
+    direcao = (alvo - ponto).normalized()
+    deslocamento = (alvo - ponto) + direcao * SOBRA_ENCAIXE
+    for m in membros:
+        for v in objetos[m].data.vertices:
+            v.co += deslocamento
+        objetos[m].data.update()
+    soltas += len(membros)
+    print(f"auditoria peça solta: {', '.join(sorted(membros))} a {distancia * 100:.1f} cm do corpo; encostada")
+print(f"auditoria: {soltas} peças soltas encostadas")
 
 bpy.ops.object.select_all(action="DESELECT")
 for peca in pecas:

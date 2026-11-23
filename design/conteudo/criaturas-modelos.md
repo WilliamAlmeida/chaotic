@@ -150,7 +150,9 @@ decisão.
 | Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço (passo de gorila). Folhas em `production/qa/evidence/braseonte-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** a crosta "fechar" quando a passiva está pronta (o brilho diminui), para a passiva ter
-  leitura no corpo; andar apoiado nos punhos, como gorila (hoje anda ereto, com os braços soltos).
+  leitura no corpo.
+- **Decidido para os clipes próprios (2026-11-23):** andar e correr apoiado nos punhos, como gorila (hoje anda ereto,
+  com os braços soltos).
 - **Animações das habilidades:** *Punho de Magma*: recua o braço, arrasta os pés e soca. *Erupção Contida*: bate os
   dois punhos no chão e as fissuras acendem antes da explosão.
 
@@ -413,6 +415,8 @@ como pede o `game-concept.md`:
 2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
    todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
    fichas acima, em "Ainda falta nas animações".
+3. **Conferência automática:** o gerador corrige sozinho faces viradas para dentro (que deixavam o corpo "vazado" nos
+   místicos) e encosta no corpo as peças soltas, e escreve um relatório ("auditoria") a cada geração.
 
 ## Perguntas em aberto
 

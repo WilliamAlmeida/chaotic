@@ -86,8 +86,10 @@ def pecas(cone, esfera, P, caixa=None):
         cone(f"Gola{i}", "Chest", (x, y, 1.60), (x * 1.5, y * 1.3 + 0.04, 1.86), 0.06, VINHO, BRASA, 0.35, brilho=0.4)
     # Tubos de órgão nas costas, acesos na boca (é a criatura dos Cânticos).
     for i, (x, altura) in enumerate(((-0.16, 0.36), (-0.08, 0.50), (0.0, 0.60), (0.08, 0.50), (0.16, 0.36))):
-        cone(f"Tubo{i}", "Chest", (x, 0.18, 1.40), (x * 1.3, 0.24, 1.40 + altura), 0.055, CARVAO, VINHO, segmentos=8)
-        esfera(f"BocaTubo{i}", "Chest", (x * 1.3, 0.24, 1.40 + altura - 0.04), 0.035, BRASA_CLARA, brilho=1.0)
+        topo = (x * 1.3, 0.24, 1.40 + altura)
+        cone(f"Tubo{i}", "Chest", (x, 0.18, 1.40), topo, 0.05, CARVAO, VINHO, segmentos=8, afinar=0.8)
+        esfera(f"BocaTubo{i}", "Chest", (topo[0], topo[1], topo[2] - 0.01), 0.038, BRASA_CLARA, (1.0, 1.0, 0.5),
+            brilho=1.0)
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Olhos em brasa.
         esfera(f"Olho.{lado}", "Head", (s * 0.065, -0.16, 1.88), 0.03, BRASA_CLARA, (1.3, 0.7, 0.9), brilho=1.0)
