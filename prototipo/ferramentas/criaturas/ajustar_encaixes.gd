@@ -17,6 +17,11 @@ const DESLOCAMENTOS := {
 		"OssoMaoEsq": Vector3(0.0, -0.16, -0.04),
 		"OssoPeito": Vector3(0.0, 0.0, -0.30),
 	},
+	"mistico": {
+		"OssoMaoDir": Vector3(0.0, -0.10, -0.04),
+		"OssoMaoEsq": Vector3(0.0, -0.10, -0.04),
+		"OssoPeito": Vector3(0.0, 0.0, -0.30),
+	},
 }
 
 

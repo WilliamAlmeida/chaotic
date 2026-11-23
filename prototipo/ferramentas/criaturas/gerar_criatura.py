@@ -2,7 +2,7 @@
 Gera uma criatura inteira por script: malha, pintura por cores de vértice, esqueleto (até 24 ossos), pesos e as 12
 animações que o jogo usa (ModeloGlb). Exporta um GLB. A forma, a pintura e as peças de cada espécie ficam num
 arquivo próprio nesta pasta (fumarel.py, talhuno.py...); esqueleto e animações são compartilhados por tipo de corpo
-(CORPO = "quadrupede" ou "bipede" no arquivo da espécie).
+(CORPO = "quadrupede", "bipede" ou "mistico" no arquivo da espécie).
 
 Uso (Blender como módulo Python: `pip install bpy`, Python 3.13):
     python gerar_criatura.py <especie> <saida.glb>
@@ -21,7 +21,7 @@ Como é feito:
 Espaço do Blender: X = esquerda da criatura, -Y = frente, Z = cima. O GLB sai com Y para cima e a frente em
 +Z; a cena do Godot gira a malha 180° (a frente do jogo é -Z). Design: design/conteudo/criaturas-modelos.md.
 
-Contrato do arquivo da espécie: NOME; CORPO ("quadrupede" ou "bipede", padrão quadrupede);
+Contrato do arquivo da espécie: NOME; CORPO ("quadrupede", "bipede" ou "mistico", padrão quadrupede);
 NOS = [(nome, posição, raio, pai)] com bacia, lombo, peito, cernelha, pescoco, cabeca, focinho, nariz, as quatro
 patas (ombro, cotovelo, pulso, pata_d, dedos_d; quadril, joelho, jarrete, pata_t, dedos_t, com .L e .R) e, se tiver
 cauda, cauda0..cauda5; pintar(osso, p, n, P) -> cor sRGB ou (cor, brilho); pecas(cone, esfera, P, caixa) cria as peças; ANIM (opcional).
@@ -30,6 +30,8 @@ Brilho: cada vértice leva no alfa da cor 1 - brilho (alfa 1 = não brilha). O s
 (usar_cor_vertice + forca_brilho_vertice) e o visualizador web acendem a cor onde o alfa é menor que 1. Peças e
 pintura passam o brilho por `brilho=` (0 a 1).
 Nos bípedes, "pata_d" é o punho e "jarrete" é o tornozelo (ou o calcanhar, num pé de corredor).
+Nos místicos não há pernas (sem os nós de quadril a dedos_t): a cadeia "cauda0..cauda5" desce da bacia e é o manto
+(ou a base em ponta), e o corpo inteiro flutua acima do chão.
 """
 import importlib
 import math
@@ -53,7 +55,7 @@ CORPO = getattr(especie, "CORPO", "quadrupede")
 NOS = especie.NOS
 P = {nome: Vector(pos) for nome, pos, _r, _pai in NOS}
 # Deslocamentos verticais das animações foram afinados numa bacia a 0,95 m (o Fumarel) ou a 1,0 m (os bípedes).
-ALTURA = P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
+ALTURA = 1.0 if CORPO == "mistico" else P["bacia"].z / (0.95 if CORPO == "quadrupede" else 1.0)
 N_CAUDA = sum(1 for nome in P if nome.startswith("cauda")) - 1  # -1: sem cauda
 
 
@@ -71,6 +73,10 @@ for lado in ("L", "R"):
         (f"UpperArm.{lado}", f"ombro.{lado}", f"cotovelo.{lado}", "Chest"),
         (f"Forearm.{lado}", f"cotovelo.{lado}", f"pulso.{lado}", f"UpperArm.{lado}"),
         (f"Hand.{lado}", f"pulso.{lado}", f"dedos_d.{lado}", f"Forearm.{lado}"),
+    ]
+    if f"quadril.{lado}" not in P:
+        continue  # místico: sem pernas
+    OSSOS += [
         (f"Thigh.{lado}", f"quadril.{lado}", f"joelho.{lado}", "Hips"),
         (f"Shin.{lado}", f"joelho.{lado}", f"jarrete.{lado}", f"Thigh.{lado}"),
         (f"Foot.{lado}", f"jarrete.{lado}", f"pata_t.{lado}", f"Shin.{lado}"),
@@ -703,7 +709,163 @@ def b_derrota(t):
     }, cauda(0, 0, -10 * k))
 
 
-if CORPO == "bipede":
+
+# --- Místicos --------------------------------------------------------------
+# Flutuam: o corpo sobe e desce devagar e o manto (Tail1..TailN, descendo da bacia) balança atrás. Mesmos eixos dos
+# bípedes no tronco e nos braços (X positivo inclina o tronco para a frente; X negativo leva o braço para a frente).
+# No manto, X positivo leva a ponta para trás (fica para trás ao avançar) e Y a leva para o lado.
+def manto(fase, amp=6.0, atras=0.0, lado=0.0):
+    saida = {}
+    for i in range(1, N_CAUDA + 1):
+        saida[f"Tail{i}"] = [(X, atras / N_CAUDA + amp * math.sin(fase - i * 0.9)),
+            (Y, lado / N_CAUDA + amp * 0.6 * math.cos(fase - i * 0.9))]
+    return saida
+
+
+def flutuar(t, amp=0.05, voltas=1):
+    return (0, 0, amp * math.sin(t * math.tau * voltas))
+
+
+def m_parado(t):
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla({
+        "Chest": [(X, 2 * s)], "Head": [(X, -2 * s), (Z, 4 * math.sin(f + 1))],
+        "UpperArm.R": [(Y, 12 + 4 * s), (X, -10)], "UpperArm.L": [(Y, -12 - 4 * s), (X, -10)],
+        "Forearm.R": [(X, -20 - 6 * s)], "Forearm.L": [(X, -20 + 6 * s)],
+        "Hips_loc": flutuar(t),
+    }, manto(f, 5))
+
+
+def m_andar(t, avanco=1.0):
+    # Desliza: inclina para a frente, os braços ficam para trás e o manto arrasta.
+    f = t * math.tau
+    s = math.sin(f)
+    return mescla({
+        "Spine": [(X, 8 * avanco), (Z, 3 * s)], "Chest": [(X, 4 * avanco)], "Head": [(X, -8 * avanco)],
+        "UpperArm.R": [(X, 18 * avanco + 6 * s), (Y, 14)], "UpperArm.L": [(X, 18 * avanco - 6 * s), (Y, -14)],
+        "Forearm.R": [(X, -15)], "Forearm.L": [(X, -15)],
+        "Hips_loc": flutuar(t, 0.04, 2),
+    }, manto(f * 2, 4 + 3 * avanco, 25 * avanco))
+
+
+def m_correr(t):
+    return m_andar(t, 2.0)
+
+
+def m_atacar(t):
+    # Corte com o braço direito, girando o tronco.
+    if t < 0.35:
+        k = suave(t / 0.35)
+        braco, giro = -100 * k, 25 * k
+    elif t < 0.6:
+        k = suave((t - 0.35) / 0.25)
+        braco, giro = -100 + 150 * k, 25 - 55 * k
+    else:
+        k = suave((t - 0.6) / 0.4)
+        braco, giro = 50 * (1 - k), -30 * (1 - k)
+    return mescla({
+        "UpperArm.R": [(X, braco), (Y, 25)], "Forearm.R": [(X, -25)], "UpperArm.L": [(Y, -20)],
+        "Chest": [(Z, giro)], "Spine": [(Z, giro * 0.5)],
+    }, manto(t * math.tau, 6, 0, -giro * 0.6))
+
+
+def m_conjurar(t):
+    # Junta energia com os braços abertos (0-0.5) e empurra para a frente com as duas mãos (0.5-0.7).
+    if t < 0.5:
+        k = suave(t / 0.5)
+        abrir, empurrar = k, 0.0
+    elif t < 0.7:
+        k = suave((t - 0.5) / 0.2)
+        abrir, empurrar = 1 - k, k
+    else:
+        abrir, empurrar = 0.0, 1 - suave((t - 0.7) / 0.3)
+    return mescla({
+        "UpperArm.R": [(Y, 60 * abrir), (X, -30 * abrir - 85 * empurrar)],
+        "UpperArm.L": [(Y, -60 * abrir), (X, -30 * abrir - 85 * empurrar)],
+        "Forearm.R": [(X, -40 * abrir)], "Forearm.L": [(X, -40 * abrir)],
+        "Chest": [(X, -8 * abrir + 10 * empurrar)], "Head": [(X, -6 * abrir)],
+        "Hips_loc": (0, 0, 0.08 * abrir),
+    }, manto(t * math.tau, 5 + 6 * abrir, -15 * empurrar))
+
+
+def m_investida(t):
+    # Avança como um projétil: tronco deitado para a frente, braços para trás, manto esticado atrás.
+    p = math.sin(t * math.tau)
+    return mescla({
+        "Spine": [(X, 30)], "Chest": [(X, 15)], "Head": [(X, -25)],
+        "UpperArm.R": [(X, 55 + 6 * p), (Y, 10)], "UpperArm.L": [(X, 55 - 6 * p), (Y, -10)],
+        "Forearm.R": [(X, -10)], "Forearm.L": [(X, -10)],
+    }, manto(t * math.tau * 2, 3, 70))
+
+
+def m_salto(t):
+    # Sobe girando os braços para cima e desce como um golpe.
+    k = math.sin(t * math.pi)
+    return mescla({
+        "UpperArm.R": [(X, -150 * k), (Y, 15)], "UpperArm.L": [(X, -150 * k), (Y, -15)],
+        "Chest": [(X, -10 * k)], "Hips_loc": (0, 0, 0.5 * k),
+    }, manto(t * math.tau, 8, -20 * k))
+
+
+def m_esquiva(t):
+    k = math.sin(t * math.pi)
+    return mescla({
+        "Hips": [(Y, 25 * k)], "Chest": [(X, 10 * k)],
+        "UpperArm.R": [(X, -50 * k), (Y, 30 * k)], "UpperArm.L": [(X, -50 * k), (Y, -30 * k)],
+        "Forearm.R": [(X, -60 * k)], "Forearm.L": [(X, -60 * k)],
+        "Hips_loc": (0.20 * k, 0, -0.08 * k),
+    }, manto(0, 0, 0, -40 * k))
+
+
+def m_cantar(t):
+    # Braços abertos e erguidos, girando devagar, o corpo sobe um pouco.
+    f = t * math.tau
+    return mescla({
+        "UpperArm.R": [(Y, 100), (X, -30 - 12 * math.sin(f))], "UpperArm.L": [(Y, -100), (X, -30 + 12 * math.sin(f))],
+        "Forearm.R": [(X, -20)], "Forearm.L": [(X, -20)],
+        "Chest": [(X, -8), (Z, 8 * math.sin(f))], "Head": [(X, -15)],
+        "Hips_loc": (0, 0, 0.10 + 0.04 * math.sin(f * 2)),
+    }, manto(f, 10))
+
+
+def m_dano(t):
+    k = math.sin(t * math.pi)
+    return mescla({
+        "Chest": [(X, -20 * k)], "Head": [(X, -15 * k)], "Spine": [(X, -10 * k)],
+        "UpperArm.R": [(Y, 35 * k)], "UpperArm.L": [(Y, -35 * k)],
+        "Hips_loc": (0, 0.10 * k, 0),
+    }, manto(0, 0, -35 * k))
+
+
+def m_atordoado(t):
+    f = t * math.tau
+    return mescla({
+        "Hips": [(Y, 8 * math.sin(f))], "Head": [(Z, 20 * math.sin(f)), (X, 15)], "Chest": [(X, 12)],
+        "UpperArm.R": [(Y, 8)], "UpperArm.L": [(Y, -8)], "Forearm.R": [(X, -5)], "Forearm.L": [(X, -5)],
+        "Hips_loc": (0, 0, -0.10 + 0.03 * math.sin(f * 2)),
+    }, manto(f, 4))
+
+
+def m_derrota(t):
+    # Perde a força: desce até o chão e tomba de lado.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return mescla({
+        "Hips": [(Y, 75 * k)], "Chest": [(X, 15 * k)], "Head": [(X, 20 * k)],
+        "UpperArm.R": [(Y, 60 * k)], "UpperArm.L": [(X, -30 * k)],
+        "Hips_loc": (0, 0, -P["cauda0"].z * 0.8 * k),
+    }, manto(0, 0, 50 * k))
+
+
+if CORPO == "mistico":
+    ANIMACOES = [
+        ("parado", 60, m_parado), ("andar", 30, m_andar), ("correr", 18, m_correr),
+        ("atacar", 18, m_atacar), ("conjurar", 21, m_conjurar), ("investida", 12, m_investida),
+        ("salto", 24, m_salto), ("esquiva", 9, m_esquiva), ("cantar", 36, m_cantar),
+        ("dano", 12, m_dano), ("atordoado", 30, m_atordoado), ("derrota", 36, m_derrota),
+    ]
+elif CORPO == "bipede":
     ANIMACOES = [
         ("parado", 60, b_parado), ("andar", 30, b_andar_avestruz if ANIM["corrida"] == "avestruz" else b_andar),
         ("correr", 16 if ANIM["corrida"] == "avestruz" else 18, b_correr),

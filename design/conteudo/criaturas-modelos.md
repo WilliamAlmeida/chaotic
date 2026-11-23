@@ -1,8 +1,9 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. nove criaturas já têm o modelo novo
-(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca) e cinco bípedes
-(Talhuno, Sirocal, Braseonte, Dunamonte e Velamar). As outras 6 continuam em primitivas.*
+*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. doze criaturas já têm o modelo novo
+(GLB com esqueleto, 2026-11-23): os quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca), cinco bípedes
+(Talhuno, Sirocal, Braseonte, Dunamonte e Velamar) e três místicos (Miralume, Nacarim e Pirocanto). As outras 3
+(Aerisca, Cinzalar e Prismolito) continuam em primitivas.*
 
 > **Para que serve.** Registra como cada uma das 15 criaturas jogáveis está **hoje** no protótipo (frente, lado e
 > costas), junto com o tipo e as habilidades dela, para decidirmos depois como melhorar o modelo e quais animações
@@ -36,7 +37,7 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   | Corpo atual | Forma | Quem usa | Aparência |
   |---|---|---|---|
   | **Bípede ágil** | `agil` | Aerisca, Cinzalar | Tronco em cápsula, cabeça em esfera, braços e pernas em cápsula; cauda em cones |
-  | **Místico flutuante** | `mistico` | Miralume, Nacarim, Pirocanto, Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
+  | **Místico flutuante** | `mistico` | Prismolito | Esfera grande sobre um cone invertido; ornamentos em órbita |
 
 - **Animação procedural** (`ModeloMonstro.animar`):
   - flutuação para quem voa ou é místico;
@@ -49,8 +50,9 @@ Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
   Não há pose nem movimento próprio de cada habilidade: uma investida e uma área parecem iguais no corpo. Quem
   diferencia é o efeito visual (`VisualPoder`) e o aviso no chão.
 - **O caminho para modelos com rig já existe.** O `ModeloGlb` troca a animação procedural por uma `AnimationTree`
-  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) e cinco bípedes
-  (**Talhuno**, **Sirocal**, **Braseonte**, **Dunamonte** e **Velamar**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
+  com clipes, a partir de um `.glb` com esqueleto. Os quatro quadrúpedes (**Fumarel**, **Cindravil**, **Craguil** e **Abissarca**) cinco bípedes
+  (**Talhuno**, **Sirocal**, **Braseonte**, **Dunamonte** e **Velamar**) e três místicos (**Miralume**, **Nacarim** e
+  **Pirocanto**) já estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
   que é compartilhado (malha, esqueleto de até 24 ossos e um conjunto de 12 animações por tipo de corpo); cada espécie
   tem um arquivo próprio nessa pasta com o tipo de corpo, a forma, a pintura, as peças e o estilo de movimento.
 
@@ -265,11 +267,12 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 72 / 38 / 90 / 70 / 250 |
 | Habilidades inatas | **Miragem Cortante** (salto, 12) · **Reflexo Solar** (projétil, 10) |
 | Passiva | **Duplo Horizonte**: depois de um salto, deixa uma imagem residual que confunde a direção. |
-| Modelo hoje | Místico laranja com auréola, lâminas laterais e três gotas em órbita. |
-| Corpo proposto | **Místico flutuante**, mantido, com corpo mais alto e esguio (efeito de miragem). |
+| Modelo hoje | **GLB com esqueleto (feito).** Gênio dourado e esguio: armadura em faixas douradas, rosto claro, o corpo afinando para baixo numa ponta que flutua e esquenta até o laranja. Três barbatanas de calor em leque de cada lado das costas, ombreiras em lâmina, coroa de lâminas na cabeça (o lugar da auréola) e nós turquesa acesos no peito, na testa e nos braços, além dos olhos. Cerca de 2.900 vértices. Arquivo: `prototipo/ferramentas/criaturas/miralume.py`. |
+| Animações | As 12 do esqueleto de místico: flutua subindo e descendo, desliza inclinado com o corpo de baixo arrastando atrás, corta com o braço, junta energia e empurra com as duas mãos, ergue os braços no Cântico e, na derrota, perde a força e tomba. Folhas em `production/qa/evidence/miralume-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** corpo parcialmente translúcido, com ondulação de calor (shader) e lâminas que refletem.
-  A imagem residual da passiva pode ser uma cópia do modelo com o shader de miragem.
+- **Ainda falta no modelo:** corpo parcialmente translúcido, com ondulação de calor (shader), e as barbatanas mais
+  largas e translúcidas (hoje parecem espinhos vistos de lado). A imagem residual da passiva pode ser uma cópia do
+  modelo com o shader de miragem. Não pus ornamentos soltos em órbita, para não parecerem peças descoladas.
 - **Animações das habilidades:** *Miragem Cortante*: some e reaparece no alvo com corte das lâminas. *Reflexo Solar*:
   gira as lâminas para refletir um feixe.
 
@@ -284,11 +287,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 50 / 36 / 96 / 72 / 272 |
 | Habilidades inatas | **Pérola Guia** (projétil, 6) · **Concha Ecoante** (área, 9) |
 | Passiva | **Memória das Ondas**: sempre que recupera Vida, reduz um pouco a recarga da carta parada há mais tempo. |
-| Modelo hoje | Místico azul com manto em cone, barbatanas nos braços e pérolas no peito. |
-| Corpo proposto | **Místico flutuante**, mantido; mais "água-viva/oráculo" que "sorvete". |
+| Modelo hoje | **GLB com esqueleto (feito).** Oráculo-água-viva: capuz de nácar grande sobre a cabeça com borda ciano acesa, tronco fino de nácar (o tom gira entre branco, rosa e azul), arco de pérolas no peito, ombreiras de nácar, barbatanas longas nos antebraços e seis véus que caem do quadril em volta do corpo, clareando até o ciano. Cerca de 3.500 vértices. Arquivo: `prototipo/ferramentas/criaturas/nacarim.py`. |
+| Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/nacarim-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** cabeça e manto de nácar, tentáculos ou véus no lugar do cone e pérolas em órbita, que
-  podem ser as próprias pérolas da *Pérola Guia*.
+- **Ainda falta no modelo:** os véus serem ossos próprios, para ondularem como tentáculos; pérolas em órbita (as da
+  *Pérola Guia*) feitas como efeito do jogo, e não como peças soltas no modelo.
 - **Animações das habilidades:** *Pérola Guia*: uma pérola sai da órbita e vai ao alvo. *Concha Ecoante*: fecha os
   véus como concha e solta uma onda.
 
@@ -303,11 +306,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 52 / 38 / 94 / 76 / 275 |
 | Habilidades inatas | **Estrofe Ardente** (projétil, 11) · **Coro de Brasas** (área, 12) |
 | Passiva | **Refrão Ígneo**: depois de um Cântico, o próximo ataque com bônus de Brasa recebe +20% de dano elemental. |
-| Modelo hoje | Místico vermelho com núcleo, manto e chamas em órbita; igual ao Nacarim em outra cor. |
-| Corpo proposto | **Místico flutuante**, como cantor ou maestro: braços longos e "boca" que é uma fornalha. |
+| Modelo hoje | **GLB com esqueleto (feito).** Mago-maestro de fogo: túnica vermelha, braços longos listrados, manto que abre para baixo em sino (bem diferente dos outros místicos, que afinam) em segmentos com as emendas e a barra acesas, núcleo circular aceso no peito com aro de carvão, gola alta de lâminas, cinco tubos de órgão nas costas com a boca acesa, chamas nos ombros e nos punhos e um capuz de três línguas de fogo. Cerca de 3.400 vértices. Arquivo: `prototipo/ferramentas/criaturas/pirocanto.py`. |
+| Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/pirocanto-glb-2026-11-23/`. |
 
-- **Ideias para o modelo:** é a criatura dos Cânticos, então vale ter um instrumento no corpo (tubos de órgão nas
-  costas, sino) e chamas que pulsam no ritmo.
+- **Ainda falta no modelo:** as chamas pulsarem no ritmo do Cântico (efeito do jogo) e a gola ficar mais visível de
+  frente.
 - **Animações das habilidades:** *Estrofe Ardente*: gesto de regente e nota de fogo. *Coro de Brasas*: braços
   abertos e coro de chamas em volta. O loop de Cântico dele deve ser o melhor do elenco.
 
@@ -360,16 +363,12 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 32 / 94 / 46 / 80 / 320 |
 | Habilidades inatas | **Avanço do Monólito** (investida, 16) · **Pilar Erguido** (área, 14) |
 | Passiva | **Núcleo Pesado**: no chão e sem saltar, recebe 15% menos dano de investidas. |
-| Modelo hoje | **GLB com esqueleto (feito).** Gigante bípede de corpo de pedra em faixas (como arenito) coberto de blocos de arestas duras: placa no peito, laje nas costas, cinta na cintura, ombros-bloco mais altos que a cabeça (a cabeça fica afundada entre eles), antebraços e punhos enormes, joelheiras e pés de bloco. Núcleo que brilha no meio do peito com três rachaduras e olhos em fresta do mesmo brilho. Cerca de 2.100 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 2 (escolhida pelo usuário em 2026-11-23).** Gigante bípede de pedra em camadas com sulcos, coberto de blocos chanfrados com um tom por face: lajes de arenito empilhadas e desalinhadas no peito e nas costas, cinta na cintura, ombros-bloco mais altos que a cabeça, rosto à mostra (testa, maçãs, queixo e fresta dos olhos acesa), antebraços em dois blocos, punhos com nós dos dedos, coxas, joelhos e canelas blindados. Núcleo âmbar numa moldura de pedra com quatro rachaduras acesas e cristais âmbar nas costas e no ombro. Cerca de 6.500 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
 | Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** o núcleo brilhar só quando a passiva vale (no chão). O núcleo, as rachaduras e os olhos
   já brilham, e o retrato da HUD foi corrigido (enquadrava acima da cabeça).
-- **Versão 2 em avaliação:** `prototipo/ferramentas/criaturas/talhuno_v2.py` gera `modelos/talhuno_v2/talhuno_v2.glb`
-  (cerca de 6.500 vértices) para comparar no visualizador web: lajes de arenito empilhadas e desalinhadas, blocos
-  chanfrados com um tom por face, rosto à mostra (testa, maçãs, queixo e fresta dos olhos acesa), antebraços em dois
-  blocos, nós dos dedos, pernas blindadas, núcleo âmbar numa moldura e cristais âmbar nas costas e no ombro. Ela ainda
-  não está no jogo: se for a escolhida, vira o `talhuno.py`.
+- **Primeira versão:** mais simples (cerca de 2.100 vértices, blocos de tom único). Fica no histórico do git.
 - **Ainda falta nas animações:** clipes por habilidade. No *Avanço do Monólito*, inclinar o corpo inteiro e avançar
   como bloco; no *Pilar Erguido*, bater no chão e erguer uma coluna. Os passos pesados podem ter tremor de câmera.
 
@@ -410,7 +409,7 @@ como pede o `game-concept.md`:
 
 ## Plano
 
-1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (9 prontas em 2026-11-23).
+1. **Modelos primeiro:** terminar as 15 criaturas em GLB com esqueleto (12 prontas em 2026-11-23).
 2. **Depois, clipes por habilidade** (decisão do usuário em 2026-11-23): só quando todas estiverem prontas. Hoje
    todas usam os clipes genéricos (investida, salto e rugido/conjurar); a lista do que cada habilidade pede está nas
    fichas acima, em "Ainda falta nas animações".
@@ -424,5 +423,5 @@ como pede o `game-concept.md`:
    os quatro quadrúpedes estão feitos.
 4. ~~O gerador do Fumarel deve virar um gerador genérico de quadrúpedes?~~ **Resolvido (2026-11-23):** virou
    `ferramentas/criaturas/gerar_criatura.py`, com um arquivo por espécie, e passou a fazer bípedes também (Talhuno e
-   Sirocal). Faltam os esqueletos de ave (Aerisca), serpente alada (Cinzalar) e místico flutuante (Miralume, Nacarim,
-   Pirocanto e Prismolito).
+   Sirocal). O esqueleto de místico flutuante (sem pernas, com um manto que desce da bacia) entrou em 2026-11-23 para Miralume,
+   Nacarim e Pirocanto; o Prismolito usa o mesmo. Faltam os esqueletos de ave (Aerisca) e serpente alada (Cinzalar).

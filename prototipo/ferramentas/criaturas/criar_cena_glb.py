@@ -25,6 +25,8 @@ ENCAIXES = {
         ("OssoPeito", "EncaixePeito", "Chest")],
     "bipede": [("OssoMaoDir", "EncaixeMaoDir", "Hand.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "Hand.L"),
         ("OssoPeito", "EncaixePeito", "Chest")],
+    "mistico": [("OssoMaoDir", "EncaixeMaoDir", "Hand.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "Hand.L"),
+        ("OssoPeito", "EncaixePeito", "Chest")],
 }
 
 

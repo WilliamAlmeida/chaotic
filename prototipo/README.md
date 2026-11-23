@@ -89,11 +89,11 @@ Um monstro pode usar um modelo 3D no lugar das formas primitivas. A cena dele te
 
 Se o GLB tiver outros nomes (Mixamo, AccuRig etc.), renomeie os clipes nas opções de importação (**Importar → Avançado**) e troque o `bone_name` dos `BoneAttachment3D` dos encaixes.
 
-### Criaturas geradas por script (9 de 15: quadrúpedes e bípedes)
+### Criaturas geradas por script (12 de 15: quadrúpedes, bípedes e místicos)
 
 `ferramentas/criaturas/gerar_criatura.py <especie> <saida.glb>` cria uma criatura inteira (malha, pintura, esqueleto com até 24 ossos e as 12 animações) e exporta o GLB. A parte compartilhada (esqueleto, pesos, animações e exportação) fica nesse arquivo, com um conjunto de animações para quadrúpedes e outro para bípedes; cada espécie tem o seu arquivo (`fumarel.py`, `talhuno.py`, `velamar.py` etc.) com:
 
-- `CORPO`: `"quadrupede"` (padrão) ou `"bipede"`, que escolhe o conjunto de animações;
+- `CORPO`: `"quadrupede"` (padrão), `"bipede"` ou `"mistico"` (sem pernas, flutuando, com um manto que desce da bacia), que escolhe o esqueleto e o conjunto de animações;
 - `NOS`: posição e raio de cada trecho do corpo (bacia, coluna, cabeça, os quatro membros e, se tiver, a cauda);
 - `pintar()`: a cor de cada vértice, pela região do corpo (ou `(cor, brilho)` para o que acende);
 - `pecas()`: chifres, barbatanas, garras, olhos, blocos e outras peças rígidas (`cone`, `esfera` e `caixa`, com chanfro e um tom por face). Os cones nascem da superfície real do corpo (a subdivisão encolhe a malha), para não ficarem soltos nem vazarem; todas as peças aceitam `brilho`;
@@ -108,7 +108,7 @@ python ferramentas/criaturas/criar_cena_glb.py cindravil --escala 0.8 --distanci
 godot --headless --path prototipo res://ferramentas/criaturas/ajustar_encaixes.tscn -- --id=cindravil
 ```
 
-Para um bípede, passe `--corpo bipede` às duas (na segunda, `--corpo=bipede`). A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nas mãos, ou nos ombros de um quadrúpede, e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
+Para um bípede ou um místico, passe `--corpo bipede` (ou `mistico`) às duas (na segunda, `--corpo=bipede`). A primeira escreve `cenas/monstros/<id>.tscn` (raiz `ModeloGlb`, árvore das 12 animações, encaixes nas mãos, ou nos ombros de um quadrúpede, e no peito) e marca os clipes de loop no `.import`; a segunda calcula onde ficam os encaixes do equipamento.
 
 O `bpy` do PyPI hoje só existe para Python 3.13. Nesta máquina ele está num ambiente do WSL (`~/.venvs/bpy`, criado com `uv venv --python 3.13` e `uv pip install bpy numpy pillow`):
 
