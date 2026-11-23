@@ -16,6 +16,10 @@ signal fechar_pedido(montagem: Montagem)
 signal carta_vista(scan: ScanDados)
 ## Lutar com a montagem válida (só na Pré-luta).
 signal lutar_pedido(config: ConfigPartida, montagem: Montagem)
+## Um poder entrou no deck (som de carta).
+signal carta_entrou(poder: PoderDados)
+## Um poder saiu do deck.
+signal carta_saiu(poder: PoderDados)
 
 const CENA_FICHA := preload("res://cenas/ui/pasta/ficha_deck.tscn")
 const CENA_VAZIO := preload("res://cenas/ui/pasta/espaco_vazio_deck.tscn")
@@ -179,7 +183,11 @@ func atualizar(foco_id: StringName = &"") -> void:
 
 ## Move o poder entre o deck e a coleção e mantém o foco nele.
 func mover(id: StringName) -> void:
+	var estava := estado.no_deck(id)
 	estado.mover_poder(id)
+	var p := Dados.poder(id)
+	if p != null and estado.no_deck(id) != estava:
+		(carta_saiu if estava else carta_entrou).emit(p)
 	atualizar(id)
 
 

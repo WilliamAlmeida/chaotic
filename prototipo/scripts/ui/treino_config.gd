@@ -9,6 +9,10 @@ extends Control
 signal entrar_pedido(cfg: ConfigTreino)
 signal bestiario_pedido(especie_id: StringName)
 signal fechar_pedido
+## Um poder entrou no deck do treino (som de carta).
+signal carta_entrou(poder: PoderDados)
+## Um poder saiu do deck do treino.
+signal carta_saiu(poder: PoderDados)
 
 const CENA_FICHA := preload("res://cenas/ui/treino/ficha_poder.tscn")
 const CENA_MINIATURA_LOCAL := preload("res://cenas/ui/treino/miniatura_local.tscn")
@@ -157,12 +161,14 @@ func alternar_poder(id: StringName) -> bool:
 	_aviso = ""
 	if config.deck_ids.has(id):
 		config.deck_ids.erase(id)
+		carta_saiu.emit(Dados.poder(id))
 	elif config.deck_ids.size() >= _aj.deck_treino_max:
 		_aviso = "O deck já tem %d poderes. Tire um para pôr outro." % _aj.deck_treino_max
 		atualizar()
 		return false
 	else:
 		config.deck_ids.append(id)
+		carta_entrou.emit(Dados.poder(id))
 	atualizar()
 	return true
 

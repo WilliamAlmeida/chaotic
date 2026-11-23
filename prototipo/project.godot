@@ -26,6 +26,11 @@ Dados="*res://scripts/dados.gd"
 Entrada="*res://scripts/entrada.gd"
 Jogo="*res://scripts/jogo.gd"
 Fluxo="*res://scripts/fluxo.gd"
+Som="*res://scripts/som.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

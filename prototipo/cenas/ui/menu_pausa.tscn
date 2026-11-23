@@ -38,6 +38,97 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Continuar"
 
+[node name="Volumes" type="VBoxContainer" parent="Centro/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloVolumes" type="Label" parent="Centro/Caixa/Volumes"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Volume"
+horizontal_alignment = 1
+
+[node name="LinhaMusica" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaMusica"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Música"
+
+[node name="SliderMusica" type="HSlider" parent="Centro/Caixa/Volumes/LinhaMusica"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+focus_mode = 2
+
+[node name="ValorMusica" type="Label" parent="Centro/Caixa/Volumes/LinhaMusica"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="LinhaEfeitos" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Efeitos"
+
+[node name="SliderEfeitos" type="HSlider" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+focus_mode = 2
+
+[node name="ValorEfeitos" type="Label" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="LinhaInterface" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaInterface"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Interface"
+
+[node name="SliderInterface" type="HSlider" parent="Centro/Caixa/Volumes/LinhaInterface"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+focus_mode = 2
+
+[node name="ValorInterface" type="Label" parent="Centro/Caixa/Volumes/LinhaInterface"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
 [node name="VoltarTreino" type="Button" parent="Centro/Caixa"]
 unique_name_in_owner = true
 visible = false

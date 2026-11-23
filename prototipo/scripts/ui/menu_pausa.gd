@@ -12,6 +12,14 @@ signal voltar_treino_pedido
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
+@onready var _sliders: Dictionary = {
+	Som.BUS_MUSICA: %SliderMusica, Som.BUS_EFEITOS: %SliderEfeitos, Som.BUS_INTERFACE: %SliderInterface,
+}
+@onready var _valores: Dictionary = {
+	Som.BUS_MUSICA: %ValorMusica, Som.BUS_EFEITOS: %ValorEfeitos, Som.BUS_INTERFACE: %ValorInterface,
+}
+
+var _arrastando := false
 
 
 func _ready() -> void:
@@ -19,6 +27,14 @@ func _ready() -> void:
 	_voltar_salao.pressed.connect(voltar_salao_pedido.emit)
 	_sair.pressed.connect(sair_pedido.emit)
 	_voltar_treino.pressed.connect(voltar_treino_pedido.emit)
+	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
+	for barramento: StringName in _sliders:
+		var slider: HSlider = _sliders[barramento]
+		slider.set_value_no_signal(Som.volume(barramento))
+		_mostrar_valor(barramento, slider.value)
+		slider.value_changed.connect(_ao_volume_mudou.bind(barramento))
+		slider.drag_started.connect(func() -> void: _arrastando = true)
+		slider.drag_ended.connect(_ao_soltou_slider.bind(barramento))
 
 
 ## Esconde "Voltar ao Salão" quando o jogador já está no Salão e dá foco ao primeiro botão.
@@ -33,3 +49,27 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 ## Botão que tem o foco (para teste).
 func botao_focado() -> Control:
 	return get_viewport().gui_get_focus_owner()
+
+
+## Slider do barramento (para teste).
+func slider_volume(barramento: StringName) -> HSlider:
+	return _sliders.get(barramento)
+
+
+func _mostrar_valor(barramento: StringName, valor: float) -> void:
+	(_valores[barramento] as Label).text = "%d%%" % roundi(valor * 100.0)
+
+
+func _ao_volume_mudou(valor: float, barramento: StringName) -> void:
+	# Arrastando: só aplica; grava ao soltar. Teclado e controle: aplica e grava a cada passo.
+	Som.definir_volume(barramento, valor, not _arrastando)
+	_mostrar_valor(barramento, valor)
+	if barramento == Som.BUS_EFEITOS:
+		Som.tocar(&"impacto_leve")
+	elif barramento == Som.BUS_INTERFACE:
+		Som.tocar(&"ui_clique")
+
+
+func _ao_soltou_slider(_mudou: bool, _barramento: StringName) -> void:
+	_arrastando = false
+	Som.salvar_volumes()

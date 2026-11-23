@@ -116,6 +116,12 @@ func _ready() -> void:
 	hud.menu.connect(pediu_menu.emit)
 	if config.modo_treino:
 		_preparar_treino()
+	if not config.simulacao:
+		# Som (ADR-0011): o nó só ouve os sinais dos lutadores e desta Batalha.
+		var som_luta := SomLuta.new()
+		som_luta.name = "SomLuta"
+		som_luta.batalha = self
+		add_child(som_luta)
 	_comecar_round(true)
 
 
