@@ -47,6 +47,10 @@ var _modelo_especie: Node3D
 var _olhar := Vector3.ZERO
 var _tem_olhar := false
 var _aura: Node3D
+## Índice do ponto do caminho que a criatura segue. O NavigationAgent3D só avança de ponto quando chega a menos de
+## path_desired_distance em 3D; a voadora paira 1,6 m acima da malha e, em ladeira, a malha fica até ~1 m fora dos pés,
+## então o agente nunca dava o ponto por alcançado e a criatura empacava em cima dele. O avanço é feito aqui, no plano.
+var _indice_caminho := 0
 
 @onready var cerebro: CerebroCriatura = $CerebroCriatura
 @onready var agente: NavigationAgent3D = $NavigationAgent3D
@@ -59,6 +63,7 @@ func _ready() -> void:
 	collision_layer = Camadas.CRIATURAS
 	collision_mask = Camadas.TERRENO | Camadas.OBSTACULOS | Camadas.ATORES
 	agente.avoidance_enabled = false
+	agente.path_changed.connect(func() -> void: _indice_caminho = 0)
 	aviso.visible = false
 
 
@@ -161,6 +166,7 @@ func olhar_para(ponto: Vector3) -> void:
 ## Comando do cérebro: andar até o ponto pelo navmesh.
 func ir_para(ponto: Vector3) -> void:
 	agente.target_position = ponto
+	_indice_caminho = 0
 	_parado = false
 	_tem_olhar = false
 
@@ -184,7 +190,7 @@ func _physics_process(delta: float) -> void:
 	var h := Vector3.ZERO
 	var prox := global_position
 	if not _parado and not agente.is_navigation_finished():
-		prox = agente.get_next_path_position()
+		prox = _proximo_ponto()
 		var d := prox - global_position
 		d.y = 0.0
 		if d.length() > 0.05:
@@ -217,6 +223,20 @@ func _physics_process(delta: float) -> void:
 		_clipe = ""
 	if _modelo_especie and _modelo_especie.has_method(&"animar_mundo"):
 		_modelo_especie.call(&"animar_mundo", h, _clipe)
+
+
+## Próximo ponto do caminho a seguir, dando cada ponto por alcançado pela distância no plano (sem a altura).
+func _proximo_ponto() -> Vector3:
+	agente.get_next_path_position() # atualiza o caminho do agente (pede um novo quando o destino muda)
+	var caminho := agente.get_current_navigation_path()
+	if caminho.is_empty():
+		return global_position
+	var i := clampi(maxi(_indice_caminho, agente.get_current_navigation_path_index()), 0, caminho.size() - 1)
+	while i < caminho.size() - 1 and Vector2(caminho[i].x - global_position.x,
+			caminho[i].z - global_position.z).length() <= agente.path_desired_distance:
+		i += 1
+	_indice_caminho = i
+	return caminho[i]
 
 
 func _exit_tree() -> void:

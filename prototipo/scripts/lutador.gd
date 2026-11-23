@@ -6,7 +6,7 @@ extends CharacterBody3D
 ##
 ## Componentes (nós filhos): Energia, Mao, Cantico, Passivas e a máquina de Estados
 ## (Livre, Esquiva, Acao, Cantando, Atordoado, Derrotado). O modelo 3D é a cena da carta
-## de Monstro, instanciada como filho "Modelo"; o equipamento vai num encaixe dele.
+## de Monstro, instanciada como filho "Modelo"; o equipamento não tem modelo no corpo (só HUD e aviso).
 
 signal derrotado(lutador: Lutador)
 ## Levou um golpe que tirou Energia (dano final, depois do escudo). A Batalha faz o hit-stop e o tremor.
@@ -113,7 +113,6 @@ var _subida_t := 0.0
 var _dano_ambiente := 0.0
 var _contador_texto := 0
 var _modelo: ModeloMonstro
-var _modelo_equip: Node3D
 var _rng_mao: RandomNumberGenerator
 ## Áreas lançadas a caminho: {"t": float, "poder": PoderDados, "pos": Vector3}. Caem quando t chega a 0.
 var _impactos: Array[Dictionary] = []
@@ -180,10 +179,8 @@ func _ready() -> void:
 	_modelo.escala_base = escala
 	add_child(_modelo)
 	_modelo_y0 = _modelo.position.y
-	if equipamento and equipamento.cena:
-		_modelo_equip = equipamento.cena.instantiate()
-		_modelo_equip.visible = false
-		_modelo.anexar(_modelo_equip, equipamento.encaixe)
+	# O equipamento não aparece no corpo: criatura não empunha espada nem escudo. Ele fica só na HUD
+	# ("Equip: ..." no painel) e no aviso de revelação (revelar_equipamento).
 
 
 # =====================================================================
@@ -607,12 +604,8 @@ func revelar_equipamento() -> void:
 	if equipamento_revelado:
 		return
 	equipamento_revelado = true
-	if _modelo_equip == null:
+	if equipamento == null:
 		return
-	_modelo_equip.visible = true
-	_modelo_equip.scale = Vector3.ONE * 0.01
-	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tw.tween_property(_modelo_equip, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	Efeitos.explosao(get_parent(), centro(), equipamento.cor, 1.8, 0.5)
 	mostrar_texto(equipamento.nome, equipamento.cor, 48)
 
