@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://dados/ajustes/poderes.tres" id="aj_poderes"]
 [ext_resource type="Resource" path="res://dados/ajustes/criatura.tres" id="aj_criatura"]
 [ext_resource type="Resource" path="res://dados/ajustes/exploracao.tres" id="aj_exploracao"]
+[ext_resource type="Resource" path="res://dados/ajustes/tempo.tres" id="aj_tempo"]
 
 [ext_resource type="Resource" path="res://dados/poderes/centelha_lance.tres" id="2_hb660"]
 [ext_resource type="Script" path="res://scripts/recursos/cantico_dados.gd" id="2_xanqy"]
@@ -114,6 +115,13 @@
 [ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="pa_rasante"]
 [ext_resource type="Resource" path="res://dados/poderes/chuva_de_seixos.tres" id="pa_chuva_de_seixos"]
 
+[ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="rg_sc"]
+[ext_resource type="Resource" path="res://dados/regioes/bosque.tres" id="rg_bosque"]
+[ext_resource type="Resource" path="res://dados/regioes/cinzas.tres" id="rg_cinzas"]
+[ext_resource type="Resource" path="res://dados/regioes/mares.tres" id="rg_mares"]
+[ext_resource type="Resource" path="res://dados/regioes/rocha.tres" id="rg_rocha"]
+[ext_resource type="Resource" path="res://dados/regioes/dunas.tres" id="rg_dunas"]
+
 [resource]
 script = ExtResource("1")
 faccoes = Array[ExtResource("4_sm1xl")]([ExtResource("43_5hwo2"), ExtResource("44_6yhd1"), ExtResource("45_swtu8"), ExtResource("46_04rqe")])
@@ -123,4 +131,5 @@ equipamentos = Array[ExtResource("3_wrv35")]([ExtResource("34_2o1f3"), ExtResour
 canticos = Array[ExtResource("2_xanqy")]([ExtResource("27_5vknr"), ExtResource("28_xmqgx"), ExtResource("29_obtgh"), ExtResource("30_oc8l6"), ExtResource("31_vmxv4"), ExtResource("32_nnumd")])
 locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl"), ExtResource("lc_cr")])
 npcs = Array[ExtResource("np_sc")]([ExtResource("np_nv")])
-ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura"), ExtResource("aj_exploracao")])
+ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura"), ExtResource("aj_exploracao"), ExtResource("aj_tempo")])
+regioes = Array[ExtResource("rg_sc")]([ExtResource("rg_bosque"), ExtResource("rg_cinzas"), ExtResource("rg_mares"), ExtResource("rg_rocha"), ExtResource("rg_dunas")])

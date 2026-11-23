@@ -136,7 +136,7 @@ func iniciar() -> void:
 
 
 func ir_para_regiao(id: StringName, no: StringName = &"") -> void:
-	_transitar(REGIAO, _ajustes().cena_regiao, {"id": id, "no": no})
+	_transitar(REGIAO, _ajustes().cena_da_regiao(id), {"id": id, "no": no})
 
 
 ## ctx {"abrir_treino": true} abre a tela da Sala de Treino ao chegar.

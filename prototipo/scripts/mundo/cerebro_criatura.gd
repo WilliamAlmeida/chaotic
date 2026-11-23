@@ -100,9 +100,10 @@ func comportamento_atual() -> StringName:
 	return NOMES[comportamento]
 
 
-## Recálculo no sinal de virada (R11). Marco A: estado normal fixo (sem RelogioMundo).
-func recalcular_estado() -> void:
-	auge = false
+## Recálculo no sinal de virada (R11): no auge, o poder espontâneo vem mais rápido (f_ritmo_auge) e a recarga do
+## executor cai (ia-de-criatura.md; R8). A criatura chama com o estado do momento lido do relógio.
+func recalcular_estado(no_auge: bool = false) -> void:
+	auge = no_auge
 	if executor:
 		executor.auge = auge
 

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/no_teralume.gd" id="1_no"]
+[ext_resource type="PackedScene" path="res://cenas/salao/estacao_saida.tscn" id="2_portal"]
+
+[sub_resource type="StandardMaterial3D" id="mat_feixe"]
+transparency = 1
+shading_mode = 0
+blend_mode = 1
+cull_mode = 2
+albedo_color = Color(0.3, 0.8, 1, 0.32)
+
+[sub_resource type="CylinderMesh" id="malha_feixe"]
+material = SubResource("mat_feixe")
+top_radius = 0.25
+bottom_radius = 0.45
+height = 80.0
+radial_segments = 10
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="NoTeralume" type="Node3D"]
+script = ExtResource("1_no")
+
+[node name="Portal" parent="." instance=ExtResource("2_portal")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
+cor = Color(0.25, 0.85, 1, 1)
+
+[node name="Feixe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 41.5, -0.6)
+cast_shadow = 0
+mesh = SubResource("malha_feixe")

@@ -13,6 +13,7 @@ var equipamentos: Dictionary[String, EquipamentoDados] = {}
 var canticos: Dictionary[String, CanticoDados] = {}
 var locais: Dictionary[String, LocalDados] = {}
 var npcs: Dictionary[String, NpcDados] = {}
+var regioes: Dictionary[String, BiomaDados] = {}
 var _ajustes: Dictionary[String, Resource] = {}
 
 
@@ -29,6 +30,8 @@ func _ready() -> void:
 		locais[l.id] = l
 	for n in catalogo.npcs:
 		npcs[n.id] = n
+	for r in catalogo.regioes:
+		regioes[String(r.id)] = r
 	for aj in catalogo.ajustes:
 		_ajustes[aj.resource_path.get_file().get_basename()] = aj
 
@@ -51,6 +54,11 @@ func npc(id: StringName) -> NpcDados:
 ## Local pelo id; null se não existir.
 func local(id: StringName) -> LocalDados:
 	return locais.get(String(id)) as LocalDados
+
+
+## Região do mundo (BiomaDados) pelo id (&"bosque", &"cinzas"...); null se não existir.
+func regiao(id: StringName) -> BiomaDados:
+	return regioes.get(String(id)) as BiomaDados
 
 
 ## Resource de ajustes do domínio (&"combate" -> AjustesCombate, &"mao"...); null se não existir.

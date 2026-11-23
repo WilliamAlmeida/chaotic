@@ -14,6 +14,8 @@ signal estimulo_recebido(criatura: Criatura, tipo: StringName, faixa: StringName
 signal preparando_poder(criatura: Criatura, segundos: float)
 ## Marco B (Arisca fora de cena).
 signal saiu_de_cena(criatura: Criatura)
+## O estado do momento mudou (&"normal" <-> &"auge") numa virada de período ou de clima (R11).
+signal estado_mudou(criatura: Criatura, estado: StringName)
 
 const TELEGRAFO := preload("res://cenas/efeitos/telegrafo.tscn")
 
@@ -21,11 +23,22 @@ const TELEGRAFO := preload("res://cenas/efeitos/telegrafo.tscn")
 @export var especie: MonstroDados
 ## Tempo que o clipe do poder fica depois do anúncio (s; só visual).
 @export var duracao_clipe_poder := 0.6
+## Distância (m) da câmera a partir da qual o modelo some (mundo grande: criatura longe não gasta desenho).
+@export var distancia_some := 80.0
 
 var ajustes: AjustesCriatura
 ## Ponto de origem do renascimento (ponto da Região).
 var origem := Vector3.ZERO
 var ferida := false
+## false fora do conjunto ativo do AgendadorIA: parada, sem física e sem decisão (mundo de Teralume).
+var ativa := true
+## Relógio do mundo (RelogioMundo ou um dublê com periodo(), clima(regiao) e os sinais periodo_mudou/clima_mudou);
+## null = sem tempo e clima (estado sempre normal), como na Região cinza e na sala do bestiário.
+var relogio: Object
+## Região cujo clima vale para a criatura (a raiz define antes de configurar; tempo-e-clima.md, regra 6).
+var regiao_clima: StringName = &""
+## Estado do momento calculado na última virada (R11).
+var estado_atual: StringName = RegrasCriatura.NORMAL
 
 var _parado := true
 var _clipe_t := 0.0
@@ -33,6 +46,7 @@ var _clipe := ""
 var _modelo_especie: Node3D
 var _olhar := Vector3.ZERO
 var _tem_olhar := false
+var _aura: Node3D
 
 @onready var cerebro: CerebroCriatura = $CerebroCriatura
 @onready var agente: NavigationAgent3D = $NavigationAgent3D
@@ -48,11 +62,11 @@ func _ready() -> void:
 	aviso.visible = false
 
 
-## Chamado pela raiz da Região no _ready() dela. relogio (RelogioMundo) e canal (CanalEstimulos) são null no
-## Marco A: estado fixo normal e nenhum estímulo (poderes de criatura nunca emitem, A5). rng é o gerador próprio
-## da criatura, derivado de semente_mundo e do índice (renascimento semeado, ADR-0005). ajustes_poderes: null usa
-## Dados.ajustes(&"poderes").
-func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector3Array, _relogio: Object,
+## Chamado pela raiz da Região no _ready() dela. relogio (RelogioMundo) dá o período e o clima da `regiao_clima`
+## (null = estado sempre normal); canal (CanalEstimulos) é null no Marco A (poderes de criatura nunca emitem, A5).
+## rng é o gerador próprio da criatura, derivado de semente_mundo e do índice (renascimento semeado, ADR-0005).
+## ajustes_poderes: null usa Dados.ajustes(&"poderes").
+func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector3Array, p_relogio: Object,
 		canal: Object, rng: RandomNumberGenerator, p_ajustes: AjustesCriatura, agendador: AgendadorIA,
 		ajustes_poderes: AjustesPoderes = null) -> void:
 	especie = p_especie
@@ -78,13 +92,55 @@ func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector
 		cerebro.estimulo_avaliado.connect(_ao_avaliar_estimulo)
 		cerebro.preparando_poder.connect(_ao_preparar_poder)
 	cerebro.configurar(self, executor, ajustes, rng, pontos)
+	_ligar_relogio(p_relogio)
+	recalcular_estado()
 	if agendador:
 		agendador.registrar(self)
 
 
-## &"ferida" | &"normal" | &"auge" (Marco A: sempre normal).
+## O AgendadorIA liga e desliga a criatura conforme a distância ao jogador. Desligada, fica parada onde está
+## (sem física, sem seguir o caminho); religada, retoma o trajeto que tinha.
+func definir_ativa(valor: bool) -> void:
+	ativa = valor
+	set_physics_process(valor)
+	if not valor:
+		velocity = Vector3.ZERO
+
+
+## &"ferida" | &"normal" | &"auge": auge com índice de momento 2 (período e clima favoritos; R8).
 func estado_momento() -> StringName:
-	return RegrasCriatura.estado_mundo(ferida, 0)
+	return RegrasCriatura.estado_mundo(ferida, indice_momento())
+
+
+## Índice de momento favorável (0..2) da espécie agora, na região da criatura (0 sem relógio).
+func indice_momento() -> int:
+	if relogio == null or especie == null:
+		return 0
+	return RegrasTempo.indice_momento(relogio.call(&"periodo"), relogio.call(&"clima", regiao_clima), especie)
+
+
+## Traços do momento para a carta (tempo-e-clima.md, regra 11): período, clima e região. Vazio sem relógio.
+func tracos_momento() -> Array[StringName]:
+	var t: Array[StringName] = []
+	if relogio == null:
+		return t
+	t.append(StringName(relogio.call(&"periodo")))
+	t.append(StringName(relogio.call(&"clima", regiao_clima)))
+	if regiao_clima != &"":
+		t.append(regiao_clima)
+	return t
+
+
+## Recalcula o estado do momento (chamado no próprio sinal de virada, R11): ritmo e recarga de auge no cérebro e a
+## aura dourada visível de longe.
+func recalcular_estado() -> void:
+	var novo := estado_momento()
+	var no_auge := novo == RegrasCriatura.AUGE
+	cerebro.recalcular_estado(no_auge)
+	_mostrar_aura(no_auge)
+	if novo != estado_atual:
+		estado_atual = novo
+		estado_mudou.emit(self, novo)
 
 
 func esta_enfurecida() -> bool:
@@ -136,7 +192,15 @@ func _physics_process(delta: float) -> void:
 	velocity.x = h.x
 	velocity.z = h.z
 	if especie.voa:
-		velocity.y = (prox.y + ajustes.altura_voo - global_position.y) * 4.0
+		# Parada (ou no fim do caminho), paira sobre o ponto mais perto da malha de navegação, sem subir sem fim.
+		var chao: float = prox.y
+		if prox == global_position:
+			var mapa: RID = agente.get_navigation_map()
+			if NavigationServer3D.map_get_iteration_id(mapa) == 0:
+				chao = global_position.y - ajustes.altura_voo
+			else:
+				chao = NavigationServer3D.map_get_closest_point(mapa, global_position).y
+		velocity.y = (chao + ajustes.altura_voo - global_position.y) * 4.0
 	elif is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -155,6 +219,42 @@ func _physics_process(delta: float) -> void:
 		_modelo_especie.call(&"animar_mundo", h, _clipe)
 
 
+func _exit_tree() -> void:
+	_ligar_relogio(null)
+
+
+func _ligar_relogio(r: Object) -> void:
+	if relogio != null and is_instance_valid(relogio) and relogio.has_signal(&"periodo_mudou"):
+		if relogio.is_connected(&"periodo_mudou", _ao_virar_periodo):
+			relogio.disconnect(&"periodo_mudou", _ao_virar_periodo)
+			relogio.disconnect(&"clima_mudou", _ao_mudar_clima)
+	relogio = r
+	if relogio != null and relogio.has_signal(&"periodo_mudou"):
+		relogio.connect(&"periodo_mudou", _ao_virar_periodo)
+		relogio.connect(&"clima_mudou", _ao_mudar_clima)
+
+
+func _ao_virar_periodo(_periodo: StringName) -> void:
+	recalcular_estado()
+
+
+func _ao_mudar_clima(regiao: StringName, _clima: StringName) -> void:
+	if regiao == regiao_clima:
+		recalcular_estado()
+
+
+## Aura do auge: coluna de luz dourada fina, anel no chão e fagulhas subindo (vê-se de longe; some fora do auge).
+func _mostrar_aura(ligada: bool) -> void:
+	if not ligada:
+		if _aura:
+			_aura.visible = false
+		return
+	if _aura == null:
+		_aura = AuraAuge.criar(especie.escala if especie else 1.0)
+		add_child(_aura)
+	_aura.visible = true
+
+
 func _montar_modelo() -> void:
 	if _modelo_especie:
 		_modelo_especie.free()
@@ -163,6 +263,9 @@ func _montar_modelo() -> void:
 		return
 	_modelo_especie = especie.cena.instantiate() as Node3D
 	modelo.add_child(_modelo_especie)
+	if distancia_some > 0.0:
+		for g: Node in _modelo_especie.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).visibility_range_end = distancia_some
 	if "escala_base" in _modelo_especie:
 		_modelo_especie.set(&"escala_base", especie.escala)
 
@@ -172,11 +275,20 @@ func _ao_anunciar(poder: PoderDados, _ator: Node3D) -> void:
 	aviso.modulate = especie.cor
 	aviso.visible = true
 	_clipe = poder.arquetipo
-	var t := TELEGRAFO.instantiate() as Telegrafo
-	var pai: Node = get_parent() if get_parent() else self
-	pai.add_child(t)
-	t.global_position = Vector3(global_position.x, global_position.y + 0.03, global_position.z)
-	t.iniciar(especie.cor, poder.raio(), executor.duracao_anuncio())
+	# O telégrafo é só aparência: nasce no fim do quadro, fora do tick da IA (o custo do AgendadorIA não o conta).
+	# Mesmo raio e mesmo tempo de antes; o VisualPoder só dá o desenho da skill (cores e estilo do aviso).
+	var raio: float = poder.raio()
+	var duracao: float = executor.duracao_anuncio()
+	(func() -> void:
+		if not is_inside_tree():
+			return
+		# Carregar o .tres do visual também fica fora do tick.
+		var vis := VisualPoder.de(poder)
+		var t := TELEGRAFO.instantiate() as Telegrafo
+		var pai: Node = get_parent() if get_parent() else self
+		pai.add_child(t)
+		t.global_position = Vector3(global_position.x, global_position.y + 0.03, global_position.z)
+		t.iniciar(especie.cor, raio, duracao, false, vis)).call_deferred()
 	poder_anunciado.emit(poder, self)
 
 

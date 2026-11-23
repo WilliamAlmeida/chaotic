@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BiomaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/faccoes/rocha.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Colmeia de Rocha"
+faccao = ExtResource("2")
+no_id = &"rocha"
+nome_no = "Nó da Rocha"
+cor_destaque = Color(0.82, 0.7, 1, 1)
+cor_chao = Color(0.56, 0.52, 0.45, 1)
+cor_chao_alto = Color(0.7, 0.66, 0.58, 1)
+cor_encosta = Color(0.42, 0.38, 0.33, 1)
+altura_cor_alta = 10.0
+cor_sombra = Color(0.48, 0.46, 0.62, 1)
+ceu_topo = Color(0.24, 0.44, 0.7, 1)
+ceu_horizonte = Color(0.82, 0.84, 0.86, 1)
+ceu_chao = Color(0.2, 0.18, 0.15, 1)
+luz_cor = Color(1, 0.98, 0.92, 1)
+luz_energia = 1.2
+ambiente_cor = Color(0.68, 0.7, 0.76, 1)
+ambiente_energia = 0.5
+nevoa_cor = Color(0.8, 0.8, 0.78, 1)
+nevoa_densidade = 0.0016
+clima_fixo = &"limpo"
+particulas = PackedStringArray("poeira")
+quantidades = PackedInt32Array(60)
+cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas_clima = {
+&"vento": PackedStringArray("poeira")
+}
+particulas_noite = PackedStringArray()
+pesos_clima = {
+&"amanhecer": {&"limpo": 55, &"chuva": 0, &"nevoa": 20, &"vento": 25, &"calor": 0},
+&"dia": {&"limpo": 55, &"chuva": 0, &"nevoa": 20, &"vento": 25, &"calor": 0},
+&"entardecer": {&"limpo": 55, &"chuva": 0, &"nevoa": 20, &"vento": 25, &"calor": 0},
+&"noite": {&"limpo": 55, &"chuva": 0, &"nevoa": 20, &"vento": 25, &"calor": 0}
+}

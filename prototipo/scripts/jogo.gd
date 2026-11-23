@@ -1,6 +1,7 @@
 extends Node
 ## Autoload "Jogo": dono do EstadoJogo. Toda escrita no estado passa por aqui (ADR-0002).
-## O RelogioMundo (filho) entra no Marco B: criá-lo em _ready() quando existir.
+## O RelogioMundo (filho, criado em _ready) é o relógio único do mundo (tempo-e-clima.md); o estado dele mora no
+## EstadoJogo e é reiniciado a cada jogo novo.
 
 ## Nó inicial de um jogo novo (R10).
 const NO_INICIAL: StringName = &"central"
@@ -10,11 +11,16 @@ signal scan_registrado(scan: ScanDados)
 ## Emitido a cada vitória registrada; `primeira` indica a 1ª sobre aquele NPC.
 signal vitoria_registrada(npc: NpcDados, primeira: bool)
 
-## Estado atual; leitura livre, escrita só pelos métodos desta classe.
+## Estado atual; leitura livre, escrita só pelos métodos desta classe (e do RelogioMundo, filho dela).
 var estado: EstadoJogo
+## Relógio do mundo (filho). null em instâncias de teste que não entram na árvore.
+var relogio: RelogioMundo
 
 
 func _ready() -> void:
+	relogio = RelogioMundo.new()
+	relogio.name = "RelogioMundo"
+	add_child(relogio)
 	# Única leitura do relógio do sistema para a semente (exceção da ADR-0005).
 	novo_jogo(int(Time.get_unix_time_from_system()))
 
@@ -26,6 +32,8 @@ func novo_jogo(semente: int) -> void:
 	estado.ultimo_no = NO_INICIAL
 	# Kit inicial da Rede (pasta.md, regra 2): Central da Rede, 3 poderes e 2 equipamentos.
 	Pasta.aplicar_kit_inicial(estado.colecao, Dados.para_pasta())
+	if relogio != null:
+		relogio.iniciar(estado)
 
 
 ## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12).

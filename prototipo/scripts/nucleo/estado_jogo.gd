@@ -12,3 +12,15 @@ extends Resource
 @export var ultimo_no: StringName = &""
 ## Cartas novas cujo painel espera o Salão (R12).
 @export var cartas_novas_pendentes: Array[ScanDados] = []
+
+@export_group("Tempo e clima")
+## Período atual do mundo (tempo-e-clima.md; o RelogioMundo escreve).
+@export var periodo: StringName = &"dia"
+## Segundos de exploração já passados no período atual.
+@export var tempo_no_periodo: float = 0.0
+## Quantas viradas de período já houve (o sorteio de cada virada é derivado deste número, ADR-0005).
+@export var viradas: int = 0
+## Clima atual de cada região: {id da região: id do clima}.
+@export var climas: Dictionary[StringName, StringName] = {}
+## Climas dos últimos períodos de cada região, o mais recente no fim (regra 7): {id: Array[StringName]}.
+@export var historico_climas: Dictionary = {}

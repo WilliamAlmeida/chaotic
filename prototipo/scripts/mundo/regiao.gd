@@ -31,8 +31,9 @@ var contexto: Dictionary = {}
 @onready var hud_exploracao: HudExploracao = $HUD/HudExploracao
 @onready var guia: GuiaObjetivos = $HUD/GuiaObjetivos
 @onready var reticulo: Reticulo = $HUD/Reticulo
-## Ponto de saída para o Salão (o Nó central; story luta-com-carta/003) e o aviso dele na HUD.
-@onready var saida: Node3D = $Saida
+## Ponto de saída para o Salão (o Nó central; story luta-com-carta/003) e o aviso dele na HUD. Opcional: o mundo
+## de Teralume tem vários Nós e cuida deles (MundoTeralume).
+@onready var saida: Node3D = get_node_or_null(^"Saida") as Node3D
 @onready var _aviso: Label = $HUD/Aviso
 
 ## Distância (m) para o aviso e a interação da Saída. Origem: igual ao raio das estações do Salão.
@@ -56,7 +57,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var perto := false
-	if Entrada.em(Entrada.Contexto.EXPLORACAO):
+	if saida != null and Entrada.em(Entrada.Contexto.EXPLORACAO):
 		var p := explorador.global_position
 		perto = Vector2(saida.global_position.x - p.x, saida.global_position.z - p.z).length() <= raio_saida
 	if perto != perto_saida:
@@ -129,8 +130,20 @@ func _configurar_criaturas() -> void:
 		if c == null or c.especie == null:
 			continue
 		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
-		c.configurar(c.especie, c.global_position, _pontos_de(c), null, null, rng, ajustes, agendador)
+		c.regiao_clima = _regiao_clima_de(c)
+		c.configurar(c.especie, c.global_position, _pontos_de(c), _relogio_das_criaturas(), null, rng, ajustes,
+				agendador)
 		i += 1
+
+
+## Relógio do mundo injetado nas criaturas (a Região cinza não tem tempo nem clima: null). O mundo sobrescreve.
+func _relogio_das_criaturas() -> Object:
+	return null
+
+
+## Região de clima da criatura (sem relógio, vazia). O mundo sobrescreve.
+func _regiao_clima_de(_c: Criatura) -> StringName:
+	return &""
 
 
 ## Pontos de interesse da criatura: os Marker3D do grupo com o nome dela em PontosInteresse (cada criatura tem a

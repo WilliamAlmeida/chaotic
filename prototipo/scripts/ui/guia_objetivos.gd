@@ -50,6 +50,12 @@ func _process(delta: float) -> void:
 		_painel.modulate = Color.WHITE.lerp(Color(1.7, 1.55, 0.9), _pulso)
 
 
+## Desce o painel para abrir espaço no topo (a bússola do mundo de Teralume fica acima dele).
+func definir_margem_topo(px: float) -> void:
+	if _painel != null:
+		_painel.offset_top = px
+
+
 ## Texto grande do objetivo atual.
 func texto_objetivo() -> String:
 	return _titulo.text

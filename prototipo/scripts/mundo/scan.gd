@@ -159,9 +159,9 @@ func concluir_pendente() -> void:
 	var c := _dono
 	if not is_instance_valid(c) or c.especie == null:
 		return
+	# Estado e traços do mesmo instante (R11): período, clima e região vêm do relógio da criatura (vazios sem ele).
 	var estado := c.estado_momento()
-	# Marco A: sem RelogioMundo; período, clima e Local saem vazios (Marco B lê aqui, no mesmo instante).
-	var tracos: Array[StringName] = []
+	var tracos: Array[StringName] = c.tracos_momento()
 	var id := StringName(c.especie.resource_path.get_file().get_basename())
 	var s := RegrasScan.criar_scan(id, c.especie, estado, tracos, ajustes, ajustes_combate)
 	marcada = null

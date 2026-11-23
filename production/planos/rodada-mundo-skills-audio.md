@@ -28,7 +28,7 @@ Seis frentes em paralelo, cada uma com arquivos próprios, e uma sétima em segu
 |---|---|---|---|---|
 | 1 | Balanceamento | Opus 5.5, esforço médio | Simulador IA × IA com assinaturas; números dos 30 poderes-assinatura ajustados; relatório com taxa de vitória por espécie antes e depois | `production/qa/balanceamento-2026-11-22.md` |
 | 2 | Visual das skills | Opus 5.5 | Cada uma das 30 assinaturas com projétil, rastro, aviso e impacto próprios; as 24 cartas comuns distintas por família | capturas `poder-v2-*` |
-| 3 | Mundo de Teralume, etapa 1 | Opus 5.5 | Mapa único com 5 regiões, marcos, 5 Nós, 26 criaturas das 15 espécies, clima fixo por região, nome da região e bússola no HUD | capturas `mundo-v3-*` |
+| 3 | Mundo de Teralume, etapa 1 | Opus 5.5 | Mapa único com 5 regiões, marcos, 5 Nós, 28 criaturas das 15 espécies, clima fixo por região, nome da região e bússola no HUD | capturas `mundo-v3-*` |
 | 4 | Arenas e câmera da luta | Sonnet | Limite das Dunas legível; câmera da luta mostrando mais horizonte sem perder os lutadores | capturas `arena-v3-*` |
 | 5 | Cartas | Opus 5.5 | Carta da mão redesenhada (leitura em 1 s: tipo, dano, recarga, efeito); carta de Local desenhando os 12 estilos de obstáculo | capturas `carta-v2-*` |
 | 6 | Som | Sonnet | Gerador de sons; autoload `Som`; música por lugar (Salão, mundo, luta, vitória, derrota); sons de menu, passos, scan, pedra, golpes, impacto, esquiva e skills; volumes na Pausa | lista dos arquivos, análise de pico e duração, testes |

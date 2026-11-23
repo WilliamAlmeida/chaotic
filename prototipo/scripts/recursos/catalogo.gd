@@ -10,5 +10,7 @@ extends Resource
 @export var canticos: Array[CanticoDados] = []
 @export var locais: Array[LocalDados] = []
 @export var npcs: Array[NpcDados] = []
+## Regiões do mundo de Teralume (BiomaDados), na ordem Bosque, Cinzas, Marés, Rocha, Dunas.
+@export var regioes: Array[BiomaDados] = []
 ## Resources Ajustes* (id = nome do arquivo: combate, mao, scan...).
 @export var ajustes: Array[Resource] = []

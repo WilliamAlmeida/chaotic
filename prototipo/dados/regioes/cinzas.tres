@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BiomaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/faccoes/cinzas.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = "Encostas de Cinza"
+faccao = ExtResource("2")
+no_id = &"cinzas"
+nome_no = "Nó das Cinzas"
+cor_destaque = Color(1, 0.55, 0.32, 1)
+cor_chao = Color(0.52, 0.39, 0.37, 1)
+cor_chao_alto = Color(0.62, 0.45, 0.39, 1)
+cor_encosta = Color(0.38, 0.27, 0.28, 1)
+altura_cor_alta = 18.0
+cor_sombra = Color(0.44, 0.31, 0.44, 1)
+ceu_topo = Color(0.16, 0.07, 0.1, 1)
+ceu_horizonte = Color(0.88, 0.36, 0.14, 1)
+ceu_chao = Color(0.08, 0.04, 0.04, 1)
+luz_cor = Color(1, 0.7, 0.5, 1)
+luz_energia = 1.2
+ambiente_cor = Color(0.66, 0.46, 0.52, 1)
+ambiente_energia = 0.6
+nevoa_cor = Color(0.56, 0.24, 0.15, 1)
+nevoa_densidade = 0.0026
+clima_fixo = &"calor"
+particulas = PackedStringArray("brasas")
+quantidades = PackedInt32Array(90)
+cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas_clima = {
+&"calor": PackedStringArray("brasas"),
+&"vento": PackedStringArray("cinzas"),
+&"nevoa": PackedStringArray("cinzas")
+}
+particulas_noite = PackedStringArray()
+pesos_clima = {
+&"amanhecer": {&"limpo": 30, &"chuva": 0, &"nevoa": 0, &"vento": 20, &"calor": 50},
+&"dia": {&"limpo": 30, &"chuva": 0, &"nevoa": 0, &"vento": 20, &"calor": 50},
+&"entardecer": {&"limpo": 30, &"chuva": 0, &"nevoa": 0, &"vento": 20, &"calor": 50},
+&"noite": {&"limpo": 50, &"chuva": 0, &"nevoa": 20, &"vento": 30, &"calor": 0}
+}

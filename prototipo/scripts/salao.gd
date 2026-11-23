@@ -10,8 +10,8 @@ const ESTACAO_PASTA: StringName = &"pasta"
 const ESTACAO_DESAFIAR: StringName = &"desafiar"
 const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
-## Região de saída quando o contexto não traz outra (Marco A: só a Região cinza).
-const REGIAO_PADRAO: StringName = &"regiao_cinza"
+## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
+const REGIAO_PADRAO: StringName = &"teralume"
 const NOMES := {&"pasta": "Abrir a Pasta", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
 	&"treino": "Sala de Treino"}
 

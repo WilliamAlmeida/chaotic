@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BiomaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Bosque Sussurrante"
+no_id = &"central"
+nome_no = "Nó da Clareira"
+cor_destaque = Color(0.62, 0.92, 0.66, 1)
+cor_chao = Color(0.25, 0.4, 0.2, 1)
+cor_chao_alto = Color(0.36, 0.52, 0.27, 1)
+cor_encosta = Color(0.3, 0.28, 0.2, 1)
+altura_cor_alta = 4.0
+cor_sombra = Color(0.38, 0.46, 0.62, 1)
+ceu_topo = Color(0.2, 0.46, 0.72, 1)
+ceu_horizonte = Color(0.78, 0.9, 0.82, 1)
+ceu_chao = Color(0.12, 0.18, 0.11, 1)
+luz_cor = Color(1, 0.95, 0.8, 1)
+luz_energia = 1.15
+ambiente_cor = Color(0.62, 0.78, 0.68, 1)
+ambiente_energia = 0.55
+nevoa_cor = Color(0.72, 0.87, 0.78, 1)
+nevoa_densidade = 0.0013
+nevoa_altura_densidade = 0.05
+nevoa_altura = 1.5
+clima_fixo = &"nevoa"
+particulas = PackedStringArray("folhas")
+quantidades = PackedInt32Array(55)
+cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas_clima = {
+&"chuva": PackedStringArray("chuva"),
+&"vento": PackedStringArray("folhas")
+}
+particulas_noite = PackedStringArray("vagalumes")
+pesos_clima = {
+&"amanhecer": {&"limpo": 35, &"chuva": 30, &"nevoa": 35, &"vento": 0, &"calor": 0},
+&"dia": {&"limpo": 35, &"chuva": 30, &"nevoa": 35, &"vento": 0, &"calor": 0},
+&"entardecer": {&"limpo": 35, &"chuva": 30, &"nevoa": 35, &"vento": 0, &"calor": 0},
+&"noite": {&"limpo": 35, &"chuva": 30, &"nevoa": 35, &"vento": 0, &"calor": 0}
+}

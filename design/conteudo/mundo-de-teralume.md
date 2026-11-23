@@ -79,7 +79,7 @@ da chegada.
 | Colmeia de Rocha | Craguil (2), Talhuno (1), Prismolito (2) |
 | Mar de Dunas | Sirocal (2), Dunamonte (1), Miralume (2), Aerisca (2, voa) |
 
-São 26 criaturas. Só as que estão a até ~60 m do jogador pensam e se movem; as outras ficam paradas e sem
+São 28 criaturas. Só as que estão a até ~60 m do jogador pensam e se movem; as outras ficam paradas e sem
 custo (o `AgendadorIA` já limita quantas decidem por quadro). As regras do Marco A continuam: nenhuma ação do
 explorador fere criatura, a pedra provoca, o scan registra os poderes vistos.
 

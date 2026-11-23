@@ -5,6 +5,10 @@ extends Control
 ## criaturas pela câmera: textos flutuantes ("MARCADA!", "REGISTRADO: nome", "fora da tela: não contou"),
 ## colchetes e contador na criatura marcada, seta na borda quando ela sai da tela, "!" quando uma criatura vai
 ## usar um poder, um flash e um bip curtos. Não consome entrada e não escreve em nada do jogo.
+## No mundo de Teralume (MundoTeralume) também mostra a faixa com o nome da região ao entrar numa nova e a bússola
+## no topo, com os pontos cardeais, os Nós (e a distância) e a criatura marcada; dos lados da bússola, o período (com
+## o anel do tempo até a virada) e o clima da região atual; sob a criatura marcada, os favoritos dela com o que vale
+## agora (tempo-e-clima.md, UI Requirements).
 
 const VERDE := Color(0.4, 1.0, 0.55)
 const AMARELO := Color(1.0, 0.86, 0.3)
@@ -31,7 +35,31 @@ var _textos: Array[Dictionary] = []
 var _flash: ColorRect
 var _som: AudioStreamPlayer
 var _fonte: Font
+var _fonte_titulo: Font
 var _relogio := 0.0
+## Bússola: [{"id", "nome", "no": Node3D}] (vazio = sem bússola).
+var _alvos_bussola: Array[Dictionary] = []
+## Faixa da região: texto, subtítulo, cor e tempo desde o anúncio.
+var _regiao_nome := ""
+var _regiao_sub := ""
+var _regiao_cor := Color.WHITE
+var _regiao_t := 99.0
+
+## Bússola: largura (px), altura (px), topo (px) e o campo de visão que ela cobre (graus de cada lado).
+@export var largura_bussola := 620.0
+@export var altura_bussola := 34.0
+@export var topo_bussola := 8.0
+@export var campo_bussola := 100.0
+## Faixa da região: segundos aparecendo, inteira e sumindo (~3 s no total), e a altura dela (fração da tela: no
+## terço de baixo, longe do visor de mira no centro).
+@export var faixa_entrada := 0.3
+@export var faixa_inteira := 2.0
+@export var faixa_saida := 0.7
+@export var faixa_altura := 0.7
+
+## Relógio do mundo (período, clima e tempo até a virada) e a função que diz a região atual; null = sem tempo.
+var _relogio_mundo: Object
+var _regiao_agora: Callable = Callable()
 
 
 func _ready() -> void:
@@ -40,6 +68,9 @@ func _ready() -> void:
 	_fonte = Tema.fonte("texto_negrito")
 	if _fonte == null:
 		_fonte = ThemeDB.fallback_font
+	_fonte_titulo = Tema.fonte("titulo")
+	if _fonte_titulo == null:
+		_fonte_titulo = _fonte
 	_flash = ColorRect.new()
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.color = Color(1, 1, 1, 0)
@@ -66,6 +97,98 @@ func ligar(camera: CameraOrbita, scan: Scan, criaturas: Array[Criatura], duracao
 		c.estimulo_recebido.connect(_ao_estimulo)
 		c.preparando_poder.connect(_ao_preparar)
 		c.poder_anunciado.connect(_ao_anunciar)
+
+
+## Liga a bússola do topo aos Nós do mundo: [{"id": StringName, "nome": String, "no": Node3D}].
+func ligar_bussola(alvos: Array[Dictionary]) -> void:
+	_alvos_bussola = alvos
+
+
+## Liga o período e o clima ao relógio do mundo; `regiao_agora` devolve o id da região onde o jogador está.
+func ligar_tempo(relogio: Object, regiao_agora: Callable) -> void:
+	_relogio_mundo = relogio
+	_regiao_agora = regiao_agora
+
+
+## Texto do período e do clima mostrados agora (testes e capturas), ex.: "Noite · chuva".
+func texto_tempo() -> String:
+	if _relogio_mundo == null:
+		return ""
+	var periodo: StringName = _relogio_mundo.call(&"periodo")
+	return "%s · %s" % [RegrasTempo.NOMES_PERIODO.get(periodo, ""), RegrasTempo.NOMES_CLIMA.get(_clima_agora(), "")]
+
+
+## Favoritos da criatura marcada com o que vale agora: [{"texto", "vale": bool, "tipo": &"periodo"|&"clima"}].
+func favoritos_marcada() -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	var c := criatura_marcada()
+	if c == null or c.especie == null or c.relogio == null:
+		return r
+	var periodo: StringName = c.relogio.call(&"periodo")
+	var clima: StringName = c.relogio.call(&"clima", c.regiao_clima)
+	for p: StringName in c.especie.periodos_favoritos:
+		r.append({"texto": String(RegrasTempo.NOMES_PERIODO.get(p, String(p))).to_lower(), "vale": p == periodo, "tipo": &"periodo"})
+	for k: StringName in c.especie.climas_favoritos:
+		r.append({"texto": String(RegrasTempo.NOMES_CLIMA.get(k, String(k))), "vale": k == clima, "tipo": &"clima"})
+	return r
+
+
+func _clima_agora() -> StringName:
+	if _relogio_mundo == null:
+		return &""
+	var reg: StringName = _regiao_agora.call() if _regiao_agora.is_valid() else &""
+	return _relogio_mundo.call(&"clima", reg)
+
+
+## true com a bússola ligada.
+func tem_bussola() -> bool:
+	return not _alvos_bussola.is_empty()
+
+
+## Mostra a faixa com o nome da região (aparece, fica e some).
+func anunciar_regiao(nome: String, subtitulo: String, cor: Color) -> void:
+	_regiao_nome = nome
+	_regiao_sub = subtitulo
+	_regiao_cor = cor
+	_regiao_t = 0.0
+
+
+## Nome da região na faixa enquanto ela está na tela ("" depois que sumiu).
+func texto_regiao() -> String:
+	return _regiao_nome if _regiao_t < faixa_entrada + faixa_inteira + faixa_saida else ""
+
+
+## Itens que a bússola desenha agora: [{"rotulo": String, "x": float (px a partir do centro), "tipo": &"no" |
+## &"marcada" | &"cardeal", "distancia": float}]. Os que estão fora do campo da bússola não entram.
+func itens_bussola() -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	if _olho == null or not _olho.is_inside_tree() or _alvos_bussola.is_empty():
+		return r
+	var frente: Vector3 = -_olho.global_basis.z
+	var rumo: float = atan2(frente.x, -frente.z)
+	var cardeais := {"N": Vector3(0, 0, -1), "L": Vector3(1, 0, 0), "S": Vector3(0, 0, 1), "O": Vector3(-1, 0, 0)}
+	for nome: String in cardeais:
+		var dc: Vector3 = cardeais[nome]
+		_item_bussola(r, nome, atan2(dc.x, -dc.z) - rumo, &"cardeal", 0.0)
+	var olho: Vector3 = _olho.global_position
+	for a: Dictionary in _alvos_bussola:
+		var no: Node3D = a["no"]
+		if not is_instance_valid(no):
+			continue
+		var d: Vector3 = no.global_position - olho
+		_item_bussola(r, String(a["nome"]), atan2(d.x, -d.z) - rumo, &"no", Vector2(d.x, d.z).length())
+	var m: Criatura = criatura_marcada()
+	if m != null and m.is_inside_tree():
+		var dm: Vector3 = m.global_position - olho
+		_item_bussola(r, "MARCADA", atan2(dm.x, -dm.z) - rumo, &"marcada", Vector2(dm.x, dm.z).length())
+	return r
+
+
+func _item_bussola(lista: Array[Dictionary], rotulo: String, angulo: float, tipo: StringName, distancia: float) -> void:
+	var a: float = rad_to_deg(wrapf(angulo, -PI, PI))
+	if absf(a) > campo_bussola:
+		return
+	lista.append({"rotulo": rotulo, "x": a / campo_bussola * largura_bussola * 0.5, "tipo": tipo, "distancia": distancia})
 
 
 ## Textos visíveis agora (testes e ferramentas de captura).
@@ -104,6 +227,7 @@ func mostrar_aviso(texto: String, cor: Color, tamanho: int, tela: Vector2, durac
 
 func _process(delta: float) -> void:
 	_relogio += delta
+	_regiao_t += delta
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
@@ -262,6 +386,108 @@ func _draw() -> void:
 			_desenhar_aviso_poder(c as Criatura)
 	for e: Dictionary in _textos:
 		_desenhar_texto(e)
+	if not _alvos_bussola.is_empty():
+		_desenhar_bussola()
+	if _relogio_mundo != null:
+		_desenhar_tempo()
+	_desenhar_faixa_regiao()
+
+
+## Período e clima da região à esquerda da bússola (o canto direito é do painel do scan): o ícone do período tem o
+## anel do tempo até a virada (tempo-e-clima.md, UI Requirements: anel, não números).
+func _desenhar_tempo() -> void:
+	var y: float = topo_bussola + altura_bussola * 0.5
+	var periodo: StringName = _relogio_mundo.call(&"periodo")
+	var clima: StringName = _clima_agora()
+	var fundo := Color(Tema.CARVAO, 0.78)
+	var c_ico := Vector2(size.x * 0.5 - largura_bussola * 0.5 - 24.0, y)
+	var p_ico := c_ico - Vector2(44.0, 0.0)
+	draw_circle(p_ico, 19.0, fundo)
+	var fracao: float = _relogio_mundo.call(&"fracao_periodo")
+	draw_arc(p_ico, 17.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - fracao), 32, Color(Tema.OURO, 0.85), 2.5, true)
+	IconesTempo.periodo(self, p_ico, 10.0, periodo)
+	draw_circle(c_ico, 19.0, fundo)
+	IconesTempo.clima(self, c_ico, 10.0, clima)
+	var texto := texto_tempo()
+	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	_texto_lateral(texto, Vector2(p_ico.x - 26.0 - largura, y + 7.0), 20, Tema.TEXTO)
+
+
+func _texto_lateral(texto: String, p: Vector2, tamanho: int, cor: Color) -> void:
+	draw_string_outline(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, 8, Color(0, 0, 0, 0.85))
+	draw_string(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
+
+
+func _desenhar_bussola() -> void:
+	var cx: float = size.x * 0.5
+	var r := Rect2(cx - largura_bussola * 0.5, topo_bussola, largura_bussola, altura_bussola)
+	draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.78), Color(Tema.OURO, 0.55), 1, 6), r)
+	var meio_y: float = r.position.y + r.size.y * 0.5
+	# Marcas a cada 15 graus (as de 45 maiores).
+	if _olho != null and _olho.is_inside_tree():
+		var frente: Vector3 = -_olho.global_basis.z
+		var rumo: float = rad_to_deg(atan2(frente.x, -frente.z))
+		var a: float = ceilf((rumo - campo_bussola) / 15.0) * 15.0
+		while a <= rumo + campo_bussola:
+			var x: float = cx + (a - rumo) / campo_bussola * largura_bussola * 0.5
+			var alto: float = 7.0 if int(roundf(a)) % 45 == 0 else 4.0
+			draw_line(Vector2(x, r.end.y - 3.0), Vector2(x, r.end.y - 3.0 - alto), Color(Tema.TEXTO_SUAVE, 0.6), 1.5)
+			a += 15.0
+	draw_line(Vector2(cx, r.position.y - 2.0), Vector2(cx, r.position.y + 6.0), Tema.OURO_CLARO, 2.0)
+	var itens := itens_bussola()
+	# Só o Nó mais perto do centro da bússola ganha nome e distância (sem textos encavalados).
+	var rotulado: Dictionary = {}
+	for it: Dictionary in itens:
+		if it["tipo"] == &"no" and absf(float(it["x"])) < largura_bussola * 0.22 				and (rotulado.is_empty() or absf(float(it["x"])) < absf(float(rotulado["x"]))):
+			rotulado = it
+	for it: Dictionary in itens:
+		var x: float = cx + float(it["x"])
+		var tipo: StringName = it["tipo"]
+		var borda_k: float = 1.0 - smoothstep(0.75, 1.0, absf(float(it["x"])) / (largura_bussola * 0.5))
+		var p := Vector2(x, meio_y)
+		if tipo == &"cardeal":
+			var cor: Color = Tema.OURO_CLARO if String(it["rotulo"]) == "N" else Tema.TEXTO
+			_texto_centro(String(it["rotulo"]), Vector2(x, meio_y + 7.0), 20, Color(cor, borda_k))
+		elif tipo == &"no":
+			var lado: float = 7.0
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -lado), p + Vector2(lado, 0), p + Vector2(0, lado),
+					p + Vector2(-lado, 0)]), Color(0.35, 0.88, 1.0, borda_k))
+			if it == rotulado:
+				var rot: String = "%s  %d m" % [String(it["rotulo"]), int(float(it["distancia"]))]
+				_texto_centro(rot, Vector2(x, r.end.y + 18.0), 17, Color(0.7, 0.93, 1.0, borda_k))
+		else:
+			draw_circle(p, 6.5, Color(VERDE, borda_k))
+			draw_arc(p, 9.0, 0.0, TAU, 16, Color(0, 0, 0, 0.7 * borda_k), 2.0)
+
+
+func _desenhar_faixa_regiao() -> void:
+	var total: float = faixa_entrada + faixa_inteira + faixa_saida
+	if _regiao_nome == "" or _regiao_t >= total:
+		return
+	var a: float = 1.0
+	if _regiao_t < faixa_entrada:
+		a = _regiao_t / faixa_entrada
+	elif _regiao_t > faixa_entrada + faixa_inteira:
+		a = 1.0 - (_regiao_t - faixa_entrada - faixa_inteira) / faixa_saida
+	a = clampf(a, 0.0, 1.0)
+	var y: float = size.y * faixa_altura
+	var largura: float = minf(size.x * 0.6, 640.0)
+	var r := Rect2(size.x * 0.5 - largura * 0.5, y - 38.0, largura, 76.0)
+	var meio := Color(Tema.CARVAO, 0.72 * a)
+	var nada := Color(Tema.CARVAO, 0.0)
+	var c := r.get_center()
+	draw_polygon(PackedVector2Array([r.position, Vector2(c.x, r.position.y), Vector2(c.x, r.end.y),
+			Vector2(r.position.x, r.end.y)]), PackedColorArray([nada, meio, meio, nada]))
+	draw_polygon(PackedVector2Array([Vector2(c.x, r.position.y), Vector2(r.end.x, r.position.y), r.end,
+			Vector2(c.x, r.end.y)]), PackedColorArray([meio, nada, nada, meio]))
+	draw_line(Vector2(r.position.x + 60.0, r.position.y), Vector2(r.end.x - 60.0, r.position.y), Color(_regiao_cor, 0.8 * a), 2.0)
+	draw_line(Vector2(r.position.x + 60.0, r.end.y), Vector2(r.end.x - 60.0, r.end.y), Color(_regiao_cor, 0.8 * a), 2.0)
+	var tam: int = 38
+	var largura_nome: float = _fonte_titulo.get_string_size(_regiao_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var pn := Vector2(size.x * 0.5 - largura_nome * 0.5, y + 4.0)
+	draw_string_outline(_fonte_titulo, pn, _regiao_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 8, Color(0, 0, 0, 0.85 * a))
+	draw_string(_fonte_titulo, pn, _regiao_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(_regiao_cor, a))
+	_texto_centro(_regiao_sub, Vector2(size.x * 0.5, y + 29.0), 18, Color(Tema.TEXTO, 0.9 * a))
 
 
 func _texto_centro(texto: String, pos: Vector2, tamanho: int, cor: Color) -> void:
@@ -303,6 +529,37 @@ func _desenhar_marcada() -> void:
 		draw_polyline(PackedVector2Array([cantos[i] + Vector2(0, sy[i] * aba), cantos[i],
 				cantos[i] + Vector2(sx[i] * aba, 0)]), cor, 4.0, true)
 	_texto_centro("MARCADA  %d/%d" % [_registrados, _total], Vector2(pos.x, r.end.y + 30.0), 24, cor)
+	_desenhar_favoritos(Vector2(pos.x, r.end.y + 58.0))
+
+
+## Favoritos da marcada sob o contador: ✓ verde no que vale agora, ✗ cinza no que falta ("vale esperar ou
+## descansar"); "NO AUGE" dourado quando os dois valem.
+func _desenhar_favoritos(centro: Vector2) -> void:
+	var favs := favoritos_marcada()
+	if favs.is_empty():
+		return
+	var tam: int = 20
+	var larguras: Array[float] = []
+	var total := 0.0
+	for f: Dictionary in favs:
+		var l: float = _fonte.get_string_size(String(f["texto"]), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 26.0
+		larguras.append(l)
+		total += l + 14.0
+	var x: float = centro.x - total * 0.5
+	for i: int in favs.size():
+		var f: Dictionary = favs[i]
+		var vale: bool = f["vale"]
+		var cor: Color = VERDE if vale else Color(0.75, 0.78, 0.84)
+		var marca := Vector2(x + 8.0, centro.y - 6.0)
+		if vale:
+			draw_polyline(PackedVector2Array([marca + Vector2(-6, 0), marca + Vector2(-1, 5), marca + Vector2(7, -6)]), cor, 3.0, true)
+		else:
+			draw_line(marca + Vector2(-5, -5), marca + Vector2(5, 5), cor, 2.5, true)
+			draw_line(marca + Vector2(-5, 5), marca + Vector2(5, -5), cor, 2.5, true)
+		_texto_lateral(String(f["texto"]), Vector2(x + 20.0, centro.y), tam, cor)
+		x += larguras[i] + 14.0
+	if _marcada != null and _marcada.estado_atual == RegrasCriatura.AUGE:
+		_texto_centro("NO AUGE", Vector2(centro.x, centro.y + 26.0), 22, Tema.OURO_CLARO)
 
 
 func _desenhar_aviso_poder(c: Criatura) -> void:

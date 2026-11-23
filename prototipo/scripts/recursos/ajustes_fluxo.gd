@@ -8,6 +8,8 @@ extends Resource
 ## Cenas do fluxo. Origem: story jogo-e-fluxo/003 (arquivos criados lá; aqui só o caminho).
 @export var cena_salao := "res://cenas/salao.tscn"
 @export var cena_regiao := "res://cenas/regiao_cinza.tscn"
+## Cena de cada região por id (as que não estão aqui usam cena_regiao). Origem: mundo-de-teralume.md (2026-11-22).
+@export var cenas_regiao: Dictionary = {&"teralume": "res://cenas/mundo/teralume.tscn"}
 ## Luta (arena composta pela própria cena). Origem: story jogo-e-fluxo/003.
 @export var cena_luta := "res://cenas/batalha.tscn"
 ## Pré-luta (camada aberta pelo Desafiar do Salão). Origem: story pasta-e-salao/002.
@@ -39,3 +41,8 @@ extends Resource
 @export var caminho_log_treino := "user://treino_log.txt"
 ## Linhas guardadas no painel do log (o arquivo guarda todas).
 @export var linhas_painel_log := 400
+
+
+## Caminho da cena da região `id` (cenas_regiao, ou cena_regiao se o id não estiver lá).
+func cena_da_regiao(id: StringName) -> String:
+	return String(cenas_regiao.get(id, cenas_regiao.get(String(id), cena_regiao)))
