@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"punho"
+cor_primaria = Color(1, 0.4157, 0.102, 1)
+cor_secundaria = Color(1, 0.8235, 0.2275, 1)
+escala = 1.0
+rastro = &"fita"
+largura_rastro = 0.9
+duracao_rastro = 0.35
+aviso = &"chamas"
+impacto = &"punho"
+particulas = 20
+tipo_particula = &"brasa"
+onda_choque = false
+marca_chao = &"rachaduras"
+duracao_marca = 3.0
+efeito_corpo = &"chamas"
+mult_tremor = 1.6
+mult_pausa = 1.4
+tremor_impacto = 0.08

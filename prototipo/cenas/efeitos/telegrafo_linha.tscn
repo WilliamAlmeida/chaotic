@@ -2,17 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/efeitos/telegrafo_linha.gd" id="1_tl"]
 
-[sub_resource type="BoxMesh" id="Caixa_tl"]
-size = Vector3(1, 0.02, 1)
+[sub_resource type="PlaneMesh" id="Plano_tl"]
+size = Vector2(1, 1)
 
 [node name="TelegrafoLinha" type="Node3D"]
 physics_interpolation_mode = 2
 script = ExtResource("1_tl")
 
-[node name="Fundo" type="MeshInstance3D" parent="."]
+[node name="Faixa" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("Caixa_tl")
-
-[node name="Frente" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("Caixa_tl")
+mesh = SubResource("Plano_tl")

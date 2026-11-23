@@ -19,6 +19,9 @@ var _inicio := Vector3.ZERO
 var _destino := Vector3.ZERO
 var _preparo := 0.0
 var _rastro_t := 0.0
+## Aparência do golpe (só visual) e se os rastros/peça do corpo já saíram neste golpe.
+var _vis: VisualPoder
+var _arrancou := false
 
 
 ## direcao: investida. inicio/destino: salto (destino também é o centro da área lançada).
@@ -34,6 +37,8 @@ func entrar() -> void:
 	t = 0.0
 	_feito = false
 	_rastro_t = 0.0
+	_arrancou = false
+	_vis = VisualPoder.de(ataque)
 	_preparo = lutador.tempo_preparo(ataque)
 	# O salto move o lutador por uma parábola, sem física.
 	usa_fisica = tipo != "salto"
@@ -90,6 +95,10 @@ func fisica(delta: float) -> Vector3:
 			l.global_position = _inicio.lerp(_destino, k) + Vector3(0, sin(k * PI) * 4.5, 0)
 			l.velocity = Vector3.ZERO
 			if k > 0.0:
+				if not _arrancou:
+					_arrancou = true
+					var rumo_salto: Vector3 = _destino - _inicio
+					EfeitoPoder.arrancada(l, _vis, l.cor_ataque(ataque), rumo_salto, voo, l.escala)
 				_deixar_rastro(delta)
 			if k >= 1.0 and not _feito:
 				_feito = true
@@ -103,6 +112,10 @@ func fisica(delta: float) -> Vector3:
 ## Investida: avança, corrige de leve o rumo se o poder é teleguiado, deixa rastro e acerta ao encostar.
 func _avancar(delta: float) -> Vector3:
 	var l := lutador
+	if not _arrancou:
+		_arrancou = true
+		EfeitoPoder.arrancada(l, _vis, l.cor_ataque(ataque), _direcao,
+			ataque.duracao_investida(Lutador.DURACAO_INVESTIDA), l.escala)
 	if l.alvo and not _feito:
 		var para_alvo: Vector3 = l.alvo.global_position - l.global_position
 		para_alvo.y = 0.0
@@ -114,22 +127,22 @@ func _avancar(delta: float) -> Vector3:
 	if not _feito and l.alvo \
 			and l.global_position.distance_to(l.alvo.global_position) <= 1.9 * maxf(l.escala, l.alvo.escala):
 		_feito = true
-		var cor := l.cor_ataque(ataque)
-		Efeitos.explosao(l.get_parent(), l.alvo.centro(), cor, 1.2)
-		Efeitos.arco_corte(l.get_parent(), l.alvo.centro(), _direcao, cor, 2.4 * l.escala, -0.6, 0.26)
-		Efeitos.arco_corte(l.get_parent(), l.alvo.centro(), _direcao, cor, 1.9 * l.escala, 0.7, 0.2)
+		EfeitoPoder.impacto_investida(l.get_parent(), l.alvo.centro(), _direcao, _vis, l.cor_ataque(ataque), l.escala)
+		var antes: float = l.alvo.energia
 		Combate.aplicar_ataque(ataque, l, l.alvo, l.local)
+		EfeitoPoder.apos_acerto(l, _vis, antes - l.alvo.energia, l.ajustes)
 	return _direcao * ataque.velocidade_investida()
 
 
-## Imagens residuais na cor do golpe (rastro de investida e salto).
+## Rastro do corpo na investida e no salto (imagens residuais, chamas, fumaça, areia... pelo VisualPoder).
 func _deixar_rastro(delta: float) -> void:
 	_rastro_t -= delta
 	if _rastro_t > 0.0:
 		return
 	_rastro_t = PASSO_RASTRO
 	var l := lutador
-	Efeitos.fantasma(l.get_parent(), l.global_position, l.cor_ataque(ataque), 1.8 * l.escala, 0.28)
+	var rumo: Vector3 = _direcao if tipo == "investida" else _destino - _inicio
+	EfeitoPoder.rastro_corpo(l.get_parent(), l.global_position, _vis, l.cor_ataque(ataque), 1.8 * l.escala, rumo)
 
 
 func _terminar() -> void:

@@ -50,6 +50,8 @@ func configurar(p_ator: Node3D, p_ajustes: AjustesPoderes, p_rng: RandomNumberGe
 	rng = p_rng
 	_canal = canal
 	no_efeitos = p_no_efeitos
+	# Carrega scripts e shaders dos efeitos aqui, fora do tick da IA (o telégrafo nasce dentro dele).
+	EfeitoPoder.aquecer()
 
 
 ## Define as 1–2 assinaturas (a ordem é o slot) e a Mente; deixa todas prontas.
@@ -85,6 +87,8 @@ func usar(poder: PoderDados, mira: Vector3) -> void:
 	_mira = mira
 	_anuncio_restante = duracao_anuncio()
 	poder_anunciado.emit(poder, ator)
+	# Efeito visual adiado para o fim do quadro: não entra no custo do tick da IA (agendador).
+	_efeito_anuncio.call_deferred(poder, _anuncio_restante)
 	if _anuncio_restante <= 0.0:
 		_concluir()
 
@@ -142,7 +146,29 @@ func _concluir() -> void:
 	var p: PoderDados = _poder_atual
 	_poder_atual = null
 	poder_executado.emit(p, ator, _mira)
+	_efeito_execucao.call_deferred(p, _mira)
 	_iniciar_recarga(p)
+
+
+## Só aparência: o poder se formando em volta do ator (EfeitoPoder.mundo_anuncio).
+func _efeito_anuncio(poder: PoderDados, duracao: float) -> void:
+	if is_instance_valid(ator):
+		EfeitoPoder.mundo_anuncio(_pai_efeitos(), ator, poder, duracao)
+
+
+## Só aparência: o golpe acontecendo (EfeitoPoder.mundo_executar), sem dano.
+func _efeito_execucao(poder: PoderDados, mira: Vector3) -> void:
+	if is_instance_valid(ator):
+		EfeitoPoder.mundo_executar(_pai_efeitos(), ator, poder, mira)
+
+
+## Onde nascem os efeitos visuais do poder (só aparência; null em testes sem árvore = nenhum efeito).
+func _pai_efeitos() -> Node:
+	if is_instance_valid(no_efeitos) and no_efeitos.is_inside_tree():
+		return no_efeitos
+	if is_instance_valid(ator) and ator.is_inside_tree():
+		return ator.get_parent()
+	return null
 
 
 func _iniciar_recarga(p: PoderDados) -> void:

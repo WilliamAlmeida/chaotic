@@ -504,34 +504,40 @@ func tempo_preparo(atk: PoderDados) -> float:
 func _executar_poder(atk: PoderDados, assinatura: bool) -> void:
 	encarar_alvo()
 	var cor := cor_ataque(atk)
+	var vis := VisualPoder.de(atk)
 	var preparo := tempo_preparo(atk)
 	var pai := get_parent()
+	# Os avisos têm a área e o tempo do golpe; o VisualPoder só muda o desenho (EfeitoPoder).
 	match atk.arquetipo:
 		"investida":
 			var dir := direcao_plana_para(alvo)
 			_acao.preparar(atk, dir)
 			var comprimento: float = atk.velocidade_investida() * atk.duracao_investida(DURACAO_INVESTIDA)
-			Efeitos.telegrafo_linha(pai, global_position, dir, comprimento, 1.7 * escala, cor, preparo)
+			EfeitoPoder.aviso_linha(pai, global_position, dir, comprimento, 1.7 * escala, preparo, vis, cor,
+				minf(comprimento, distancia_plana(alvo)))
 		"salto":
 			var destino := _destino_salto()
 			_acao.preparar(atk, Vector3.ZERO, global_position, destino)
-			Efeitos.telegrafo(pai, destino, atk.raio(), cor, preparo + ajustes.duracao_salto)
+			EfeitoPoder.aviso_area(pai, destino, atk.raio(), preparo + ajustes.duracao_salto, vis, cor)
 		"area":
 			if atk.area_lancada():
 				var ponto := _ponto_area_lancada(atk)
 				_acao.preparar(atk, Vector3.ZERO, global_position, ponto)
-				Efeitos.telegrafo(pai, ponto, atk.raio(), cor, preparo, true)
+				EfeitoPoder.aviso_area(pai, ponto, atk.raio(), preparo, vis, cor, true)
 				_impactos.append({"t": preparo, "poder": atk, "pos": ponto})
 			else:
 				_acao.preparar(atk)
-				Efeitos.telegrafo(pai, global_position, atk.raio(), cor, preparo)
+				EfeitoPoder.aviso_area(pai, global_position, atk.raio(), preparo, vis, cor)
 		"projetil":
 			_acao.preparar(atk)
 			var raio_proj: float = atk.tamanho if atk.tamanho > 0.0 else 0.35
-			Efeitos.telegrafo_linha(pai, global_position, direcao_plana_para(alvo), minf(distancia_plana(alvo), 14.0),
-				raio_proj * 2.0, cor, preparo)
+			var alcance_aviso: float = minf(distancia_plana(alvo), 14.0)
+			EfeitoPoder.aviso_linha(pai, global_position, direcao_plana_para(alvo), alcance_aviso,
+				raio_proj * 2.0, preparo, vis, cor, alcance_aviso)
 		_:
 			_acao.preparar(atk)
+	# Carga no corpo durante o preparo (só visual): o alvo lê o golpe de frente; no jogador ela é discreta.
+	EfeitoPoder.carga(self, alvo, vis, cor, atk.arquetipo, preparo, escala, e_jogador)
 	_estados.ir(&"Acao")
 	if mostra_nome_golpe:
 		mostrar_texto(atk.nome, cor, 56 if assinatura else 44)
@@ -549,8 +555,8 @@ func _ponto_area_lancada(atk: PoderDados) -> Vector3:
 func golpe_em_area(atk: PoderDados, pos: Vector3) -> void:
 	var raio := atk.raio()
 	var cor := cor_ataque(atk)
-	Efeitos.explosao(get_parent(), pos + Vector3(0, 0.35, 0), cor, raio, 0.4)
-	Efeitos.faiscas(get_parent(), pos + Vector3(0, 0.4, 0), cor, 18, 9.0, 0.5)
+	var vis := VisualPoder.de(atk)
+	EfeitoPoder.impacto(get_parent(), pos, raio, vis, cor, frente())
 	danificar_cenario(pos, raio, atk.dano_base * 2.0)
 	if alvo == null:
 		return
@@ -558,7 +564,9 @@ func golpe_em_area(atk: PoderDados, pos: Vector3) -> void:
 	var altura := absf(d.y)
 	d.y = 0.0
 	if d.length() <= raio + alvo.raio_acerto() * 0.5 and altura < 2.5:
+		var antes: float = alvo.energia
 		Combate.aplicar_ataque(atk, self, alvo, local)
+		EfeitoPoder.apos_acerto(self, vis, antes - alvo.energia, ajustes)
 
 
 func iniciar_cantico() -> void:
@@ -613,6 +621,7 @@ func disparar_projetil(atk: PoderDados) -> void:
 	p.velocidade = atk.velocidade if atk.velocidade > 0.0 else 22.0
 	p.raio = atk.tamanho if atk.tamanho > 0.0 else 0.35
 	p.cor = cor_ataque(atk)
+	p.visual = VisualPoder.de(atk)
 	p.cone_graus = ajustes.cone_teleguiado_graus
 	get_parent().add_child(p)
 	p.global_position = centro() + frente() * 0.9 * escala

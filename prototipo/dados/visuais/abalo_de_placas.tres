@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.6039, 0.3765, 0.1882, 1)
+cor_secundaria = Color(0.2902, 0.1725, 0.07843, 1)
+escala = 1.0
+rastro = &"nenhum"
+largura_rastro = 0.3
+duracao_rastro = 0.3
+aviso = &"placas"
+impacto = &"placas"
+particulas = 0
+tipo_particula = &"seixo"
+onda_choque = true
+marca_chao = &"rachaduras"
+duracao_marca = 2.0
+efeito_corpo = &"pedra"
+mult_tremor = 1.3
+mult_pausa = 1.1
+tremor_impacto = 0.14

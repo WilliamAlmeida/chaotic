@@ -2,15 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/efeitos/telegrafo.gd" id="1_kuqgg"]
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_m8c7q"]
-top_radius = 1.0
-bottom_radius = 1.0
-height = 0.02
-radial_segments = 40
-
-[sub_resource type="TorusMesh" id="TorusMesh_qljf5"]
-inner_radius = 0.94
-rings = 48
+[sub_resource type="PlaneMesh" id="PlaneMesh_tg"]
+size = Vector2(2, 2)
 
 [node name="Telegrafo" type="Node3D" unique_id=1929766287]
 physics_interpolation_mode = 2
@@ -18,8 +11,4 @@ script = ExtResource("1_kuqgg")
 
 [node name="Disco" type="MeshInstance3D" parent="." unique_id=359120197]
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_m8c7q")
-
-[node name="Anel" type="MeshInstance3D" parent="." unique_id=1049129335]
-cast_shadow = 0
-mesh = SubResource("TorusMesh_qljf5")
+mesh = SubResource("PlaneMesh_tg")

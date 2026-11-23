@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"seixos"
+cor_primaria = Color(0.5412, 0.3529, 0.1882, 1)
+cor_secundaria = Color(0.2275, 0.1412, 0.07843, 1)
+escala = 1.0
+rastro = &"nenhum"
+largura_rastro = 0.3
+duracao_rastro = 0.3
+aviso = &"alvo"
+impacto = &"chuva_seixos"
+particulas = 0
+tipo_particula = &"seixo"
+onda_choque = false
+marca_chao = &"rachaduras"
+duracao_marca = 1.2
+efeito_corpo = &"pedra"
+mult_tremor = 1.1
+mult_pausa = 1.0
+tremor_impacto = 0.08

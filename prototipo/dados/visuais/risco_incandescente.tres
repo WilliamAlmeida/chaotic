@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(1, 0.9529, 0.6275, 1)
+cor_secundaria = Color(0.2471, 0.7843, 0.9412, 1)
+escala = 1.0
+rastro = &"raio"
+largura_rastro = 0.6
+duracao_rastro = 0.3
+aviso = &"setas"
+impacto = &"risco"
+particulas = 0
+tipo_particula = &"fagulha"
+onda_choque = false
+marca_chao = &"nenhuma"
+duracao_marca = 0.0
+efeito_corpo = &"raio"
+mult_tremor = 1.2
+mult_pausa = 1.2
+tremor_impacto = 0.0

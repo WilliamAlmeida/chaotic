@@ -180,3 +180,8 @@ $RECYCLE.BIN/
 
 # Relatórios do gdUnit4 dentro do projeto Godot
 /prototipo/reports/
+
+# Capturas por poder (3 a 9 por skill, ~230 MB): regeneraveis com ferramentas/capturar_poderes.
+# As folhas de contato ficam versionadas.
+production/qa/evidence/poder-v2-*
+!production/qa/evidence/poder-v2-folha-*

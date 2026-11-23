@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.1176, 0.3529, 0.7529, 1)
+cor_secundaria = Color(0.6235, 0.8314, 1, 1)
+escala = 1.0
+rastro = &"fita"
+largura_rastro = 0.8
+duracao_rastro = 0.4
+aviso = &"ondas"
+impacto = &"abissal"
+particulas = 0
+tipo_particula = &"gota"
+onda_choque = false
+marca_chao = &"molhado"
+duracao_marca = 2.0
+efeito_corpo = &"agua"
+mult_tremor = 1.2
+mult_pausa = 1.1
+tremor_impacto = 0.1

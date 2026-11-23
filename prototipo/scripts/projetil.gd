@@ -3,7 +3,7 @@ extends Node3D
 ## Projétil (cena projetil.tscn). Sai reto; se o poder é teleguiado (PoderDados.teleguiado, graus/s), corrige
 ## a trajetória enquanto o alvo está dentro de raio_teleguiado e do cone à frente (Combate.guiar).
 ## Atravessa quem estiver esquivando, perde o alvo escondido e é bloqueado (e danifica) obstáculos.
-## Deixa um rastro de partículas na cor do elemento.
+## A forma, o rastro e o impacto vêm do VisualPoder do poder (EfeitoPoder); o acerto é sempre a esfera de `raio`.
 
 var dono: Lutador
 var alvo: Lutador
@@ -15,6 +15,8 @@ var raio := 0.35
 var cor := Color.WHITE
 ## Meio-ângulo do cone do teleguiado (graus); o Lutador passa o valor dos AjustesCombate.
 var cone_graus := 55.0
+## Aparência (só visual); null = padrão do arquétipo e do elemento.
+var visual: VisualPoder
 
 var _vida := 2.5
 var _desviado := false
@@ -28,16 +30,12 @@ var _arena: Arena
 func _ready() -> void:
 	add_to_group("projeteis")
 	_arena = get_tree().get_first_node_in_group("arena")
-	# O núcleo é emissivo e sem luz própria: uma OmniLight por projétil custaria uma
-	# passada extra do shader toon em cada objeto iluminado (renderer Compatibility).
-	var esfera := _malha.mesh.duplicate() as SphereMesh
-	esfera.radius = raio
-	esfera.height = raio * 2.0
-	_malha.mesh = esfera
-	var nucleo := Efeitos.material(cor.lightened(0.35), 3.0, 1.0, true)
-	nucleo.next_pass = Efeitos.material_contorno(2.5)
-	_malha.material_override = nucleo
-	Efeitos.rastro(self, cor, raio * 0.75)
+	# Sem luz própria (uma OmniLight por projétil custaria uma passada extra do shader toon no renderer
+	# Compatibility): o corpo é emissivo e o glow da arena faz o resto.
+	if visual == null:
+		visual = VisualPoder.de(ataque)
+	_malha.visible = false
+	EfeitoPoder.montar_projetil(self, visual, cor, raio)
 
 
 func _physics_process(delta: float) -> void:
@@ -61,18 +59,20 @@ func _physics_process(delta: float) -> void:
 			_desviado = true
 			alvo.registrar_desvio()
 		else:
+			var antes: float = alvo.energia
 			Combate.aplicar_ataque(ataque, dono, alvo, local)
-			Efeitos.explosao(get_parent(), global_position, cor, 1.4)
+			EfeitoPoder.impacto_projetil(get_parent(), global_position, visual, cor, direcao)
+			if is_instance_valid(dono):
+				EfeitoPoder.apos_acerto(self, visual, antes - alvo.energia, dono.ajustes)
 			queue_free()
 			return
 	if _arena:
 		var obstaculo := _arena.obstaculo_em(global_position)
 		if obstaculo:
 			obstaculo.danificar(ataque.dano_base * 1.5)
-			Efeitos.explosao(get_parent(), global_position, cor, 1.0)
-			Efeitos.faiscas(get_parent(), global_position, cor, 8, 5.0, 0.35)
+			EfeitoPoder.impacto_projetil(get_parent(), global_position, visual, cor, direcao)
 			queue_free()
 			return
 	if global_position.y < 0.0:
-		Efeitos.explosao(get_parent(), global_position, cor, 0.8)
+		EfeitoPoder.impacto_projetil(get_parent(), global_position, visual, cor, direcao)
 		queue_free()
