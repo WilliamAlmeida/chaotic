@@ -140,7 +140,22 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Voltar ao Salão"
 
+[node name="SalvarSair" type="Button" parent="Centro/Caixa"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Salvar e sair"
+
 [node name="Sair" type="Button" parent="Centro/Caixa"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Sair do jogo"
+
+[node name="AvisoSalvar" type="Label" parent="Centro/Caixa"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+horizontal_alignment = 1
+autowrap_mode = 3

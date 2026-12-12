@@ -1,0 +1,192 @@
+class_name Salvamento
+extends RefCounted
+## Grava e lê o EstadoJogo num arquivo JSON versionado em user:// (salvar-e-carregar.md). Um slot só no MVP.
+##
+## Formato: {"formato": FORMATO, "versao": N, "salvo_em": data, "estado": {...}}; o "estado" é feito pelo
+## SalvamentoCodec (genérico: todo campo @export do EstadoJogo entra sem mexer aqui). Nunca executa código do
+## arquivo: lê JSON puro (sem str_to_var, sem ResourceLoader) e monta os Resources pelas classes do projeto.
+## A gravação é atômica: escreve em "<caminho>.tmp" e troca pelo arquivo antigo.
+## Save ilegível ou de versão mais nova não trava o jogo: o arquivo é renomeado (guardado ao lado, com outro
+## nome), `status` e `mensagem` dizem o que houve e quem chamou começa um jogo novo.
+
+enum Status { OK, SEM_SAVE, CORROMPIDO, VERSAO_DESCONHECIDA, ERRO_DISCO }
+
+## Caminho do slot único do jogo. Testes e ferramentas usam outro caminho (nunca este).
+const CAMINHO_PADRAO := "user://salvamento.json"
+## Marca do arquivo; outro valor = não é um save deste jogo (tratado como corrompido).
+const FORMATO := "ecos-de-aetheris/salvamento"
+## Versão atual do formato. Suba quando uma mudança no EstadoJogo não for coberta pela tolerância do codec
+## (campo renomeado, unidade trocada) e registre a migração em `migracoes`.
+const VERSAO := 1
+
+## Arquivo do slot.
+var caminho: String
+## Versão que este código grava e entende (os testes simulam versões futuras trocando este valor).
+var versao_atual: int = VERSAO
+## Migrações {versão de origem: Callable(dados: Dictionary) -> Dictionary}: cada uma leva o arquivo inteiro
+## da versão N para a N+1. Versão sem migração registrada passa direto (a tolerância do codec cobre campo
+## novo ou removido).
+var migracoes: Dictionary = {}
+## Resultado da última leitura ou gravação.
+var status: Status = Status.OK
+## Detalhe técnico do último problema ("" se não houve).
+var mensagem := ""
+## Para onde o arquivo ruim foi movido na última leitura ("" se não foi).
+var arquivo_guardado := ""
+## Data (UTC, ISO 8601) gravada no último save lido com sucesso.
+var salvo_em := ""
+## Avisos do codec na última operação (campos ignorados ou com tipo errado).
+var avisos: Array[String] = []
+
+
+func _init(p_caminho: String = CAMINHO_PADRAO) -> void:
+	caminho = p_caminho
+
+
+## Existe um arquivo no slot (válido ou não).
+func existe() -> bool:
+	return FileAccess.file_exists(caminho)
+
+
+## Grava o estado no slot. Devolve OK ou o erro de disco (status ERRO_DISCO).
+func salvar(estado: EstadoJogo) -> Error:
+	_limpar_resultado()
+	var codec := SalvamentoCodec.new()
+	var dados := {
+		"formato": FORMATO,
+		"versao": versao_atual,
+		"salvo_em": Time.get_datetime_string_from_system(true),
+		"estado": codec.codificar(estado),
+	}
+	avisos = codec.avisos.duplicate()
+	for a in avisos:
+		push_warning("Salvamento: %s" % a)
+	var erro := DirAccess.make_dir_recursive_absolute(_global(caminho.get_base_dir()))
+	if erro != OK and erro != ERR_ALREADY_EXISTS:
+		return _erro_disco(erro, "não foi possível criar a pasta do save")
+	var tmp := caminho + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return _erro_disco(FileAccess.get_open_error(), "não foi possível abrir %s" % tmp)
+	# Ordem dos campos preservada (sort_keys = false) e floats com precisão total (ida e volta exata).
+	var ok := f.store_string(JSON.stringify(dados, "\t", false, true))
+	f.close()
+	if not ok:
+		DirAccess.remove_absolute(_global(tmp))
+		return _erro_disco(ERR_FILE_CANT_WRITE, "falha ao escrever %s" % tmp)
+	erro = DirAccess.rename_absolute(_global(tmp), _global(caminho))
+	if erro != OK:
+		DirAccess.remove_absolute(_global(caminho))
+		erro = DirAccess.rename_absolute(_global(tmp), _global(caminho))
+	if erro != OK:
+		return _erro_disco(erro, "não foi possível trocar o save por %s" % tmp)
+	return OK
+
+
+## Lê o slot e devolve um EstadoJogo novo, ou null (veja `status`). Arquivo corrompido ou de versão mais nova é
+## guardado com outro nome (`arquivo_guardado`) e o slot fica livre.
+func carregar() -> EstadoJogo:
+	_limpar_resultado()
+	if not existe():
+		status = Status.SEM_SAVE
+		return null
+	var f := FileAccess.open(caminho, FileAccess.READ)
+	if f == null:
+		_erro_disco(FileAccess.get_open_error(), "não foi possível abrir %s" % caminho)
+		return null
+	var texto := f.get_as_text()
+	f.close()
+	var json := JSON.new()
+	if json.parse(texto) != OK:
+		return _rejeitar(Status.CORROMPIDO, "JSON inválido (linha %d: %s)" % [
+			json.get_error_line(), json.get_error_message()])
+	var dados: Variant = json.data
+	if not dados is Dictionary or (dados as Dictionary).get("formato") != FORMATO:
+		return _rejeitar(Status.CORROMPIDO, "o arquivo não é um save deste jogo")
+	var versao_lida: Variant = (dados as Dictionary).get("versao")
+	if not (versao_lida is float or versao_lida is int) or versao_lida != floorf(versao_lida) or versao_lida < 1:
+		return _rejeitar(Status.CORROMPIDO, "campo versao ausente ou inválido")
+	var versao := int(versao_lida)
+	if versao > versao_atual:
+		return _rejeitar(Status.VERSAO_DESCONHECIDA, "versão %d, mais nova que a %d deste jogo" % [versao, versao_atual])
+	while versao < versao_atual:
+		if migracoes.has(versao):
+			var migrado: Variant = (migracoes[versao] as Callable).call(dados)
+			if not migrado is Dictionary:
+				return _rejeitar(Status.CORROMPIDO, "a migração da versão %d falhou" % versao)
+			dados = migrado
+		versao += 1
+	var bruto: Variant = (dados as Dictionary).get("estado")
+	if not bruto is Dictionary:
+		return _rejeitar(Status.CORROMPIDO, "campo estado ausente")
+	var estado := EstadoJogo.new()
+	var codec := SalvamentoCodec.new()
+	codec.preencher(estado, bruto)
+	avisos = codec.avisos.duplicate()
+	for a in avisos:
+		push_warning("Salvamento: %s" % a)
+	salvo_em = str((dados as Dictionary).get("salvo_em", ""))
+	return estado
+
+
+## Confere se o slot tem um save legível (lê e descarta). Mesmas regras de `carregar()`.
+func verificar() -> Status:
+	carregar()
+	return status
+
+
+## Texto para o jogador sobre o último problema ("" se não houve).
+func mensagem_jogador() -> String:
+	match status:
+		Status.CORROMPIDO:
+			return "O jogo salvo não pôde ser lido. Ele foi guardado como \"%s\" e um jogo novo pode começar." \
+				% arquivo_guardado.get_file()
+		Status.VERSAO_DESCONHECIDA:
+			return "O jogo salvo é de uma versão mais nova do jogo. Ele foi guardado como \"%s\"." \
+				% arquivo_guardado.get_file()
+		Status.ERRO_DISCO:
+			return "Não foi possível ler ou gravar o jogo salvo (%s)." % mensagem
+	return ""
+
+
+## Apaga o slot e o temporário (testes e ferramentas limpam o próprio caminho com isto).
+func apagar() -> void:
+	for c: String in [caminho, caminho + ".tmp"]:
+		if FileAccess.file_exists(c):
+			DirAccess.remove_absolute(_global(c))
+
+
+func _limpar_resultado() -> void:
+	status = Status.OK
+	mensagem = ""
+	arquivo_guardado = ""
+	avisos.clear()
+
+
+func _erro_disco(erro: Error, texto: String) -> Error:
+	status = Status.ERRO_DISCO
+	mensagem = "%s (%s)" % [texto, error_string(erro)]
+	push_warning("Salvamento: %s" % mensagem)
+	return erro if erro != OK else FAILED
+
+
+## Tira o arquivo ruim do slot, guardando-o ao lado com outro nome, e devolve null.
+func _rejeitar(novo_status: Status, texto: String) -> EstadoJogo:
+	status = novo_status
+	mensagem = texto
+	var sufixo := "corrompido" if novo_status == Status.CORROMPIDO else "versao-desconhecida"
+	var data := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	var base := "%s.%s-%s" % [caminho.get_basename(), sufixo, data]
+	var destino := base + ".json"
+	var n := 2
+	while FileAccess.file_exists(destino):
+		destino = "%s-%d.json" % [base, n]
+		n += 1
+	if DirAccess.rename_absolute(_global(caminho), _global(destino)) == OK:
+		arquivo_guardado = destino
+	push_warning("Salvamento: %s; arquivo guardado como %s" % [texto, arquivo_guardado])
+	return null
+
+
+func _global(c: String) -> String:
+	return ProjectSettings.globalize_path(c)
