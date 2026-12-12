@@ -33,6 +33,12 @@ func _aplicar(ativo: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Sentado no banco: pular ou agachar levanta (andar também, no _physics_process).
+	if explorador.sentado:
+		if event.is_action_pressed(&"expl_pular") or event.is_action_pressed(&"expl_agachar"):
+			explorador.levantar()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"expl_pular"):
 		explorador.pulo_pedido = true
 	# Agachar alterna (C / B; entrada-e-controle.md; movimento-do-explorador.md, regra 1).
@@ -56,6 +62,12 @@ func _physics_process(_delta: float) -> void:
 	var bruto := Input.get_vector(&"mover_esq", &"mover_dir", &"mover_frente", &"mover_tras", 0.0)
 	var dir := RegrasMovimento.direcao_entrada(bruto, _aj_entrada.zona_morta)
 	var mirar := Input.is_action_pressed(&"expl_mirar")
+	if explorador.sentado:
+		if dir.length() > 0.5:
+			explorador.levantar()
+		else:
+			dir = Vector2.ZERO
+			mirar = false
 	explorador.direcao = dir
 	explorador.mirando = mirar
 	explorador.correr = RegrasMovimento.quer_correr(dir.length(), explorador.corrida_ligada,

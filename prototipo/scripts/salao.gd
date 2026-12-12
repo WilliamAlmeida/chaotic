@@ -15,11 +15,15 @@ const ESTACAO_TREINO: StringName = &"treino"
 const REGIAO_PADRAO: StringName = &"teralume"
 ## Camada de escolha do adversário (escada da Rede).
 const CENA_ESCADA := "res://cenas/ui/escada_rede.tscn"
+## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
+const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
 	&"treino": "Sala de Treino"}
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
 @export var raio_interacao := 2.6
+## Distância (m, no plano) do assento de um banco para poder sentar.
+@export var raio_assento := 1.3
 ## Duração (s) da mensagem "Escaneie uma criatura primeiro".
 @export var duracao_mensagem := 2.5
 ## Altura (m) abaixo da qual o Explorador é devolvido ao ponto de chegada (rede de segurança da borda).
@@ -32,7 +36,17 @@ var contexto: Dictionary = {}
 ## Estação ao alcance do Explorador (&"" se nenhuma).
 var estacao_proxima: StringName = &""
 
+## Assentos dos bancos (dois por banco): [{"sentar": Transform3D, "levantar": Transform3D}].
+var assentos: Array[Dictionary] = []
+## Assento ao alcance do Explorador (-1 se nenhum; não conta com uma estação ao alcance).
+var assento_proximo := -1
+
+## Guia de objetivos (criado no _ready) e rastro de passos até a estação do objetivo.
+var guia: GuiaObjetivos
+var rastro: RastroPassos
+
 var _camada: Control
+var _sentado_ant := false
 var _estacoes: Array[Node3D] = []
 var _lutas := 0
 
@@ -50,6 +64,7 @@ func _ready() -> void:
 	for filho in $Estacoes.get_children():
 		_estacoes.append(filho as Node3D)
 	_montar_holograma()
+	_montar_assentos()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	var inicio := $Spawns/Inicio as Marker3D
 	explorador.teleportar(inicio.global_transform)
@@ -58,7 +73,24 @@ func _ready() -> void:
 	_tempo_mensagem.timeout.connect(func() -> void: _mensagem.visible = false)
 	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void: _atualizar_aviso())
 	_atualizar_aviso()
-	$HUD.add_child(GuiaObjetivos.criar(RegrasGuia.SALAO, self))
+	guia = GuiaObjetivos.criar(RegrasGuia.SALAO, self)
+	$HUD.add_child(guia)
+	rastro = RastroPassos.criar(explorador, self)
+	add_child(rastro)
+
+
+## Para onde o rastro de passos leva: a estação do objetivo atual (null = sem rastro, ex.: com uma tela aberta).
+func ponto_objetivo() -> Node3D:
+	if guia == null or camada_aberta() != null:
+		return null
+	match guia.objetivo:
+		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE:
+			return get_node_or_null(^"Estacoes/Saida") as Node3D
+		RegrasGuia.ABRIR_PASTA:
+			return get_node_or_null(^"Estacoes/Pasta") as Node3D
+		RegrasGuia.DESAFIAR:
+			return get_node_or_null(^"Estacoes/Desafiar") as Node3D
+	return null
 
 
 ## Chamado pelo Fluxo depois do add_child. ctx: {} ou {"regiao": id}.
@@ -84,18 +116,84 @@ func _physics_process(_delta: float) -> void:
 			if d <= melhor:
 				melhor = d
 				proxima = StringName(String(e.name).to_lower())
-	if proxima != estacao_proxima:
+	var assento := -1
+	if proxima == &"" and Entrada.em(Entrada.Contexto.EXPLORACAO) and not explorador.sentado:
+		assento = _assento_perto(explorador.global_position)
+	if proxima != estacao_proxima or assento != assento_proximo or explorador.sentado != _sentado_ant:
 		estacao_proxima = proxima
+		assento_proximo = assento
+		_sentado_ant = explorador.sentado
 		_atualizar_aviso()
 	if explorador.global_position.y < altura_queda:
 		explorador.teleportar(($Spawns/Inicio as Marker3D).global_transform)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Entrada.em(Entrada.Contexto.EXPLORACAO) and estacao_proxima != &"" \
-			and event.is_action_pressed(&"expl_interagir"):
+	if not Entrada.em(Entrada.Contexto.EXPLORACAO) or not event.is_action_pressed(&"expl_interagir"):
+		return
+	if explorador.sentado:
+		get_viewport().set_input_as_handled()
+		levantar()
+	elif estacao_proxima != &"":
 		get_viewport().set_input_as_handled()
 		interagir(estacao_proxima)
+	elif assento_proximo >= 0:
+		get_viewport().set_input_as_handled()
+		sentar(assento_proximo)
+
+
+## Senta o Explorador no assento i dos bancos (playtest de 2026-12-12: "chegar perto do banco, apertar E e sentar").
+func sentar(i: int) -> void:
+	if i < 0 or i >= assentos.size():
+		return
+	explorador.sentar(assentos[i]["sentar"], assentos[i]["levantar"])
+	assento_proximo = -1
+	_atualizar_aviso()
+
+
+## Levanta do banco (E de novo, andar, pular ou agachar).
+func levantar() -> void:
+	explorador.levantar()
+	_atualizar_aviso()
+
+
+## Assento mais perto de `p` dentro de raio_assento (-1 se nenhum).
+func _assento_perto(p: Vector3) -> int:
+	var melhor := -1
+	var menor := raio_assento
+	for i in assentos.size():
+		var o: Vector3 = (assentos[i]["sentar"] as Transform3D).origin
+		var d := Vector2(o.x - p.x, o.z - p.z).length()
+		if d <= menor:
+			menor = d
+			melhor = i
+	return melhor
+
+
+## Dois assentos por banco, a partir dos colisores "<nome>_Banco" (gerar_salao.py: caixa 1,9 x 1,1 x 0,7 centrada
+## em (0; 0,55; -0,05) do banco, frente = +Z do banco).
+func _montar_assentos() -> void:
+	assentos.clear()
+	var colisores := get_node_or_null(^"Estrutura/Colisores")
+	if colisores == null:
+		return
+	for filho: Node in colisores.get_children():
+		var forma := filho as CollisionShape3D
+		if forma == null or not String(forma.name).ends_with("_Banco"):
+			continue
+		var b := forma.global_basis.orthonormalized()
+		var frente := Vector3(b.z.x, 0.0, b.z.z).normalized()
+		var lado := Vector3(b.x.x, 0.0, b.x.z).normalized()
+		var centro := forma.global_position + frente * 0.02
+		centro.y -= 0.55
+		# O Explorador olha para -Z: o giro que leva o -Z dele para a frente do banco.
+		var giro := Basis(Vector3.UP, atan2(-frente.x, -frente.z))
+		for deslocamento: float in [-0.45, 0.45]:
+			var ponto := centro + lado * deslocamento
+			assentos.append({
+				"sentar": Transform3D(giro, ponto),
+				"levantar": Transform3D(giro, ponto + frente * 0.9),
+			})
 
 
 ## Usa uma estação; devolve a camada aberta (TelaPasta, PreLuta) ou null.
@@ -237,8 +335,23 @@ func _ao_chegar(tipo: StringName) -> void:
 		return
 	if contexto.get("abrir_treino", false):
 		abrir_treino()
+	elif Preferencias.mostrar_guia_automatico(RegrasGuia.SALAO):
+		abrir_guia_controles()
 	else:
 		abrir_painel_carta_nova()
+
+
+## Guia de controles do Salão como camada; ao fechar, segue para o painel de carta nova (se houver).
+func abrir_guia_controles() -> GuiaControles:
+	var guia := _abrir(CENA_GUIA) as GuiaControles
+	if guia == null:
+		return null
+	guia.mostrar(RegrasGuia.SALAO)
+	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
+	guia.fechado.connect(func() -> void:
+		fechar_camada()
+		abrir_painel_carta_nova())
+	return guia
 
 
 ## Entrar na luta de treino: a partida sai da ConfigTreino com uma semente do mundo (ADR-0005).
@@ -281,10 +394,15 @@ func _atualizar_aviso() -> void:
 	_destacar_estacao()
 	if _aviso == null:
 		return
-	_aviso.visible = estacao_proxima != &""
-	if _aviso.visible:
-		var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
+	var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
+	var sentado: bool = explorador != null and explorador.sentado
+	_aviso.visible = estacao_proxima != &"" or assento_proximo >= 0 or sentado
+	if sentado:
+		_aviso.text = "[%s]  Levantar" % botao
+	elif estacao_proxima != &"":
 		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
+	elif assento_proximo >= 0:
+		_aviso.text = "[%s]  Sentar" % botao
 
 
 ## Acende o anel e a linha de energia da estação ao alcance e apaga os das outras.

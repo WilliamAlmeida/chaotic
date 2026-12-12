@@ -1,0 +1,69 @@
+class_name Preferencias
+extends RefCounted
+## Preferências do jogador que valem para qualquer jogo salvo (playtest de 2026-12-12): o lado da câmera ao mirar
+## e quais guias de controles já foram vistos. Ficam em user://preferencias.cfg, à parte do jogo salvo e dos
+## volumes (Som, user://som.cfg). Tudo estático: lido uma vez e mantido em memória; os testes trocam o `caminho`.
+
+const LADO_DIREITO := 1.0
+const LADO_ESQUERDO := -1.0
+
+## Arquivo das preferências. Vazio = o padrão: user://preferencias.cfg com tela e user://preferencias_headless.cfg
+## sem tela (testes e ferramentas não leem nem mudam o que o jogador escolheu). Os testes podem apontar para outro.
+static var caminho := ""
+## Força o guia automático mesmo sem tela (os testes da própria regra ligam; os demais rodam sem ele).
+static var forcar_guia_automatico := false
+
+static var _cfg: ConfigFile
+
+
+## Lado da câmera em 3ª pessoa: 1 = personagem à esquerda e lente sobre o ombro direito (padrão); -1 = espelhado.
+static func lado_mira() -> float:
+	return LADO_ESQUERDO if float(_arquivo().get_value("camera", "lado_mira", LADO_DIREITO)) < 0.0 else LADO_DIREITO
+
+
+## Grava o lado da câmera (1 ou -1).
+static func definir_lado_mira(lado: float) -> void:
+	_arquivo().set_value("camera", "lado_mira", LADO_ESQUERDO if lado < 0.0 else LADO_DIREITO)
+	_gravar()
+
+
+## true depois que o guia de controles da cena (&"salao", &"regiao", &"luta") foi mostrado uma vez.
+static func guia_visto(cena: StringName) -> bool:
+	return bool(_arquivo().get_value("guia", String(cena), false))
+
+
+## O guia de controles deve abrir sozinho na cena: ainda não visto e o jogo tem tela (headless = testes e
+## ferramentas de simulação, que não param para um painel).
+static func mostrar_guia_automatico(cena: StringName) -> bool:
+	if guia_visto(cena):
+		return false
+	return forcar_guia_automatico or DisplayServer.get_name() != "headless"
+
+
+static func marcar_guia_visto(cena: StringName) -> void:
+	_arquivo().set_value("guia", String(cena), true)
+	_gravar()
+
+
+## Esquece o que foi lido (testes; o próximo acesso lê `caminho` de novo).
+static func recarregar() -> void:
+	_cfg = null
+
+
+static func _arquivo() -> ConfigFile:
+	if _cfg == null:
+		_cfg = ConfigFile.new()
+		_cfg.load(_caminho()) # sem arquivo: fica vazio e vale o padrão
+	return _cfg
+
+
+static func _gravar() -> void:
+	var erro := _cfg.save(_caminho())
+	if erro != OK:
+		push_warning("Preferencias: não gravou %s (%s)" % [_caminho(), error_string(erro)])
+
+
+static func _caminho() -> String:
+	if caminho != "":
+		return caminho
+	return "user://preferencias_headless.cfg" if DisplayServer.get_name() == "headless" else "user://preferencias.cfg"

@@ -1,0 +1,58 @@
+extends GdUnitTestSuite
+## Pausa (playtest de 2026-12-12): botão "Guia de controles" e o ombro da câmera ao mirar.
+
+const CAMINHO := "user://teste_preferencias_pausa.cfg"
+
+var _menu: MenuPausa
+
+
+func before_test() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CAMINHO))
+	Preferencias.caminho = CAMINHO
+	Preferencias.recarregar()
+	_menu = (load("res://cenas/ui/menu_pausa.tscn") as PackedScene).instantiate() as MenuPausa
+	add_child(_menu)
+	_menu.abrir(&"regiao")
+
+
+func after_test() -> void:
+	_menu.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CAMINHO))
+	Preferencias.caminho = ""
+	Preferencias.recarregar()
+
+
+func test_guia_abre_com_os_controles_da_cena_e_volta_ao_menu() -> void:
+	var guia := _menu.abrir_guia()
+	await get_tree().process_frame
+	assert_object(_menu.guia_aberto()).is_same(guia)
+	assert_str(String(guia.cena)).is_equal("regiao")
+	assert_bool((_menu.get_node(^"Centro") as Control).visible).is_false()
+	guia.fechar()
+	await get_tree().process_frame
+	assert_object(_menu.guia_aberto()).is_null()
+	assert_bool((_menu.get_node(^"Centro") as Control).visible).is_true()
+
+
+func test_ombro_da_mira_alterna_e_fica_gravado() -> void:
+	assert_str(_menu.texto_lado_mira()).contains("direito")
+	_menu.alternar_lado_mira()
+	assert_str(_menu.texto_lado_mira()).contains("esquerdo")
+	Preferencias.recarregar()
+	assert_float(Preferencias.lado_mira()).is_equal(Preferencias.LADO_ESQUERDO)
+	_menu.alternar_lado_mira()
+	assert_float(Preferencias.lado_mira()).is_equal(Preferencias.LADO_DIREITO)
+
+
+func test_camera_vai_para_o_outro_ombro() -> void:
+	var camera := (load("res://cenas/camera_orbita.tscn") as PackedScene).instantiate() as CameraOrbita
+	var alvo := Node3D.new()
+	add_child(alvo)
+	add_child(camera)
+	camera.iniciar_exploracao(alvo, 0.0)
+	assert_float(camera.camera.position.x).is_greater(0.0)
+	Preferencias.definir_lado_mira(Preferencias.LADO_ESQUERDO)
+	camera.iniciar_exploracao(alvo, 0.0)
+	assert_float(camera.camera.position.x).is_less(0.0)
+	camera.free()
+	alvo.free()

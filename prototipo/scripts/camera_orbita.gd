@@ -99,7 +99,7 @@ func iniciar_exploracao(seguir: Node3D, yaw_inicial: float) -> void:
 	_altura_pivo = ajustes.altura_pivo
 	camera.rotation = Vector3.ZERO
 	yaw = yaw_inicial
-	_lateral = ajustes.lateral_explorar
+	_lateral = ajustes.lateral_explorar * Preferencias.lado_mira()
 	_distancia_modo = ajustes.distancia_explorar
 	_distancia = _distancia_modo
 	_retornando = false
@@ -195,7 +195,9 @@ func _enquadrar(delta: float) -> void:
 	var k := ajustes.k_modo
 	_distancia_modo = RegrasCamera.suavizar(_distancia_modo,
 			ajustes.distancia_mirar if mirar else ajustes.distancia_explorar, k, delta)
-	_lateral = RegrasCamera.suavizar(_lateral, ajustes.lateral_mirar if mirar else ajustes.lateral_explorar, k, delta)
+	# O lado (ombro direito ou esquerdo) é preferência do jogador (Pausa); trocar desliza a lente.
+	var lateral_alvo: float = (ajustes.lateral_mirar if mirar else ajustes.lateral_explorar) * Preferencias.lado_mira()
+	_lateral = RegrasCamera.suavizar(_lateral, lateral_alvo, k, delta)
 	camera.fov = RegrasCamera.suavizar(camera.fov, ajustes.fov_mirar if mirar else ajustes.fov_explorar, k, delta)
 
 	_distancia_livre = _medir_distancia_livre()
@@ -218,7 +220,7 @@ func _enquadrar(delta: float) -> void:
 	_definir_alvo_transparente(_distancia_livre - ajustes.margem_colisao < ajustes.distancia_min)
 
 
-## Direção da lente (atrás e à direita do pivô) vezes a distância atual: a lente fica a `_distancia` do pivô.
+## Direção da lente (atrás e ao lado do pivô; o lado vem de Preferencias.lado_mira) vezes a distância atual: a lente fica a `_distancia` do pivô.
 func _posicao_lente() -> Vector3:
 	return Vector3(_lateral, 0, _distancia_modo).normalized() * _distancia
 

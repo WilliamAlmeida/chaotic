@@ -349,6 +349,20 @@ func _atualizar_regiao(forcar: bool) -> void:
 	hud_exploracao.anunciar_regiao(b.nome, "%s  ·  %s" % [sub, RegrasTempo.NOMES_CLIMA.get(clima_agora, "")], b.cor_destaque)
 
 
+## Nó mais perto do Explorador (no plano): é para ele que o rastro de passos leva.
+func portal_mais_perto() -> Node3D:
+	var melhor: Node3D = null
+	var menor := INF
+	var p := explorador.global_position
+	for id: StringName in nos:
+		var n: Node3D = nos[id]
+		var d := Vector2(n.global_position.x - p.x, n.global_position.z - p.z).length()
+		if d < menor:
+			menor = d
+			melhor = n
+	return melhor
+
+
 func _alvos_bussola() -> Array[Dictionary]:
 	var r: Array[Dictionary] = []
 	for id: StringName in nos:

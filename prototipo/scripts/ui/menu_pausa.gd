@@ -11,6 +11,9 @@ signal voltar_treino_pedido
 signal salvar_sair_pedido
 
 @onready var _continuar: Button = %Continuar
+@onready var _guia: Button = %Guia
+@onready var _lado_mira: Button = %LadoMira
+@onready var _caixa: Control = $Centro
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
@@ -24,6 +27,8 @@ signal salvar_sair_pedido
 }
 
 var _arrastando := false
+var _tipo_cena: StringName = &"salao"
+var _guia_aberto: GuiaControles
 
 
 func _ready() -> void:
@@ -32,6 +37,9 @@ func _ready() -> void:
 	_sair.pressed.connect(sair_pedido.emit)
 	_voltar_treino.pressed.connect(voltar_treino_pedido.emit)
 	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
+	_guia.pressed.connect(abrir_guia)
+	_lado_mira.pressed.connect(alternar_lado_mira)
+	_mostrar_lado_mira()
 	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
 	for barramento: StringName in _sliders:
 		var slider: HSlider = _sliders[barramento]
@@ -45,10 +53,53 @@ func _ready() -> void:
 ## Esconde "Voltar ao Salão" quando o jogador já está no Salão e dá foco ao primeiro botão.
 ## treino: mostra "Voltar à configuração" e troca o texto de "Voltar ao Salão" por "Sair para o Salão".
 func abrir(tipo_cena: StringName, treino := false) -> void:
+	_tipo_cena = tipo_cena if tipo_cena != &"" else &"salao"
 	_voltar_salao.visible = tipo_cena != &"salao"
 	_voltar_treino.visible = treino
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_continuar.grab_focus()
+
+
+## Abre o guia de controles da cena atual por cima do menu (o botão Voltar do guia devolve ao menu).
+func abrir_guia() -> GuiaControles:
+	if is_instance_valid(_guia_aberto):
+		return _guia_aberto
+	_guia_aberto = GuiaControles.criar(_tipo_cena)
+	_guia_aberto.na_pausa = true
+	_guia_aberto.fechado.connect(_fechar_guia)
+	_caixa.visible = false
+	add_child(_guia_aberto)
+	return _guia_aberto
+
+
+## Guia de controles aberto sobre a Pausa (ou null).
+func guia_aberto() -> GuiaControles:
+	return _guia_aberto if is_instance_valid(_guia_aberto) else null
+
+
+## Troca o ombro da câmera (direito <-> esquerdo) e grava a preferência; a câmera desliza para o outro lado.
+func alternar_lado_mira() -> void:
+	Preferencias.definir_lado_mira(-Preferencias.lado_mira())
+	_mostrar_lado_mira()
+
+
+## Texto do botão do ombro da câmera (para teste).
+func texto_lado_mira() -> String:
+	return _lado_mira.text
+
+
+func _mostrar_lado_mira() -> void:
+	var direito := Preferencias.lado_mira() > 0.0
+	_lado_mira.text = "Mira sobre o ombro: %s" % ("direito" if direito else "esquerdo")
+
+
+func _fechar_guia() -> void:
+	if is_instance_valid(_guia_aberto):
+		remove_child(_guia_aberto)
+		_guia_aberto.queue_free()
+	_guia_aberto = null
+	_caixa.visible = true
+	_guia.grab_focus()
 
 
 ## Mostra "Salvar e sair" quando a gravação está ligada; aí "Sair do jogo" vira "Sair sem salvar".

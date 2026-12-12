@@ -15,6 +15,8 @@ signal explorador_derrotado()
 const GRUPO_FINO: StringName = &"fino"
 ## Spawn usado quando o contexto não traz um Nó conhecido.
 const SPAWN_PADRAO: StringName = &"Inicio"
+## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
+const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 
 ## Id da região (chave do EstadoRegiao no Jogo).
 @export var id_regiao: StringName = &"regiao_cinza"
@@ -58,6 +60,8 @@ var _derrotado := false
 var _ecos_na_hud := false
 
 var _lista: Array[Criatura] = []
+## Rastro de passos até o Portal quando o objetivo é voltar (criado no _ready).
+var rastro: RastroPassos
 
 
 func _ready() -> void:
@@ -70,6 +74,20 @@ func _ready() -> void:
 	posicionar_explorador(SPAWN_PADRAO)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
 	_atualizar_aviso()
+	rastro = RastroPassos.criar(explorador, self)
+	add_child(rastro)
+
+
+## Para onde o rastro de passos leva: o Portal quando o objetivo é voltar a ele (null = sem rastro).
+func ponto_objetivo() -> Node3D:
+	if guia == null or guia.objetivo != RegrasGuia.VOLTAR_NO:
+		return null
+	return portal_mais_perto()
+
+
+## Portal (Saída) para onde o rastro leva; o mundo de Teralume troca pelo Nó mais perto.
+func portal_mais_perto() -> Node3D:
+	return saida
 
 
 func _physics_process(_delta: float) -> void:
@@ -108,6 +126,28 @@ func configurar(ctx: Dictionary) -> void:
 	_derrotado = false
 	posicionar_explorador(StringName(ctx.get("no", SPAWN_PADRAO)))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if Preferencias.mostrar_guia_automatico(RegrasGuia.REGIAO) and not Fluxo.cena_trocada.is_connected(_ao_chegar_guia):
+		Fluxo.cena_trocada.connect(_ao_chegar_guia, CONNECT_ONE_SHOT)
+
+
+func _ao_chegar_guia(tipo: StringName) -> void:
+	if tipo == Fluxo.REGIAO:
+		abrir_guia_controles()
+
+
+## Guia de controles da Região como camada do Fluxo (só com a moldura do Fluxo); devolve null sem ela.
+func abrir_guia_controles() -> GuiaControles:
+	if Fluxo.cena() != self:
+		return null
+	var painel := Fluxo.abrir_camada(load(CENA_GUIA) as PackedScene) as GuiaControles
+	painel.mostrar(RegrasGuia.REGIAO)
+	Preferencias.marcar_guia_visto(RegrasGuia.REGIAO)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	painel.fechado.connect(func() -> void:
+		Fluxo.fechar_camada(painel)
+		if Entrada.em(Entrada.Contexto.EXPLORACAO):
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	return painel
 
 
 ## Chamado pelo Fluxo ao sair; a Região grava o próprio estado.

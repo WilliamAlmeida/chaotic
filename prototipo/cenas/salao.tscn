@@ -15,7 +15,6 @@
 [ext_resource type="PackedScene" path="res://cenas/mundo/explorador.tscn" id="e13"]
 [ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="e14"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="e15"]
-[ext_resource type="Script" path="res://scripts/ui/dicas_controle.gd" id="e16"]
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e17"]
 [ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e18"]
 [ext_resource type="Shader" path="res://shaders/salao_cristal_contorno.gdshader" id="e19"]
@@ -1099,6 +1098,3 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 one_shot = true
 
-[node name="DicasControle" type="Label" parent="HUD"]
-script = ExtResource("e16")
-cena = &"salao"

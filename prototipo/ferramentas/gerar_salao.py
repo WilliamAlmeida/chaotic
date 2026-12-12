@@ -898,7 +898,6 @@ def salao():
     c.no("Camera", "Node3D", ".", inst="res://cenas/camera_orbita.tscn")
 
     exo = c.ext_res("FontFile", "res://fontes/Exo2-Bold.woff2")
-    dicas = c.ext_res("Script", "res://scripts/ui/dicas_controle.gd")
     c._gravar_lotes()
     c.cru(f'''
 [node name="HUD" type="CanvasLayer" parent="."]
@@ -943,10 +942,6 @@ horizontal_alignment = 1
 [node name="TempoMensagem" type="Timer" parent="HUD"]
 unique_name_in_owner = true
 one_shot = true
-
-[node name="DicasControle" type="Label" parent="HUD"]
-script = {dicas}
-cena = &"salao"
 ''')
     c.salvar("res://cenas/salao.tscn")
 

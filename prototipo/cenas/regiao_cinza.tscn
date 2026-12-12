@@ -8,7 +8,6 @@
 [ext_resource type="Resource" path="res://dados/monstros/fumarel.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/mundo/agendador_ia.gd" id="7"]
 [ext_resource type="PackedScene" path="res://cenas/ui/barra_scan.tscn" id="8_barra"]
-[ext_resource type="Script" path="res://scripts/ui/dicas_controle.gd" id="9_dicas"]
 [ext_resource type="Resource" path="res://dados/monstros/craguil.tres" id="10_craguil"]
 [ext_resource type="Script" path="res://scripts/ui/hud_exploracao.gd" id="11_hud"]
 [ext_resource type="Script" path="res://scripts/ui/guia_objetivos.gd" id="12_guia"]
@@ -434,6 +433,3 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 horizontal_alignment = 1
 
-[node name="DicasControle" type="Label" parent="HUD"]
-script = ExtResource("9_dicas")
-cena = &"regiao"

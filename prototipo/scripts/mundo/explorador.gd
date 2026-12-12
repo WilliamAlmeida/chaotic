@@ -26,6 +26,8 @@ var mirando := false
 ## Agachado (alterna com C / B; regra 1). Pular levanta.
 var agachado := false
 var pulo_pedido := false
+## Sentado num banco (Salão; playtest de 2026-12-12): parado no assento até levantar.
+var sentado := false
 ## Giro da câmera; o movimento é relativo a ela.
 var yaw_camera := 0.0
 ## Ritmo calculado no último quadro de física.
@@ -52,6 +54,9 @@ var _salto_eco := false
 var _salto_no_alto := false
 var _salto_avanco := Vector3.ZERO
 var _salto_pairar := 0.0
+
+## Onde o Explorador fica de pé ao levantar do banco.
+var _ao_levantar := Transform3D.IDENTITY
 
 @onready var _malha: Node3D = $Malha
 
@@ -151,6 +156,22 @@ func planando() -> bool:
 	return _planar_t > 0.0
 
 
+## Senta no assento `t` (origem no chão, sob o quadril; -Z = para onde olha) e guarda onde ficar ao levantar.
+func sentar(t: Transform3D, ao_levantar: Transform3D) -> void:
+	teleportar(t)
+	_ao_levantar = ao_levantar
+	corrida_ligada = false
+	sentado = true
+
+
+## Levanta do banco para a frente dele. Sem efeito se não estiver sentado.
+func levantar() -> void:
+	if not sentado:
+		return
+	sentado = false
+	teleportar(_ao_levantar)
+
+
 ## Zera o comando (contexto fora da Exploração).
 func zerar_comando() -> void:
 	direcao = Vector2.ZERO
@@ -204,6 +225,7 @@ func teleportar(t: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	zerar_comando()
 	agachado = false
+	sentado = false
 	_empurrado = 0.0
 	_revelado = 0.0
 	_investida_t = 0.0
@@ -218,6 +240,12 @@ func _physics_process(delta: float) -> void:
 	_empurrado = maxf(0.0, _empurrado - delta)
 	if folego != null:
 		folego.passo(delta)
+	if sentado:
+		# No banco: parado no assento (sem gravidade nem colisão com o banco) até levantar.
+		velocity = Vector3.ZERO
+		ritmo = RegrasMovimento.Ritmo.PARADO
+		pulo_pedido = false
+		return
 	var comando: Vector2 = Vector2.ZERO if _travado > 0.0 or _empurrado > 0.0 else direcao
 	var intensidade := comando.length()
 	ritmo = RegrasMovimento.ritmo(intensidade, correr, mirando, agachado)

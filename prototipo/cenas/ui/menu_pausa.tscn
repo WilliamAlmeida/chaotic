@@ -38,6 +38,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Continuar"
 
+[node name="Guia" type="Button" parent="Centro/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Guia de controles"
+
 [node name="Volumes" type="VBoxContainer" parent="Centro/Caixa"]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -128,6 +133,21 @@ custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
+
+[node name="Camera" type="VBoxContainer" parent="Centro/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloCamera" type="Label" parent="Centro/Caixa/Camera"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Câmera"
+horizontal_alignment = 1
+
+[node name="LadoMira" type="Button" parent="Centro/Caixa/Camera"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mira sobre o ombro: direito"
 
 [node name="VoltarTreino" type="Button" parent="Centro/Caixa"]
 unique_name_in_owner = true

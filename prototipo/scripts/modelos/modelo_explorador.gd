@@ -25,9 +25,15 @@ extends Node3D
 @export var descida_agachado: float = 0.3
 ## Rapidez (1/s) com que o boneco passa de uma pose para outra.
 @export var rapidez: float = 12.0
+## Sentado no banco: quanto o quadril desce (m, no espaço do boneco), o ângulo da coxa à frente e o do joelho (rad).
+@export var descida_sentado: float = 0.236
+@export var coxa_sentado: float = 1.3
+@export var joelho_sentado: float = 1.3
 
 ## Agachado: pose pronta para o Marco B (o movimento ainda não agacha). Também lê `agachado` do pai, se existir.
 var agachado: bool = false
+## Sentado: pose do banco. Também lê `sentado` do pai, se existir.
+var sentado: bool = false
 
 var _corpo: CharacterBody3D
 var _altura_quadril: float = 0.0
@@ -38,6 +44,7 @@ var _correr: float = 0.0
 var _ar: float = 0.0
 var _mira: float = 0.0
 var _agachar: float = 0.0
+var _sentar: float = 0.0
 var _lado: float = 0.0
 
 @onready var _quadril: Node3D = $Quadril
@@ -65,12 +72,13 @@ func _physics_process(delta: float) -> void:
 	var local: Vector3 = _corpo.global_basis.inverse() * _corpo.velocity
 	var mirando: bool = bool(_corpo.get(&"mirando")) if &"mirando" in _corpo else false
 	var abaixado: bool = agachado or (bool(_corpo.get(&"agachado")) if &"agachado" in _corpo else false)
-	animar(delta, local, _corpo.is_on_floor(), mirando, abaixado)
+	var no_banco: bool = sentado or (bool(_corpo.get(&"sentado")) if &"sentado" in _corpo else false)
+	animar(delta, local, _corpo.is_on_floor() or no_banco, mirando, abaixado, no_banco)
 
 
 ## Avança a animação um quadro. `velocidade` no espaço do boneco (-Z é a frente), em m/s.
 func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bool = false,
-		abaixado: bool = false) -> void:
+		abaixado: bool = false, no_banco: bool = false) -> void:
 	_t += delta
 	var plana: float = Vector2(velocidade.x, velocidade.z).length()
 	# Andando de costas (mirando e recuando) a passada roda ao contrário.
@@ -84,6 +92,7 @@ func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bo
 	_ar = lerpf(_ar, 0.0 if no_chao else 1.0, k)
 	_mira = lerpf(_mira, 1.0 if mirando else 0.0, k)
 	_agachar = lerpf(_agachar, 1.0 if abaixado else 0.0, k)
+	_sentar = lerpf(_sentar, 1.0 if no_banco else 0.0, k)
 	_lado = lerpf(_lado, clampf(velocidade.x / velocidade_correr, -1.0, 1.0), k)
 
 	var s: float = sin(_fase)
@@ -134,3 +143,23 @@ func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bo
 	_cachecol.rotation.x = lerpf(_cachecol.rotation.x, -(0.12 + plana * 0.15) + sin(_t * 8.0) * 0.07 * _andar
 			+ respiro * 0.03, k)
 	_cachecol.rotation.z = lerpf(_cachecol.rotation.z, _lado * 0.4 + s * 0.1 * _andar, k)
+
+	# Joelhos um pouco abertos sentado (fora do banco as pernas não giram em Z).
+	_perna_esq.rotation.z = 0.06 * _sentar
+	_perna_dir.rotation.z = -0.06 * _sentar
+	# Sentado no banco: quadril no assento, coxas à frente, canelas para baixo e mãos nos joelhos.
+	if _sentar > 0.001:
+		var w: float = _sentar
+		_quadril.position.y = lerpf(_quadril.position.y, _altura_quadril - descida_sentado, w)
+		_quadril.rotation.z = lerpf(_quadril.rotation.z, 0.0, w)
+		for perna: Node3D in [_perna_esq, _perna_dir]:
+			perna.rotation.x = lerpf(perna.rotation.x, coxa_sentado, w)
+		for canela: Node3D in [_canela_esq, _canela_dir]:
+			canela.rotation.x = lerpf(canela.rotation.x, -joelho_sentado, w)
+		_tronco.rotation.x = lerpf(_tronco.rotation.x, 0.04 + respiro * 0.01, w)
+		for braco: Node3D in [_braco_esq, _braco_dir]:
+			braco.rotation.x = lerpf(braco.rotation.x, 0.55, w)
+		_braco_esq.rotation.z = lerpf(_braco_esq.rotation.z, -0.12, w)
+		_braco_dir.rotation.z = lerpf(_braco_dir.rotation.z, 0.12, w)
+		for antebraco: Node3D in [_antebraco_esq, _antebraco_dir]:
+			antebraco.rotation.x = lerpf(antebraco.rotation.x, 0.7, w)

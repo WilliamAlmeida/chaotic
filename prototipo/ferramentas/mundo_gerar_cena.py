@@ -90,7 +90,6 @@ def main():
         ('PackedScene', 'res://cenas/mundo/criatura.tscn', 'cn_criatura'),
         ('Script', 'res://scripts/mundo/agendador_ia.gd', 'sc_agendador'),
         ('PackedScene', 'res://cenas/ui/barra_scan.tscn', 'cn_barra'),
-        ('Script', 'res://scripts/ui/dicas_controle.gd', 'sc_dicas'),
         ('Script', 'res://scripts/ui/hud_exploracao.gd', 'sc_hud'),
         ('Script', 'res://scripts/ui/guia_objetivos.gd', 'sc_guia'),
         ('Script', 'res://scripts/mundo/terreno_teralume.gd', 'sc_terreno'),
@@ -173,7 +172,6 @@ def main():
           "theme_override_font_sizes/font_size = 30", "theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)",
           "theme_override_colors/font_outline_color = Color(0, 0, 0, 1)", "theme_override_constants/outline_size = 8",
           "horizontal_alignment = 1", ""]
-    L += ['[node name="DicasControle" type="Label" parent="HUD"]', 'script = ExtResource("sc_dicas")', 'cena = &"regiao"', ""]
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L).rstrip("\n") + "\n")
     print("gravado", SAIDA, "com", len(CRIATURAS), "criaturas")
