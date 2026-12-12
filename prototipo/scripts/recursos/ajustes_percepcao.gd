@@ -73,6 +73,11 @@ static func padrao() -> AjustesPercepcao:
 @export var tempo_perder_rastro := 4.0
 ## Mais longe que isto (m), o Alerta solta na hora.
 @export var distancia_soltar := 30.0
+## Território (playtest 2026-12-12: "ele persegue você infinitamente"): desconfiada, procurando ou em alerta, a
+## criatura que passa desta distância (m) da própria origem desiste, o medidor zera e ela volta para a rotina.
+@export var raio_territorio := 35.0
+## Depois de desistir, por este tempo (s) ela não percebe o explorador (dá tempo de voltar e de ele fugir).
+@export var calma_apos_desistir := 8.0
 
 @export_group("Chamado de alerta (regra 10)")
 @export var raio_chamado := 15.0

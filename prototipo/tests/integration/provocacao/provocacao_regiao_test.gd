@@ -137,3 +137,23 @@ func test_pedra_que_cai_perto_tambem_faz_reagir_e_a_outra_criatura_nao_recebe() 
 	assert_str(String(faixas[0][0])).is_equal("som")
 	assert_str(String(faixas[0][1])).is_equal("reagir")
 	assert_array(da_outra).is_empty()
+
+
+## Playtest 2026-12-12: a pedra que acerta a criatura (superfície em pé) quica e termina no chão, não parada no ar.
+func test_pedra_que_acerta_a_criatura_quica_e_assenta_no_chao() -> void:
+	await _aproximar(6.0)
+	var p := _regiao.provocacao
+	assert_bool(p.arremessar_para(_c.global_position + Vector3.UP * 0.9)).is_true()
+	for i in 360:
+		await get_tree().physics_frame
+		if p.pedras_no_ar() == 0:
+			break
+	assert_int(p.pedras_no_ar()).is_equal(0)
+	# A pedra (esfera) que ficou: logo acima do chão embaixo dela.
+	var pedra: MeshInstance3D = p.ultima_pedra
+	assert_object(pedra).is_not_null()
+	var q := PhysicsRayQueryParameters3D.create(pedra.global_position + Vector3.UP * 0.5,
+			pedra.global_position + Vector3.DOWN * 3.0, Camadas.TERRENO | Camadas.OBSTACULOS)
+	var chao := _regiao.get_world_3d().direct_space_state.intersect_ray(q)
+	assert_bool(chao.is_empty()).is_false()
+	assert_float(pedra.global_position.y - (chao["position"] as Vector3).y).is_less(0.4)

@@ -23,6 +23,8 @@ var tem_posicao := false
 var sem_perceber := 0.0
 var fora_de_vista := 0.0
 
+## Tempo (s) que falta da calma depois de desistir (fora do território): nada é percebido.
+var calma := 0.0
 var _ruido := 0.0
 var _ruido_ponto := Vector3.ZERO
 var _tem_ruido := false
@@ -45,6 +47,11 @@ func ouvir(ganho: float, ponto: Vector3) -> void:
 ## de 3 m). ganho_visao e ganho_prox são por segundo (0 se não se aplicam). distancia: criatura → explorador.
 func passo(dt: float, viu: bool, ganho_visao: float, sentiu: bool, ganho_prox: float, posicao_explorador: Vector3,
 		distancia: float) -> StringName:
+	if calma > 0.0:
+		calma = maxf(0.0, calma - dt)
+		_ruido = 0.0
+		_tem_ruido = false
+		return estado
 	var ganho := _ruido
 	if viu:
 		ganho += ganho_visao * dt
@@ -84,7 +91,7 @@ func passo(dt: float, viu: bool, ganho_visao: float, sentiu: bool, ganho_prox: f
 
 ## Chamado de alerta (regra 10): +bonus (fica no mínimo Desconfiada); o esvaziamento recomeça a contar.
 func receber_chamado(bonus: float, ponto: Vector3) -> void:
-	if estado == RegrasPercepcao.ALERTA:
+	if estado == RegrasPercepcao.ALERTA or calma > 0.0:
 		return
 	medidor = minf(ajustes.medidor_max, maxf(medidor + bonus, ajustes.limiar_desconfiada))
 	sem_perceber = 0.0
@@ -100,6 +107,12 @@ func definir(valor: float, ponto: Vector3) -> void:
 	ultima_posicao = ponto
 	tem_posicao = true
 	_atualizar(false)
+
+
+## Desiste (saiu do território): zera, volta a Calma e fica `ajustes.calma_apos_desistir` s sem perceber nada.
+func desistir() -> void:
+	zerar()
+	calma = ajustes.calma_apos_desistir
 
 
 ## Zera tudo (derrota do explorador; região recarregada).

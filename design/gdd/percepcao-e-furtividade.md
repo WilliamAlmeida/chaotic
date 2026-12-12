@@ -46,6 +46,10 @@ exploração: o jogador sente diretamente cada passo que dá perto de uma criatu
 5. **Proximidade.** A até **1,5 m** a criatura sente o explorador mesmo sem ver nem ouvir (exceto escondido parado).
 6. **Esvaziar.** Sem perceber o explorador por **1 s**, o medidor cai **10 por segundo**.
 7. **Alerta e perda do rastro.** Em Alerta, o medidor fica em 100 enquanto a criatura **vê** o explorador. Se ela o perder de vista (fora do cone, sem linha de visão ou escondido) por **4 s**, o medidor cai para **60** (Desconfiada) e ela recebe a **última posição vista** para procurar (a IA decide como). Fugir para além de **30 m** também solta o Alerta na hora (vai a 60).
+   **Território (playtest 2026-12-12).** Desconfiada, Procurando ou em Alerta, a criatura que se afasta mais de
+   **35 m** (`raio_territorio`) da própria origem **desiste**: o medidor vai a 0 (Calma) e, por **8 s**
+   (`calma_apos_desistir`), ela não percebe nada nem atende chamados; a rotina a leva de volta. Sem isso, uma
+   criatura mais rápida que o explorador a pé o perseguia para sempre.
 8. **Momento** (decisão de 2026-11-15): o período e o clima mudam os sentidos (Formulas): noite e névoa reduzem a visão; chuva e vento reduzem a audição. Uma espécie que tem o **período ou o clima atual entre os favoritos** (`tempo-e-clima.md`) **ignora** a penalidade correspondente: uma criatura da noite enxerga bem à noite.
 9. **Estímulos não denunciam.** Os estímulos da Provocação e dos ecos (pedra arremessada, fogo, impacto) **não** enchem o medidor sobre o explorador: eles fazem a criatura **investigar o ponto do estímulo** (a IA decide). Só o que vem do explorador (vê-lo, ouvir seus passos, senti-lo perto) enche o medidor. Assim, provocar de longe é a forma segura de fazer a criatura agir. O estímulo de um eco nasce no **ponto do eco**, não no explorador (A3). **Exceção** (A5): um **impacto_direto** numa criatura **dormindo** põe o medidor em **60** (Desconfiada) e a acorda.
 10. **Chamado de alerta.** Quando uma criatura entra em Alerta, criaturas da **mesma espécie** a até **15 m** ganham **+40** no medidor (ficam no mínimo Desconfiadas).
@@ -226,6 +230,7 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 5. **GIVEN** o mesmo, com chuva, **WHEN** 2 s passam, **THEN** o ganho de ruído fica em cerca de 70% (±5%) do ganho do critério 4, como dá a fórmula: raio efetivo 9,6 m → ≈ 17/s contra ≈ 25/s (A3).
 6. **GIVEN** uma criatura em Alerta vendo o explorador, **WHEN** ele sai da visão e fica 4 s fora de vista, **THEN** o medidor cai para 60 e a IA recebe a última posição vista.
 7. **GIVEN** uma criatura em Alerta, **WHEN** o explorador passa de 30 m, **THEN** o medidor cai para 60 na hora.
+7b. **GIVEN** uma criatura em Alerta a mais de 35 m da própria origem, **WHEN** ela percebe o próximo tick, **THEN** o medidor vai a 0, ela fica Calma e não percebe o explorador por 8 s, mesmo vendo-o.
 8. **GIVEN** uma pedra arremessada que cai a 2 m de uma criatura Calma, **WHEN** o estímulo chega, **THEN** o medidor sobre o explorador não muda e a IA recebe o ponto do estímulo para investigar.
 9. **GIVEN** duas criaturas da mesma espécie a 10 m uma da outra, **WHEN** uma entra em Alerta, **THEN** a outra ganha +40 no medidor.
 10. **GIVEN** o explorador sendo notado, **WHEN** isso acontece sem ele estar correndo colado, **THEN** o "?" amarelo aparece antes do "!" vermelho (playtest).

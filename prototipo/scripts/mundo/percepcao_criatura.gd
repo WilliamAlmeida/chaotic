@@ -44,6 +44,8 @@ func tick(dt: float) -> void:
 	var pos := criatura.global_position
 	var p_alvo := alvo.global_position
 	var d := Vector2(p_alvo.x - pos.x, p_alvo.z - pos.z).length()
+	if fora_do_territorio() and medidor.estado != RegrasPercepcao.CALMA:
+		medidor.desistir()
 	var agachado: bool = bool(alvo.get(&"agachado")) if &"agachado" in alvo else false
 	var escondido: bool = bool(alvo.call(&"escondido")) if alvo.has_method(&"escondido") else false
 	var parado: bool = bool(alvo.call(&"parado")) if alvo.has_method(&"parado") else false
@@ -61,6 +63,13 @@ func tick(dt: float) -> void:
 	var sentiu := RegrasPercepcao.sente_proximidade(d, escondido, parado, ajustes)
 	var ganho_p := RegrasPercepcao.ganho_proximidade(agachado, ajustes) if sentiu else 0.0
 	medidor.passo(dt, vendo, ganho_v, sentiu, ganho_p, p_alvo, d)
+
+
+## true quando a criatura está mais longe da própria origem que ajustes.raio_territorio (no plano).
+func fora_do_territorio() -> bool:
+	var o: Vector3 = criatura.origem
+	var pos := criatura.global_position
+	return Vector2(pos.x - o.x, pos.z - o.z).length() > ajustes.raio_territorio
 
 
 ## Um evento de ruído do explorador (regra 4): soma ao medidor no próximo tick. Não precisa de linha de visão.

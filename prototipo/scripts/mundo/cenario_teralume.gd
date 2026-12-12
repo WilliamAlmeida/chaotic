@@ -77,7 +77,7 @@ const CAMADAS: Array[Dictionary] = [
 		"cores": [Color(0.4, 0.27, 0.24), Color(0, 0, 0), Color(1.0, 0.5, 0.1)], "emissao": 3.0,
 		"raio_col": 1.5, "alto_col": 1.4, "peso": 0.75, "r": [66.0, 156.0], "inclinacao": 0.85},
 	{"forma": "rocha", "regiao": &"cinzas", "n": 70, "semente": 34, "escala": [0.4, 1.0],
-		"cores": [Color(0.25, 0.2, 0.21), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "peso": 0.6,
+		"cores": [Color(0.25, 0.2, 0.21), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "col_grande": [0.9, 1.3, 0.75], "peso": 0.6,
 		"r": [60.0, 160.0], "afundar": -0.15, "alcance": 90.0},
 	{"forma": "nuvem", "regiao": &"cinzas", "n": 24, "semente": 35, "escala": [0.9, 1.6], "alto": [0.7, 1.0],
 		"cores": [Color(0.3, 0.22, 0.22), Color(0.5, 0.32, 0.26), Color(0, 0, 0)], "nevoa": true,
@@ -96,7 +96,7 @@ const CAMADAS: Array[Dictionary] = [
 		"cores": [Color(0.56, 0.57, 0.58), Color(0.38, 0.62, 0.38), Color(0, 0, 0)], "raio_col": 2.6, "alto_col": 8.0,
 		"peso": 0.75, "r": [84.0, 138.0], "afundar": -0.6},
 	{"forma": "rocha", "regiao": &"mares", "n": 40, "semente": 45, "escala": [0.5, 1.2],
-		"cores": [Color(0.5, 0.52, 0.5), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "peso": 0.6,
+		"cores": [Color(0.5, 0.52, 0.5), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "col_grande": [0.9, 1.3, 0.75], "peso": 0.6,
 		"r": [64.0, 150.0], "afundar": -0.2, "alcance": 100.0},
 	{"forma": "tufo", "regiao": &"mares", "n": 160, "semente": 46, "escala": [0.6, 1.2],
 		"cores": [Color(0, 0, 0), Color(0.45, 0.6, 0.35), Color(0.75, 0.82, 0.5)], "contorno": false,
@@ -115,7 +115,7 @@ const CAMADAS: Array[Dictionary] = [
 		"cores": [Color(0.45, 0.33, 0.2), Color(0.7, 0.55, 0.35), Color(0, 0, 0)], "peso": 0.8,
 		"r": [76.0, 150.0], "inclinacao": 0.9, "canion": &"fora"},
 	{"forma": "rocha", "regiao": &"rocha", "n": 50, "semente": 55, "escala": [0.4, 1.1],
-		"cores": [Color(0.6, 0.56, 0.5), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "peso": 0.6,
+		"cores": [Color(0.6, 0.56, 0.5), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "col_grande": [0.9, 1.3, 0.75], "peso": 0.6,
 		"r": [60.0, 160.0], "afundar": -0.15, "alcance": 90.0},
 	{"forma": "cristal", "regiao": &"rocha", "n": 16, "semente": 56, "escala": [0.5, 1.0],
 		"cores": [Color(0.42, 0.28, 0.66), Color(0.72, 0.52, 0.95), Color(1.0, 0.86, 1.0)], "emissao": 2.5,
@@ -140,7 +140,7 @@ const CAMADAS: Array[Dictionary] = [
 		"cores": [Color(0.9, 0.87, 0.76), Color(0, 0, 0), Color(0, 0, 0)], "peso": 0.75, "r": [70.0, 156.0],
 		"afundar": -0.4, "alcance": 140.0},
 	{"forma": "rocha", "regiao": &"dunas", "n": 30, "semente": 67, "escala": [0.5, 1.3],
-		"cores": [Color(0.7, 0.55, 0.36), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "peso": 0.6,
+		"cores": [Color(0.7, 0.55, 0.36), Color(0, 0, 0), Color(0, 0, 0)], "contorno": false, "col_grande": [0.9, 1.3, 0.75], "peso": 0.6,
 		"r": [60.0, 160.0], "afundar": -0.3, "alcance": 100.0},
 ]
 
@@ -503,6 +503,9 @@ func _montar_camada(c: Dictionary) -> void:
 	var y_extra: Array = c.get("y_extra", [0.0, 0.0])
 	var peso_min: float = c.get("peso", 0.7)
 	var raio_col: float = c.get("raio_col", 0.0)
+	# Colisão só nas instâncias grandes (playtest 2026-12-12: "a pedra no cenário a gente não deveria atravessar").
+	# [raio, altura, escala mínima]; não entra na escolha dos lugares, então o mapa continua o mesmo.
+	var col_grande: Array = c.get("col_grande", [])
 	var incl: float = c.get("inclinacao", 0.0)
 	var afundar: float = c.get("afundar", 0.0)
 	var tombo: float = deg_to_rad(float(c.get("tombo", 0.0)))
@@ -544,6 +547,9 @@ func _montar_camada(c: Dictionary) -> void:
 			var corpo := _finos if bool(c.get("fino", false)) else _obstaculos
 			_cilindro(corpo, Vector3(x, y - afundar * escala, z), raio_col * escala, alto_col * escala * alt)
 			_ocupados.append(Vector3(x, z, raio_col * escala))
+		elif not col_grande.is_empty() and escala >= float(col_grande[2]):
+			_cilindro(_obstaculos, Vector3(x, y - afundar * escala, z), float(col_grande[0]) * escala,
+					float(col_grande[1]) * escala * alt)
 		postos += 1
 	var cores: Array = c["cores"]
 	var malha := FormasCenario.malha(c["forma"], cores[0], cores[1], cores[2], int(c.get("semente_forma", 0)))

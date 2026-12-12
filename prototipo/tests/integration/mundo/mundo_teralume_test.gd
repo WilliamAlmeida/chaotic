@@ -300,3 +300,22 @@ func test_ganchos_do_som_superficie_grupos_e_sinal_de_regiao() -> void:
 	assert_array(recebidos).contains([&"rocha"])
 	_mundo.posicionar_explorador(&"central")
 	await _quadros_fisica(2)
+
+
+## Playtest 2026-12-12: as pedras grandes do deserto (e das outras regiões sem colisão antes) barram o Explorador.
+func test_pedras_grandes_das_dunas_tem_colisao() -> void:
+	var enfeites := _mundo.get_node(^"Cenario/Enfeites") as CenarioTeralume
+	var dunas := MapaTeralume.indice(&"dunas")
+	var achadas := 0
+	for no: Node in enfeites.find_children("*", "CollisionShape3D", true, false):
+		var cs := no as CollisionShape3D
+		var cil := cs.shape as CylinderShape3D
+		if cil == null:
+			continue
+		var p := cs.global_position
+		# Raio de pedra grande (0,9 × escala 0,75–1,3) e altura de pedra (não de coluna nem de cristal).
+		if cil.radius < 0.67 or cil.radius > 1.18 or cil.height > 1.8:
+			continue
+		if MapaTeralume.pesos(p.x, p.z)[dunas] >= 0.6:
+			achadas += 1
+	assert_int(achadas).is_greater(3)

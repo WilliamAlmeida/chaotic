@@ -143,3 +143,15 @@ func test_zerar_volta_a_calma() -> void:
 	_m.zerar()
 	assert_float(_m.medidor).is_equal(0.0)
 	assert_str(_m.estado).is_equal(RegrasPercepcao.CALMA)
+
+
+func test_desistir_zera_e_a_calma_ignora_o_que_ve_ate_acabar() -> void:
+	_m.definir(100.0, Vector3.ZERO)
+	_m.desistir()
+	assert_str(_m.estado).is_equal(RegrasPercepcao.CALMA)
+	assert_float(_m.calma).is_equal(_aj.calma_apos_desistir)
+	_m.passo(1.0, true, 60.0, true, 30.0, Vector3.ZERO, 2.0)
+	assert_float(_m.medidor).is_equal(0.0)
+	_m.passo(_aj.calma_apos_desistir, false, 0.0, false, 0.0, Vector3.ZERO, 2.0)
+	_m.passo(1.0, true, 60.0, false, 0.0, Vector3.ZERO, 2.0)
+	assert_float(_m.medidor).is_greater(0.0)

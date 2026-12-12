@@ -191,3 +191,17 @@ func test_alerta_sai_quando_some_de_vista_por_4s() -> void:
 	_ticks(41)
 	assert_str(_c.estado_percepcao()).is_equal(RegrasPercepcao.PROCURANDO)
 	assert_float(_c.percepcao.medidor.medidor).is_less_equal(60.0)
+
+
+## Playtest 2026-12-12: perseguindo longe demais da origem, a criatura desiste e não volta a notar na hora.
+func test_alerta_fora_do_territorio_desiste_e_fica_calma_mesmo_vendo() -> void:
+	_c = _criar(&"craguil")
+	_alertar(Vector3(0, 0, -6))
+	assert_str(_c.estado_percepcao()).is_equal(RegrasPercepcao.ALERTA)
+	# Arrastada para 40 m da origem, com o explorador colado à frente dela.
+	_c.global_position = Vector3(0, 0, -40)
+	_expl.global_position = Vector3(0, 0, -43)
+	_c.executor.interromper()
+	_ticks(3)
+	assert_str(_c.estado_percepcao()).is_equal(RegrasPercepcao.CALMA)
+	assert_float(_c.percepcao.medidor.medidor).is_equal(0.0)

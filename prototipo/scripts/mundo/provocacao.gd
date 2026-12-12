@@ -38,6 +38,15 @@ var _tempo := 0.0
 var _bloqueado := false
 var _raio_reacao := 0.0
 var _pedras: Array[Dictionary] = []
+
+## Normal.y a partir da qual a superfície conta como chão (a pedra assenta); abaixo disso ela quica.
+const LIMIAR_CHAO := 0.6
+## Quanto da velocidade sobra a cada quique.
+const AMORTECIMENTO_QUIQUE := 0.35
+## Depois de tantos quiques a pedra assenta onde estiver.
+const MAX_QUIQUES := 4
+## Malha da última pedra arremessada (teste e depuração).
+var ultima_pedra: MeshInstance3D
 var _arco: MultiMeshInstance3D
 var _marca: MeshInstance3D
 var _mat_arco: StandardMaterial3D
@@ -154,6 +163,7 @@ func arremessar_para(alvo: Vector3) -> bool:
 	no.material_override = mat
 	no.top_level = true
 	_pai.add_child(no)
+	ultima_pedra = no
 	no.global_position = mao
 	_pedras.append({"no": no, "pos": mao, "vel": vel, "origem": explorador.global_position, "vida": 6.0})
 	fase = Fase.ARREMESSANDO
@@ -166,7 +176,9 @@ func arremessar_para(alvo: Vector3) -> bool:
 	return true
 
 
-## Avança as pedras em voo (balística + 1 raycast por pedra por quadro) e resolve o impacto.
+## Avança as pedras em voo (balística + 1 raycast por pedra por quadro) e resolve o impacto. O primeiro toque
+## (criatura, parede ou chão) gera o estímulo (regra 10). Se o toque não foi num chão (criatura ou superfície em pé),
+## a pedra quica e continua caindo até assentar num chão (playtest 2026-12-12: "a pedra fica presa no ar").
 func avancar_pedras(delta: float) -> void:
 	if _pedras.is_empty() or not explorador.is_inside_tree():
 		return
@@ -178,20 +190,40 @@ func avancar_pedras(delta: float) -> void:
 		var vel: Vector3 = p["vel"]
 		vel.y -= ajustes.gravidade_pedra * delta
 		var nova: Vector3 = pos + vel * delta
-		var q := PhysicsRayQueryParameters3D.create(pos, nova,
-				Camadas.TERRENO | Camadas.OBSTACULOS | Camadas.CRIATURAS)
+		var quiques: int = int(p.get("quiques", 0))
+		# Depois do primeiro toque a pedra não acerta mais criaturas (só cai até o chão).
+		var mascara: int = Camadas.TERRENO | Camadas.OBSTACULOS
+		if quiques == 0:
+			mascara |= Camadas.CRIATURAS
+		var q := PhysicsRayQueryParameters3D.create(pos, nova, mascara)
 		var hit: Dictionary = espaco.intersect_ray(q)
 		var vida: float = float(p["vida"]) - delta
 		if not hit.is_empty():
 			var ponto: Vector3 = hit["position"]
-			_pedras.remove_at(i)
+			var normal: Vector3 = hit["normal"]
+			var criatura := hit["collider"] as Criatura
+			if quiques == 0:
+				_impacto(ponto, criatura, p["origem"])
+			var chao: bool = criatura == null and normal.y >= LIMIAR_CHAO
+			if chao or quiques >= MAX_QUIQUES:
+				_pedras.remove_at(i)
+				if is_instance_valid(no):
+					no.global_position = ponto + normal * ajustes.raio_pedra
+					var tw: Tween = no.create_tween()
+					tw.tween_interval(ajustes.tempo_pedra_no_chao)
+					tw.tween_callback(no.queue_free)
+				continue
+			# Quica: reflete na superfície, perde força e se afasta um pouco dela para não grudar.
+			if criatura != null:
+				normal = Vector3(pos.x - ponto.x, 0.0, pos.z - ponto.z).normalized()
+				if normal == Vector3.ZERO:
+					normal = -Vector3(vel.x, 0.0, vel.z).normalized()
+			p["vel"] = vel.bounce(normal) * AMORTECIMENTO_QUIQUE
+			p["pos"] = ponto + normal * (ajustes.raio_pedra + 0.02)
+			p["quiques"] = quiques + 1
+			p["vida"] = vida
 			if is_instance_valid(no):
-				no.global_position = ponto
-				var tw: Tween = no.create_tween()
-				tw.tween_interval(ajustes.tempo_pedra_no_chao)
-				tw.tween_callback(no.queue_free)
-			var origem: Vector3 = p["origem"]
-			_impacto(ponto, hit["collider"] as Criatura, origem)
+				no.global_position = p["pos"]
 		elif vida <= 0.0:
 			_pedras.remove_at(i)
 			if is_instance_valid(no):
@@ -202,6 +234,11 @@ func avancar_pedras(delta: float) -> void:
 			p["vida"] = vida
 			if is_instance_valid(no):
 				no.global_position = nova
+
+
+## Quantas pedras ainda estão no ar (voando ou quicando).
+func pedras_no_ar() -> int:
+	return _pedras.size()
 
 
 ## Regra 10: acertou uma criatura → impacto_direto nela (origem = onde o explorador estava) e um som fraco em
