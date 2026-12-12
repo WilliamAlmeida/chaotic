@@ -6,6 +6,9 @@ extends CharacterBody3D
 ## escrito pelo ControleExplorador (filho), que só roda no contexto EXPLORACAO; sem comando, o explorador para.
 ## Publica o ruído (posição e raio) a cada passo, pulo e aterrissagem; quem ouve é a Percepção (regra 5).
 
+## Grupo do explorador (o capim lê a posição dele para afastar as lâminas).
+const GRUPO: StringName = &"explorador"
+
 ## Emitido ao sair do chão num pulo.
 signal pulou()
 ## Um evento de ruído: posição e raio (m) publicados para a Percepção (movimento-do-explorador.md, regra 5).
@@ -54,6 +57,12 @@ var _salto_eco := false
 var _salto_no_alto := false
 var _salto_avanco := Vector3.ZERO
 var _salto_pairar := 0.0
+## Transparência do corpo por fonte (0 opaco, 1 invisível): a câmera perto demais e o escondido no capim
+## (suavizado). O corpo usa a maior das duas (transparencia_combinada), uma não apaga a outra.
+var _t_camera := 0.0
+var _t_escondido := 0.0
+var _t_aplicada := 0.0
+var _materiais_transparentes: Dictionary[MeshInstance3D, StandardMaterial3D] = {}
 
 ## Onde o Explorador fica de pé ao levantar do banco.
 var _ao_levantar := Transform3D.IDENTITY
@@ -62,6 +71,7 @@ var _ao_levantar := Transform3D.IDENTITY
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	ajustes = Dados.ajustes(&"exploracao") as AjustesExploracao
 	collision_layer = Camadas.ATORES
 	collision_mask = Camadas.TERRENO | Camadas.OBSTACULOS | Camadas.CRIATURAS
@@ -190,16 +200,58 @@ func velocidade_plana() -> float:
 	return Vector2(velocity.x, velocity.z).length()
 
 
-## Opacidade do corpo quando a câmera chega perto demais (camera-terceira-pessoa.md, regra 7).
-func definir_transparencia(t: float) -> void:
+## Transparência pedida pela câmera quando chega perto demais (camera-terceira-pessoa.md, regra 7).
+func definir_transparencia_camera(t: float) -> void:
+	_t_camera = clampf(t, 0.0, 1.0)
+	_aplicar_transparencia()
+
+
+## Transparência pedida pelo escondido no capim (já suavizada). O _process chama com o valor do quadro.
+func definir_transparencia_escondido(t: float) -> void:
+	_t_escondido = clampf(t, 0.0, 1.0)
+	_aplicar_transparencia()
+
+
+## Transparência que o corpo mostra agora (a maior das fontes).
+func transparencia_atual() -> float:
+	return transparencia_combinada(_t_camera, _t_escondido)
+
+
+## Combina as fontes de transparência: vale a maior, para uma não apagar a outra.
+static func transparencia_combinada(t_camera: float, t_escondido: float) -> float:
+	return clampf(maxf(t_camera, t_escondido), 0.0, 1.0)
+
+
+## Suaviza a transparência do escondido (fórmula exponencial, como o pivô da câmera) e aplica.
+func _process(delta: float) -> void:
+	if ajustes == null:
+		return
+	var alvo := ajustes.transparencia_escondido if escondido() else 0.0
+	var t := lerpf(_t_escondido, alvo, 1.0 - exp(-ajustes.k_transparencia_escondido * delta))
+	if absf(t - alvo) < 0.005:
+		t = alvo
+	if not is_equal_approx(t, _t_escondido):
+		definir_transparencia_escondido(t)
+
+
+## Troca o material das peças pelo StandardMaterial3D transparente só quando a transparência combinada muda; os
+## materiais ficam guardados por peça (o fade do escondido só muda o alfa, sem criar material por quadro).
+func _aplicar_transparencia() -> void:
+	var t := transparencia_atual()
+	if is_equal_approx(t, _t_aplicada):
+		return
+	_t_aplicada = t
 	for g in _malha.find_children("*", "MeshInstance3D", true, false):
 		var m := g as MeshInstance3D
 		if t <= 0.0:
 			m.material_override = null
 			continue
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = _cor_da_malha(m)
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var mat: StandardMaterial3D = _materiais_transparentes.get(m)
+		if mat == null:
+			mat = StandardMaterial3D.new()
+			mat.albedo_color = _cor_da_malha(m)
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_materiais_transparentes[m] = mat
 		mat.albedo_color.a = 1.0 - t
 		m.material_override = mat
 

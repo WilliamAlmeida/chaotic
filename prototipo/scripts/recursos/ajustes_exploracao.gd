@@ -124,5 +124,9 @@ extends Resource
 @export var opacidade_fino: float = 0.25
 ## Opacidade do personagem quando a câmera fica abaixo da distância mínima (regra 7).
 @export var opacidade_alvo_perto: float = 0.4
+## Transparência do personagem agachado e escondido no capim (0,35 = 65% opaco) e a rapidez do fade (1/s).
+## Pedido de 2026-12-12: o jogador vê que está escondido pelo próprio corpo.
+@export var transparencia_escondido: float = 0.35
+@export var k_transparencia_escondido: float = 8.0
 ## Fração da altura do visor do scanner, medida de cima. Fórmula posicao_visor (decidido 0,40, A2).
 @export var visor_y: float = 0.4

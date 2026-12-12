@@ -329,5 +329,5 @@ func _definir_alvo_transparente(transparente: bool) -> void:
 	if transparente == _alvo_transparente:
 		return
 	_alvo_transparente = transparente
-	if alvo.has_method(&"definir_transparencia"):
-		alvo.call(&"definir_transparencia", 1.0 - ajustes.opacidade_alvo_perto if transparente else 0.0)
+	if alvo.has_method(&"definir_transparencia_camera"):
+		alvo.call(&"definir_transparencia_camera", 1.0 - ajustes.opacidade_alvo_perto if transparente else 0.0)
