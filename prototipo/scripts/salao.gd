@@ -2,7 +2,8 @@ class_name Salao
 extends Node3D
 ## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) entre as estações Pasta,
 ## Desafiar e Treino e a Saída para a Região. A estação ao alcance acende (anel, linha de energia e rótulo) e o
-## pedestal do Desafiar mostra o monstro do oponente atual. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
+## pedestal do Desafiar mostra o monstro do oponente atual. Com mais de um adversário destravado, o Desafiar abre a
+## escada da Rede (EscadaRede) para escolher contra quem lutar (ia-de-duelista.md, regra 12). Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
 ## contexto a Interface; fechar volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
 ## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
 
@@ -12,6 +13,8 @@ const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
+## Camada de escolha do adversário (escada da Rede).
+const CENA_ESCADA := "res://cenas/ui/escada_rede.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
 	&"treino": "Sala de Treino"}
 
@@ -101,7 +104,7 @@ func interagir(estacao: StringName) -> Node:
 		ESTACAO_PASTA:
 			return abrir_pasta()
 		ESTACAO_DESAFIAR:
-			return desafiar()
+			return abrir_desafio()
 		ESTACAO_SAIDA:
 			sair()
 		ESTACAO_TREINO:
@@ -132,8 +135,31 @@ func abrir_pasta() -> TelaPasta:
 	return tela
 
 
-## Desafiar: sem carta de monstro não abre e avisa (fluxo AC 18); senão abre a Pré-luta contra o oponente.
-func desafiar() -> PreLuta:
+## Estação Desafiar: sem carta de monstro avisa (fluxo AC 18); com um só adversário destravado vai direto à
+## Pré-luta; com mais de um, abre a escada da Rede para escolher.
+func abrir_desafio() -> Control:
+	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
+		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
+		return null
+	if EscadaNpcs.destravados(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos).size() > 1:
+		return abrir_escada()
+	return desafiar()
+
+
+## Escada da Rede: lista os NPCs (bloqueados com cadeado e requisito); escolher um abre a Pré-luta contra ele.
+func abrir_escada() -> EscadaRede:
+	var tela := _abrir(CENA_ESCADA) as EscadaRede
+	if tela == null:
+		return null
+	tela.fechar_pedido.connect(fechar_camada)
+	tela.escolhido.connect(_ao_escolher_adversario)
+	tela.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, oponente())
+	return tela
+
+
+## Desafiar: sem carta de monstro não abre e avisa (fluxo AC 18); senão abre a Pré-luta contra `npc`
+## (padrão: o oponente atual da escada).
+func desafiar(npc: NpcDados = null) -> PreLuta:
 	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
 		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
 		return null
@@ -146,14 +172,13 @@ func desafiar() -> PreLuta:
 	pre.fechar_pedido.connect(_ao_fechar_pasta)
 	pre.lutar_pedido.connect(_ao_lutar)
 	pre.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual(),
-		EstadoTelaPasta.Modo.PRE_LUTA, oponente()))
+		EstadoTelaPasta.Modo.PRE_LUTA, npc if npc != null else oponente()))
 	return pre
 
 
-## Oponente do Desafiar: o primeiro da escada (Marco A: o Novato).
+## Oponente do Desafiar: o escolhido na escada, se destravado; senão o próximo da escada (jogo novo: o Novato).
 func oponente() -> NpcDados:
-	var lista := Dados.npcs_em_ordem()
-	return lista[0] if not lista.is_empty() else null
+	return EscadaNpcs.adversario(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, Jogo.estado.adversario_escolhido)
 
 
 ## Sai pelo Nó para a Região, no último Nó usado (fluxo AC 2).
@@ -229,6 +254,14 @@ func _ao_entrar_treino(cfg: ConfigTreino) -> void:
 
 func _ao_abrir_bestiario(especie_id: StringName) -> void:
 	Fluxo.ir_para_treino_mundo(especie_id)
+
+
+## Escolha na escada: guarda o adversário, troca o holograma e abre a Pré-luta contra ele.
+func _ao_escolher_adversario(npc: NpcDados) -> void:
+	Jogo.escolher_adversario(StringName(npc.id))
+	fechar_camada()
+	_montar_holograma()
+	desafiar(npc)
 
 
 func _ao_fechar_pasta(montagem: Montagem) -> void:

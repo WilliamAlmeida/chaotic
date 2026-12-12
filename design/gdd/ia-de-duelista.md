@@ -15,7 +15,10 @@ verified-by: William
 > NPCs com nível e estilo, uso da habilidade inata, das armadilhas e do penhasco são **design novo**
 > (decisões de 2026-11-15), ainda não implementados.
 
-> **Status**: Designed (aguardando `/design-review`)
+> **Status**: Designed (aguardando `/design-review`). **Escada implementada em 2026-12-12**: Novato, Duelista e Mestre
+> (`prototipo/dados/npcs/`), perfil de IA por NPC (`PerfilIA`: leitura de aviso, contra-ataque, teto da esquiva,
+> pesos da nota, terreno), destravamento em ordem e escolha do adversário no Salão. Fora: os pesos de estilo
+> (regra 14), armadilhas e penhasco (regra 16; as arenas não têm). Medição: `production/qa/balanco/escada-npcs-2026-12-12.md`.
 > **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Last Updated**: 2026-11-15
 > **Implements Pillar**: O Lugar Luta Junto; Leitura no Grande, Fluidez no Pequeno (a IA respeita os avisos)
@@ -239,6 +242,11 @@ The **chance_esquiva** formula is defined as *(implementado; × nível novo)*:
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| Nome, Formação, estilo e Cenário de cada um dos 3 NPCs da escada do MVP (R9 já fixou a quantidade, os níveis e o estado das cartas) | Design de conteúdo | MVP |
-| Os pesos de estilo e nível produzem a curva de dificuldade certa? | `/balance-check` + `--simular` | MVP |
+| Nome, Formação, estilo e Cenário de cada um dos 3 NPCs da escada do MVP (R9 já fixou a quantidade, os níveis e o estado das cartas) | Design de conteúdo | MVP. Decidido pelo Claude, 2026-12-12: Novato da Rede (Cindravil, Caldeira Rubra, como já estava); Duelista da Pedreira (Craguil normal com traço "dia", Lâmina de Basalto, Acorde do Monólito, Pedreira Viva, Cauteloso); Mestre das Marés (Velamar auge, Lâmina de Fluxo, Métrica da Maré Ascendente, Terraço das Marés, Ardiloso). Atributos afinados no `--simular` (ver o relatório da escada) |
+| Os pesos de estilo e nível produzem a curva de dificuldade certa? | `/balance-check` + `--simular` | MVP. Medido em 2026-12-12 (jogador-IA com o Fumarel, kit da Rede / deck sugerido): Novato 100% / 100%, Duelista 63% / 55%, Mestre 5% / 23%. No Terraço das Marés o Mestre não perdeu nenhuma (empurra para a água); falta playtest humano |
+| Decidido pelo Claude, 2026-12-12: o Novato fica com a IA de antes dos perfis (usa o +3 da condição, pensa 1,3–2,2 s, esquiva × 0,3, sem terreno). A tabela da regra 13 diz "não" ao +3 e 10% de terreno, mas mudar isso mexeria na luta do Marco A, já medida e jogada. Revisitar junto com o playtest | Design | MVP |
+| Decidido pelo Claude, 2026-12-12: "lê o aviso" = ao ver o aviso de área ou de salto do oponente com a IA dentro do círculo (+1 m de folga), rola a chance de esquiva (com o teto de 70%) 0,3 s antes do impacto e esquiva para fora. "Contra-ataca" = depois de uma esquiva bem-sucedida, pensa de novo em 0,15 s. Os números ficam no `PerfilIA` | Design | MVP |
+| Decidido pelo Claude, 2026-12-12: terreno (regra 16) só com perigos de chão: com a chance do nível, se o alvo está a < 4 m da borda de lava ou água, a IA dá +3 na nota de investidas e golpes com empurrão na direção do perigo e anda para ficar do lado oposto. Nenhuma arena tem penhasco (`ZonaQueda`) nem armadilha acionável; essas partes ficam para quando existirem | Design | MVP |
+| Decidido pelo Claude, 2026-12-12: no Salão, com um só adversário destravado o Desafiar vai direto à Pré-luta (o laço do Marco A não muda); com dois ou mais, abre a escada para escolher, com os bloqueados mostrando cadeado e "Vença ...". A escolha fica em `EstadoJogo.adversario_escolhido`; o padrão é o próximo da escada | UX | MVP |
+| Decidido pelo Claude, 2026-12-12: Duelista com erro de propósito 0 e avisos × 1,0 (o GDD só fala do erro do Novato); 1 assinatura e Mestre 2, como no bestiário. O Cântico do NPC fica no `NpcDados` mas não entra na luta (A4; `Pasta.montar_config` ainda põe Cântico nulo nos dois lados) | Design | MVP |
 | Chefes de circuito: além de nível/estilo, "mudam regras" (GDD de Circuitos) | GDD de Circuitos | Vertical Slice |

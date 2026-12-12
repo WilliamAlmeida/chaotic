@@ -16,6 +16,12 @@ extends Node
 ##   --saida=pasta      pasta dos arquivos (padrão <repositório>/production/qa/balanco)
 ##   --sem-arquivo      só imprime as linhas "Luta:" (teste de integração)
 ##   --parte=k/N        (interno) roda só a fatia k de N e grava as linhas cruas em --saida
+##   --npc=a,b,c        modo escada (ia-de-duelista.md): o jogador-IA padrão (IA sem NPC no lado do jogador) contra
+##                      cada NPC, como o jogador encontra a luta (Pasta.montar_config: Local sorteado entre o do
+##                      jogador e o do NPC, IA do NPC com o perfil dele). `--sementes` = lutas por NPC.
+##   --jogador=especie  espécie do jogador no modo escada (padrão fumarel, a do Marco A)
+##   --kit=rede|sugerido  pasta do jogador no modo escada: "rede" = kit inicial da Rede (poderes e 1º equipamento,
+##                      como --simular-novato do Fluxo); "sugerido" = deck sugerido da espécie e o mesmo equipamento
 ## Saída: <rotulo>.md (taxa de vitória por espécie, matriz de confrontos, tabela dos poderes),
 ## <rotulo>_confrontos.csv e <rotulo>_poderes.csv.
 
@@ -24,7 +30,9 @@ const CENA_SIMULADOR := "res://ferramentas/simular_balanco.tscn"
 const LOCAL_NEUTRO: StringName = &"central_da_rede"
 ## Teto de segurança por luta (s de jogo): 3 rounds de 90 s mais folga.
 const LIMITE_LUTA := 420.0
-const CAMPOS_LUTA: PackedStringArray = ["a", "b", "semente", "vencedor", "tempo", "rounds", "motivo"]
+const CAMPOS_LUTA: PackedStringArray = ["a", "b", "semente", "vencedor", "tempo", "rounds", "motivo", "local"]
+## Modo escada: vencedor gravado quando o jogador vence (o outro é o id do NPC).
+const VENCEDOR_JOGADOR := "jogador"
 const CAMPOS_PODER: PackedStringArray = ["poder", "usuario", "assinatura", "slot", "usos", "acertos", "dano",
 	"condicao", "recarga_soma"]
 
@@ -33,12 +41,19 @@ var _cena: PackedScene
 var _lutas: Array[Dictionary] = []
 ## "poder|usuario" -> {"poder", "usuario", "assinatura", "slot", "usos", "acertos", "dano", "condicao", "recarga_soma"}.
 var _poderes: Dictionary = {}
+## Modo escada (--npc): espécie e pasta do jogador.
+var _modo_npc := false
+var _jogador_id: StringName = &"fumarel"
+var _kit := "rede"
 
 
 func _ready() -> void:
 	var op := _opcoes()
+	_modo_npc = op.has("npc")
+	_jogador_id = StringName(String(op.get("jogador", "fumarel")))
+	_kit = String(op.get("kit", "rede"))
 	var especies := _especies(String(op.get("especies", "")))
-	if especies.size() < 2:
+	if not _modo_npc and especies.size() < 2:
 		push_error("simular_balanco: escolha pelo menos 2 espécies válidas.")
 		get_tree().quit(1)
 		return
@@ -51,6 +66,9 @@ func _ready() -> void:
 		return
 	_cena = load(CENA_BATALHA) as PackedScene
 	var trabalhos := lista_de_lutas(especies, int(op.get("sementes", "2")), int(op.get("semente", "1")))
+	if _modo_npc:
+		trabalhos = lista_de_lutas_npc(_npcs(String(op["npc"])), _jogador_id, int(op.get("sementes", "2")),
+			int(op.get("semente", "1")))
 	var parte := 0
 	var partes := 1
 	if op.has("parte"):
@@ -61,7 +79,10 @@ func _ready() -> void:
 		if i % partes != parte:
 			continue
 		var t: Dictionary = trabalhos[i]
-		await _rodar_luta(t["a"] as MonstroDados, t["b"] as MonstroDados, int(t["semente"]))
+		if _modo_npc:
+			await _rodar_luta_npc(t["b"] as NpcDados, int(t["semente"]))
+		else:
+			await _rodar_luta(t["a"] as MonstroDados, t["b"] as MonstroDados, int(t["semente"]))
 	print("simular_balanco: %d lutas em %.0f s reais" % [_lutas.size(), (Time.get_ticks_msec() - inicio) / 1000.0])
 	if op.has("sem-arquivo"):
 		pass
@@ -69,7 +90,7 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(saida)
 		_gravar_cru(saida.path_join("parte_%d" % parte))
 	else:
-		_gravar_relatorio(saida, rotulo)
+		_gravar_relatorio_final(saida, rotulo)
 	get_tree().quit()
 
 
@@ -85,6 +106,38 @@ static func lista_de_lutas(especies: Array[MonstroDados], sementes: int, base: i
 				var semente: int = ("%d:%s:%s:%d" % [base, a.id, b.id, k]).hash()
 				lista.append({"a": a, "b": b, "semente": semente})
 	return lista
+
+
+## Lutas do modo escada, na ordem: cada NPC `sementes` vezes contra a espécie do jogador. Pura e determinística.
+static func lista_de_lutas_npc(npcs: Array[NpcDados], jogador: StringName, sementes: int, base: int) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	for npc in npcs:
+		for k in maxi(1, sementes):
+			var semente: int = ("%d:%s:npc:%s:%d" % [base, jogador, npc.id, k]).hash()
+			lista.append({"a": String(jogador), "b": npc, "semente": semente})
+	return lista
+
+
+## Partida do modo escada como o jogador a encontra: montagem da espécie do jogador com o kit escolhido,
+## Pasta.montar_config contra o NPC (Local sorteado entre a Central e o do NPC) e simulação (IA no lado do jogador).
+static func config_contra_npc(npc: NpcDados, jogador: StringName, kit: String, semente: int) -> ConfigPartida:
+	var cat := Dados.para_pasta()
+	var colecao := Colecao.new()
+	Pasta.aplicar_kit_inicial(colecao, cat)
+	var montagem := Montagem.new()
+	var especie := Dados.monstro(jogador)
+	montagem.scan = ConfigLutador.scan_da_especie(especie)
+	if kit == "sugerido":
+		for p in Dados.deck_sugerido(especie):
+			montagem.poderes.append(StringName(p.id))
+	else:
+		montagem.poderes.assign(colecao.poderes_registrados)
+	if not colecao.equipamentos.is_empty():
+		montagem.equipamento_id = colecao.equipamentos[0]
+	montagem.local_id = LOCAL_NEUTRO
+	var cfg := Pasta.montar_config(montagem, npc, Sorteio.gerador(semente, &"partidas"), cat)
+	cfg.simulacao = true
+	return cfg
 
 
 ## Lutador da simulação: atributos da espécie, deck sugerido, sem equipamento nem Cântico.
@@ -124,6 +177,30 @@ func _rodar_luta(a: MonstroDados, b: MonstroDados, semente: int) -> void:
 	_lutas.append(linha)
 	print("Luta: %s x %s (semente %d): vencedor %s em %.1fs, rounds %s, %s" % [a.id, b.id, semente,
 		linha["vencedor"], float(linha["tempo"]), linha["rounds"], linha["motivo"]])
+	remove_child(batalha)
+	batalha.queue_free()
+	await get_tree().process_frame
+
+
+func _rodar_luta_npc(npc: NpcDados, semente: int) -> void:
+	var cfg := config_contra_npc(npc, _jogador_id, _kit, semente)
+	var batalha := _cena.instantiate() as Batalha
+	batalha.config = cfg
+	var fim: Array = []
+	batalha.terminou.connect(func(vitoria: bool, detalhes: Dictionary) -> void: fim.append([vitoria, detalhes]))
+	add_child(batalha)
+	while fim.is_empty() and batalha.tempo_luta < LIMITE_LUTA:
+		await get_tree().physics_frame
+	var linha := {"a": String(_jogador_id), "b": npc.id, "semente": semente, "vencedor": "", "tempo": batalha.tempo_luta,
+		"rounds": "", "motivo": "limite", "local": cfg.local.id}
+	if not fim.is_empty():
+		var detalhes: Dictionary = fim[0][1]
+		linha["vencedor"] = VENCEDOR_JOGADOR if bool(fim[0][0]) else npc.id
+		linha["rounds"] = detalhes.get("rounds", "")
+		linha["motivo"] = detalhes.get("motivo", "")
+	_lutas.append(linha)
+	print("Luta: %s x %s (semente %d, %s): vencedor %s em %.1fs, rounds %s, %s" % [_jogador_id, npc.id, semente,
+		cfg.local.id, linha["vencedor"], float(linha["tempo"]), linha["rounds"], linha["motivo"]])
 	remove_child(batalha)
 	batalha.queue_free()
 	await get_tree().process_frame
@@ -193,7 +270,7 @@ func _rodar_em_paralelo(processos: int, saida: String, rotulo: String) -> void:
 	print("simular_balanco: processos terminaram em %.0f s" % ((Time.get_ticks_msec() - inicio) / 1000.0))
 	for k in processos:
 		_ler_cru(pasta_partes.path_join("parte_%d" % k))
-	_gravar_relatorio(saida, rotulo)
+	_gravar_relatorio_final(saida, rotulo)
 	for f in DirAccess.get_files_at(pasta_partes):
 		DirAccess.remove_absolute(pasta_partes.path_join(f))
 	DirAccess.remove_absolute(pasta_partes)
@@ -223,8 +300,10 @@ func _ler_cru(prefixo: String) -> void:
 		if c.size() < CAMPOS_LUTA.size():
 			continue
 		_lutas.append({"a": c[0], "b": c[1], "semente": int(c[2]), "vencedor": c[3], "tempo": float(c[4]),
-			"rounds": c[5], "motivo": c[6]})
+			"rounds": c[5], "motivo": c[6], "local": c[7] if c.size() > 7 else ""})
 	var fp := FileAccess.open(prefixo + "_poderes.csv", FileAccess.READ)
+	if fp == null:
+		return
 	fp.get_csv_line()
 	while not fp.eof_reached():
 		var c := fp.get_csv_line()
@@ -253,6 +332,72 @@ static func _linha_csv(d: Dictionary, campos: PackedStringArray) -> PackedString
 # ---------------------------------------------------------------------
 # Relatório
 # ---------------------------------------------------------------------
+
+func _gravar_relatorio_final(saida: String, rotulo: String) -> void:
+	if _modo_npc:
+		_gravar_relatorio_escada(saida, rotulo)
+	else:
+		_gravar_relatorio(saida, rotulo)
+
+
+## Relatório do modo escada: taxa de vitória do jogador contra cada NPC, por Local, placares e duração.
+func _gravar_relatorio_escada(saida: String, rotulo: String) -> void:
+	DirAccess.make_dir_recursive_absolute(saida)
+	var md := PackedStringArray()
+	md.append("# Escada de NPCs: %s" % rotulo)
+	md.append("")
+	md.append("Jogador-IA padrão (IA sem NPC: sem erro de propósito, pensar 0,6–1,3 s, esquiva × 1) com %s e kit \"%s\"" % [
+		_jogador_id, _kit] + " contra cada NPC (pasta, Local e perfil do NPC). Local sorteado entre a Central e o do NPC.")
+	md.append("")
+	md.append("| NPC | Lutas | Vitórias do jogador | Taxa do jogador | Placares (jogador-NPC) | Duração média (s) | Sem vencedor |")
+	md.append("|---|---|---|---|---|---|---|")
+	var ids: Array[String] = []
+	for l in _lutas:
+		if not ids.has(String(l["b"])):
+			ids.append(String(l["b"]))
+	for id in ids:
+		var n := 0
+		var v := 0
+		var t := 0.0
+		var sem := 0
+		var placares: Dictionary = {}
+		for l in _lutas:
+			if String(l["b"]) != id:
+				continue
+			n += 1
+			t += float(l["tempo"])
+			if l["vencedor"] == VENCEDOR_JOGADOR:
+				v += 1
+			elif l["vencedor"] == "":
+				sem += 1
+			var r := String(l["rounds"])
+			placares[r] = int(placares.get(r, 0)) + 1
+		var txt_placar := ", ".join(placares.keys().map(func(k: Variant) -> String: return "%s: %d" % [k, int(placares[k])]))
+		md.append("| %s | %d | %d | %.0f%% | %s | %.1f | %d |" % [id, n, v, 100.0 * v / maxf(1.0, n), txt_placar,
+			t / maxf(1.0, n), sem])
+	md.append("")
+	md.append("## Por Local sorteado")
+	md.append("")
+	md.append("| NPC | Local | Lutas | Taxa do jogador |")
+	md.append("|---|---|---|---|")
+	for id in ids:
+		var por_local: Dictionary = {}
+		for l in _lutas:
+			if String(l["b"]) != id:
+				continue
+			var loc := String(l.get("local", ""))
+			if not por_local.has(loc):
+				por_local[loc] = [0, 0]
+			por_local[loc][0] += 1
+			if l["vencedor"] == VENCEDOR_JOGADOR:
+				por_local[loc][1] += 1
+		for loc: String in por_local:
+			md.append("| %s | %s | %d | %.0f%% |" % [id, loc, int(por_local[loc][0]),
+				100.0 * int(por_local[loc][1]) / maxf(1.0, int(por_local[loc][0]))])
+	_gravar_texto(saida.path_join(rotulo + ".md"), "\n".join(md) + "\n")
+	_gravar_cru(saida.path_join(rotulo + "_cru"))
+	print("simular_balanco: relatório da escada em " + saida.path_join(rotulo + ".md"))
+
 
 func _gravar_relatorio(saida: String, rotulo: String) -> void:
 	DirAccess.make_dir_recursive_absolute(saida)
@@ -473,6 +618,19 @@ static func _opcoes() -> Dictionary:
 		else:
 			op[corpo] = ""
 	return op
+
+
+static func _npcs(lista: String) -> Array[NpcDados]:
+	var saida: Array[NpcDados] = []
+	if lista.strip_edges() == "":
+		return Dados.npcs_em_ordem()
+	for id in lista.split(",", false):
+		var n := Dados.npc(StringName(id.strip_edges()))
+		if n == null:
+			push_error("simular_balanco: NPC desconhecido '%s'." % id)
+		elif not saida.has(n):
+			saida.append(n)
+	return saida
 
 
 static func _especies(lista: String) -> Array[MonstroDados]:

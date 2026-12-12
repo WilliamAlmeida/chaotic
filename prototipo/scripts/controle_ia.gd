@@ -8,6 +8,8 @@ extends Node
 ##   e não gasta projétil se há um pilar no caminho.
 ## - Voadores sobem quando o inimigo encosta; contra quem está no alto, só projéteis.
 ## - Quando o alvo se esconde, vai até a última posição em que o viu.
+## - O perfil do NPC (PerfilIA; ia-de-duelista.md, regra 13) liga a leitura do aviso, o contra-ataque, o teto da
+##   esquiva, os pesos da nota e o uso do terreno. Sem perfil, a IA é a de antes dos perfis (Novato e simulações).
 
 const ALCANCES := {"projetil": 15.0, "salto": 11.0}
 ## Diferença de Agilidade para a IA se considerar "mais rápida" (e jogar à distância).
@@ -25,6 +27,8 @@ var pensar_min := 0.6
 var pensar_max := 1.3
 ## Multiplica a chance de esquivar (NpcDados.mult_esquiva; o Novato esquiva pouco).
 var mult_esquiva := 1.0
+## Perfil de dificuldade (NpcDados.perfil). O padrão reproduz a IA de antes dos perfis.
+var perfil: PerfilIA = PerfilIA.new()
 
 var _pensar_t := 0.6
 var _lateral := 1.0
@@ -33,6 +37,13 @@ var _reacao_t := 0.0
 var _ultima_vista := Vector3.INF
 var _cobertura := Vector3.INF
 var _cobertura_t := 0.0
+## Leitura de aviso (perfil.le_aviso): o oponente cujo poder_usado é ouvido e o aviso pendente.
+var _alvo_lido: Lutador
+var _aviso_centro := Vector3.ZERO
+var _aviso_raio := 0.0
+var _aviso_t := INF
+## Direção (plana) do alvo para o perigo mais próximo dele, decidida no último pensar (ZERO = sem uso do terreno).
+var _dir_perigo := Vector3.ZERO
 
 @onready var lutador: Lutador = get_parent()
 
@@ -69,6 +80,8 @@ func _physics_process(delta: float) -> void:
 		_lateral_t = rng.randf_range(1.2, 2.8)
 		_lateral = float(Sorteio.escolher([-1.0, 1.0] if _rapido() else [-1.0, 0.0, 1.0], rng))
 
+	if perfil.le_aviso:
+		_ler_aviso(delta)
 	_checar_esquiva(dist)
 	_pensar_t -= delta
 	if _pensar_t <= 0.0 and lutador.pode_agir():
@@ -121,7 +134,18 @@ func _movimento(dist: float, dist_foco: float, dir: Vector3, ve_alvo: bool) -> V
 	elif dist < alcance - 2.0:
 		mov -= dir * (1.4 if _rapido() else 1.0)
 	mov += lateral * _lateral * (0.9 if _rapido() else 0.6)
+	if _dir_perigo != Vector3.ZERO:
+		mov += _rumo_para_empurrar(dist)
 	return mov
+
+
+## Terreno (regra 16): anda para o lado oposto ao perigo, para o alvo ficar entre a IA e ele.
+func _rumo_para_empurrar(dist: float) -> Vector3:
+	var alvo := lutador.alvo
+	var desejado := alvo.global_position - _dir_perigo * maxf(dist, 2.5)
+	var ate := desejado - lutador.global_position
+	ate.y = 0.0
+	return ate.normalized() * 0.8 if ate.length() > 0.5 else Vector3.ZERO
 
 
 ## Perto da borda da arena, puxa para dentro e para o lado (para não ficar encurralado).
@@ -168,18 +192,27 @@ func _decidir(dist: float) -> void:
 		_errar()
 		return
 	# A4: sem Cântico no MVP; a IA só canta com cantico_habilitado nos ajustes (Vertical Slice).
-	if lutador.ajustes.cantico_habilitado and lutador.cantico.pode_iniciar():
+	if perfil.usa_cantico and lutador.ajustes.cantico_habilitado and lutador.cantico.pode_iniciar():
 		var cantico := lutador.cantico.dados
 		if cantico.tipo == "cura" and lutador.energia < lutador.energia_max * 0.45 and dist > 7.0:
 			lutador.iniciar_cantico()
 			return
-		if cantico.tipo == "dano" and dist < cantico.alcance * 0.8 and rng.randf() < 0.25:
+		if cantico.tipo == "dano" and dist < cantico.alcance * 0.8 and rng.randf() < perfil.chance_cantico_dano:
 			lutador.iniciar_cantico()
 			return
 		if cantico.tipo == "escudo" and lutador.escudo <= 0.0 and lutador.energia < lutador.energia_max * 0.75 \
-				and dist > 5.0 and rng.randf() < 0.35:
+				and dist > 5.0 and rng.randf() < perfil.chance_cantico_escudo:
 			lutador.iniciar_cantico()
 			return
+
+	# Terreno (regra 16): com a chance do nível, procura um perigo perto do alvo para empurrá-lo nele.
+	# Chance 0 não consome o gerador (a IA sem perfil segue igual).
+	_dir_perigo = Vector3.ZERO
+	if perfil.chance_terreno > 0.0 and Sorteio.chance(perfil.chance_terreno, rng):
+		_dir_perigo = direcao_perigo_do_alvo()
+	var para_alvo := alvo.global_position - lutador.global_position
+	para_alvo.y = 0.0
+	para_alvo = para_alvo.normalized()
 
 	# Candidatos: as cartas da mão (índices 0..2) e as assinaturas prontas (TAMANHO + índice).
 	var melhor := -1
@@ -200,7 +233,11 @@ func _decidir(dist: float) -> void:
 			continue
 		var nota := atk.custo + rng.randf() * 2.0
 		if atk.condicao and atk.condicao.avaliar(lutador, alvo):
-			nota += 3.0
+			nota += perfil.peso_condicao
+		if i >= MaoCartas.TAMANHO:
+			nota += perfil.peso_assinatura
+		if _dir_perigo != Vector3.ZERO and empurra(atk) and para_alvo.dot(_dir_perigo) > 0.5:
+			nota += perfil.peso_empurrar_perigo
 		if alvo.cantando():
 			nota += 4.0
 		if _rapido() and atk.arquetipo == "projetil":
@@ -219,12 +256,38 @@ func _decidir(dist: float) -> void:
 		lutador.ataque_basico()
 
 
-## Lê o nível do NPC (taxa de erro e tempo de pensar) dos dados (ia-de-duelista.md AC 11–13).
+## Lê o nível do NPC (taxa de erro, tempo de pensar, esquiva e perfil) dos dados (ia-de-duelista.md AC 11–13).
 func configurar_npc(npc: NpcDados) -> void:
 	taxa_erro = npc.taxa_erro
 	pensar_min = npc.pensar_min
 	pensar_max = npc.pensar_max
 	mult_esquiva = npc.mult_esquiva
+	perfil = npc.perfil if npc.perfil != null else PerfilIA.new()
+
+
+## Golpe que tira o alvo do lugar: investida ou empurrão no acerto (regra 16, "cartas com empurrar").
+static func empurra(atk: PoderDados) -> bool:
+	return atk.arquetipo == "investida" or atk.empurrao > 0.0
+
+
+## Direção plana do alvo para o centro do perigo (perfil.perigos_alvo) cuja borda está a menos de
+## perfil.distancia_perigo dele; ZERO se não houver (ou se o alvo já está dentro dele).
+func direcao_perigo_do_alvo() -> Vector3:
+	if arena == null:
+		return Vector3.ZERO
+	var alvo_pos := lutador.alvo.global_position
+	var melhor := Vector3.ZERO
+	var melhor_dist := perfil.distancia_perigo
+	for p in arena.perigos():
+		if not perfil.perigos_alvo.has(p.tipo):
+			continue
+		var ate := p.global_position - alvo_pos
+		ate.y = 0.0
+		var borda := ate.length() - p.raio
+		if borda > 0.0 and borda < melhor_dist:
+			melhor_dist = borda
+			melhor = ate.normalized()
+	return melhor
 
 
 ## true = esta decisão sai errada. Não consome o gerador com taxa 0 (simulações seguem iguais).
@@ -280,10 +343,11 @@ func _checar_esquiva(dist: float) -> void:
 	var alvo := lutador.alvo
 	if _reacao_t <= 0.0 and alvo.acao_atual() in ["investida", "salto", "basico"] and dist < 6.0:
 		_reacao_t = 0.8
-		if rng.randf() < chance * (1.3 if _rapido() else 0.8):
+		if rng.randf() < _com_teto(chance * (1.3 if _rapido() else 0.8)):
 			var para_alvo := (alvo.global_position - lutador.global_position).normalized()
 			var lado := Vector3(-para_alvo.z, 0.0, para_alvo.x) * _lateral
 			lutador.esquivar(lado - para_alvo * 0.5)
+			_apos_esquiva()
 			return
 	# Projéteis.
 	for no in get_tree().get_nodes_in_group("projeteis"):
@@ -292,7 +356,82 @@ func _checar_esquiva(dist: float) -> void:
 			continue
 		if proj.global_position.distance_to(lutador.centro()) < 6.0:
 			proj.set_meta("ia_viu", true)
-			if rng.randf() < chance:
+			if rng.randf() < _com_teto(chance):
 				var lado := proj.direcao.cross(Vector3.UP).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
 				lutador.esquivar(lado)
+				_apos_esquiva()
 				return
+
+
+## Chance de esquiva com o teto do perfil (fórmula chance_esquiva: teto 0,7). Teto 1 = sem teto.
+func _com_teto(chance: float) -> float:
+	return minf(chance, perfil.teto_esquiva) if perfil.teto_esquiva < 1.0 else chance
+
+
+## Chance de esquiva desta IA contra um golpe (fórmula chance_esquiva completa, com o teto do perfil).
+func chance_esquiva() -> float:
+	var base := clampf(lutador.atributo("agilidade") / 180.0, 0.15, 0.55) * mult_esquiva
+	return _com_teto(base * (1.3 if _rapido() else 0.8))
+
+
+## Contra-ataque (regra 13, Mestre): depois de esquivar, pensa de novo logo.
+func _apos_esquiva() -> void:
+	if perfil.contra_ataca and lutador.esquivando():
+		_pensar_t = minf(_pensar_t, perfil.atraso_contra_ataque)
+
+
+# ---------------------------------------------------------------------
+# Leitura do aviso (perfil.le_aviso; regra 13: Duelista e Mestre)
+# ---------------------------------------------------------------------
+
+## Ouve o poder_usado do alvo atual; o aviso pendente é conferido a cada quadro.
+func _ler_aviso(delta: float) -> void:
+	var alvo := lutador.alvo
+	if alvo != _alvo_lido:
+		if is_instance_valid(_alvo_lido) and _alvo_lido.poder_usado.is_connected(_ao_alvo_usar_poder):
+			_alvo_lido.poder_usado.disconnect(_ao_alvo_usar_poder)
+		_alvo_lido = alvo
+		_alvo_lido.poder_usado.connect(_ao_alvo_usar_poder)
+	if _aviso_t == INF:
+		return
+	_aviso_t -= delta
+	if _aviso_t > perfil.janela_aviso:
+		return
+	_aviso_t = INF
+	if not dentro_do_aviso() or not lutador.pode_agir() or lutador.esquiva_recarga > 0.0:
+		return
+	if rng.randf() < chance_esquiva():
+		var fora := lutador.global_position - _aviso_centro
+		fora.y = 0.0
+		if fora.length() < 0.3:
+			var para_alvo := lutador.direcao_plana_para(alvo)
+			fora = Vector3(-para_alvo.z, 0.0, para_alvo.x) * _lateral
+		lutador.esquivar(fora)
+		_apos_esquiva()
+
+
+## Aviso de área ou de salto do oponente: guarda o centro, o raio e quanto falta para o impacto.
+func _ao_alvo_usar_poder(atk: PoderDados, _assinatura: bool) -> void:
+	var alvo := lutador.alvo
+	if alvo == null or not atk.arquetipo in ["area", "salto"]:
+		return
+	_aviso_raio = atk.raio()
+	_aviso_t = alvo.tempo_preparo(atk)
+	match atk.arquetipo:
+		"salto":
+			# O salto cai colado em quem é o alvo dele (esta IA).
+			_aviso_centro = lutador.global_position
+			_aviso_t += alvo.ajustes.duracao_salto
+		"area":
+			_aviso_centro = alvo.global_position
+			if atk.area_lancada():
+				var d := lutador.global_position - alvo.global_position
+				d.y = 0.0
+				_aviso_centro = alvo.global_position + d.limit_length(atk.alcance)
+
+
+## true = a IA está dentro do círculo do aviso pendente (com a folga do perfil).
+func dentro_do_aviso() -> bool:
+	var d := lutador.global_position - _aviso_centro
+	d.y = 0.0
+	return d.length() <= _aviso_raio + perfil.folga_aviso

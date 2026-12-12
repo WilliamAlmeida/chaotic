@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PerfilIA" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/perfil_ia.gd" id="1_pf"]
+
+[resource]
+script = ExtResource("1_pf")
+le_aviso = true
+contra_ataca = false
+teto_esquiva = 0.7
+peso_condicao = 3.0
+peso_assinatura = 2.0
+chance_terreno = 0.5

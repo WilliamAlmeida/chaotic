@@ -169,3 +169,9 @@ func _sanear(e: EstadoJogo) -> void:
 		e.tempo_no_periodo = 0.0
 	if e.viradas < 0:
 		e.viradas = 0
+
+
+## Escolhe o adversário do Desafiar (escada da Rede; ia-de-duelista.md, regra 12). O Salão só oferece os
+## destravados (EscadaNpcs); &"" volta ao padrão (o próximo da escada).
+func escolher_adversario(npc_id: StringName) -> void:
+	estado.adversario_escolhido = npc_id
