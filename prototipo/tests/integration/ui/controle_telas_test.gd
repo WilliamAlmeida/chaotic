@@ -77,8 +77,10 @@ func test_menu_pausa_b_retoma_o_jogo() -> void:
 	menu._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(pedidos).has_size(1)
 	await _layout()
-	# Para baixo, o Continuar leva aos volumes (esquerda/direita mexem no slider).
+	# Para baixo, o Continuar leva ao Guia de controles e ele aos volumes (esquerda/direita mexem no slider).
 	var abaixo: Control = (menu.get_node("%Continuar") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(abaixo).is_same(menu.get_node("%Guia"))
+	abaixo = abaixo.find_valid_focus_neighbor(SIDE_BOTTOM)
 	assert_object(abaixo).is_same(menu.slider_volume(Som.BUS_MUSICA))
 
 

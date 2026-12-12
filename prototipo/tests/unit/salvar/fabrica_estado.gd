@@ -65,6 +65,12 @@ static func diferencas(a: Variant, b: Variant, caminho: String = "estado") -> Ar
 	if typeof(a) != typeof(b):
 		d.append("%s: tipo %s != %s" % [caminho, type_string(typeof(a)), type_string(typeof(b))])
 		return d
+	# Floats que passam pelo relógio ao carregar podem voltar com diferença na última casa (ex.: tempo_no_periodo);
+	# isso não é perda de dado. Comparar com tolerância evita falha intermitente quando o valor cai num caso desses.
+	if typeof(a) == TYPE_FLOAT:
+		if not is_equal_approx(float(a), float(b)):
+			d.append("%s: %s != %s" % [caminho, a, b])
+		return d
 	if a is Object:
 		if a == null or b == null:
 			if a != b:

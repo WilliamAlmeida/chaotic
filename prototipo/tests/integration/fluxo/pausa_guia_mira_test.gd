@@ -56,3 +56,24 @@ func test_camera_vai_para_o_outro_ombro() -> void:
 	assert_float(camera.camera.position.x).is_less(0.0)
 	camera.free()
 	alvo.free()
+
+
+func _b() -> InputEventAction:
+	var e := InputEventAction.new()
+	e.action = &"ui_cancel"
+	e.pressed = true
+	return e
+
+
+func test_b_com_o_guia_aberto_fecha_so_o_guia_e_depois_retoma() -> void:
+	var retomou := [0]
+	_menu.continuar_pedido.connect(func() -> void: retomou[0] += 1)
+	_menu.abrir_guia()
+	await get_tree().process_frame
+	get_viewport().push_input(_b())
+	await get_tree().process_frame
+	assert_object(_menu.guia_aberto()).is_null()
+	assert_int(retomou[0]).is_equal(0)
+	get_viewport().push_input(_b())
+	await get_tree().process_frame
+	assert_int(retomou[0]).is_equal(1)
