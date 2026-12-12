@@ -367,7 +367,8 @@ func _ao_mudar_clima(regiao: StringName, _clima: StringName) -> void:
 		recalcular_estado()
 
 
-## Aura do auge: coluna de luz dourada fina, anel no chão e fagulhas subindo (vê-se de longe; some fora do auge).
+## Aura do auge: coluna dourada larga envolvendo a criatura, anel no chão e faíscas; de longe, um feixe alto e fino
+## (AuraAuge). Some fora do auge.
 func _mostrar_aura(ligada: bool) -> void:
 	if not ligada:
 		if _aura:
