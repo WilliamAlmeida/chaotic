@@ -13,3 +13,11 @@ bonus_atributos = Dictionary[String, int]({
 "agilidade": 10
 })
 elemento = "tempestade"
+ativo_nome = "Rajada do Siroco"
+ativo_descricao = "Uma lufada numa faixa à frente que empurra o oponente para longe."
+ativo_tipo = "rajada"
+ativo_recarga = 12.0
+ativo_preparo = 0.5
+ativo_alcance = 7.0
+ativo_raio = 1.4
+ativo_forca = 15.0

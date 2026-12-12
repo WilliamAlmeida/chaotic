@@ -67,6 +67,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"rede_basico"):
 		if golpe_permitido(event):
 			_pedir(lutador.ataque_basico)
+	elif event.is_action_pressed(&"rede_usar_equipamento"):
+		# G no teclado; RT no controle (vem antes do Cântico, que também está no RT e é do VS:
+		# equipamento-multiuso.md regra 2).
+		_pedir(lutador.usar_equipamento)
 	elif event.is_action_pressed(&"rede_cantico"):
 		# A4: sem Cântico no MVP (cantico_habilitado nos AjustesCombate).
 		if lutador.ajustes != null and lutador.ajustes.cantico_habilitado:

@@ -15,3 +15,11 @@ bonus_atributos = Dictionary[String, int]({
 "animo": 10
 })
 elemento = "pedra"
+ativo_nome = "Véu de Areia"
+ativo_descricao = "Levanta uma nuvem de areia em volta: quem fica dentro sem atacar se esconde."
+ativo_tipo = "nuvem"
+ativo_recarga = 16.0
+ativo_preparo = 0.3
+ativo_raio = 3.0
+ativo_duracao = 5.0
+ativo_perigo = "nevoa"

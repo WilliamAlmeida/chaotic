@@ -83,6 +83,8 @@ func _physics_process(delta: float) -> void:
 	if perfil.le_aviso:
 		_ler_aviso(delta)
 	_checar_esquiva(dist)
+	if lutador.uso_equipamento != null and lutador.uso_equipamento.deve_usar_ia(dist):
+		lutador.usar_equipamento()  # Ativo do equipamento: a regra fica em UsoEquipamento (equipamento-multiuso.md).
 	_pensar_t -= delta
 	if _pensar_t <= 0.0 and lutador.pode_agir():
 		_pensar_t = rng.randf_range(pensar_min, pensar_max) * (0.85 if _rapido() else 1.0)

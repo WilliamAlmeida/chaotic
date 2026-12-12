@@ -75,6 +75,27 @@ func danificar(dano: float) -> void:
 		_tween.tween_property(self, "scale", Vector3.ONE, 0.12)
 
 
+## Sobe do chão em `duracao` s (parede do equipamento): a colisão já vale desde o começo.
+func erguer(duracao: float) -> void:
+	if _tween:
+		_tween.kill()
+	scale = Vector3(1.0, 0.05, 1.0)
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_property(self, "scale", Vector3.ONE, maxf(duracao, 0.01)).set_ease(Tween.EASE_OUT) \
+		.set_trans(Tween.TRANS_BACK)
+
+
+## Obstáculo temporário que acabou: para de colidir e afunda no chão.
+func recolher(duracao := 0.35) -> void:
+	vida = 0.0
+	collision_layer = 0
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_property(self, "scale", Vector3(1.0, 0.05, 1.0), duracao).set_ease(Tween.EASE_IN)
+	_tween.tween_callback(queue_free)
+
+
 func _montar() -> void:
 	if not _montado:
 		return

@@ -35,6 +35,39 @@ func perigos() -> Array[Perigo]:
 	return _perigos
 
 
+## Põe um obstáculo novo na arena (parede do equipamento, equipamento-multiuso.md): vira filho de
+## Obstaculos e passa a bloquear projéteis, dar cobertura e quebrar como os outros.
+func adicionar_obstaculo(o: Obstaculo, pos: Vector3) -> void:
+	$Obstaculos.add_child(o)
+	o.global_position = pos
+	_obstaculos.append(o)
+	o.destruido.connect(_on_obstaculo_destruido)
+
+
+## Tira um obstáculo temporário: sai da lista na hora e afunda (Obstaculo.recolher).
+func remover_obstaculo(o: Obstaculo) -> void:
+	if not is_instance_valid(o):
+		return
+	_obstaculos.erase(o)
+	o.recolher()
+
+
+## Põe um perigo novo na arena (poça e nuvem do equipamento). Entra no começo da lista: o perigo
+## mais novo vale primeiro onde dois se cobrem (água sobre lava apaga a lava ali).
+func adicionar_perigo(p: Perigo, pos: Vector3) -> void:
+	$Perigos.add_child(p)
+	p.global_position = Vector3(pos.x, 0.0, pos.z)
+	_perigos.insert(0, p)
+
+
+## Tira um perigo temporário da arena.
+func remover_perigo(p: Perigo) -> void:
+	if not is_instance_valid(p):
+		return
+	_perigos.erase(p)
+	p.queue_free()
+
+
 func obstaculo_em(pos: Vector3) -> Obstaculo:
 	for o in obstaculos():
 		if o.contem(pos):

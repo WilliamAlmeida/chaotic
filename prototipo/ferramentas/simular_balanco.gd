@@ -15,6 +15,10 @@ extends Node
 ##   --rotulo=nome      prefixo dos arquivos de saída (padrão "balanco")
 ##   --saida=pasta      pasta dos arquivos (padrão <repositório>/production/qa/balanco)
 ##   --sem-arquivo      só imprime as linhas "Luta:" (teste de integração)
+##   --equipamento=X    equipamento dos dois lados: um id de dados/equipamentos, ou "rodizio" (cada lado de cada
+##                      luta recebe um dos 8, escolhido pela semente; equipamento-multiuso.md). Padrão: sem equipamento
+##   --foco=id          só as lutas em que essa espécie está (as outras espécies continuam como oponentes)
+##   --sem-ativo        com --equipamento: só o passivo (o ativo de ambiente não sai), para medir o efeito do ativo
 ##   --parte=k/N        (interno) roda só a fatia k de N e grava as linhas cruas em --saida
 ##   --npc=a,b,c        modo escada (ia-de-duelista.md): o jogador-IA padrão (IA sem NPC no lado do jogador) contra
 ##                      cada NPC, como o jogador encontra a luta (Pasta.montar_config: Local sorteado entre o do
@@ -30,7 +34,8 @@ const CENA_SIMULADOR := "res://ferramentas/simular_balanco.tscn"
 const LOCAL_NEUTRO: StringName = &"central_da_rede"
 ## Teto de segurança por luta (s de jogo): 3 rounds de 90 s mais folga.
 const LIMITE_LUTA := 420.0
-const CAMPOS_LUTA: PackedStringArray = ["a", "b", "semente", "vencedor", "tempo", "rounds", "motivo", "local"]
+const CAMPOS_LUTA: PackedStringArray = ["a", "b", "semente", "vencedor", "tempo", "rounds", "motivo", "local", "eq_a",
+	"eq_b"]
 ## Modo escada: vencedor gravado quando o jogador vence (o outro é o id do NPC).
 const VENCEDOR_JOGADOR := "jogador"
 const CAMPOS_PODER: PackedStringArray = ["poder", "usuario", "assinatura", "slot", "usos", "acertos", "dano",
@@ -45,6 +50,9 @@ var _poderes: Dictionary = {}
 var _modo_npc := false
 var _jogador_id: StringName = &"fumarel"
 var _kit := "rede"
+## --equipamento ("" = sem equipamento) e --sem-ativo.
+var _modo_equipamento := ""
+var _sem_ativo := false
 
 
 func _ready() -> void:
@@ -60,6 +68,9 @@ func _ready() -> void:
 	var processos: int = int(op.get("processos", "1"))
 	var saida: String = String(op.get("saida", ProjectSettings.globalize_path("res://").path_join("../production/qa/balanco").simplify_path()))
 	var rotulo: String = String(op.get("rotulo", "balanco"))
+	# Antes do ramo paralelo: o processo que junta as partes também escreve o modo no relatório.
+	_modo_equipamento = String(op.get("equipamento", ""))
+	_sem_ativo = op.has("sem-ativo")
 	if processos > 1 and not op.has("parte"):
 		_rodar_em_paralelo(processos, saida, rotulo)
 		get_tree().quit()
@@ -69,6 +80,11 @@ func _ready() -> void:
 	if _modo_npc:
 		trabalhos = lista_de_lutas_npc(_npcs(String(op["npc"])), _jogador_id, int(op.get("sementes", "2")),
 			int(op.get("semente", "1")))
+	else:
+		var foco := String(op.get("foco", ""))
+		if foco != "":
+			trabalhos.assign(trabalhos.filter(func(t: Dictionary) -> bool:
+				return (t["a"] as MonstroDados).id == foco or (t["b"] as MonstroDados).id == foco))
 	var parte := 0
 	var partes := 1
 	if op.has("parte"):
@@ -140,21 +156,31 @@ static func config_contra_npc(npc: NpcDados, jogador: StringName, kit: String, s
 	return cfg
 
 
-## Lutador da simulação: atributos da espécie, deck sugerido, sem equipamento nem Cântico.
-static func config_lutador(m: MonstroDados) -> ConfigLutador:
+## Lutador da simulação: atributos da espécie, deck sugerido, sem Cântico; sem equipamento salvo com --equipamento.
+static func config_lutador(m: MonstroDados, equipamento: EquipamentoDados = null) -> ConfigLutador:
 	var cfg := ConfigLutador.new()
 	cfg.monstro = m
 	cfg.scan = ConfigLutador.scan_da_especie(m)
-	cfg.equipamento = null
+	cfg.equipamento = equipamento
 	cfg.cantico = null
 	cfg.deck = Dados.deck_sugerido(m)
 	return cfg
 
 
+## Equipamento de um lado da luta (--equipamento). "rodizio": escolhido pela semente e pelo lado (determinístico).
+static func equipamento_da_luta(modo: String, semente: int, lado: int) -> EquipamentoDados:
+	if modo == "":
+		return null
+	if modo == "rodizio":
+		var lista := Dados.catalogo.equipamentos
+		return lista[absi(("%d:%d" % [semente, lado]).hash()) % lista.size()]
+	return Dados.equipamentos.get(modo) as EquipamentoDados
+
+
 func _rodar_luta(a: MonstroDados, b: MonstroDados, semente: int) -> void:
 	var cfg := ConfigPartida.new()
-	cfg.jogador = config_lutador(a)
-	cfg.inimigo = config_lutador(b)
+	cfg.jogador = config_lutador(a, equipamento_da_luta(_modo_equipamento, semente, 0))
+	cfg.inimigo = config_lutador(b, equipamento_da_luta(_modo_equipamento, semente, 1))
 	cfg.local = Dados.local(LOCAL_NEUTRO)
 	cfg.semente = semente
 	cfg.simulacao = true
@@ -163,12 +189,26 @@ func _rodar_luta(a: MonstroDados, b: MonstroDados, semente: int) -> void:
 	var fim: Array[Dictionary] = []
 	batalha.terminou.connect(func(_vitoria: bool, detalhes: Dictionary) -> void: fim.append(detalhes))
 	add_child(batalha)
+	var ativos := [0, 0]
 	for l: Lutador in [batalha.jogador, batalha.inimigo]:
 		l.poder_usado.connect(_ao_usar.bind(l))
 		l.golpe_calculado.connect(_ao_golpe.bind(l))
+		l.uso_equipamento.habilitado = not _sem_ativo
+		var lado := 0 if l == batalha.jogador else 1
+		if l.equipamento != null:
+			# Linha "__ativo:<id>" (passa pelos CSVs crus como as outras): usos = vezes que o ativo saiu,
+			# acertos = lutas em que um lado levou esse equipamento.
+			var reg := _registro_ativo(l.equipamento)
+			reg["acertos"] = int(reg["acertos"]) + 1
+			l.equipamento_usado.connect(func(e: EquipamentoDados) -> void:
+				ativos[lado] += 1
+				var r := _registro_ativo(e)
+				r["usos"] = int(r["usos"]) + 1)
 	while fim.is_empty() and batalha.tempo_luta < LIMITE_LUTA:
 		await get_tree().physics_frame
 	var linha := {"a": a.id, "b": b.id, "semente": semente, "vencedor": "", "tempo": batalha.tempo_luta,
+		"eq_a": batalha.jogador.equipamento.id if batalha.jogador.equipamento else "",
+		"eq_b": batalha.inimigo.equipamento.id if batalha.inimigo.equipamento else "",
 		"rounds": "", "motivo": "limite"}
 	if not fim.is_empty():
 		linha["vencedor"] = fim[0]["vencedor"]
@@ -177,6 +217,9 @@ func _rodar_luta(a: MonstroDados, b: MonstroDados, semente: int) -> void:
 	_lutas.append(linha)
 	print("Luta: %s x %s (semente %d): vencedor %s em %.1fs, rounds %s, %s" % [a.id, b.id, semente,
 		linha["vencedor"], float(linha["tempo"]), linha["rounds"], linha["motivo"]])
+	if _modo_equipamento != "":
+		print("Ativos: %s (%s) %d, %s (%s) %d" % [a.id, batalha.jogador.equipamento.id, ativos[0], b.id,
+			batalha.inimigo.equipamento.id, ativos[1]])
 	remove_child(batalha)
 	batalha.queue_free()
 	await get_tree().process_frame
@@ -204,6 +247,14 @@ func _rodar_luta_npc(npc: NpcDados, semente: int) -> void:
 	remove_child(batalha)
 	batalha.queue_free()
 	await get_tree().process_frame
+
+
+func _registro_ativo(e: EquipamentoDados) -> Dictionary:
+	var chave := "__ativo:%s|_" % e.id
+	if not _poderes.has(chave):
+		_poderes[chave] = {"poder": "__ativo:" + e.id, "usuario": "_", "assinatura": 0, "slot": 0, "usos": 0,
+			"acertos": 0, "dano": 0.0, "condicao": 0, "recarga_soma": 0.0}
+	return _poderes[chave]
 
 
 func _registro(poder: PoderDados, l: Lutador) -> Dictionary:
@@ -300,7 +351,7 @@ func _ler_cru(prefixo: String) -> void:
 		if c.size() < CAMPOS_LUTA.size():
 			continue
 		_lutas.append({"a": c[0], "b": c[1], "semente": int(c[2]), "vencedor": c[3], "tempo": float(c[4]),
-			"rounds": c[5], "motivo": c[6], "local": c[7] if c.size() > 7 else ""})
+			"rounds": c[5], "motivo": c[6], "local": c[7], "eq_a": c[8], "eq_b": c[9]})
 	var fp := FileAccess.open(prefixo + "_poderes.csv", FileAccess.READ)
 	if fp == null:
 		return
@@ -435,7 +486,10 @@ func _gravar_relatorio(saida: String, rotulo: String) -> void:
 	var md := PackedStringArray()
 	md.append("# Simulação de balanceamento: %s" % rotulo)
 	md.append("")
-	md.append("%d lutas IA x IA (melhor de 3) na Central da Rede, deck sugerido, sem equipamento nem Cântico. " % _lutas.size()
+	var txt_equip := "sem equipamento"
+	if _modo_equipamento != "":
+		txt_equip = "equipamento %s%s" % [_modo_equipamento, " (só passivo)" if _sem_ativo else " (passivo e ativo)"]
+	md.append("%d lutas IA x IA (melhor de 3) na Central da Rede, deck sugerido, %s, sem Cântico. " % [_lutas.size(), txt_equip]
 		+ "Duração média %.1f s. Lutas sem vencedor (limite de tempo): %d." % [tempo_total / maxf(1.0, _lutas.size()), sem_vencedor])
 	md.append("")
 	md.append("## Taxa de vitória por espécie")
@@ -461,6 +515,8 @@ func _gravar_relatorio(saida: String, rotulo: String) -> void:
 	md.append("|---|---|---|---|---|---|---|---|")
 	var fontes: Dictionary = {}
 	for r: Dictionary in _poderes.values():
+		if String(r["poder"]).begins_with("__ativo:"):
+			continue
 		var u := String(r["usuario"])
 		if not fontes.has(u):
 			fontes[u] = [0.0, 0.0, 0.0, 0.0, 0.0]
@@ -533,7 +589,7 @@ func _gravar_relatorio(saida: String, rotulo: String) -> void:
 	var linhas_sig: Array[Dictionary] = []
 	var linhas_deck: Array[Dictionary] = []
 	for p: Dictionary in por_poder.values():
-		if p["poder"] == "__recebido":
+		if p["poder"] == "__recebido" or String(p["poder"]).begins_with("__ativo:"):
 			continue
 		if int(p["assinatura"]) == 1:
 			linhas_sig.append(p)
@@ -572,6 +628,19 @@ func _gravar_relatorio(saida: String, rotulo: String) -> void:
 			String(dados_p.origem) if dados_p else "—", dados_p.custo if dados_p else 0, usos, 100.0 * ac / maxf(1.0, usos),
 			float(p["dano"]) / maxf(1.0, usos), float(p["dano"]) / maxf(1.0, ac), cond_txt])
 		csv_pod.append(_csv_poder(p, dados_p, 0.0))
+	if _modo_equipamento != "":
+		md.append("")
+		md.append("## Ativos do equipamento")
+		md.append("")
+		md.append("| Equipamento | Ativo | Lados equipados | Usos | Usos por luta |")
+		md.append("|---|---|---|---|---|")
+		for r: Dictionary in _poderes.values():
+			if not String(r["poder"]).begins_with("__ativo:"):
+				continue
+			var id_e := String(r["poder"]).trim_prefix("__ativo:")
+			var e := Dados.equipamentos.get(id_e) as EquipamentoDados
+			md.append("| %s | %s | %d | %d | %.2f |" % [id_e, e.ativo_nome if e else "—", int(r["acertos"]), int(r["usos"]),
+				float(r["usos"]) / maxf(1.0, float(r["acertos"]))])
 	_gravar_texto(saida.path_join(rotulo + ".md"), "\n".join(md) + "\n")
 	_gravar_texto(saida.path_join(rotulo + "_confrontos.csv"), "\n".join(csv_conf) + "\n")
 	_gravar_texto(saida.path_join(rotulo + "_poderes.csv"), "\n".join(csv_pod) + "\n")
