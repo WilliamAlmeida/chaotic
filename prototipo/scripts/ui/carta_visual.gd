@@ -45,7 +45,11 @@ var dono: Lutador
 var alvo: Lutador
 ## Contexto do loadout: elementos do monstro escolhido.
 var elementos_dono: Array = []
-@export var interativa := false
+## Carta clicável e focável (mouse, teclado e controle: A/Enter na carta focada vale o clique).
+@export var interativa := false:
+	set(valor):
+		interativa = valor
+		_aplicar_interativa()
 ## Miniatura: desenha só a moldura e a arte, sem os textos da carta (Equipamento e Local nos slots da pasta).
 @export var miniatura := false
 
@@ -97,11 +101,19 @@ func em_hover() -> bool:
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP if interativa else Control.MOUSE_FILTER_IGNORE
+	_aplicar_interativa()
 	mouse_entered.connect(func(): _hover = true; queue_redraw())
 	mouse_exited.connect(func(): _hover = false; queue_redraw())
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+
+
+## Só a carta interativa recebe mouse e foco (o foco do controle anda por ela com setas/D-pad).
+func _aplicar_interativa() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if interativa else Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_ALL if interativa else Control.FOCUS_NONE
+	if not interativa and has_focus():
+		release_focus()
 
 
 func _gui_input(event: InputEvent) -> void:

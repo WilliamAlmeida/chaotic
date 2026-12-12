@@ -4,11 +4,14 @@ extends Regiao
 ## criaturas da cena base e põe UMA criatura da espécie escolhida à frente do Explorador. 1 e 2 forçam o poder 1
 ## ou 2 (com o anúncio normal de 0,6 s). O Scan funciona, mas a carta NÃO entra na coleção. O log (L) mostra
 ## estados, estímulos, poderes e o Scan, e é gravado em AjustesFluxo.caminho_log_treino.
+## No controle, RB (ação treino_menu, que não colide com os botões do mundo; M no teclado) abre o MenuBestiario
+## com as mesmas ações (forçar 1/2 e log), navegável com D-pad, A e B.
 
 const CENA_CRIATURA := preload("res://cenas/mundo/criatura.tscn")
 ## Distância (m) da criatura à frente do ponto de início, e raio do passeio dela.
 const DISTANCIA_CRIATURA := 9.0
 const RAIO_PASSEIO := 3.0
+const CENA_MENU := preload("res://cenas/ui/menu_bestiario.tscn")
 
 ## Espécie mostrada (de preparar(); sem ela, a 1ª com poderes-assinatura).
 var especie: MonstroDados
@@ -18,6 +21,10 @@ var painel: PainelLog
 ## Caminho do log ("-" = AjustesFluxo.caminho_log_treino; "" = não grava, nos testes).
 var caminho_log := "-"
 var tempo := 0.0
+
+var _menu: MenuBestiario
+var _dicas: Label
+var _mouse_antes := Input.MOUSE_MODE_VISIBLE
 
 
 ## Chamado pelo Fluxo antes do add_child. ctx: {"treino": true, "especie": id}.
@@ -56,7 +63,53 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				painel.alternar()
 				return
+	if Entrada.em(Entrada.Contexto.EXPLORACAO) and event.is_action_pressed(&"treino_menu"):
+		get_viewport().set_input_as_handled()
+		abrir_menu()
+		return
 	super._unhandled_input(event)
+
+
+## Abre o menu do treino (controle): camada do Fluxo quando há moldura; sem ela (ferramentas e testes), na
+## CamadaTreino. O contexto vai para Interface (o Explorador para) até fechar. Devolve o menu (o mesmo se já aberto).
+func abrir_menu() -> MenuBestiario:
+	if is_instance_valid(_menu):
+		return _menu
+	_mouse_antes = Input.mouse_mode
+	if Fluxo.cena() == self:
+		_menu = Fluxo.abrir_camada(CENA_MENU) as MenuBestiario
+	else:
+		_menu = CENA_MENU.instantiate() as MenuBestiario
+		$CamadaTreino.add_child(_menu)
+		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var nomes: Array[String] = []
+	for p: PoderDados in criatura.executor.assinaturas():
+		nomes.append(p.nome)
+	_menu.mostrar(nomes)
+	_menu.forcar_pedido.connect(func(i: int) -> void: forcar_poder(i))
+	_menu.log_pedido.connect(painel.alternar)
+	_menu.fechar_pedido.connect(fechar_menu)
+	return _menu
+
+
+## Fecha o menu do treino e devolve o contexto de Exploração.
+func fechar_menu() -> void:
+	if not is_instance_valid(_menu):
+		return
+	var menu := _menu
+	_menu = null
+	if menu.get_parent() != $CamadaTreino:
+		Fluxo.fechar_camada(menu)
+	else:
+		menu.queue_free()
+		Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
+	Input.mouse_mode = _mouse_antes
+
+
+## Menu do treino aberto agora (ou null).
+func menu_aberto() -> MenuBestiario:
+	return _menu if is_instance_valid(_menu) else null
 
 
 ## Força o poder `indice` (0 ou 1) da criatura: se estiver em recarga, a recarga é zerada antes. O anúncio de
@@ -153,7 +206,9 @@ func _montar_interface() -> void:
 	barra.offset_bottom = 244.0
 	camada.add_child(barra)
 	var dicas := Label.new()
-	dicas.text = "BESTIÁRIO · %s   L log · Esc pausa" % especie.nome
+	_dicas = dicas
+	_atualizar_dicas()
+	Entrada.dispositivo_mudou.connect(_ao_dispositivo_treino)
 	dicas.add_theme_font_size_override(&"font_size", 22)
 	dicas.add_theme_color_override(&"font_color", Color("#ffe3a0"))
 	dicas.add_theme_color_override(&"font_outline_color", Color.BLACK)
@@ -173,6 +228,20 @@ func _montar_interface() -> void:
 	log_combate.linha_adicionada.connect(painel.adicionar)
 	painel.definir_caminho(log_combate.abrir_arquivo(aj.caminho_log_treino if caminho_log == "-" else caminho_log)
 		if caminho_log != "" else "")
+
+
+func _ao_dispositivo_treino(_tipo: StringName) -> void:
+	_atualizar_dicas()
+
+
+## Dicas do topo conforme o dispositivo: no controle, o RB que abre o menu do treino.
+func _atualizar_dicas() -> void:
+	if _dicas == null or especie == null:
+		return
+	if Entrada.dispositivo == Entrada.CONTROLE:
+		_dicas.text = "BESTIÁRIO · %s   RB habilidades e log · Start pausa" % especie.nome
+	else:
+		_dicas.text = "BESTIÁRIO · %s   1/2 habilidades · L log · M menu · Esc pausa" % especie.nome
 
 
 func _ligar_log() -> void:

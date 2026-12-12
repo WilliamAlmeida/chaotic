@@ -265,11 +265,24 @@ func _montar_grades(foco_id: StringName = &"") -> void:
 			%Voltar.grab_focus()
 
 
-## Liga a ordem do foco (setas/D-pad) entre as três colunas, sem saltos: time à esquerda (monstro em cima dos
-## slots), grades no centro (deck, chips do filtro, disponíveis) e ações à direita. Nas bordas o foco fica onde está.
+## Espaços vazios da grade do deck, na ordem da tela.
+func espacos_vazios() -> Array[EspacoVazioDeck]:
+	var lista: Array[EspacoVazioDeck] = []
+	for filho in %BlocoDeck.get_children():
+		if filho is EspacoVazioDeck and not filho.is_queued_for_deletion():
+			lista.append(filho)
+	return lista
+
+
+## Liga a ordem do foco (setas/D-pad) entre as três colunas, sem saltos: time à esquerda (monstro, a tira de
+## miniaturas quando há mais de uma carta, e os slots), grades no centro (deck com os espaços vazios, chips do
+## filtro, disponíveis) e ações à direita. Nas bordas o foco fica onde está.
 func _ligar_foco() -> void:
-	var deck := fichas_deck()
-	var livres := fichas_disponiveis()
+	var deck: Array[Control] = []
+	deck.append_array(fichas_deck())
+	deck.append_array(espacos_vazios())
+	var livres: Array[Control] = []
+	livres.append_array(fichas_disponiveis())
 	var chips := _filtro.botoes()
 	var chip: Control = _filtro.botao_ativo()
 	var centro_alto: Control = chip
@@ -287,9 +300,15 @@ func _ligar_foco() -> void:
 	if _cantico:
 		slots.append(_slots[&"cantico"])
 	slots.append(_slots[&"local"])
-	_vizinhos(_monstro, null, null, centro_alto, slots[0])
+	var tira: TiraScans = _monstro.tira()
+	var abaixo_monstro: Control = _monstro
+	if tira.visible and _monstro.tem_carta():
+		# A tira troca a carta com esquerda/direita: os vizinhos dela são só em cima e embaixo.
+		_vizinhos(tira, null, _monstro, null, slots[0])
+		abaixo_monstro = tira
+	_vizinhos(_monstro, null, null, centro_alto, abaixo_monstro if abaixo_monstro != _monstro else slots[0])
 	for i in slots.size():
-		_vizinhos(slots[i], slots[i - 1] if i > 0 else null, _monstro,
+		_vizinhos(slots[i], slots[i - 1] if i > 0 else null, abaixo_monstro,
 			slots[i + 1] if i + 1 < slots.size() else centro_baixo, null)
 	# Centro: deck, chips do filtro e disponíveis.
 	_ligar_grade(deck, _monstro, null, chip, %Sugerir)
@@ -308,7 +327,7 @@ func _ligar_foco() -> void:
 
 
 ## Vizinhos de foco de uma grade de duas colunas; fora dela, `esquerda`, `cima`, `baixo` e `direita`.
-func _ligar_grade(fichas: Array[FichaDeck], esquerda: Control, cima: Control, baixo: Control, direita: Control) -> void:
+func _ligar_grade(fichas: Array[Control], esquerda: Control, cima: Control, baixo: Control, direita: Control) -> void:
 	var n := fichas.size()
 	for i in n:
 		var primeira_coluna := i % 2 == 0
@@ -426,7 +445,7 @@ func _detalhar_item(item: Control) -> void:
 	var ficha := item as FichaDeck
 	if ficha != null and ficha.poder != null:
 		_detalhe.mostrar_poder(ficha.poder, ficha.no_deck, ficha.elementos_dono, _recarga(ficha.poder), _cantico)
-	elif item == _monstro and _monstro.tem_carta():
+	elif (item == _monstro or item == _monstro.tira()) and _monstro.tem_carta():
 		_detalhe.mostrar_monstro(estado.monstro_dados(), estado.montagem.scan, estado.equipamento_dados(),
 			estado.elementos_time())
 	elif item == _slots[&"equipamento"] and estado.equipamento_dados() != null:

@@ -132,8 +132,12 @@ func _montar() -> void:
 		coluna.add_child(b)
 		_botoes.append(b)
 	for i: int in _botoes.size():
-		_botoes[i].focus_neighbor_top = _botoes[(i - 1 + _botoes.size()) % _botoes.size()].get_path()
-		_botoes[i].focus_neighbor_bottom = _botoes[(i + 1) % _botoes.size()].get_path()
+		# Caminho relativo: vale também quando mostrar() monta a camada antes de ela entrar na árvore.
+		var b := _botoes[i]
+		b.focus_neighbor_top = b.get_path_to(_botoes[(i - 1 + _botoes.size()) % _botoes.size()])
+		b.focus_neighbor_bottom = b.get_path_to(_botoes[(i + 1) % _botoes.size()])
+		b.focus_neighbor_left = b.get_path_to(b)
+		b.focus_neighbor_right = b.get_path_to(b)
 
 
 func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
