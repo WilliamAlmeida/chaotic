@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## Composição: Modelo (cena da espécie) + CerebroCriatura + NavigationAgent3D + ExecutorPoder (perfil CRIATURA) +
 ## Aviso (telégrafo legível do anúncio). Não decide nada no próprio _process: o CerebroCriatura decide no tick do
 ## AgendadorIA e a criatura só segue o caminho no _physics_process. Comportamento por dados (MonstroDados), sem
-## script por espécie. Marco A: estado normal fixo, sem Percepção e sem ataque ao Explorador.
+## script por espécie. Percepção (PercepcaoCriatura + MedidorAlerta) ligada pela raiz da Região em ligar_percepcao();
+## em Alerta o cérebro age pelo temperamento e a criatura golpeia o explorador (ia-de-criatura.md, regras 10–12).
 
 ## Emitido no início do anúncio de um poder (o Scan conta a partir daqui, A3).
 signal poder_anunciado(poder: PoderDados, criatura: Criatura)
@@ -12,8 +13,14 @@ signal poder_anunciado(poder: PoderDados, criatura: Criatura)
 signal estimulo_recebido(criatura: Criatura, tipo: StringName, faixa: StringName)
 ## A criatura vai usar um poder em `segundos` (a HUD mostra o indicador).
 signal preparando_poder(criatura: Criatura, segundos: float)
-## Marco B (Arisca fora de cena).
+## A Arisca em fuga passou de 30 m e saiu de cena (A5): o Scan zera o progresso dela.
 signal saiu_de_cena(criatura: Criatura)
+## Voltou ao ponto de origem depois de tempo_fora_de_cena.
+signal voltou_a_cena(criatura: Criatura)
+## A faixa do medidor de alerta mudou (RegrasPercepcao.CALMA / DESCONFIADA / ALERTA / PROCURANDO).
+signal percepcao_mudou(criatura: Criatura, estado: StringName)
+## Um golpe saiu contra o explorador (aceito = tirou Fôlego; recusado na janela de 1,0 s).
+signal golpeou(criatura: Criatura, dano: float, aceito: bool)
 ## O estado do momento mudou (&"normal" <-> &"auge") numa virada de período ou de clima (R11).
 signal estado_mudou(criatura: Criatura, estado: StringName)
 
@@ -39,6 +46,17 @@ var relogio: Object
 var regiao_clima: StringName = &""
 ## Estado do momento calculado na última virada (R11).
 var estado_atual: StringName = RegrasCriatura.NORMAL
+## Sentidos sobre o explorador (null sem explorador: Região sem percepção, testes de rotina).
+var percepcao: PercepcaoCriatura
+## Fora de cena (Arisca que fugiu para longe, A5): invisível, sem colisão e sem decisão até voltar.
+var fora_de_cena := false
+## Velocidade pedida pelo cérebro (m/s); <= 0 usa a de rotina.
+var velocidade := 0.0
+
+var _fora_restante := 0.0
+var _camada_colisao := 0
+## Habilidade usada como ataque contra o explorador: quando executa, acerta se ele estiver no efeito.
+var _poder_ataque: PoderDados
 
 var _parado := true
 var _clipe_t := 0.0
@@ -62,6 +80,8 @@ var _indice_caminho := 0
 func _ready() -> void:
 	collision_layer = Camadas.CRIATURAS
 	collision_mask = Camadas.TERRENO | Camadas.OBSTACULOS | Camadas.ATORES
+	_camada_colisao = collision_layer
+	set_process(false)
 	agente.avoidance_enabled = false
 	agente.path_changed.connect(func() -> void: _indice_caminho = 0)
 	aviso.visible = false
@@ -78,6 +98,9 @@ func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector
 	ajustes = p_ajustes
 	origem = p_origem
 	ferida = false
+	fora_de_cena = false
+	velocidade = 0.0
+	_poder_ataque = null
 	global_position = origem
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
@@ -101,6 +124,84 @@ func configurar(p_especie: MonstroDados, p_origem: Vector3, pontos: PackedVector
 	recalcular_estado()
 	if agendador:
 		agendador.registrar(self)
+
+
+## Liga os sentidos ao explorador (a raiz da Região chama depois de configurar). alvo null desliga.
+func ligar_percepcao(alvo: Node3D, aj: AjustesPercepcao = null) -> void:
+	if alvo == null:
+		percepcao = null
+		cerebro.percepcao = null
+		return
+	percepcao = PercepcaoCriatura.new(self, alvo, aj)
+	cerebro.percepcao = percepcao
+	percepcao.medidor.estado_mudou.connect(func(novo: StringName, _antes: StringName) -> void:
+		percepcao_mudou.emit(self, novo))
+
+
+## Faixa da percepção agora (CALMA sem percepção).
+func estado_percepcao() -> StringName:
+	return percepcao.estado() if percepcao != null else RegrasPercepcao.CALMA
+
+
+## Golpe corpo a corpo (leve) no explorador; × 1,2 no auge (regra 12). Devolve true se foi aceito.
+func golpear(classe: float) -> bool:
+	if percepcao == null or not is_instance_valid(percepcao.alvo) or not percepcao.alvo.has_method(&"receber_golpe"):
+		return false
+	var dano := RegrasCriatura.dano_ataque(classe, cerebro.auge, ajustes)
+	var aceito: bool = percepcao.alvo.call(&"receber_golpe", dano, global_position)
+	_clipe = "basico" # o modelo toca "atacar"
+	_clipe_t = duracao_clipe_poder
+	golpeou.emit(self, dano, aceito)
+	return aceito
+
+
+## Usa uma habilidade contra o explorador (Territorial): mira onde ele está; ao executar, acerta se ele ainda estiver
+## no efeito (médio/pesado pelo custo). O anúncio de 0,6 s é a janela para desviar.
+func atacar_com(poder: PoderDados, mira: Vector3) -> void:
+	_poder_ataque = poder
+	executor.usar(poder, mira)
+
+
+## Sai de cena (Arisca em fuga passou de 30 m, A5): some, sem colisão e sem decisão; volta à origem depois de
+## tempo_fora_de_cena.
+func sair_de_cena() -> void:
+	if fora_de_cena:
+		return
+	fora_de_cena = true
+	parar()
+	velocity = Vector3.ZERO
+	visible = false
+	collision_layer = 0
+	_fora_restante = ajustes.tempo_fora_de_cena
+	set_process(true)
+	if percepcao != null:
+		percepcao.medidor.zerar()
+	saiu_de_cena.emit(self)
+
+
+## Volta ao ponto de origem, em Rotina e com o medidor zerado.
+func voltar_a_cena() -> void:
+	fora_de_cena = false
+	set_process(false)
+	visible = true
+	collision_layer = _camada_colisao
+	global_position = origem
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	velocidade = 0.0
+	if percepcao != null:
+		percepcao.medidor.zerar()
+	cerebro.voltar_a_rotina()
+	voltou_a_cena.emit(self)
+
+
+func _process(delta: float) -> void:
+	if not fora_de_cena:
+		set_process(false)
+		return
+	_fora_restante -= delta
+	if _fora_restante <= 0.0:
+		voltar_a_cena()
 
 
 ## O AgendadorIA liga e desliga a criatura conforme a distância ao jogador. Desligada, fica parada onde está
@@ -185,7 +286,7 @@ func chegou() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if ajustes == null:
+	if ajustes == null or fora_de_cena:
 		return
 	var h := Vector3.ZERO
 	var prox := global_position
@@ -194,7 +295,7 @@ func _physics_process(delta: float) -> void:
 		var d := prox - global_position
 		d.y = 0.0
 		if d.length() > 0.05:
-			h = d.normalized() * ajustes.velocidade_rotina
+			h = d.normalized() * (velocidade if velocidade > 0.0 else ajustes.velocidade_rotina)
 	velocity.x = h.x
 	velocity.z = h.z
 	if especie.voa:
@@ -320,11 +421,25 @@ func _ao_preparar_poder(segundos: float) -> void:
 	preparando_poder.emit(self, segundos)
 
 
-func _ao_executar(_poder: PoderDados, _ator: Node3D, _ponto: Vector3) -> void:
+func _ao_executar(poder: PoderDados, _ator: Node3D, ponto: Vector3) -> void:
 	aviso.visible = false
 	_clipe_t = duracao_clipe_poder
+	if poder != _poder_ataque:
+		return
+	_poder_ataque = null
+	if percepcao == null or not is_instance_valid(percepcao.alvo) or not percepcao.alvo.has_method(&"receber_golpe"):
+		return
+	var p := percepcao.alvo.global_position
+	var raio := maxf(poder.raio(), 1.0) + ajustes.folga_acerto_habilidade
+	if Vector2(p.x - ponto.x, p.z - ponto.z).length() > raio:
+		return
+	var dano := RegrasCriatura.dano_ataque(RegrasCriatura.dano_habilidade(poder.custo, ajustes), cerebro.auge, ajustes)
+	var aceito: bool = percepcao.alvo.call(&"receber_golpe", dano, global_position)
+	golpeou.emit(self, dano, aceito)
 
 
-func _ao_interromper(_poder: PoderDados, _ator: Node3D) -> void:
+func _ao_interromper(poder: PoderDados, _ator: Node3D) -> void:
 	aviso.visible = false
+	if poder == _poder_ataque:
+		_poder_ataque = null
 	_clipe = ""

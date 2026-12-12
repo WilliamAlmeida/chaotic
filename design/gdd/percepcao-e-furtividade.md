@@ -243,3 +243,7 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 | Valores de visão (20 m, 60/s) e audição (12 pontos) por espécie | GDD de IA de criatura / playtest | Antes do protótipo do scan |
 | Ícone visível a 30 m é generoso demais? | Playtest | MVP |
 | O chamado de alerta deveria afetar outras espécies (predador/presa)? | William | Vertical Slice |
+| ~~Valores por espécie no MVP?~~ **Decidido pelo Claude, 2026-12-12**: todas as espécies usam os padrões do GDD (visão 20 m, 60/s, 12 pontos de ruído) em `dados/ajustes/percepcao.tres`; campos por espécie entram quando o playtest pedir | — | — |
+| ~~Quanto enche a proximidade (regra 5)?~~ **Decidido pelo Claude, 2026-12-12**: como a visão a distância zero, `taxa_visao × f_postura` por segundo (sem o fator de auge) | — | — |
+| ~~Onde o explorador fica escondido no MVP?~~ **Decidido pelo Claude, 2026-12-12**: só agachado no **capim alto** (as moitas `MoitaCapim` do cenário). O cenário ainda não tem zonas de névoa densa nem de sombra de caverna: o clima névoa só reduz a visão (`f_clima`). Capim em chamas/queimado e névoa aberta (R13) entram junto com o fogo e os ecos no mundo; hoje só o arremesso da pedra revela por 1 s | — | Vertical Slice |
+| ~~Arisca a 30 m: soltar o Alerta (regra 7) ou sair de cena (IA, A5)?~~ **Decidido pelo Claude, 2026-12-12**: a Arisca em fuga que chega a 30 m sai de cena **antes** de a Percepção soltar o Alerta pela mesma distância | — | — |

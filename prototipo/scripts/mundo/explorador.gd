@@ -1,11 +1,19 @@
 class_name Explorador
 extends CharacterBody3D
-## Explorador do mundo (movimento-do-explorador.md; Marco A: andar, correr, pular e mirar; ADR-0007).
-## Movido por move_and_slide() no _physics_process. O comando do quadro (direção, correr, mirar, pulo) é escrito
-## pelo ControleExplorador (filho), que só roda no contexto EXPLORACAO; sem comando, o explorador para.
+## Explorador do mundo (movimento-do-explorador.md; ADR-0007): andar, correr, agachar, pular e mirar; ruído por
+## passo e Fôlego (golpes das criaturas, janela de 1,0 s, regeneração; derrota em 0).
+## Movido por move_and_slide() no _physics_process. O comando do quadro (direção, correr, mirar, agachar, pulo) é
+## escrito pelo ControleExplorador (filho), que só roda no contexto EXPLORACAO; sem comando, o explorador para.
+## Publica o ruído (posição e raio) a cada passo, pulo e aterrissagem; quem ouve é a Percepção (regra 5).
 
-## Emitido ao sair do chão num pulo (ruído pontual, Marco B).
+## Emitido ao sair do chão num pulo.
 signal pulou()
+## Um evento de ruído: posição e raio (m) publicados para a Percepção (movimento-do-explorador.md, regra 5).
+signal ruido(posicao: Vector3, raio: float)
+## Um golpe foi aceito: dano ao Fôlego e de onde veio.
+signal golpeado(dano: float, origem: Vector3)
+## Fôlego chegou a 0 (regra 10). A raiz da Região processa a derrota.
+signal derrotado()
 
 ## Escala do pivô da câmera (o explorador usa 1).
 var escala := 1.0
@@ -15,14 +23,24 @@ var correr := false
 ## Corrida alternada (Shift / L3 liga e desliga; playtest do Marco A). O ControleExplorador escreve; a HUD lê.
 var corrida_ligada := false
 var mirando := false
+## Agachado (alterna com C / B; regra 1). Pular levanta.
+var agachado := false
 var pulo_pedido := false
 ## Giro da câmera; o movimento é relativo a ela.
 var yaw_camera := 0.0
 ## Ritmo calculado no último quadro de física.
 var ritmo: RegrasMovimento.Ritmo = RegrasMovimento.Ritmo.PARADO
 var ajustes: AjustesExploracao
+## Fôlego (regras 9 e 10).
+var folego: Folego
+## Moitas de capim alto da Região: Vector4(x, y, z, raio). A raiz injeta (Percepção, regra 3).
+var zonas_capim: Array[Vector4] = []
 
 var _travado := 0.0
+var _revelado := 0.0
+var _empurrado := 0.0
+var _ate_passo := 0.0
+var _no_chao := true
 
 @onready var _malha: Node3D = $Malha
 
@@ -32,6 +50,50 @@ func _ready() -> void:
 	collision_layer = Camadas.ATORES
 	collision_mask = Camadas.TERRENO | Camadas.OBSTACULOS | Camadas.CRIATURAS
 	floor_max_angle = deg_to_rad(ajustes.rampa_max_graus)
+	folego = Folego.new(ajustes)
+	folego.esgotado.connect(func() -> void: derrotado.emit())
+
+
+## Alterna agachado (regra 1).
+func alternar_agachar() -> void:
+	agachado = not agachado
+
+
+## Dentro de capim alto (zonas_capim)?
+func no_capim() -> bool:
+	return RegrasPercepcao.dentro_de_capim(global_position, zonas_capim)
+
+
+## Escondido (Percepção, regra 3): agachado no capim alto e não revelado por um arremesso ou eco.
+func escondido() -> bool:
+	return RegrasPercepcao.escondido(agachado, no_capim(), _revelado > 0.0)
+
+
+## Usar um eco ou arremessar algo revela por `segundos` (Percepção, regra 3).
+func revelar(segundos: float) -> void:
+	_revelado = maxf(_revelado, segundos)
+
+
+## true sem comando de movimento (a Percepção não sente o escondido parado, regra 5).
+func parado() -> bool:
+	return ritmo == RegrasMovimento.Ritmo.PARADO
+
+
+## Golpe de uma criatura (ia-de-criatura.md, regra 12): tira Fôlego e empurra para longe de `origem`. Recusado na
+## janela de 1,0 s (A5). Devolve true se foi aceito.
+func receber_golpe(dano: float, origem: Vector3) -> bool:
+	if folego == null or not folego.golpe(dano):
+		return false
+	var fora := global_position - origem
+	fora.y = 0.0
+	if fora.length() < 0.01:
+		fora = global_basis.z
+	fora = fora.normalized() * ajustes.empurrao_golpe
+	velocity.x = fora.x
+	velocity.z = fora.z
+	_empurrado = ajustes.tempo_empurrao
+	golpeado.emit(dano, origem)
+	return true
 
 
 ## Zera o comando (contexto fora da Exploração).
@@ -86,29 +148,40 @@ func teleportar(t: Transform3D) -> void:
 	rotation = Vector3(0, t.basis.get_euler().y, 0)
 	velocity = Vector3.ZERO
 	zerar_comando()
+	agachado = false
+	_empurrado = 0.0
+	_revelado = 0.0
 	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
 	_travado = maxf(0.0, _travado - delta)
-	var comando: Vector2 = Vector2.ZERO if _travado > 0.0 else direcao
+	_revelado = maxf(0.0, _revelado - delta)
+	_empurrado = maxf(0.0, _empurrado - delta)
+	if folego != null:
+		folego.passo(delta)
+	var comando: Vector2 = Vector2.ZERO if _travado > 0.0 or _empurrado > 0.0 else direcao
 	var intensidade := comando.length()
-	ritmo = RegrasMovimento.ritmo(intensidade, correr, mirando)
+	ritmo = RegrasMovimento.ritmo(intensidade, correr, mirando, agachado)
 	var v := RegrasMovimento.velocidade_alvo(ritmo, intensidade, mirando, ajustes)
 	var dir3 := RegrasMovimento.direcao_mundo(comando, yaw_camera)
 	var plano := Vector2(dir3.x, dir3.z)
 	var alvo := plano.normalized() * v if plano.length() > 0.0 else Vector2.ZERO
-	var h := RegrasMovimento.acelerar(Vector2(velocity.x, velocity.z), alvo, delta, ajustes.aceleracao,
-			ajustes.desaceleracao)
-	velocity.x = h.x
-	velocity.z = h.y
+	if _empurrado <= 0.0:
+		var h := RegrasMovimento.acelerar(Vector2(velocity.x, velocity.z), alvo, delta, ajustes.aceleracao,
+				ajustes.desaceleracao)
+		velocity.x = h.x
+		velocity.z = h.y
 	if is_on_floor() and pulo_pedido:
 		velocity.y = RegrasMovimento.velocidade_pulo(ajustes.altura_pulo, ajustes.gravidade)
+		agachado = false
 		pulou.emit()
+		ruido.emit(global_position, ajustes.raio_ruido_base * ajustes.nivel_pulo)
 	else:
 		velocity.y = maxf(velocity.y - ajustes.gravidade * delta, -ajustes.velocidade_queda_max)
 	pulo_pedido = false
 	move_and_slide()
+	_publicar_ruido(delta)
 
 	# Mirando fica de frente para a mira e anda de lado (regra 3); senão vira para onde anda.
 	var peso := 1.0 - exp(-ajustes.k_giro * delta)
@@ -116,3 +189,18 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, yaw_camera, peso)
 	elif plano.length() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir3.x, -dir3.z), peso)
+
+
+## Um evento de ruído por passo (cadência do ritmo) e um pontual ao aterrissar (movimento-do-explorador.md, regra 5).
+func _publicar_ruido(delta: float) -> void:
+	var no_chao := is_on_floor()
+	if no_chao and not _no_chao:
+		ruido.emit(global_position, ajustes.raio_ruido_base * ajustes.nivel_aterrissagem)
+	_no_chao = no_chao
+	if not no_chao or ritmo == RegrasMovimento.Ritmo.PARADO:
+		_ate_passo = 0.0
+		return
+	_ate_passo -= delta
+	if _ate_passo <= 0.0:
+		_ate_passo += RegrasMovimento.intervalo_passo(ritmo, ajustes)
+		ruido.emit(global_position, RegrasMovimento.raio_ruido(ritmo, ajustes))

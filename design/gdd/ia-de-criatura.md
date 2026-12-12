@@ -301,3 +301,7 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 | ~~Intervalo espontâneo~~ — resolvido pelo protótipo: 20–35 s | — | — |
 | Brigas visíveis entre criaturas (fonte de ferida) | William | Vertical Slice |
 | A "rotina simplificada" acima de 12 criaturas é perceptível? | Perf / playtest | Vertical Slice |
+| ~~Velocidade em Alerta e investigando?~~ **Decidido pelo Claude, 2026-12-12**: 5,0 m/s em Alerta (fugir, perseguir, seguir), entre o andar (3,5) e o correr (6,0) do explorador: correndo ele escapa, andando não; Desconfiada anda a 1,2 m/s até a direção percebida | — | — |
+| ~~Como a Territorial ataca com habilidade?~~ **Decidido pelo Claude, 2026-12-12**: com o explorador a até 8 m e uma habilidade pronta, ela a usa mirando onde ele está; no fim do anúncio (0,6 s) acerta se ele ainda estiver no raio do efeito + 0,8 m (médio 30 / pesado 50 pelo custo). Mais perto que o alcance do corpo (1,6 m × escala), golpe leve a cada 1,5 s | — | — |
+| ~~Curiosa provocada em Alerta?~~ **Decidido pelo Claude, 2026-12-12**: um impacto_direto numa Curiosa em Alerta a faz atacar (golpe leve) até sair do Alerta; em Alerta os estímulos só contam para a habituação | — | — |
+| Sono por período (regra 4), Arisca encurralada e habilidade de movimento na fuga ainda não entraram: o sono deixaria as espécies noturnas paradas de dia na rotina; a Percepção já aplica visão desligada e audição × 0,5 se a camada Dormindo for ligada | Programação | Vertical Slice |

@@ -9,6 +9,10 @@ extends Control
 ## no topo, com os pontos cardeais, os Nós (e a distância) e a criatura marcada; dos lados da bússola, o período (com
 ## o anel do tempo até a virada) e o clima da região atual; sob a criatura marcada, os favoritos dela com o que vale
 ## agora (tempo-e-clima.md, UI Requirements).
+## Percepção e risco (percepcao-e-furtividade.md e hud-exploracao.md, regra 1): o ícone ?/! sobre cada criatura
+## Desconfiada / Alerta a até 30 m (o "?" amarelo enche como um anel; o "!" é vermelho), setas na borda para as que
+## estão fora da tela (até 4, as mais perto), a barra de Fôlego embaixo (só abaixo de 100), a postura/ruído no canto
+## inferior esquerdo (agachado / andando / correndo + "escondido") e a dica "Ela te viu!" ao entrar em Alerta.
 
 const VERDE := Color(0.4, 1.0, 0.55)
 const AMARELO := Color(1.0, 0.86, 0.3)
@@ -57,6 +61,20 @@ var _regiao_t := 99.0
 @export var faixa_saida := 0.7
 @export var faixa_altura := 0.7
 
+## Percepção: explorador (postura, Fôlego), criaturas com sentidos e os ajustes (alcance do ícone, setas).
+var _explorador: Explorador
+var _sentidos: Array[Criatura] = []
+var _aj_percepcao: AjustesPercepcao
+var _dano_t := 99.0
+## Barra de Fôlego: largura e altura (px) e distância da borda de baixo (px).
+@export var largura_folego := 360.0
+@export var altura_folego := 14.0
+@export var base_folego := 64.0
+## Margem dos elementos de canto (px; hud-exploracao.md: 32) e quanto a postura sobe para não cobrir a ajuda de
+## controles do canto inferior esquerdo (px).
+@export var margem_canto := 32.0
+@export var subida_postura := 64.0
+
 ## Relógio do mundo (período, clima e tempo até a virada) e a função que diz a região atual; null = sem tempo.
 var _relogio_mundo: Object
 var _regiao_agora: Callable = Callable()
@@ -97,6 +115,65 @@ func ligar(camera: CameraOrbita, scan: Scan, criaturas: Array[Criatura], duracao
 		c.estimulo_recebido.connect(_ao_estimulo)
 		c.preparando_poder.connect(_ao_preparar)
 		c.poder_anunciado.connect(_ao_anunciar)
+
+
+## Liga a percepção: ícones ?/! e setas das criaturas, Fôlego e postura do explorador (a raiz da Região chama).
+func ligar_percepcao(explorador: Explorador, criaturas: Array[Criatura], aj: AjustesPercepcao) -> void:
+	_explorador = explorador
+	_sentidos = criaturas.duplicate()
+	_aj_percepcao = aj
+	if not explorador.golpeado.is_connected(_ao_golpe):
+		explorador.golpeado.connect(_ao_golpe)
+	for c: Criatura in _sentidos:
+		if not c.percepcao_mudou.is_connected(_ao_mudar_percepcao):
+			c.percepcao_mudou.connect(_ao_mudar_percepcao)
+			c.saiu_de_cena.connect(_ao_sair_de_cena)
+
+
+## Ícone sobre a criatura agora: &"?" (Desconfiada / Procurando), &"!" (Alerta) ou &"" (Calma, fora de cena ou
+## além de alcance_icone).
+func icone_de(c: Criatura) -> StringName:
+	if not is_instance_valid(c) or c.percepcao == null or c.fora_de_cena or _aj_percepcao == null:
+		return &""
+	if _explorador != null and c.global_position.distance_to(_explorador.global_position) > _aj_percepcao.alcance_icone:
+		return &""
+	match c.estado_percepcao():
+		RegrasPercepcao.ALERTA:
+			return &"!"
+		RegrasPercepcao.DESCONFIADA, RegrasPercepcao.PROCURANDO:
+			return &"?"
+	return &""
+
+
+## true se a barra de Fôlego aparece (só abaixo do máximo; hud-exploracao.md AC 1).
+func barra_folego_visivel() -> bool:
+	return _explorador != null and _explorador.folego != null and _explorador.folego.valor < _explorador.folego.ajustes.folego_max
+
+
+## Texto da postura/ruído no canto ("AGACHADO · escondido", "CORRENDO"...).
+func texto_postura() -> String:
+	if _explorador == null:
+		return ""
+	var t := "PARADO"
+	match _explorador.ritmo:
+		RegrasMovimento.Ritmo.AGACHADO:
+			t = "AGACHADO"
+		RegrasMovimento.Ritmo.ANDAR:
+			t = "ANDANDO"
+		RegrasMovimento.Ritmo.CORRER:
+			t = "CORRENDO"
+		_:
+			t = "AGACHADO" if _explorador.agachado else "PARADO"
+	if _explorador.escondido():
+		t += "  ·  escondido"
+	return t
+
+
+## Aviso da derrota (antes da troca de cena).
+func mostrar_derrota() -> void:
+	mostrar_aviso("SEM FÔLEGO", VERMELHO, 64, Vector2(0.5, 0.4), 2.0)
+	mostrar_aviso("de volta ao último Portal", CINZA, 30, Vector2(0.5, 0.47), 2.0)
+	_piscar(VERMELHO)
 
 
 ## Liga a bússola do topo aos Nós do mundo: [{"id": StringName, "nome": String, "no": Node3D}].
@@ -228,6 +305,7 @@ func mostrar_aviso(texto: String, cor: Color, tamanho: int, tela: Vector2, durac
 func _process(delta: float) -> void:
 	_relogio += delta
 	_regiao_t += delta
+	_dano_t += delta
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
@@ -297,6 +375,40 @@ func _ao_concluir(s: ScanDados) -> void:
 		mostrar_aviso("+ cartas de habilidade para o deck: %s" % ", ".join(nomes), VERDE, 34, Vector2(0.5, 0.44), 4.0)
 	_piscar(Tema.OURO)
 	_bip(1.7)
+
+
+func _ao_mudar_percepcao(c: Criatura, estado: StringName) -> void:
+	match estado:
+		RegrasPercepcao.ALERTA:
+			mostrar_texto("te viu!", VERMELHO, 40, c)
+			mostrar_aviso(_dica_alerta(c), VERMELHO, 30, Vector2(0.5, 0.2), 2.4)
+			_bip(0.7)
+		RegrasPercepcao.PROCURANDO:
+			mostrar_texto("perdeu você de vista...", AMARELO, 30, c)
+
+
+## Dica de contexto ao ser notado (hud-exploracao.md, regra 1: "Ela te viu! ..."), pelo temperamento.
+func _dica_alerta(c: Criatura) -> String:
+	var t := RegrasCriatura.temperamento_efetivo(c.especie.temperamento if c.especie else &"", c.ferida)
+	match t:
+		RegrasCriatura.ARISCA:
+			return "Ela te viu! Vai fugir: o que já registrou dela se perde se ela sumir"
+		RegrasCriatura.TERRITORIAL:
+			return "Ela te viu! Vai atacar: corra (Shift) ou saia de vista por 4 s"
+	return "Ela te viu! Vai te seguir de longe: não chegue a menos de 3 m"
+
+
+func _ao_sair_de_cena(c: Criatura) -> void:
+	mostrar_texto("fugiu!", AMARELO, 36, c)
+
+
+func _ao_golpe(dano: float, _origem: Vector3) -> void:
+	_dano_t = 0.0
+	_piscar(VERMELHO)
+	if _explorador != null:
+		_textos.append({"texto": "-%d" % int(roundf(dano)), "cor": VERMELHO, "tam": 40, "criatura": null,
+				"pos": _explorador.global_position + Vector3.UP * 2.0, "fixo": false, "tela": Vector2.ZERO,
+				"t": 0.0, "dur": 1.0, "desvio": 0.0})
 
 
 func _ao_estimulo(c: Criatura, tipo: StringName, faixa: StringName) -> void:
@@ -384,8 +496,12 @@ func _draw() -> void:
 	for c: Variant in _preparando.keys():
 		if is_instance_valid(c) and (c as Criatura).is_inside_tree():
 			_desenhar_aviso_poder(c as Criatura)
+	_desenhar_percepcao()
 	for e: Dictionary in _textos:
 		_desenhar_texto(e)
+	if _explorador != null:
+		_desenhar_folego()
+		_desenhar_postura()
 	if not _alvos_bussola.is_empty():
 		_desenhar_bussola()
 	if _relogio_mundo != null:
@@ -575,6 +691,85 @@ func _desenhar_aviso_poder(c: Criatura) -> void:
 	draw_polyline(PackedVector2Array([pos + Vector2(0, -lado), pos + Vector2(lado, lado * 0.8),
 			pos + Vector2(-lado, lado * 0.8), pos + Vector2(0, -lado)]), AMARELO, 4.0, true)
 	_texto_centro("!", pos + Vector2(0, lado * 0.62), int(40.0 * pulso), AMARELO)
+
+
+## Ícones ?/! sobre as criaturas na tela e setas na borda para as de fora (até max_setas, as mais perto).
+func _desenhar_percepcao() -> void:
+	var fora: Array[Dictionary] = []
+	for c: Criatura in _sentidos:
+		var icone := icone_de(c)
+		if icone == &"" or not c.is_inside_tree():
+			continue
+		var escala: float = c.especie.escala if c.especie != null else 1.0
+		var pr: Dictionary = _projetar(c.global_position + Vector3.UP * (altura_criatura * escala + 0.9))
+		var alerta := icone == &"!"
+		var cor: Color = Color(1.0, 0.3, 0.22) if alerta else AMARELO
+		if bool(pr["fora"]):
+			var d: float = c.global_position.distance_to(_explorador.global_position) if _explorador else 0.0
+			fora.append({"pos": pr["pos"], "dir": pr["dir"], "cor": cor, "icone": icone, "d": d})
+			continue
+		var pos: Vector2 = pr["pos"]
+		var r := 22.0
+		draw_circle(pos, r, Color(0.06, 0.05, 0.04, 0.82))
+		if alerta:
+			draw_arc(pos, r, 0.0, TAU, 32, cor, 4.0, true)
+		else:
+			draw_arc(pos, r, 0.0, TAU, 32, Color(cor, 0.25), 4.0, true)
+			var f: float = c.percepcao.medidor.fracao()
+			draw_arc(pos, r, -PI * 0.5, -PI * 0.5 + TAU * f, 32, cor, 4.0, true)
+		_texto_centro(String(icone), pos + Vector2(0, 12), 34, cor)
+	fora.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
+	var n_setas: int = _aj_percepcao.max_setas if _aj_percepcao else 4
+	for i: int in mini(fora.size(), n_setas):
+		var it: Dictionary = fora[i]
+		var pos: Vector2 = it["pos"]
+		var dir: Vector2 = it["dir"]
+		var perp := Vector2(-dir.y, dir.x)
+		var cor: Color = it["cor"]
+		var seta := PackedVector2Array([pos + dir * 30.0, pos - dir * 14.0 + perp * 22.0, pos - dir * 14.0 - perp * 22.0])
+		draw_colored_polygon(seta, cor)
+		seta.append(seta[0])
+		draw_polyline(seta, Color(0, 0, 0, 0.8), 2.0, true)
+		draw_circle(pos - dir * 44.0, 20.0, Color(0.06, 0.05, 0.04, 0.82))
+		draw_arc(pos - dir * 44.0, 20.0, 0.0, TAU, 24, cor, 3.0, true)
+		_texto_centro(String(it["icone"]), pos - dir * 44.0 + Vector2(0, 11), 30, cor)
+
+
+## Barra de Fôlego no centro de baixo (só abaixo do máximo); treme um pouco logo depois de um golpe.
+func _desenhar_folego() -> void:
+	if not barra_folego_visivel():
+		return
+	var f: float = _explorador.folego.fracao()
+	var tremor := Vector2.ZERO
+	if _dano_t < 0.3:
+		tremor = Vector2(sin(_relogio * 90.0) * 4.0, 0.0)
+	var r := Rect2(size.x * 0.5 - largura_folego * 0.5, size.y - base_folego, largura_folego, altura_folego)
+	r.position += tremor
+	draw_rect(r.grow(3.0), Color(Tema.CARVAO, 0.85))
+	var cor := VERDE.lerp(Color(1.0, 0.3, 0.22), clampf(1.0 - f * 1.6, 0.0, 1.0))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), cor)
+	_texto_centro("FÔLEGO  %d" % int(ceilf(_explorador.folego.valor)), Vector2(size.x * 0.5, r.position.y - 8.0) + tremor,
+			20, Tema.TEXTO)
+
+
+## Postura e ruído no canto inferior esquerdo: o texto e três barrinhas do nível de ruído do ritmo.
+func _desenhar_postura() -> void:
+	var texto := texto_postura()
+	var base := Vector2(margem_canto, size.y - margem_canto - subida_postura)
+	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.7), Color(Tema.OURO, 0.4), 1, 6),
+			Rect2(base + Vector2(-10.0, -34.0), Vector2(largura + 66.0, 44.0)))
+	var nivel := RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
+	var barras := 0
+	if nivel > 0.0:
+		barras = 1 if nivel < 0.3 else (2 if nivel < 0.8 else 3)
+	for i: int in 3:
+		var h := 8.0 + 7.0 * i
+		var cor: Color = Color(1.0, 0.3, 0.22) if barras == 3 else AMARELO
+		var acesa := i < barras
+		draw_rect(Rect2(base + Vector2(i * 12.0, -h), Vector2(8.0, h)), cor if acesa else Color(1, 1, 1, 0.18))
+	var cor_t: Color = VERDE if _explorador.escondido() else Tema.TEXTO
+	_texto_lateral(texto, base + Vector2(46.0, -4.0), 22, cor_t)
 
 
 func _desenhar_texto(e: Dictionary) -> void:

@@ -351,3 +351,4 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 | A motivação de buscar o auge funciona quando a carta tem uso na luta? (não avaliada no protótipo) | Vertical slice | Vertical Slice |
 | Scan de Cenário e de item: tempos (3 s / 1,2 s) e onde ficam os pontos | GDD de Progressão de regiões / level design | Vertical Slice |
 | Itens deveriam ter "momento" (estado) também? | William | Vertical Slice |
+| ~~Derrota no quadro da conclusão (R12) no código?~~ **Decidido pelo Claude, 2026-12-12**: `Scan.processar_derrota()` conclui a carta pendente antes de zerar; a raiz da Região chama na derrota (AC 15 coberto por `tests/integration/percepcao/derrota_explorador_test.gd`) | — | — |

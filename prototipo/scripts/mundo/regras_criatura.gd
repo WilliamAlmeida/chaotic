@@ -2,7 +2,7 @@ class_name RegrasCriatura
 extends RefCounted
 ## Regras numéricas puras da IA de criatura (ia-de-criatura.md, Formulas; ADR-0010 §3–5).
 ## Todo sorteio usa o rng recebido (ADR-0005, D7); todos os números vêm de AjustesCriatura.
-## Marco B acrescenta aqui dano_ataque e nasce_ferida.
+## Também: temperamento em Alerta, classes de golpe e pontos de fuga e de seguir (regras 10–12).
 
 const FERIDA: StringName = &"ferida"
 const NORMAL: StringName = &"normal"
@@ -45,3 +45,48 @@ static func fase_inicial(indice: int, total: int, periodo: float) -> float:
 	if total <= 0:
 		return 0.0
 	return float(indice) / float(total) * periodo
+
+
+const ARISCA: StringName = &"arisca"
+const TERRITORIAL: StringName = &"territorial"
+const CURIOSA: StringName = &"curiosa"
+
+
+## Temperamento que vale em Alerta: a ferida age como Arisca (regra 11). Sem dado, Curiosa (a mais branda).
+static func temperamento_efetivo(temperamento: StringName, ferida: bool) -> StringName:
+	if ferida:
+		return ARISCA
+	if temperamento in [ARISCA, TERRITORIAL, CURIOSA]:
+		return temperamento
+	return CURIOSA
+
+
+## Classe do golpe de uma habilidade pelo custo: médio (0–2) ou pesado (3–5) (regra 12).
+static func dano_habilidade(custo: int, ajustes: AjustesCriatura) -> float:
+	return ajustes.dano_pesado if custo >= ajustes.custo_pesado else ajustes.dano_medio
+
+
+## dano = classe × (1,2 se auge, senão 1) (dano_ataque_criatura).
+static func dano_ataque(classe: float, auge: bool, ajustes: AjustesCriatura) -> float:
+	return classe * (ajustes.fator_ataque_auge if auge else 1.0)
+
+
+## Curiosa em Alerta: ponto a manter, entre curiosa_min e curiosa_max do explorador (regra 10). Devolve o próprio
+## `pos` se já está na faixa.
+static func ponto_curiosa(pos: Vector3, explorador: Vector3, ajustes: AjustesCriatura) -> Vector3:
+	var para := pos - explorador
+	para.y = 0.0
+	var d := para.length()
+	if d >= ajustes.curiosa_min and d <= ajustes.curiosa_max:
+		return pos
+	var dir := para / d if d > 0.01 else Vector3.FORWARD
+	var meio := (ajustes.curiosa_min + ajustes.curiosa_max) * 0.5
+	return Vector3(explorador.x + dir.x * meio, pos.y, explorador.z + dir.z * meio)
+
+
+## Arisca em Alerta: ponto de fuga, na direção oposta ao explorador.
+static func ponto_fuga(pos: Vector3, explorador: Vector3, ajustes: AjustesCriatura) -> Vector3:
+	var para := pos - explorador
+	para.y = 0.0
+	var dir := para.normalized() if para.length() > 0.01 else Vector3.FORWARD
+	return Vector3(pos.x + dir.x * ajustes.distancia_fuga, pos.y, pos.z + dir.z * ajustes.distancia_fuga)

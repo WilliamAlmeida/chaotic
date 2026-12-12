@@ -2,7 +2,11 @@ class_name MoitaCapim
 extends MultiMeshInstance3D
 ## Moita de capim alto feita de primitivas (sem arte): lâminas finas num MultiMesh, espalhadas num círculo.
 ## Só visual (sem colisão): dá referência e lugar para se posicionar na Região. A posição das lâminas vem de um
-## gerador semeado pelo nome do nó (ADR-0005: sem aleatoriedade global).
+## gerador semeado pelo nome do nó (ADR-0005: sem aleatoriedade global). É capim ALTO: agachado dentro dele, o
+## explorador fica escondido (percepcao-e-furtividade.md, regra 3); a raiz da Região lê o grupo GRUPO.
+
+## Grupo das moitas de capim alto (zonas de esconderijo).
+const GRUPO: StringName = &"capim_alto"
 
 ## Raio da moita (m).
 @export var raio := 2.6
@@ -14,6 +18,7 @@ extends MultiMeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	var rng: RandomNumberGenerator = Sorteio.gerador(0, StringName("capim:%s" % name))
 	var lamina := BoxMesh.new()
 	lamina.size = Vector3(0.09, 1.0, 0.03)
@@ -35,3 +40,9 @@ func _ready() -> void:
 		mm.set_instance_transform(i, Transform3D(base, Vector3(cos(ang) * dist, h * 0.5, sin(ang) * dist)))
 	multimesh = mm
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Zona de esconderijo: Vector4(x, y, z, raio) no mundo.
+func zona() -> Vector4:
+	var p := global_position
+	return Vector4(p.x, p.y, p.z, raio)

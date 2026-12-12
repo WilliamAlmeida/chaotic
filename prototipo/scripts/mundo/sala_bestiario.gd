@@ -27,6 +27,8 @@ func preparar(ctx: Dictionary) -> void:
 
 func _ready() -> void:
 	_esvaziar()
+	# Sala de treino: a criatura não percebe nem ataca o explorador (quem estuda a espécie não corre risco).
+	percepcao_ligada = false
 	super._ready()
 	guia.visible = false
 	_montar_interface()

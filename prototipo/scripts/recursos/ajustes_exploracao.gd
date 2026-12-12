@@ -9,7 +9,7 @@ extends Resource
 @export var v_andar: float = 3.5
 ## Velocidade de correr (m/s). Origem: movimento-do-explorador.md (proposta 6,0).
 @export var v_correr: float = 6.0
-## Velocidade agachado (m/s). Origem: movimento-do-explorador.md (1,8). Agachar fica para o Marco B.
+## Velocidade agachado (m/s). Origem: movimento-do-explorador.md (1,8).
 @export var v_agachado: float = 1.8
 ## Multiplicador da velocidade mirando. Origem: movimento-do-explorador.md, regra 4 (60%).
 @export var fator_mira: float = 0.6
@@ -27,6 +27,34 @@ extends Resource
 @export var rampa_max_graus: float = 40.0
 ## Rapidez com que o explorador vira para onde anda (1/s). Origem: protótipo do scan (12).
 @export var k_giro: float = 12.0
+
+@export_group("Ruído (movimento-do-explorador.md, raio_ruido)")
+## Raio do ruído máximo (m). Faixa 10–25; proposta 16.
+@export_range(10.0, 25.0) var raio_ruido_base: float = 16.0
+## nivel_ruido por ritmo: agachado 0,15; andar 0,45; correr 1,0.
+@export_range(0.0, 1.0) var nivel_agachado: float = 0.15
+@export_range(0.0, 1.0) var nivel_andar: float = 0.45
+@export_range(0.0, 1.0) var nivel_correr: float = 1.0
+## Ruído pontual ao tocar o chão (0,6) e ao pular (decidido: o mesmo do andar, 0,45).
+@export_range(0.0, 1.0) var nivel_aterrissagem: float = 0.6
+@export_range(0.0, 1.0) var nivel_pulo: float = 0.45
+## Passos por segundo de cada ritmo (um evento de ruído por passo). Origem: percepcao-e-furtividade.md, exemplos
+## de ganho_ruido (agachado ~1,5; andar ~2; correr ~3).
+@export var passos_agachado: float = 1.5
+@export var passos_andar: float = 2.0
+@export var passos_correr: float = 3.0
+
+@export_group("Fôlego (movimento-do-explorador.md, regras 9 e 10)")
+@export var folego_max: float = 100.0
+## Tempo sem receber outro golpe depois de um golpe (s). Decidido 1,0 (A5).
+@export_range(0.5, 1.5) var janela_pos_golpe: float = 1.0
+## Tempo sem dano antes de regenerar (s; proposta 4) e regeneração por segundo (proposta 20).
+@export_range(2.0, 8.0) var espera_regen: float = 4.0
+@export_range(5.0, 50.0) var taxa_regen: float = 20.0
+## Empurrão do golpe (m/s na horizontal) e o tempo sem controle dele (s). Decidido 2026-12-12 (Open Questions do
+## movimento): o golpe também afasta o explorador da criatura, para ele ler de onde veio.
+@export var empurrao_golpe: float = 6.0
+@export var tempo_empurrao: float = 0.25
 
 @export_group("Provocação")
 ## Alcance máximo do arremesso da pedra (m). Origem: provocacao-e-estimulos.md, regra 8 (15 m).
