@@ -351,7 +351,8 @@ static func zerar_dica_auge() -> void:
 func auge_na_tela(c: Criatura) -> bool:
 	if _olho == null or not _olho.is_inside_tree() or not is_instance_valid(c) or not c.is_inside_tree():
 		return false
-	if c.estado_atual != RegrasCriatura.AUGE or c.fora_de_cena:
+	# A anciã conta como auge, mas a aura dela é prateada: a dica do brilho dourado não fala dela.
+	if c.estado_atual != RegrasCriatura.AUGE or c.fora_de_cena or c.ancia:
 		return false
 	var p: Vector3 = c.global_position + Vector3.UP
 	if _olho.global_position.distance_to(p) > alcance_dica_auge or _olho.is_position_behind(p):

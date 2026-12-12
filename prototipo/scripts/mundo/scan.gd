@@ -47,6 +47,8 @@ var marcada: Criatura
 ## Criatura dentro do visor, no alcance e com linha de visão (dá para marcar ao mirar e segurar Escanear).
 var enquadrada: Criatura
 
+## Criatura da última carta concluída (a Região grava a anciã escaneada).
+var ultima_escaneada: Criatura
 var _criaturas: Array[Criatura] = []
 ## Dono dos poderes registrados (regra 9: o progresso é da criatura).
 var _dono: Criatura
@@ -173,6 +175,7 @@ func concluir_pendente() -> void:
 	var tracos: Array[StringName] = c.tracos_momento()
 	var id := StringName(c.especie.resource_path.get_file().get_basename())
 	var s := RegrasScan.criar_scan(id, c.especie, estado, tracos, ajustes, ajustes_combate)
+	ultima_escaneada = c
 	marcada = null
 	_dono = null
 	_registrados.clear()

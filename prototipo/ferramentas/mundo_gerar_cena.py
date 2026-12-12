@@ -39,7 +39,7 @@ CRIATURAS = [
     ("Cinzas_Fumarel2", "fumarel", [(34, -84), (46, -92), (26, -98)]),
     ("Cinzas_Cindravil1", "cindravil", [(-62, -100), (-70, -90), (-55, -110)]),
     ("Cinzas_Cindravil2", "cindravil", [(66, -98), (74, -88), (60, -108)]),
-    ("Cinzas_Braseonte", "braseonte", [(-8, -142), (6, -148), (-20, -136)]),
+    ("Cinzas_Braseonte", "braseonte", [(24, -147), (34, -151), (14, -154)]),
     ("Cinzas_Pirocanto", "pirocanto", [(22, -116), (12, -108), (32, -122)]),
     ("Cinzas_Cinzalar1", "cinzalar", [(52, -116), (60, -126), (44, -106)]),
     ("Cinzas_Cinzalar2", "cinzalar", [(-46, -146), (-34, -152), (-56, -136)]),
@@ -63,6 +63,10 @@ CRIATURAS = [
     ("Dunas_Miralume2", "miralume", [(118, 40), (108, 30), (128, 48)]),
     ("Dunas_Aerisca1", "aerisca", [(96, 30), (108, 18), (88, 40)]),
     ("Dunas_Aerisca2", "aerisca", [(126, -18), (136, -30), (118, -6)]),
+    # Anciãs dos segredos (design/conteudo/mundo-de-teralume.md, "Segredos"; SegredosTeralume): no fim da lista para
+    # não mudar a semente das outras. A da ilhota fica no topo dela; o da Fenda, na câmara de basalto.
+    ("Mares_Abissarca_Ancia", "abissarca", [(-78, 112.5), (-76, 114), (-80, 111)], True),
+    ("Cinzas_Braseonte_Ancio", "braseonte", [(0, -138), (2.5, -135), (-2.5, -140)], True),
 ]
 
 
@@ -81,7 +85,7 @@ def pos(x, z):
 
 
 def main():
-    especies = sorted({e for _, e, _ in CRIATURAS})
+    especies = sorted({c[1] for c in CRIATURAS})
     ext = [
         ('Script', 'res://scripts/mundo/mundo_teralume.gd', 'sc_mundo'),
         ('PackedScene', 'res://cenas/mundo/explorador.tscn', 'cn_explorador'),
@@ -143,16 +147,17 @@ def main():
           "navigation_layers = 3", ""]
     L += ['[node name="Spawns" type="Node3D" parent="."]', ""]
     L += ['[node name="PontosInteresse" type="Node3D" parent="."]', ""]
-    for nome, _e, pontos in CRIATURAS:
+    for nome, _e, pontos, *_ in CRIATURAS:
         L += [f'[node name="{nome}" type="Node3D" parent="PontosInteresse"]', ""]
         for k, (x, z) in enumerate(pontos):
             L += [f'[node name="P{k + 1}" type="Marker3D" parent="PontosInteresse/{nome}"]', f"transform = {pos(x, z)}", ""]
     L += ['[node name="AgendadorIA" type="Node" parent="."]', 'script = ExtResource("sc_agendador")', ""]
     L += ['[node name="Criaturas" type="Node3D" parent="."]', ""]
-    for nome, e, pontos in CRIATURAS:
+    for nome, e, pontos, *extra in CRIATURAS:
         x, z = pontos[0]
         L += [f'[node name="{nome}" parent="Criaturas" instance=ExtResource("cn_criatura")]',
-              f"transform = {pos(x, z)}", f'especie = ExtResource("mo_{e}")', ""]
+              f"transform = {pos(x, z)}", f'especie = ExtResource("mo_{e}")']
+        L += ["ancia = true", ""] if extra and extra[0] else [""]
     L += ['[node name="Clima" type="Node3D" parent="."]', 'script = ExtResource("sc_clima")', ""]
     L += ['[node name="Explorador" parent="." instance=ExtResource("cn_explorador")]', ""]
     # Ecos do scanner (travessia-e-bloqueios.md): componente do Explorador só no mundo de Teralume.

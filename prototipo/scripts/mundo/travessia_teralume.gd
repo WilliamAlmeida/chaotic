@@ -44,11 +44,15 @@ const COR_PEDRA_ESCURA := Color(0.29, 0.29, 0.26)
 const COR_MUSGO := Color(0.25, 0.42, 0.2)
 
 var _grade: GradeAltura
+## Pontos-chave dos segredos (SegredosTeralume.montar), para testes e capturas.
+var pontos_segredos: Dictionary = {}
 
 
 ## true se um enfeite em (x, z) com raio de colisão `raio` atrapalharia a Grota (o CenarioTeralume não planta ali):
 ## nada no anel dos paredões e nas bocas; dentro, só enfeites sem colisão.
 static func ocupa(x: float, z: float, raio: float) -> bool:
+	if SegredosTeralume.ocupa(x, z, raio):
+		return true
 	var rel := Vector2(x, z) - GROTA
 	var d := rel.length()
 	# Corredor livre na frente da boca da entrada (a aproximação e a vista do espinheiro desde a Clareira).
@@ -75,6 +79,8 @@ func _ready() -> void:
 	_bloqueio_na_boca(ID_ESPINHEIRO, ESPINHEIRO, ANG_ENTRADA, 2.7)
 	_bloqueio_na_boca(ID_ROCHA, ROCHA, ANG_FUNDO, 2.5)
 	_borda_da_mesa()
+	_marco_mirante()
+	pontos_segredos = SegredosTeralume.new(self).montar()
 	super._ready()
 
 
@@ -229,6 +235,17 @@ func _montar_mesa() -> void:
 	mm.position = Vector3(MESA_RAIO * 0.45, alto * 0.5 + 0.65, -MESA_RAIO * 0.3)
 	mm.rotation.y = 0.5
 	corpo.add_child(mm)
+
+
+## Marco de cenário no topo do mirante (o primeiro segredo: carta Bosque Sussurrante).
+func _marco_mirante() -> void:
+	var m := MarcoCenario.new()
+	m.name = "MarcoBosque"
+	m.local = Dados.local(&"bosque_sussurrante")
+	var c := centro_mesa()
+	var fora := (c - GROTA).normalized() * 0.6
+	m.position = Vector3(c.x + fora.x, topo_mesa(), c.y + fora.y)
+	add_child(m)
 
 
 func _borda_da_mesa() -> void:

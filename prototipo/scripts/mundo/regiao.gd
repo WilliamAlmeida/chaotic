@@ -216,6 +216,11 @@ func _configurar_criaturas() -> void:
 		var c := no as Criatura
 		if c == null or c.especie == null:
 			continue
+		# A anciã escaneada não renasce (segredos de Teralume).
+		if c.ancia and Jogo.estado != null and Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
+			criaturas.remove_child(c)
+			c.queue_free()
+			continue
 		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
 		c.regiao_clima = _regiao_clima_de(c)
 		c.configurar(c.especie, c.global_position, _pontos_de(c), _relogio_das_criaturas(), null, rng, ajustes,
@@ -430,6 +435,9 @@ func processar_derrota() -> void:
 ## viram cartas do deck para os monstros de OUTRAS espécies.
 func _ao_concluir_scan(s: ScanDados) -> void:
 	Jogo.registrar_scan(s)
+	var c: Criatura = scan.ultima_escaneada
+	if is_instance_valid(c) and c.ancia and not Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
+		Jogo.estado.ancias_escaneadas.append(StringName(c.name))
 	var especie: MonstroDados = Dados.monstro(s.especie_id)
 	if especie == null:
 		return

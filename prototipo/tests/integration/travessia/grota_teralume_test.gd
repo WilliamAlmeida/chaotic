@@ -98,8 +98,9 @@ func _chega(de: Vector3, ate: Vector3) -> bool:
 func test_mvp_tem_1_obrigatorio_e_2_opcionais_no_bosque_com_alcance_valido() -> void:
 	var ids: Array[StringName] = []
 	for b: Bloqueio in _travessia.bloqueios():
-		ids.append(b.id_bloqueio)
-		assert_str(String(MapaTeralume.regiao_em(b.global_position.x, b.global_position.z)["id"])).is_equal("bosque")
+		# Os segredos das outras regiões (SegredosTeralume) ficam fora da conta do Bosque.
+		if String(MapaTeralume.regiao_em(b.global_position.x, b.global_position.z)["id"]) == "bosque":
+			ids.append(b.id_bloqueio)
 		# AC 8: nenhum bloqueio exige mais que o alcance do seu efeito.
 		assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, AjustesTravessia.padrao())) \
 				.override_failure_message("%s exige mais que o alcance (%.2f m)" % [b.id_bloqueio, b.medida]).is_true()

@@ -35,6 +35,13 @@ const COR_OURO := Color(1.0, 0.8, 0.28)
 @export var raio_mira := 2.0
 ## Altura (m, local) da marca dourada.
 @export var altura_marca := 3.2
+## Poço seco: altura (m) do topo da plataforma flutuante quando o poço enche (0 = sem plataforma) e o desvio (local)
+## do centro dela em relação ao poço (travessia-e-bloqueios.md: "o poço enche e vira plataforma flutuante").
+@export var altura_plataforma := 0.0
+@export var alvo_plataforma := Vector3.ZERO
+
+## Plataforma flutuante criada ao encher o poço (null sem ela).
+var plataforma: StaticBody3D
 
 var aberto := false
 ## Usos da alternativa já recebidos (espinheiro com quebrar: abre no 2º).
@@ -119,10 +126,57 @@ func _aplicar_aberto(animar: bool) -> void:
 	corpo.collision_layer = 0
 	link.enabled = true
 	marca.visible = false
+	if altura_plataforma > 0.0 and plataforma == null:
+		_erguer_plataforma(animar)
 	if animar:
 		_animar_abertura()
 	else:
 		visual.visible = false
+
+
+## Poço cheio: água no poço e a plataforma flutuante subindo até altura_plataforma (1,2 s ao abrir; direto na
+## restauração da gravação).
+func _erguer_plataforma(animar: bool) -> void:
+	var agua := MeshInstance3D.new()
+	var disco := CylinderMesh.new()
+	disco.top_radius = tamanho.x * 0.45
+	disco.bottom_radius = tamanho.x * 0.45
+	disco.height = 0.1
+	var ma := StandardMaterial3D.new()
+	ma.albedo_color = Color(0.25, 0.55, 0.85, 0.8)
+	ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	disco.material = ma
+	agua.mesh = disco
+	agua.position.y = 0.32
+	add_child(agua)
+	plataforma = StaticBody3D.new()
+	plataforma.name = "Plataforma"
+	plataforma.collision_layer = Camadas.TERRENO
+	plataforma.collision_mask = 0
+	var forma_p := BoxShape3D.new()
+	forma_p.size = Vector3(2.4, 0.5, 2.4)
+	var cs := CollisionShape3D.new()
+	cs.shape = forma_p
+	plataforma.add_child(cs)
+	var malha := BoxMesh.new()
+	malha.size = forma_p.size
+	# Material próprio: os de _material() somem na animação de abertura.
+	var mp := StandardMaterial3D.new()
+	mp.albedo_color = Color(0.42, 0.62, 0.72)
+	mp.emission_enabled = true
+	mp.emission = Color(0.3, 0.6, 0.8)
+	mp.emission_energy_multiplier = 0.25
+	malha.material = mp
+	var m := MeshInstance3D.new()
+	m.mesh = malha
+	plataforma.add_child(m)
+	add_child(plataforma)
+	var final := alvo_plataforma + Vector3(0.0, altura_plataforma - 0.25, 0.0)
+	if animar:
+		plataforma.position = alvo_plataforma + Vector3(0.0, 0.1, 0.0)
+		create_tween().tween_property(plataforma, "position", final, 1.2).set_trans(Tween.TRANS_SINE)
+	else:
+		plataforma.position = final
 
 
 ## Fecha de novo (temporário no fim do tempo).

@@ -287,16 +287,22 @@ func _assentar_no_chao() -> void:
 		var c := no as Criatura
 		if c == null:
 			continue
-		var y := altura_chao(c.position.x, c.position.z) + 0.05
+		var y := _chao_ou_estrutura(c.position.x, c.position.z) + 0.05
 		if c.especie != null and c.especie.voa:
 			y += aj.altura_voo
 		c.position.y = y
 	for m: Node in pontos_interesse.find_children("*", "Marker3D", true, false):
 		var mk := m as Marker3D
-		mk.global_position.y = altura_chao(mk.global_position.x, mk.global_position.z)
+		mk.global_position.y = _chao_ou_estrutura(mk.global_position.x, mk.global_position.z)
 	for id: StringName in nos:
 		var n: NoTeralume = nos[id]
 		n.global_position.y = altura_chao(n.global_position.x, n.global_position.z) - 0.05
+
+
+## Chão em (x, z), ou o topo de uma estrutura dos segredos que fica sobre ele (a ilhota).
+func _chao_ou_estrutura(x: float, z: float) -> float:
+	var topo := SegredosTeralume.topo_estrutura(x, z, altura_chao)
+	return altura_chao(x, z) if is_nan(topo) else topo
 
 
 ## Spawns/<id> na frente de cada Nó (e Spawns/Inicio = a chegada do Nó central).

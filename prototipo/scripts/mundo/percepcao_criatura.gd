@@ -28,11 +28,15 @@ func estado() -> StringName:
 	return medidor.estado
 
 
+## Multiplica o alcance de visão (a anciã enxerga mais longe: Criatura.VISAO_ANCIA).
+var f_visao := 1.0
+
+
 ## Alcance de visão agora (alcance_visao com o período e o clima do relógio e as afinidades da espécie).
 func alcance_visao() -> float:
 	var periodo := _periodo()
 	var clima := _clima()
-	return RegrasPercepcao.alcance_visao(ajustes.visao_base, periodo, _favorito_periodo(periodo), clima,
+	return f_visao * RegrasPercepcao.alcance_visao(ajustes.visao_base, periodo, _favorito_periodo(periodo), clima,
 			_favorito_clima(clima), ajustes)
 
 

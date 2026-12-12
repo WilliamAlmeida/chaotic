@@ -69,7 +69,12 @@ func test_mundo_carrega_rapido_com_os_5_nos_e_as_chegadas() -> void:
 
 func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
 	var contagem := {}
+	var ancias := 0
 	for c: Criatura in _mundo.lista_criaturas():
+		# As anciãs dos segredos ficam fora das quantidades do documento (contadas à parte).
+		if c.ancia:
+			ancias += 1
+			continue
 		var regiao: StringName = MapaTeralume.regiao_em(c.origem.x, c.origem.z)["id"]
 		var chave := "%s:%s" % [regiao, c.especie.id]
 		contagem[chave] = int(contagem.get(chave, 0)) + 1
@@ -81,6 +86,7 @@ func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
 			especies[especie] = true
 	assert_dict(contagem).is_equal(esperado)
 	assert_int(especies.size()).is_equal(15)
+	assert_int(ancias).is_equal(2)
 
 
 func test_cada_criatura_nasce_sobre_a_malha_de_navegacao() -> void:

@@ -118,6 +118,31 @@ Toda espécie alcança o auge na própria região: conferido contra `periodos_fa
 `bestiario.md`. Duas correções de dados entram junto: o Fumarel troca `seco, nublado` por `limpo, névoa`, e o
 Craguil troca `seco` por `limpo` (os ids antigos não existem no `tempo-e-clima.md`).
 
+## Segredos (decisão de 2026-12-12)
+
+Um segredo por região, cada um aberto de um jeito diferente, para a exploração não virar repetição. Prêmio dividido
+entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anciãs**. Regras que valem para todos:
+
+- **Ver o prêmio antes de alcançar**: a carta flutua e brilha sobre o pedestal; a anciã aparece do outro lado.
+- **Cada segredo pede um verbo diferente** e dura menos de 2 min com o eco certo.
+- **Fora do caminho e espalhados**, longe dos Nós; sem marcador no objetivo (o ícone do bloqueio já diz o eco).
+- Valem as regras de `travessia-e-bloqueios.md`: sem beco sem saída; o eco vem de criatura escaneável na região ou
+  antes; opcional pode pedir revisita.
+
+| Região | Lugar | Abre com | O que o torna diferente | Prêmio |
+|---|---|---|---|---|
+| Bosque | Mirante da Grota (já existia) | saltar_alto ou erguer | o primeiro; ensina que segredos existem | carta Bosque Sussurrante |
+| Costa | Ilhota rasa | ponte sobre água funda | corrida: a ponte some em 8 s | Abissarca anciã |
+| Encostas | Fenda da Fumaça | soprar a névoa | corrida: a névoa volta em 30 s | Braseonte ancião |
+| Dunas | Ruína meio enterrada | soprar a corrente de vento (para de vez) | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
+| Colmeia | Fissura do andaime | investir pelo vão, depois encharcar o poço seco | dois passos; o encharcar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
+
+- **Marco de cenário**: pedestal com a carta flutuando; escanear o marco (mirar e segurar, como numa criatura)
+  põe a carta no Acervo. Já escaneado, o pedestal fica apagado.
+- **Anciã**: espécie que já existe, maior, com aura prateada (diferente do dourado do auge); conta sempre como no
+  auge (a carta sai forte a qualquer hora), enxerga mais longe e não renasce depois de escaneada.
+- A Dunas de Vidro fica para depois.
+
 ## O que fica como está
 
 - A **Região cinza** (`cenas/regiao_cinza.tscn`) continua existindo: é a base da sala do bestiário e de vários

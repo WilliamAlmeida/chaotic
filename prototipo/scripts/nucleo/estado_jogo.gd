@@ -35,3 +35,5 @@ extends Resource
 ## Bloqueios permanentes já abertos (espinheiro queimado, rocha quebrada, poço cheio, vento parado), pelo id único no
 ## mundo (travessia-e-bloqueios.md, regra 5). Os temporários nunca entram aqui.
 @export var bloqueios_abertos: Array[StringName] = []
+## Anciãs já escaneadas (nome do nó da criatura no mundo): não renascem (segredos de Teralume).
+@export var ancias_escaneadas: Array[StringName] = []

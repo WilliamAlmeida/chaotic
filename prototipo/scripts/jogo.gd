@@ -10,6 +10,8 @@ const NO_INICIAL: StringName = &"central"
 signal scan_registrado(scan: ScanDados)
 ## Emitido a cada vitória registrada; `primeira` indica a 1ª sobre aquele NPC.
 signal vitoria_registrada(npc: NpcDados, primeira: bool)
+## Uma carta de Cenário entrou na coleção por um marco de cenário do mundo (segredos de Teralume).
+signal local_ganho(local: LocalDados)
 
 ## Estado atual; leitura livre, escrita só pelos métodos desta classe (e do RelogioMundo, filho dela).
 var estado: EstadoJogo
@@ -62,6 +64,17 @@ func registrar_poderes(ids: Array[StringName]) -> Array[StringName]:
 			estado.colecao.poderes_registrados.append(id)
 			novos.append(id)
 	return novos
+
+
+## Ganha a carta de Cenário `id` (marco de cenário de um segredo). Devolve true se ela era nova.
+func ganhar_local(id: StringName) -> bool:
+	if estado == null or id == &"" or estado.colecao.locais.has(id):
+		return false
+	estado.colecao.locais.append(id)
+	var l := Dados.local(id)
+	if l != null:
+		local_ganho.emit(l)
+	return true
 
 
 ## Registra a vitória sobre um NPC. Devolve true na 1ª vez (o Local dele entra na coleção, R9).

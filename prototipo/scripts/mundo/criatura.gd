@@ -78,6 +78,12 @@ var _altura_zz := 1.5
 ## então o agente nunca dava o ponto por alcançado e a criatura empacava em cima dele. O avanço é feito aqui, no plano.
 var _indice_caminho := 0
 
+## Anciã (segredos de Teralume): maior, aura prateada, conta sempre como no auge, enxerga mais longe e não renasce
+## depois de escaneada (EstadoJogo.ancias_escaneadas, pelo nome do nó).
+@export var ancia := false
+const ESCALA_ANCIA := 1.4
+const VISAO_ANCIA := 1.35
+
 @onready var cerebro: CerebroCriatura = $CerebroCriatura
 @onready var agente: NavigationAgent3D = $NavigationAgent3D
 @onready var executor: ExecutorPoder = $ExecutorPoder
@@ -141,6 +147,7 @@ func ligar_percepcao(alvo: Node3D, aj: AjustesPercepcao = null) -> void:
 		cerebro.percepcao = null
 		return
 	percepcao = PercepcaoCriatura.new(self, alvo, aj)
+	percepcao.f_visao = VISAO_ANCIA if ancia else 1.0
 	cerebro.percepcao = percepcao
 	percepcao.medidor.estado_mudou.connect(func(novo: StringName, _antes: StringName) -> void:
 		percepcao_mudou.emit(self, novo))
@@ -223,6 +230,8 @@ func definir_ativa(valor: bool) -> void:
 
 ## &"ferida" | &"normal" | &"auge": auge com índice de momento 2 (período e clima favoritos; R8).
 func estado_momento() -> StringName:
+	if ancia:
+		return RegrasCriatura.AUGE
 	return RegrasCriatura.estado_mundo(ferida, indice_momento())
 
 
@@ -434,9 +443,14 @@ func _mostrar_aura(ligada: bool) -> void:
 			_aura.visible = false
 		return
 	if _aura == null:
-		_aura = AuraAuge.criar(especie.escala if especie else 1.0)
+		_aura = AuraAuge.criar(_escala(), -1.0, AuraAuge.COR_ANCIA if ancia else AuraAuge.COR)
 		add_child(_aura)
 	_aura.visible = true
+
+
+## Escala do modelo: a da espécie, maior na anciã.
+func _escala() -> float:
+	return (especie.escala if especie else 1.0) * (ESCALA_ANCIA if ancia else 1.0)
 
 
 func _montar_modelo() -> void:
@@ -451,7 +465,7 @@ func _montar_modelo() -> void:
 		for g: Node in _modelo_especie.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).visibility_range_end = distancia_some
 	if "escala_base" in _modelo_especie:
-		_modelo_especie.set(&"escala_base", especie.escala)
+		_modelo_especie.set(&"escala_base", _escala())
 
 
 func _ao_anunciar(poder: PoderDados, _ator: Node3D) -> void:

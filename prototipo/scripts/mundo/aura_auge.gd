@@ -11,6 +11,8 @@ extends Node3D
 ## longe se revezam pela distância (visibility_range), então só a faixa de transição desenha as duas partes.
 
 const COR := Color(1.0, 0.82, 0.32)
+## Cor da aura da criatura anciã (prateada, para não confundir com o auge).
+const COR_ANCIA := Color(0.78, 0.9, 1.0)
 const SHADER_COLUNA := preload("res://shaders/aura_auge_coluna.gdshader")
 const SHADER_ANEL := preload("res://shaders/aura_auge_anel.gdshader")
 const SHADER_FEIXE := preload("res://shaders/aura_auge_feixe.gdshader")
@@ -40,15 +42,18 @@ var tamanho := 0.0
 var altura_criatura := 0.0
 
 var _escala := 1.0
+## Cor da coluna, do anel, do feixe e das faíscas.
+var cor := COR
 var _montada := false
 
 
 ## Monta a aura para uma criatura da escala dada. `tamanho` em metros; negativo = medir o modelo do pai ao entrar na
 ## árvore (o caso normal, chamado por Criatura._mostrar_aura).
-static func criar(escala: float, tamanho_criatura := -1.0) -> AuraAuge:
+static func criar(escala: float, tamanho_criatura := -1.0, p_cor := COR) -> AuraAuge:
 	var a := AuraAuge.new()
 	a.name = "AuraAuge"
 	a._escala = escala
+	a.cor = p_cor
 	if tamanho_criatura > 0.0:
 		a.tamanho = tamanho_criatura
 		a._montar()
@@ -113,7 +118,7 @@ func _montar() -> void:
 	cil.cap_bottom = false
 	var mat_coluna := ShaderMaterial.new()
 	mat_coluna.shader = SHADER_COLUNA
-	mat_coluna.set_shader_parameter(&"cor", COR)
+	mat_coluna.set_shader_parameter(&"cor", cor)
 	mat_coluna.set_shader_parameter(&"altura", altura)
 	cil.material = mat_coluna
 	coluna.mesh = cil
@@ -128,7 +133,7 @@ func _montar() -> void:
 	disco.size = Vector2(lado, lado)
 	var mat_anel := ShaderMaterial.new()
 	mat_anel.shader = SHADER_ANEL
-	mat_anel.set_shader_parameter(&"cor", COR)
+	mat_anel.set_shader_parameter(&"cor", cor)
 	mat_anel.set_shader_parameter(&"raio_anel", FRACAO_ANEL)
 	disco.material = mat_anel
 	anel.mesh = disco
@@ -144,7 +149,7 @@ func _montar() -> void:
 	quad.size = Vector2(1.0, altura_feixe)
 	var mat_feixe := ShaderMaterial.new()
 	mat_feixe.shader = SHADER_FEIXE
-	mat_feixe.set_shader_parameter(&"cor", COR)
+	mat_feixe.set_shader_parameter(&"cor", cor)
 	mat_feixe.set_shader_parameter(&"altura", altura_feixe)
 	quad.material = mat_feixe
 	feixe.mesh = quad
@@ -186,7 +191,7 @@ func _criar_faiscas(raio: float, altura: float, fim: float) -> CPUParticles3D:
 	f.gravity = Vector3(0, 0.15, 0)
 	f.scale_amount_min = 0.6
 	f.scale_amount_max = 1.5
-	f.color = COR
+	f.color = cor
 	var rampa := Gradient.new()
 	rampa.set_color(0, Color(1, 1, 1, 0))
 	rampa.set_color(1, Color(1, 1, 1, 0))
