@@ -32,6 +32,13 @@ func _ready() -> void:
 	_confirmacao.visible = false
 
 
+## B/Esc (ui_cancel) com a confirmação de "Novo jogo" aberta vale o Voltar. Sem ela, a tela não tem para onde voltar.
+func _unhandled_input(event: InputEvent) -> void:
+	if _confirmacao.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_fechar_confirmacao()
+
+
 ## tem_save: há um save legível (mostra Continuar). info: linha sobre o save ("" esconde). aviso: problema com o
 ## save (corrompido, versão nova; "" esconde).
 func configurar(tem_save: bool, info: String = "", aviso: String = "") -> void:

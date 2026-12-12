@@ -49,7 +49,9 @@ func _ready() -> void:
 	%SetaEsquerda.pressed.connect(_pedir.bind(-1))
 	%SetaDireita.pressed.connect(_pedir.bind(1))
 	%Tira.escolhido.connect(func(indice: int) -> void:
-		grab_focus()
+		# Clique numa miniatura leva o foco ao painel; escolhendo pelo controle, o foco fica na tira.
+		if not %Tira.has_focus():
+			grab_focus()
 		escolhido.emit(indice))
 	mouse_entered.connect(func() -> void:
 		_hover = true
@@ -118,6 +120,11 @@ func bloquear(texto: String) -> void:
 	%Bloqueio.visible = true
 	%Bloqueio.text = texto
 	_estilo()
+
+
+## Tira de miniaturas (focável pelo controle; visível só com mais de uma carta).
+func tira() -> TiraScans:
+	return %Tira
 
 
 ## O painel mostra uma carta (false quando bloqueado).

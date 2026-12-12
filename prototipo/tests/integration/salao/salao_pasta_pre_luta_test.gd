@@ -291,11 +291,17 @@ func test_foco_anda_pelas_tres_colunas_sem_saltos() -> void:
 	assert_object(deck[1].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(sugerir)
 	assert_object(deck[1].find_valid_focus_neighbor(SIDE_LEFT)).is_same(deck[0])
 	assert_object(deck[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(monstro)
-	# Deck -> filtro -> disponíveis, e de volta.
-	assert_object(deck[0].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(chip)
+	# Deck (fichas e os espaços vazios, focáveis pelo controle) -> filtro -> disponíveis, e de volta.
+	var grade: Array[Control] = []
+	grade.append_array(deck)
+	grade.append_array(pre.espacos_vazios())
+	if grade.size() > 2:
+		assert_object(deck[0].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(grade[2])
+	var ultima := grade[grade.size() - 1]
+	assert_object(ultima.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(chip)
 	assert_object(chip.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(livres[0])
 	assert_object(livres[0].find_valid_focus_neighbor(SIDE_TOP)).is_same(chip)
-	assert_object(chip.find_valid_focus_neighbor(SIDE_TOP)).is_same(deck[1])
+	assert_object(chip.find_valid_focus_neighbor(SIDE_TOP)).is_same(ultima)
 	assert_object(local.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(livres[0])
 	assert_object(livres[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(local)
 	# Ações: Sugerir, Limpar e Voltar em linha, o Lutar embaixo; para cima o foco não pula para outra coluna.

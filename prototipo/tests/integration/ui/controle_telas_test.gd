@@ -1,0 +1,266 @@
+extends GdUnitTestSuite
+## Telas de interface operáveis só com o controle (ADR-0006): foco inicial, navegação por D-pad (vizinhos de foco),
+## A (ui_accept) e B (ui_cancel) em cada tela. Os eventos vão direto ao handler (_gui_input/_unhandled_input),
+## porque em headless o Input.parse_input_event nem sempre entrega; um teste confere o caminho pelo Viewport.
+
+var _telas: Array[Node] = []
+
+
+func after_test() -> void:
+	for t in _telas:
+		if is_instance_valid(t):
+			t.free()
+	_telas.clear()
+
+
+func _acao(nome: StringName) -> InputEventAction:
+	var ev := InputEventAction.new()
+	ev.action = nome
+	ev.pressed = true
+	return ev
+
+
+func _abrir(caminho: String) -> Node:
+	var no := (load(caminho) as PackedScene).instantiate()
+	add_child(no)
+	_telas.append(no)
+	return no
+
+
+## Espera o layout (a busca de vizinhos de foco sem caminho fixo usa a geometria dos Controls).
+func _layout() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _foco() -> Control:
+	return get_viewport().gui_get_focus_owner()
+
+
+# --- Tela inicial -------------------------------------------------------------------------------------------
+
+func test_tela_inicial_b_fecha_a_confirmacao_de_novo_jogo() -> void:
+	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
+	tela.configurar(true, "Save de teste")
+	var pedidos: Array[int] = []
+	tela.novo_jogo_pedido.connect(func() -> void: pedidos.append(1))
+	(tela.get_node("%NovoJogo") as Button).pressed.emit()
+	assert_bool(tela.confirmacao_aberta()).is_true()
+	assert_object(_foco()).is_same(tela.get_node("%Voltar"))
+	tela._unhandled_input(_acao(&"ui_cancel"))
+	assert_bool(tela.confirmacao_aberta()).is_false()
+	assert_object(_foco()).is_same(tela.get_node("%Continuar"))
+	assert_array(pedidos).is_empty()
+	# Sem confirmação aberta, B não faz nada (não há para onde voltar).
+	tela._unhandled_input(_acao(&"ui_cancel"))
+	assert_bool(tela.confirmacao_aberta()).is_false()
+	assert_object(_foco()).is_same(tela.get_node("%Continuar"))
+
+
+func test_tela_inicial_d_pad_anda_entre_os_botoes() -> void:
+	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
+	tela.configurar(true)
+	await _layout()
+	var continuar: Control = tela.get_node("%Continuar")
+	assert_object(_foco()).is_same(continuar)
+	assert_object(continuar.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%NovoJogo"))
+
+
+# --- Menu da pausa ------------------------------------------------------------------------------------------
+
+func test_menu_pausa_b_retoma_o_jogo() -> void:
+	var menu := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
+	menu.abrir(&"regiao")
+	assert_object(_foco()).is_same(menu.get_node("%Continuar"))
+	var pedidos: Array[int] = []
+	menu.continuar_pedido.connect(func() -> void: pedidos.append(1))
+	menu._unhandled_input(_acao(&"ui_cancel"))
+	assert_array(pedidos).has_size(1)
+	await _layout()
+	# Para baixo, o Continuar leva aos volumes (esquerda/direita mexem no slider).
+	var abaixo: Control = (menu.get_node("%Continuar") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(abaixo).is_same(menu.slider_volume(Som.BUS_MUSICA))
+
+
+func test_menu_pausa_b_pelo_viewport_e_janela_por_cima_trata_antes() -> void:
+	var menu := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
+	menu.abrir(&"regiao")
+	var pedidos: Array[int] = []
+	menu.continuar_pedido.connect(func() -> void: pedidos.append(1))
+	get_viewport().push_input(_acao(&"ui_cancel"))
+	assert_array(pedidos).has_size(1)
+	# Uma janela filha do menu (ex.: o guia de controles) que trata o ui_cancel e o marca como tratado: B fecha só
+	# ela, o menu não retoma.
+	var guia := Control.new()
+	var script := GDScript.new()
+	script.source_code = "extends Control\nvar fechou := false\nfunc _unhandled_input(e: InputEvent) -> void:\n" \
+		+ "\tif e.is_action_pressed(&\"ui_cancel\"):\n\t\tget_viewport().set_input_as_handled()\n\t\tfechou = true\n"
+	script.reload()
+	guia.set_script(script)
+	menu.add_child(guia)
+	get_viewport().push_input(_acao(&"ui_cancel"))
+	assert_bool(guia.get(&"fechou")).is_true()
+	assert_array(pedidos).has_size(1)
+
+
+# --- Carta visual -------------------------------------------------------------------------------------------
+
+func test_carta_interativa_recebe_foco_e_a_vale_o_clique() -> void:
+	var carta := _abrir("res://cenas/ui/carta.tscn") as CartaVisual
+	carta.definir("ataque", Dados.catalogo.poderes[0])
+	assert_int(carta.focus_mode).is_equal(Control.FOCUS_NONE)
+	carta.interativa = true
+	assert_int(carta.focus_mode).is_equal(Control.FOCUS_ALL)
+	var cliques: Array[int] = []
+	carta.clicada.connect(func(_c: CartaVisual) -> void: cliques.append(1))
+	carta.grab_focus()
+	assert_object(_foco()).is_same(carta)
+	carta._gui_input(_acao(&"ui_accept"))
+	assert_array(cliques).has_size(1)
+	carta.interativa = false
+	assert_int(carta.focus_mode).is_equal(Control.FOCUS_NONE)
+	assert_bool(carta.has_focus()).is_false()
+
+
+# --- Tela da pasta: espaços vazios e tira de miniaturas ------------------------------------------------------
+
+func _scan(i: int, valor: int) -> ScanDados:
+	var s := ScanDados.new()
+	s.especie_id = StringName(Dados.catalogo.monstros[i].id)
+	s.estado = &"normal"
+	s.agilidade = valor
+	s.forca = valor
+	s.mente = valor
+	s.animo = valor
+	s.energia = 40
+	s.data_scan = i + 1
+	return s
+
+
+func _abrir_pasta(scans: Array[ScanDados]) -> TelaPasta:
+	var col := Colecao.new()
+	Pasta.aplicar_kit_inicial(col, Dados.para_pasta())
+	for s in scans:
+		col.scans.append(s)
+	var tela := _abrir("res://cenas/ui/tela_pasta.tscn") as TelaPasta
+	tela.abrir(EstadoTelaPasta.new(col, Dados.para_pasta()))
+	return tela
+
+
+func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
+	var tela := _abrir_pasta([_scan(0, 50)])
+	tela.estado.limpar()
+	tela.atualizar()
+	await _layout()
+	var vazios := tela.espacos_vazios()
+	assert_bool(vazios.is_empty()).is_false()
+	var vazio := vazios[0]
+	assert_int(vazio.focus_mode).is_equal(Control.FOCUS_ALL)
+	# Do painel do monstro, para a direita, o foco entra na grade do deck (vazia: o 1º espaço).
+	var monstro: Control = tela.get_node("%Monstro")
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(vazio)
+	# Dentro da grade, os espaços seguem a ordem de duas colunas e a última linha desce para o filtro.
+	if vazios.size() > 1:
+		assert_object(vazio.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(vazios[1])
+	var ultimo := vazios[vazios.size() - 1]
+	assert_bool(tela.filtro().botoes().has(ultimo.find_valid_focus_neighbor(SIDE_BOTTOM))).is_true()
+	vazio.grab_focus()
+	vazio._gui_input(_acao(&"ui_accept"))
+	assert_object(_foco()).is_same(tela.fichas_disponiveis()[0])
+	# B fecha a Pasta.
+	var fechou: Array[int] = []
+	tela.fechar_pedido.connect(func(_m: Montagem) -> void: fechou.append(1))
+	tela._unhandled_input(_acao(&"ui_cancel"))
+	assert_array(fechou).has_size(1)
+
+
+func test_pasta_tira_de_miniaturas_troca_a_carta_com_o_controle() -> void:
+	var tela := _abrir_pasta([_scan(0, 50), _scan(1, 55), _scan(2, 60)])
+	var monstro: DestaqueMonstro = tela.get_node("%Monstro")
+	var tira := monstro.tira()
+	assert_bool(tira.visible).is_true()
+	assert_int(tira.focus_mode).is_equal(Control.FOCUS_ALL)
+	# Monstro -> tira -> slot de equipamento, e de volta.
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tira)
+	var slot: Control = tela.get_node("%SlotEquipamento")
+	assert_object(tira.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(slot)
+	assert_object(slot.find_valid_focus_neighbor(SIDE_TOP)).is_same(tira)
+	assert_object(tira.find_valid_focus_neighbor(SIDE_TOP)).is_same(monstro)
+	tira.grab_focus()
+	var inicio := tela.estado.indice_monstro()
+	var alvo := 1 if inicio == 0 else inicio - 1
+	tira._gui_input(_acao(&"ui_right" if alvo > inicio else &"ui_left"))
+	assert_int(tela.estado.indice_monstro()).is_equal(alvo)
+	assert_int(tira.atual()).is_equal(alvo)
+	assert_object(_foco()).is_same(tira)
+	# A passa para a próxima, dando a volta.
+	tira._gui_input(_acao(&"ui_accept"))
+	assert_int(tela.estado.indice_monstro()).is_equal(wrapi(alvo + 1, 0, 3))
+	assert_object(_foco()).is_same(tira)
+	# Na ponta, esquerda não sai da tira nem troca a carta.
+	while tela.estado.indice_monstro() > 0:
+		tira._gui_input(_acao(&"ui_left"))
+	tira._gui_input(_acao(&"ui_left"))
+	assert_int(tela.estado.indice_monstro()).is_equal(0)
+	assert_object(_foco()).is_same(tira)
+
+
+# --- Escolha do Nó, Escada da Rede, painel de carta nova -----------------------------------------------------
+
+func test_escolha_no_d_pad_da_a_volta_e_b_cancela() -> void:
+	var escolha := _abrir("res://cenas/ui/escolha_no.tscn") as EscolhaNo
+	escolha.mostrar("Nó", "Bosque", RegrasTempo.DIA, RegrasTempo.LIMPO, RegrasTempo.proximo_periodo(RegrasTempo.DIA), {})
+	var primeiro := _foco()
+	assert_object(primeiro).is_not_null()
+	var ultimo := primeiro.find_valid_focus_neighbor(SIDE_TOP)
+	assert_str((ultimo as Button).text).is_equal("Cancelar")
+	assert_object(ultimo.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(primeiro)
+	var acoes: Array[StringName] = []
+	escolha.escolhido.connect(func(a: StringName) -> void: acoes.append(a))
+	escolha._unhandled_input(_acao(&"ui_cancel"))
+	assert_array(acoes).contains_exactly([EscolhaNo.CANCELAR])
+
+
+func test_escada_rede_foco_inicial_d_pad_e_b_fecha() -> void:
+	var escada := _abrir("res://cenas/ui/escada_rede.tscn") as EscadaRede
+	var ordem := Dados.npcs_em_ordem()
+	escada.mostrar(ordem, [] as Array[StringName], ordem[0])
+	await get_tree().process_frame
+	assert_object(_foco()).is_same(escada.botao(ordem[0]))
+	if ordem.size() > 1:
+		assert_object(escada.botao(ordem[0]).find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(escada.botao(ordem[1]))
+	var fechou: Array[int] = []
+	escada.fechar_pedido.connect(func() -> void: fechou.append(1))
+	escada._unhandled_input(_acao(&"ui_cancel"))
+	assert_array(fechou).has_size(1)
+
+
+func test_painel_carta_nova_a_avanca_e_b_fecha() -> void:
+	var painel := _abrir("res://cenas/ui/painel_carta_nova.tscn") as PainelCartaNova
+	painel.mostrar([_scan(0, 50), _scan(1, 50)] as Array[ScanDados])
+	assert_object(_foco()).is_same(painel.get_node("%Fechar"))
+	var fechou: Array[int] = []
+	painel.fechado.connect(func() -> void: fechou.append(1))
+	painel._unhandled_input(_acao(&"ui_cancel"))
+	assert_array(fechou).has_size(1)
+
+
+# --- Configuração do treino: as abas pelo D-pad ---------------------------------------------------------------
+
+func test_treino_config_abas_alcancaveis_pelo_d_pad() -> void:
+	var tela := _abrir("res://cenas/ui/treino_config.tscn") as TreinoConfig
+	tela.abrir(null)
+	await _layout()
+	tela.foco_inicial()
+	var abas: Array[Control] = [tela.get_node("%AbaLuta"), tela.get_node("%AbaMundo")]
+	var atual := _foco()
+	var chegou := false
+	for i in 40:
+		atual = atual.find_valid_focus_neighbor(SIDE_TOP)
+		if atual == null:
+			break
+		if abas.has(atual):
+			chegou = true
+			break
+	assert_bool(chegou).is_true()
+	assert_object(abas[0].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(abas[1])

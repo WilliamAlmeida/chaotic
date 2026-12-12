@@ -1,6 +1,8 @@
 class_name MenuPausa
 extends Control
-## Menu da Pausa (CamadaPausa). Navegável só com controle: o primeiro botão recebe o foco ao abrir.
+## Menu da Pausa (CamadaPausa). Navegável só com controle: o primeiro botão recebe o foco ao abrir; B (ui_cancel)
+## retoma o jogo, como o Continuar. Uma janela aberta por cima (ex.: o guia de controles) trata o ui_cancel antes e
+## o marca como tratado: aí B fecha só ela.
 
 signal continuar_pedido
 signal voltar_salao_pedido
@@ -40,6 +42,12 @@ func _ready() -> void:
 		slider.value_changed.connect(_ao_volume_mudou.bind(barramento))
 		slider.drag_started.connect(func() -> void: _arrastando = true)
 		slider.drag_ended.connect(_ao_soltou_slider.bind(barramento))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		continuar_pedido.emit()
 
 
 ## Esconde "Voltar ao Salão" quando o jogador já está no Salão e dá foco ao primeiro botão.
