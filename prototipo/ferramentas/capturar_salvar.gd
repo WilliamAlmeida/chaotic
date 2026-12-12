@@ -26,7 +26,7 @@ func _ready() -> void:
 	main.set(&"forcar_tela_inicial", true)
 	main.set(&"caminho_save", CAMINHO_SAVE)
 	add_child(main)
-	await _quadros(30)
+	await _quadros(90)
 	var tela: TelaInicial = main.call(&"tela_inicial")
 	if tela == null or not tela.continuar_visivel():
 		push_error("capturar_salvar: a tela inicial não mostrou Continuar")

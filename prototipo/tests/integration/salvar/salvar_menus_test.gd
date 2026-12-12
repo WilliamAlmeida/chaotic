@@ -184,3 +184,4 @@ func test_falha_ao_salvar_na_pausa_avisa_e_nao_encerra() -> void:
 	assert_int(_encerrou).is_equal(0)
 	assert_bool((menu.get_node("%AvisoSalvar") as Label).visible).is_true()
 	assert_bool(Fluxo.pausa_aberta()).is_true()
+

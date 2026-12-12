@@ -14,6 +14,7 @@ const GRUPOS := {
 	&"dica_luta": {&"teclado_mouse": "F1", &"controle": "Back"},
 	# ui_cancel é ação embutida do Godot (Esc e o B do controle), sem os eventos do controle no Input Map do projeto.
 	&"voltar": {&"teclado_mouse": "Esc", &"controle": "B"},
+	&"confirmar": {&"teclado_mouse": "Enter", &"controle": "A"},
 }
 
 ## Botões do controle (layout Xbox, índices JoyButton do Godot).

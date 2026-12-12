@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/veu_titulo.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/glifo_botao.gd" id="3"]
 
 [node name="MenuPausa" type="Control"]
 layout_mode = 3
@@ -14,168 +16,296 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.6)
+color = Color(0.05882353, 0.08627451, 0.1254902, 0.55)
 
-[node name="Centro" type="CenterContainer" parent="."]
+[node name="Veu" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
 
-[node name="Caixa" type="VBoxContainer" parent="Centro"]
-custom_minimum_size = Vector2(360, 0)
+[node name="Conteudo" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = 90.0
+offset_right = -110.0
+offset_bottom = -110.0
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Conteudo"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"TituloTela"
+theme_override_font_sizes/font_size = 64
+text = "PAUSA"
 
-[node name="Titulo" type="Label" parent="Centro/Caixa"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "Pausa"
-horizontal_alignment = 1
-
-[node name="Continuar" type="Button" parent="Centro/Caixa"]
+[node name="Local" type="Label" parent="Conteudo"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Continuar"
+theme_type_variation = &"TextoSuave"
+text = "Salão da Rede"
 
-[node name="Guia" type="Button" parent="Centro/Caixa"]
-unique_name_in_owner = true
+[node name="Espaco" type="Control" parent="Conteudo"]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-text = "Guia de controles"
 
-[node name="Volumes" type="VBoxContainer" parent="Centro/Caixa"]
+[node name="Paineis" type="HBoxContainer" parent="Conteudo"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 30
 
-[node name="TituloVolumes" type="Label" parent="Centro/Caixa/Volumes"]
+[node name="Moldura" type="PanelContainer" parent="Conteudo/Paineis"]
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Volume"
-horizontal_alignment = 1
+size_flags_vertical = 0
+theme_type_variation = &"PainelOuro"
 
-[node name="LinhaMusica" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+[node name="Botoes" type="VBoxContainer" parent="Conteudo/Paineis/Moldura"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaMusica"]
+[node name="Continuar" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_type_variation = &"BotaoLutar"
+theme_override_font_sizes/font_size = 22
+text = "Continuar"
+
+[node name="Guia" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Guia de controles"
+
+[node name="VoltarTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Voltar à configuração"
+
+[node name="VoltarSalao" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Voltar ao Salão"
+
+[node name="SalvarSair" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Salvar e sair"
+
+[node name="Sair" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"BotaoPerigo"
+text = "Sair do jogo"
+
+[node name="AvisoSalvar" type="Label" parent="Conteudo"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+autowrap_mode = 3
+
+[node name="Ajustes" type="PanelContainer" parent="Conteudo/Paineis"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Margem" type="MarginContainer" parent="Conteudo/Paineis/Ajustes"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="Caixa" type="VBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TituloAjustes" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "Ajustes"
+
+[node name="Linha" type="ColorRect" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.47843137, 0.3529412, 0.13333334, 1)
+
+[node name="SecaoSom" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+layout_mode = 2
+theme_type_variation = &"TextoSuave"
+text = "SOM"
+
+[node name="LinhaMusica" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Música"
 
-[node name="SliderMusica" type="HSlider" parent="Centro/Caixa/Volumes/LinhaMusica"]
+[node name="SliderMusica" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 36)
+custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+focus_mode = 2
 max_value = 1.0
 step = 0.05
 value = 1.0
-focus_mode = 2
 
-[node name="ValorMusica" type="Label" parent="Centro/Caixa/Volumes/LinhaMusica"]
+[node name="ValorMusica" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
+theme_type_variation = &"Numero"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="LinhaEfeitos" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+[node name="LinhaEfeitos" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
-[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Efeitos"
 
-[node name="SliderEfeitos" type="HSlider" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+[node name="SliderEfeitos" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 36)
+custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+focus_mode = 2
 max_value = 1.0
 step = 0.05
 value = 1.0
-focus_mode = 2
 
-[node name="ValorEfeitos" type="Label" parent="Centro/Caixa/Volumes/LinhaEfeitos"]
+[node name="ValorEfeitos" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
+theme_type_variation = &"Numero"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="LinhaInterface" type="HBoxContainer" parent="Centro/Caixa/Volumes"]
+[node name="LinhaInterface" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
-[node name="Rotulo" type="Label" parent="Centro/Caixa/Volumes/LinhaInterface"]
+[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Interface"
 
-[node name="SliderInterface" type="HSlider" parent="Centro/Caixa/Volumes/LinhaInterface"]
+[node name="SliderInterface" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 36)
+custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+focus_mode = 2
 max_value = 1.0
 step = 0.05
 value = 1.0
-focus_mode = 2
 
-[node name="ValorInterface" type="Label" parent="Centro/Caixa/Volumes/LinhaInterface"]
+[node name="ValorInterface" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
+theme_type_variation = &"Numero"
 text = "100%"
 horizontal_alignment = 2
 
-[node name="Camera" type="VBoxContainer" parent="Centro/Caixa"]
+[node name="Espaco" type="Control" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
-theme_override_constants/separation = 6
 
-[node name="TituloCamera" type="Label" parent="Centro/Caixa/Camera"]
+[node name="SecaoCamera" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Câmera"
-horizontal_alignment = 1
+theme_type_variation = &"TextoSuave"
+text = "CÂMERA"
 
-[node name="LadoMira" type="Button" parent="Centro/Caixa/Camera"]
+[node name="LinhaMira" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMira"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Mira"
+
+[node name="LadoMira" type="Button" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMira"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Mira sobre o ombro: direito"
+size_flags_horizontal = 3
+text = "Ombro direito"
 
-[node name="VoltarTreino" type="Button" parent="Centro/Caixa"]
+[node name="Barra" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PainelHUD"
+
+[node name="Linha" type="HBoxContainer" parent="Barra"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="GlifoEscolher" type="Control" parent="Barra/Linha"]
+layout_mode = 2
+script = ExtResource("3")
+acao = &"confirmar"
+
+[node name="Escolher" type="Label" parent="Barra/Linha"]
+layout_mode = 2
+text = "Confirmar"
+
+[node name="Espaco" type="Control" parent="Barra/Linha"]
+custom_minimum_size = Vector2(22, 0)
+layout_mode = 2
+
+[node name="GlifoVoltar" type="Control" parent="Barra/Linha"]
+layout_mode = 2
+script = ExtResource("3")
+acao = &"voltar"
+
+[node name="Voltar" type="Label" parent="Barra/Linha"]
+layout_mode = 2
+text = "Voltar ao jogo"
+
+[node name="Margem" type="Control" parent="Barra/Linha"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+
+[node name="GlifoFoco" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-text = "Voltar à configuração"
-
-[node name="VoltarSalao" type="Button" parent="Centro/Caixa"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Voltar ao Salão"
-
-[node name="SalvarSair" type="Button" parent="Centro/Caixa"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Salvar e sair"
-
-[node name="Sair" type="Button" parent="Centro/Caixa"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Sair do jogo"
-
-[node name="AvisoSalvar" type="Label" parent="Centro/Caixa"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
-horizontal_alignment = 1
-autowrap_mode = 3
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("3")
+acao = &"confirmar"
+altura = 28.0

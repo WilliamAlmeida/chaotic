@@ -3,6 +3,8 @@ extends Control
 ## Menu da Pausa (CamadaPausa). Navegável só com controle: o primeiro botão recebe o foco ao abrir; B (ui_cancel)
 ## retoma o jogo, como o Continuar. Uma janela aberta por cima (ex.: o guia de controles) trata o ui_cancel antes e
 ## o marca como tratado: aí B fecha só ela.
+## Visual pelo guia de interface (design/ux/guia-de-interface.md): título e menu à esquerda num painel de ouro,
+## ajustes (som e câmera) num painel ao lado, glifos de Confirmar/Voltar na barra de baixo.
 
 signal continuar_pedido
 signal voltar_salao_pedido
@@ -15,7 +17,10 @@ signal salvar_sair_pedido
 @onready var _continuar: Button = %Continuar
 @onready var _guia: Button = %Guia
 @onready var _lado_mira: Button = %LadoMira
-@onready var _caixa: Control = $Centro
+@onready var _caixa: Control = %Conteudo
+@onready var _barra: Control = %Barra
+@onready var _local: Label = %Local
+@onready var _glifo_foco: GlifoBotao = %GlifoFoco
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
@@ -31,6 +36,9 @@ signal salvar_sair_pedido
 var _arrastando := false
 var _tipo_cena: StringName = &"salao"
 var _guia_aberto: GuiaControles
+var _alvo_foco: Control
+
+const NOMES_LOCAL := {&"salao": "Salão da Rede", &"regiao": "Região", &"luta": "Luta"}
 
 
 func _ready() -> void:
@@ -42,6 +50,8 @@ func _ready() -> void:
 	_guia.pressed.connect(abrir_guia)
 	_lado_mira.pressed.connect(alternar_lado_mira)
 	_mostrar_lado_mira()
+	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
+	_ligar_foco()
 	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
 	for barramento: StringName in _sliders:
 		var slider: HSlider = _sliders[barramento]
@@ -65,6 +75,7 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 	_voltar_salao.visible = tipo_cena != &"salao"
 	_voltar_treino.visible = treino
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
+	_local.text = "Sala de Treino" if treino else NOMES_LOCAL.get(_tipo_cena, "")
 	_continuar.grab_focus()
 
 
@@ -76,6 +87,7 @@ func abrir_guia() -> GuiaControles:
 	_guia_aberto.na_pausa = true
 	_guia_aberto.fechado.connect(_fechar_guia)
 	_caixa.visible = false
+	_barra.visible = false
 	add_child(_guia_aberto)
 	return _guia_aberto
 
@@ -98,7 +110,7 @@ func texto_lado_mira() -> String:
 
 func _mostrar_lado_mira() -> void:
 	var direito := Preferencias.lado_mira() > 0.0
-	_lado_mira.text = "Mira sobre o ombro: %s" % ("direito" if direito else "esquerdo")
+	_lado_mira.text = "Ombro %s" % ("direito" if direito else "esquerdo")
 
 
 func _fechar_guia() -> void:
@@ -107,6 +119,7 @@ func _fechar_guia() -> void:
 		_guia_aberto.queue_free()
 	_guia_aberto = null
 	_caixa.visible = true
+	_barra.visible = true
 	_guia.grab_focus()
 
 
@@ -120,6 +133,16 @@ func mostrar_salvar(disponivel: bool) -> void:
 func mostrar_aviso(texto: String) -> void:
 	_aviso.text = texto
 	_aviso.visible = texto != ""
+
+
+## O menu (título, botões e ajustes) está à vista; some enquanto o guia de controles está aberto.
+func menu_visivel() -> bool:
+	return _caixa.visible
+
+
+## Item com o foco que recebe o glifo de Confirmar (para teste).
+func item_em_foco() -> Control:
+	return _alvo_foco
 
 
 ## Botão que tem o foco (para teste).
@@ -149,3 +172,30 @@ func _ao_volume_mudou(valor: float, barramento: StringName) -> void:
 func _ao_soltou_slider(_mudou: bool, _barramento: StringName) -> void:
 	_arrastando = false
 	Som.salvar_volumes()
+
+
+## Foco entre as duas colunas: os deslizantes usam esquerda/direita para o volume, então do painel de ajustes se
+## volta ao menu por cima (Música) ou pela esquerda do botão de mira; de qualquer botão do menu, direita vai a Música.
+func _ligar_foco() -> void:
+	var musica: HSlider = _sliders[Som.BUS_MUSICA]
+	for b: Button in [_continuar, _guia, _voltar_treino, _voltar_salao, _salvar_sair, _sair]:
+		b.focus_neighbor_right = b.get_path_to(musica)
+	musica.focus_neighbor_top = musica.get_path_to(_continuar)
+	_lado_mira.focus_neighbor_left = _lado_mira.get_path_to(_continuar)
+	_lado_mira.focus_neighbor_bottom = _lado_mira.get_path_to(_lado_mira)
+
+
+## Glifo de Confirmar à direita do botão com o foco (padrão do menu, como na tela inicial).
+func _ao_mudar_foco(c: Control) -> void:
+	_alvo_foco = c if c is Button and is_ancestor_of(c) else null
+	_glifo_foco.visible = _alvo_foco != null
+
+
+func _process(_delta: float) -> void:
+	if _alvo_foco == null or not is_instance_valid(_alvo_foco) or not _alvo_foco.is_visible_in_tree():
+		_glifo_foco.visible = false
+		return
+	_glifo_foco.visible = true
+	var r := _alvo_foco.get_global_rect()
+	var p := get_global_transform().affine_inverse() * r.position
+	_glifo_foco.position = p + Vector2(r.size.x - _glifo_foco.size.x - 14.0, r.size.y * 0.5 - 14.0)

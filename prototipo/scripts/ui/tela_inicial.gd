@@ -2,7 +2,8 @@ class_name TelaInicial
 extends Control
 ## Tela inicial (salvar-e-carregar.md, "Tela inicial"): Continuar (só com save legível), Novo jogo (pede
 ## confirmação se já existe save) e Sair. Só apresentação: emite pedidos e a raiz (main.gd) decide.
-## Interface provisória; o visual será revisto com os Menus (sistema 31).
+## Visual pelo guia de interface (design/ux/guia-de-interface.md): arena do jogo ao fundo (FundoTitulo), título e
+## botões à esquerda sobre um véu escuro, glifos de Escolher/Voltar embaixo e a confirmação como janela de ouro.
 
 ## Carregar o save e seguir para o Salão.
 signal continuar_pedido
@@ -19,8 +20,10 @@ signal sair_pedido
 @onready var _confirmacao: Control = %Confirmacao
 @onready var _confirmar: Button = %Confirmar
 @onready var _voltar: Button = %Voltar
+@onready var _glifo_foco: GlifoBotao = %GlifoFoco
 
 var _tem_save := false
+var _alvo_foco: Control
 
 
 func _ready() -> void:
@@ -30,6 +33,29 @@ func _ready() -> void:
 	_confirmar.pressed.connect(novo_jogo_pedido.emit)
 	_voltar.pressed.connect(_fechar_confirmacao)
 	_confirmacao.visible = false
+	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
+
+
+## Item do menu com o foco (para teste).
+func item_em_foco() -> Control:
+	return _alvo_foco
+
+
+## Glifo de Confirmar à direita do botão com o foco (padrão do menu).
+func _ao_mudar_foco(c: Control) -> void:
+	_alvo_foco = c if c is Button and is_ancestor_of(c) else null
+	_glifo_foco.visible = _alvo_foco != null
+
+
+## O glifo segue o botão (o layout pode mudar depois do foco: janela, primeiro quadro).
+func _process(_delta: float) -> void:
+	if _alvo_foco == null or not is_instance_valid(_alvo_foco) or not _alvo_foco.is_visible_in_tree():
+		_glifo_foco.visible = false
+		return
+	var r := _alvo_foco.get_global_rect()
+	var inv := get_global_transform().affine_inverse()
+	var p := inv * r.position
+	_glifo_foco.position = p + Vector2(r.size.x - _glifo_foco.size.x - 14.0, r.size.y * 0.5 - 14.0)
 
 
 ## B/Esc (ui_cancel) com a confirmação de "Novo jogo" aberta vale o Voltar. Sem ela, a tela não tem para onde voltar.
@@ -70,6 +96,7 @@ func _ao_novo_jogo() -> void:
 	if not _tem_save:
 		novo_jogo_pedido.emit()
 		return
+	# Os botões de trás somem para o foco do controle não escapar da janela.
 	_botoes.visible = false
 	_confirmacao.visible = true
 	_voltar.grab_focus()
