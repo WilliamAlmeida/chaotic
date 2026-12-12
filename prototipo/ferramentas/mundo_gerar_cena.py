@@ -15,11 +15,11 @@ SAIDA = os.path.join(RAIZ, "cenas", "mundo", "teralume.tscn")
 
 # Nós: id, nome, (x, z). A frente do portal olha para fora do centro (a do central olha para o Norte).
 NOS = [
-    ("central", "Nó da Clareira", (0.0, 9.0)),
-    ("cinzas", "Nó das Cinzas", (6.0, -96.0)),
-    ("mares", "Nó das Marés", (-8.0, 100.0)),
-    ("rocha", "Nó da Rocha", (-90.0, 21.0)),
-    ("dunas", "Nó das Dunas", (100.0, -6.0)),
+    ("central", "Portal da Clareira", (0.0, 9.0)),
+    ("cinzas", "Portal das Cinzas", (6.0, -96.0)),
+    ("mares", "Portal das Marés", (-8.0, 100.0)),
+    ("rocha", "Portal da Rocha", (-90.0, 21.0)),
+    ("dunas", "Portal das Dunas", (100.0, -6.0)),
 ]
 
 
@@ -97,6 +97,8 @@ def main():
         ('Script', 'res://scripts/mundo/cenario_teralume.gd', 'sc_cenario'),
         ('Script', 'res://scripts/mundo/clima_teralume.gd', 'sc_clima'),
         ('PackedScene', 'res://cenas/mundo/no_teralume.tscn', 'cn_no'),
+        ('Script', 'res://scripts/mundo/travessia_teralume.gd', 'sc_travessia'),
+        ('Script', 'res://scripts/mundo/ecos.gd', 'sc_ecos'),
     ]
     for e in especies:
         ext.append(('Resource', f'res://dados/monstros/{e}.tres', f'mo_{e}'))
@@ -135,6 +137,9 @@ def main():
             yaw = math.atan2(x / d, z / d)
         L += [f'[node name="{ident}" parent="Cenario/Nos" instance=ExtResource("cn_no")]',
               f"transform = {transform_yaw(yaw, x, 0, z)}", f'id_no = &"{ident}"', f'nome = "{nome}"', ""]
+    # Bloqueios de travessia (Grota Velha): montados por código; entram na navegação assada (navegacao_fonte).
+    L += ['[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]',
+          'script = ExtResource("sc_travessia")', ""]
     L += ['[node name="Navegacao" type="NavigationRegion3D" parent="."]', 'navigation_mesh = SubResource("navmesh")',
           "navigation_layers = 3", ""]
     L += ['[node name="Spawns" type="Node3D" parent="."]', ""]
@@ -151,6 +156,8 @@ def main():
               f"transform = {pos(x, z)}", f'especie = ExtResource("mo_{e}")', ""]
     L += ['[node name="Clima" type="Node3D" parent="."]', 'script = ExtResource("sc_clima")', ""]
     L += ['[node name="Explorador" parent="." instance=ExtResource("cn_explorador")]', ""]
+    # Ecos do scanner (travessia-e-bloqueios.md): componente do Explorador só no mundo de Teralume.
+    L += ['[node name="Ecos" type="Node" parent="Explorador"]', 'script = ExtResource("sc_ecos")', ""]
     L += ['[node name="Camera" parent="." instance=ExtResource("cn_camera")]', ""]
     L += ['[node name="HUD" type="CanvasLayer" parent="."]', ""]
     L += ['[node name="Reticulo" parent="HUD" instance=ExtResource("cn_reticulo")]', ""]

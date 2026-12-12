@@ -48,6 +48,12 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 ## Atordoa o alvo por este tempo (s) ao acertar.
 @export var atordoamento := 0.0
 
+@export_group("Travessia no mundo")
+## Uso de terreno da habilidade no mundo (poderes-assinatura.md, regra 5; travessia-e-bloqueios.md): &"incendiar",
+## &"quebrar", &"encharcar", &"erguer", &"soprar" ou &"nenhum" (só as habilidades básicas da Rede, A8). Vale para o
+## eco do explorador e para a criatura selvagem que usa a habilidade (R13d). O uso de movimento é efeito_movimento.
+@export var uso_terreno: StringName = &"nenhum"
+
 var id: String:
 	get:
 		return resource_path.get_file().get_basename()

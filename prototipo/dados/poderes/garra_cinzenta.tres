@@ -19,3 +19,5 @@ recarga_base = 6.0
 teleguiado = 120.0
 raio_teleguiado = 12.0
 alcance = 14.0
+efeito_movimento = &"investir"
+uso_terreno = &"incendiar"

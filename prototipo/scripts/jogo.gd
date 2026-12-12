@@ -115,3 +115,19 @@ func consumir_cartas_novas() -> Array[ScanDados]:
 	var lista: Array[ScanDados] = estado.cartas_novas_pendentes.duplicate()
 	estado.cartas_novas_pendentes.clear()
 	return lista
+
+
+## Grava um bloqueio permanente aberto (travessia-e-bloqueios.md, regra 5). Devolve true se era novo.
+func abrir_bloqueio(id: StringName) -> bool:
+	if id == &"" or estado.bloqueios_abertos.has(id):
+		return false
+	estado.bloqueios_abertos.append(id)
+	return true
+
+
+## Troca os ecos equipados (poderes-assinatura.md, regra 14; até 3, só habilidades registradas).
+func definir_ecos(ids: Array[StringName]) -> void:
+	var lista: Array[StringName] = []
+	for id: StringName in ids:
+		RegrasEcos.equipar(lista, id, estado.colecao.poderes_registrados, AjustesTravessia.padrao().max_ecos)
+	estado.colecao.ecos = lista

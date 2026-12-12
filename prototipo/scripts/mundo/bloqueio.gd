@@ -1,0 +1,376 @@
+class_name Bloqueio
+extends Node3D
+## Um bloqueio do cenário (design/gdd/travessia-e-bloqueios.md): obstáculo que só um uso de terreno ou de movimento
+## de um eco (ou da habilidade de uma criatura selvagem, regra 12) abre ou deixa atravessar. Cena
+## cenas/mundo/bloqueio.tscn: Corpo (colisão na camada de obstáculos), Visual (montado por tipo), Marca (a marca
+## dourada de acionável, regra 6) e Link (NavigationLink3D que liga os dois lados da malha quando ele abre; a malha
+## pré-assada tem um buraco onde o bloqueio fechado está).
+## Estados (States and Transitions): permanente Fechado → Aberto; temporário Fechado → Aberto (duracao_aberto) →
+## Fechado. Quem grava o aberto permanente é a Travessia (Jogo.abrir_bloqueio), não o bloqueio.
+
+## Abriu (com o efeito certo, a alternativa completa ou restaurado da gravação).
+signal abriu(bloqueio: Bloqueio)
+## Um bloqueio temporário voltou a fechar.
+signal fechou(bloqueio: Bloqueio)
+## Um efeito chegou: resultado = RegrasTravessia.ABRIU / PARCIAL / ATRAVESSA / NAO_SERVE / JA_ABERTO.
+signal efeito_recebido(bloqueio: Bloqueio, efeito: StringName, resultado: StringName)
+
+const GRUPO: StringName = &"bloqueios"
+const COR_OURO := Color(1.0, 0.8, 0.28)
+
+## Tipo do catálogo (dados/bloqueios/*.tres).
+@export var dados: BloqueioDados
+## Id único no mundo (gravado em EstadoJogo.bloqueios_abertos), ex.: &"teralume:espinheiro_grota".
+@export var id_bloqueio: StringName = &""
+## Caixa de colisão (m): largura (X), altura (Y), profundidade (Z), com a base na origem do nó.
+@export var tamanho := Vector3(3.0, 2.4, 1.4)
+## false: sem colisão própria (borda alta: o paredão é o cenário em volta).
+@export var solido := true
+## Medida do obstáculo para a validação de alcance (borda: altura; vão e água: largura), em metros.
+@export var medida := 0.0
+## Pontas do atalho de navegação (locais); iguais = sem atalho.
+@export var link_a := Vector3.ZERO
+@export var link_b := Vector3.ZERO
+## Raio (m) em volta do centro em que a mira "pega" o bloqueio.
+@export var raio_mira := 2.0
+## Altura (m, local) da marca dourada.
+@export var altura_marca := 3.2
+
+var aberto := false
+## Usos da alternativa já recebidos (espinheiro com quebrar: abre no 2º).
+var usos_alternativa := 0
+## Segundos que faltam para um temporário fechar.
+var tempo_aberto := 0.0
+
+@onready var corpo: StaticBody3D = $Corpo
+@onready var forma: CollisionShape3D = $Corpo/Forma
+@onready var visual: Node3D = $Visual
+@onready var marca: Node3D = $Marca
+@onready var link: NavigationLink3D = $Link
+
+var _partes: Array[MeshInstance3D] = []
+var _materiais: Array[StandardMaterial3D] = []
+var _giro := 0.0
+## As pontas do atalho já foram encostadas na malha (o NavigationLink3D só liga se a ponta estiver na superfície
+## da malha assada, que fica um pouco acima do chão).
+var _link_ajustado := false
+
+
+func _ready() -> void:
+	add_to_group(GRUPO)
+	var caixa := BoxShape3D.new()
+	caixa.size = tamanho
+	forma.shape = caixa
+	forma.position = Vector3(0.0, tamanho.y * 0.5, 0.0)
+	corpo.collision_layer = Camadas.OBSTACULOS if solido else 0
+	corpo.collision_mask = 0
+	forma.disabled = not solido
+	link.navigation_layers = 1
+	link.bidirectional = true
+	link.start_position = link_a
+	link.end_position = link_b
+	link.enabled = false
+	marca.position.y = altura_marca
+	_montar_visual()
+	if aberto:
+		_aplicar_aberto(false)
+
+
+## Efeitos que abrem (ou atravessam) o bloqueio, o principal primeiro.
+func efeitos() -> Array[StringName]:
+	return dados.efeitos() if dados != null else ([] as Array[StringName])
+
+
+## Ponto que a mira procura (meio do bloqueio).
+func centro() -> Vector3:
+	return global_position + global_basis.y * (tamanho.y * 0.5)
+
+
+## Aplica um efeito (eco ou criatura selvagem). Não emite estímulo: o estímulo é só o do eco (A3), e o da criatura
+## não existe (A5). Devolve o resultado (RegrasTravessia).
+func receber_efeito(efeito: StringName) -> StringName:
+	if aberto and dados != null and dados.abre:
+		efeito_recebido.emit(self, efeito, RegrasTravessia.JA_ABERTO)
+		return RegrasTravessia.JA_ABERTO
+	var r := RegrasTravessia.aplicar(dados, efeito, usos_alternativa)
+	usos_alternativa = int(r["usos"])
+	var resultado: StringName = r["resultado"]
+	if resultado == RegrasTravessia.ABRIU:
+		abrir(true)
+	elif resultado == RegrasTravessia.PARCIAL:
+		_tremer()
+	efeito_recebido.emit(self, efeito, resultado)
+	return resultado
+
+
+## Abre: tira a colisão, liga o atalho da malha e mostra o efeito (animar = false na restauração da gravação).
+func abrir(animar: bool) -> void:
+	if aberto:
+		return
+	aberto = true
+	tempo_aberto = dados.duracao_aberto if dados != null and not dados.permanente else 0.0
+	if is_node_ready():
+		_aplicar_aberto(animar)
+	abriu.emit(self)
+
+
+func _aplicar_aberto(animar: bool) -> void:
+	forma.set_deferred(&"disabled", true)
+	corpo.collision_layer = 0
+	link.enabled = true
+	marca.visible = false
+	if animar:
+		_animar_abertura()
+	else:
+		visual.visible = false
+
+
+## Fecha de novo (temporário no fim do tempo).
+func fechar() -> void:
+	if not aberto:
+		return
+	aberto = false
+	usos_alternativa = 0
+	tempo_aberto = 0.0
+	forma.set_deferred(&"disabled", not solido)
+	corpo.collision_layer = Camadas.OBSTACULOS if solido else 0
+	link.enabled = false
+	marca.visible = true
+	visual.visible = true
+	for m: StandardMaterial3D in _materiais:
+		m.albedo_color = m.get_meta(&"cor", m.albedo_color)
+		m.emission_enabled = m.get_meta(&"emite", m.emission_enabled)
+	for p: MeshInstance3D in _partes:
+		p.transform = p.get_meta(&"original", p.transform)
+		p.visible = true
+	fechou.emit(self)
+
+
+## Encosta as pontas do atalho na malha de navegação (quando o mapa já sincronizou).
+func _ajustar_link() -> void:
+	if link_a.is_equal_approx(link_b) or not is_inside_tree():
+		return
+	var mapa := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(mapa) == 0:
+		return
+	var a := NavigationServer3D.map_get_closest_point(mapa, to_global(link_a))
+	var b := NavigationServer3D.map_get_closest_point(mapa, to_global(link_b))
+	if a.distance_to(to_global(link_a)) > 2.0 or b.distance_to(to_global(link_b)) > 2.0:
+		return
+	link.set_global_start_position(a)
+	link.set_global_end_position(b)
+	_link_ajustado = true
+
+
+## Um passo do tempo de um temporário (o _process chama; os testes podem chamar direto).
+func passo(delta: float) -> void:
+	if aberto and tempo_aberto > 0.0:
+		tempo_aberto -= delta
+		if tempo_aberto <= 0.0:
+			fechar()
+
+
+func _process(delta: float) -> void:
+	passo(delta)
+	if link.enabled and not _link_ajustado:
+		_ajustar_link()
+	_giro += delta
+	if marca.visible:
+		marca.rotation.y = _giro * 1.6
+		marca.position.y = altura_marca + sin(_giro * 2.2) * 0.12
+
+
+# --- Visual ----------------------------------------------------------------------------------------------------
+
+func _montar_visual() -> void:
+	_montar_marca()
+	var tipo: StringName = dados.id if dados != null else &""
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(String(id_bloqueio)) + 101
+	match tipo:
+		&"espinheiro_seco":
+			_montar_espinheiro(g)
+		&"rocha_rachada":
+			_montar_rocha(g)
+		&"nevoa_densa", &"corrente_vento":
+			_montar_cortina(Color(0.85, 0.9, 0.95, 0.55) if tipo == &"nevoa_densa" else Color(0.6, 0.85, 1.0, 0.35))
+		&"poco_seco":
+			_montar_poco()
+		_:
+			pass
+
+
+## Marca dourada de acionável (regra 6): um losango que gira sobre o bloqueio.
+func _montar_marca() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = COR_OURO
+	mat.emission_enabled = true
+	mat.emission = COR_OURO
+	mat.emission_energy_multiplier = 1.6
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for k: int in 2:
+		var p := PrismMesh.new()
+		p.size = Vector3(0.42, 0.4, 0.12)
+		p.material = mat
+		var m := MeshInstance3D.new()
+		m.mesh = p
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.position.y = 0.2 if k == 0 else -0.2
+		m.rotation.z = 0.0 if k == 0 else PI
+		marca.add_child(m)
+
+
+func _material(cor: Color, emissao := 0.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor
+	mat.roughness = 0.9
+	if emissao > 0.0:
+		mat.emission_enabled = true
+		mat.emission = cor
+		mat.emission_energy_multiplier = emissao
+	if cor.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.set_meta(&"cor", cor)
+	mat.set_meta(&"emite", emissao > 0.0)
+	_materiais.append(mat)
+	return mat
+
+
+func _parte(malha: Mesh, pos: Vector3, rot: Vector3, escala := Vector3.ONE) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = malha
+	m.position = pos
+	m.rotation = rot
+	m.scale = escala
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.set_meta(&"original", m.transform)
+	visual.add_child(m)
+	_partes.append(m)
+	return m
+
+
+## Espinheiro seco: emaranhado de galhos marrons com espinhos, mais largo que a passagem.
+func _montar_espinheiro(g: RandomNumberGenerator) -> void:
+	var galho := _material(Color(0.43, 0.3, 0.18))
+	var seco := _material(Color(0.62, 0.48, 0.28))
+	var n := int(tamanho.x * tamanho.y * 7.0)
+	for i: int in n:
+		var c := CylinderMesh.new()
+		c.top_radius = 0.0
+		c.bottom_radius = g.randf_range(0.05, 0.11)
+		c.height = g.randf_range(0.9, 1.8)
+		c.radial_segments = 5
+		c.rings = 1
+		c.material = galho if i % 3 != 0 else seco
+		var pos := Vector3(g.randf_range(-0.5, 0.5) * tamanho.x, g.randf_range(0.1, 0.95) * tamanho.y,
+				g.randf_range(-0.5, 0.5) * tamanho.z)
+		_parte(c, pos, Vector3(g.randf_range(-1.4, 1.4), g.randf() * TAU, g.randf_range(-1.4, 1.4)))
+	for i: int in int(tamanho.x * 2.0):
+		var bola := SphereMesh.new()
+		bola.radius = g.randf_range(0.45, 0.7)
+		bola.height = bola.radius * 1.6
+		bola.radial_segments = 6
+		bola.rings = 3
+		bola.material = _material(Color(0.5, 0.38, 0.22, 0.85))
+		_parte(bola, Vector3(g.randf_range(-0.45, 0.45) * tamanho.x, g.randf_range(0.3, 0.8) * tamanho.y,
+				g.randf_range(-0.3, 0.3) * tamanho.z), Vector3.ZERO)
+
+
+## Rocha rachada: um matacão cinza com rachaduras acesas (legível de longe, regra Visual/Audio).
+func _montar_rocha(g: RandomNumberGenerator) -> void:
+	var pedra := _material(Color(0.5, 0.5, 0.47))
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.5
+	esfera.height = 1.0
+	esfera.radial_segments = 10
+	esfera.rings = 6
+	esfera.material = pedra
+	_parte(esfera, Vector3(0, tamanho.y * 0.5, 0), Vector3(0, g.randf() * TAU, 0),
+			Vector3(tamanho.x * 1.05, tamanho.y * 1.1, tamanho.z * 1.3))
+	var racha := _material(Color(1.0, 0.72, 0.3), 2.2)
+	for i: int in 7:
+		var b := BoxMesh.new()
+		b.size = Vector3(0.08, g.randf_range(0.5, 1.1), 0.06)
+		b.material = racha
+		var ang := g.randf_range(-1.0, 1.0)
+		var lado := -1.0 if i % 2 == 0 else 1.0
+		_parte(b, Vector3(sin(ang) * tamanho.x * 0.42, g.randf_range(0.35, 0.75) * tamanho.y,
+				lado * tamanho.z * 0.62), Vector3(0, 0, g.randf_range(-0.8, 0.8)))
+
+
+func _montar_cortina(cor: Color) -> void:
+	var caixa := BoxMesh.new()
+	caixa.size = tamanho
+	caixa.material = _material(cor)
+	_parte(caixa, Vector3(0, tamanho.y * 0.5, 0), Vector3.ZERO)
+
+
+func _montar_poco() -> void:
+	var aro := CylinderMesh.new()
+	aro.top_radius = tamanho.x * 0.5
+	aro.bottom_radius = tamanho.x * 0.5
+	aro.height = 0.4
+	aro.material = _material(Color(0.45, 0.42, 0.38))
+	_parte(aro, Vector3(0, 0.2, 0), Vector3.ZERO)
+
+
+## Abrir: o espinheiro arde e some; a rocha estoura em pedaços; os outros somem num fade curto (< 0,5 s de reação,
+## Game Feel).
+func _animar_abertura() -> void:
+	var tw := create_tween()
+	tw.set_parallel(true)
+	var tipo: StringName = dados.id if dados != null else &""
+	if tipo == &"espinheiro_seco":
+		for m: StandardMaterial3D in _materiais:
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.45, 0.1)
+			m.emission_energy_multiplier = 2.5
+			tw.tween_property(m, "albedo_color", Color(0.12, 0.08, 0.06, 1.0), 0.8)
+		for p: MeshInstance3D in _partes:
+			tw.tween_property(p, "scale", p.scale * 0.15, 1.1).set_delay(0.35)
+		_chamas()
+	elif tipo == &"rocha_rachada":
+		var g := RandomNumberGenerator.new()
+		g.seed = 7
+		for p: MeshInstance3D in _partes:
+			var fora := Vector3(g.randf_range(-1, 1), g.randf_range(0.4, 1.2), g.randf_range(-1, 1)) * 2.5
+			tw.tween_property(p, "position", p.position + fora, 0.5)
+			tw.tween_property(p, "scale", p.scale * 0.2, 0.6)
+	else:
+		for m: StandardMaterial3D in _materiais:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			tw.tween_property(m, "albedo_color:a", 0.0, 0.45)
+	tw.chain().tween_callback(func() -> void: visual.visible = false)
+
+
+func _chamas() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.55, 0.15, 0.85)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var g := RandomNumberGenerator.new()
+	g.seed = 3
+	for i: int in 10:
+		var s := SphereMesh.new()
+		s.radius = 0.35
+		s.height = 0.9
+		s.material = mat
+		var m := MeshInstance3D.new()
+		m.mesh = s
+		m.position = Vector3(g.randf_range(-0.5, 0.5) * tamanho.x, 0.3, g.randf_range(-0.4, 0.4) * tamanho.z)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+		var tw := m.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(m, "position:y", tamanho.y * g.randf_range(0.7, 1.3), 1.0).set_delay(g.randf() * 0.3)
+		tw.tween_property(m, "scale", Vector3(1.6, 2.2, 1.6), 0.6)
+		tw.chain().tween_property(m, "scale", Vector3.ZERO, 0.5)
+		tw.chain().tween_callback(m.queue_free)
+
+
+func _tremer() -> void:
+	var tw := create_tween()
+	var base := visual.position
+	for k: int in 4:
+		tw.tween_property(visual, "position", base + Vector3(0.12 if k % 2 == 0 else -0.12, 0, 0), 0.05)
+	tw.tween_property(visual, "position", base, 0.05)

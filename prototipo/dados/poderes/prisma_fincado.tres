@@ -26,3 +26,4 @@ origem = &"prismolito"
 clipe = &"clipe_024"
 recarga_base = 9.0
 alcance = 11.0
+uso_terreno = &"erguer"

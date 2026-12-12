@@ -21,6 +21,9 @@ signal voltou_a_cena(criatura: Criatura)
 signal percepcao_mudou(criatura: Criatura, estado: StringName)
 ## Um golpe saiu contra o explorador (aceito = tirou Fôlego; recusado na janela de 1,0 s).
 signal golpeou(criatura: Criatura, dano: float, aceito: bool)
+## Uma habilidade foi executada no mundo em `ponto` (R13d): a Travessia aplica o uso de terreno dela nos bloqueios
+## em volta (travessia-e-bloqueios.md, regra 12). Não é estímulo para outras criaturas (A5).
+signal habilidade_executada(criatura: Criatura, poder: PoderDados, ponto: Vector3)
 ## O estado do momento mudou (&"normal" <-> &"auge") numa virada de período ou de clima (R11).
 signal estado_mudou(criatura: Criatura, estado: StringName)
 
@@ -424,6 +427,7 @@ func _ao_preparar_poder(segundos: float) -> void:
 func _ao_executar(poder: PoderDados, _ator: Node3D, ponto: Vector3) -> void:
 	aviso.visible = false
 	_clipe_t = duracao_clipe_poder
+	habilidade_executada.emit(self, poder, ponto)
 	if poder != _poder_ataque:
 		return
 	_poder_ataque = null

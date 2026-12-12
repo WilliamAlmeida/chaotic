@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BloqueioDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/bloqueio_dados.gd" id="1_bd"]
+
+[resource]
+script = ExtResource("1_bd")
+nome = "Espinheiro seco"
+efeito_principal = &"incendiar"
+efeito_alternativo = &"quebrar"
+usos_alternativa = 2

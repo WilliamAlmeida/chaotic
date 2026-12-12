@@ -17,3 +17,5 @@ clipe = &"clipe_007"
 recarga_base = 9.0
 preparo = 0.4
 atordoamento = 1.0
+efeito_movimento = &"saltar_alto"
+uso_terreno = &"encharcar"

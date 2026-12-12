@@ -1,6 +1,6 @@
 # Travessia e bloqueios
 
-> **Status**: Designed (aguardando `/design-review`)
+> **Status**: Designed (aguardando `/design-review`) · **Implementado no protótipo (2026-12-12)**: catálogo, ecos, Grota Velha (MVP)
 > **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Author**: William + Claude (`/design-system`)
 > **Last Updated**: 2026-11-15
@@ -235,6 +235,13 @@ The **custo_alternativa** rule is defined as:
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| Quais criaturas do MVP têm cada efeito (o bosque precisa de incendiar no caminho obrigatório) | Design de conteúdo | Antes do MVP |
+| ~~Quais criaturas do MVP têm cada efeito (o bosque precisa de incendiar no caminho obrigatório)~~ **Decidido pelo Claude, 2026-12-12**: os usos das 30 habilidades inatas estão em `dados/poderes/*.tres` (`uso_terreno` + `efeito_movimento`; resumo em `poderes-assinatura.md`). No Bosque, o Fumarel dá incendiar (Garra Cinzenta) e saltar_alto (Bote na Fumaça); o Craguil dá quebrar (Abalo de Placas, Lasca Veloz) | — | — |
 | Ferramenta de validação de alcance (script no editor) | tools-programmer | Vertical Slice |
+| ~~Validação de alcance no MVP~~ **Decidido pelo Claude, 2026-12-12**: até a ferramenta do editor, a checagem é o teste de integração `tests/integration/travessia/grota_teralume_test.gd` (AC 8, `RegrasTravessia.bloqueio_valido`). Como o protótipo ainda não tem escalada, `escalada_sem_eco` vale o pulo (1,2 m): erguer alcança 2 + 1,2 = 3,2 m | — | — |
 | Bloqueios que se refazem (descartado agora) podem voltar como variante de região? | William | Alpha |
+| ~~Onde fica o bloqueio obrigatório num mundo aberto?~~ **Decidido pelo Claude, 2026-12-12**: Teralume é contínuo e não tem corredor único, então o MVP fica na **Grota Velha** (Bosque, a sudoeste da Clareira, centro (−26, 28)): um anel de paredões de 5,5 m com duas bocas. O **Espinheiro da Grota** (obrigatório) fecha a boca que olha para a Clareira (incendiar; ou quebrar ×2); a **Rocha do Atalho** (opcional, quebrar) fecha a boca do fundo e abre o atalho para o sudoeste; a **borda do Mirante** (opcional, rochedo de 3 m dentro da Grota: saltar_alto ou erguer) leva à vista dos cinco marcos. O Fumarel e o Craguil do Bosque vivem entre a Clareira e a Grota (regra 7). Sem beco sem saída: sai-se pela boca por onde se entrou; do mirante se desce pulando | — | — |
+| ~~Como a malha de navegação sabe que o bloqueio abriu?~~ **Decidido pelo Claude, 2026-12-12**: o bloqueio fechado entra na malha pré-assada como buraco; cada bloqueio tem um `NavigationLink3D` entre os dois lados, ligado quando ele abre (sem reassar a malha na carga) | — | — |
+| ~~Persistência: por região ou global?~~ **Decidido pelo Claude, 2026-12-12**: os permanentes abertos ficam em `EstadoJogo.bloqueios_abertos` com id único no mundo (ex.: `teralume:espinheiro_grota`), gravados na hora em que abrem (Edge Case da derrota); temporários não são gravados | — | — |
+| ~~Eco com terreno e movimento ao mesmo tempo~~ **Decidido pelo Claude, 2026-12-12**: o terreno acontece no ponto do eco e o movimento no explorador; se o terreno já abriu (ou rachou) um bloqueio, o explorador não se desloca no mesmo uso (o eco fez o que o alvo pedia) | — | — |
+| ~~Criatura selvagem abrindo bloqueio~~ **Decidido pelo Claude, 2026-12-12**: quando a habilidade da criatura executa, o uso de terreno vale num raio igual ao da habilidade (mínimo 1 m) em volta do ponto dela; sem estímulo (A5) | — | — |
+| Capim em chamas (R13a/b), luz de 20 s, chuva apagando o fogo, poço, névoa, vento, vão e água funda colocados no mundo | Level design / próxima rodada | Vertical Slice |

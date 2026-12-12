@@ -17,3 +17,4 @@ clipe = &"clipe_006"
 recarga_base = 10.0
 alcance = 13.0
 preparo = 0.9
+uso_terreno = &"quebrar"

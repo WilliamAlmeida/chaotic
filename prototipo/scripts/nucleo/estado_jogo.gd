@@ -24,3 +24,8 @@ extends Resource
 @export var climas: Dictionary[StringName, StringName] = {}
 ## Climas dos últimos períodos de cada região, o mais recente no fim (regra 7): {id: Array[StringName]}.
 @export var historico_climas: Dictionary = {}
+
+@export_group("Travessia")
+## Bloqueios permanentes já abertos (espinheiro queimado, rocha quebrada, poço cheio, vento parado), pelo id único no
+## mundo (travessia-e-bloqueios.md, regra 5). Os temporários nunca entram aqui.
+@export var bloqueios_abertos: Array[StringName] = []
