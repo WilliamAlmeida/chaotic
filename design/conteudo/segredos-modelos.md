@@ -49,7 +49,7 @@ código (`prototipo/scripts/mundo/segredos_teralume.gd` e `travessia_teralume.gd
 | Peça | Medida | Notas |
 |---|---|---|
 | `pedestal_marco` | base octogonal Ø 1,5 m embaixo, Ø 1,1 m em cima, 1 m de altura | Inscrições da Rede em relevo e um encaixe em cima, onde a carta "dorme". Uma faixa emissiva que apaga depois de escaneado (o código já liga e desliga). |
-| carta flutuante | 0,9 × 1,26 m | **Proposta:** usar a arte da própria carta. Desenhar a `CartaVisual` do Local num `SubViewport` e usar como textura da frente; a moldura dourada continua. Hoje é só a cor do céu da carta. |
+| carta flutuante | 0,9 × 1,26 m | Fica como está: moldura dourada e a cor do céu da carta, sem a arte real (decisão de 2026-12-12). |
 
 ### Bosque: Mirante da Grota
 
@@ -105,6 +105,13 @@ As anciãs usam o GLB da espécie a 140%. Para lerem como "antigas" além do tam
 Um parâmetro `ancia` no gerador da espécie liga os acessórios, e sai um GLB próprio (`<id>_ancia.glb`). A `Criatura`
 escolhe esse GLB quando `ancia = true`.
 
+**Decidido (2026-12-12, o William deixou a escolha comigo):** os acessórios saem **no gerador da espécie**, não como
+peças soltas presas aos ossos. Assim eles se movem junto com a malha nas animações, sem atravessar o corpo, e cada
+anciã fica com uma cara própria, que é o que a torna divertida de achar. Cada uma ganha também um detalhe que conta
+onde ela vive:
+- a Abissarca guarda uma pérola brilhando dentro da boca;
+- o Braseonte deixa brasas caindo das costas quando anda.
+
 ## Ordem de trabalho
 
 1. **`pedestal_marco`**: é usado 3 vezes e é o que mais aparece.
@@ -113,7 +120,6 @@ escolhe esse GLB quando `ancia = true`.
 4. **Ilhota, píer e rampa**, com a água funda.
 5. **Andaime**: patamar, plataforma, mirante, condutores, poço e plataforma flutuante.
 6. **Acessórios das anciãs.**
-7. **Carta flutuante com a arte da carta** (`SubViewport`).
 
 Cada passo fecha com uma captura de antes e depois e com os testes dos segredos rodando sem mudança.
 
@@ -124,10 +130,10 @@ Cada passo fecha com uma captura de antes e depois e com os testes dos segredos 
 - A captura em `production/qa/evidence/segredo-*.png` mostra a peça de perto e o segredo reconhecível de longe.
 - O orçamento de triângulos é respeitado (o script do Blender imprime a contagem).
 
-## Perguntas em aberto
+## Decisões (2026-12-12)
 
-| Pergunta | Dono | Resolver até |
-|---|---|---|
-| As peças ficam sem textura, só cor chapada e toon como o resto do mundo, ou ganham uma textura leve de rocha? | William | antes do passo 1 |
-| A carta flutuante usa a arte real da carta (`SubViewport`) ou fica só a moldura com cor? | William | passo 7 |
-| Os acessórios das anciãs saem no gerador da espécie ou como peças separadas presas aos ossos? | Programação | passo 6 |
+| Pergunta | Decisão |
+|---|---|
+| Textura nas peças? | **Não.** Cor chapada e toon, igual ao resto do mundo. Textura agora puxaria o trabalho de texturizar o mundo inteiro. |
+| A carta flutuante mostra a arte real? | **Não.** Fica a moldura com a cor do céu da carta. |
+| Acessórios das anciãs: no gerador ou presos aos ossos? | **No gerador da espécie** (ver a seção das anciãs). |
