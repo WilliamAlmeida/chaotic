@@ -3,6 +3,8 @@ extends Resource
 ## Oponente da Rede: pasta fixa, um Local e um nível na escada.
 
 @export var nome := ""
+## Artigo do nome nos textos ("Vença o Novato da Rede").
+@export_enum("o", "a") var artigo := "o"
 @export var aparencia := ""
 @export_enum("novato", "duelista", "mestre") var nivel := "novato"
 @export var estilo := ""
@@ -14,6 +16,16 @@ extends Resource
 @export var deck: Array[PoderDados] = []
 ## null = Central da Rede.
 @export var local: LocalDados
+## Cântico da Formação (ia-de-duelista.md, regra 12). Só entra na luta no Vertical Slice (A4); no MVP é só dado.
+@export var cantico: CanticoDados
+
+@export_group("Falas")
+## Fala curta na Pré-luta (faixa do oponente) e na escada do Salão.
+@export_multiline var fala_apresentacao := ""
+## O que o NPC diz quando vence o jogador (tela de Resultado, derrota do jogador).
+@export_multiline var fala_vitoria := ""
+## O que o NPC diz quando perde (tela de Resultado, vitória do jogador).
+@export_multiline var fala_derrota := ""
 
 @export_group("Comportamento da IA")
 ## Quantas assinaturas do monstro o NPC usa (0 a 2). A escada cresce: Novato 0, Duelista 1, Mestre 2
@@ -30,6 +42,9 @@ extends Resource
 @export_range(0.5, 4.0) var mult_preparo := 1.0
 ## Multiplica a chance de a IA esquivar (0,3 = esquiva pouco).
 @export_range(0.0, 2.0) var mult_esquiva := 1.0
+## Perfil de dificuldade (leitura de aviso, contra-ataque, teto da esquiva, pesos da nota, terreno;
+## ia-de-duelista.md, regra 13). null = PerfilIA padrão (a IA de antes dos perfis).
+@export var perfil: PerfilIA
 
 var id: String:
 	get:

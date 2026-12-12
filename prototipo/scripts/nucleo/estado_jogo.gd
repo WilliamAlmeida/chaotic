@@ -24,3 +24,8 @@ extends Resource
 @export var climas: Dictionary[StringName, StringName] = {}
 ## Climas dos últimos períodos de cada região, o mais recente no fim (regra 7): {id: Array[StringName]}.
 @export var historico_climas: Dictionary = {}
+
+@export_group("Escada da Rede")
+## Adversário escolhido no Desafiar (id do NpcDados; &"" = o próximo da escada). O progresso da escada em si
+## é npcs_vencidos (ia-de-duelista.md, regra 12: vencer um NPC destrava o seguinte).
+@export var adversario_escolhido: StringName = &""

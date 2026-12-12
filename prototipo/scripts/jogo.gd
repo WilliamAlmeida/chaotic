@@ -115,3 +115,9 @@ func consumir_cartas_novas() -> Array[ScanDados]:
 	var lista: Array[ScanDados] = estado.cartas_novas_pendentes.duplicate()
 	estado.cartas_novas_pendentes.clear()
 	return lista
+
+
+## Escolhe o adversário do Desafiar (escada da Rede; ia-de-duelista.md, regra 12). O Salão só oferece os
+## destravados (EscadaNpcs); &"" volta ao padrão (o próximo da escada).
+func escolher_adversario(npc_id: StringName) -> void:
+	estado.adversario_escolhido = npc_id
