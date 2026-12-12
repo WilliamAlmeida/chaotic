@@ -17,11 +17,18 @@ extends Control
 ## será revista): no canto inferior direito o eco ativo grande e os outros menores, com a recarga de 3 s e as teclas;
 ## sobre o bloqueio mirado (até 15 m) a marca dourada e o ícone do(s) efeito(s) que o abrem, verde se um eco
 ## equipado serve e branco se nenhum serve; depois de um eco que não serve, o efeito certo por 2 s.
+## Auge (tempo-e-clima.md, regra 10): na 1ª vez na sessão em que uma criatura no auge (com a aura dourada) aparece na
+## tela, a dica DICA_AUGE explica o brilho.
 
 const VERDE := Color(0.4, 1.0, 0.55)
 const AMARELO := Color(1.0, 0.86, 0.3)
 const CINZA := Color(0.86, 0.88, 0.92)
 const VERMELHO := Color(1.0, 0.52, 0.42)
+## Dica mostrada uma vez por sessão quando a primeira criatura no auge aparece na tela.
+const DICA_AUGE := "Brilho dourado = criatura no auge: o scan sai mais forte"
+
+## true depois que a dica do auge apareceu (vale para a sessão inteira, entre Regiões e telas).
+static var _dica_auge_dada := false
 
 ## Duração de um texto flutuante (s) e quanto ele sobe (px).
 @export var duracao_texto := 1.8
@@ -30,6 +37,11 @@ const VERMELHO := Color(1.0, 0.52, 0.42)
 @export var margem_borda := 90.0
 ## Altura usada para o contorno da criatura (m, vezes a escala da espécie).
 @export var altura_criatura := 2.3
+## Dica do auge: até que distância da câmera (m) a criatura no auge conta como "vista", quanto tempo a dica fica (s) e
+## de quanto em quanto tempo (s) a tela é conferida.
+@export var alcance_dica_auge := 60.0
+@export var duracao_dica_auge := 5.0
+@export var intervalo_dica_auge := 0.25
 
 var _olho: Camera3D
 var _scan: Scan
@@ -45,6 +57,8 @@ var _som: AudioStreamPlayer
 var _fonte: Font
 var _fonte_titulo: Font
 var _relogio := 0.0
+var _criaturas: Array[Criatura] = []
+var _dica_auge_t := 0.0
 ## Bússola: [{"id", "nome", "no": Node3D}] (vazio = sem bússola).
 var _alvos_bussola: Array[Dictionary] = []
 ## Faixa da região: texto, subtítulo, cor e tempo desde o anúncio.
@@ -127,6 +141,7 @@ func ligar(camera: CameraOrbita, scan: Scan, criaturas: Array[Criatura], duracao
 	scan.marca_perdida.connect(_ao_perder_marca)
 	scan.progresso_zerado.connect(_ao_zerar)
 	scan.carta_concluida.connect(_ao_concluir)
+	_criaturas = criaturas.duplicate()
 	for c: Criatura in criaturas:
 		c.estimulo_recebido.connect(_ao_estimulo)
 		c.preparando_poder.connect(_ao_preparar)
@@ -322,6 +337,40 @@ func textos_visiveis() -> PackedStringArray:
 	return r
 
 
+## true se a dica do auge já apareceu nesta sessão.
+static func dica_auge_dada() -> bool:
+	return _dica_auge_dada
+
+
+## Volta a dica do auge para "não mostrada" (testes e capturas).
+static func zerar_dica_auge() -> void:
+	_dica_auge_dada = false
+
+
+## true se a criatura está no auge, em cena, na frente da câmera, dentro da tela e a até `alcance_dica_auge`.
+func auge_na_tela(c: Criatura) -> bool:
+	if _olho == null or not _olho.is_inside_tree() or not is_instance_valid(c) or not c.is_inside_tree():
+		return false
+	if c.estado_atual != RegrasCriatura.AUGE or c.fora_de_cena:
+		return false
+	var p: Vector3 = c.global_position + Vector3.UP
+	if _olho.global_position.distance_to(p) > alcance_dica_auge or _olho.is_position_behind(p):
+		return false
+	return _olho.get_viewport().get_visible_rect().has_point(_olho.unproject_position(p))
+
+
+## Mostra a dica do auge se ela ainda não saiu nesta sessão e alguma criatura no auge está na tela. true se mostrou.
+func conferir_dica_auge() -> bool:
+	if _dica_auge_dada:
+		return false
+	for c: Criatura in _criaturas:
+		if auge_na_tela(c):
+			_dica_auge_dada = true
+			mostrar_aviso(DICA_AUGE, Tema.OURO_CLARO, 30, Vector2(0.5, 0.3), duracao_dica_auge)
+			return true
+	return false
+
+
 ## Criatura com o contorno de marcada (null se nenhuma).
 func criatura_marcada() -> Criatura:
 	return _marcada if is_instance_valid(_marcada) else null
@@ -353,6 +402,10 @@ func _process(delta: float) -> void:
 	_regiao_t += delta
 	_dano_t += delta
 	_certo_t = maxf(0.0, _certo_t - delta)
+	_dica_auge_t -= delta
+	if not _dica_auge_dada and _dica_auge_t <= 0.0:
+		_dica_auge_t = intervalo_dica_auge
+		conferir_dica_auge()
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
