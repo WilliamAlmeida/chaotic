@@ -48,14 +48,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		explorador.corrida_ligada = not explorador.corrida_ligada
 
 
-## true se o evento liga/desliga a corrida: a ação expl_correr (Shift) ou o clique do analógico esquerdo (L3).
-## O L3 é lido direto do botão porque a ação expl_correr do Input Map só tem o Shift (pendência: acrescentar o
-## evento em project.godot e tirar esta leitura crua).
+## true se o evento liga/desliga a corrida: a ação expl_correr (Shift ou o clique do analógico esquerdo, L3).
 static func eh_alternar_correr(event: InputEvent) -> bool:
-	if event.is_action_pressed(&"expl_correr"):
-		return true
-	var botao: InputEventJoypadButton = event as InputEventJoypadButton
-	return botao != null and botao.pressed and botao.button_index == JOY_BUTTON_LEFT_STICK
+	return event.is_action_pressed(&"expl_correr")
 
 
 func _physics_process(_delta: float) -> void:

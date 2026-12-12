@@ -52,7 +52,7 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
    **comparação** com a melhor carta da espécie que o jogador já tem (`scan-por-observacao.md`). Se o scan concluir no
    mesmo quadro da derrota, a conclusão tem prioridade e a carta fica com o jogador; o painel adiado aparece **ao
    chegar ao Salão**, e a carta ganha o selo **NOVA** no Acervo (R12).
-4. **Seletor radial de ecos** (segurar LB / Q): 3 fatias com ícone e nome; tempo a 30% (`poderes-assinatura.md`).
+4. **Roda de ecos** (segurar RB, LB ou Q): uma fatia por habilidade registrada que serve de eco, com ícone, nome e o número do lugar se equipada; no centro, o nome, os usos e o que acontece ao soltar; tempo a 30% (`poderes-assinatura.md`, regra 15).
 5. **Ícones por dispositivo**: todo aviso de botão usa o ícone do último dispositivo usado (`entrada-e-controle.md`).
 6. **Recolher** (PROPOSTA): sem ameaça, sem marca e parado por 8 s, a HUD esconde ecos, postura e momento (só o visor
    fica); qualquer ação a traz de volta.
@@ -72,7 +72,7 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
 | Recolhida | 8 s sem ação, sem ameaça e sem marca | qualquer ação ou ameaça |
 | Carta nova | scan concluído sem ameaça; ameaça passou com o painel adiado; ou chegada ao Salão com o painel adiado (R12) | jogador fecha |
 | Carta nova adiada (aviso no topo) | scan concluído durante uma ameaça ou no mesmo quadro da derrota (R12) | a ameaça passa (abre o painel) ou o explorador chega ao Salão |
-| Seletor de ecos | segurar LB / Q | soltar |
+| Roda de ecos | segurar RB, LB ou Q | soltar (Esc / B cancela) |
 | Pausa / ajuda | Esc / Start / ? | fechar |
 
 ### Interactions with Other Systems

@@ -67,7 +67,7 @@ func test_guia_avanca_na_regiao_de_encontrar_ate_voltar_ao_no() -> void:
 	var p: Vector3 = (r["origem"] as Vector3) + (r["direcao"] as Vector3) * 11.0
 	c.global_position = p - Vector3.UP * (Dados.ajustes(&"scan") as AjustesScan).altura_mira
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Mire (botão direito) e segure o esquerdo para MARCAR")
+	assert_str(guia.texto_objetivo()).is_equal("Mire (botão direito) e segure o botão esquerdo para MARCAR")
 
 	for i in 90:
 		regiao.scan.passo(PASSO, true, true)

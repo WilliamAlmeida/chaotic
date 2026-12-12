@@ -8,54 +8,32 @@ extends Control
 ## Emitido ao fechar.
 signal fechado
 
-## Linhas [tecla, ação] por cena e dispositivo. A ordem é a de importância para quem chega.
+## Linhas [teclas, ação] por cena, na ordem de importância para quem chega. As teclas são marcadores {acao} do
+## Input Map (NomesBotoes): trocar um botão no project.godot troca o guia sozinho.
 const LINHAS := {
-	&"salao": {
-		&"teclado_mouse": [
-			["W A S D", "Mover"], ["Mouse", "Girar a câmera"], ["Shift", "Liga e desliga a corrida"],
-			["Espaço", "Pular"], ["C", "Agachar e levantar"],
-			["E", "Interagir"],
-			["Esc", "Pausa (o guia de controles fica lá)"],
-		],
-		&"controle": [
-			["Analógico esq.", "Mover"], ["Analógico dir.", "Girar a câmera"], ["L3", "Liga e desliga a corrida"],
-			["A", "Pular"], ["B", "Agachar e levantar"],
-			["X", "Interagir"],
-			["Start", "Pausa (o guia de controles fica lá)"],
-		],
-	},
-	&"regiao": {
-		&"teclado_mouse": [
-			["W A S D", "Mover"], ["Mouse", "Girar a câmera"], ["Shift", "Liga e desliga a corrida"],
-			["Espaço", "Pular"], ["C", "Agachar (no capim alto, você fica escondido)"],
-			["Botão direito", "Mirar o scanner"], ["+ Botão esquerdo", "Escanear a criatura até MARCADA"],
-			["F (segure e solte)", "Jogar a pedra para provocar; E cancela"],
-			["Q  /  1 2 3", "Usar o eco  /  escolher o eco"],
-			["E", "Interagir"], ["Esc", "Pausa (o guia de controles fica lá)"],
-		],
-		&"controle": [
-			["Analógico esq.", "Mover"], ["Analógico dir.", "Girar a câmera"], ["L3", "Liga e desliga a corrida"],
-			["A", "Pular"], ["B", "Agachar (no capim alto, você fica escondido)"],
-			["LT", "Mirar o scanner"], ["+ RT", "Escanear a criatura até MARCADA"],
-			["Y (segure e solte)", "Jogar a pedra para provocar; X cancela"],
-			["LB", "Usar o eco (segure para escolher)"],
-			["X", "Interagir"], ["Start", "Pausa (o guia de controles fica lá)"],
-		],
-	},
-	&"luta": {
-		&"teclado_mouse": [
-			["W A S D", "Mover"], ["Clique ou J", "Ataque básico"], ["1 2 3", "Cartas da mão"],
-			["E  /  F", "Habilidades do monstro"], ["Q", "Cântico"], ["G", "Usar o equipamento"],
-			["Botão direito", "Esquivar"], ["Espaço", "Pular"], ["Tab", "Travar a câmera no oponente"],
-			["F1 (segure)", "Mostrar os comandos na tela"], ["Esc", "Pausa"],
-		],
-		&"controle": [
-			["Analógico esq.", "Mover"], ["X", "Ataque básico"], ["LB  Y  RB", "Cartas da mão"],
-			["LT  /  L3", "Habilidades do monstro"], ["RT", "Cântico e equipamento"],
-			["B", "Esquivar"], ["A", "Pular"], ["R3", "Travar a câmera no oponente"],
-			["Back (segure)", "Mostrar os comandos na tela"], ["Start", "Pausa"],
-		],
-	},
+	&"salao": [
+		["{mover}", "Mover"], ["{camera}", "Girar a câmera"], ["{expl_correr}", "Liga e desliga a corrida"],
+		["{expl_pular}", "Pular"], ["{expl_agachar}", "Agachar e levantar"],
+		["{expl_interagir}", "Interagir"],
+		["{pausa}", "Pausa (o guia de controles fica lá)"],
+	],
+	&"regiao": [
+		["{mover}", "Mover"], ["{camera}", "Girar a câmera"], ["{expl_correr}", "Liga e desliga a corrida"],
+		["{expl_pular}", "Pular"], ["{expl_agachar}", "Agachar (no capim alto, você fica escondido)"],
+		["{expl_mirar}", "Mirar o scanner"], ["+ {expl_escanear}", "Escanear a criatura até MARCADA"],
+		["{expl_provocar} (segure e solte)", "Jogar a pedra para provocar; {expl_interagir} cancela"],
+		["{expl_eco}", "Usar o eco (segure: escolher entre todos)"],
+		["{expl_eco_trocar}", "Trocar de eco (segure: escolher entre todos)"],
+		["{expl_interagir}", "Interagir"], ["{pausa}", "Pausa (o guia de controles fica lá)"],
+	],
+	&"luta": [
+		["{mover}", "Mover"], ["{rede_basico}", "Ataque básico"],
+		["{rede_carta_1} {rede_carta_2} {rede_carta_3}", "Cartas da mão"],
+		["{rede_assinatura_1}  /  {rede_assinatura_2}", "Habilidades do monstro"], ["{rede_cantico}", "Cântico"],
+		["{rede_usar_equipamento}", "Usar o equipamento"], ["{rede_esquivar}", "Esquivar"],
+		["{rede_pular}", "Pular"], ["{travar_camera}", "Travar a câmera no oponente"],
+		["{dica_luta} (segure)", "Mostrar os comandos na tela"], ["{pausa}", "Pausa"],
+	],
 }
 
 const TITULOS := {&"salao": "Controles do Salão", &"regiao": "Controles da Região", &"luta": "Controles da luta"}
@@ -80,10 +58,16 @@ static func criar(p_cena: StringName) -> GuiaControles:
 	return g
 
 
-## Linhas [tecla, ação] da cena no dispositivo (cai no teclado se o dispositivo for desconhecido).
+## Linhas [tecla, ação] da cena no dispositivo, com os nomes lidos do Input Map (o dispositivo desconhecido cai
+## no teclado). Linhas sem tecla no dispositivo ficam de fora.
 static func linhas(p_cena: StringName, dispositivo: StringName) -> Array:
-	var por_dispositivo: Dictionary = LINHAS.get(p_cena, LINHAS[&"salao"])
-	return por_dispositivo.get(dispositivo, por_dispositivo[&"teclado_mouse"])
+	var r: Array = []
+	for linha: Array in LINHAS.get(p_cena, LINHAS[&"salao"]):
+		var tecla := NomesBotoes.formatar(String(linha[0]), dispositivo).strip_edges()
+		if tecla.replace("+", "").replace("/", "").strip_edges() == "":
+			continue
+		r.append([tecla.left(1).to_upper() + tecla.substr(1), NomesBotoes.formatar(String(linha[1]), dispositivo)])
+	return r
 
 
 func _ready() -> void:

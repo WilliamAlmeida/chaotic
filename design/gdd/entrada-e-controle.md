@@ -86,7 +86,7 @@ Vale no campo (regiões) e para andar no Salão (A2).
 | Ação | Teclado/mouse | Controle Xbox |
 |---|---|---|
 | Mover | WASD / setas | analógico esquerdo |
-| Correr | Shift (segurar) | analógico esquerdo no fim do curso (≥ 0,9) |
+| Correr | Shift (segurar) | analógico esquerdo no fim do curso (≥ 0,9); L3 liga e desliga |
 | Câmera | mouse | analógico direito |
 | Pular / escalar borda | Espaço | A |
 | Agachar (furtivo, alterna) | C | B |
@@ -94,7 +94,8 @@ Vale no campo (regiões) e para andar no Salão (A2).
 | Provocar (segurar mira o arco; soltar arremessa) (A2) | F | Y |
 | Mirar o scanner (segurar) | botão direito | LT |
 | Escanear (segurar, **só enquanto mira**) (A2) | botão esquerdo | RT |
-| Usar o eco ativo (tocar) / seletor de ecos (segurar) | Q | LB |
+| Usar o eco ativo (tocar) / roda de ecos (segurar) | Q | LB |
+| Trocar de eco (tocar) / roda de ecos (segurar) (2026-12-12) | roda do mouse; 1 / 2 / 3 | RB |
 | Travar câmera (R3) | Tab | R3 |
 | Bestiário (R3) | I | Back |
 | Pausa / menu | Esc | Start |

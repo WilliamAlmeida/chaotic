@@ -203,6 +203,15 @@ func abrir_camada(cena: PackedScene) -> Node:
 	return _adicionar_camada(cena.instantiate())
 
 
+## Abre um nó já criado como camada (contexto INTERFACE). Devolve false sem moldura (cena rodando sozinha, testes):
+## aí quem chamou põe o nó onde quiser e o contexto não muda.
+func abrir_camada_no(no: Node) -> bool:
+	if _interface == null or not is_instance_valid(_interface):
+		return false
+	_adicionar_camada(no)
+	return true
+
+
 ## Fecha a camada e restaura o contexto anterior.
 func fechar_camada(no: Node) -> void:
 	if not is_instance_valid(no) or no.get_parent() != _interface:

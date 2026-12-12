@@ -16,15 +16,10 @@ const LIVRE: StringName = &"livre"
 const SALAO: StringName = &"salao"
 const REGIAO: StringName = &"regiao"
 
-## Nome mostrado de cada ação, por dispositivo (Entrada.TECLADO_MOUSE / Entrada.CONTROLE).
-const TECLAS := {
-	&"teclado_mouse": {
-		&"mirar": "botão direito", &"escanear": "o esquerdo", &"provocar": "F", &"interagir": "E",
-		&"correr": "Shift",
-	},
-	&"controle": {
-		&"mirar": "LT", &"escanear": "RT", &"provocar": "Y", &"interagir": "X", &"correr": "L3",
-	},
+## Ação do Input Map de cada nome usado nos textos (o nome da tecla vem de NomesBotoes, lido do Input Map).
+const ACOES := {
+	&"mirar": &"expl_mirar", &"escanear": &"expl_escanear", &"provocar": &"expl_provocar",
+	&"interagir": &"expl_interagir", &"correr": &"expl_correr",
 }
 
 
@@ -57,8 +52,7 @@ static func objetivo(e: Dictionary) -> StringName:
 
 ## Nome da tecla/botão da ação no dispositivo (cai no teclado se o dispositivo for desconhecido).
 static func tecla(acao: StringName, dispositivo: StringName) -> String:
-	var mapa: Dictionary = TECLAS.get(dispositivo, TECLAS[&"teclado_mouse"])
-	return String(mapa.get(acao, ""))
+	return NomesBotoes.nome(ACOES.get(acao, acao), dispositivo)
 
 
 ## Texto grande do objetivo.
@@ -69,7 +63,7 @@ static func texto(obj: StringName, dispositivo: StringName, e: Dictionary) -> St
 		ENCONTRAR:
 			return "Encontre uma criatura"
 		MARCAR:
-			return "Mire (%s) e segure %s para MARCAR" % [tecla(&"mirar", dispositivo),
+			return "Mire (%s) e segure o %s para MARCAR" % [tecla(&"mirar", dispositivo),
 					tecla(&"escanear", dispositivo)]
 		PROVOCAR:
 			return "Jogue a pedra (%s) para provocar" % tecla(&"provocar", dispositivo)

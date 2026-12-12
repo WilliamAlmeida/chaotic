@@ -41,10 +41,36 @@ func test_registro_novo_entra_no_lugar_vago() -> void:
 	assert_array(r).contains_exactly(_ids(["a", "b"]))
 
 
-func test_registro_novo_com_ecos_cheios_entra_no_lugar_do_mais_antigo() -> void:
+func test_registro_novo_com_ecos_cheios_nao_tira_nenhum() -> void:
 	var r := RegrasEcos.com_novos(_ids(["a", "b", "c"]), _ids(["d", "e"]), MAX)
-	assert_array(r).contains_exactly(_ids(["c", "d", "e"]))
-	assert_int(r.size()).is_equal(MAX)
+	assert_array(r).contains_exactly(_ids(["a", "b", "c"]))
+
+
+func test_registro_novo_preenche_so_o_que_cabe() -> void:
+	var r := RegrasEcos.com_novos(_ids(["a", "b"]), _ids(["c", "d"]), MAX)
+	assert_array(r).contains_exactly(_ids(["a", "b", "c"]))
+
+
+func test_fora_lista_os_disponiveis_nao_equipados_na_ordem() -> void:
+	assert_array(RegrasEcos.fora(_ids(["b"]), _ids(["a", "b", "c"]))).contains_exactly(_ids(["a", "c"]))
+
+
+func test_escolher_ja_equipado_so_muda_o_ativo() -> void:
+	var r := RegrasEcos.escolher(_ids(["a", "b", "c"]), 0, &"c", MAX)
+	assert_array(r["ecos"]).contains_exactly(_ids(["a", "b", "c"]))
+	assert_int(r["ativo"]).is_equal(2)
+
+
+func test_escolher_com_lugar_entra_no_fim_e_vira_ativo() -> void:
+	var r := RegrasEcos.escolher(_ids(["a"]), 0, &"d", MAX)
+	assert_array(r["ecos"]).contains_exactly(_ids(["a", "d"]))
+	assert_int(r["ativo"]).is_equal(1)
+
+
+func test_escolher_com_ecos_cheios_troca_o_ativo() -> void:
+	var r := RegrasEcos.escolher(_ids(["a", "b", "c"]), 1, &"d", MAX)
+	assert_array(r["ecos"]).contains_exactly(_ids(["a", "d", "c"]))
+	assert_int(r["ativo"]).is_equal(1)
 
 
 func test_registro_ja_equipado_nao_duplica() -> void:

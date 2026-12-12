@@ -21,11 +21,13 @@ static func padrao() -> AjustesTravessia:
 @export_group("Ecos (poderes-assinatura.md, regras 14–18)")
 ## Ecos equipados no scanner, no máximo (regra 14).
 @export_range(1, 5) var max_ecos := 3
+## Velocidade do jogo com a roda de ecos aberta (câmera lenta; 1 = normal).
+@export_range(0.05, 1.0) var roda_escala_tempo := 0.3
 ## Alcance do eco (m, A3): o efeito acontece no ponto da mira até aqui; mais longe, no limite.
 @export_range(6.0, 18.0) var alcance_eco := 12.0
 ## Recarga fixa do eco no mundo (s, regra 18; sem Mente).
 @export_range(1.0, 6.0) var recarga_eco := 3.0
-## Segurar o botão do eco por mais que isto (s) troca o eco ativo em vez de usar (seletor simplificado).
+## Segurar Eco ou Trocar eco por mais que isto (s) abre a roda de ecos em vez de usar/trocar.
 @export_range(0.15, 1.0) var segurar_para_trocar := 0.35
 ## Raio (m) em volta do ponto do eco em que um bloqueio recebe o efeito de terreno.
 @export_range(0.5, 5.0) var raio_efeito := 2.5

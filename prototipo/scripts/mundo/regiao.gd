@@ -47,6 +47,8 @@ var contexto: Dictionary = {}
 ## Ecos do scanner (componente opcional do Explorador) e os bloqueios da Região (nó opcional "Travessia"):
 ## travessia-e-bloqueios.md. Sem eles, a Região funciona como antes (Região cinza, sala do bestiário).
 @onready var ecos: Ecos = get_node_or_null(^"Explorador/Ecos") as Ecos
+## Roda de ecos aberta (null = fechada).
+var roda_ecos: RodaEcos
 @onready var travessia: Travessia = get_node_or_null(^"Travessia") as Travessia
 
 ## Distância (m) para o aviso e a interação da Saída. Origem: igual ao raio das estações do Salão.
@@ -62,6 +64,8 @@ var _ecos_na_hud := false
 var _lista: Array[Criatura] = []
 ## Rastro de passos até o Portal quando o objetivo é voltar (criado no _ready).
 var rastro: RastroPassos
+## Lições "faça para aprender" (TutorLicoes).
+var tutor: TutorLicoes
 
 
 func _ready() -> void:
@@ -157,6 +161,31 @@ func ao_sair() -> void:
 
 
 ## Criaturas configuradas da Região (cópia).
+## Estado para as lições (TutorLicoes; as chaves são as `condicoes` de dados/licoes/licoes.tres).
+func estado_licoes() -> Dictionary:
+	var e := {}
+	if explorador == null or not explorador.is_inside_tree():
+		return e
+	var v := explorador.velocity
+	e["andando"] = Vector2(v.x, v.z).length() > 1.0
+	var raio: float = explorador.ajustes.raio_encontrar
+	var menor := INF
+	for c: Criatura in lista_criaturas():
+		if is_instance_valid(c) and c.is_inside_tree():
+			menor = minf(menor, explorador.global_position.distance_to(c.global_position))
+	e["criatura_vista"] = menor <= raio * 1.8
+	e["criatura_perto"] = menor <= raio
+	e["mirando"] = Input.is_action_pressed(&"expl_mirar")
+	e["marcada"] = scan != null and is_instance_valid(scan.marcada)
+	if ecos != null and ecos.ajustes != null:
+		var n := ecos.equipados().size()
+		e["tem_eco"] = n > 0
+		e["ecos_varios"] = n >= 2
+		e["eco_fora"] = ecos.disponiveis().size() > n
+		e["bloqueio_mirado"] = is_instance_valid(ecos.alvo)
+	return e
+
+
 func lista_criaturas() -> Array[Criatura]:
 	return _lista.duplicate()
 
@@ -243,6 +272,9 @@ func _configurar_scan() -> void:
 		reticulo.ligar(scan, provocacao)
 		hud_exploracao.ligar(camera, scan, lista, (Dados.ajustes(&"poderes") as AjustesPoderes).anuncio_duracao)
 		guia.fonte = self
+		if tutor == null:
+			tutor = TutorLicoes.criar(RegrasGuia.REGIAO, self)
+			$HUD.add_child(tutor)
 	scan.configurar(camera, explorador, lista, Dados.ajustes(&"scan") as AjustesScan,
 			Dados.ajustes(&"combate") as AjustesCombate)
 	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
@@ -261,6 +293,8 @@ func _configurar_travessia() -> void:
 	if ecos == null:
 		return
 	ecos.configurar(camera, explorador, travessia, _lista, AjustesTravessia.padrao(), self)
+	if not ecos.roda_pedida.is_connected(abrir_roda_ecos):
+		ecos.roda_pedida.connect(abrir_roda_ecos)
 	if not _ecos_na_hud:
 		_ecos_na_hud = true
 		hud_exploracao.ligar_ecos(ecos, travessia)
@@ -271,8 +305,38 @@ func _ao_habilidade_criatura(_c: Criatura, poder: PoderDados, ponto: Vector3) ->
 		travessia.aplicar_habilidade_de_criatura(poder, ponto)
 
 
-## Habilidades recém-registradas com uso de travessia entram como ecos (lugar vago ou no do mais antigo; decisão
-## provisória enquanto o Acervo não tem a aba Ecos).
+## Abre a roda de ecos (segurar Eco ou Trocar eco): câmera lenta, escolhe e equipa ao soltar. Sem moldura do Fluxo
+## (cena sozinha, testes) vai para o HUD.
+func abrir_roda_ecos(acao: StringName = &"") -> RodaEcos:
+	if ecos == null:
+		return null
+	if is_instance_valid(roda_ecos):
+		return roda_ecos
+	if ecos.disponiveis().is_empty():
+		ecos.sem_eco.emit()
+		return null
+	roda_ecos = RodaEcos.criar(ecos, acao)
+	if tutor != null:
+		tutor.notificar(&"roda_aberta")
+	roda_ecos.fechada.connect(_ao_fechar_roda.bind(roda_ecos))
+	if not Fluxo.abrir_camada_no(roda_ecos):
+		$HUD.add_child(roda_ecos)
+	return roda_ecos
+
+
+func _ao_fechar_roda(id: StringName, roda: RodaEcos) -> void:
+	if id != &"" and ecos != null:
+		ecos.escolher(id)
+	if roda.get_parent() != null and roda.get_parent() != $HUD:
+		Fluxo.fechar_camada(roda)
+	else:
+		roda.queue_free()
+	if roda == roda_ecos:
+		roda_ecos = null
+
+
+## Habilidades recém-registradas com uso de travessia entram como ecos nos lugares vagos. Com os ecos cheios nada sai:
+## o aviso diz como equipar pela roda (playtest de 2026-12-12).
 func _equipar_ecos_novos(novos: Array[StringName]) -> void:
 	var com_uso: Array[StringName] = []
 	for id: StringName in novos:
@@ -281,6 +345,13 @@ func _equipar_ecos_novos(novos: Array[StringName]) -> void:
 	if com_uso.is_empty():
 		return
 	Jogo.definir_ecos(RegrasEcos.com_novos(Jogo.estado.colecao.ecos, com_uso, AjustesTravessia.padrao().max_ecos))
+	var fora := RegrasEcos.fora(Jogo.estado.colecao.ecos, com_uso)
+	if not fora.is_empty() and hud_exploracao != null:
+		var botao := NomesBotoes.nome(&"expl_eco_trocar", Entrada.dispositivo)
+		if Entrada.dispositivo != Entrada.CONTROLE:
+			botao = NomesBotoes.nome(&"expl_eco", Entrada.dispositivo)
+		hud_exploracao.mostrar_aviso("Eco novo: %s. Segure %s para equipar" % [Dados.poder(fora[0]).nome, botao],
+				Tema.OURO_CLARO, 26, Vector2(0.5, 0.7), 4.0)
 
 
 ## Liga os sentidos das criaturas ao Explorador, as zonas de capim alto, o ruído, o chamado e a derrota.

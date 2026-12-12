@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="CatalogoLicoes" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/licao_dados.gd" id="1_licao"]
+[ext_resource type="Script" path="res://scripts/recursos/catalogo_licoes.gd" id="2_catalogo"]
+
+[sub_resource type="Resource" id="L_mover"]
+script = ExtResource("1_licao")
+id = &"mover"
+cena = &""
+texto = "Use {mover} para andar."
+acoes = Array[StringName]([&"mover_frente", &"mover_tras", &"mover_esq", &"mover_dir"])
+evento = &""
+condicoes = Array[StringName]([])
+requer = Array[StringName]([])
+prioridade = 10
+atraso = 1.5
+
+[sub_resource type="Resource" id="L_camera"]
+script = ExtResource("1_licao")
+id = &"camera"
+cena = &""
+texto = "Gire a câmera com o {camera}."
+acoes = Array[StringName]([&"camera_esq", &"camera_dir", &"camera_cima", &"camera_baixo"])
+evento = &"camera"
+condicoes = Array[StringName]([])
+requer = Array[StringName]([&"mover"])
+prioridade = 20
+atraso = 2.0
+
+[sub_resource type="Resource" id="L_interagir"]
+script = ExtResource("1_licao")
+id = &"interagir"
+cena = &"salao"
+texto = "Aperte {expl_interagir} para interagir."
+acoes = Array[StringName]([&"expl_interagir"])
+evento = &""
+condicoes = Array[StringName]([&"estacao_perto"])
+requer = Array[StringName]([])
+prioridade = 15
+atraso = 0.6
+
+[sub_resource type="Resource" id="L_pular"]
+script = ExtResource("1_licao")
+id = &"pular"
+cena = &""
+texto = "Aperte {expl_pular} para pular."
+acoes = Array[StringName]([&"expl_pular"])
+evento = &""
+condicoes = Array[StringName]([])
+requer = Array[StringName]([&"camera"])
+prioridade = 30
+atraso = 3.0
+
+[sub_resource type="Resource" id="L_correr"]
+script = ExtResource("1_licao")
+id = &"correr"
+cena = &""
+texto = "Aperte {expl_correr} para ligar a corrida (aperte de novo para desligar)."
+acoes = Array[StringName]([&"expl_correr"])
+evento = &""
+condicoes = Array[StringName]([&"andando"])
+requer = Array[StringName]([&"pular"])
+prioridade = 40
+atraso = 2.0
+
+[sub_resource type="Resource" id="L_agachar"]
+script = ExtResource("1_licao")
+id = &"agachar"
+cena = &"regiao"
+texto = "Há uma criatura por perto. Agache com {expl_agachar}: você faz menos barulho, e no capim alto fica escondido."
+acoes = Array[StringName]([&"expl_agachar"])
+evento = &""
+condicoes = Array[StringName]([&"criatura_vista"])
+requer = Array[StringName]([])
+prioridade = 50
+atraso = 0.8
+
+[sub_resource type="Resource" id="L_mirar"]
+script = ExtResource("1_licao")
+id = &"mirar"
+cena = &"regiao"
+texto = "Segure {expl_mirar} para mirar o scanner na criatura."
+acoes = Array[StringName]([&"expl_mirar"])
+evento = &""
+condicoes = Array[StringName]([&"criatura_perto"])
+requer = Array[StringName]([])
+prioridade = 60
+atraso = 0.6
+
+[sub_resource type="Resource" id="L_escanear"]
+script = ExtResource("1_licao")
+id = &"escanear"
+cena = &"regiao"
+texto = "Com a criatura no visor, segure {expl_escanear} para marcá-la."
+acoes = Array[StringName]([&"expl_escanear"])
+evento = &""
+condicoes = Array[StringName]([&"criatura_perto", &"mirando"])
+requer = Array[StringName]([&"mirar"])
+prioridade = 70
+atraso = 0.3
+
+[sub_resource type="Resource" id="L_provocar"]
+script = ExtResource("1_licao")
+id = &"provocar"
+cena = &"regiao"
+texto = "Segure {expl_provocar}, mire e solte: a pedra faz a criatura reagir e mostrar as habilidades."
+acoes = Array[StringName]([&"expl_provocar"])
+evento = &""
+condicoes = Array[StringName]([&"marcada"])
+requer = Array[StringName]([])
+prioridade = 80
+atraso = 1.0
+
+[sub_resource type="Resource" id="L_usar_eco"]
+script = ExtResource("1_licao")
+id = &"usar_eco"
+cena = &"regiao"
+texto = "Toque {expl_eco} para usar o eco no que está na mira."
+acoes = Array[StringName]([&"expl_eco"])
+evento = &""
+condicoes = Array[StringName]([&"tem_eco", &"bloqueio_mirado"])
+requer = Array[StringName]([])
+prioridade = 90
+atraso = 0.5
+
+[sub_resource type="Resource" id="L_trocar_eco"]
+script = ExtResource("1_licao")
+id = &"trocar_eco"
+cena = &"regiao"
+texto = "Use {expl_eco_trocar} para trocar de eco."
+acoes = Array[StringName]([&"expl_eco_trocar"])
+evento = &""
+condicoes = Array[StringName]([&"ecos_varios"])
+requer = Array[StringName]([])
+prioridade = 100
+atraso = 2.0
+
+[sub_resource type="Resource" id="L_roda_ecos"]
+script = ExtResource("1_licao")
+id = &"roda_ecos"
+cena = &"regiao"
+texto = "Segure {expl_eco} para escolher entre todos os seus ecos."
+acoes = Array[StringName]([])
+evento = &"roda_aberta"
+condicoes = Array[StringName]([&"eco_fora"])
+requer = Array[StringName]([])
+prioridade = 110
+atraso = 2.0
+
+[resource]
+script = ExtResource("2_catalogo")
+licoes = Array[ExtResource("1_licao")]([SubResource("L_mover"), SubResource("L_camera"), SubResource("L_interagir"), SubResource("L_pular"), SubResource("L_correr"), SubResource("L_agachar"), SubResource("L_mirar"), SubResource("L_escanear"), SubResource("L_provocar"), SubResource("L_usar_eco"), SubResource("L_trocar_eco"), SubResource("L_roda_ecos")])

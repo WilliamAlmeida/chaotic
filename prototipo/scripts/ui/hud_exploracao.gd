@@ -994,7 +994,12 @@ func _desenhar_ecos() -> void:
 		var c := base + Vector2(-raio_eco - 22.0 - raio_eco_menor - k * (raio_eco_menor * 2.0 + 12.0), raio_eco * 0.35)
 		_bolha_eco(c, raio_eco_menor, lista[i], false, 1.0, "%d" % (i + 1))
 		k += 1
-	var dica := "[Q] usar  ·  segurar: trocar  ·  1-3" if teclado else "[LB] usar  ·  segurar: trocar"
+	var d := Entrada.dispositivo
+	var dica := "[%s] usar  ·  [%s] trocar  ·  segure: todos" % [NomesBotoes.nome(&"expl_eco", d),
+			NomesBotoes.nome(&"expl_eco_trocar", d)]
+	if teclado:
+		dica = "[%s] usar  ·  [roda] trocar  ·  1-3  ·  segure %s: todos" % [NomesBotoes.nome(&"expl_eco", d),
+				NomesBotoes.nome(&"expl_eco", d)]
 	_texto_direita(dica, Vector2(size.x - margem_canto, base.y - raio_eco - 14.0), 16, Color(Tema.TEXTO, 0.65))
 
 

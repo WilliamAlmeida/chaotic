@@ -45,7 +45,7 @@ func test_textos_dos_oito_objetivos_no_teclado() -> void:
 	assert_str(RegrasGuia.texto(RegrasGuia.IR_SAIDA, TECLADO, e)).is_equal("Vá até a Saída")
 	assert_str(RegrasGuia.texto(RegrasGuia.ENCONTRAR, TECLADO, e)).is_equal("Encontre uma criatura")
 	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, TECLADO, e)).is_equal(
-			"Mire (botão direito) e segure o esquerdo para MARCAR")
+			"Mire (botão direito) e segure o botão esquerdo para MARCAR")
 	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, TECLADO, e)).is_equal("Jogue a pedra (F) para provocar")
 	assert_str(RegrasGuia.texto(RegrasGuia.ACOMPANHAR, TECLADO, e)).is_equal("Mantenha na tela: habilidades 1/2")
 	assert_str(RegrasGuia.texto(RegrasGuia.VOLTAR_NO, TECLADO, e)).is_equal("Volte ao Portal azul")
@@ -54,7 +54,7 @@ func test_textos_dos_oito_objetivos_no_teclado() -> void:
 
 
 func test_textos_trocam_as_teclas_no_controle() -> void:
-	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, CONTROLE, {})).is_equal("Mire (LT) e segure RT para MARCAR")
+	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, CONTROLE, {})).is_equal("Mire (LT) e segure o RT para MARCAR")
 	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, CONTROLE, {})).is_equal("Jogue a pedra (Y) para provocar")
 	assert_str(RegrasGuia.dica(RegrasGuia.ENCONTRAR, CONTROLE, {})).contains("L3")
 	assert_str(RegrasGuia.dica(RegrasGuia.ENCONTRAR, TECLADO, {})).contains("Shift")

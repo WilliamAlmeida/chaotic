@@ -44,6 +44,8 @@ var assento_proximo := -1
 ## Guia de objetivos (criado no _ready) e rastro de passos até a estação do objetivo.
 var guia: GuiaObjetivos
 var rastro: RastroPassos
+## Lições "faça para aprender" (TutorLicoes).
+var tutor: TutorLicoes
 
 var _camada: Control
 var _sentado_ant := false
@@ -77,6 +79,17 @@ func _ready() -> void:
 	$HUD.add_child(guia)
 	rastro = RastroPassos.criar(explorador, self)
 	add_child(rastro)
+	tutor = TutorLicoes.criar(RegrasGuia.SALAO, self)
+	$HUD.add_child(tutor)
+
+
+## Estado para as lições (TutorLicoes): perto de algo para interagir e andando.
+func estado_licoes() -> Dictionary:
+	var v: Vector3 = explorador.velocity if explorador != null else Vector3.ZERO
+	return {
+		"estacao_perto": camada_aberta() == null and (estacao_proxima != &"" or assento_proximo >= 0),
+		"andando": Vector2(v.x, v.z).length() > 1.0,
+	}
 
 
 ## Para onde o rastro de passos leva: a estação do objetivo atual (null = sem rastro, ex.: com uma tela aberta).
@@ -394,7 +407,7 @@ func _atualizar_aviso() -> void:
 	_destacar_estacao()
 	if _aviso == null:
 		return
-	var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
+	var botao := NomesBotoes.nome(&"expl_interagir", Entrada.dispositivo)
 	var sentado: bool = explorador != null and explorador.sentado
 	_aviso.visible = estacao_proxima != &"" or assento_proximo >= 0 or sentado
 	if sentado:

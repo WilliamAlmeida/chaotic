@@ -45,6 +45,29 @@ static func marcar_guia_visto(cena: StringName) -> void:
 	_gravar()
 
 
+## Lições do tutorial já aprendidas (TutorLicoes).
+static func licoes_aprendidas() -> Array[StringName]:
+	var r: Array[StringName] = []
+	for id: String in _arquivo().get_value("licoes", "aprendidas", PackedStringArray()):
+		r.append(StringName(id))
+	return r
+
+
+static func marcar_licao(id: StringName) -> void:
+	var lista: PackedStringArray = _arquivo().get_value("licoes", "aprendidas", PackedStringArray())
+	if lista.has(String(id)):
+		return
+	lista.append(String(id))
+	_arquivo().set_value("licoes", "aprendidas", lista)
+	_gravar()
+
+
+## Esquece as lições aprendidas (testes e ferramentas).
+static func esquecer_licoes() -> void:
+	_arquivo().set_value("licoes", "aprendidas", PackedStringArray())
+	_gravar()
+
+
 ## Esquece o que foi lido (testes; o próximo acesso lê `caminho` de novo).
 static func recarregar() -> void:
 	_cfg = null

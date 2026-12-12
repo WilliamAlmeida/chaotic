@@ -2,8 +2,10 @@ class_name Ecos
 extends Node
 ## Ecos do scanner (design/gdd/poderes-assinatura.md, regras 14–18; travessia-e-bloqueios.md, regras 3–6).
 ## Componente do Explorador; só funciona depois de configurar() (a Região injeta). O explorador leva até 3 habilidades
-## registradas como ecos (Colecao.ecos, escrita pelo Jogo) e usa o ativo pela mira: tocar Eco (Q / LB) usa; segurar
-## troca para o próximo (versão simples do seletor radial); 1, 2 e 3 escolhem direto. No mundo o eco aplica só os
+## registradas como ecos (Colecao.ecos, escrita pelo Jogo) e usa o ativo pela mira: tocar Eco (Q / LB) usa; tocar
+## Trocar eco (RB / roda do mouse) passa para o próximo; 1, 2 e 3 escolhem direto; segurar um dos dois pede a roda
+## de ecos (roda_pedida), onde o jogador escolhe entre todas as habilidades registradas que servem de eco
+## (playtest de 2026-12-12: "trocar no jogo mesmo, com LB e RB"). No mundo o eco aplica só os
 ## usos de terreno e de movimento, nunca dano (regra 16): o terreno acontece no ponto da mira até 12 m (além, no
 ## limite) e vai para os bloqueios da Travessia; o movimento desloca o explorador. Cada uso emite UM estímulo
 ## `elemento` no ponto do eco (A3), revela o explorador escondido e começa a recarga fixa de 3 s (regra 18). Um eco
@@ -14,6 +16,9 @@ signal ecos_mudaram()
 signal ativo_mudou(indice: int)
 ## Um eco foi usado: o ponto do eco e o resultado no bloqueio (RegrasTravessia.*, ou USADO sem bloqueio).
 signal eco_usado(poder: PoderDados, ponto: Vector3, resultado: StringName)
+## Segurou Eco ou Trocar eco: a raiz abre a roda de ecos (RodaEcos). `acao` é o botão que está segurado (a roda
+## fecha e confirma ao soltar).
+signal roda_pedida(acao: StringName)
 ## Tentou usar sem eco equipado (Edge Cases: som curto de "sem eco").
 signal sem_eco()
 ## Tentou usar durante a recarga.
@@ -52,6 +57,7 @@ var usos := 0
 var _criaturas: Array[Criatura] = []
 var _pai: Node3D
 var _segurando := -1.0
+var _segurando_troca := -1.0
 var _ultimos_ids: Array[StringName] = []
 
 
@@ -130,6 +136,34 @@ func trocar_proximo() -> void:
 	ativo_mudou.emit(ativo)
 
 
+## Habilidades registradas que servem de eco (as que a roda oferece), na ordem do registro.
+func disponiveis() -> Array[PoderDados]:
+	var r: Array[PoderDados] = []
+	if Jogo.estado == null:
+		return r
+	for id: StringName in Jogo.estado.colecao.poderes_registrados:
+		var p := Dados.poder(id)
+		if p != null and RegrasEcos.serve_de_eco(p):
+			r.append(p)
+	return r
+
+
+## Escolha na roda: `id` vira o eco ativo (equipado no lugar vago ou no lugar do ativo; RegrasEcos.escolher).
+func escolher(id: StringName) -> void:
+	var max_ecos := ajustes.max_ecos if ajustes != null else AjustesTravessia.padrao().max_ecos
+	var r := RegrasEcos.escolher(ids(), ativo, id, max_ecos)
+	var novos: Array[StringName] = r["ecos"]
+	var mudou_lista := novos != ids()
+	if mudou_lista:
+		Jogo.definir_ecos(novos)
+		_ultimos_ids = ids()
+		ecos_mudaram.emit()
+	var novo_ativo := RegrasEcos.ativo_valido(int(r["ativo"]), ids().size())
+	if mudou_lista or novo_ativo != ativo:
+		ativo = novo_ativo
+		ativo_mudou.emit(ativo)
+
+
 ## Fração da recarga cumprida (1 = pronto).
 func recarga_fracao() -> float:
 	if ajustes == null or ajustes.recarga_eco <= 0.0:
@@ -153,17 +187,31 @@ func _ler_entrada(delta: float) -> void:
 	for i: int in 3:
 		if Input.is_action_just_pressed(StringName("expl_eco_%d" % (i + 1))):
 			trocar_para(i)
+	var limite := ajustes.segurar_para_trocar
+	# Eco: tocar usa; segurar pede a roda.
 	if Input.is_action_just_pressed(&"expl_eco"):
 		_segurando = 0.0
 	if _segurando >= 0.0:
 		if Input.is_action_pressed(&"expl_eco"):
 			_segurando += delta
-			if _segurando >= ajustes.segurar_para_trocar:
+			if _segurando >= limite:
 				_segurando = -1.0
-				trocar_proximo()
+				roda_pedida.emit(&"expl_eco")
 		else:
 			_segurando = -1.0
 			usar()
+	# Trocar eco: tocar passa para o próximo (a roda do mouse só "toca"); segurar pede a roda.
+	if Input.is_action_just_pressed(&"expl_eco_trocar"):
+		_segurando_troca = 0.0
+	if _segurando_troca >= 0.0:
+		if Input.is_action_pressed(&"expl_eco_trocar"):
+			_segurando_troca += delta
+			if _segurando_troca >= limite:
+				_segurando_troca = -1.0
+				roda_pedida.emit(&"expl_eco_trocar")
+		else:
+			_segurando_troca = -1.0
+			trocar_proximo()
 
 
 ## Usa o eco ativo no ponto da mira (tocar Eco).
