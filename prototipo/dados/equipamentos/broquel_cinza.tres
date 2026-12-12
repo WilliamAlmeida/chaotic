@@ -15,3 +15,12 @@ bonus_atributos = Dictionary[String, int]({
 "animo": 10
 })
 elemento = "brasa"
+ativo_nome = "Muralha de Cinza"
+ativo_descricao = "Ergue uma parede curta à frente que bloqueia projéteis e dá cobertura."
+ativo_tipo = "parede"
+ativo_recarga = 15.0
+ativo_preparo = 0.4
+ativo_alcance = 2.5
+ativo_raio = 1.8
+ativo_duracao = 6.0
+ativo_altura = 2.4

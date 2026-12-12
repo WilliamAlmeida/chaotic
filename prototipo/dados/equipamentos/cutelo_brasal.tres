@@ -13,3 +13,12 @@ bonus_atributos = Dictionary[String, int]({
 "forca": 10
 })
 elemento = "brasa"
+ativo_nome = "Brasa no Chão"
+ativo_descricao = "Lança brasas no ponto do oponente: abre uma poça de lava por alguns segundos."
+ativo_tipo = "poca"
+ativo_recarga = 16.0
+ativo_preparo = 0.8
+ativo_alcance = 10.0
+ativo_raio = 2.2
+ativo_duracao = 5.0
+ativo_perigo = "lava"

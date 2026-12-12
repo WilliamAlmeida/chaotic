@@ -2,10 +2,10 @@ class_name Lutador
 extends CharacterBody3D
 ## Monstro em combate (cena lutador.tscn). Os controladores (jogador ou IA) só preenchem
 ## `direcao_movimento` e chamam as ações públicas: pular, esquivar, ataque_basico,
-## usar_carta, usar_assinatura, iniciar_cantico e cantico_tecla.
+## usar_carta, usar_assinatura, usar_equipamento, iniciar_cantico e cantico_tecla.
 ##
-## Componentes (nós filhos): Energia, Mao, Cantico, Passivas e a máquina de Estados
-## (Livre, Esquiva, Acao, Cantando, Atordoado, Derrotado). O modelo 3D é a cena da carta
+## Componentes (nós filhos): Energia, Mao, Cantico, Passivas, UsoEquipamento (criado em _ready) e a máquina
+## de Estados (Livre, Esquiva, Acao, Cantando, Atordoado, Derrotado). O modelo 3D é a cena da carta
 ## de Monstro, instanciada como filho "Modelo"; o equipamento não tem modelo no corpo (só HUD e aviso).
 
 signal derrotado(lutador: Lutador)
@@ -23,6 +23,8 @@ signal rota_corrigida(poder: PoderDados)
 signal empurrado(impulso: float)
 ## Ficou atordoado por `segundos` (0 = resistiu).
 signal atordoamento_aplicado(segundos: float)
+## Usou o ativo de ambiente do equipamento (equipamento-multiuso.md); o efeito sai depois do aviso.
+signal equipamento_usado(equipamento: EquipamentoDados)
 
 const GRAVIDADE := 24.0
 const RAIO_ARENA := Arena.RAIO
@@ -57,6 +59,8 @@ var deck: Array[PoderDados] = []
 var atributos: Dictionary[String, float] = {}
 var elementos: Array[String] = []
 var equipamento_revelado := false
+## Ativo de ambiente do equipamento (recarga, avisos e o que fica na arena).
+var uso_equipamento: UsoEquipamento
 
 var alvo: Lutador
 var local: LocalDados
@@ -167,6 +171,10 @@ func _ready() -> void:
 	_energia.escudo_mudou.connect(func(valor: float): _escudo_visual.visible = valor > 0.0)
 	cantico.iniciar(config.cantico, dados.cargas_cantico)
 	passivas.tipo = dados.passiva
+	uso_equipamento = UsoEquipamento.new()
+	uso_equipamento.name = "UsoEquipamento"
+	uso_equipamento.lutador = self
+	add_child(uso_equipamento)
 	_estados.iniciar(self)
 
 	var capsula := _colisao.shape as CapsuleShape3D
@@ -321,6 +329,8 @@ func preparar_round(inicio: Transform3D) -> void:
 	# As assinaturas ficam prontas no início de cada round, inclusive o refeito (ADR-0009).
 	for i in recarga_assinatura.size():
 		recarga_assinatura[i] = 0.0
+	# O ativo do equipamento também, e o que ele deixou na arena some (equipamento-multiuso.md regra 7).
+	uso_equipamento.limpar()
 	_subida_t = 0.0
 	_modelo.rotation_degrees.x = 0.0
 	_modelo.position.y = _modelo_y0
@@ -350,6 +360,7 @@ func registrar_acerto(ataque: PoderDados, dano := 0.0) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not vivo():
+		uso_equipamento.processar(delta)
 		velocity.x = 0.0
 		velocity.z = 0.0
 		if not is_on_floor():
@@ -381,6 +392,7 @@ func _atualizar_timers(delta: float) -> void:
 	miragem_t = maxf(0.0, miragem_t - delta)
 	for i in recarga_assinatura.size():
 		recarga_assinatura[i] = maxf(0.0, recarga_assinatura[i] - delta)
+	uso_equipamento.processar(delta)
 	for i in range(_impactos.size() - 1, -1, -1):
 		_impactos[i]["t"] = float(_impactos[i]["t"]) - delta
 		if float(_impactos[i]["t"]) <= 0.0:
@@ -456,6 +468,9 @@ func limitar_assinaturas(maximo: int) -> void:
 	assinaturas.resize(n)
 	recarga_assinatura.resize(n)
 	recarga_assinatura_total.resize(n)
+	# A mesma escada vale para o ativo do equipamento: o NPC sem assinaturas (Novato) também não usa o ativo.
+	if uso_equipamento != null:
+		uso_equipamento.ia_habilitada = maximo > 0
 
 
 ## true se a assinatura do índice (0 ou 1) existe e a recarga dela acabou.
@@ -481,6 +496,12 @@ func usar_assinatura(indice: int) -> bool:
 	recarga_assinatura[indice] = recarga
 	_executar_poder(poder, true)
 	return true
+
+
+## Usa o ativo de ambiente do equipamento (G / RT). Não é golpe: o lutador continua Livre.
+## false se não tem ativo, está recarregando ou não pode agir (atordoado, em golpe, derrotado...).
+func usar_equipamento() -> bool:
+	return uso_equipamento.usar()
 
 
 ## Tempo de aviso do golpe (s): PoderDados.preparo ou o padrão do arquétipo, vezes mult_preparo.
@@ -701,6 +722,11 @@ func empurrar(vetor: Vector3) -> void:
 	passivas.ao_ser_empurrado(vetor)
 	if (vetor * fator).length() > 0.01:
 		empurrado.emit((vetor * fator).length())
+
+
+## Impulso próprio (ativo de movimento do equipamento): soma ao empurrão sem o fator de Força nem passivas.
+func impulsionar(vetor: Vector3) -> void:
+	_empurrao += Vector3(vetor.x, 0.0, vetor.z)
 
 
 ## Sala de Treino: a Energia nunca esgota (volta ao máximo quando zeraria).

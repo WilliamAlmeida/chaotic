@@ -72,7 +72,7 @@ novo. Os demais são design do zero.
 | 19 | HUD de exploração e scanner (inferred) | UI | MVP | Designed | design/gdd/hud-exploracao.md | Percepção e furtividade, Scan por observação |
 | 20 | HUD de luta | UI | MVP | Designed | design/gdd/hud-luta.md | Combate na Rede, Cartas de Ataque e mão |
 | 21 | Tela do Acervo | UI | MVP | Designed | design/gdd/tela-da-pasta.md | Acervo e Formação (loadout) |
-| 22 | Equipamento multiuso | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
+| 22 | Equipamento multiuso | Gameplay | Vertical Slice | Designed | design/gdd/equipamento-multiuso.md | Dados de cartas e catálogo, Combate na Rede |
 | 23 | Cântico | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
 | 24 | Ressonância | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Acervo e Formação (loadout) |
 | 25 | Bestiário | Progression | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Scan por observação |

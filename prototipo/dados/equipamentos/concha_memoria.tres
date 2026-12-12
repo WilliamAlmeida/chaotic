@@ -15,3 +15,12 @@ bonus_atributos = Dictionary[String, int]({
 "mente": 10
 })
 elemento = "mare"
+ativo_nome = "Maré Rasa"
+ativo_descricao = "Derrama água no ponto do oponente: a poça deixa lento e apaga a lava por baixo."
+ativo_tipo = "poca"
+ativo_recarga = 13.0
+ativo_preparo = 0.7
+ativo_alcance = 10.0
+ativo_raio = 2.6
+ativo_duracao = 6.0
+ativo_perigo = "agua"

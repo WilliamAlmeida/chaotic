@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## HUD da luta (cena hud.tscn, mockup em docs/gui-conceito.md): painéis dos lutadores no topo,
 ## cronômetro octogonal, painel de Cântico, 3 cartas na mão (CartaMao), os 2 poderes-assinatura (ChipAssinatura)
-## com a recarga, ritmo do Cântico, contador de combo, banners e tela de resultado. Base de 1920x1080.
+## com a recarga, o ativo do equipamento (G / RT, mesmo padrão dos chips; equipamento-multiuso.md), ritmo do Cântico, contador de combo, banners e tela de resultado. Base de 1920x1080.
 ## Os ornamentos vetoriais são Controls simples desenhados aqui pelo sinal draw.
 
 signal revanche
@@ -14,6 +14,10 @@ const TECLAS_ASSINATURA := {&"teclado_mouse": ["E", "F"], &"controle": ["LT", "L
 ## Rótulo das 3 cartas da mão por dispositivo (cartas-e-mao.md regra 2).
 const TECLAS_MAO := {&"teclado_mouse": ["1", "2", "3"], &"controle": ["LB", "Y", "RB"]}
 const TECLA_ESQUIVA := {&"teclado_mouse": "Botão direito", &"controle": "B"}
+## Rótulo do ativo do equipamento por dispositivo (equipamento-multiuso.md regra 2).
+const TECLA_EQUIPAMENTO := {&"teclado_mouse": "G", &"controle": "RT"}
+## Medidas do chip do equipamento (base, como o ChipAssinatura: 300 x 64 px).
+const BASE_EQUIPAMENTO := Vector2(300, 64)
 ## Quanto tempo o nome do golpe usado fica na tela (s).
 const DURACAO_GOLPE_USADO := 1.1
 ## Quanto tempo as dicas de controle ficam na tela no começo do 1º round (s); depois só com F1.
@@ -59,6 +63,7 @@ func _ready() -> void:
 	%Ritmo.draw.connect(_desenhar_ritmo.bind(%Ritmo))
 	%Status.draw.connect(_desenhar_status.bind(%Status))
 	%Combo.draw.connect(_desenhar_combo.bind(%Combo))
+	%Equipamento.draw.connect(_desenhar_equipamento.bind(%Equipamento))
 	Entrada.dispositivo_mudou.connect(_on_dispositivo_mudou)
 	_aplicar_teclas()
 	_golpe_usado.modulate.a = 0.0
@@ -88,6 +93,7 @@ func configurar(j: Lutador, i: Lutador, loc: LocalDados) -> void:
 		_assinaturas[n].cantico = cantico
 	_carta_anterior = [null, null, null]
 	jogador.poder_usado.connect(_on_poder_usado)
+	%Equipamento.visible = jogador.uso_equipamento != null and jogador.uso_equipamento.tem_ativo()
 
 
 func banner(texto: String, duracao := 2.0) -> void:
@@ -156,6 +162,10 @@ func _atualizar_ornamentos() -> void:
 	var esquiva := snappedf(jogador.esquiva_recarga, 0.1)
 	_redesenhar(%Status, [jogador.mao.compra.size(), jogador.mao.descarte.size(), esquiva])
 	_redesenhar(%Combo, [_combo_t > 0.0, _combo_mostrado], _combo_t > 0.0)
+	var uso := jogador.uso_equipamento
+	if uso != null and uso.tem_ativo():
+		var bloqueado := jogador.atordoado() or jogador.cantando()
+		_redesenhar(%Equipamento, [uso.pronto(), bloqueado, snappedf(uso.recarga, 0.1), Entrada.dispositivo])
 
 
 ## As 3 cartas da mão: a carta (ou a que volta ao espaço), o estado, a recarga e os pulsos de chegada e uso.
@@ -325,6 +335,57 @@ func _desenhar_ritmo(ci: Control) -> void:
 		var fracao := clampf(1.0 - cantico.t / cantico.limite, 0.0, 1.0)
 		ci.draw_rect(Rect2(26, 148, 300, 8), Color(0, 0, 0, 0.6))
 		ci.draw_rect(Rect2(26, 148, 300 * fracao, 8), cor.lightened(0.3))
+
+
+## Ativo do equipamento, na linguagem do ChipAssinatura: tecla, ícone da carta, nome do ativo e o tipo; recarregando,
+## escurece com o relógio radial e os segundos. Simples de propósito (a HUD será revista).
+func _desenhar_equipamento(ci: Control) -> void:
+	var uso := jogador.uso_equipamento if jogador != null else null
+	if uso == null or not uso.tem_ativo():
+		return
+	var eq := uso.dados()
+	var s := minf(ci.size.x / BASE_EQUIPAMENTO.x, ci.size.y / BASE_EQUIPAMENTO.y)
+	ci.draw_set_transform((ci.size - BASE_EQUIPAMENTO * s) / 2.0, 0.0, Vector2(s, s))
+	var r := Rect2(Vector2.ZERO, BASE_EQUIPAMENTO)
+	var pronto := uso.pronto()
+	var bloqueado := jogador.atordoado() or jogador.cantando()
+	var ativo := pronto and not bloqueado
+	var cor := eq.cor
+	var borda := cor.lightened(0.25) if ativo else Color(Tema.MEDIO, 0.95)
+	if bloqueado and pronto:
+		borda = DesenhoPoder.COR_BLOQUEIO
+	DesenhoPoder.fundo(ci, r, cor if ativo else Color(cor, 0.5), borda, 3, Color(cor, 0.4) if ativo else Color(0, 0, 0, 0),
+		6 if ativo else 0)
+	var tecla: String = TECLA_EQUIPAMENTO.get(Entrada.dispositivo, TECLA_EQUIPAMENTO[&"teclado_mouse"])
+	DesenhoPoder.tecla(ci, Rect2(6, 6, 46, 28), tecla, cor.darkened(0.6), Tema.OURO if ativo else Color(Tema.MEDIO, 0.9), 24,
+		Tema.OURO_CLARO if ativo else Tema.TEXTO_SUAVE)
+	var c_icone := Vector2(29, 48)
+	Icones.chip(ci, c_icone, 13, cor)
+	match eq.modelo:
+		"escudo":
+			Icones.escudo_icone(ci, c_icone, 9, cor.lightened(0.3))
+		"amuleto":
+			Icones.amuleto(ci, c_icone, 9, cor.lightened(0.3))
+		_:
+			Icones.espada(ci, c_icone, 10, cor.lightened(0.3))
+	var fn := Tema.fonte("texto_negrito")
+	# Recarregando, os segundos ocupam a direita: o nome encolhe para não passar por baixo deles.
+	var largura_nome := BASE_EQUIPAMENTO.x - (140.0 if not pronto else 70.0)
+	var tn := DesenhoPoder.ajustar(eq.ativo_nome, fn, largura_nome, 22, 14)
+	Tema.texto(ci, fn, Vector2(60, 26), eq.ativo_nome, tn, cor.lightened(0.5) if pronto else Tema.TEXTO_SUAVE,
+		largura_nome, HORIZONTAL_ALIGNMENT_LEFT, 3)
+	var fs := Tema.fonte("texto")
+	var sub := "Equipamento · " + eq.nome
+	Tema.texto(ci, fs, Vector2(60, 54), sub, DesenhoPoder.ajustar(sub, fs, largura_nome, 17, 12),
+		Tema.TEXTO if pronto else Tema.TEXTO_SUAVE, largura_nome, HORIZONTAL_ALIGNMENT_LEFT, 3)
+	if not pronto:
+		ci.draw_style_box(Tema.caixa(Color(0.03, 0.05, 0.08, 0.55), Color(0, 0, 0, 0), 0, 12), r)
+		DesenhoPoder.relogio_radial(ci, c_icone, 14, uso.progresso(), 3)
+		Tema.texto(ci, Tema.fonte("numero"), Vector2(0, 40), LeituraCarta.segundos(uso.recarga) + "s", 32,
+			DesenhoPoder.COR_RECARGA, BASE_EQUIPAMENTO.x - 10, HORIZONTAL_ALIGNMENT_RIGHT, 5)
+	elif bloqueado:
+		ci.draw_style_box(Tema.caixa(Color(0.04, 0.05, 0.08, 0.55), Color(0, 0, 0, 0), 0, 12), r)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _desenhar_status(ci: Control) -> void:

@@ -13,3 +13,12 @@ bonus_atributos = Dictionary[String, int]({
 "forca": 10
 })
 elemento = "pedra"
+ativo_nome = "Fenda de Basalto"
+ativo_descricao = "Racha o chão numa faixa à frente: derruba obstáculos e empurra quem estiver nela."
+ativo_tipo = "fenda"
+ativo_recarga = 14.0
+ativo_preparo = 0.6
+ativo_alcance = 9.0
+ativo_raio = 1.0
+ativo_forca = 10.0
+ativo_dano_cenario = 150.0

@@ -25,6 +25,13 @@ extends Node3D
 		semente = valor
 		_montar()
 
+## Desligado pelo ativo de um equipamento (Selo de Calma, equipamento-multiuso.md): não vale nem aparece até
+## religar. Quem desliga é quem religa (UsoEquipamento guarda o tempo).
+var ativo := true:
+	set(valor):
+		ativo = valor
+		visible = valor
+
 var _montado := false
 
 
@@ -35,11 +42,11 @@ func _ready() -> void:
 
 
 func contem(pos: Vector3) -> bool:
-	return Vector2(global_position.x, global_position.z).distance_to(Vector2(pos.x, pos.z)) <= raio
+	return ativo and Vector2(global_position.x, global_position.z).distance_to(Vector2(pos.x, pos.z)) <= raio
 
 
 func esconde() -> bool:
-	return tipo in ["mato", "nevoa"]
+	return ativo and tipo in ["mato", "nevoa"]
 
 
 func _montar() -> void:
