@@ -20,6 +20,9 @@ signal cena_trocada(tipo: StringName)
 signal luta_terminou(resultado: ResultadoLuta)
 ## Emitido ao abrir (true) ou fechar (false) a Pausa.
 signal pausa_mudou(pausado: bool)
+## Emitido depois de cada gravação automática ou pedida (salvar-e-carregar.md): motivo &"salao", &"luta" ou
+## &"pausa"; erro OK quando gravou.
+signal jogo_salvo(motivo: StringName, erro: Error)
 
 ## Etapa da troca de cena; leitura livre.
 var etapa: Etapa = Etapa.OCIOSO
@@ -32,6 +35,10 @@ var fades_zero := false
 ## Injeção da Pasta: Callable(anterior: ConfigPartida) -> ConfigPartida usado pela Revanche.
 ## Vazio = padrão do protótipo (novo oponente e, se o Local foi sorteado, novo sorteio).
 var preparar_partida: Callable = Callable()
+## Atalhos globais (F2 da Sala de Treino) desligados; a tela inicial liga enquanto está aberta.
+var atalhos_bloqueados := false
+## Encerra o jogo depois de "Salvar e sair" (vazio = get_tree().quit; os testes injetam outro).
+var encerrar: Callable = Callable()
 
 var _cena_atual: Node
 var _interface: CanvasLayer
@@ -86,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			pausar()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"abrir_treino"):
+	elif event.is_action_pressed(&"abrir_treino") and not atalhos_bloqueados:
 		get_viewport().set_input_as_handled()
 		abrir_treino()
 
@@ -124,6 +131,8 @@ func limpar_moldura() -> void:
 	_resultado_ativo = false
 	em_treino = false
 	preparar_partida = Callable()
+	atalhos_bloqueados = false
+	encerrar = Callable()
 
 
 ## Começa o jogo: simulação IA x IA direto, ou o Salão com a Pré-luta (Pasta) do protótipo.
@@ -133,6 +142,11 @@ func iniciar() -> void:
 	else:
 		_prototipo = true
 		ir_para_salao()
+
+
+## true em --autoteste / --simular (a tela inicial não aparece e nada é salvo).
+func em_simulacao() -> bool:
+	return _em_simulacao
 
 
 func ir_para_regiao(id: StringName, no: StringName = &"") -> void:
@@ -218,8 +232,10 @@ func pausar() -> void:
 	_menu_pausa.voltar_salao_pedido.connect(_on_voltar_salao)
 	_menu_pausa.sair_pedido.connect(get_tree().quit)
 	_menu_pausa.voltar_treino_pedido.connect(_on_voltar_treino)
+	_menu_pausa.salvar_sair_pedido.connect(salvar_e_sair)
 	_camada_pausa.add_child(_menu_pausa)
 	_menu_pausa.abrir(tipo_atual, em_treino)
+	_menu_pausa.mostrar_salvar(Jogo.salvamento != null)
 	pausa_mudou.emit(true)
 
 
@@ -315,6 +331,10 @@ func _transitar(tipo: StringName, caminho: String, contexto: Dictionary) -> void
 	await _animar_fade(0.0)
 	etapa = Etapa.OCIOSO
 	cena_trocada.emit(tipo)
+	# Chegar ao Salão (pelo Portal/Nó, pelo Resultado ou pelo jogo novo) salva (salvar-e-carregar.md, regra 4).
+	# Depois do sinal: o Salão já tirou as cartas novas pendentes para o painel, e o save fica igual à memória.
+	if tipo == SALAO:
+		autosalvar(&"salao")
 	if _pausa_pendente:
 		_pausa_pendente = false
 		pausar()
@@ -395,6 +415,32 @@ func _on_voltar_treino() -> void:
 	ir_para_salao({"abrir_treino": true})
 
 
+## Grava o jogo se a gravação estiver ligada (Jogo.salvamento) e não for simulação. Devolve o erro (OK = gravou;
+## ERR_UNAVAILABLE = gravação desligada). Falha de disco não interrompe o jogo: só avisa.
+func autosalvar(motivo: StringName) -> Error:
+	if _em_simulacao or Jogo.salvamento == null:
+		return ERR_UNAVAILABLE
+	var erro := Jogo.salvar_jogo()
+	if erro != OK:
+		push_warning("Fluxo: não foi possível salvar (%s): %s" % [motivo, error_string(erro)])
+	jogo_salvo.emit(motivo, erro)
+	return erro
+
+
+## "Salvar e sair" da Pausa: grava e encerra. Se a gravação falhar, a Pausa mostra o aviso e o jogo continua.
+func salvar_e_sair() -> Error:
+	var erro := autosalvar(&"pausa")
+	if erro != OK:
+		if is_instance_valid(_menu_pausa):
+			_menu_pausa.mostrar_aviso("Não foi possível salvar (%s). O jogo continua aberto." % error_string(erro))
+		return erro
+	if encerrar.is_valid():
+		encerrar.call()
+	else:
+		get_tree().quit()
+	return OK
+
+
 func _on_controle_desconectado() -> void:
 	push_warning("Fluxo: controle desconectado; abrindo a Pausa.")
 	pausar()
@@ -431,6 +477,7 @@ func _on_batalha_terminou(vitoria: bool, detalhes: Dictionary, partida: ConfigPa
 		_pausa_pendente = false
 		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
 		registrar_desfecho(resultado)
+		autosalvar(&"luta")
 		luta_terminou.emit(resultado)
 		_abrir_resultado(resultado)
 		return

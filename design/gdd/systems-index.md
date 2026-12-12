@@ -77,7 +77,7 @@ novo. Os demais são design do zero.
 | 24 | Ressonância | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Acervo e Formação (loadout) |
 | 25 | Bestiário | Progression | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Scan por observação |
 | 26 | Circuitos da Rede e chefes | Progression | Vertical Slice | Not Started | — | Fluxo de cenas mundo-Portal-Rede, Combate na Rede, Arenas e cenários vivos, IA de duelista na Rede |
-| 27 | Salvar e carregar (inferred) | Persistence | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Fluxo de cenas mundo-Portal-Rede, Tempo e clima do mundo, Scan por observação, Acervo e Formação (loadout), Bestiário |
+| 27 | Salvar e carregar (inferred) | Persistence | Vertical Slice | Designed | design/gdd/salvar-e-carregar.md | Dados de cartas e catálogo, Fluxo de cenas mundo-Portal-Rede, Tempo e clima do mundo, Scan por observação, Acervo e Formação (loadout), Bestiário |
 | 28 | Áudio: SFX, música e Cântico (inferred) | Audio | Vertical Slice | Not Started | — | Combate na Rede, Cântico |
 | 29 | Onboarding / primeiros 10 min (inferred) | Meta | Vertical Slice | Not Started | — | Combate na Rede, Scan por observação, Travessia e bloqueios |
 | 30 | Progressão de regiões | Progression | Alpha | Not Started | — | Travessia e bloqueios, Circuitos da Rede e chefes |

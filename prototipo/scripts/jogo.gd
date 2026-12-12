@@ -15,13 +15,21 @@ signal vitoria_registrada(npc: NpcDados, primeira: bool)
 var estado: EstadoJogo
 ## Relógio do mundo (filho). null em instâncias de teste que não entram na árvore.
 var relogio: RelogioMundo
+## Gravação em disco (salvar-e-carregar.md). null = desligada: o jogo novo do _ready, os testes e as ferramentas
+## não leem nem gravam nada. A tela inicial (main.gd) liga com ativar_salvamento(); os testes usam um caminho
+## próprio em user:// e voltam para null ao terminar.
+var salvamento: Salvamento
 
 
 func _ready() -> void:
 	relogio = RelogioMundo.new()
 	relogio.name = "RelogioMundo"
 	add_child(relogio)
-	# Única leitura do relógio do sistema para a semente (exceção da ADR-0005).
+	comecar_jogo_novo()
+
+
+## Jogo novo com a semente do relógio do sistema (única leitura do relógio para a semente; exceção da ADR-0005).
+func comecar_jogo_novo() -> void:
 	novo_jogo(int(Time.get_unix_time_from_system()))
 
 
@@ -115,3 +123,49 @@ func consumir_cartas_novas() -> Array[ScanDados]:
 	var lista: Array[ScanDados] = estado.cartas_novas_pendentes.duplicate()
 	estado.cartas_novas_pendentes.clear()
 	return lista
+
+
+# ---------------------------------------------------------------------
+# Salvar e carregar (salvar-e-carregar.md)
+# ---------------------------------------------------------------------
+
+## Liga a gravação em disco no caminho dado e devolve o Salvamento (a tela inicial chama; os testes passam um
+## caminho próprio).
+func ativar_salvamento(caminho: String = Salvamento.CAMINHO_PADRAO) -> Salvamento:
+	salvamento = Salvamento.new(caminho)
+	return salvamento
+
+
+## Grava o estado atual no slot. ERR_UNAVAILABLE com a gravação desligada (salvamento == null).
+func salvar_jogo() -> Error:
+	if salvamento == null or estado == null:
+		return ERR_UNAVAILABLE
+	return salvamento.salvar(estado)
+
+
+## Troca o estado pelo do slot e religa o relógio do mundo a ele (período, tempo, climas e histórico voltam como
+## estavam). false se não há save legível: o estado atual fica como está (veja salvamento.status).
+func carregar_jogo() -> bool:
+	if salvamento == null:
+		return false
+	var carregado := salvamento.carregar()
+	if carregado == null:
+		return false
+	_sanear(carregado)
+	estado = carregado
+	if relogio != null:
+		relogio.ligar(estado)
+	return true
+
+
+## Corrige o que um save editado à mão ou antigo pode trazer fora das regras, sem descartar o resto.
+func _sanear(e: EstadoJogo) -> void:
+	if e.ultimo_no == &"":
+		e.ultimo_no = NO_INICIAL
+	if not RegrasTempo.PERIODOS.has(e.periodo):
+		e.periodo = RegrasTempo.DIA
+		e.tempo_no_periodo = 0.0
+	if not is_finite(e.tempo_no_periodo) or e.tempo_no_periodo < 0.0:
+		e.tempo_no_periodo = 0.0
+	if e.viradas < 0:
+		e.viradas = 0

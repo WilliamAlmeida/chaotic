@@ -7,11 +7,15 @@ signal voltar_salao_pedido
 signal sair_pedido
 ## Sala de Treino: voltar à tela de configuração do treino.
 signal voltar_treino_pedido
+## Gravar o jogo e encerrar (salvar-e-carregar.md).
+signal salvar_sair_pedido
 
 @onready var _continuar: Button = %Continuar
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
+@onready var _salvar_sair: Button = %SalvarSair
+@onready var _aviso: Label = %AvisoSalvar
 @onready var _sliders: Dictionary = {
 	Som.BUS_MUSICA: %SliderMusica, Som.BUS_EFEITOS: %SliderEfeitos, Som.BUS_INTERFACE: %SliderInterface,
 }
@@ -27,6 +31,7 @@ func _ready() -> void:
 	_voltar_salao.pressed.connect(voltar_salao_pedido.emit)
 	_sair.pressed.connect(sair_pedido.emit)
 	_voltar_treino.pressed.connect(voltar_treino_pedido.emit)
+	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
 	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
 	for barramento: StringName in _sliders:
 		var slider: HSlider = _sliders[barramento]
@@ -44,6 +49,18 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 	_voltar_treino.visible = treino
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_continuar.grab_focus()
+
+
+## Mostra "Salvar e sair" quando a gravação está ligada; aí "Sair do jogo" vira "Sair sem salvar".
+func mostrar_salvar(disponivel: bool) -> void:
+	_salvar_sair.visible = disponivel
+	_sair.text = "Sair sem salvar" if disponivel else "Sair do jogo"
+
+
+## Aviso abaixo dos botões (ex.: falha ao salvar); "" esconde.
+func mostrar_aviso(texto: String) -> void:
+	_aviso.text = texto
+	_aviso.visible = texto != ""
 
 
 ## Botão que tem o foco (para teste).
