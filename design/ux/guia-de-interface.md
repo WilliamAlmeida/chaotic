@@ -1,0 +1,101 @@
+# Guia de interface (padrões visuais)
+
+*Criado: 2026-12-12. Status: padrão em vigor; as telas são migradas uma por vez. Referência visual:
+[06-guia-de-interface.jpg](../../docs/gui-conceito/06-guia-de-interface.jpg), gerada com o Gemini a partir do
+prompt desta sessão. A imagem é **inspiração**: os elementos são recriados no Godot, não recortados dela.*
+
+> **Para que serve.** Define a aparência de todo componente de interface (cores, fontes, contorno, cantos, estados)
+> para que nenhuma tela fique com o visual padrão do Godot. Os valores vivem em código, num lugar só:
+> `prototipo/scripts/ui/tema.gd` (constantes) e `prototipo/scripts/ui/construtor_tema.gd`, que gera o tema global
+> `prototipo/ui/tema.tres`. Cada componente aparece em todos os estados na galeria:
+>
+> ```
+> godot --path prototipo res://ferramentas/galeria_interface.tscn
+> ```
+>
+> O resultado fica em `production/qa/evidence/galeria-interface.png`.
+
+## Regras
+
+1. **O tema global resolve o básico.** Um `Button`, `PanelContainer`, `HSlider`, `CheckButton`, `OptionButton`,
+   `TabBar`, `ProgressBar` ou `LineEdit` sem nenhum ajuste já sai no estilo do jogo. Não se cria `StyleBox` solto
+   numa tela para o caso comum.
+2. **Variações têm nome.** Um botão ou painel diferente usa `theme_type_variation` com um dos nomes da tabela
+   "Variações". Uma variação nova entra no `construtor_tema.gd` e neste guia, nunca só numa tela.
+3. **Foco de controle sempre visível.** Todo item que recebe foco mostra a borda ciano com brilho. O jogo é jogado
+   no controle do Xbox; foco invisível é defeito.
+4. **Botão do controle por glifo.** Tecla ou botão aparece no componente `GlifoBotao` (lê o Input Map pelo
+   `NomesBotoes`), nunca como texto solto "[E]".
+5. **Contorno escuro em tudo.** Todo painel, botão e barra tem contorno `Contorno` de 2 a 3 px. É o que liga a
+   interface ao 3D toon do jogo.
+6. **Cantos chanfrados.** Cantos cortados em diagonal (`corner_detail = 1`), não arredondados. Botão: 7 px; painel:
+   12 px; chip e barra: 4 px.
+
+## Cores
+
+| Nome | Hex | Uso |
+|---|---|---|
+| Carvão | `#0F1620` | fundo de tela, fundo de barra |
+| Azul-noite | `#181A26` | painel |
+| Painel elevado | `#212A3A` | botão normal, item de lista |
+| Contorno | `#10121D` | contorno de tudo |
+| Ouro | `#E8B75A` | borda de destaque, títulos, item ativo |
+| Ouro claro | `#FFE3A0` | texto em destaque, brilho |
+| Ouro escuro | `#7A5A22` | borda de painel secundária |
+| Ciano do scanner | `#00D2FF` | foco do controle, exploração, scanner |
+| Texto | `#F4EFE6` | texto principal |
+| Texto suave | `#A9B4C4` | texto de apoio, desativado |
+| Vida | `#1EE891` | vida, confirmação, "no deck" |
+| Alerta | `#FF455E` | perigo, alerta, dano |
+| Brasa / Maré / Pedra / Tempestade | `#FF8030` / `#4DB3FF` / `#C7A873` / `#BFE6FF` | elementos |
+| Auge / Anciã | ouro / `#C7E5FF` | estados especiais de criatura |
+
+## Fontes
+
+| Papel | Fonte | Tamanho base (1920×1080) |
+|---|---|---|
+| Título de tela | Cinzel Bold, caixa alta | 44 |
+| Título de painel | Cinzel Bold | 26 |
+| Texto | Exo 2 Medium | 18 (o tamanho atual; subir para 20 junto com a revisão de cada tela) |
+| Botão e rótulo | Exo 2 Bold | 18 |
+| Número | Rajdhani Bold | 24 |
+
+## Componentes e estados
+
+| Componente | Normal | Foco (controle) | Hover | Pressionado | Desativado |
+|---|---|---|---|---|---|
+| Botão | painel elevado, contorno, borda azul-acinzentada | borda ciano 3 px e brilho ciano | borda ouro | fundo mais escuro, borda ouro, texto desce 2 px | 45% de opacidade, sem borda clara |
+| Botão primário (`BotaoLutar`) | vermelho escuro, borda ouro | idem + brilho ciano | brilho laranja | mais escuro | cinza |
+| Aba | fundo carvão | borda ciano | texto ouro claro | — | — |
+| Aba ativa | fundo ouro escuro, borda ouro, texto ouro claro | | | | |
+| Chave liga/desliga | trilho escuro; ligada: verde com botão claro | borda ciano | | | |
+| Deslizante | trilho carvão com contorno; parte cheia em ouro; puxador losango ouro | puxador ciano | | | |
+| Lista suspensa | como botão, com seta ouro | | | | |
+| Barra de progresso | fundo carvão, contorno; preenchimento na cor do uso (vida verde, energia ciano, custo ouro) | | | | |
+| Painel | azul-noite 96%, contorno, borda ouro escuro | | | | |
+| Painel de destaque (`PainelOuro`) | azul-noite, borda ouro, brilho ouro suave | | | | |
+| Dica (tooltip) | carvão, borda ciano fina | | | | |
+
+## Variações
+
+| Nome | Base | Uso |
+|---|---|---|
+| `BotaoLutar` | Button | ação principal da tela (Lutar, Entrar) |
+| `BotaoSecundario` | Button | Voltar, Cancelar |
+| `BotaoPerigo` | Button | Sair do jogo, Novo jogo sobre um salvo |
+| `Aba` | Button | abas feitas com botões (filtros do deck) |
+| `PainelOuro` | PanelContainer | painel principal de uma tela |
+| `PainelHUD` | PanelContainer | caixas do HUD sobre o jogo (mais transparente) |
+| `PainelResultado` | PanelContainer | tela de resultado (já existia) |
+| `TituloTela`, `TituloPainel`, `TextoSuave`, `Numero` | Label | textos |
+| `Banner`, `Seta` | Label, Button | já existiam |
+
+## Ordem de migração das telas
+
+Uma por vez, com captura antes e depois e ajuste com o William:
+1. Tela inicial.
+2. Pausa (e o guia de controles).
+3. HUD da Região.
+4. HUD da luta.
+5. Depois: Acervo, Preparação, Sala de Treino e Resultado, que já estão perto do padrão, só para alinhar cantos,
+   foco e glifos.
