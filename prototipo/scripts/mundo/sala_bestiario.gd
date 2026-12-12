@@ -4,7 +4,7 @@ extends Regiao
 ## criaturas da cena base e põe UMA criatura da espécie escolhida à frente do Explorador. 1 e 2 forçam o poder 1
 ## ou 2 (com o anúncio normal de 0,6 s). O Scan funciona, mas a carta NÃO entra na coleção. O log (L) mostra
 ## estados, estímulos, poderes e o Scan, e é gravado em AjustesFluxo.caminho_log_treino.
-## No controle, RB (ação treino_menu, que não colide com os botões do mundo; M no teclado) abre o MenuBestiario
+## No controle, Back (ação treino_menu; M no teclado; o RB troca o eco desde 2026-12-12) abre o MenuBestiario
 ## com as mesmas ações (forçar 1/2 e log), navegável com D-pad, A e B.
 
 const CENA_CRIATURA := preload("res://cenas/mundo/criatura.tscn")
@@ -234,12 +234,13 @@ func _ao_dispositivo_treino(_tipo: StringName) -> void:
 	_atualizar_dicas()
 
 
-## Dicas do topo conforme o dispositivo: no controle, o RB que abre o menu do treino.
+## Dicas do topo conforme o dispositivo: no controle, o botão que abre o menu do treino.
 func _atualizar_dicas() -> void:
 	if _dicas == null or especie == null:
 		return
 	if Entrada.dispositivo == Entrada.CONTROLE:
-		_dicas.text = "BESTIÁRIO · %s   RB habilidades e log · Start pausa" % especie.nome
+		_dicas.text = "BESTIÁRIO · %s   %s habilidades e log · %s pausa" % [especie.nome,
+				NomesBotoes.nome(&"treino_menu", Entrada.CONTROLE), NomesBotoes.nome(&"pausa", Entrada.CONTROLE)]
 	else:
 		_dicas.text = "BESTIÁRIO · %s   1/2 habilidades · L log · M menu · Esc pausa" % especie.nome
 

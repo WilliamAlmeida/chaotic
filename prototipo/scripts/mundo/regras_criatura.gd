@@ -47,6 +47,18 @@ static func fase_inicial(indice: int, total: int, periodo: float) -> float:
 	return float(indice) / float(total) * periodo
 
 
+## Período oposto de cada período (ia-de-criatura.md, regra 4): noite ↔ dia, amanhecer ↔ entardecer.
+const OPOSTO := {&"noite": &"dia", &"dia": &"noite", &"amanhecer": &"entardecer", &"entardecer": &"amanhecer"}
+
+
+## true se a espécie dorme no período (ia-de-criatura.md, regra 4): o período é o oposto de um favorito e não é ele
+## mesmo favorito.
+static func periodo_de_sono(especie: MonstroDados, periodo: StringName) -> bool:
+	if especie == null or especie.periodos_favoritos.has(periodo):
+		return false
+	return especie.periodos_favoritos.has(OPOSTO.get(periodo, &""))
+
+
 const ARISCA: StringName = &"arisca"
 const TERRITORIAL: StringName = &"territorial"
 const CURIOSA: StringName = &"curiosa"

@@ -54,7 +54,10 @@ func test_toda_criatura_sai_do_lugar_na_rotina() -> void:
 			andou[c] = float(andou[c]) + Vector2(p.x - u.x, p.z - u.z).length()
 			ultima[c] = p
 	Engine.time_scale = 1.0
-	# Assert
+	# Assert: as que estão no período de sono dormem paradas (ia-de-criatura.md, regra 4); as outras andam.
 	for c: Criatura in criaturas:
+		if c.cerebro.periodo_de_sono:
+			assert_bool(c.dormindo()).override_failure_message("%s deveria dormir" % c.especie.nome).is_true()
+			continue
 		assert_float(float(andou[c])).override_failure_message("%s (%s) andou só %.1f m em %.0f s" % [c.name,
 				c.especie.nome, float(andou[c]), SEGUNDOS]).is_greater(MINIMO_ANDADO)

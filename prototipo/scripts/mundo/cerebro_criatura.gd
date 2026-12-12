@@ -8,7 +8,9 @@ extends Node
 ## faixa. Percepção (percepcao-e-furtividade.md; ia-de-criatura.md, regras 9–12): Desconfiada investiga a direção
 ## percebida devagar; Procurando vai à última posição vista; Alerta age pelo temperamento (Arisca foge e sai de cena
 ## além de 30 m, Territorial persegue e ataca, Curiosa segue a 8–10 m e só ataca encurralada ou provocada).
-## Dormindo ainda não entra (o sono por período fica para depois): a camada existe e a Percepção já lê o estado.
+## Dormindo (regra 4): no período oposto ao favorito e tranquila, fica parada, não usa habilidades e a Percepção não
+## vê e ouve pela metade; acorda com um estímulo forte, com o medidor em Desconfiada ou com uma pedra que acerta, e
+## leva tempo_levantar s para se levantar.
 
 enum Comportamento { DORMINDO, ALERTA, REAGINDO, INVESTIGANDO, ROTINA }
 
@@ -45,6 +47,12 @@ var enfurecida := false
 var auge := false
 ## Sentidos sobre o explorador (a Criatura liga; null nos testes de regra e sem explorador).
 var percepcao: PercepcaoCriatura
+## O período atual é de sono para a espécie (a Criatura atualiza na virada, RegrasCriatura.periodo_de_sono).
+var periodo_de_sono := false
+## Segundos que ainda faltam para terminar de se levantar (0 = de pé).
+var levantando := 0.0
+
+var _vigilia := 0.0
 
 var _espontaneo_restante := 0.0
 var _indice_ponto := -1
@@ -91,6 +99,8 @@ func configurar(c: Criatura, p_executor: ExecutorPoder, p_ajustes: AjustesCriatu
 	_golpe_restante = 0.0
 	_rota_restante = 0.0
 	_provocada = false
+	levantando = 0.0
+	_vigilia = 0.0
 	_ir_para_proximo()
 
 
@@ -106,9 +116,26 @@ func tick(dt: float) -> void:
 	if comportamento == Comportamento.ALERTA and _arisca_longe():
 		criatura.sair_de_cena()
 		return
+	_vigilia = maxf(0.0, _vigilia - dt)
 	if percepcao != null:
 		percepcao.tick(dt)
 	_mudar_para(_avaliar())
+	if comportamento == Comportamento.DORMINDO:
+		# Dormindo: parada e sem contar o tempo do poder espontâneo.
+		_espontaneo_restante += dt
+		_retomar = true
+		if criatura != null:
+			criatura.parar()
+			criatura.velocidade = 0.0
+		return
+	if levantando > 0.0:
+		levantando = maxf(0.0, levantando - dt)
+		_espontaneo_restante += dt
+		_retomar = true
+		if criatura != null:
+			criatura.parar()
+			criatura.velocidade = 0.0
+		return
 	if criatura != null:
 		criatura.velocidade = _velocidade_do(comportamento)
 	match comportamento:
@@ -120,6 +147,24 @@ func tick(dt: float) -> void:
 			_tick_investigando(dt)
 		_:
 			_tick_rotina(dt)
+
+
+## Acorda a criatura dormindo (estímulo forte ou pedra): fica acordada por vigilia_apos_acordar e, com sentidos,
+## Desconfiada olhando para `foco`.
+func acordar(foco: Vector3) -> void:
+	if comportamento != Comportamento.DORMINDO:
+		return
+	_vigilia = ajustes.vigilia_apos_acordar
+	if percepcao != null and percepcao.medidor.medidor < percepcao.ajustes.limiar_desconfiada:
+		percepcao.medidor.definir(percepcao.ajustes.limiar_desconfiada, foco)
+	if criatura != null:
+		criatura.olhar_para(foco)
+	_mudar_para(_avaliar())
+
+
+## true dormindo.
+func dormindo() -> bool:
+	return comportamento == Comportamento.DORMINDO
 
 
 ## Volta à Rotina sem pendências (a criatura voltou à cena ou o explorador foi derrotado).
@@ -173,6 +218,12 @@ func receber_estimulo(e: Estimulo) -> StringName:
 	recentes.append(tempo_total)
 	_habito[e.tipo] = recentes
 	var percebida: float = RegrasProvocacao.intensidade_percebida(e.intensidade, d, e.raio, n, ajustes.habito_base)
+	# Dormindo: não reage com habilidade; um estímulo forte (ou a pedra que acerta) só acorda.
+	if comportamento == Comportamento.DORMINDO:
+		if percebida >= ajustes.limiar_acordar or e.tipo == Estimulo.IMPACTO_DIRETO:
+			acordar(e.origem if e.tem_origem else e.posicao)
+		estimulo_avaliado.emit(e.tipo, percebida, RegrasProvocacao.NOTAR)
+		return RegrasProvocacao.NOTAR
 	# Em Alerta a criatura cuida do explorador: o estímulo só conta para a habituação; a pedra que acerta uma Curiosa
 	# a provoca (regra 10).
 	if _em_alerta():
@@ -237,8 +288,21 @@ func _aplica(c: Comportamento) -> bool:
 			return _investigar_restante > 0.0 or _desconfiada()
 		Comportamento.ROTINA:
 			return true
-	# Dormindo: o sono por período ainda não entra (Open Questions da IA).
+		Comportamento.DORMINDO:
+			return _pode_dormir()
 	return false
+
+
+## Dorme no período de sono quando está tranquila: em Rotina (ou já dormindo), sem poder pendente, sem investigar,
+## Calma e fora da vigília depois de acordar (condição contínua, A5).
+func _pode_dormir() -> bool:
+	if not periodo_de_sono or _vigilia > 0.0 or levantando > 0.0:
+		return false
+	if comportamento != Comportamento.ROTINA and comportamento != Comportamento.DORMINDO:
+		return false
+	if _reacao_pendente or _investigar_restante > 0.0 or (executor != null and executor.ocupado()):
+		return false
+	return percepcao == null or percepcao.estado() == RegrasPercepcao.CALMA
 
 
 func _arisca_longe() -> bool:
@@ -278,6 +342,10 @@ func _mudar_para(novo: Comportamento) -> void:
 	if comportamento == Comportamento.ALERTA:
 		_provocada = false
 		_retomar = true
+	if comportamento == Comportamento.DORMINDO:
+		# Acordou (estímulo, medidor ou o período virou): levanta e fica um tempo sem dormir de novo.
+		levantando = ajustes.tempo_levantar
+		_vigilia = maxf(_vigilia, ajustes.vigilia_apos_acordar)
 	comportamento = novo
 	comportamento_mudou.emit(comportamento_atual())
 

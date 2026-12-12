@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Bestiário da Sala de Treino pelo controle: RB (treino_menu) abre o MenuBestiario como camada do Fluxo (contexto
+## Bestiário da Sala de Treino pelo controle: Back (treino_menu) abre o MenuBestiario como camada do Fluxo (contexto
 ## Interface), A força as habilidades e alterna o log, o D-pad anda pelos botões e B fecha, voltando à Exploração.
 
 var _raiz: Node
@@ -45,13 +45,13 @@ func _esperar_ocioso() -> void:
 	await get_tree().process_frame
 
 
-func test_rb_abre_o_menu_a_forca_habilidade_e_log_b_fecha() -> void:
+func test_back_abre_o_menu_a_forca_habilidade_e_log_b_fecha() -> void:
 	Fluxo.ir_para_treino_mundo(&"fumarel")
 	await _esperar_ocioso()
 	var sala := Fluxo.cena() as SalaBestiario
 	assert_object(sala).is_not_null()
 	assert_bool(Entrada.em(Entrada.Contexto.EXPLORACAO)).is_true()
-	# RB (treino_menu) só no contexto de Exploração.
+	# Back (treino_menu) só no contexto de Exploração.
 	sala._unhandled_input(_acao(&"treino_menu"))
 	var menu := sala.menu_aberto()
 	assert_object(menu).is_not_null()
@@ -73,11 +73,11 @@ func test_rb_abre_o_menu_a_forca_habilidade_e_log_b_fecha() -> void:
 	var visivel := sala.painel.visible
 	botoes[habilidades].pressed.emit()
 	assert_bool(sala.painel.visible).is_not_equal(visivel)
-	# Com o menu aberto, RB na sala não reabre (o contexto é Interface); B no menu fecha.
+	# Com o menu aberto, Back na sala não reabre (o contexto é Interface); B no menu fecha.
 	menu._unhandled_input(_acao(&"ui_cancel"))
 	assert_object(sala.menu_aberto()).is_null()
 	assert_bool(Entrada.em(Entrada.Contexto.EXPLORACAO)).is_true()
-	# RB de novo abre; RB com o menu aberto fecha.
+	# Back de novo abre; Back com o menu aberto fecha.
 	sala._unhandled_input(_acao(&"treino_menu"))
 	menu = sala.menu_aberto()
 	assert_object(menu).is_not_null()
@@ -86,11 +86,14 @@ func test_rb_abre_o_menu_a_forca_habilidade_e_log_b_fecha() -> void:
 	assert_bool(Entrada.em(Entrada.Contexto.EXPLORACAO)).is_true()
 
 
-func test_acao_treino_menu_esta_no_rb_e_nao_colide_com_a_exploracao() -> void:
-	var rb := InputEventJoypadButton.new()
-	rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
-	rb.pressed = true
-	assert_bool(InputMap.event_is_action(rb, &"treino_menu")).is_true()
+func test_acao_treino_menu_esta_no_back_e_nao_colide_com_a_exploracao() -> void:
+	# O RB troca o eco desde 2026-12-12. O Back também é do Ecodex (expl_ecodex), que ainda não existe no jogo.
+	var back := InputEventJoypadButton.new()
+	back.button_index = JOY_BUTTON_BACK
+	back.pressed = true
+	assert_bool(InputMap.event_is_action(back, &"treino_menu")).is_true()
 	for acao: StringName in InputMap.get_actions():
+		if acao == &"expl_ecodex":
+			continue
 		if String(acao).begins_with("expl_") or String(acao).begins_with("mover_") or acao == &"pausa":
-			assert_bool(InputMap.event_is_action(rb, acao)).override_failure_message(String(acao)).is_false()
+			assert_bool(InputMap.event_is_action(back, acao)).override_failure_message(String(acao)).is_false()

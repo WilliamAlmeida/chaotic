@@ -68,6 +68,11 @@ var _modelo_especie: Node3D
 var _olhar := Vector3.ZERO
 var _tem_olhar := false
 var _aura: Node3D
+## Sono visível (0 = de pé, 1 = deitada): abaixa e achata o modelo, respira devagar e mostra o "Z z".
+var _sono_t := 0.0
+var _zz: Label3D
+var _relogio_sono := 0.0
+var _altura_zz := 1.5
 ## Índice do ponto do caminho que a criatura segue. O NavigationAgent3D só avança de ponto quando chega a menos de
 ## path_desired_distance em 3D; a voadora paira 1,6 m acima da malha e, em ladeira, a malha fica até ~1 m fora dos pés,
 ## então o agente nunca dava o ponto por alcançado e a criatura empacava em cima dele. O avanço é feito aqui, no plano.
@@ -246,6 +251,8 @@ func recalcular_estado() -> void:
 	var novo := estado_momento()
 	var no_auge := novo == RegrasCriatura.AUGE
 	cerebro.recalcular_estado(no_auge)
+	if relogio != null:
+		cerebro.periodo_de_sono = RegrasCriatura.periodo_de_sono(especie, StringName(relogio.call(&"periodo")))
 	_mostrar_aura(no_auge)
 	if novo != estado_atual:
 		estado_atual = novo
@@ -327,6 +334,58 @@ func _physics_process(delta: float) -> void:
 		_clipe = ""
 	if _modelo_especie and _modelo_especie.has_method(&"animar_mundo"):
 		_modelo_especie.call(&"animar_mundo", h, _clipe)
+	_animar_sono(delta)
+
+
+## true dormindo (pose deitada e o "Z z").
+func dormindo() -> bool:
+	return cerebro != null and cerebro.dormindo()
+
+
+## Topo do modelo (m acima da criatura), medido pelas malhas; 1,5 sem malha.
+func _altura_modelo() -> float:
+	var inv := global_transform.affine_inverse()
+	var topo := -INF
+	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			topo = maxf(topo, ((inv * mi.global_transform) * mi.get_aabb()).end.y)
+	return topo if topo > 0.1 else 1.5
+
+
+## Pose de sono no próprio nó Modelo (vale para qualquer espécie, sem clipe próprio): desce, achata, respira devagar;
+## o "Z z" sobe e pulsa sobre a cabeça. Ao acordar, volta em ~tempo_levantar.
+func _animar_sono(delta: float) -> void:
+	var alvo := 1.0 if dormindo() else 0.0
+	var rapidez := 1.6 if alvo > _sono_t else 1.0 / maxf(0.3, ajustes.tempo_levantar if ajustes else 2.0)
+	_sono_t = move_toward(_sono_t, alvo, delta * rapidez)
+	if _sono_t <= 0.0 and (_zz == null or not _zz.visible) and modelo.scale == Vector3.ONE:
+		return
+	_relogio_sono += delta
+	var respira := sin(_relogio_sono * 1.7) * 0.03 * _sono_t
+	var achata := 0.28 * _sono_t
+	modelo.scale = Vector3(1.0 + achata * 0.3 + respira * 0.5, 1.0 - achata + respira, 1.0 + achata * 0.3)
+	modelo.position.y = -0.12 * _sono_t * (especie.escala if especie else 1.0)
+	if _sono_t <= 0.0:
+		modelo.scale = Vector3.ONE
+		modelo.position.y = 0.0
+	if _zz == null:
+		_zz = Label3D.new()
+		_zz.name = "Zz"
+		_zz.text = "Z z z"
+		_zz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_zz.no_depth_test = true
+		_zz.font_size = 64
+		_zz.outline_size = 14
+		_zz.modulate = Color(0.85, 0.92, 1.0)
+		_zz.outline_modulate = Color(0.05, 0.08, 0.18, 0.9)
+		_zz.pixel_size = 0.011
+		add_child(_zz)
+		_altura_zz = _altura_modelo() + 0.25
+	_zz.visible = _sono_t > 0.5 and dormindo()
+	if _zz.visible:
+		_zz.position = Vector3(0.3, _altura_zz * (1.0 - 0.28 * _sono_t) + fmod(_relogio_sono * 0.3, 0.45), 0.0)
+		_zz.modulate.a = 0.55 + 0.45 * sin(_relogio_sono * 2.2) * 0.5 + 0.2
 
 
 ## Próximo ponto do caminho a seguir, dando cada ponto por alcançado pela distância no plano (sem a altura).

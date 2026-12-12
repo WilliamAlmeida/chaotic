@@ -1,9 +1,9 @@
 class_name MenuBestiario
 extends Control
 ## Menu do Bestiário da Sala de Treino (cena menu_bestiario.tscn): dá ao controle o que no teclado são as teclas 1,
-## 2 e L. Abre com RB (ação treino_menu; M no teclado) e lista "Forçar habilidade 1/2", "Mostrar/ocultar log" e
+## 2 e L. Abre com Back (ação treino_menu; M no teclado) e lista "Forçar habilidade 1/2", "Mostrar/ocultar log" e
 ## "Fechar". Camada de interface (contexto Interface, o Explorador para): cima/baixo movem o foco, A usa e o menu
-## continua aberto para repetir; B ou RB fecham. Só apresentação: emite pedidos e a SalaBestiario executa.
+## continua aberto para repetir; B ou Back fecham. Só apresentação: emite pedidos e a SalaBestiario executa.
 
 ## Forçar a habilidade inata `indice` (0 ou 1) da criatura.
 signal forcar_pedido(indice: int)

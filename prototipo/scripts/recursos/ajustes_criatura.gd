@@ -96,3 +96,11 @@ extends Resource
 @export var tempo_procurar := 10.0
 ## A cada quanto o destino de quem persegue ou foge é recalculado (s).
 @export var intervalo_rota_alerta := 0.4
+
+@export_group("Sono (ia-de-criatura.md, regra 4)")
+## Intensidade percebida de um estímulo que acorda a criatura dormindo.
+@export_range(0.1, 1.0) var limiar_acordar := 0.6
+## Segundos para se levantar ao acordar (parada, sem habilidades).
+@export_range(0.0, 5.0) var tempo_levantar := 2.0
+## Depois de acordar, segundos acordada antes de poder dormir de novo (sem a Percepção, é o que a mantém acordada).
+@export_range(0.0, 120.0) var vigilia_apos_acordar := 20.0
