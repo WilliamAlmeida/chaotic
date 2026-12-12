@@ -149,9 +149,18 @@ func passo(delta: float, mirando: bool, escaneando: bool) -> void:
 	_emitir_marcacao(false)
 
 
-## Conclui no fim do quadro (R11): lê estado e traços do mesmo instante e cria UMA ScanDados.
-## TODO(Marco B, scan-por-observacao.md AC 15 / R12): se a derrota do explorador cair no mesmo quadro, a conclusão
-## tem prioridade; a derrota só pode zerar o progresso depois desta chamada.
+## Derrota do explorador (scan-por-observacao.md, regra 9 e AC 15; R12): se a última habilidade foi registrada
+## neste quadro, a conclusão tem prioridade e a carta sai; só depois o progresso se perde. A raiz da Região chama.
+## Devolve true se uma carta foi concluída.
+func processar_derrota() -> bool:
+	var concluiu := _pendente
+	concluir_pendente()
+	zerar()
+	return concluiu
+
+
+## Conclui no fim do quadro (R11): lê estado e traços do mesmo instante e cria UMA ScanDados. A derrota chama antes
+## de zerar (processar_derrota, R12).
 func concluir_pendente() -> void:
 	if not _pendente:
 		return

@@ -60,3 +60,39 @@ extends Resource
 ## Aviso antes do poder espontâneo (s): o indicador "!" aparece na criatura. Origem: playtest do Marco A
 ## (2026-11-21: "não dá para saber quando ele vai usar").
 @export var aviso_previo_poder := 1.5
+
+@export_group("Alerta e ataques (ia-de-criatura.md, regras 9–12)")
+## Velocidade em Alerta: fuga, perseguição e aproximação (m/s). Decidido 2026-12-12 (Open Questions da IA): 5,0,
+## entre andar (3,5) e correr (6,0) do explorador; correndo ele escapa, andando não.
+@export var velocidade_alerta := 5.0
+## Velocidade investigando Desconfiada ("anda devagar até a direção percebida", regra 9; m/s).
+@export var velocidade_cautela := 1.2
+## Alcance do golpe corpo a corpo (m, mais o raio do corpo pela escala da espécie).
+@export var alcance_golpe := 1.6
+## Intervalo mínimo entre golpes de uma Territorial (s; regra 12: 1,5 s).
+@export var intervalo_golpe := 1.5
+## Classes de golpe (Fôlego): leve = corpo a corpo; médio = habilidade de custo 0–2; pesado = custo 3–5.
+@export var dano_leve := 15.0
+@export var dano_medio := 30.0
+@export var dano_pesado := 50.0
+## Custo a partir do qual a habilidade é golpe pesado.
+@export var custo_pesado := 3
+## fator_ataque_auge: no auge os ataques tiram × 1,2 (a IA é a dona; A3).
+@export_range(1.0, 1.5) var fator_ataque_auge := 1.2
+## Distância máxima para uma Territorial usar uma habilidade contra o explorador (m).
+@export var alcance_habilidade_ataque := 8.0
+## Folga (m) em volta do ponto do efeito de uma habilidade para ela acertar o explorador.
+@export var folga_acerto_habilidade := 0.8
+## Curiosa: segue a 8–10 m; ataca abaixo de 3 m (encurralada).
+@export var curiosa_min := 8.0
+@export var curiosa_max := 10.0
+@export var curiosa_ataca := 3.0
+## Arisca: foge para um ponto a esta distância (m) do explorador; passando de distancia_fora_de_cena sai de cena e
+## volta à origem depois de tempo_fora_de_cena (A5).
+@export var distancia_fuga := 14.0
+@export var distancia_fora_de_cena := 30.0
+@export var tempo_fora_de_cena := 60.0
+## Procurando: tempo examinando a última posição vista (regra 9: 10 s).
+@export var tempo_procurar := 10.0
+## A cada quanto o destino de quem persegue ou foge é recalculado (s).
+@export var intervalo_rota_alerta := 0.4

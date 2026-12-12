@@ -4,6 +4,13 @@ extends Node3D
 ## de colisão do cenário (Camadas, ADR-0007) e cumpre o contrato configurar/ao_sair do Fluxo.
 ## Cenário: StaticBody3D filhos de "Cenario"; os do grupo `fino` vão para obstáculos+fino (a câmera não os
 ## testa), os demais para `terreno`. Pontos de spawn: Marker3D em "Spawns", nomeados pelo id do Nó.
+## Percepção e risco (percepcao-e-furtividade.md; movimento-do-explorador.md, regra 10): liga os sentidos de cada
+## criatura ao Explorador, entrega o ruído dos passos a quem está perto, faz o chamado de alerta (mesma espécie a até
+## 15 m) e processa a derrota (Fôlego 0): o scan concluído no mesmo quadro tem prioridade (R12), os medidores zeram e
+## o Explorador volta ao Salão pelo último Portal usado.
+
+## O Explorador foi derrotado (antes da troca de cena).
+signal explorador_derrotado()
 
 const GRUPO_FINO: StringName = &"fino"
 ## Spawn usado quando o contexto não traz um Nó conhecido.
@@ -40,6 +47,10 @@ var contexto: Dictionary = {}
 @export var raio_saida := 2.6
 ## true com o Explorador perto da Saída.
 var perto_saida := false
+## false: as criaturas não percebem nem atacam o Explorador (sala de treino do bestiário).
+@export var percepcao_ligada := true
+
+var _derrotado := false
 
 var _lista: Array[Criatura] = []
 
@@ -88,6 +99,7 @@ func texto_aviso() -> String:
 ## Chamado pelo Fluxo depois do add_child, antes do fade de entrada. ctx: {"id", "no"}.
 func configurar(ctx: Dictionary) -> void:
 	contexto = ctx
+	_derrotado = false
 	posicionar_explorador(StringName(ctx.get("no", SPAWN_PADRAO)))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -190,6 +202,78 @@ func _configurar_scan() -> void:
 	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
 		scan.carta_concluida.connect(_ao_concluir_scan)
 	barra_scan.ligar(scan)
+	_configurar_percepcao(lista)
+
+
+## Liga os sentidos das criaturas ao Explorador, as zonas de capim alto, o ruído, o chamado e a derrota.
+func _configurar_percepcao(lista: Array[Criatura]) -> void:
+	var aj := AjustesPercepcao.padrao()
+	explorador.zonas_capim = _zonas_capim()
+	if explorador.ruido.is_connected(_ao_ruido):
+		return
+	explorador.ruido.connect(_ao_ruido)
+	explorador.derrotado.connect(processar_derrota)
+	provocacao.pedra_arremessada.connect(func(_alvo: Vector3) -> void: explorador.revelar(aj.tempo_revelado))
+	if percepcao_ligada:
+		for c: Criatura in lista:
+			c.ligar_percepcao(explorador, aj)
+			c.percepcao.medidor.entrou_alerta.connect(_ao_alertar.bind(c))
+	var com_sentidos: Array[Criatura] = []
+	if percepcao_ligada:
+		com_sentidos = lista
+	hud_exploracao.ligar_percepcao(explorador, com_sentidos, aj)
+
+
+## Zonas de capim alto da Região (MoitaCapim no grupo capim_alto dentro desta cena).
+func _zonas_capim() -> Array[Vector4]:
+	var r: Array[Vector4] = []
+	for n: Node in get_tree().get_nodes_in_group(MoitaCapim.GRUPO):
+		if is_ancestor_of(n):
+			r.append((n as MoitaCapim).zona())
+	return r
+
+
+## Um passo, pulo ou aterrissagem: cada criatura ativa dentro do raio ouve (a Percepção decide quanto).
+func _ao_ruido(posicao: Vector3, raio: float) -> void:
+	for c: Criatura in _lista:
+		if c.percepcao == null or not c.ativa or c.fora_de_cena:
+			continue
+		if Vector2(c.global_position.x - posicao.x, c.global_position.z - posicao.z).length() < raio:
+			c.percepcao.ouvir(posicao, raio)
+
+
+## Chamado de alerta (regra 10): as da mesma espécie a até raio_chamado ganham +bonus no medidor.
+func _ao_alertar(c: Criatura) -> void:
+	var aj := AjustesPercepcao.padrao()
+	for o: Criatura in _lista:
+		if o == c or o.percepcao == null or o.fora_de_cena or o.especie != c.especie:
+			continue
+		if o.global_position.distance_to(c.global_position) <= aj.raio_chamado:
+			o.percepcao.medidor.receber_chamado(aj.bonus_chamado, c.percepcao.medidor.ultima_posicao)
+
+
+## Derrota do Explorador (Fôlego 0; movimento-do-explorador.md, regra 10): o scan que concluiu neste quadro fica
+## (R12), o resto do progresso se perde, os medidores vão a 0 e as criaturas voltam à rotina. Com o Fluxo, volta ao
+## Salão pelo último Portal usado (Jogo.estado.ultimo_no não muda); sem ele (testes e ferramentas), reaparece no spawn
+## desse Nó com o Fôlego cheio.
+func processar_derrota() -> void:
+	if _derrotado:
+		return
+	_derrotado = true
+	scan.processar_derrota()
+	for c: Criatura in _lista:
+		if c.percepcao != null:
+			c.percepcao.medidor.zerar()
+		c.cerebro.voltar_a_rotina()
+	explorador_derrotado.emit()
+	hud_exploracao.mostrar_derrota()
+	if Fluxo.cena() == self:
+		Fluxo.ir_para_salao()
+		return
+	var no: StringName = Jogo.estado.ultimo_no if Jogo.estado else SPAWN_PADRAO
+	posicionar_explorador(no)
+	explorador.folego.restaurar()
+	_derrotado = false
 
 
 ## A raiz é quem escreve no Jogo: a carta entra na coleção com o selo NOVA.

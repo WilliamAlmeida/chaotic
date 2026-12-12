@@ -35,6 +35,9 @@ func _aplicar(ativo: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"expl_pular"):
 		explorador.pulo_pedido = true
+	# Agachar alterna (C / B; entrada-e-controle.md; movimento-do-explorador.md, regra 1).
+	if event.is_action_pressed(&"expl_agachar"):
+		explorador.alternar_agachar()
 	if eh_alternar_correr(event):
 		explorador.corrida_ligada = not explorador.corrida_ligada
 

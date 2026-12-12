@@ -189,3 +189,4 @@ Este GDD **é** o requisito de UI da exploração; a especificação de tela vem
 |---|---|---|
 | Recolher a HUD após 8 s ajuda ou atrapalha? | Playtest | MVP |
 | Previsão do próximo período no visor ou só no Salão? | `/ux-design` | MVP |
+| ~~Ícone ?/! e setas no protótipo?~~ **Decidido pelo Claude, 2026-12-12**: o "?" amarelo enche como anel com o medidor; o "!" é vermelho; setas na borda para Desconfiadas/Alerta fora da tela (até 4, as mais perto); Fôlego no centro de baixo só abaixo de 100; postura e ruído (3 barrinhas) no canto inferior esquerdo, verde com "escondido". O "z" de dormindo espera o sono da IA | — | — |

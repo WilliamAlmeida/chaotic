@@ -5,7 +5,10 @@ extends Node
 ## Rotina (passeio entre pontos de interesse), Reagindo (travado enquanto prepara e anuncia um poder, espontâneo ou
 ## em resposta a um estímulo) e Investigando (vai até o ponto de um estímulo médio). Consome os estímulos da
 ## Provocação (provocacao-e-estimulos.md, regras 3, 4 e 16): atenua pela distância e pela habituação e reage pela
-## faixa. Dormindo e Alerta já estão na tabela e entram no Marco B (Percepção).
+## faixa. Percepção (percepcao-e-furtividade.md; ia-de-criatura.md, regras 9–12): Desconfiada investiga a direção
+## percebida devagar; Procurando vai à última posição vista; Alerta age pelo temperamento (Arisca foge e sai de cena
+## além de 30 m, Territorial persegue e ataca, Curiosa segue a 8–10 m e só ataca encurralada ou provocada).
+## Dormindo ainda não entra (o sono por período fica para depois): a camada existe e a Percepção já lê o estado.
 
 enum Comportamento { DORMINDO, ALERTA, REAGINDO, INVESTIGANDO, ROTINA }
 
@@ -40,6 +43,8 @@ var destino := Vector3.ZERO
 ## Modificadores (Marco B: fúria e auge pelo relógio).
 var enfurecida := false
 var auge := false
+## Sentidos sobre o explorador (a Criatura liga; null nos testes de regra e sem explorador).
+var percepcao: PercepcaoCriatura
 
 var _espontaneo_restante := 0.0
 var _indice_ponto := -1
@@ -57,6 +62,10 @@ var _investigar_restante := 0.0
 var _investigar_ponto := Vector3.ZERO
 var _investigar_andando := false
 var _avisou_espontaneo := false
+var _golpe_restante := 0.0
+var _rota_restante := 0.0
+## Curiosa que levou um impacto_direto em Alerta ataca (regra 10) até sair do Alerta.
+var _provocada := false
 
 
 ## Chamado por Criatura.configurar(). c pode ser null nos testes de regra.
@@ -79,6 +88,9 @@ func configurar(c: Criatura, p_executor: ExecutorPoder, p_ajustes: AjustesCriatu
 	_reacao_poder = null
 	_investigar_restante = 0.0
 	_avisou_espontaneo = false
+	_golpe_restante = 0.0
+	_rota_restante = 0.0
+	_provocada = false
 	_ir_para_proximo()
 
 
@@ -86,14 +98,38 @@ func configurar(c: Criatura, p_executor: ExecutorPoder, p_ajustes: AjustesCriatu
 func tick(dt: float) -> void:
 	tempo_total += dt
 	_espontaneo_restante -= dt
+	_golpe_restante = maxf(0.0, _golpe_restante - dt)
+	_rota_restante -= dt
+	if criatura != null and criatura.fora_de_cena:
+		return
+	# A Arisca em fuga que passou de 30 m sai de cena (A5) antes que a Percepção solte o Alerta pela mesma distância.
+	if comportamento == Comportamento.ALERTA and _arisca_longe():
+		criatura.sair_de_cena()
+		return
+	if percepcao != null:
+		percepcao.tick(dt)
 	_mudar_para(_avaliar())
+	if criatura != null:
+		criatura.velocidade = _velocidade_do(comportamento)
 	match comportamento:
+		Comportamento.ALERTA:
+			_tick_alerta(dt)
 		Comportamento.REAGINDO:
 			_tick_reagindo(dt)
 		Comportamento.INVESTIGANDO:
 			_tick_investigando(dt)
 		_:
 			_tick_rotina(dt)
+
+
+## Volta à Rotina sem pendências (a criatura voltou à cena ou o explorador foi derrotado).
+func voltar_a_rotina() -> void:
+	_reacao_pendente = false
+	_reacao_poder = null
+	_investigar_restante = 0.0
+	_provocada = false
+	_retomar = true
+	_mudar_para(Comportamento.ROTINA)
 
 
 func comportamento_atual() -> StringName:
@@ -119,6 +155,9 @@ func espontaneo_restante() -> float:
 func receber_estimulo(e: Estimulo) -> StringName:
 	if ajustes == null or e == null:
 		return RegrasProvocacao.NENHUMA
+	# A5: um impacto_direto numa criatura dormindo põe o medidor em 60 (Desconfiada) e a acorda.
+	if comportamento == Comportamento.DORMINDO and e.tipo == Estimulo.IMPACTO_DIRETO and percepcao != null:
+		percepcao.medidor.definir(percepcao.ajustes.medidor_impacto_dormindo, e.origem if e.tem_origem else e.posicao)
 	var d: float = 0.0
 	if e.raio > 0.0:
 		var pos: Vector3 = criatura.global_position if criatura else Vector3.ZERO
@@ -134,6 +173,13 @@ func receber_estimulo(e: Estimulo) -> StringName:
 	recentes.append(tempo_total)
 	_habito[e.tipo] = recentes
 	var percebida: float = RegrasProvocacao.intensidade_percebida(e.intensidade, d, e.raio, n, ajustes.habito_base)
+	# Em Alerta a criatura cuida do explorador: o estímulo só conta para a habituação; a pedra que acerta uma Curiosa
+	# a provoca (regra 10).
+	if _em_alerta():
+		if e.tipo == Estimulo.IMPACTO_DIRETO:
+			_provocada = true
+		estimulo_avaliado.emit(e.tipo, percebida, RegrasProvocacao.DESCARTADO)
+		return RegrasProvocacao.DESCARTADO
 	if _reacao_pendente or comportamento == Comportamento.REAGINDO or (executor != null and executor.ocupado()):
 		estimulo_avaliado.emit(e.tipo, percebida, RegrasProvocacao.DESCARTADO)
 		return RegrasProvocacao.DESCARTADO
@@ -185,17 +231,53 @@ func _aplica(c: Comportamento) -> bool:
 	match c:
 		Comportamento.REAGINDO:
 			return _reacao_pendente or (executor != null and executor.ocupado())
+		Comportamento.ALERTA:
+			return _em_alerta()
 		Comportamento.INVESTIGANDO:
-			return _investigar_restante > 0.0
+			return _investigar_restante > 0.0 or _desconfiada()
 		Comportamento.ROTINA:
 			return true
-	# Dormindo e Alerta: Marco B.
+	# Dormindo: o sono por período ainda não entra (Open Questions da IA).
 	return false
+
+
+func _arisca_longe() -> bool:
+	if criatura == null or percepcao == null or not is_instance_valid(percepcao.alvo):
+		return false
+	var temp := RegrasCriatura.temperamento_efetivo(criatura.especie.temperamento if criatura.especie else &"",
+			criatura.ferida)
+	if temp != RegrasCriatura.ARISCA:
+		return false
+	var p := percepcao.alvo.global_position - criatura.global_position
+	return Vector2(p.x, p.z).length() >= ajustes.distancia_fora_de_cena
+
+
+func _em_alerta() -> bool:
+	return percepcao != null and percepcao.estado() == RegrasPercepcao.ALERTA
+
+
+func _desconfiada() -> bool:
+	if percepcao == null:
+		return false
+	var e := percepcao.estado()
+	return (e == RegrasPercepcao.DESCONFIADA or e == RegrasPercepcao.PROCURANDO) and percepcao.medidor.tem_posicao
+
+
+func _velocidade_do(c: Comportamento) -> float:
+	match c:
+		Comportamento.ALERTA:
+			return ajustes.velocidade_alerta
+		Comportamento.INVESTIGANDO:
+			return ajustes.velocidade_cautela if _investigar_restante <= 0.0 and _desconfiada() else 0.0
+	return 0.0
 
 
 func _mudar_para(novo: Comportamento) -> void:
 	if novo == comportamento:
 		return
+	if comportamento == Comportamento.ALERTA:
+		_provocada = false
+		_retomar = true
 	comportamento = novo
 	comportamento_mudou.emit(comportamento_atual())
 
@@ -221,6 +303,9 @@ func _tick_investigando(dt: float) -> void:
 	_investigar_restante -= dt
 	_retomar = true
 	if criatura == null:
+		return
+	if _investigar_restante <= 0.0 and _desconfiada():
+		_tick_desconfiada()
 		return
 	if _investigar_andando and criatura.chegou():
 		_investigar_andando = false
@@ -251,6 +336,80 @@ func _tick_rotina(dt: float) -> void:
 		criatura.parar()
 		_esperando = true
 		_espera = rng.randf_range(ajustes.espera_ponto_min, ajustes.espera_ponto_max)
+
+
+## Desconfiada (regra 9): vira para a direção percebida e anda devagar até ela; Procurando, vai à última posição
+## vista. O destino é revisto a cada intervalo_rota_alerta; chegando, para e olha em volta.
+func _tick_desconfiada() -> void:
+	var alvo: Vector3 = percepcao.medidor.ultima_posicao
+	if _rota_restante > 0.0:
+		return
+	_rota_restante = ajustes.intervalo_rota_alerta
+	var d := Vector2(alvo.x - criatura.global_position.x, alvo.z - criatura.global_position.z).length()
+	if d <= ajustes.raio_chegada * 2.0:
+		criatura.parar()
+		criatura.olhar_para(alvo)
+	else:
+		criatura.ir_para(alvo)
+
+
+## Alerta (regra 10): o temperamento decide (a ferida age como Arisca, regra 11).
+func _tick_alerta(_dt: float) -> void:
+	_retomar = true
+	if criatura == null or percepcao == null or not is_instance_valid(percepcao.alvo):
+		return
+	var expl: Vector3 = percepcao.alvo.global_position
+	var pos := criatura.global_position
+	var d := Vector2(expl.x - pos.x, expl.z - pos.z).length()
+	var especie: MonstroDados = criatura.especie
+	var temp := RegrasCriatura.temperamento_efetivo(especie.temperamento if especie else &"", criatura.ferida)
+	match temp:
+		RegrasCriatura.ARISCA:
+			if _rota_restante <= 0.0:
+				_rota_restante = ajustes.intervalo_rota_alerta
+				criatura.ir_para(RegrasCriatura.ponto_fuga(pos, expl, ajustes))
+		RegrasCriatura.TERRITORIAL:
+			_atacar(d, expl, true)
+		_:
+			if _provocada or d < ajustes.curiosa_ataca:
+				_atacar(d, expl, false)
+				return
+			var ponto := RegrasCriatura.ponto_curiosa(pos, expl, ajustes)
+			if ponto == pos:
+				criatura.parar()
+				criatura.olhar_para(expl)
+			elif _rota_restante <= 0.0:
+				_rota_restante = ajustes.intervalo_rota_alerta
+				criatura.ir_para(ponto)
+
+
+## Persegue e golpeia (leve, a cada intervalo_golpe); a Territorial usa uma habilidade pronta quando o explorador está
+## a até alcance_habilidade_ataque (regra 12: médio/pesado pelo custo).
+func _atacar(d: float, expl: Vector3, com_habilidade: bool) -> void:
+	if executor != null and executor.ocupado():
+		criatura.parar()
+		return
+	var escala: float = criatura.especie.escala if criatura.especie else 1.0
+	var alcance := ajustes.alcance_golpe * maxf(escala, 1.0)
+	if com_habilidade and d > alcance and d <= ajustes.alcance_habilidade_ataque:
+		var poder := _escolher_usavel()
+		if poder != null:
+			criatura.parar()
+			criatura.olhar_para(expl)
+			_espontaneo_restante = RegrasCriatura.intervalo_espontaneo(criatura.especie, enfurecida, auge, ajustes, rng)
+			_avisou_espontaneo = false
+			criatura.atacar_com(poder, expl)
+			return
+	if d <= alcance:
+		criatura.parar()
+		criatura.olhar_para(expl)
+		if _golpe_restante <= 0.0:
+			_golpe_restante = ajustes.intervalo_golpe
+			criatura.golpear(ajustes.dano_leve)
+		return
+	if _rota_restante <= 0.0:
+		_rota_restante = ajustes.intervalo_rota_alerta
+		criatura.ir_para(expl)
 
 
 ## Assinatura pronta para usar agora (null se nenhuma). sortear = false devolve a primeira, sem gastar o gerador.
