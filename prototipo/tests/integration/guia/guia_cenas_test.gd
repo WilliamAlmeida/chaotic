@@ -119,7 +119,7 @@ func test_chip_correndo_aparece_com_a_corrida_ligada() -> void:
 	_cena = salao
 	add_child(salao)
 	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
-	var chip := guia.get_child(1) as Label
+	var chip := guia.chip()
 	guia.atualizar()
 	assert_bool(chip.visible).is_false()
 	salao.explorador.corrida_ligada = true

@@ -4,7 +4,7 @@ extends Control
 ## UI Requirements; story exploracao-e-scan/003): segmentos [Marca] [Poder 1] [Poder 2], barra e linha de status.
 ## Só reage aos sinais do Scan (ligar); não consulta o Scan por quadro.
 
-const COR_APAGADO := Color(0.23, 0.27, 0.34, 0.9)
+const COR_APAGADO := Color(0.13, 0.165, 0.227, 0.92)
 
 ## Tamanho da fonte dos segmentos e do status.
 @export var tamanho_fonte := 18
@@ -12,6 +12,14 @@ const COR_APAGADO := Color(0.23, 0.27, 0.34, 0.9)
 var _total := 2
 var _segmentos: Array[Label] = []
 var _nome_especie := ""
+var _marcada := false
+var _ativo_t := 0.0
+
+## Segundos que o painel continua na tela depois do último acontecimento do scan (sem criatura marcada).
+@export var tempo_visivel := 5.0
+## Mostrar o painel no canto. Desligado na direção F + H do HUD: o progresso vive na etiqueta presa à criatura
+## (HudExploracao); o painel continua acompanhando o Scan (status e segmentos) para depuração.
+@export var mostrar_painel := false
 
 @onready var painel: PanelContainer = $Painel
 @onready var segmentos: HBoxContainer = $Painel/Coluna/Segmentos
@@ -21,17 +29,32 @@ var _nome_especie := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(Tema.CARVAO, 0.82)
-	fundo.border_color = Tema.MEDIO
-	fundo.set_border_width_all(2)
-	fundo.set_corner_radius_all(6)
-	fundo.set_content_margin_all(10)
-	painel.add_theme_stylebox_override(&"panel", fundo)
+	painel.theme_type_variation = &"PainelHUD"
+	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void:
+		if barra.value <= 0.0 and _segmentos[0].text == "Marca":
+			_mostrar_livre())
 	status.add_theme_font_size_override(&"font_size", tamanho_fonte)
 	status.add_theme_color_override(&"font_color", Tema.TEXTO)
 	_montar_segmentos(2)
 	_mostrar_livre()
+	painel.visible = false
+
+
+## O painel só aparece com o scan em andamento: marcando, com criatura marcada ou logo depois de um acontecimento
+## (hud-exploracao.md, regra 1). Parado, o canto fica livre.
+func _process(delta: float) -> void:
+	_ativo_t = maxf(0.0, _ativo_t - delta)
+	painel.visible = mostrar_painel and em_uso()
+
+
+## true enquanto o painel deve estar na tela.
+func em_uso() -> bool:
+	return _marcada or _ativo_t > 0.0
+
+
+func _acordar() -> void:
+	_ativo_t = tempo_visivel
+	painel.visible = mostrar_painel
 
 
 ## Liga o painel aos sinais do Scan (a raiz chama).
@@ -66,23 +89,16 @@ func _montar_segmentos(total: int) -> void:
 
 
 func _pintar(l: Label, fundo: Color, texto: Color) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fundo
-	sb.set_corner_radius_all(4)
-	sb.set_content_margin_all(4)
+	var aceso := fundo != COR_APAGADO
+	var sb := ConstrutorTema.caixa(fundo, ConstrutorTema.CONTORNO if aceso else ConstrutorTema.BORDA, 2,
+			ConstrutorTema.CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(6, 3, 6, 3))
 	l.add_theme_stylebox_override(&"normal", sb)
 	l.add_theme_color_override(&"font_color", texto)
 
 
 func _cor_barra(c: Color) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = c
-	sb.set_corner_radius_all(3)
-	barra.add_theme_stylebox_override(&"fill", sb)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = COR_APAGADO
-	bg.set_corner_radius_all(3)
-	barra.add_theme_stylebox_override(&"background", bg)
+	barra.add_theme_stylebox_override(&"fill", ConstrutorTema.caixa(c, ConstrutorTema.CONTORNO, 2,
+			ConstrutorTema.CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(0, 0, 0, 0)))
 
 
 func _mostrar_livre() -> void:
@@ -90,11 +106,12 @@ func _mostrar_livre() -> void:
 		_pintar(l, COR_APAGADO, Tema.TEXTO_SUAVE)
 	_cor_barra(Tema.OURO)
 	barra.value = 0.0
-	status.text = "Mire (botão direito) e segure Escanear (botão esquerdo) para marcar"
+	status.text = NomesBotoes.formatar("Mire ({expl_mirar}) e segure {expl_escanear} para marcar", Entrada.dispositivo)
 
 
 func _ao_mudar_marcacao(progresso: float, estado: StringName, _c: Criatura) -> void:
 	if estado == Scan.MARCANDO:
+		_acordar()
 		_cor_barra(Tema.OURO)
 		barra.value = progresso
 		_pintar(_segmentos[0], Color(Tema.OURO_ESCURO, 0.95), Tema.OURO_CLARO)
@@ -105,26 +122,30 @@ func _ao_mudar_marcacao(progresso: float, estado: StringName, _c: Criatura) -> v
 
 func _ao_marcar(c: Criatura, total: int) -> void:
 	_nome_especie = c.especie.nome
+	_marcada = true
+	_acordar()
 	if total != _total:
 		_montar_segmentos(total)
 	for l in _segmentos:
 		_pintar(l, COR_APAGADO, Tema.TEXTO_SUAVE)
-	_pintar(_segmentos[0], Tema.VERDE_ATIVO, Tema.TEXTO)
+	_pintar(_segmentos[0], ConstrutorTema.VIDA, ConstrutorTema.CARVAO)
 	_segmentos[0].text = "MARCADA"
-	_cor_barra(Tema.VERDE_ATIVO)
+	_cor_barra(ConstrutorTema.VIDA)
 	barra.value = 0.0
 	status.text = "MARCADA! Acompanhe as habilidades de %s na tela (não precisa mirar)" % _nome_especie
 
 
 func _ao_registrar(poder: PoderDados, registrados: int, total: int) -> void:
+	_acordar()
 	var i := clampi(registrados, 1, _segmentos.size() - 1)
-	_pintar(_segmentos[i], Tema.VERDE_ATIVO, Tema.TEXTO)
+	_pintar(_segmentos[i], ConstrutorTema.VIDA, ConstrutorTema.CARVAO)
 	_segmentos[i].text = poder.nome
 	barra.value = float(registrados) / float(maxi(1, total))
 	status.text = "REGISTRADO: %s" % poder.nome
 
 
 func _ao_ignorar(poder: PoderDados, motivo: StringName) -> void:
+	_acordar()
 	match motivo:
 		RegrasScan.FORA_DA_TELA:
 			status.text = "%s fora da tela: não contou" % poder.nome
@@ -136,16 +157,21 @@ func _ao_ignorar(poder: PoderDados, motivo: StringName) -> void:
 
 func _ao_contar_perda(restante: float) -> void:
 	if restante >= 0.0:
+		_acordar()
 		status.text = "Longe demais: a marca some em %d s" % ceili(restante)
 
 
 func _ao_perder_marca(_c: Criatura) -> void:
+	_marcada = false
+	_acordar()
 	_pintar(_segmentos[0], COR_APAGADO, Tema.TEXTO_SUAVE)
 	_segmentos[0].text = "Marca"
 	status.text = "Marca perdida (as habilidades registradas continuam)"
 
 
 func _ao_concluir(scan: ScanDados) -> void:
+	_marcada = false
+	_acordar()
 	for l in _segmentos:
 		_pintar(l, Tema.OURO, Tema.TEXTO_ESCURO)
 	_cor_barra(Tema.OURO)

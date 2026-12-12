@@ -81,7 +81,6 @@ func _ready() -> void:
 	clima.ajustar_agora()
 	hud_exploracao.ligar_bussola(_alvos_bussola())
 	hud_exploracao.ligar_tempo(relogio, regiao_do_explorador)
-	guia.definir_margem_topo(66.0)
 	_atualizar_regiao(true)
 	if relogio != null:
 		relogio.retomar()

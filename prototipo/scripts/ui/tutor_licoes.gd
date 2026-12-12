@@ -177,17 +177,16 @@ func _formatado(l: LicaoDados) -> String:
 
 func _montar() -> void:
 	_painel = PanelContainer.new()
-	var estilo := Tema.caixa(Color(Tema.CARVAO, 0.88), Tema.OURO_ESCURO, 2, 10)
-	estilo.set_content_margin_all(14)
-	estilo.content_margin_left = 22
-	estilo.content_margin_right = 22
+	var estilo := ConstrutorTema.caixa(Color(ConstrutorTema.AZUL_NOITE, 0.72), Color(ConstrutorTema.CIANO, 0.55), 1,
+			ConstrutorTema.CANTO_CHIP + 4, Color(0, 0, 0, 0), 0, Vector4(20, 9, 20, 9))
 	_painel.add_theme_stylebox_override(&"panel", estilo)
 	_painel.anchor_left = 0.5
 	_painel.anchor_right = 0.5
-	_painel.anchor_top = 0.68
-	_painel.anchor_bottom = 0.68
-	_painel.offset_left = -330
-	_painel.offset_right = 330
+	# No terço de baixo, abaixo da faixa da região (0,7) e acima da barra de Fôlego.
+	_painel.anchor_top = 0.82
+	_painel.anchor_bottom = 0.82
+	_painel.offset_left = -340
+	_painel.offset_right = 340
 	_painel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_painel.visible = false

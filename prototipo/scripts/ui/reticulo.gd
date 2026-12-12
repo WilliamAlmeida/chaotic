@@ -9,7 +9,7 @@ extends Control
 @export var cor_enquadrada := Color(0.4, 1.0, 0.55, 1.0)
 @export var cor_barra := Color(0.91, 0.72, 0.35, 1.0)
 ## Meia largura e meia altura do visor [ ] (px).
-@export var meia_largura := 30.0
+@export var meia_largura := 26.0
 @export var meia_altura := 22.0
 ## Largura da barra de marcação sob o visor (px).
 @export var largura_barra := 130.0
@@ -61,25 +61,25 @@ func _ao_mudar_marcacao(progresso: float, estado: StringName, _c: Criatura) -> v
 	queue_redraw()
 
 
+## Visor fino (direção F + H): quatro cantos curtos e um ponto; verde com criatura enquadrada; a marcação enche um
+## arco em volta do visor (no lugar da barra); ao lado, o anel da recarga da pedra.
 func _draw() -> void:
 	var p: Vector2 = ponto() - global_position
 	var c: Color = cor_enquadrada if _enquadrada else cor
-	var esp: float = 4.0 if _enquadrada else 2.5
-	var aba: float = 9.0
-	for lado: float in [-1.0, 1.0]:
-		var x: float = p.x + lado * meia_largura
-		draw_polyline(PackedVector2Array([
-			Vector2(x - lado * aba, p.y - meia_altura), Vector2(x, p.y - meia_altura),
-			Vector2(x, p.y + meia_altura), Vector2(x - lado * aba, p.y + meia_altura),
-		]), c, esp, true)
-	draw_circle(p, 2.5, c)
+	var esp: float = 2.5 if _enquadrada else 1.5
+	var aba: float = 8.0
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var q := p + Vector2(sx * meia_largura, sy * meia_altura)
+			draw_polyline(PackedVector2Array([q - Vector2(sx * aba, 0.0), q, q - Vector2(0.0, sy * aba)]), c, esp, true)
+	draw_circle(p, 2.0, c)
 	if _estado == Scan.MARCANDO and _progresso > 0.0:
-		var r := Rect2(p.x - largura_barra * 0.5, p.y + meia_altura + 12.0, largura_barra, 10.0)
-		draw_rect(r.grow(2.0), Color(0, 0, 0, 0.65))
-		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(_progresso, 0.0, 1.0), r.size.y)), cor_barra)
+		var r: float = meia_largura + 10.0
+		draw_arc(p, r, 0.0, TAU, 40, Color(0, 0, 0, 0.35), 4.0, true)
+		draw_arc(p, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(_progresso, 0.0, 1.0), 40, cor_barra, 3.0, true)
 	if _provocacao != null:
 		var f: float = _provocacao.recarga_fracao()
 		if f < 1.0:
 			var centro := Vector2(p.x + meia_largura + 26.0, p.y)
-			draw_arc(centro, 10.0, 0.0, TAU, 24, Color(0, 0, 0, 0.55), 5.0, true)
-			draw_arc(centro, 10.0, -PI * 0.5, -PI * 0.5 + TAU * f, 24, cor_barra, 3.0, true)
+			draw_arc(centro, 8.0, 0.0, TAU, 24, Color(0, 0, 0, 0.45), 4.0, true)
+			draw_arc(centro, 8.0, -PI * 0.5, -PI * 0.5 + TAU * f, 24, cor_barra, 2.5, true)

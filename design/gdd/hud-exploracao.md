@@ -27,24 +27,30 @@ textos de registro, ajuda e controles de toque) e mostrou que **feedback é meta
 
 ### Core Rules
 
-**Layout** (base 1920×1080, margem 32 px; `docs/gui-conceito.md`)
+**Layout** (base 1920×1080, margem 32 px). **Revisado em 2026-12-12** para a direção F + H escolhida pelo William
+(`design/ux/hud-regiao-conceitos.md`; conceitos em `docs/gui-conceito/hud-regiao/FH*.jpg`): design limpo com três
+níveis de foco. **Nítido**: só o que está em uso agora. **Contexto** (~55%, sem caixa, linhas que somem): navegação e
+momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto do que descreve sempre que possível.
 
-1. | Área | Elemento | Quando aparece |
+1. | Área | Elemento | Quando aparece / foco |
    |---|---|---|
-   | Centro horizontal, a 40% da altura (posição definida pela Câmera, A2) | **Visor [ ]** (`camera-terceira-pessoa.md`) | sempre; verde com criatura enquadrada ou marcada; barra de marcação embaixo, que **esvazia devagar** (sem zerar de uma vez) se a mira for solta no meio da marcação (A2) |
-   | Topo, centro | **Painel do scan**: segmentos `[Marca] [Habilidade 1] [Habilidade 2]`, barra e linha de status | com uma criatura marcada ou marcando; recolhe para só os segmentos sem atividade por 5 s |
-   | Topo, esquerda | **Momento**: ícone de período + ícone de clima + anel de tempo até a virada | sempre (discreto) |
-   | Abaixo do painel do scan | **Dica de contexto** (uma frase) | quando há algo a fazer ("Ela te viu! ...", "Mire e segure para marcar a criatura...", com os ícones de mirar e escanear; A2) |
-   | Inferior, centro | **Fôlego** (barra) | só abaixo de 100 |
-   | Inferior, esquerda | **Postura/ruído**: ícone agachado/andar/correr + "escondido" | sempre (discreto) |
-   | Inferior, direita | **Ecos**: eco ativo grande + 2 equipados menores, com recarga de 3 s | sempre |
-   | Sobre as criaturas (mundo) | **Ícone de alerta** ?/! (`percepcao-e-furtividade.md`) | Desconfiada / Alerta / dormindo (z) |
-   | Bordas da tela | **Setas** para criaturas Desconfiadas/Alerta fora da tela; seta verde para a criatura marcada | quando fora da tela |
+   | Centro horizontal, a 40% da altura (A2) | **Visor**: quatro cantos finos e um ponto; a marcação enche um **arco em volta do visor** | sempre; verde com criatura enquadrada |
+   | Na criatura marcada (mundo) | **Anel do scan** em volta dela, com o arco do progresso; **etiqueta em forma de carta** presa por uma linha: nome, um losango por habilidade (cheio = registrada), os favoritos de período/clima (pontos verdes) ou "NO AUGE"; a contagem "longe: some em X s" | com uma criatura marcada; nítido. Substitui o painel do scan no canto (desligado: `BarraScan.mostrar_painel`) |
+   | Topo, esquerda | **Objetivo**: losango dourado + título numa linha + dica; linha fina que some para a direita; sem caixa | abre por 8 s quando o objetivo muda (com a dica), depois recolhe para só o título a 55% |
+   | Topo, centro | **Bússola**: linha fina que some nas pontas, marcas, letras, Nós (losango ciano) e a distância do Nó mais ao centro | sempre; contexto |
+   | Topo, direita | **Momento**: ícone do período com o anel até a virada + ícone do clima; linha que some para a esquerda | sempre; contexto |
+   | Sobre o Portal (mundo) | **Marcador do Portal**: losango ciano com a distância, sobre o Nó mais perto que está na tela | a mais de 25 m |
+   | Chão em volta do Explorador (mundo) | **Ondas de ruído**: anéis que se abrem, maiores quanto mais ruído; verdes escondido no capim | só com ruído (andando, agachado, correndo) |
+   | Ao lado do Explorador (mundo) | **Fôlego**: arco fino, verde → amarelo → vermelho | só abaixo de 100 |
+   | Inferior, esquerda | **Furtividade**: folha + "escondido" (ou a postura) e três barrinhas de ruído; linha que some | só agachado, escondido ou correndo |
+   | Inferior, direita | **Ecos**: três cartinhas em leque (ícone do uso de terreno, losango), a ativa levantada com borda ciano, nome e usos acima, glifo de usar sob ela e de trocar ao lado; recarga escurece a carta | fantasmas (~20%) até trocar, usar ou mirar um bloqueio (4 s); aí sobem a 100% |
+   | Sobre as criaturas (mundo) | **"?"** dourado com o anel do medidor (Desconfiada); **"!"** vermelho com traços (Alerta) | até 30 m |
+   | Bordas da tela | **Pulso na borda** do lado da criatura Desconfiada/Alerta fora da tela (vermelho no Alerta); seta dourada para a marcada | quando fora da tela (até 4) |
    | Sobre bloqueios (mundo) | **Ícone do efeito** que abre, verde/branco (`travessia-e-bloqueios.md`) | ao mirar a até 15 m |
    | Chão (mundo) | **Anel de alvo** da pedra e do eco | pedra: enquanto segura F / Y (arco + anel; soltar arremessa), com o aviso "Interagir (E / X): cancelar" (A2); eco: sempre que pode usá-lo |
    | Contextual | Aviso de botão ("Escalar", "Interagir", "Descansar") com o ícone do dispositivo | perto do alvo da ação |
 
-2. **Textos de evento** (flutuam no mundo, 1,6 s): "MARCADA!", "REGISTRADO: [habilidade]", "[habilidade] fora da tela: não
+2. **Textos de evento** (flutuam no mundo, 1,6 s; a 60% do tamanho original, `HudExploracao.escala_textos`): "MARCADA!", "REGISTRADO: [habilidade]", "[habilidade] fora da tela: não
    contou", reações da criatura ("notou algo", "investigando...", "vai reagir!", "acostumou...", "acordou!"),
    "toc!"/"ACERTOU!", "ECO DE ÁGUA", "o capim pegou fogo!", recargas ("pedra recarregando"). Todos validados no
    protótipo.

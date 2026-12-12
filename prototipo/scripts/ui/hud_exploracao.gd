@@ -20,16 +20,19 @@ extends Control
 ## Auge (tempo-e-clima.md, regra 10): na 1ª vez na sessão em que uma criatura no auge (com a aura dourada) aparece na
 ## tela, a dica DICA_AUGE explica o brilho.
 
-const VERDE := Color(0.4, 1.0, 0.55)
-const AMARELO := Color(1.0, 0.86, 0.3)
+## Cores do guia de interface (design/ux/guia-de-interface.md): Vida, Ouro claro, Texto suave e Alerta.
+const VERDE := Color("#1ee891")
+const AMARELO := Color("#ffd24d")
 const CINZA := Color(0.86, 0.88, 0.92)
-const VERMELHO := Color(1.0, 0.52, 0.42)
+const VERMELHO := Color("#ff6a7a")
 ## Dica mostrada uma vez por sessão quando a primeira criatura no auge aparece na tela.
 const DICA_AUGE := "Brilho dourado = criatura no auge: o scan sai mais forte"
 
 ## true depois que a dica do auge apareceu (vale para a sessão inteira, entre Regiões e telas).
 static var _dica_auge_dada := false
 
+## Escala dos textos flutuantes e avisos (o HUD limpo fala baixo: 0,6 dos tamanhos originais).
+@export var escala_textos := 0.6
 ## Duração de um texto flutuante (s) e quanto ele sobe (px).
 @export var duracao_texto := 1.8
 @export var subida_texto := 80.0
@@ -68,9 +71,9 @@ var _regiao_cor := Color.WHITE
 var _regiao_t := 99.0
 
 ## Bússola: largura (px), altura (px), topo (px) e o campo de visão que ela cobre (graus de cada lado).
-@export var largura_bussola := 620.0
+@export var largura_bussola := 640.0
 @export var altura_bussola := 34.0
-@export var topo_bussola := 8.0
+@export var topo_bussola := 12.0
 @export var campo_bussola := 100.0
 ## Faixa da região: segundos aparecendo, inteira e sumindo (~3 s no total), e a altura dela (fração da tela: no
 ## terço de baixo, longe do visor de mira no centro).
@@ -103,10 +106,25 @@ var _travessia: Travessia
 ## Bloqueio que recebeu um eco que não serve e quanto tempo o efeito certo ainda fica na tela.
 var _certo: Bloqueio
 var _certo_t := 0.0
+## Glifos dos ecos: usar (sob a carta ativa) e trocar (ao lado do leque). Seguem a opacidade das cartas.
+var _glifo_usar: GlifoBotao
+var _glifo_trocar: GlifoBotao
+## Opacidade atual das cartas de eco (sobe ao trocar/usar/mirar um bloqueio; desce para fantasma).
+var _alfa_ecos := 0.0
+## Segundos até a marca se perder por distância (-1 = sem contagem).
+var _perda_restante := -1.0
+## Segundos restantes dos detalhes dos ecos na tela e quanto eles ficam depois de trocar ou usar (s).
+var _detalhe_ecos_t := 0.0
+@export var tempo_detalhe_ecos := 4.0
 ## Raio (px) do eco ativo e dos outros dois no canto inferior direito.
 @export var raio_eco := 40.0
 @export var raio_eco_menor := 24.0
 ## Nome do elemento no texto do eco ("ECO DE FOGO").
+## Níveis de foco do HUD (design/ux/hud-regiao-conceitos.md, direção F + H): nítido só no que está em uso; contexto
+## translúcido; o que não está em uso, fantasma.
+const ALFA_FOCO := 1.0
+const ALFA_CONTEXTO := 0.55
+const ALFA_FANTASMA := 0.2
 const NOMES_ELEMENTO := {&"brasa": "FOGO", &"mare": "ÁGUA", &"pedra": "PEDRA", &"tempestade": "VENTO"}
 
 
@@ -141,6 +159,7 @@ func ligar(camera: CameraOrbita, scan: Scan, criaturas: Array[Criatura], duracao
 	scan.marca_perdida.connect(_ao_perder_marca)
 	scan.progresso_zerado.connect(_ao_zerar)
 	scan.carta_concluida.connect(_ao_concluir)
+	scan.perda_marca_mudou.connect(func(r: float) -> void: _perda_restante = r)
 	_criaturas = criaturas.duplicate()
 	for c: Criatura in criaturas:
 		c.estimulo_recebido.connect(_ao_estimulo)
@@ -170,6 +189,11 @@ func ligar_ecos(ecos: Ecos, travessia: Travessia) -> void:
 		ecos.efeito_certo.connect(_ao_efeito_certo)
 		ecos.sem_eco.connect(_ao_sem_eco)
 		ecos.em_recarga.connect(func() -> void: _bip(0.6))
+	if _glifo_usar == null:
+		_montar_glifos_ecos()
+		ecos.ativo_mudou.connect(func(_i: int) -> void: _detalhe_ecos_t = tempo_detalhe_ecos)
+		ecos.ecos_mudaram.connect(func() -> void: _detalhe_ecos_t = tempo_detalhe_ecos)
+		_detalhe_ecos_t = tempo_detalhe_ecos
 
 
 ## Cor do ícone do bloqueio mirado agora: VERDE se um eco equipado serve, CINZA (branco) se nenhum; transparente sem
@@ -228,6 +252,20 @@ func texto_postura() -> String:
 	if _explorador.escondido():
 		t += "  ·  escondido"
 	return t
+
+
+## A postura só aparece quando muda o risco: agachado, escondido ou correndo. Parado e andando, o canto fica livre.
+func postura_visivel() -> bool:
+	if _explorador == null:
+		return false
+	return _explorador.agachado or _explorador.escondido() or _explorador.ritmo == RegrasMovimento.Ritmo.CORRER \
+			or _explorador.ritmo == RegrasMovimento.Ritmo.AGACHADO
+
+
+## Os detalhes dos ecos (nome, usos e glifos) aparecem ao trocar ou usar um eco e ao mirar um bloqueio; fora disso
+## ficam só as bolhas.
+func detalhes_ecos_visiveis() -> bool:
+	return _ecos != null and (_detalhe_ecos_t > 0.0 or is_instance_valid(_ecos.alvo))
 
 
 ## Aviso da derrota (antes da troca de cena).
@@ -367,7 +405,7 @@ func conferir_dica_auge() -> bool:
 	for c: Criatura in _criaturas:
 		if auge_na_tela(c):
 			_dica_auge_dada = true
-			mostrar_aviso(DICA_AUGE, Tema.OURO_CLARO, 30, Vector2(0.5, 0.3), duracao_dica_auge)
+			mostrar_aviso(DICA_AUGE, Tema.OURO_CLARO, 30, Vector2(0.5, 0.15), duracao_dica_auge)
 			return true
 	return false
 
@@ -407,6 +445,12 @@ func _process(delta: float) -> void:
 	if not _dica_auge_dada and _dica_auge_t <= 0.0:
 		_dica_auge_t = intervalo_dica_auge
 		conferir_dica_auge()
+	_detalhe_ecos_t = maxf(0.0, _detalhe_ecos_t - delta)
+	if _ecos != null:
+		var alvo_alfa: float = ALFA_FOCO if detalhes_ecos_visiveis() else ALFA_FANTASMA
+		if _ecos.equipados().is_empty():
+			alvo_alfa = 0.0
+		_alfa_ecos = move_toward(_alfa_ecos, alvo_alfa, delta * 3.0)
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
@@ -482,7 +526,7 @@ func _ao_mudar_percepcao(c: Criatura, estado: StringName) -> void:
 	match estado:
 		RegrasPercepcao.ALERTA:
 			mostrar_texto("te viu!", VERMELHO, 40, c)
-			mostrar_aviso(_dica_alerta(c), VERMELHO, 30, Vector2(0.5, 0.2), 2.4)
+			mostrar_aviso(_dica_alerta(c), VERMELHO, 30, Vector2(0.5, 0.16), 2.4)
 			_bip(0.7)
 		RegrasPercepcao.PROCURANDO:
 			mostrar_texto("perdeu você de vista...", AMARELO, 30, c)
@@ -495,7 +539,8 @@ func _dica_alerta(c: Criatura) -> String:
 		RegrasCriatura.ARISCA:
 			return "Ela te viu! Vai fugir: o que já registrou dela se perde se ela sumir"
 		RegrasCriatura.TERRITORIAL:
-			return "Ela te viu! Vai atacar: corra (Shift) ou saia de vista por 4 s"
+			return NomesBotoes.formatar("Ela te viu! Vai atacar: corra ({expl_correr}) ou saia de vista por 4 s",
+					Entrada.dispositivo)
 	return "Ela te viu! Vai te seguir de longe: não chegue a menos de 3 m"
 
 
@@ -592,6 +637,9 @@ func _projetar(p3: Vector3) -> Dictionary:
 func _draw() -> void:
 	if _olho == null or not _olho.is_inside_tree():
 		return
+	if _explorador != null:
+		_desenhar_ruido()
+	_desenhar_portal()
 	if is_instance_valid(_marcada) and _marcada.is_inside_tree():
 		_desenhar_marcada()
 	for c: Variant in _preparando.keys():
@@ -613,71 +661,149 @@ func _draw() -> void:
 	_desenhar_faixa_regiao()
 
 
-## Período e clima da região à esquerda da bússola (o canto direito é do painel do scan): o ícone do período tem o
-## anel do tempo até a virada (tempo-e-clima.md, UI Requirements: anel, não números).
+## Período e clima no canto superior direito, translúcidos e sem caixa: o ícone do período tem o anel do tempo até a
+## virada (tempo-e-clima.md, UI Requirements: anel, não números); uma linha fina que some para a esquerda embaixo.
 func _desenhar_tempo() -> void:
-	var y: float = topo_bussola + altura_bussola * 0.5
+	var a: float = ALFA_CONTEXTO
+	var y: float = margem_canto + 6.0
 	var periodo: StringName = _relogio_mundo.call(&"periodo")
 	var clima: StringName = _clima_agora()
-	var fundo := Color(Tema.CARVAO, 0.78)
-	var c_ico := Vector2(size.x * 0.5 - largura_bussola * 0.5 - 24.0, y)
-	var p_ico := c_ico - Vector2(44.0, 0.0)
-	draw_circle(p_ico, 19.0, fundo)
+	var c_clima := Vector2(size.x - margem_canto - 20.0, y)
+	var c_per := c_clima - Vector2(54.0, 0.0)
 	var fracao: float = _relogio_mundo.call(&"fracao_periodo")
-	draw_arc(p_ico, 17.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - fracao), 32, Color(Tema.OURO, 0.85), 2.5, true)
-	IconesTempo.periodo(self, p_ico, 10.0, periodo)
-	draw_circle(c_ico, 19.0, fundo)
-	IconesTempo.clima(self, c_ico, 10.0, clima)
-	var texto := texto_tempo()
-	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	_texto_lateral(texto, Vector2(p_ico.x - 26.0 - largura, y + 7.0), 20, Tema.TEXTO)
+	draw_arc(c_per, 19.0, 0.0, TAU, 32, Color(Tema.OURO, 0.2 * a), 2.5, true)
+	draw_arc(c_per, 19.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - fracao), 32, Color(Tema.OURO, 0.9 * a), 2.5, true)
+	IconesTempo.periodo(self, c_per, 11.0, periodo)
+	IconesTempo.clima(self, c_clima, 12.0, clima)
+	_linha_fade(Vector2(c_clima.x + 20.0, y + 30.0), 220.0, -1.0, Color(Tema.OURO, 0.6 * a))
+
+
+## Caixa das peças do HUD (guia de interface: carvão translúcido, contorno escuro, borda de ouro escuro, cantos
+## chanfrados).
+func _caixa_hud(borda := ConstrutorTema.OURO_ESCURO) -> StyleBoxFlat:
+	return ConstrutorTema.caixa(Color(ConstrutorTema.CARVAO, 0.82), borda, 2, ConstrutorTema.CANTO_CHIP + 4,
+			Color(ConstrutorTema.CONTORNO, 0.9), 2)
 
 
 func _texto_lateral(texto: String, p: Vector2, tamanho: int, cor: Color) -> void:
-	draw_string_outline(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, 8, Color(0, 0, 0, 0.85))
+	draw_string_outline(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, 6, Color(0, 0, 0, 0.8 * cor.a))
 	draw_string(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
 
 
+## Bússola no topo, sem caixa: uma linha fina que some nas pontas, marcas, letras e os Nós (losango ciano); só o Nó
+## mais perto do centro ganha a distância.
 func _desenhar_bussola() -> void:
+	var a: float = 0.75
 	var cx: float = size.x * 0.5
-	var r := Rect2(cx - largura_bussola * 0.5, topo_bussola, largura_bussola, altura_bussola)
-	draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.78), Color(Tema.OURO, 0.55), 1, 6), r)
-	var meio_y: float = r.position.y + r.size.y * 0.5
-	# Marcas a cada 15 graus (as de 45 maiores).
-	if _olho != null and _olho.is_inside_tree():
-		var frente: Vector3 = -_olho.global_basis.z
-		var rumo: float = rad_to_deg(atan2(frente.x, -frente.z))
-		var a: float = ceilf((rumo - campo_bussola) / 15.0) * 15.0
-		while a <= rumo + campo_bussola:
-			var x: float = cx + (a - rumo) / campo_bussola * largura_bussola * 0.5
-			var alto: float = 7.0 if int(roundf(a)) % 45 == 0 else 4.0
-			draw_line(Vector2(x, r.end.y - 3.0), Vector2(x, r.end.y - 3.0 - alto), Color(Tema.TEXTO_SUAVE, 0.6), 1.5)
-			a += 15.0
-	draw_line(Vector2(cx, r.position.y - 2.0), Vector2(cx, r.position.y + 6.0), Tema.OURO_CLARO, 2.0)
+	var y: float = topo_bussola + altura_bussola * 0.5
+	var meia: float = largura_bussola * 0.5
+	_linha_fade(Vector2(cx, y + 12.0), meia, -1.0, Color(Tema.OURO, 0.7 * a))
+	_linha_fade(Vector2(cx, y + 12.0), meia, 1.0, Color(Tema.OURO, 0.7 * a))
+	var frente: Vector3 = -_olho.global_basis.z
+	var rumo: float = rad_to_deg(atan2(frente.x, -frente.z))
+	var g: float = ceilf((rumo - campo_bussola) / 15.0) * 15.0
+	while g <= rumo + campo_bussola:
+		var x: float = cx + (g - rumo) / campo_bussola * meia
+		var k: float = 1.0 - smoothstep(0.6, 1.0, absf(x - cx) / meia)
+		var alto: float = 9.0 if int(roundf(g)) % 45 == 0 else 5.0
+		draw_line(Vector2(x, y + 10.0 - alto), Vector2(x, y + 10.0), Color(Tema.TEXTO, 0.5 * a * k), 1.5)
+		g += 15.0
+	_losango(Vector2(cx, y + 12.0), 6.0, Color(Tema.OURO, a))
 	var itens := itens_bussola()
-	# Só o Nó mais perto do centro da bússola ganha nome e distância (sem textos encavalados).
 	var rotulado: Dictionary = {}
 	for it: Dictionary in itens:
-		if it["tipo"] == &"no" and absf(float(it["x"])) < largura_bussola * 0.22 				and (rotulado.is_empty() or absf(float(it["x"])) < absf(float(rotulado["x"]))):
+		if it["tipo"] == &"no" and absf(float(it["x"])) < meia * 0.3 \
+				and (rotulado.is_empty() or absf(float(it["x"])) < absf(float(rotulado["x"]))):
 			rotulado = it
 	for it: Dictionary in itens:
 		var x: float = cx + float(it["x"])
 		var tipo: StringName = it["tipo"]
-		var borda_k: float = 1.0 - smoothstep(0.75, 1.0, absf(float(it["x"])) / (largura_bussola * 0.5))
-		var p := Vector2(x, meio_y)
+		var k: float = 1.0 - smoothstep(0.6, 1.0, absf(float(it["x"])) / meia)
 		if tipo == &"cardeal":
 			var cor: Color = Tema.OURO_CLARO if String(it["rotulo"]) == "N" else Tema.TEXTO
-			_texto_centro(String(it["rotulo"]), Vector2(x, meio_y + 7.0), 20, Color(cor, borda_k))
+			_texto_centro(String(it["rotulo"]), Vector2(x, y + 2.0), 24, Color(cor, a * k), 6)
 		elif tipo == &"no":
-			var lado: float = 7.0
-			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -lado), p + Vector2(lado, 0), p + Vector2(0, lado),
-					p + Vector2(-lado, 0)]), Color(0.35, 0.88, 1.0, borda_k))
+			_losango(Vector2(x, y - 4.0), 7.0, Color(ConstrutorTema.CIANO, (a + 0.25) * k))
 			if it == rotulado:
-				var rot: String = "%s  %d m" % [String(it["rotulo"]), int(float(it["distancia"]))]
-				_texto_centro(rot, Vector2(x, r.end.y + 18.0), 17, Color(0.7, 0.93, 1.0, borda_k))
+				_texto_centro("%d m" % int(float(it["distancia"])), Vector2(x, y + 36.0), 18,
+						Color(0.7, 0.93, 1.0, (a + 0.2) * k), 5)
 		else:
-			draw_circle(p, 6.5, Color(VERDE, borda_k))
-			draw_arc(p, 9.0, 0.0, TAU, 16, Color(0, 0, 0, 0.7 * borda_k), 2.0)
+			draw_circle(Vector2(x, y - 4.0), 6.0, Color(VERDE, a * k))
+
+
+## Marcador do Portal (o Nó mais perto) flutuando sobre ele no mundo, com a distância (direção H: a informação fica
+## onde ela está). Some quando o Explorador está a menos de 25 m (o Portal já está à vista).
+func _desenhar_portal() -> void:
+	if _alvos_bussola.is_empty() or _explorador == null:
+		return
+	var melhor := Vector2.ZERO
+	var dist := INF
+	for alvo: Dictionary in _alvos_bussola:
+		var no: Node3D = alvo["no"]
+		if not is_instance_valid(no):
+			continue
+		var d: float = no.global_position.distance_to(_explorador.global_position)
+		var p3: Vector3 = no.global_position + Vector3.UP * 3.5
+		if d < 25.0 or d >= dist or _olho.is_position_behind(p3):
+			continue
+		var q: Vector2 = _olho.unproject_position(p3)
+		if q.x < 30.0 or q.x > size.x - 30.0 or q.y > size.y - 30.0:
+			continue
+		dist = d
+		melhor = q
+	if dist == INF:
+		return
+	var p := Vector2(melhor.x, maxf(melhor.y, topo_bussola + altura_bussola + 56.0))
+	var a: float = 0.85
+	draw_circle(p, 19.0, Color(ConstrutorTema.CIANO, 0.12 * a))
+	_losango(p, 13.0, Color(ConstrutorTema.AZUL_NOITE, 0.6 * a))
+	_losango_contorno(p, 13.0, Color(ConstrutorTema.CIANO, a), 2.5)
+	_losango(p, 5.5, Color(ConstrutorTema.CIANO, a))
+	_texto_lateral("%d m" % int(dist), p + Vector2(22.0, 7.0), 20, Color(0.8, 0.95, 1.0, a))
+
+
+## Ondas no chão em volta do Explorador para o ruído (direção H): somem parado, fracas agachado, grandes correndo;
+## verdes quando ele está escondido no capim.
+func _desenhar_ruido() -> void:
+	var nivel: float = RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
+	if nivel <= 0.0:
+		return
+	var base: Vector3 = _explorador.global_position + Vector3.UP * 0.06
+	var raio_max: float = 0.8 + 2.0 * clampf(nivel, 0.0, 1.0)
+	var cor: Color = VERDE if _explorador.escondido() else ConstrutorTema.CIANO
+	for i: int in 3:
+		var k: float = fmod(_relogio * 0.55 + float(i) / 3.0, 1.0)
+		var r: float = lerpf(0.45, raio_max, k)
+		var alfa: float = (1.0 - k) * (0.35 + 0.45 * nivel)
+		var pontos := PackedVector2Array()
+		for j: int in 33:
+			var ang: float = TAU * float(j) / 32.0
+			var q: Vector3 = base + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+			if _olho.is_position_behind(q):
+				pontos.clear()
+				break
+			pontos.append(_olho.unproject_position(q))
+		if pontos.size() > 2:
+			draw_polyline(pontos, Color(cor.lightened(0.3), alfa), 2.5, true)
+
+
+## Linha fina que nasce forte em `de` e some ao longo de `comprimento` (lado: 1 = para a direita, -1 = esquerda).
+func _linha_fade(de: Vector2, comprimento: float, lado: float, cor: Color) -> void:
+	var passos := 12
+	for i: int in passos:
+		var a0: float = float(i) / float(passos)
+		var a1: float = float(i + 1) / float(passos)
+		draw_line(de + Vector2(lado * comprimento * a0, 0.0), de + Vector2(lado * comprimento * a1, 0.0),
+				Color(cor, cor.a * (1.0 - a0)), 1.5, true)
+
+
+func _losango(c: Vector2, r: float, cor: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), cor)
+
+
+func _losango_contorno(c: Vector2, r: float, cor: Color, largura: float) -> void:
+	draw_polyline(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0),
+			c + Vector2(0, -r)]), cor, largura, true)
 
 
 func _desenhar_faixa_regiao() -> void:
@@ -710,76 +836,83 @@ func _desenhar_faixa_regiao() -> void:
 	_texto_centro(_regiao_sub, Vector2(size.x * 0.5, y + 29.0), 18, Color(Tema.TEXTO, 0.9 * a))
 
 
-func _texto_centro(texto: String, pos: Vector2, tamanho: int, cor: Color) -> void:
+func _texto_centro(texto: String, pos: Vector2, tamanho: int, cor: Color, contorno := 10) -> void:
 	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
 	var x: float = clampf(pos.x - largura * 0.5, 10.0, maxf(10.0, size.x - largura - 10.0))
 	var p := Vector2(x, pos.y)
-	draw_string_outline(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, 10, Color(0, 0, 0, 0.9 * cor.a))
+	draw_string_outline(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, contorno, Color(0, 0, 0, 0.9 * cor.a))
 	draw_string(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
 
 
+## Criatura marcada (direção F + H): anel fino em volta dela com o arco do progresso, e uma etiqueta em forma de
+## carta presa por uma linha, com o nome e um losango por habilidade (cheio = registrada); embaixo, os favoritos (ou
+## "no auge") e a contagem de perda da marca. Fora da tela: seta na borda.
 func _desenhar_marcada() -> void:
 	var escala: float = _marcada.especie.escala if _marcada.especie != null else 1.0
 	var altura: float = altura_criatura * escala
 	var base3: Vector3 = _marcada.global_position
-	var pr: Dictionary = _projetar(base3 + Vector3.UP * altura * 0.5)
+	var pr: Dictionary = _projetar(base3 + Vector3.UP * altura * 0.45)
 	var pos: Vector2 = pr["pos"]
 	var vai_usar: bool = _preparando.has(_marcada)
-	var cor: Color = VERDE
+	var cor: Color = Tema.OURO
 	if vai_usar and fmod(_relogio * 6.0, 1.0) < 0.5:
 		cor = AMARELO
 	if bool(pr["fora"]):
 		var dir: Vector2 = pr["dir"]
 		var perp := Vector2(-dir.y, dir.x)
-		draw_colored_polygon(PackedVector2Array([pos + dir * 26.0, pos - dir * 12.0 + perp * 20.0,
-				pos - dir * 12.0 - perp * 20.0]), cor)
-		var aviso: String = "VAI USAR HABILIDADE: VIRE!" if vai_usar else "MARCADA"
-		_texto_centro(aviso, pos - dir * 54.0 + Vector2(0, 8), 26, cor)
+		draw_colored_polygon(PackedVector2Array([pos + dir * 26.0, pos - dir * 12.0 + perp * 19.0,
+				pos - dir * 12.0 - perp * 19.0]), cor)
+		var aviso: String = "VAI USAR HABILIDADE: VIRE!" if vai_usar else String(_marcada.especie.nome if _marcada.especie else "")
+		_texto_centro(aviso, pos - dir * 56.0 + Vector2(0, 8), 22, cor, 6)
 		return
 	var topo: Vector2 = _olho.unproject_position(base3 + Vector3.UP * altura)
 	var pe: Vector2 = _olho.unproject_position(base3)
-	var h: float = maxf(56.0, absf(pe.y - topo.y) * 1.15)
-	var w: float = h * 0.8
-	var r := Rect2(pos - Vector2(w, h) * 0.5, Vector2(w, h))
-	var aba: float = minf(w, h) * 0.24
-	var cantos: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-	var sx: Array[float] = [1.0, -1.0, -1.0, 1.0]
-	var sy: Array[float] = [1.0, 1.0, -1.0, -1.0]
-	for i: int in 4:
-		draw_polyline(PackedVector2Array([cantos[i] + Vector2(0, sy[i] * aba), cantos[i],
-				cantos[i] + Vector2(sx[i] * aba, 0)]), cor, 4.0, true)
-	_texto_centro("MARCADA  %d/%d" % [_registrados, _total], Vector2(pos.x, r.end.y + 30.0), 24, cor)
-	_desenhar_favoritos(Vector2(pos.x, r.end.y + 58.0))
+	var raio: float = clampf(absf(pe.y - topo.y) * 0.72, 40.0, 170.0)
+	draw_arc(pos, raio, 0.0, TAU, 56, Color(cor, 0.85), 2.5, true)
+	var fr: float = float(_registrados) / float(maxi(1, _total))
+	if fr > 0.0:
+		draw_arc(pos, raio + 6.0, -PI * 0.5, -PI * 0.5 + TAU * fr, 56, ConstrutorTema.CIANO, 4.0, true)
+	# Etiqueta-carta à direita, presa por uma linha que sai do anel.
+	var ancora: Vector2 = pos + Vector2(cos(-0.35), sin(-0.35)) * raio
+	var largura_tag: float = 220.0
+	var tag := Rect2(ancora + Vector2(46.0, -36.0), Vector2(largura_tag, 68.0))
+	if tag.end.x > size.x - 10.0:
+		tag.position.x = pos.x - raio - 46.0 - largura_tag
+		ancora = pos + Vector2(-cos(-0.35), sin(-0.35)) * raio
+	var meio_tag := Vector2(tag.position.x if tag.position.x > pos.x else tag.end.x, tag.get_center().y)
+	draw_line(ancora, meio_tag, Color(cor, 0.85), 2.0, true)
+	draw_circle(ancora, 4.5, Color(cor, 0.9))
+	var caixa := ConstrutorTema.caixa(Color(ConstrutorTema.AZUL_NOITE, 0.82), Color(ConstrutorTema.CIANO, 0.85), 2,
+			ConstrutorTema.CANTO_CHIP + 3, Color(ConstrutorTema.CIANO, 0.18), 4)
+	draw_style_box(caixa, tag)
+	var nome: String = _marcada.especie.nome if _marcada.especie != null else ""
+	_texto_lateral(nome, tag.position + Vector2(16.0, 28.0), 22, Tema.TEXTO)
+	for i: int in _total:
+		var c := tag.position + Vector2(25.0 + i * 28.0, 49.0)
+		if i < _registrados:
+			_losango(c, 8.0, Tema.OURO)
+		else:
+			_losango_contorno(c, 7.0, Color(Tema.TEXTO, 0.7), 2.0)
+	_desenhar_favoritos(Vector2(tag.end.x - 14.0, tag.position.y + 49.0))
+	if _perda_restante >= 0.0:
+		_texto_lateral("longe: some em %d s" % ceili(_perda_restante), Vector2(tag.position.x + 6.0, tag.end.y + 22.0), 18,
+				VERMELHO)
 
 
-## Favoritos da marcada sob o contador: ✓ verde no que vale agora, ✗ cinza no que falta ("vale esperar ou
-## descansar"); "NO AUGE" dourado quando os dois valem.
-func _desenhar_favoritos(centro: Vector2) -> void:
+## Favoritos da marcada no canto direito da etiqueta: um ponto por favorito (verde = vale agora, cinza = falta);
+## "NO AUGE" dourado quando os dois valem.
+func _desenhar_favoritos(direita: Vector2) -> void:
 	var favs := favoritos_marcada()
 	if favs.is_empty():
 		return
-	var tam: int = 20
-	var larguras: Array[float] = []
-	var total := 0.0
-	for f: Dictionary in favs:
-		var l: float = _fonte.get_string_size(String(f["texto"]), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 26.0
-		larguras.append(l)
-		total += l + 14.0
-	var x: float = centro.x - total * 0.5
-	for i: int in favs.size():
-		var f: Dictionary = favs[i]
-		var vale: bool = f["vale"]
-		var cor: Color = VERDE if vale else Color(0.75, 0.78, 0.84)
-		var marca := Vector2(x + 8.0, centro.y - 6.0)
-		if vale:
-			draw_polyline(PackedVector2Array([marca + Vector2(-6, 0), marca + Vector2(-1, 5), marca + Vector2(7, -6)]), cor, 3.0, true)
-		else:
-			draw_line(marca + Vector2(-5, -5), marca + Vector2(5, 5), cor, 2.5, true)
-			draw_line(marca + Vector2(-5, 5), marca + Vector2(5, -5), cor, 2.5, true)
-		_texto_lateral(String(f["texto"]), Vector2(x + 20.0, centro.y), tam, cor)
-		x += larguras[i] + 14.0
 	if _marcada != null and _marcada.estado_atual == RegrasCriatura.AUGE:
-		_texto_centro("NO AUGE", Vector2(centro.x, centro.y + 26.0), 22, Tema.OURO_CLARO)
+		var t := "NO AUGE"
+		var l: float = _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		_texto_lateral(t, Vector2(direita.x - l, direita.y + 6.0), 16, Tema.OURO_CLARO)
+		return
+	for i: int in favs.size():
+		var vale: bool = favs[favs.size() - 1 - i]["vale"]
+		draw_circle(direita - Vector2(i * 16.0, 0.0), 5.0, VERDE if vale else Color(1, 1, 1, 0.3))
 
 
 func _desenhar_aviso_poder(c: Criatura) -> void:
@@ -789,15 +922,16 @@ func _desenhar_aviso_poder(c: Criatura) -> void:
 		return
 	var pos: Vector2 = pr["pos"]
 	var pulso: float = 1.0 + 0.18 * sin(_relogio * 20.0)
-	var lado: float = 30.0 * pulso
-	draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -lado), pos + Vector2(lado, lado * 0.8),
-			pos + Vector2(-lado, lado * 0.8)]), Color(0.1, 0.08, 0.02, 0.9))
-	draw_polyline(PackedVector2Array([pos + Vector2(0, -lado), pos + Vector2(lado, lado * 0.8),
-			pos + Vector2(-lado, lado * 0.8), pos + Vector2(0, -lado)]), AMARELO, 4.0, true)
-	_texto_centro("!", pos + Vector2(0, lado * 0.62), int(40.0 * pulso), AMARELO)
+	draw_arc(pos, 24.0 * pulso, 0.0, TAU, 32, Color(AMARELO, 0.9), 4.0, true)
+	for i: int in 3:
+		var ang: float = -PI * 0.5 + (float(i) - 1.0) * 0.6
+		draw_line(pos + Vector2(cos(ang), sin(ang)) * 30.0 * pulso, pos + Vector2(cos(ang), sin(ang)) * 39.0 * pulso,
+				AMARELO, 3.5, true)
+	_texto_centro("!", pos + Vector2(0, 13), int(36.0 * pulso), AMARELO, 8)
 
 
-## Ícones ?/! sobre as criaturas na tela e setas na borda para as de fora (até max_setas, as mais perto).
+## Percepção (direção F + H): sobre cada criatura Desconfiada um "?" dourado com o anel do medidor; em Alerta um "!"
+## vermelho com traços; fora da tela, um pulso na borda do lado dela (vermelho no Alerta), até max_setas.
 func _desenhar_percepcao() -> void:
 	var fora: Array[Dictionary] = []
 	for c: Criatura in _sentidos:
@@ -807,73 +941,89 @@ func _desenhar_percepcao() -> void:
 		var escala: float = c.especie.escala if c.especie != null else 1.0
 		var pr: Dictionary = _projetar(c.global_position + Vector3.UP * (altura_criatura * escala + 0.9))
 		var alerta := icone == &"!"
-		var cor: Color = Color(1.0, 0.3, 0.22) if alerta else AMARELO
+		var cor: Color = ConstrutorTema.ALERTA if alerta else AMARELO
 		if bool(pr["fora"]):
 			var d: float = c.global_position.distance_to(_explorador.global_position) if _explorador else 0.0
-			fora.append({"pos": pr["pos"], "dir": pr["dir"], "cor": cor, "icone": icone, "d": d})
+			fora.append({"dir": pr["dir"], "cor": cor, "d": d})
 			continue
 		var pos: Vector2 = pr["pos"]
-		var r := 22.0
-		draw_circle(pos, r, Color(0.06, 0.05, 0.04, 0.82))
 		if alerta:
-			draw_arc(pos, r, 0.0, TAU, 32, cor, 4.0, true)
+			for i: int in 3:
+				var ang: float = -PI * 0.5 + (float(i) - 1.0) * 0.55
+				draw_line(pos + Vector2(cos(ang), sin(ang)) * 24.0, pos + Vector2(cos(ang), sin(ang)) * 34.0, cor, 3.5, true)
+			_texto_centro("!", pos + Vector2(0, 14), 40, cor, 8)
 		else:
-			draw_arc(pos, r, 0.0, TAU, 32, Color(cor, 0.25), 4.0, true)
 			var f: float = c.percepcao.medidor.fracao()
-			draw_arc(pos, r, -PI * 0.5, -PI * 0.5 + TAU * f, 32, cor, 4.0, true)
-		_texto_centro(String(icone), pos + Vector2(0, 12), 34, cor)
+			draw_arc(pos, 22.0, PI, TAU, 24, Color(cor, 0.25), 4.0, true)
+			draw_arc(pos, 22.0, PI, PI + PI * f, 24, cor, 4.0, true)
+			_texto_centro("?", pos + Vector2(0, 12), 34, cor, 8)
 	fora.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
 	var n_setas: int = _aj_percepcao.max_setas if _aj_percepcao else 4
+	var centro: Vector2 = size * 0.5
+	var raios: Vector2 = size * 0.5 - Vector2(6.0, 6.0)
+	var pulso: float = 0.6 + 0.4 * sin(_relogio * 6.0)
 	for i: int in mini(fora.size(), n_setas):
 		var it: Dictionary = fora[i]
-		var pos: Vector2 = it["pos"]
 		var dir: Vector2 = it["dir"]
-		var perp := Vector2(-dir.y, dir.x)
 		var cor: Color = it["cor"]
-		var seta := PackedVector2Array([pos + dir * 30.0, pos - dir * 14.0 + perp * 22.0, pos - dir * 14.0 - perp * 22.0])
-		draw_colored_polygon(seta, cor)
-		seta.append(seta[0])
-		draw_polyline(seta, Color(0, 0, 0, 0.8), 2.0, true)
-		draw_circle(pos - dir * 44.0, 20.0, Color(0.06, 0.05, 0.04, 0.82))
-		draw_arc(pos - dir * 44.0, 20.0, 0.0, TAU, 24, cor, 3.0, true)
-		_texto_centro(String(it["icone"]), pos - dir * 44.0 + Vector2(0, 11), 30, cor)
+		var ang0: float = dir.angle()
+		for camada: int in 3:
+			var pontos := PackedVector2Array()
+			var recuo: float = float(camada) * 7.0
+			for j: int in 17:
+				var ang: float = ang0 + (float(j) / 16.0 - 0.5) * 0.7
+				pontos.append(centro + Vector2(cos(ang) * (raios.x - recuo), sin(ang) * (raios.y - recuo)))
+			draw_polyline(pontos, Color(cor, (0.5 - 0.15 * camada) * pulso), 9.0 - camada * 2.5, true)
 
 
-## Barra de Fôlego no centro de baixo (só abaixo do máximo); treme um pouco logo depois de um golpe.
+## Fôlego (direção H): arco fino ao lado do Explorador, só abaixo do máximo; verde que passa a vermelho; treme logo
+## depois de um golpe.
 func _desenhar_folego() -> void:
 	if not barra_folego_visivel():
 		return
 	var f: float = _explorador.folego.fracao()
-	var tremor := Vector2.ZERO
+	var p3: Vector3 = _explorador.global_position + Vector3.UP * 1.0
+	if _olho.is_position_behind(p3):
+		return
+	var c: Vector2 = _olho.unproject_position(p3) + Vector2(58.0, -14.0)
 	if _dano_t < 0.3:
-		tremor = Vector2(sin(_relogio * 90.0) * 4.0, 0.0)
-	var r := Rect2(size.x * 0.5 - largura_folego * 0.5, size.y - base_folego, largura_folego, altura_folego)
-	r.position += tremor
-	draw_rect(r.grow(3.0), Color(Tema.CARVAO, 0.85))
-	var cor := VERDE.lerp(Color(1.0, 0.3, 0.22), clampf(1.0 - f * 1.6, 0.0, 1.0))
-	draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), cor)
-	_texto_centro("FÔLEGO  %d" % int(ceilf(_explorador.folego.valor)), Vector2(size.x * 0.5, r.position.y - 8.0) + tremor,
-			20, Tema.TEXTO)
+		c.x += sin(_relogio * 90.0) * 4.0
+	var r := 34.0
+	var ini := -0.95
+	var fim := 0.95
+	draw_arc(c, r, ini, fim, 24, Color(ConstrutorTema.CONTORNO, 0.6), 10.0, true)
+	var cor := VERDE.lerp(AMARELO, clampf(1.0 - f * 1.4, 0.0, 1.0))
+	if f < 0.3:
+		cor = AMARELO.lerp(ConstrutorTema.ALERTA, clampf(1.0 - f / 0.3, 0.0, 1.0))
+	draw_arc(c, r, fim - (fim - ini) * f, fim, 24, cor, 5.5, true)
 
 
-## Postura e ruído no canto inferior esquerdo: o texto e três barrinhas do nível de ruído do ritmo.
+## Furtividade no canto inferior esquerdo, sem caixa (direção F): folha + "escondido" ou a postura, e três
+## barrinhas de ruído; uma linha fina some para a direita. Só aparece agachado, escondido ou correndo.
 func _desenhar_postura() -> void:
-	var texto := texto_postura()
-	var base := Vector2(margem_canto, size.y - margem_canto - subida_postura)
-	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	draw_style_box(Tema.caixa(Color(Tema.CARVAO, 0.7), Color(Tema.OURO, 0.4), 1, 6),
-			Rect2(base + Vector2(-10.0, -34.0), Vector2(largura + 66.0, 44.0)))
+	if not postura_visivel():
+		return
+	var base := Vector2(margem_canto, size.y - margem_canto)
+	var escondido: bool = _explorador.escondido()
+	var cor_t: Color = VERDE if escondido else Tema.TEXTO
+	var texto := "escondido" if escondido else texto_postura().to_lower()
+	if escondido:
+		var f := base + Vector2(12.0, -14.0)
+		draw_colored_polygon(PackedVector2Array([f + Vector2(-10, 9), f + Vector2(-6, -6), f + Vector2(10, -12),
+				f + Vector2(6, 4)]), Color(VERDE, 0.9))
+		draw_line(f + Vector2(-12, 12), f + Vector2(7, -9), Color(ConstrutorTema.CONTORNO, 0.8), 2.0, true)
+	_texto_lateral(texto, base + Vector2(34.0, -4.0), 24, Color(cor_t, 0.9))
+	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	var nivel := RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
 	var barras := 0
 	if nivel > 0.0:
 		barras = 1 if nivel < 0.3 else (2 if nivel < 0.8 else 3)
 	for i: int in 3:
-		var h := 8.0 + 7.0 * i
-		var cor: Color = Color(1.0, 0.3, 0.22) if barras == 3 else AMARELO
+		var cor: Color = ConstrutorTema.ALERTA if barras == 3 else VERDE
 		var acesa := i < barras
-		draw_rect(Rect2(base + Vector2(i * 12.0, -h), Vector2(8.0, h)), cor if acesa else Color(1, 1, 1, 0.18))
-	var cor_t: Color = VERDE if _explorador.escondido() else Tema.TEXTO
-	_texto_lateral(texto, base + Vector2(46.0, -4.0), 22, cor_t)
+		draw_rect(Rect2(base + Vector2(48.0 + largura + i * 10.0, -22.0), Vector2(6.0, 18.0)),
+				Color(cor, 0.9) if acesa else Color(1, 1, 1, 0.2))
+	_linha_fade(base + Vector2(0.0, 10.0), largura + 130.0, 1.0, Color(Tema.OURO, 0.7))
 
 
 func _desenhar_texto(e: Dictionary) -> void:
@@ -897,12 +1047,13 @@ func _desenhar_texto(e: Dictionary) -> void:
 		pos.y -= subida_texto * k + float(e["desvio"])
 	var alfa: float = 1.0 if k < 0.7 else 1.0 - (k - 0.7) / 0.3
 	var cor: Color = e["cor"]
-	_texto_centro(String(e["texto"]), pos, int(e["tam"]), Color(cor, alfa))
+	_texto_centro(String(e["texto"]), pos, int(float(e["tam"]) * escala_textos), Color(cor, alfa), 6)
 
 
 # --- Ecos e bloqueios -------------------------------------------------------------------------------------------
 
 func _ao_usar_eco(poder: PoderDados, ponto: Vector3, resultado: StringName) -> void:
+	_detalhe_ecos_t = tempo_detalhe_ecos
 	var el := StringName(poder.elemento_principal())
 	var cor: Color = Ecos.CORES.get(el, CINZA)
 	mostrar_texto_em("ECO DE %s" % NOMES_ELEMENTO.get(el, "ECO"), cor, 30, ponto + Vector3.UP * 1.2)
@@ -969,59 +1120,84 @@ func _desenhar_bloqueio() -> void:
 		_texto_centro("precisa de:", Vector2(p.x, p.y - r - 40.0), 20, Color(1.0, 0.9, 0.5))
 
 
-## Canto inferior direito: o eco ativo grande (ícone do terreno, nome, recarga) e os outros dois menores, com as
-## teclas (hud-exploracao.md, regra 1).
+## Ecos como três cartinhas em leque no canto inferior direito (direção F): fantasmas até trocar, usar ou mirar um
+## bloqueio; aí sobem, a ativa levantada com borda ciano, nome e usos acima; a recarga escurece a carta de cima para
+## baixo. Glifos de usar (sob a ativa) e trocar (ao lado).
 func _desenhar_ecos() -> void:
 	var lista := _ecos.equipados()
-	var base := Vector2(size.x - margem_canto - raio_eco - 8.0, size.y - margem_canto - raio_eco - 64.0)
-	var teclado := Entrada.dispositivo == Entrada.TECLADO_MOUSE
-	if lista.is_empty():
-		_texto_direita("ECOS: nenhum (escaneie uma criatura)", Vector2(size.x - margem_canto, base.y + raio_eco), 18,
-				Color(Tema.TEXTO, 0.7))
+	if lista.is_empty() or _alfa_ecos <= 0.01:
+		_mostrar_glifos_ecos(false)
 		return
+	var a: float = _alfa_ecos
 	var ativo := RegrasEcos.ativo_valido(_ecos.ativo, lista.size())
-	var poder := lista[ativo]
-	_bolha_eco(base, raio_eco, poder, true, _ecos.recarga_fracao(), "%d" % (ativo + 1))
-	_texto_direita(poder.nome, Vector2(size.x - margem_canto, base.y + raio_eco + 26.0), 20, Tema.TEXTO)
-	var usos: PackedStringArray = []
-	for e: StringName in RegrasTravessia.efeitos_do_poder(poder):
-		usos.append(RegrasTravessia.NOMES.get(e, String(e)))
-	_texto_direita(" · ".join(usos), Vector2(size.x - margem_canto, base.y + raio_eco + 48.0), 17,
-			Color(Tema.TEXTO, 0.75))
-	var k := 0
+	var carta := Vector2(66.0, 92.0)
+	var centro := Vector2(size.x - margem_canto - 140.0, size.y - margem_canto - carta.y * 0.5 - 20.0)
+	var ordem: Array[int] = []
 	for i: int in lista.size():
-		if i == ativo:
-			continue
-		var c := base + Vector2(-raio_eco - 22.0 - raio_eco_menor - k * (raio_eco_menor * 2.0 + 12.0), raio_eco * 0.35)
-		_bolha_eco(c, raio_eco_menor, lista[i], false, 1.0, "%d" % (i + 1))
-		k += 1
-	var d := Entrada.dispositivo
-	var dica := "[%s] usar  ·  [%s] trocar  ·  segure: todos" % [NomesBotoes.nome(&"expl_eco", d),
-			NomesBotoes.nome(&"expl_eco_trocar", d)]
-	if teclado:
-		dica = "[%s] usar  ·  [roda] trocar  ·  1-3  ·  segure %s: todos" % [NomesBotoes.nome(&"expl_eco", d),
-				NomesBotoes.nome(&"expl_eco", d)]
-	_texto_direita(dica, Vector2(size.x - margem_canto, base.y - raio_eco - 14.0), 16, Color(Tema.TEXTO, 0.65))
+		if i != ativo:
+			ordem.append(i)
+	ordem.append(ativo)
+	var rects := {}
+	for i: int in ordem:
+		var desloc: float = (float(i) - float(lista.size() - 1) * 0.5) * (carta.x * 0.86)
+		var giro: float = (float(i) - float(lista.size() - 1) * 0.5) * 0.12
+		var e_ativo: bool = i == ativo
+		var esc: float = 1.12 if e_ativo else 1.0
+		var c: Vector2 = centro + Vector2(desloc, (-14.0 if e_ativo else 3.0))
+		rects[i] = Rect2(c - carta * esc * 0.5, carta * esc)
+		_carta_eco(c, carta * esc, giro, lista[i], e_ativo, a)
+	var r_ativo: Rect2 = rects[ativo]
+	if a > 0.6:
+		var poder: PoderDados = lista[ativo]
+		var usos: PackedStringArray = []
+		for e: StringName in RegrasTravessia.efeitos_do_poder(poder):
+			usos.append(RegrasTravessia.NOMES.get(e, String(e)))
+		var x_dir: float = size.x - margem_canto
+		_texto_direita(poder.nome, Vector2(x_dir, r_ativo.position.y - 34.0), 21, Color(Tema.TEXTO, a))
+		_texto_direita(" · ".join(usos), Vector2(x_dir, r_ativo.position.y - 12.0), 16, Color(Tema.TEXTO_SUAVE, a))
+	_mostrar_glifos_ecos(true)
+	_glifo_usar.position = Vector2(r_ativo.get_center().x - _glifo_usar.size.x * 0.5, r_ativo.end.y + 4.0)
+	_glifo_trocar.position = Vector2(size.x - margem_canto - _glifo_trocar.size.x, centro.y - _glifo_trocar.size.y * 0.5)
+	_glifo_usar.modulate.a = a
+	_glifo_trocar.modulate.a = a
 
 
-func _bolha_eco(c: Vector2, r: float, poder: PoderDados, ativo: bool, fracao: float, tecla: String) -> void:
+## Uma carta de eco: moldura chanfrada azul-noite, borda dourada (ciano na ativa), ícone do uso de terreno, losango na
+## base e a varredura da recarga.
+func _carta_eco(c: Vector2, tam: Vector2, giro: float, poder: PoderDados, ativo: bool, a: float) -> void:
+	draw_set_transform(c, giro, Vector2.ONE)
+	var r := Rect2(-tam * 0.5, tam)
+	var borda: Color = ConstrutorTema.CIANO if ativo and a > 0.6 else Tema.OURO
+	draw_style_box(ConstrutorTema.caixa(Color(ConstrutorTema.AZUL_NOITE, 0.88 * a), Color(borda, 0.9 * a), 2,
+			ConstrutorTema.CANTO_CHIP + 2, Color(borda, 0.25 * a), 6 if ativo else 0), r)
 	var cor: Color = Ecos.CORES.get(StringName(poder.elemento_principal()), CINZA)
-	draw_circle(c, r, Color(Tema.CARVAO, 0.85 if ativo else 0.7))
-	draw_arc(c, r, 0.0, TAU, 40, Color(cor, 0.35), 3.0, true)
-	if fracao < 1.0:
-		draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * fracao, 40, cor, 4.0, true)
-	else:
-		draw_arc(c, r, 0.0, TAU, 40, cor if ativo else Color(cor, 0.7), 3.0, true)
 	var efeitos := RegrasTravessia.efeitos_do_poder(poder)
 	var principal: StringName = efeitos[0] if not efeitos.is_empty() else &""
-	IconesTravessia.desenhar(self, c, r * 0.55, principal, cor if fracao >= 1.0 else Color(cor, 0.45))
-	if efeitos.size() > 1:
-		var m := c + Vector2(r * 0.72, -r * 0.72)
-		draw_circle(m, r * 0.34, Color(Tema.CARVAO, 0.95))
-		IconesTravessia.desenhar(self, m, r * 0.22, efeitos[1], Color.WHITE)
-	_texto_centro(tecla, c + Vector2(-r * 0.78, r * 0.95), 14 if not ativo else 16, Color(Tema.TEXTO, 0.8))
+	IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.12), tam.x * 0.28, principal, Color(cor, a))
+	_losango_contorno(Vector2(0.0, tam.y * 0.32), 5.5, Color(Tema.OURO, 0.9 * a), 2.0)
+	if ativo:
+		var f: float = _ecos.recarga_fracao()
+		if f < 1.0:
+			var h: float = r.size.y * (1.0 - f)
+			draw_rect(Rect2(r.position, Vector2(r.size.x, h)), Color(0, 0, 0, 0.55 * a))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _texto_direita(texto: String, p: Vector2, tamanho: int, cor: Color) -> void:
 	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
 	_texto_lateral(texto, Vector2(p.x - largura, p.y), tamanho, cor)
+
+
+## Glifos de usar e trocar o eco (guia de interface, regra 4: botão por glifo, não texto "[Q]").
+func _montar_glifos_ecos() -> void:
+	_glifo_usar = GlifoBotao.criar(&"expl_eco", 30.0)
+	_glifo_trocar = GlifoBotao.criar(&"expl_eco_trocar", 30.0)
+	for g: GlifoBotao in [_glifo_usar, _glifo_trocar]:
+		g.visible = false
+		add_child(g)
+
+
+func _mostrar_glifos_ecos(sim: bool) -> void:
+	if _glifo_usar != null:
+		_glifo_usar.visible = sim
+		_glifo_trocar.visible = sim
