@@ -27,3 +27,5 @@ origem = &"sirocal"
 clipe = &"clipe_026"
 recarga_base = 7.0
 alcance = 16.0
+efeito_movimento = &"investir"
+uso_terreno = &"soprar"

@@ -28,3 +28,5 @@ clipe = &"clipe_020"
 recarga_base = 9.0
 teleguiado = 220.0
 raio_teleguiado = 20.0
+efeito_movimento = &"ponte"
+uso_terreno = &"encharcar"

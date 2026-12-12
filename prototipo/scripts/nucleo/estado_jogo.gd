@@ -29,3 +29,9 @@ extends Resource
 ## Adversário escolhido no Desafiar (id do NpcDados; &"" = o próximo da escada). O progresso da escada em si
 ## é npcs_vencidos (ia-de-duelista.md, regra 12: vencer um NPC destrava o seguinte).
 @export var adversario_escolhido: StringName = &""
+
+
+@export_group("Travessia")
+## Bloqueios permanentes já abertos (espinheiro queimado, rocha quebrada, poço cheio, vento parado), pelo id único no
+## mundo (travessia-e-bloqueios.md, regra 5). Os temporários nunca entram aqui.
+@export var bloqueios_abertos: Array[StringName] = []

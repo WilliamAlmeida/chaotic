@@ -18,3 +18,4 @@ clipe = &"clipe_022"
 recarga_base = 6.0
 teleguiado = 200.0
 raio_teleguiado = 18.0
+uso_terreno = &"incendiar"

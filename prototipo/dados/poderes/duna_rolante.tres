@@ -20,3 +20,5 @@ teleguiado = 70.0
 raio_teleguiado = 9.0
 alcance = 11.0
 empurrao = 6.0
+efeito_movimento = &"investir"
+uso_terreno = &"quebrar"

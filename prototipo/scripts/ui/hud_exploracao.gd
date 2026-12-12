@@ -13,6 +13,10 @@ extends Control
 ## Desconfiada / Alerta a até 30 m (o "?" amarelo enche como um anel; o "!" é vermelho), setas na borda para as que
 ## estão fora da tela (até 4, as mais perto), a barra de Fôlego embaixo (só abaixo de 100), a postura/ruído no canto
 ## inferior esquerdo (agachado / andando / correndo + "escondido") e a dica "Ela te viu!" ao entrar em Alerta.
+## Ecos e travessia (hud-exploracao.md, regra 1; travessia-e-bloqueios.md, regra 6; versão simples, a interface toda
+## será revista): no canto inferior direito o eco ativo grande e os outros menores, com a recarga de 3 s e as teclas;
+## sobre o bloqueio mirado (até 15 m) a marca dourada e o ícone do(s) efeito(s) que o abrem, verde se um eco
+## equipado serve e branco se nenhum serve; depois de um eco que não serve, o efeito certo por 2 s.
 
 const VERDE := Color(0.4, 1.0, 0.55)
 const AMARELO := Color(1.0, 0.86, 0.3)
@@ -79,6 +83,18 @@ var _dano_t := 99.0
 var _relogio_mundo: Object
 var _regiao_agora: Callable = Callable()
 
+## Ecos do scanner e os bloqueios (null = sem ecos nesta Região).
+var _ecos: Ecos
+var _travessia: Travessia
+## Bloqueio que recebeu um eco que não serve e quanto tempo o efeito certo ainda fica na tela.
+var _certo: Bloqueio
+var _certo_t := 0.0
+## Raio (px) do eco ativo e dos outros dois no canto inferior direito.
+@export var raio_eco := 40.0
+@export var raio_eco_menor := 24.0
+## Nome do elemento no texto do eco ("ECO DE FOGO").
+const NOMES_ELEMENTO := {&"brasa": "FOGO", &"mare": "ÁGUA", &"pedra": "PEDRA", &"tempestade": "VENTO"}
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,6 +144,36 @@ func ligar_percepcao(explorador: Explorador, criaturas: Array[Criatura], aj: Aju
 		if not c.percepcao_mudou.is_connected(_ao_mudar_percepcao):
 			c.percepcao_mudou.connect(_ao_mudar_percepcao)
 			c.saiu_de_cena.connect(_ao_sair_de_cena)
+
+
+## Liga os ecos (canto inferior direito) e os bloqueios (ícone ao mirar). A raiz da Região chama.
+func ligar_ecos(ecos: Ecos, travessia: Travessia) -> void:
+	_ecos = ecos
+	_travessia = travessia
+	if not ecos.eco_usado.is_connected(_ao_usar_eco):
+		ecos.eco_usado.connect(_ao_usar_eco)
+		ecos.efeito_certo.connect(_ao_efeito_certo)
+		ecos.sem_eco.connect(_ao_sem_eco)
+		ecos.em_recarga.connect(func() -> void: _bip(0.6))
+
+
+## Cor do ícone do bloqueio mirado agora: VERDE se um eco equipado serve, CINZA (branco) se nenhum; transparente sem
+## bloqueio mirado.
+func cor_icone_bloqueio() -> Color:
+	if _ecos == null or not is_instance_valid(_ecos.alvo):
+		return Color.TRANSPARENT
+	return VERDE if RegrasTravessia.algum_serve(_ecos.alvo.dados, _ecos.efeitos_equipados()) else Color.WHITE
+
+
+## Bloqueio cujo efeito certo está na tela (null se nenhum).
+func bloqueio_com_efeito_certo() -> Bloqueio:
+	return _certo if _certo_t > 0.0 and is_instance_valid(_certo) else null
+
+
+## Texto flutuante preso num ponto do mundo (sobe e some).
+func mostrar_texto_em(texto: String, cor: Color, tamanho: int, pos: Vector3) -> void:
+	_textos.append({"texto": texto, "cor": cor, "tam": tamanho, "criatura": null, "pos": pos, "fixo": false,
+			"tela": Vector2.ZERO, "t": 0.0, "dur": duracao_texto, "desvio": 0.0})
 
 
 ## Ícone sobre a criatura agora: &"?" (Desconfiada / Procurando), &"!" (Alerta) ou &"" (Calma, fora de cena ou
@@ -306,6 +352,7 @@ func _process(delta: float) -> void:
 	_relogio += delta
 	_regiao_t += delta
 	_dano_t += delta
+	_certo_t = maxf(0.0, _certo_t - delta)
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
@@ -502,6 +549,9 @@ func _draw() -> void:
 	if _explorador != null:
 		_desenhar_folego()
 		_desenhar_postura()
+	if _ecos != null:
+		_desenhar_bloqueio()
+		_desenhar_ecos()
 	if not _alvos_bussola.is_empty():
 		_desenhar_bussola()
 	if _relogio_mundo != null:
@@ -794,3 +844,125 @@ func _desenhar_texto(e: Dictionary) -> void:
 	var alfa: float = 1.0 if k < 0.7 else 1.0 - (k - 0.7) / 0.3
 	var cor: Color = e["cor"]
 	_texto_centro(String(e["texto"]), pos, int(e["tam"]), Color(cor, alfa))
+
+
+# --- Ecos e bloqueios -------------------------------------------------------------------------------------------
+
+func _ao_usar_eco(poder: PoderDados, ponto: Vector3, resultado: StringName) -> void:
+	var el := StringName(poder.elemento_principal())
+	var cor: Color = Ecos.CORES.get(el, CINZA)
+	mostrar_texto_em("ECO DE %s" % NOMES_ELEMENTO.get(el, "ECO"), cor, 30, ponto + Vector3.UP * 1.2)
+	match resultado:
+		RegrasTravessia.ABRIU:
+			mostrar_aviso("CAMINHO ABERTO!", VERDE, 44, Vector2(0.5, 0.3), 1.8)
+			_piscar(Color(VERDE, 0.18))
+			_bip(1.6)
+		RegrasTravessia.PARCIAL:
+			mostrar_texto_em("rachou... mais um", AMARELO, 28, ponto + Vector3.UP * 2.2)
+		RegrasTravessia.NAO_SERVE:
+			mostrar_texto_em("não serve aqui", VERMELHO, 28, ponto + Vector3.UP * 2.2)
+			_bip(0.7)
+
+
+func _ao_efeito_certo(b: Bloqueio) -> void:
+	_certo = b
+	_certo_t = _ecos.ajustes.tempo_icone_certo if _ecos.ajustes else 2.0
+
+
+func _ao_sem_eco() -> void:
+	mostrar_aviso("Sem eco: escaneie uma criatura para ganhar ecos", CINZA, 26, Vector2(0.5, 0.78), 1.6)
+	_bip(0.5)
+
+
+## Sobre o bloqueio mirado (ou o que acabou de receber um eco que não serve): a marca dourada e os ícones dos efeitos
+## que o abrem, verdes se um eco equipado serve, brancos se não (regra 6).
+func _desenhar_bloqueio() -> void:
+	var b: Bloqueio = bloqueio_com_efeito_certo()
+	var destaque := b != null
+	if b == null:
+		b = _ecos.alvo
+	if not is_instance_valid(b) or not b.is_inside_tree() or b.dados == null:
+		return
+	var p3: Vector3 = b.global_position + Vector3.UP * (b.altura_marca + 0.9)
+	if _olho.is_position_behind(p3):
+		return
+	var p: Vector2 = _olho.unproject_position(p3)
+	var efeitos := b.efeitos()
+	var serve := RegrasTravessia.algum_serve(b.dados, _ecos.efeitos_equipados())
+	var cor: Color = VERDE if serve else Color.WHITE
+	if destaque and not serve:
+		cor = Color(1.0, 0.9, 0.5)
+	var r := 26.0
+	var nomes: Array[String] = []
+	var passo := r * 2.0 + 14.0
+	for i: int in efeitos.size():
+		var nome: String = RegrasTravessia.NOMES.get(efeitos[i], String(efeitos[i]))
+		if i > 0:
+			nome = "ou " + nome
+			if b.dados.usos_alternativa > 1 and efeitos[i] == b.dados.efeito_alternativo:
+				nome += " ×%d" % b.dados.usos_alternativa
+		nomes.append(nome)
+		passo = maxf(passo, _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0)
+	var x0 := p.x - passo * (efeitos.size() - 1) * 0.5
+	for i: int in efeitos.size():
+		var c := Vector2(x0 + passo * i, p.y)
+		draw_circle(c, r + 4.0, Color(Tema.CARVAO, 0.82))
+		draw_arc(c, r + 4.0, 0.0, TAU, 32, Bloqueio.COR_OURO, 3.0, true)
+		IconesTravessia.desenhar(self, c, r * 0.62, efeitos[i], cor)
+		_texto_centro(nomes[i], c + Vector2(0, r + 26.0), 18, cor)
+	_texto_centro(b.dados.nome, Vector2(p.x, p.y - r - 14.0), 20, Bloqueio.COR_OURO)
+	if destaque:
+		_texto_centro("precisa de:", Vector2(p.x, p.y - r - 40.0), 20, Color(1.0, 0.9, 0.5))
+
+
+## Canto inferior direito: o eco ativo grande (ícone do terreno, nome, recarga) e os outros dois menores, com as
+## teclas (hud-exploracao.md, regra 1).
+func _desenhar_ecos() -> void:
+	var lista := _ecos.equipados()
+	var base := Vector2(size.x - margem_canto - raio_eco - 8.0, size.y - margem_canto - raio_eco - 64.0)
+	var teclado := Entrada.dispositivo == Entrada.TECLADO_MOUSE
+	if lista.is_empty():
+		_texto_direita("ECOS: nenhum (escaneie uma criatura)", Vector2(size.x - margem_canto, base.y + raio_eco), 18,
+				Color(Tema.TEXTO, 0.7))
+		return
+	var ativo := RegrasEcos.ativo_valido(_ecos.ativo, lista.size())
+	var poder := lista[ativo]
+	_bolha_eco(base, raio_eco, poder, true, _ecos.recarga_fracao(), "%d" % (ativo + 1))
+	_texto_direita(poder.nome, Vector2(size.x - margem_canto, base.y + raio_eco + 26.0), 20, Tema.TEXTO)
+	var usos: PackedStringArray = []
+	for e: StringName in RegrasTravessia.efeitos_do_poder(poder):
+		usos.append(RegrasTravessia.NOMES.get(e, String(e)))
+	_texto_direita(" · ".join(usos), Vector2(size.x - margem_canto, base.y + raio_eco + 48.0), 17,
+			Color(Tema.TEXTO, 0.75))
+	var k := 0
+	for i: int in lista.size():
+		if i == ativo:
+			continue
+		var c := base + Vector2(-raio_eco - 22.0 - raio_eco_menor - k * (raio_eco_menor * 2.0 + 12.0), raio_eco * 0.35)
+		_bolha_eco(c, raio_eco_menor, lista[i], false, 1.0, "%d" % (i + 1))
+		k += 1
+	var dica := "[Q] usar  ·  segurar: trocar  ·  1-3" if teclado else "[LB] usar  ·  segurar: trocar"
+	_texto_direita(dica, Vector2(size.x - margem_canto, base.y - raio_eco - 14.0), 16, Color(Tema.TEXTO, 0.65))
+
+
+func _bolha_eco(c: Vector2, r: float, poder: PoderDados, ativo: bool, fracao: float, tecla: String) -> void:
+	var cor: Color = Ecos.CORES.get(StringName(poder.elemento_principal()), CINZA)
+	draw_circle(c, r, Color(Tema.CARVAO, 0.85 if ativo else 0.7))
+	draw_arc(c, r, 0.0, TAU, 40, Color(cor, 0.35), 3.0, true)
+	if fracao < 1.0:
+		draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * fracao, 40, cor, 4.0, true)
+	else:
+		draw_arc(c, r, 0.0, TAU, 40, cor if ativo else Color(cor, 0.7), 3.0, true)
+	var efeitos := RegrasTravessia.efeitos_do_poder(poder)
+	var principal: StringName = efeitos[0] if not efeitos.is_empty() else &""
+	IconesTravessia.desenhar(self, c, r * 0.55, principal, cor if fracao >= 1.0 else Color(cor, 0.45))
+	if efeitos.size() > 1:
+		var m := c + Vector2(r * 0.72, -r * 0.72)
+		draw_circle(m, r * 0.34, Color(Tema.CARVAO, 0.95))
+		IconesTravessia.desenhar(self, m, r * 0.22, efeitos[1], Color.WHITE)
+	_texto_centro(tecla, c + Vector2(-r * 0.78, r * 0.95), 14 if not ativo else 16, Color(Tema.TEXTO, 0.8))
+
+
+func _texto_direita(texto: String, p: Vector2, tamanho: int, cor: Color) -> void:
+	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
+	_texto_lateral(texto, Vector2(p.x - largura, p.y), tamanho, cor)

@@ -42,6 +42,10 @@ var contexto: Dictionary = {}
 ## de Teralume tem vários Nós e cuida deles (MundoTeralume).
 @onready var saida: Node3D = get_node_or_null(^"Saida") as Node3D
 @onready var _aviso: Label = $HUD/Aviso
+## Ecos do scanner (componente opcional do Explorador) e os bloqueios da Região (nó opcional "Travessia"):
+## travessia-e-bloqueios.md. Sem eles, a Região funciona como antes (Região cinza, sala do bestiário).
+@onready var ecos: Ecos = get_node_or_null(^"Explorador/Ecos") as Ecos
+@onready var travessia: Travessia = get_node_or_null(^"Travessia") as Travessia
 
 ## Distância (m) para o aviso e a interação da Saída. Origem: igual ao raio das estações do Salão.
 @export var raio_saida := 2.6
@@ -51,6 +55,7 @@ var perto_saida := false
 @export var percepcao_ligada := true
 
 var _derrotado := false
+var _ecos_na_hud := false
 
 var _lista: Array[Criatura] = []
 
@@ -60,6 +65,7 @@ func _ready() -> void:
 	_assar_navegacao()
 	_configurar_criaturas()
 	_configurar_scan()
+	_configurar_travessia()
 	($Explorador/Controle as ControleExplorador).camera = camera
 	posicionar_explorador(SPAWN_PADRAO)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
@@ -205,6 +211,38 @@ func _configurar_scan() -> void:
 	_configurar_percepcao(lista)
 
 
+## Liga os ecos (mira, bloqueios, criaturas que recebem o estímulo) e as habilidades das criaturas selvagens aos
+## bloqueios (regra 12: a criatura também abre caminho, sem estímulo).
+func _configurar_travessia() -> void:
+	if travessia != null:
+		for c: Criatura in _lista:
+			if not c.habilidade_executada.is_connected(_ao_habilidade_criatura):
+				c.habilidade_executada.connect(_ao_habilidade_criatura)
+	if ecos == null:
+		return
+	ecos.configurar(camera, explorador, travessia, _lista, AjustesTravessia.padrao(), self)
+	if not _ecos_na_hud:
+		_ecos_na_hud = true
+		hud_exploracao.ligar_ecos(ecos, travessia)
+
+
+func _ao_habilidade_criatura(_c: Criatura, poder: PoderDados, ponto: Vector3) -> void:
+	if travessia != null:
+		travessia.aplicar_habilidade_de_criatura(poder, ponto)
+
+
+## Habilidades recém-registradas com uso de travessia entram como ecos (lugar vago ou no do mais antigo; decisão
+## provisória enquanto o Acervo não tem a aba Ecos).
+func _equipar_ecos_novos(novos: Array[StringName]) -> void:
+	var com_uso: Array[StringName] = []
+	for id: StringName in novos:
+		if RegrasEcos.serve_de_eco(Dados.poder(id)):
+			com_uso.append(id)
+	if com_uso.is_empty():
+		return
+	Jogo.definir_ecos(RegrasEcos.com_novos(Jogo.estado.colecao.ecos, com_uso, AjustesTravessia.padrao().max_ecos))
+
+
 ## Liga os sentidos das criaturas ao Explorador, as zonas de capim alto, o ruído, o chamado e a derrota.
 func _configurar_percepcao(lista: Array[Criatura]) -> void:
 	var aj := AjustesPercepcao.padrao()
@@ -287,7 +325,7 @@ func _ao_concluir_scan(s: ScanDados) -> void:
 	var ids: Array[StringName] = []
 	for p: PoderDados in especie.poderes_assinatura:
 		ids.append(StringName(p.id))
-	Jogo.registrar_poderes(ids)
+	_equipar_ecos_novos(Jogo.registrar_poderes(ids))
 
 
 func _aplicar_camadas() -> void:

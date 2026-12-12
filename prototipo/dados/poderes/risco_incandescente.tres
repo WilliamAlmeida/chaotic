@@ -27,3 +27,5 @@ origem = &"cindravil"
 clipe = &"clipe_010"
 recarga_base = 8.0
 alcance = 12.0
+efeito_movimento = &"investir"
+uso_terreno = &"incendiar"

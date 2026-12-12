@@ -586,6 +586,9 @@ func _livre(x: float, z: float, raio: float, c: Dictionary) -> bool:
 			return false
 	if bool(c.get("trilha", false)) and _na_trilha(x, z, raio + 1.0):
 		return false
+	# Grota Velha (TravessiaTeralume): nada nos paredões e nas bocas; dentro, só enfeites sem colisão.
+	if TravessiaTeralume.ocupa(x, z, raio):
+		return false
 	if bool(c.get("vista", false)) and na_vista(x, z):
 		return false
 	if raio > 0.0:

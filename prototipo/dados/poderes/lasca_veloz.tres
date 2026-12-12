@@ -17,3 +17,4 @@ origem = &"craguil"
 clipe = &"clipe_014"
 teleguiado = 120.0
 raio_teleguiado = 12.0
+uso_terreno = &"quebrar"

@@ -1,11 +1,13 @@
 class_name Estimulo
 extends RefCounted
 ## Estímulo de provocação (design/gdd/provocacao-e-estimulos.md, regras 1–2): a Provocação emite, a IA de criatura
-## consome. Só dados. Marco A: tipos `som` (pedra que cai) e `impacto_direto` (pedra que acerta); `elemento`,
-## `estrondo` e `isca` entram com os ecos, as armadilhas e as iscas.
+## consome. Só dados. Tipos `som` (pedra que cai), `impacto_direto` (pedra que acerta) e `elemento` (eco usado);
+## `estrondo` e `isca` entram com as armadilhas e as iscas.
 
 const SOM: StringName = &"som"
 const IMPACTO_DIRETO: StringName = &"impacto_direto"
+## Eco usado (travessia-e-bloqueios.md, A3): no ponto do eco, nunca no explorador.
+const ELEMENTO: StringName = &"elemento"
 
 var tipo: StringName = SOM
 ## Onde o estímulo aconteceu (ponto de queda da pedra).
@@ -17,6 +19,8 @@ var raio := 0.0
 ## Só o impacto_direto tem origem: a posição do explorador ao arremessar.
 var tem_origem := false
 var origem := Vector3.ZERO
+## Elemento do estímulo `elemento` (&"brasa", &"mare"...; &"" nos outros tipos).
+var elemento: StringName = &""
 
 
 static func criar(p_tipo: StringName, p_posicao: Vector3, p_intensidade: float, p_raio: float,

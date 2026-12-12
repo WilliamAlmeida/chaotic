@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/mundo/cenario_teralume.gd" id="sc_cenario"]
 [ext_resource type="Script" path="res://scripts/mundo/clima_teralume.gd" id="sc_clima"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/no_teralume.tscn" id="cn_no"]
+[ext_resource type="Script" path="res://scripts/mundo/travessia_teralume.gd" id="sc_travessia"]
+[ext_resource type="Script" path="res://scripts/mundo/ecos.gd" id="sc_ecos"]
 [ext_resource type="Resource" path="res://dados/monstros/abissarca.tres" id="mo_abissarca"]
 [ext_resource type="Resource" path="res://dados/monstros/aerisca.tres" id="mo_aerisca"]
 [ext_resource type="Resource" path="res://dados/monstros/braseonte.tres" id="mo_braseonte"]
@@ -116,6 +118,9 @@ nome = "Portal da Rocha"
 transform = Transform3D(-0.0599, 0, 0.9982, 0, 1, 0, -0.9982, 0, -0.0599, 100, 0, -6)
 id_no = &"dunas"
 nome = "Portal das Dunas"
+
+[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]
+script = ExtResource("sc_travessia")
 
 [node name="Navegacao" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
@@ -563,6 +568,9 @@ especie = ExtResource("mo_aerisca")
 script = ExtResource("sc_clima")
 
 [node name="Explorador" parent="." instance=ExtResource("cn_explorador")]
+
+[node name="Ecos" type="Node" parent="Explorador"]
+script = ExtResource("sc_ecos")
 
 [node name="Camera" parent="." instance=ExtResource("cn_camera")]
 

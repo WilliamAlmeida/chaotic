@@ -16,3 +16,5 @@ origem = &"abissarca"
 clipe = &"clipe_008"
 recarga_base = 7.0
 empurrao = 5.0
+efeito_movimento = &"ponte"
+uso_terreno = &"encharcar"

@@ -17,3 +17,4 @@ clipe = &"clipe_029"
 recarga_base = 9.0
 alcance = 6.0
 empurrao = 4.0
+uso_terreno = &"encharcar"

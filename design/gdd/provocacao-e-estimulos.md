@@ -247,5 +247,6 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 | As faixas 0,3 / 0,6 e a habituação de 30% dão ritmo bom ao scan? | Protótipo do scan | MVP |
 | Quais iscas existem e que espécies atraem? | GDD de IA de criatura / conteúdo | Vertical Slice |
 | Armadilhas: quais tipos no bosque do MVP? | Level design / GDD de Travessia | MVP |
+| ~~Estímulo do eco no protótipo~~ **Decidido pelo Claude, 2026-12-12**: o `Estimulo` ganhou o tipo `elemento` e o campo `elemento`; cada uso de eco emite um, no ponto do eco (0,8, raio 12 m, sem origem), para as criaturas ativas; a IA o trata como qualquer estímulo (faixas e habituação) | — | — |
 
 > **Desvio registrado (2026-11-22, rodada pós-playtest)**: a intensidade do som da pedra que cai perto passou de 0,4 para **0,8** (`AjustesCriatura`), para a pedra que cai a até 2,5 m fazer a criatura reagir com habilidade. Motivo: no playtest de 2026-11-21 o scan virou espera. Rever no `/balance-check`.
