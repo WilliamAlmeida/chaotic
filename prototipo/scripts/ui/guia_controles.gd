@@ -48,6 +48,7 @@ var _titulo: Label
 var _grade: GridContainer
 var _entendi: Button
 var _rodape: Label
+var _teclas := PackedStringArray()
 
 
 ## Cria o guia por código.
@@ -84,7 +85,6 @@ func mostrar(p_cena: StringName) -> void:
 	if _grade == null:
 		return
 	_titulo.text = TITULOS.get(cena, "Controles")
-	_rodape.visible = not na_pausa
 	_entendi.text = "Voltar" if na_pausa else "Entendi"
 	_preencher()
 	_entendi.grab_focus()
@@ -96,10 +96,7 @@ func fechar() -> void:
 
 ## Textos das teclas mostradas (para teste).
 func teclas_mostradas() -> PackedStringArray:
-	var r := PackedStringArray()
-	for i in range(0, _grade.get_child_count(), 2):
-		r.append((_grade.get_child(i).get_child(0) as Label).text)
-	return r
+	return _teclas
 
 
 ## Textos das ações mostradas (para teste).
@@ -124,34 +121,66 @@ func _preencher() -> void:
 	for filho in _grade.get_children():
 		_grade.remove_child(filho)
 		filho.queue_free()
-	for linha: Array in linhas(cena, Entrada.dispositivo):
-		_grade.add_child(_chip(String(linha[0])))
+	_teclas.clear()
+	var disp := Entrada.dispositivo
+	var specs: Array = LINHAS.get(cena, LINHAS[&"salao"])
+	for linha: Array in linhas(cena, disp):
+		_teclas.append(String(linha[0]))
+	for spec: Array in specs:
+		var celula := _celula_teclas(String(spec[0]), disp)
+		if celula == null:
+			continue
+		_grade.add_child(celula)
 		var acao := Label.new()
-		acao.text = String(linha[1])
-		acao.add_theme_font_size_override(&"font_size", 20)
-		acao.add_theme_color_override(&"font_color", Tema.TEXTO)
+		acao.text = NomesBotoes.formatar(String(spec[1]), disp)
 		acao.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		acao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		acao.custom_minimum_size = Vector2(0, 38)
 		_grade.add_child(acao)
+	# Aberto pela Pausa, o aviso de onde o guia fica não faz sentido; o rótulo vazio segura o botão à direita.
+	_rodape.text = "" if na_pausa else NomesBotoes.formatar("Este guia fica na Pausa: {pausa} → Guia de controles.", disp)
 
 
-func _chip(texto: String) -> PanelContainer:
-	var chip := PanelContainer.new()
-	chip.add_theme_stylebox_override(&"panel", Tema.caixa(Tema.MEDIO, Tema.OURO_ESCURO, 1, 6))
-	chip.size_flags_horizontal = Control.SIZE_SHRINK_END
+## Célula das teclas de uma linha: cada {acao} vira um GlifoBotao; o resto ("+", "/", "(segure)") vira texto suave.
+## null quando nenhuma ação da linha tem tecla no dispositivo (a linha fica de fora, como em linhas()).
+func _celula_teclas(spec: String, disp: StringName) -> Control:
+	var caixa := HBoxContainer.new()
+	caixa.alignment = BoxContainer.ALIGNMENT_END
+	caixa.add_theme_constant_override(&"separation", 6)
+	caixa.size_flags_horizontal = Control.SIZE_FILL
+	var tem_glifo := false
+	var re := RegEx.create_from_string("\\{(\\w+)\\}")
+	var pos := 0
+	for m in re.search_all(spec):
+		_texto_solto(caixa, spec.substr(pos, m.get_start() - pos))
+		var nome_acao := StringName(m.get_string(1))
+		if NomesBotoes.nome(nome_acao, disp) != "":
+			var g := GlifoBotao.criar(nome_acao, 32.0)
+			g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			caixa.add_child(g)
+			tem_glifo = true
+		pos = m.get_end()
+	_texto_solto(caixa, spec.substr(pos))
+	if not tem_glifo:
+		caixa.free()
+		return null
+	return caixa
+
+
+func _texto_solto(caixa: HBoxContainer, texto: String) -> void:
+	texto = texto.strip_edges()
+	if texto == "":
+		return
 	var l := Label.new()
 	l.text = texto
-	l.add_theme_font_size_override(&"font_size", 18)
-	l.add_theme_color_override(&"font_color", Tema.OURO_CLARO)
-	l.add_theme_font_override(&"font", Tema.fonte("texto_negrito"))
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chip.add_child(l)
-	return chip
+	l.theme_type_variation = &"TextoSuave"
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caixa.add_child(l)
 
 
 func _montar() -> void:
 	var fundo := ColorRect.new()
-	fundo.color = Color(0, 0, 0, 0.55)
+	fundo.color = Color(Tema.CARVAO, 0.7)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fundo)
@@ -160,35 +189,56 @@ func _montar() -> void:
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 	var painel := PanelContainer.new()
-	var estilo := Tema.caixa(Color(Tema.CARVAO, 0.96), Tema.OURO, 2, 10)
-	estilo.set_content_margin_all(22)
-	painel.add_theme_stylebox_override(&"panel", estilo)
+	painel.theme_type_variation = &"PainelOuro"
 	centro.add_child(painel)
+	var margem := MarginContainer.new()
+	for lado: String in ["left", "right"]:
+		margem.add_theme_constant_override("margin_" + lado, 28)
+	margem.add_theme_constant_override(&"margin_top", 18)
+	margem.add_theme_constant_override(&"margin_bottom", 22)
+	painel.add_child(margem)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override(&"separation", 14)
-	coluna.custom_minimum_size = Vector2(720, 0)
-	painel.add_child(coluna)
+	coluna.add_theme_constant_override(&"separation", 12)
+	coluna.custom_minimum_size = Vector2(760, 0)
+	margem.add_child(coluna)
 	_titulo = Label.new()
-	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_titulo.add_theme_font_size_override(&"font_size", 34)
-	_titulo.add_theme_color_override(&"font_color", Tema.OURO)
-	_titulo.add_theme_font_override(&"font", Tema.fonte("texto_negrito"))
+	_titulo.theme_type_variation = &"TituloPainel"
+	_titulo.add_theme_font_size_override(&"font_size", 32)
 	coluna.add_child(_titulo)
+	var linha := ColorRect.new()
+	linha.custom_minimum_size = Vector2(0, 2)
+	linha.color = Tema.OURO_ESCURO
+	coluna.add_child(linha)
 	_grade = GridContainer.new()
 	_grade.columns = 2
-	_grade.add_theme_constant_override(&"h_separation", 18)
-	_grade.add_theme_constant_override(&"v_separation", 8)
+	_grade.add_theme_constant_override(&"h_separation", 22)
+	_grade.add_theme_constant_override(&"v_separation", 6)
 	coluna.add_child(_grade)
-	var rodape := Label.new()
-	_rodape = rodape
-	rodape.text = "Este guia fica na Pausa: Esc ou Start → Guia de controles."
-	rodape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rodape.add_theme_font_size_override(&"font_size", 16)
-	rodape.add_theme_color_override(&"font_color", Tema.TEXTO_SUAVE)
-	coluna.add_child(rodape)
+	var linha2 := ColorRect.new()
+	linha2.custom_minimum_size = Vector2(0, 2)
+	linha2.color = Tema.OURO_ESCURO
+	coluna.add_child(linha2)
+	var base := HBoxContainer.new()
+	base.add_theme_constant_override(&"separation", 16)
+	coluna.add_child(base)
+	_rodape = Label.new()
+	_rodape.theme_type_variation = &"TextoSuave"
+	_rodape.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rodape.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	base.add_child(_rodape)
 	_entendi = Button.new()
+	_entendi.theme_type_variation = &"BotaoLutar"
 	_entendi.text = "Entendi"
-	_entendi.custom_minimum_size = Vector2(220, 48)
-	_entendi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_entendi.custom_minimum_size = Vector2(260, 50)
+	_entendi.add_theme_font_size_override(&"font_size", 22)
+	_entendi.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_entendi.pressed.connect(fechar)
-	coluna.add_child(_entendi)
+	base.add_child(_entendi)
+	# Glifo de Confirmar dentro do botão (padrão do foco do menu).
+	var glifo := GlifoBotao.criar(&"confirmar", 26.0)
+	glifo.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	glifo.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	glifo.grow_vertical = Control.GROW_DIRECTION_BOTH
+	glifo.offset_right = -12.0
+	glifo.offset_left = -12.0
+	_entendi.add_child(glifo)
