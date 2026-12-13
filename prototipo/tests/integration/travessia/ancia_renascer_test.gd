@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## A anciã escaneada não renasce (segredos de Teralume): com o nome dela em EstadoJogo.ancias_escaneadas, o mundo
 ## montado de novo não a tem; as outras criaturas continuam.
 
-const CENA := "res://cenas/mundo/teralume.tscn"
+## As anciãs vivem nas cenas próprias das regiões delas (plano de regiões); a da Costa serve de exemplo.
+const CENA := "res://cenas/mundo/mares.tscn"
 
 
 func after() -> void:
@@ -23,6 +24,6 @@ func test_ancia_escaneada_nao_volta_ao_montar_o_mundo() -> void:
 	for c: Criatura in mundo.lista_criaturas():
 		nomes.append(String(c.name))
 	assert_bool(nomes.has("Mares_Abissarca_Ancia")).is_false()
-	assert_bool(nomes.has("Bosque_Fumarel")).is_true()
-	assert_bool(nomes.has("Mares_Abissarca")).is_true()
+	# As outras (sorteadas pela tabela de aparições) continuam.
+	assert_int(nomes.size()).is_greater(0)
 	mundo.free()

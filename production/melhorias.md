@@ -55,6 +55,8 @@ Proposta detalhada (**aprovada em 2026-12-13**; destino liberado **só pelo 1º 
 Plano por etapas (E1 base comum → E2 piloto Cinzas → E3 mapa → E4 outras regiões → E5 limpeza):
 `production/plano-regioes.md`.
 
+- Futuro: criar espécies diurnas para a Costa das Marés (hoje as três da costa são da noite e dormem de dia).
+
 ## 2. Áudio (próxima frente)
 
 - [ ] Música por região e para a luta (hoje não há música).

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TabelaAparicoes" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/aparicao_dados.gd" id="1_aparicao"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_aparicoes.gd" id="2_tabela"]
+
+[sub_resource type="Resource" id="A_velamar"]
+script = ExtResource("1_aparicao")
+especie = &"velamar"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P4", &"P8"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_velamar_noite"]
+script = ExtResource("1_aparicao")
+especie = &"velamar"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P4", &"P8"])
+periodos = Array[StringName]([&"noite", &"amanhecer"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_abissarca"]
+script = ExtResource("1_aparicao")
+especie = &"abissarca"
+pontos = Array[StringName]([&"P5", &"P6", &"P7"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.35
+
+[sub_resource type="Resource" id="A_abissarca_noite"]
+script = ExtResource("1_aparicao")
+especie = &"abissarca"
+pontos = Array[StringName]([&"P5", &"P6", &"P7"])
+periodos = Array[StringName]([&"noite"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_nacarim"]
+script = ExtResource("1_aparicao")
+especie = &"nacarim"
+pontos = Array[StringName]([&"P1", &"P2", &"P4", &"P6", &"P7", &"P8"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_nacarim_noite"]
+script = ExtResource("1_aparicao")
+especie = &"nacarim"
+pontos = Array[StringName]([&"P1", &"P2", &"P4", &"P6", &"P7", &"P8"])
+periodos = Array[StringName]([&"noite"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_abissarca_chuva"]
+script = ExtResource("1_aparicao")
+especie = &"abissarca"
+pontos = Array[StringName]([&"P3", &"P5", &"P6"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([&"chuva", &"nevoa"])
+chance = 0.25
+
+[resource]
+script = ExtResource("2_tabela")
+linhas = Array[ExtResource("1_aparicao")]([SubResource("A_velamar"), SubResource("A_velamar_noite"), SubResource("A_abissarca"), SubResource("A_abissarca_noite"), SubResource("A_nacarim"), SubResource("A_nacarim_noite"), SubResource("A_abissarca_chuva")])

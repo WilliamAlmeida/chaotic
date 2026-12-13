@@ -11,7 +11,7 @@ extends Resource
 ## Cena de cada região por id (as que não estão aqui usam cena_regiao). Origem: mundo-de-teralume.md (2026-11-22).
 ## As Encostas de Cinza têm cena própria desde o plano de regiões (E2, 2026-12-13).
 @export var cenas_regiao: Dictionary = {&"teralume": "res://cenas/mundo/teralume.tscn",
-	&"cinzas": "res://cenas/mundo/cinzas.tscn"}
+	&"cinzas": "res://cenas/mundo/cinzas.tscn", &"mares": "res://cenas/mundo/mares.tscn"}
 ## Luta (arena composta pela própria cena). Origem: story jogo-e-fluxo/003.
 @export var cena_luta := "res://cenas/batalha.tscn"
 ## Pré-luta (camada aberta pelo Desafiar do Salão). Origem: story pasta-e-salao/002.

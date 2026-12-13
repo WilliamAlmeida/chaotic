@@ -20,7 +20,7 @@ const MARCOS: Array[Array] = [
 const REGIOES: Array[Array] = [
 	["bosque", "Bosque_Fumarel", -4.0],
 	# As Cinzas têm cena própria desde o plano de regiões (E2): capturar_cinzas.tscn.
-	["mares", "Mares_Velamar2"],
+	# As Marés têm cena própria desde a E4: capturar_mares.tscn.
 	["rocha", "Rocha_Prismolito1", -5.0],
 	["dunas", "Dunas_Miralume1"],
 ]
@@ -133,7 +133,7 @@ func _clima() -> void:
 		_momento(p, {})
 		await _olhar_de(Vector2(0, 3), Vector3(10, 30, -268))
 		await _foto("mundo-v3-clima-01-clareira-%s.png" % p)
-	var climas := [[&"limpo", &"rocha", "Rocha_Craguil1"], [&"chuva", &"mares", "Mares_Velamar2"],
+	var climas := [[&"limpo", &"rocha", "Rocha_Craguil1"],
 		[&"nevoa", &"bosque", "Bosque_Fumarel"], [&"vento", &"dunas", "Dunas_Miralume1"]]
 	for k: Array in climas:
 		_momento(&"dia", {k[1]: k[0]})

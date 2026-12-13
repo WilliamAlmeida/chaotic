@@ -40,19 +40,15 @@ func _criatura(nome: String) -> Criatura:
 func test_cada_segredo_tem_bloqueio_de_tipo_diferente_e_medidas_validas() -> void:
 	var aj := AjustesTravessia.padrao()
 	var tipos: Array[StringName] = []
-	# A névoa da fenda foi com as Cinzas para a cena própria delas (cinzas_cena_test).
-	for nome: String in ["AguaFunda", "VentoRuina", "VaoAndaime", "PocoAndaime"]:
+	# A névoa da fenda e a água funda da ilhota foram com as Cinzas e as Marés para as cenas próprias delas
+	# (cinzas_cena_test, mares_cena_test).
+	for nome: String in ["VentoRuina", "VaoAndaime", "PocoAndaime"]:
 		var b := _bloqueio(nome)
 		assert_object(b).override_failure_message(nome).is_not_null()
 		assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, aj)).override_failure_message(nome).is_true()
 		tipos.append(b.dados.id)
-	assert_int(tipos.size()).is_equal(4)
-	# A ilhota: só a ponte cruza (investir não alcança).
-	var gap: float = _t.pontos_segredos["gap_ilhota"]
-	assert_float(gap).is_greater(aj.investir_distancia)
-	assert_float(gap).is_less_equal(aj.ponte_comprimento)
-	# Ilhota e plataformas acima do que o salto alto sobe.
-	assert_float(SegredosTeralume.ILHOTA_ALTURA).is_greater(aj.saltar_alto_altura)
+	assert_int(tipos.size()).is_equal(3)
+	# Plataformas acima do que o salto alto sobe.
 	assert_float(SegredosTeralume.ANDAIME_ALTURA).is_greater(aj.saltar_alto_altura)
 	assert_float(SegredosTeralume.MIRANTE_ALTURA).is_greater(aj.saltar_alto_altura)
 	assert_float(SegredosTeralume.VAO_LARGURA).is_less_equal(aj.investir_vao)
@@ -74,16 +70,6 @@ func test_poco_cheio_ergue_a_plataforma_ao_alcance_do_mirante() -> void:
 	var topo_mirante: float = (_t.pontos_segredos["marco_jardim"] as Vector3).y
 	assert_float(topo_mirante - topo_plataforma).is_between(0.3, AjustesTravessia.padrao().escalada_sem_eco - 0.15)
 	assert_bool(Jogo.estado.bloqueios_abertos.has(SegredosTeralume.ID_POCO)).is_true()
-
-
-func test_ancias_nascem_no_lugar_e_contam_como_auge() -> void:
-	var abissarca := _criatura("Mares_Abissarca_Ancia")
-	assert_bool(abissarca.ancia).is_true()
-	# A da ilhota nasce em cima dela, não no fundo da lagoa.
-	assert_float(abissarca.global_position.y).is_greater((_t.pontos_segredos["ilhota"] as Vector3).y - 0.5)
-	assert_str(String(abissarca.estado_momento())).is_equal(String(RegrasCriatura.AUGE))
-	# A Abissarca comum continua seguindo o relógio.
-	assert_bool(_criatura("Mares_Abissarca").ancia).is_false()
 
 
 func test_marco_da_a_carta_uma_vez() -> void:

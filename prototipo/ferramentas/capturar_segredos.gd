@@ -52,10 +52,7 @@ func _rodar() -> void:
 	await _olhar_de(de, Vector3(mesa.x, t.topo_mesa(), mesa.y), -0.05)
 	await _foto("segredo-1-mirante.png")
 
-	# 2) Costa: píer e ilhota com a Abissarca anciã.
-	var ilhota: Vector3 = p["ilhota"]
-	await _olhar_de(Vector2(ilhota.x + 9.0, ilhota.z + 22.0), ilhota, -0.25)
-	await _foto("segredo-2-ilhota.png")
+	# 2) A ilhota foi com a Costa das Marés para a cena própria delas (E4): capturar_mares.tscn grava mares-ilhota.webp.
 
 	# 3) A fenda da fumaça foi com as Encostas de Cinza para a cena própria delas (plano de regiões, E2):
 	#    capturar_cinzas.tscn grava cinzas-fenda.webp.

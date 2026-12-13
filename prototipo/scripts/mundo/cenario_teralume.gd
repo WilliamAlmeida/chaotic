@@ -198,6 +198,8 @@ func _ready() -> void:
 	else:
 		_montar_marcos_regiao()
 	_montar_lava(_geo.lava())
+	if not teralume:
+		_montar_agua_regiao(_geo.agua())
 	for c: Dictionary in CAMADAS:
 		_montar_camada(c)
 	if teralume:
@@ -255,12 +257,7 @@ func _montar_marcos() -> void:
 				Color(0, 0, 0), p, 0.9, -ang, 2.0)
 		pedra.position.y = altura(p.x, p.z) - 0.3
 		_cilindro(_obstaculos, Vector3(p.x, altura(p.x, p.z), p.z), 0.6, 3.0)
-	# Farol numa ilhota além do recife (Sul).
-	var ilha := _prop(marcos, "IlhaFarol", "ilha", Color(0.62, 0.6, 0.55), Color(0.42, 0.6, 0.38), Color(0.3, 0.52, 0.3),
-			Vector3(18, MapaTeralume.MAR_NIVEL - 2.2, 214), 0.75, 0.0, 2.0, false, 0.4, true)
-	ilha.scale = Vector3(0.75, 0.6, 0.75)
-	_prop(marcos, "Farol", "farol", Color(0.95, 0.95, 0.92), Color(0.85, 0.25, 0.22), Color(0.45, 0.45, 0.48),
-			Vector3(18, MapaTeralume.MAR_NIVEL + 0.4, 214), 1.3, 0.4, 3.0, false, 0.4, true)
+	# O farol da Costa foi com as Marés para a cena própria delas (plano de regiões, E4).
 	# Espigão de cristal violeta, atrás da Colmeia (Oeste).
 	var cor_a := Color(0.42, 0.28, 0.66)
 	var cor_b := Color(0.72, 0.52, 0.95)
@@ -323,23 +320,34 @@ func _montar_agua() -> void:
 	var r_lago := MapaTeralume.LAGO_RAIO + 2.0
 	_agua(agua, "Lago", MapaTeralume.LAGO_NIVEL, Rect2(l.x - r_lago, l.y - r_lago, 2.0 * r_lago, 2.0 * r_lago), 0.0,
 			Color(0.36, 0.66, 0.56), Color(0.06, 0.27, 0.3), 1.4)
-	# Lagoa e mar da Costa: a malha segue o chão até o recife; dali para fora, mar aberto até o horizonte.
-	_agua(agua, "Mar", MapaTeralume.MAR_NIVEL, Rect2(-200.0, 60.0, 400.0, 160.0), RAIO_MAR_ABERTO,
-			Color(0.3, 0.7, 0.72), Color(0.06, 0.28, 0.52), 3.5)
-	var aberto := MeshInstance3D.new()
-	aberto.name = "MarAberto"
-	aberto.mesh = _malha_setor(RAIO_MAR_ABERTO, 900.0, MapaTeralume.MAR_ANGULO_INICIO, MapaTeralume.MAR_ANGULO_FIM, 40, 8, 8.0,
-			50.0)
-	aberto.position.y = MapaTeralume.MAR_NIVEL
-	aberto.material_override = _material_agua(Color(0.22, 0.64, 0.68), Color(0.06, 0.28, 0.52), 2.0)
-	aberto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	agua.add_child(aberto)
-	# Poças de maré (a primeira é a funda do Abissarca).
-	for i: int in MapaTeralume.POCAS.size():
-		var p: Vector4 = MapaTeralume.POCAS[i]
-		var nivel := _menor_altura_em_volta(p.x, p.y, p.z + 0.8) - 0.22
+	# O mar e as poças da Costa foram com as Marés para a cena própria delas (plano de regiões, E4).
+
+
+## Água de uma cena de região (GeografiaRegiao.agua()): lagoa e mar perto (a malha segue o chão até a borda), mar
+## aberto até o horizonte e as poças de maré (a primeira é a funda do Abissarca).
+func _montar_agua_regiao(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	var agua := _liquidos()
+	var nivel: float = d["nivel"]
+	_agua(agua, "Mar", nivel, d["area"], 0.0, Color(0.3, 0.7, 0.72), Color(0.06, 0.28, 0.52), 3.5)
+	var z0: float = d.get("mar_aberto_z", 0.0)
+	if z0 > 0.0:
+		var aberto := MeshInstance3D.new()
+		aberto.name = "MarAberto"
+		var plano := PlaneMesh.new()
+		plano.size = Vector2(1600.0, 900.0)
+		aberto.mesh = plano
+		aberto.position = Vector3(0.0, nivel, z0 + 450.0)
+		aberto.material_override = _material_agua(Color(0.22, 0.64, 0.68), Color(0.06, 0.28, 0.52), 2.0)
+		aberto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		agua.add_child(aberto)
+	var pocas: Array = d.get("pocas", [])
+	for i: int in pocas.size():
+		var p: Vector4 = pocas[i]
+		var nivel_poca := _menor_altura_em_volta(p.x, p.y, p.z + 0.8) - 0.22
 		var lado := p.z + 2.5
-		_agua(agua, "Poca%d" % i, nivel, Rect2(p.x - lado, p.y - lado, 2.0 * lado, 2.0 * lado), 0.0,
+		_agua(agua, "Poca%d" % i, nivel_poca, Rect2(p.x - lado, p.y - lado, 2.0 * lado, 2.0 * lado), 0.0,
 				Color(0.24, 0.64, 0.7), Color(0.04, 0.2, 0.36) if i == 0 else Color(0.1, 0.38, 0.52), 1.8)
 
 
@@ -557,6 +565,15 @@ func _montar_camada(c: Dictionary) -> void:
 		var raio := sqrt(lerpf(faixa_r[0] * faixa_r[0], faixa_r[1] * faixa_r[1], g.randf()))
 		var x := cos(ang) * raio
 		var z := sin(ang) * raio
+		if not _e_teralume():
+			# Cena de região: sorteia no quadrado dela; a faixa de raio da camada vale no "raio" do perfil
+			# (GeografiaRegiao.r_virtual), para os enfeites caírem no mesmo trecho do perfil de Teralume.
+			var meio := _geo.lado() * 0.5
+			x = g.randf_range(-meio, meio)
+			z = g.randf_range(-meio, meio)
+			var rv := _geo.r_virtual(x, z)
+			if rv < float(faixa_r[0]) or rv > float(faixa_r[1]):
+				continue
 		var escala := g.randf_range(esc[0], esc[1])
 		var giro := g.randf() * TAU
 		var alt := g.randf_range(alto[0], alto[1])
@@ -780,13 +797,21 @@ func _sombra_em(x: float, z: float) -> Color:
 	return _sombra(MapaTeralume.regiao_em(x, z)["id"])
 
 
-## Marcos de uma cena de região: o vulcão das Encostas atrás da serra do Norte (visto de toda a região das Cinzas).
+## Marcos de uma cena de região: o vulcão das Encostas atrás da serra do Norte (Cinzas); o farol numa ilha além do
+## recife (Marés).
 func _montar_marcos_regiao() -> void:
-	if _geo.id() != &"cinzas":
-		return
 	var marcos := Node3D.new()
 	marcos.name = "Marcos"
 	add_child(marcos)
+	if _geo.id() == &"mares":
+		var ilha := _prop(marcos, "IlhaFarol", "ilha", Color(0.62, 0.6, 0.55), Color(0.42, 0.6, 0.38), Color(0.3, 0.52, 0.3),
+				Vector3(18, MapaTeralume.MAR_NIVEL - 2.2, 190), 0.75, 0.0, 2.0, false, 0.4, true)
+		ilha.scale = Vector3(0.75, 0.6, 0.75)
+		_prop(marcos, "Farol", "farol", Color(0.95, 0.95, 0.92), Color(0.85, 0.25, 0.22), Color(0.45, 0.45, 0.48),
+				Vector3(18, MapaTeralume.MAR_NIVEL + 0.4, 190), 1.3, 0.4, 3.0, false, 0.4, true)
+		return
+	if _geo.id() != &"cinzas":
+		return
 	var vulcao := _prop(marcos, "Vulcao", "vulcao", Color(0.15, 0.09, 0.1), Color(0.27, 0.15, 0.13), Color(1, 0.42, 0.1),
 			Vector3(18, -8, -235), 1.9, 0.4, 1.4, false, 0.4, true)
 	vulcao.scale = Vector3(1.9, 2.3, 1.9)

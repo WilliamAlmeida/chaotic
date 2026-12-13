@@ -20,6 +20,8 @@ static func de(id: StringName) -> GeografiaRegiao:
 			return GeografiaTeralume.new()
 		&"cinzas":
 			return GeografiaCinzas.new()
+		&"mares":
+			return GeografiaMares.new()
 	push_error("GeografiaRegiao: geografia desconhecida '%s'; usando Teralume." % id)
 	return GeografiaTeralume.new()
 
@@ -107,6 +109,17 @@ func topo_estrutura(_x: float, _z: float, _altura: Callable) -> float:
 ## atan2(z, x) em volta do centro), "nivel", "pocas": Array[Vector3] (x, z, raio)}.
 func lava() -> Dictionary:
 	return {}
+
+
+## Água da cena ({} = nenhuma): {"nivel", "area": Rect2 (lagoa e mar perto), "mar_aberto_z" (daqui para o Sul, mar
+## até o horizonte), "pocas": Array[Vector4] (x, z, raio, profundidade)}.
+func agua() -> Dictionary:
+	return {}
+
+
+## "Raio" do mundo de Teralume a que o ponto corresponde (as camadas de enfeites foram calibradas por ele).
+func r_virtual(x: float, z: float) -> float:
+	return Vector2(x, z).length()
 
 
 ## Meio lado (m) da área jogável quadrada (0 = a cena usa outro limite, como o anel de Teralume).

@@ -77,8 +77,13 @@ func test_nos_ficam_cada_um_na_sua_regiao() -> void:
 
 
 func test_relevo_jogavel_e_suave_entre_a_clareira_e_os_nos() -> void:
+	# Os Nós e as passagens para as regiões com cena própria (o fundo do desfiladeiro e da enseada).
+	var alvos: Array[Vector3] = []
 	for id: StringName in MapaTeralume.NOS:
-		var alvo: Vector3 = MapaTeralume.NOS[id]
+		alvos.append(MapaTeralume.NOS[id])
+	for p: Vector2 in [MapaTeralume.PASSAGEM_CINZAS, MapaTeralume.PASSAGEM_MARES]:
+		alvos.append(Vector3(p.x, 0.0, p.y))
+	for alvo: Vector3 in alvos:
 		var antes := MapaTeralume.altura(0, 0)
 		for k: int in range(1, 61):
 			var p := Vector2(alvo.x, alvo.z) * (k / 60.0)

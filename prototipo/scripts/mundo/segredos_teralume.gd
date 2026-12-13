@@ -26,7 +26,10 @@ const VENTO := preload("res://dados/bloqueios/corrente_vento.tres")
 const VAO := preload("res://dados/bloqueios/vao.tres")
 const POCO := preload("res://dados/bloqueios/poco_seco.tres")
 
-const ID_ILHOTA: StringName = &"teralume:ilhota_mares"
+## A ilhota foi com a Costa das Marés para a cena própria delas (plano de regiões, E4): o id mudou com ela.
+const ID_ILHOTA: StringName = &"mares:ilhota_mares"
+## Id antigo da ilhota (saves de antes de 2026-12-13; Jogo._sanear troca pelo novo).
+const ID_ILHOTA_ANTIGO: StringName = &"teralume:ilhota_mares"
 ## A fenda saiu de Teralume para a cena própria das Encostas de Cinza (plano de regiões, E2): o id mudou com ela.
 const ID_FENDA: StringName = &"cinzas:fenda_fumaca"
 ## Id antigo da fenda (saves de antes de 2026-12-13; Jogo._sanear troca pelo novo).
@@ -73,6 +76,9 @@ var _t: TravessiaTeralume
 var _g := RandomNumberGenerator.new()
 ## Entrada da fenda nesta cena (a constante FENDA é a posição antiga, em Teralume; a cena das Cinzas passa a dela).
 var _fenda_em := FENDA
+## Ilhota e píer nesta cena (as constantes são as posições antigas, em Teralume; a cena das Marés passa as dela).
+var _ilhota_em := ILHOTA
+var _pier_em := PIER
 
 
 func _init(t: TravessiaTeralume) -> void:
@@ -83,7 +89,6 @@ func _init(t: TravessiaTeralume) -> void:
 ## Áreas (x, z, raio) onde o CenarioTeralume não planta enfeites.
 static func areas() -> Array[Vector3]:
 	return [
-		Vector3(ILHOTA.x, (ILHOTA.y + PIER.y) * 0.5, 12.0),
 		Vector3(RUINA.x + COMODO, RUINA.y + COMODO * 0.5, 13.0),
 		Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0),
 	]
@@ -96,11 +101,9 @@ static func ocupa(x: float, z: float, raio: float) -> bool:
 	return false
 
 
-## Topo da estrutura em (x, z) onde criaturas e pontos de rotina ficam em cima dela (a ilhota da Abissarca anciã),
-## ou NAN fora dela. `altura` é a função do chão (x, z) -> y.
-static func topo_estrutura(x: float, z: float, altura: Callable) -> float:
-	if Vector2(x, z).distance_to(ILHOTA) <= ILHOTA_RAIO:
-		return float(altura.call(ILHOTA.x, ILHOTA.y)) + ILHOTA_ALTURA + ILHOTA_DEGRAU
+## Topo de estrutura em Teralume onde criaturas ficam em cima: nenhuma desde que a ilhota foi para as Marés (E4;
+## GeografiaMares.topo_estrutura). `altura` é a função do chão (x, z) -> y.
+static func topo_estrutura(_x: float, _z: float, _altura: Callable) -> float:
 	return NAN
 
 
@@ -108,7 +111,6 @@ static func topo_estrutura(x: float, z: float, altura: Callable) -> float:
 ## para a cena das Cinzas (montar_fenda).
 func montar() -> Dictionary:
 	var r := {}
-	r.merge(_ilhota())
 	r.merge(_ruina())
 	r.merge(_andaime())
 	return r
@@ -289,21 +291,30 @@ func _alto_local(c: Vector2, raio: float) -> float:
 
 # --- Costa: Ilhota -----------------------------------------------------------------------------------------------
 
+## Monta só a ilhota com o píer, nas posições dadas (cena da Costa das Marés).
+func montar_ilhota(ilhota: Vector2, pier: Vector2) -> Dictionary:
+	_ilhota_em = ilhota
+	_pier_em = pier
+	return _ilhota()
+
+
 func _ilhota() -> Dictionary:
-	var fundo := _t.altura(ILHOTA.x, ILHOTA.y)
+	var ilhota := _ilhota_em
+	var pier := _pier_em
+	var fundo := _t.altura(ilhota.x, ilhota.y)
 	var topo := fundo + ILHOTA_ALTURA
 	var topo_ilhota := topo + ILHOTA_DEGRAU
-	_cilindro("Ilhota", ILHOTA, fundo - 1.5, topo_ilhota, ILHOTA_RAIO, COR_ROCHA_COSTA, 12)
-	var chao_pier := _t.altura(PIER.x, PIER.y)
-	_cilindro("Pier", PIER, minf(chao_pier, fundo) - 1.5, topo, PIER_RAIO, COR_ROCHA_COSTA, 9)
+	_cilindro("Ilhota", ilhota, fundo - 1.5, topo_ilhota, ILHOTA_RAIO, COR_ROCHA_COSTA, 12)
+	var chao_pier := _t.altura(pier.x, pier.y)
+	_cilindro("Pier", pier, minf(chao_pier, fundo) - 1.5, topo, PIER_RAIO, COR_ROCHA_COSTA, 9)
 	# Rampa do lado de terra (Sul), subindo até o topo do píer.
-	_rampa("RampaPier", PIER + Vector2(0.0, 13.0), PIER + Vector2(0.0, PIER_RAIO - 0.3), topo, 2.2, COR_ROCHA_COSTA)
+	_rampa("RampaPier", pier + Vector2(0.0, 13.0), pier + Vector2(0.0, PIER_RAIO - 0.3), topo, 2.2, COR_ROCHA_COSTA)
 	# A água funda: marca na beira do píer voltada para a ilhota (não bloqueia; a ponte é o caminho).
-	var beira := PIER + Vector2(0.0, -PIER_RAIO + 0.4)
-	var gap := (PIER.y - PIER_RAIO) - (ILHOTA.y + ILHOTA_RAIO)
+	var beira := pier + Vector2(0.0, -PIER_RAIO + 0.4)
+	var gap := (pier.y - PIER_RAIO) - (ilhota.y + ILHOTA_RAIO)
 	_bloqueio("AguaFunda", ID_ILHOTA, AGUA_FUNDA, Vector3(beira.x, topo, beira.y), PI, Vector3(2.6, 0.4, 1.0),
 			false, gap)
-	return {"ilhota": Vector3(ILHOTA.x, topo_ilhota, ILHOTA.y), "pier": Vector3(PIER.x, topo, PIER.y),
+	return {"ilhota": Vector3(ilhota.x, topo_ilhota, ilhota.y), "pier": Vector3(pier.x, topo, pier.y),
 		"gap_ilhota": gap}
 
 

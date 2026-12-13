@@ -164,66 +164,6 @@ func test_salto_alto_no_ar_nao_sai_e_nao_soma_com_o_pulo() -> void:
 	assert_float(maximo - chao).is_less(AjustesExploracao.new().altura_pulo + 0.3)
 
 
-func test_avanco_do_pier_nao_alcanca_a_ilhota() -> void:
-	# Arrange: na beira do píer, olhando para a ilhota.
-	_equipar(ECO_AVANCO)
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
-	await _quadros(6)
-	# Act: avanço reto para o centro da ilhota.
-	_mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(120)
-	# Assert: não está em cima da ilhota (caiu na lagoa ou ficou no píer).
-	var p := _mundo.explorador.global_position
-	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("chegou na ilhota: %s" % p).is_false()
-
-
-func test_pular_e_avancar_no_ar_nao_alcanca_a_ilhota() -> void:
-	_equipar(ECO_AVANCO)
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
-	await _quadros(6)
-	_mundo.explorador.pulo_pedido = true
-	await _quadros(18)
-	var r := _mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(120)
-	var p := _mundo.explorador.global_position
-	assert_str(String(r)).is_equal(String(Ecos.PRECISA_CHAO))
-	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("chegou na ilhota: %s" % p).is_false()
-
-
-func test_a_ponte_leva_do_pier_a_ilhota_com_um_pulo_no_fim() -> void:
-	# Arrange
-	_equipar(ECO_PONTE)
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
-	await _quadros(6)
-	# Act: a ponte até a ilhota; anda pela ponte e, quando o degrau da ilhota para o explorador, pula.
-	var r := _mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(3)
-	_mundo.explorador.direcao = Vector2(0, -1)
-	var antes := _mundo.explorador.global_position
-	for i in 300:
-		await get_tree().physics_frame
-		var agora := _mundo.explorador.global_position
-		if i > 20 and _mundo.explorador.is_on_floor() and Vector2(agora.x - antes.x, agora.z - antes.z).length() < 0.01:
-			_mundo.explorador.pulo_pedido = true
-		antes = agora
-	_mundo.explorador.direcao = Vector2.ZERO
-	await _quadros(30)
-	# Assert: a ponte saiu e o explorador está em cima da ilhota.
-	assert_str(String(r)).is_equal(String(Ecos.USADO))
-	var p := _mundo.explorador.global_position
-	assert_float(p.y).override_failure_message("não subiu: %s" % p).is_greater(ilhota.y - 0.3)
-	assert_float(Vector2(p.x, p.z).distance_to(Vector2(ilhota.x, ilhota.z))).is_less(SegredosTeralume.ILHOTA_RAIO)
-
-
 func test_pulo_correndo_nao_cruza_o_vao_do_andaime() -> void:
 	# Arrange: no meio do patamar, olhando para a plataforma.
 	var patamar: Vector3 = _t.pontos_segredos["patamar"]
@@ -257,34 +197,6 @@ func test_avanco_cruza_o_vao_do_andaime() -> void:
 	await _quadros(90)
 	var p := _mundo.explorador.global_position
 	assert_float(p.y).override_failure_message("não cruzou: %s" % p).is_greater(plataforma.y - 0.3)
-
-
-func test_ancia_nao_se_marca_do_pier_e_se_marca_de_perto() -> void:
-	# Arrange: a Abissarca anciã parada na ilhota; o explorador na beira do píer, olhando para ela.
-	var c := _mundo.get_node(^"Criaturas/Mares_Abissarca_Ancia") as Criatura
-	var scan := _mundo.scan
-	scan.usar_entrada = false
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(c.global_position.x, c.global_position.z))
-	await _quadros(6)
-	# Act: mira e segura Escanear por 2 s.
-	for i in 120:
-		scan.passo(PASSO, true, true)
-		await get_tree().physics_frame
-	# Assert: não marcou, e o visor pede para chegar mais perto.
-	assert_object(scan.marcada).is_null()
-	assert_object(scan.ancia_longe).is_same(c)
-	# De perto (em cima da ilhota, a 3 m), marca.
-	var perto := Vector2(c.global_position.x, c.global_position.z) + Vector2(0.0, 3.0)
-	_posicionar(Vector3(perto.x, c.global_position.y + 0.1, perto.y), Vector2(c.global_position.x, c.global_position.z))
-	await _quadros(6)
-	for i in 120:
-		scan.passo(PASSO, true, true)
-		await get_tree().physics_frame
-	assert_object(scan.marcada).is_same(c)
-	scan.zerar()
-	scan.usar_entrada = true
 
 
 func test_eco_dispara_projetil_do_aparelho_e_acende_o_selo_no_ponto() -> void:

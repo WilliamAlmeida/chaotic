@@ -42,17 +42,9 @@ func regiao_em(x: float, z: float) -> Dictionary:
 func superficie_em(x: float, z: float, h: float) -> StringName:
 	if Vector2(x, z).distance_to(MapaTeralume.LAGO) < MapaTeralume.LAGO_RAIO and h < MapaTeralume.LAGO_NIVEL - 0.05:
 		return &"agua"
-	for p: Vector4 in MapaTeralume.POCAS:
-		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + 0.4:
-			return &"agua"
-	var w := MapaTeralume.pesos(x, z)
-	if w[2] > 0.3 and h < MapaTeralume.MAR_NIVEL - 0.05:
-		return &"agua"
 	match StringName(MapaTeralume.regiao_em(x, z)["id"]):
 		MapaTeralume.BOSQUE:
 			return &"grama"
-		MapaTeralume.MARES:
-			return &"pedra" if Vector2(x, z).length() > 141.0 else &"areia"
 		MapaTeralume.DUNAS:
 			return &"areia"
 	return &"pedra"
@@ -65,7 +57,8 @@ func em_liquido(x: float, z: float, folga := 0.0) -> bool:
 func ocupado(x: float, z: float, raio: float) -> bool:
 	# Grota Velha e segredos; e o desfiladeiro da passagem para as Cinzas.
 	return TravessiaTeralume.ocupa(x, z, raio) \
-			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_CINZAS) < 10.0 + raio
+			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_CINZAS) < 10.0 + raio \
+			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_MARES) < 10.0 + raio
 
 
 func topo_estrutura(x: float, z: float, altura_fn: Callable) -> float:

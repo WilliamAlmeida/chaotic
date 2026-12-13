@@ -35,13 +35,8 @@ const RAIO_LIMITE := 166.0
 const LAGO := Vector2(18.0, 30.0)
 const LAGO_RAIO := 13.0
 const LAGO_NIVEL := -0.55
-## Nível do mar da Costa (lagoa e mar aberto) e o arco do mar (graus).
+## Nível do mar (o shader do chão usa; a Costa das Marés tem cena própria desde a E4: GeografiaMares).
 const MAR_NIVEL := -1.25
-const MAR_ANGULO_INICIO := 22.0
-const MAR_ANGULO_FIM := 158.0
-## Poças de maré da Costa: (x, z, raio, profundidade). A primeira é a poça funda do Abissarca.
-const POCAS: Array[Vector4] = [Vector4(30.0, 104.0, 7.5, 2.4), Vector4(-22.0, 96.0, 4.0, 1.1),
-	Vector4(-44.0, 112.0, 3.5, 1.0), Vector4(8.0, 90.0, 3.2, 0.9), Vector4(52.0, 96.0, 3.0, 0.9)]
 ## Setor das Encostas de Cinza (Norte): desde o plano de regiões (E2, 2026-12-13) as Cinzas têm cena própria
 ## (GeografiaCinzas); aqui o setor é uma serra íngreme com um desfiladeiro no meio, onde fica a passagem.
 ## Raio onde a serra começa a subir, quanto sobe por metro e o fim do desfiladeiro.
@@ -51,6 +46,8 @@ const DESFILADEIRO_LARGURA := 6.0
 const DESFILADEIRO_FIM := 90.0
 ## Passagem para as Cinzas, no fundo do desfiladeiro (x, z).
 const PASSAGEM_CINZAS := Vector2(0.0, -80.0)
+## Passagem para a Costa das Marés, no fundo da enseada do setor Sul (x, z); o setor Sul é costão desde a E4.
+const PASSAGEM_MARES := Vector2(0.0, 80.0)
 ## Cânion da Colmeia: começa em CANION_INICIO (x), termina em CANION_FIM; meia largura do fundo.
 const CANION_INICIO := -82.0
 const CANION_FIM := -154.0
@@ -59,7 +56,6 @@ const CANION_LARGURA := 6.5
 ## Ponto de cada Nó (x, z) e para onde o portal olha (graus de yaw).
 const NOS := {
 	&"central": Vector3(0.0, 0.0, 9.0),
-	&"mares": Vector3(-8.0, 0.0, 100.0),
 	&"rocha": Vector3(-90.0, 0.0, 21.0),
 	&"dunas": Vector3(100.0, 0.0, -6.0),
 }
@@ -146,14 +142,9 @@ static func eixo_canion(x: float) -> float:
 	return 7.0 * sin((x - CANION_INICIO) / 21.0)
 
 
-## true se o ponto está dentro de um líquido (lago, poça, mar): o cenário não planta nada aí.
+## true se o ponto está dentro de um líquido (o lago do Bosque): o cenário não planta nada aí.
 static func em_liquido(x: float, z: float, folga := 0.0) -> bool:
-	if Vector2(x, z).distance_to(LAGO) < LAGO_RAIO * 0.62 + folga:
-		return true
-	for p: Vector4 in POCAS:
-		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + folga:
-			return true
-	return altura(x, z) < MAR_NIVEL + 0.15 and pesos(x, z)[2] > 0.3
+	return Vector2(x, z).distance_to(LAGO) < LAGO_RAIO * 0.62 + folga
 
 
 # --- Relevo de cada região ------------------------------------------------------------------------
@@ -170,25 +161,24 @@ static func _h_bosque(x: float, z: float, r: float) -> float:
 ## sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO (íngreme demais para andar ou pular por cima); o
 ## desfiladeiro, de chão baixo, corta a serra no eixo Norte até DESFILADEIRO_FIM.
 static func _h_cinzas(x: float, z: float, r: float) -> float:
+	return _serra(x, z, r, -1.0)
+
+
+## Costão do setor Sul com a enseada que leva à passagem para a Costa das Marés (cena própria desde a E4): a mesma
+## serra do Norte, com o vale no eixo Sul.
+static func _h_mares(x: float, z: float, r: float) -> float:
+	return _serra(x, z, r, 1.0)
+
+
+## Serra que sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO, com um vale de chão baixo no eixo Z do lado
+## `sinal` (-1 = Norte, +1 = Sul) até DESFILADEIRO_FIM.
+static func _serra(x: float, z: float, r: float, sinal: float) -> float:
 	var subida := maxf(0.0, r - SERRA_INICIO) * SERRA_SUBIDA
 	var serra := minf(subida, 46.0) + _ruido(&"serra", 3, 1.0 / 30.0, 3).get_noise_2d(x, z) * 4.0 * smoothstep(0.0, 8.0, subida)
 	var h := 0.4 + serra
 	var vale := (1.0 - smoothstep(DESFILADEIRO_LARGURA, DESFILADEIRO_LARGURA + 4.0, absf(x))) \
-			* (1.0 - smoothstep(DESFILADEIRO_FIM - 6.0, DESFILADEIRO_FIM, r)) * (1.0 if z < 0.0 else 0.0)
+			* (1.0 - smoothstep(DESFILADEIRO_FIM - 6.0, DESFILADEIRO_FIM, r)) * (1.0 if z * sinal > 0.0 else 0.0)
 	return lerpf(h, 0.4 + _ruido(&"basalto", 2, 1.0 / 16.0, 2).get_noise_2d(x, z) * 0.3, vale)
-
-
-static func _h_mares(x: float, z: float, r: float) -> float:
-	var h := -1.6 * smoothstep(70.0, 135.0, r) - 0.65 * smoothstep(124.0, 140.0, r)
-	h += _ruido(&"praia", 4, 1.0 / 14.0, 2).get_noise_2d(x, z) * 0.28 * (1.0 - smoothstep(110.0, 125.0, r))
-	# Recife: sobe depois da lagoa, faz um platô de pedra e cai no mar aberto.
-	var recife := smoothstep(141.0, 151.0, r)
-	h += recife * (3.9 + _ruido(&"recife", 5, 1.0 / 11.0, 2).get_noise_2d(x, z) * 0.9)
-	h -= 10.0 * smoothstep(168.0, 182.0, r)
-	for p: Vector4 in POCAS:
-		var d := Vector2(x, z).distance_to(Vector2(p.x, p.y))
-		h -= p.w * (1.0 - smoothstep(p.z * 0.45, p.z + 1.2, d))
-	return h
 
 
 static func _h_rocha(x: float, z: float, r: float) -> float:

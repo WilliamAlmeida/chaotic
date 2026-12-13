@@ -15,11 +15,11 @@ import os
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SAIDA = os.path.join(RAIZ, "cenas", "mundo", "teralume.tscn")
 SAIDA_CINZAS = os.path.join(RAIZ, "cenas", "mundo", "cinzas.tscn")
+SAIDA_MARES = os.path.join(RAIZ, "cenas", "mundo", "mares.tscn")
 
 # Nós: id, nome, (x, z). A frente do portal olha para fora do centro (a do central olha para o Norte).
 NOS = [
     ("central", "Portal da Clareira", (0.0, 9.0)),
-    ("mares", "Portal das Marés", (-8.0, 100.0)),
     ("rocha", "Portal da Rocha", (-90.0, 21.0)),
     ("dunas", "Portal das Dunas", (100.0, -6.0)),
 ]
@@ -36,12 +36,6 @@ CRIATURAS = [
     ("Bosque_Fumarel", "fumarel", [(12, -15), (20, -8), (7, -24), (16, -26)]),
     ("Bosque_Craguil", "craguil", [(-17, -5), (-25, 4), (-11, -14), (-20, -12)]),
     ("Bosque_Velamar", "velamar", [(16, 28), (22, 33), (12, 34), (20, 24)]),
-    # Costa das Marés.
-    ("Mares_Velamar1", "velamar", [(-30, 122), (-18, 128), (-40, 130)]),
-    ("Mares_Velamar2", "velamar", [(40, 126), (28, 132), (50, 120)]),
-    ("Mares_Abissarca", "abissarca", [(30, 104), (27, 100), (34, 107)]),
-    ("Mares_Nacarim1", "nacarim", [(-60, 92), (-68, 102), (-52, 104)]),
-    ("Mares_Nacarim2", "nacarim", [(64, 84), (70, 96), (56, 92)]),
     # Colmeia de Rocha (o Talhuno no fundo do cânion).
     ("Rocha_Craguil1", "craguil", [(-80, -30), (-92, -40), (-72, -44)]),
     ("Rocha_Craguil2", "craguil", [(-110, 46), (-120, 36), (-100, 58)]),
@@ -57,20 +51,37 @@ CRIATURAS = [
     ("Dunas_Aerisca1", "aerisca", [(96, 30), (108, 18), (88, 40)]),
     ("Dunas_Aerisca2", "aerisca", [(126, -18), (136, -30), (118, -6)]),
     # Anciãs dos segredos (design/conteudo/mundo-de-teralume.md, "Segredos"; SegredosTeralume): no fim da lista para
-    # não mudar a semente das outras. A da ilhota fica no topo dela; o Braseonte ancião foi com a Fenda para as Cinzas.
-    ("Mares_Abissarca_Ancia", "abissarca", [(-78, 112.5), (-76, 114), (-80, 111)], True),
+    # não mudar a semente das outras. As duas (Braseonte e Abissarca) foram com as regiões delas para as cenas próprias.
 ]
 
 # Passagens: id, destino, chegada no destino, nome mostrado, (x, z), yaw (a frente +Z local aponta para dentro).
-PASSAGENS = [("norte_cinzas", "cinzas", "sul_bosque", "as Encostas de Cinza", (0.0, -80.0), 0.0)]
+PASSAGENS = [("norte_cinzas", "cinzas", "sul_bosque", "as Encostas de Cinza", (0.0, -80.0), 0.0),
+             ("sul_mares", "mares", "norte_bosque", "a Costa das Marés", (0.0, 80.0), math.pi)]
 
 # --- Encostas de Cinza (cena própria; GeografiaCinzas) ------------------------------------------------------------
-NOS_CINZAS = [("cinzas", "Portal das Cinzas", (16.0, 86.0))]
+NOS_CINZAS = [("cinzas", "Portal das Cinzas", (16.0, 86.0), math.pi)]
 # Só a anciã é fixa; as outras criaturas vêm da tabela de aparições (dados/regioes/cinzas_aparicoes.tres).
 CRIATURAS_CINZAS = [
     ("Cinzas_Braseonte_Ancio", "braseonte", [(0, -104), (2.5, -101), (-2.5, -106)], True),
 ]
 PASSAGENS_CINZAS = [("sul_bosque", "teralume", "norte_cinzas", "o Bosque Sussurrante", (0.0, 112.0), math.pi)]
+# --- Costa das Marés (cena própria; GeografiaMares) -------------------------------------------------------------
+NOS_MARES = [("mares", "Portal das Marés", (16.0, -88.0), 0.0)]
+CRIATURAS_MARES = [
+    ("Mares_Abissarca_Ancia", "abissarca", [(-60, 44), (-58, 45.5), (-62, 42.5)], True),
+]
+PASSAGENS_MARES = [("norte_bosque", "teralume", "sul_mares", "o Bosque Sussurrante", (0.0, -112.0), 0.0)]
+APARICOES_MARES = [
+    ("P1", (-40, -40), [(-50, -48), (-30, -30)]),
+    ("P2", (35, -30), [(45, -38), (26, -22)]),
+    ("P3", (-10, -15), [(-20, -22), (0, -8)]),
+    ("P4", (60, -10), [(70, -18), (52, -4)]),
+    ("P5", (30, 70), [(36, 76), (24, 64)]),
+    ("P6", (-25, 75), [(-34, 82), (-16, 68)]),
+    ("P7", (10, 84), [(18, 88), (2, 80)]),
+    ("P8", (-80, -5), [(-88, 4), (-72, -12)]),
+]
+
 # Pontos de aparição: nome, (x, z) e os pontos de rotina em volta (o próprio ponto entra como o primeiro).
 APARICOES_CINZAS = [
     ("P1", (-60, -40), [(-70, -48), (-52, -30)]),
@@ -102,6 +113,8 @@ def main():
     gerar(SAIDA, "Teralume", "teralume", NOS, CRIATURAS, PASSAGENS)
     gerar(SAIDA_CINZAS, "Cinzas", "cinzas", NOS_CINZAS, CRIATURAS_CINZAS, PASSAGENS_CINZAS, geografia="cinzas",
           modo_travessia="cinzas", aparicoes=("res://dados/regioes/cinzas_aparicoes.tres", APARICOES_CINZAS))
+    gerar(SAIDA_MARES, "Mares", "mares", NOS_MARES, CRIATURAS_MARES, PASSAGENS_MARES, geografia="mares",
+          modo_travessia="mares", aparicoes=("res://dados/regioes/mares_aparicoes.tres", APARICOES_MARES))
 
 
 def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", modo_travessia="", aparicoes=None):
@@ -161,8 +174,10 @@ def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", 
     L += terreno + [""]
     L += ['[node name="Enfeites" type="Node3D" parent="Cenario"]', 'script = ExtResource("sc_cenario")', ""]
     L += ['[node name="Nos" type="Node3D" parent="Cenario"]', ""]
-    for ident, nome, (x, z) in nos:
-        if ident == "central" or geografia:
+    for ident, nome, (x, z), *giro in nos:
+        if giro:
+            yaw = giro[0]
+        elif ident == "central":
             yaw = math.pi
         else:
             d = math.hypot(x, z)

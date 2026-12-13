@@ -10,7 +10,6 @@ const PASSO := 1.0 / 60.0
 ## Quantidades do documento: região -> {espécie: quantidade}.
 const QUANTIDADES := {
 	&"bosque": {&"fumarel": 1, &"craguil": 1, &"velamar": 1},
-	&"mares": {&"velamar": 2, &"abissarca": 1, &"nacarim": 2},
 	&"rocha": {&"craguil": 2, &"talhuno": 1, &"prismolito": 2},
 	&"dunas": {&"sirocal": 2, &"dunamonte": 1, &"miralume": 2, &"aerisca": 2},
 }
@@ -59,7 +58,7 @@ func _mapa() -> RID:
 func test_mundo_carrega_rapido_com_os_nos_e_as_chegadas() -> void:
 	# Limite de carregamento de fluxo-de-cenas.md (3 s), medido aqui em headless.
 	assert_int(_ms_carga).is_less(3000)
-	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"mares", &"rocha", &"dunas"])
+	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"rocha", &"dunas"])
 	for id: StringName in _mundo.nos:
 		assert_object(_mundo.spawns.get_node_or_null(NodePath(String(id)))).is_not_null()
 	assert_object(_mundo.spawns.get_node_or_null(^"Inicio")).is_not_null()
@@ -97,9 +96,10 @@ func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
 			esperado["%s:%s" % [regiao, especie]] = QUANTIDADES[regiao][especie]
 			especies[especie] = true
 	assert_dict(contagem).is_equal(esperado)
-	# Cindravil, Braseonte, Pirocanto e Cinzalar (e o Braseonte ancião) vivem na cena própria das Cinzas (E2).
-	assert_int(especies.size()).is_equal(11)
-	assert_int(ancias).is_equal(1)
+	# Cindravil, Braseonte, Pirocanto e Cinzalar vivem na cena das Cinzas (E2); Abissarca e Nacarim, na das Marés
+	# (E4); as anciãs foram com as regiões delas.
+	assert_int(especies.size()).is_equal(9)
+	assert_int(ancias).is_equal(0)
 
 
 func test_cada_criatura_nasce_sobre_a_malha_de_navegacao() -> void:
@@ -301,13 +301,11 @@ func test_escolha_do_no_mostra_tres_opcoes_e_descansar_vira_o_periodo() -> void:
 
 func test_ganchos_do_som_superficie_grupos_e_sinal_de_regiao() -> void:
 	assert_bool(_mundo.is_in_group(&"mundo_superficie")).is_true()
-	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(4)
+	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(3)
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, 0)))).is_equal("grama")
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, -110)))).is_equal("pedra")
 	assert_str(String(_mundo.superficie_em(Vector3(110, 0, 0)))).is_equal("areia")
-	assert_str(String(_mundo.superficie_em(Vector3(-8, 0, 92)))).is_equal("areia")
 	assert_str(String(_mundo.superficie_em(Vector3(MapaTeralume.LAGO.x, 0, MapaTeralume.LAGO.y)))).is_equal("agua")
-	assert_str(String(_mundo.superficie_em(Vector3(0, 0, 132)))).is_equal("agua")
 	var recebidos: Array = []
 	var ouvir := func(b: BiomaDados) -> void: recebidos.append(b.id)
 	_mundo.regiao_mudou.connect(ouvir)

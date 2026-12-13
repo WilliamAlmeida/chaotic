@@ -94,6 +94,32 @@ Itens originais:
   clima, "x de y espécies" e a pista de horário. Controle: D-pad/analógico, A viaja, B volta.
 
 ### E4. Migrar as outras regiões, uma por vez
+
+**Costa das Marés — feita em 2026-12-13**
+- `cenas/mundo/mares.tscn` com `GeografiaMares` (perfil da Costa de Teralume contado a partir da entrada Norte:
+  praia, lagoa, recife com poças, mar aberto e o farol), a ilhota da anciã com o píer, tabela
+  `dados/regioes/mares_aparicoes.tres` (as três espécies em todo período, mais à noite; de dia dormem).
+- Teralume: setor Sul virou costão com enseada e a passagem `sul_mares` ↔ `norte_bosque`; lago do Bosque mantido.
+- O cenário sorteia os enfeites no quadrado da região e filtra pelo perfil (`r_virtual`); a água de cada região vem
+  da geografia. Save: `teralume:ilhota_mares` → `mares:ilhota_mares`.
+- Testes: `mares_cena_test` (7) e `atalhos_mares_test` (4, vindos de Teralume). Evidência `mares-*.webp`,
+  `teralume-enseada.webp` (`ferramentas/capturar_mares.tscn`).
+
+**Proposta aprovada (2026-12-13): Costa das Marés**
+- Mapa (250 m; a borda Sul é o mar aberto, as outras são serra/costão):
+  - **Norte**: passagem para o Bosque e o Portal das Marés.
+  - **Centro**: praia larga com poças de maré.
+  - **Leste**: costão de pedra com a poça funda (Abissarca comum).
+  - **Oeste**: a ilhota da anciã Abissarca com o píer (segredo da água funda; só a ponte cruza).
+  - **Sul**: a lagoa protegida pelo recife e o mar aberto, com o farol numa ilha além do recife.
+- Espécies da região: Velamar (noite e amanhecer; chuva), Abissarca (noite; chuva e névoa), Nacarim (noite; névoa
+  e limpo). As três são da noite: de dia a costa ficaria quase vazia.
+- **Decidido (2026-12-13): (a)** de dia elas continuam lá, dormindo (regra de sono). Espécies diurnas novas da costa
+  entram depois, quando o William criar mais criaturas.
+- Teralume: o setor Sul vira costão com uma enseada estreita onde fica a passagem; criaturas, Nó e ilhota saem.
+- Save: `teralume:ilhota_mares` → `mares:ilhota_mares`; a anciã mantém o nome.
+
+
 - Marés, Dunas, Rocha e por fim o Bosque. A cena única de Teralume deixa de existir; "Teralume" fica sendo o
   mundo e o mapa.
 
