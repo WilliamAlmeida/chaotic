@@ -307,18 +307,20 @@ static func _fluxo(no: Node3D, cor: Color, malha_: StringName, tam: float, qtd: 
 # =====================================================================
 
 ## Impacto de área ou salto em `pos` (no chão), com o raio do golpe. `direcao`: de quem lançou para o ponto.
-static func impacto(pai: Node, pos: Vector3, raio: float, vis: VisualPoder, cor: Color, direcao := Vector3.ZERO) -> void:
+## `chao_y`: altura do chão do impacto (0 na arena; no mundo, a do terreno, senão o efeito sai debaixo da terra).
+static func impacto(pai: Node, pos: Vector3, raio: float, vis: VisualPoder, cor: Color, direcao := Vector3.ZERO,
+		chao_y := 0.0) -> void:
 	if not _pronto(pai):
 		return
 	var c1: Color = vis.cor1(cor)
 	var c2: Color = vis.cor2(cor)
-	var chao := Vector3(pos.x, 0.0, pos.z)
+	var chao := Vector3(pos.x, chao_y, pos.z)
 	var r := P.raiz(pai, chao, 3.2, "Impacto")
 	_sombra(r, raio, c1)
 	var orc: int = VisualPoder.MAX_PARTICULAS
 	orc -= _peca(r, vis.impacto, raio, c1, c2, direcao, vis, true)
 	_camadas(r, raio, c1, c2, vis, orc)
-	P.marca(pai, chao, raio * 0.95, vis.marca_chao, c1, c2, vis.duracao_marca)
+	P.marca(pai, chao, raio * 0.95, vis.marca_chao, c1, c2, vis.duracao_marca, chao_y)
 	if vis.tremor_impacto > 0.0:
 		sacudir(pai, vis.tremor_impacto)
 
@@ -1387,16 +1389,16 @@ static func mundo_executar(pai: Node, ator: Node3D, poder: PoderDados, mira: Vec
 				maxf(origem.distance_to(mira), 4.0))
 		"area":
 			var centro: Vector3 = mira if poder.area_lancada() else origem
-			impacto(pai, centro, poder.raio(), vis, cor, rumo)
+			impacto(pai, centro, poder.raio(), vis, cor, rumo, centro.y)
 		"investida":
 			var pv := ProjetilVisual.new()
 			pai.add_child(pv)
 			pv.global_position = origem + Vector3(0, 0.1, 0)
 			pv.iniciar_investida(vis, cor, rumo, maxf(origem.distance_to(mira), 3.0))
 		"salto":
-			impacto(pai, mira, poder.raio(), vis, cor, rumo)
+			impacto(pai, mira, poder.raio(), vis, cor, rumo, mira.y)
 		_:
-			impacto(pai, origem, 1.5, vis, cor, rumo)
+			impacto(pai, origem, 1.5, vis, cor, rumo, origem.y)
 
 
 static func _cor_poder(poder: PoderDados) -> Color:

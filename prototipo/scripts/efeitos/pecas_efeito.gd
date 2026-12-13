@@ -109,12 +109,13 @@ static func esmaecer(no: Node, mat: ShaderMaterial, duracao: float, atraso := 0.
 		.set_delay(atraso)
 
 
-## Desenho no chão (círculo de raio `raio`) com a vida dada; esmaece no último terço.
+## Desenho no chão (círculo de raio `raio`) com a vida dada; esmaece no último terço. `chao_y`: altura do chão
+## (0 na arena; no mundo, a do terreno no ponto).
 static func marca(pai: Node, pos: Vector3, raio: float, estilo: StringName, cor: Color, borda: Color,
-		vida: float) -> void:
+		vida: float, chao_y := 0.0) -> void:
 	if estilo == &"nenhuma" or estilo == &"" or vida <= 0.0:
 		return
-	var r := raiz(pai, Vector3(pos.x, 0.035, pos.z), vida, "Marca")
+	var r := raiz(pai, Vector3(pos.x, chao_y + 0.035, pos.z), vida, "Marca")
 	var mat := mat_chao(cor, borda, estilo, 0, true)
 	mat.set_shader_parameter("semente", fmod(absf(pos.x * 3.1 + pos.z * 1.7), 10.0))
 	malha_em(r, malha(&"plano"), mat, Vector3.ZERO, Vector3(raio, 1.0, raio))

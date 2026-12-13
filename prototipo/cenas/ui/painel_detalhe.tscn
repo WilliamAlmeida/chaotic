@@ -47,7 +47,7 @@ text_overrun_behavior = 3
 
 [node name="Nome" type="Label" parent="Conteudo/Cabecalho/Titulos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(200, 56)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)

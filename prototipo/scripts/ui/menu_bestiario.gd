@@ -16,6 +16,7 @@ var _botoes: Array[Button] = []
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_montar()
@@ -70,10 +71,13 @@ func _montar() -> void:
 	_coluna.add_theme_constant_override(&"separation", 8)
 	caixa.add_child(_coluna)
 	var titulo := Label.new()
-	titulo.text = "TREINO  ·  [A] usar   [B] fechar"
+	titulo.text = "TREINO"
 	titulo.add_theme_font_size_override(&"font_size", 20)
 	titulo.add_theme_color_override(&"font_color", Tema.OURO_CLARO)
 	_coluna.add_child(titulo)
+	var dicas := BarraGlifos.criar([[&"confirmar", "usar"], [&"voltar", "fechar"]], 24.0, 17)
+	dicas.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_coluna.add_child(dicas)
 
 
 func _adicionar(texto: String, acao: Callable) -> void:
@@ -82,6 +86,9 @@ func _adicionar(texto: String, acao: Callable) -> void:
 	b.focus_mode = Control.FOCUS_ALL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 44)
+	# Nome longo termina em "…" em vez de alargar o painel para fora da tela.
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.clip_text = true
 	b.add_theme_font_size_override(&"font_size", 20)
 	b.add_theme_stylebox_override(&"normal", Tema.caixa(Color(Tema.PAINEL, 0.95), Color(Tema.MEDIO, 1.0), 1, 8))
 	b.add_theme_stylebox_override(&"hover", Tema.caixa(Color(Tema.MEDIO, 0.95), Tema.OURO, 2, 8))
@@ -90,3 +97,9 @@ func _adicionar(texto: String, acao: Callable) -> void:
 	b.pressed.connect(acao)
 	_coluna.add_child(b)
 	_botoes.append(b)
+
+
+## Foco no primeiro botão (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	if not _botoes.is_empty():
+		_botoes[0].grab_focus()

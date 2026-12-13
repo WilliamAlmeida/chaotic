@@ -140,6 +140,7 @@ theme_override_font_sizes/font_size = 30
 [node name="RolagemOpcoes" type="ScrollContainer" parent="Palco/Corpo/PaginaOpcoes"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="GradeOpcoes" type="GridContainer" parent="Palco/Corpo/PaginaOpcoes/RolagemOpcoes"]
@@ -371,6 +372,7 @@ offset_left = 620.0
 offset_top = 652.0
 offset_right = 1236.0
 offset_bottom = 880.0
+grow_vertical = 0
 mouse_filter = 2
 alignment = 2
 theme_override_constants/separation = 12
@@ -416,3 +418,11 @@ offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("14_rolagem")
 rolagem = NodePath("../Corpo/PainelDeck/Deck/RolagemColecao")
+
+[node name="IndicadorOpcoes" type="Control" parent="Palco" node_paths=PackedStringArray("rolagem")]
+layout_mode = 0
+offset_right = 6.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("14_rolagem")
+rolagem = NodePath("../Corpo/PaginaOpcoes/RolagemOpcoes")

@@ -11,10 +11,15 @@ const ESTADOS_TEXTO := {&"ferida": "Ferida", &"normal": "Normal", &"auge": "Auge
 
 var _cartas: Array[ScanDados] = []
 var _indice := 0
+## Dicas de botão embaixo do Fechar (BarraGlifos): A faz o que o Fechar/Próxima diz; B fecha tudo.
+var _dicas: BarraGlifos
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	%Fechar.pressed.connect(avancar)
+	_dicas = BarraGlifos.criar([[&"confirmar", %Fechar.text], [&"voltar", "Fechar tudo"]])
+	%Fechar.get_parent().add_child(_dicas)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -59,3 +64,10 @@ func _exibir() -> void:
 		s.agilidade, s.forca, s.mente, s.animo, s.energia]
 	%Contador.text = "Carta %d de %d  •  já está no seu Acervo" % [_indice + 1, _cartas.size()]
 	%Fechar.text = "Próxima" if _indice + 1 < _cartas.size() else "Fechar"
+	if _dicas != null:
+		(_dicas.get_child(1) as Label).text = %Fechar.text
+
+
+## Foco no Fechar/Próxima (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	%Fechar.grab_focus()

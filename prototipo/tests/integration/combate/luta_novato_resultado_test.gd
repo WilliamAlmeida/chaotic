@@ -131,6 +131,7 @@ func test_tela_de_resultado_mostra_local_ganho_e_foca_revanche() -> void:
 	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal("VITÓRIA!")
 	var recompensa := tela.get_node(^"%Recompensa") as Label
 	assert_bool(recompensa.visible).is_true()
+	assert_bool(tela.recompensa_aparece()).is_true()
 	assert_str(recompensa.text).contains(npc.local.nome)
 	var revanche := tela.get_node(^"%Revanche") as Button
 	assert_bool(revanche.has_focus()).is_true()
@@ -150,7 +151,27 @@ func test_derrota_sem_carta_nova_na_tela() -> void:
 	r.vitoria_jogador = false
 	tela.mostrar(r)
 	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal("DERROTA")
-	assert_bool((tela.get_node(^"%Recompensa") as Label).visible).is_false()
+	# A área da recompensa guarda o lugar (layout estável), mas não aparece.
+	assert_bool(tela.recompensa_aparece()).is_false()
+
+
+func test_vitoria_e_derrota_tem_titulo_e_botoes_no_mesmo_lugar() -> void:
+	# Layout estável (playtest de 2026-12-13): antes, o título e os botões mudavam de altura conforme a recompensa.
+	var npc := Dados.npcs_em_ordem()[0]
+	var posicoes: Array[Vector2] = []
+	for vitoria: bool in [true, false]:
+		var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
+		add_child(tela)
+		auto_free(tela)
+		var r := ResultadoLuta.new()
+		r.vitoria_jogador = vitoria
+		r.rounds = "2-1" if vitoria else "0-2"
+		r.local_ganho = npc.local if vitoria else null
+		tela.mostrar(r)
+		await get_tree().create_timer(TelaResultado.DURACAO_ENTRADA + 0.2).timeout
+		posicoes.append(Vector2((tela.get_node(^"%Titulo") as Control).global_position.y,
+				(tela.get_node(^"%Revanche") as Control).global_position.y))
+	assert_vector(posicoes[1]).is_equal_approx(posicoes[0], Vector2(1, 1))
 
 
 func test_simulacao_melhor_de_3_sem_cantico() -> void:

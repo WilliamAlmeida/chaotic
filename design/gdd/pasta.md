@@ -140,8 +140,9 @@ própria**; ele as aplica. (Formulas fica sem conteúdo novo de propósito.)
 - **If o Cenário for "sorteado"**: o sorteio só acontece na transição Preparação → luta (`fluxo-de-cenas.md`); o Acervo
   mostra "?" no candidato do jogador e, na Preparação, o Cenário do oponente como o outro candidato (R7).
 - **If o jogador escolher o Santuário**: o ícone de traço nunca acende para ele, porque ele não declara traços (R14).
-- **If o jogador tiver várias cartas da mesma espécie**: a coluna Criatura mostra cada uma separada (estado e traços
-  no rótulo), ordenadas da mais forte para a mais fraca.
+- **If o jogador tiver várias cartas da mesma espécie**: a etapa Criatura mostra cada uma separada (estado e traços
+  no rótulo), ordenadas da mais forte para a mais fraca. Duas cartas iguais (mesma espécie, estado e atributos) não
+  existem: o scan repetido não entra e um save antigo perde as cópias ao carregar (2026-12-13).
 
 ## Dependencies
 

@@ -3,7 +3,8 @@ extends Control
 ## Camada de Resultado (fluxo-de-cenas R6, R9; ADR-0004): vitória ou derrota, placar de rounds (uma estrela por
 ## rodada vencida), a duração, a fala do NPC num balão com o retrato do monstro dele (fora do treino), a carta de
 ## Local ganha na 1ª vitória sobre o NPC, o próximo adversário destravado na escada (ia-de-duelista.md, regra 12),
-## Revanche e Voltar ao Salão. Funciona só com o controle (foco; B = Voltar ao Salão).
+## Revanche e Voltar ao Salão. Funciona só com o controle: A = Revanche e B = Voltar ao Salão direto (o A também é
+## o pulo da luta e era consumido antes de chegar ao botão; playtest 2026-12-13), com os glifos nos botões.
 
 signal revanche_pedida
 signal voltar_pedido
@@ -16,6 +17,9 @@ const DURACAO_TITULO := 0.5
 const ESCALA_TITULO_INICIAL := 1.35
 const AMPLITUDE_PULSO := 0.025
 const VELOCIDADE_PULSO := 2.4
+## Segundos depois de abrir em que A e B do controle são ignorados: o A apertado no fim da luta não dispara a
+## Revanche sem querer.
+const CARENCIA_ENTRADA := 0.4
 
 var _vitoria := true
 var _cor_borda := Tema.OURO
@@ -34,6 +38,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	_revanche.pressed.connect(revanche_pedida.emit)
 	_voltar.pressed.connect(voltar_pedido.emit)
 	_cabecalho.draw.connect(_desenhar_cabecalho)
@@ -45,13 +50,31 @@ func _ready() -> void:
 	%Imagem.texture = %Retrato3D.get_texture()
 	_titulo.resized.connect(func() -> void: _titulo.pivot_offset = _titulo.size / 2.0)
 	_aplicar_cores()
-	_recompensa.visible = false
-	%Recompensas.visible = false
-	%Fala.visible = false
+	_reservar(%Recompensas, false)
+	_reservar(%Fala, false)
 	%Retrato3D.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	%Placar.visible = false
 	_entrar()
 	_revanche.grab_focus.call_deferred()
+	GlifoBotao.no_botao(_revanche, &"confirmar")
+	GlifoBotao.no_botao(_voltar, &"voltar")
+
+
+## A do controle aperta o botão com o foco (ele começa na Revanche) e B volta ao Salão, antes de qualquer outro nó
+## ler o botão (o A também é o pulo da luta). Nos primeiros CARENCIA_ENTRADA s, os dois são ignorados.
+func _input(event: InputEvent) -> void:
+	var botao := event as InputEventJoypadButton
+	if botao == null or not botao.pressed or not is_visible_in_tree():
+		return
+	if botao.button_index != JOY_BUTTON_A and botao.button_index != JOY_BUTTON_B:
+		return
+	get_viewport().set_input_as_handled()
+	if _t < CARENCIA_ENTRADA:
+		return
+	if botao.button_index == JOY_BUTTON_B or get_viewport().gui_get_focus_owner() == _voltar:
+		voltar_pedido.emit()
+	else:
+		revanche_pedida.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,14 +110,26 @@ func mostrar(resultado: ResultadoLuta) -> void:
 	if tem_local:
 		_recompensa.text = resultado.local_ganho.nome
 		(%CartaLocal as CartaVisual).definir("local", resultado.local_ganho)
-	_recompensa.visible = tem_local
-	%CartaGanha.visible = tem_local
+	_reservar(%CartaGanha, tem_local)
 	var seguinte: NpcDados = null
 	if resultado.primeira_vitoria and npc != null:
 		seguinte = EscadaNpcs.npc_seguinte(npc, Dados.npcs_em_ordem())
 	_montar_novo_adversario(seguinte)
-	%Recompensas.visible = tem_local or seguinte != null
+	_reservar(%Recompensas, tem_local or seguinte != null)
 	_revanche.grab_focus()
+
+
+## true se a carta de Cenário ganha aparece (a área fica sempre no lugar; sem carta, ela tem alfa 0).
+func recompensa_aparece() -> bool:
+	return %Recompensas.modulate.a > 0.0 and %CartaGanha.modulate.a > 0.0
+
+
+## Layout estável (guia de interface): a parte fica sempre no lugar e só aparece (alfa) quando tem o que mostrar.
+## Vitória e derrota, com e sem recompensa, têm o mesmo painel: o título e os botões não mudam de altura
+## (playtest de 2026-12-13).
+func _reservar(no: CanvasItem, mostrar: bool) -> void:
+	no.visible = true
+	no.modulate.a = 1.0 if mostrar else 0.0
 
 
 ## Painel desce de cima e aparece; o véu escurece.
@@ -136,14 +171,14 @@ func _mostrar_fala(npc: NpcDados) -> void:
 	var fala := ""
 	if npc != null:
 		fala = npc.fala_derrota if _vitoria else npc.fala_vitoria
-	%Fala.visible = fala != ""
+	_reservar(%Fala, fala != "")
 	if fala == "":
 		%Retrato3D.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	%NomeNpc.text = npc.nome
 	%TextoFala.text = "“%s”" % fala
 	_monstro_npc = Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
-	%MolduraRetrato.visible = _monstro_npc != null
+	_reservar(%MolduraRetrato, _monstro_npc != null)
 	if _monstro_npc != null:
 		%Retrato3D.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		%Retrato3D.definir(_monstro_npc)
@@ -156,7 +191,7 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	for filho in caixa.get_children():
 		caixa.remove_child(filho)
 		filho.queue_free()
-	caixa.visible = npc != null
+	_reservar(caixa, npc != null)
 	if npc == null:
 		return
 	caixa.add_theme_stylebox_override(&"panel", _caixa_com_margem(Color(0.12, 0.16, 0.22, 0.95), Tema.OURO, 2, 10, 18, 8))
@@ -294,3 +329,8 @@ static func _rotulo(texto: String, fonte: String, tamanho: int, cor: Color,
 	l.add_theme_color_override(&"font_color", cor)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## Foco na Revanche (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	_revanche.grab_focus()

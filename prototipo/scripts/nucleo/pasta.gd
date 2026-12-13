@@ -13,6 +13,39 @@ static func mesma_carta(a: ScanDados, b: ScanDados) -> bool:
 		and a.animo == b.animo and a.energia == b.energia
 
 
+## Carta repetida: mesma espécie, estado e números (o momento do scan e os traços não contam). Os atributos saem
+## só de espécie e estado, então escanear de novo no mesmo estado dá uma cópia exata (playtest 2026-12-13).
+static func carta_igual(a: ScanDados, b: ScanDados) -> bool:
+	if a == null or b == null:
+		return false
+	return a.especie_id == b.especie_id and a.estado == b.estado and a.agilidade == b.agilidade \
+		and a.forca == b.forca and a.mente == b.mente and a.animo == b.animo and a.energia == b.energia
+
+
+## A coleção já tem uma carta igual a `scan` (carta_igual)?
+static func colecao_tem_igual(colecao: Colecao, scan: ScanDados) -> bool:
+	for s in colecao.scans:
+		if carta_igual(s, scan):
+			return true
+	return false
+
+
+## Tira as cartas repetidas da coleção (fica a primeira de cada). Devolve quantas saíram.
+static func remover_repetidas(colecao: Colecao) -> int:
+	var ficam: Array[ScanDados] = []
+	for s in colecao.scans:
+		var repetida := false
+		for f in ficam:
+			if carta_igual(f, s):
+				repetida = true
+				break
+		if not repetida:
+			ficam.append(s)
+	var removidas := colecao.scans.size() - ficam.size()
+	colecao.scans = ficam
+	return removidas
+
+
 ## A carta está na coleção do jogador?
 static func colecao_tem(colecao: Colecao, scan: ScanDados) -> bool:
 	for s in colecao.scans:

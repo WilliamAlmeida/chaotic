@@ -9,6 +9,8 @@ extends Travessia
 ## - **Rocha do Atalho** (opcional): rocha rachada na boca do fundo; quebrar abre o atalho para o sudoeste (Craguil).
 ## - **Mirante da Grota** (opcional): borda alta de 3 m do rochedo; saltar_alto (Fumarel, Bote na Fumaça) ou erguer
 ##   (Talhuno, Colmeia: revisita) levam ao topo, com a vista dos cinco marcos.
+## Cada boca tem um arco de pedra por cima do bloqueio, até o topo dos paredões: o salto alto não passa por cima
+## (regra 10a, playtest de 2026-12-13).
 ## Sem beco sem saída (regra 8): quem entra pela boca aberta sai por ela; do mirante se desce pulando (3 m, sem dano).
 ## Os paredões e os bloqueios fechados entram na malha de navegação assada (grupo navegacao_fonte da cena); cada
 ## bloqueio liga os dois lados por um NavigationLink3D quando abre.
@@ -31,6 +33,9 @@ const MURO_ESPESSURA := 1.8
 ## Largura de cada boca (m, no arco) e a direção dela vista do centro (graus de atan2(z, x)): a da entrada olha para a
 ## Clareira da Rede; a do fundo, para o lado oposto.
 const BOCA_LARGURA := 3.6
+## Altura livre de cada boca (m): o bloqueio fechado a enche até aqui e um arco de pedra a fecha por cima, até o topo
+## dos paredões (o salto alto não passa por cima; travessia-e-bloqueios.md, "Alturas e vãos mínimos").
+const BOCA_ALTURA := 3.2
 const ANG_ENTRADA := -47.1
 const ANG_FUNDO := 132.9
 ## Rochedo do mirante: direção e distância do centro, raio e altura da borda acima do chão do lado da subida (m).
@@ -78,6 +83,8 @@ func _ready() -> void:
 	_montar_mesa()
 	_bloqueio_na_boca(ID_ESPINHEIRO, ESPINHEIRO, ANG_ENTRADA, 2.7)
 	_bloqueio_na_boca(ID_ROCHA, ROCHA, ANG_FUNDO, 2.5)
+	_arco_na_boca("ArcoEntrada", ANG_ENTRADA)
+	_arco_na_boca("ArcoFundo", ANG_FUNDO)
 	_borda_da_mesa()
 	_marco_mirante()
 	pontos_segredos = SegredosTeralume.new(self).montar()
@@ -169,6 +176,50 @@ func _montar_muros() -> void:
 			mm.position = Vector3(0, alto * 0.5 - 0.1, 0)
 			m.add_child(mm)
 			i += 1
+
+
+## Arco de pedra sobre a boca de ângulo `angulo` (graus): da altura livre da boca (BOCA_ALTURA) até o topo dos
+## paredões vizinhos, um pouco mais largo que a boca (encaixa nos paredões). Fica depois de o bloqueio abrir.
+func _arco_na_boca(nome: String, angulo: float) -> void:
+	var a := deg_to_rad(angulo)
+	var c := ponto_boca(angulo, GROTA_RAIO)
+	var chao := _faixa_chao(c, 1.0).x - 0.05
+	var base := chao + BOCA_ALTURA
+	var topo := _faixa_chao(c, BOCA_LARGURA).y + MURO_ALTURA + 0.4
+	var alto := topo - base
+	var corpo := StaticBody3D.new()
+	corpo.name = nome
+	corpo.collision_layer = Camadas.TERRENO
+	corpo.collision_mask = 0
+	corpo.position = Vector3(c.x, base + alto * 0.5, c.y)
+	corpo.rotation.y = -a - PI * 0.5
+	var tamanho := Vector3(BOCA_LARGURA + 1.8, alto, MURO_ESPESSURA + 0.5)
+	var forma := BoxShape3D.new()
+	forma.size = tamanho
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	corpo.add_child(cs)
+	# Visual: a laje do arco em duas fiadas, a de baixo mais escura e um pouco recuada (sombra da boca), e o musgo no
+	# topo, como nos paredões.
+	var baixo := minf(1.0, alto * 0.4)
+	var pecas := [[Vector3(tamanho.x, baixo, tamanho.z * 0.92), -alto * 0.5 + baixo * 0.5, COR_PEDRA_ESCURA],
+		[Vector3(tamanho.x + 0.3, alto - baixo, tamanho.z + 0.2), baixo * 0.5, COR_PEDRA]]
+	for p: Array in pecas:
+		var malha := BoxMesh.new()
+		malha.size = p[0]
+		malha.material = _material(p[2])
+		var m := MeshInstance3D.new()
+		m.mesh = malha
+		m.position.y = p[1]
+		corpo.add_child(m)
+	var musgo := BoxMesh.new()
+	musgo.size = Vector3(tamanho.x + 0.2, 0.35, tamanho.z + 0.3)
+	musgo.material = _material(COR_MUSGO)
+	var mm := MeshInstance3D.new()
+	mm.mesh = musgo
+	mm.position.y = alto * 0.5 - 0.1
+	corpo.add_child(mm)
+	add_child(corpo)
 
 
 # --- Rochedo do mirante -------------------------------------------------------------------------------------------
@@ -280,9 +331,10 @@ func _bloqueio_na_boca(id: StringName, dados: BloqueioDados, angulo: float, pont
 	b.name = String(id).get_slice(":", 1).to_pascal_case()
 	b.dados = dados
 	b.id_bloqueio = id
-	b.tamanho = Vector3(BOCA_LARGURA + 0.9, 2.7, MURO_ESPESSURA + 0.5)
+	b.tamanho = Vector3(BOCA_LARGURA + 0.9, BOCA_ALTURA, MURO_ESPESSURA + 0.5)
 	b.raio_mira = 2.4
-	b.altura_marca = 3.4
+	b.altura_marca = BOCA_ALTURA - 1.0
+	b.desvio_marca = Vector3(0.0, 0.0, -(b.tamanho.z * 0.5 + 0.45))
 	b.position = Vector3(c.x, chao, c.y)
 	b.rotation.y = -a - PI * 0.5
 	var inv := Transform3D(Basis(Vector3.UP, b.rotation.y), b.position).affine_inverse()

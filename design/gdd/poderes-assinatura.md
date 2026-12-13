@@ -62,8 +62,8 @@ passam a ser habilidades com origem numa espécie.
 
    | Efeito | O que permite |
    |---|---|
-   | investir | avançar até 6 m em linha reta, cruzando vãos de até 4 m |
-   | saltar_alto | alcançar bordas de até 4 m (a escalada normal vai até 1,8 m) |
+   | investir | avançar até 6 m em linha reta, cruzando vãos de até 5,5 m (só do chão firme) |
+   | saltar_alto | alcançar bordas de até 4 m (a escalada normal vai até 1,8 m; 1,2 m no protótipo) (só do chão firme) |
    | planar | descer devagar: quedas com planar não causam dano |
    | ponte | cria uma passarela temporária (8 s) sobre água funda, até 8 m |
    | nenhum | a habilidade não tem uso de movimento |
@@ -158,7 +158,7 @@ The **validade_deck** formula is defined as:
 
 The **alcance_movimento** values are defined as constants of the effect list:
 
-`investir: 6 m (vão até 4 m) · saltar_alto: borda até 4 m · ponte: até 8 m por 8 s · erguer: pilar de 2 m por 8 s · incendiar (luz): 20 s · soprar (névoa aberta): 30 s · alcance do eco: 12 m` (A3)
+`investir: 6 m (vão até 5,5 m) · saltar_alto: borda até 4 m · ponte: até 8 m por 8 s · erguer: pilar de 2 m por 8 s · incendiar (luz): 20 s · soprar (névoa aberta): 30 s · alcance do eco: 12 m` (A3)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -166,7 +166,8 @@ The **alcance_movimento** values are defined as constants of the effect list:
 | cada valor acima | float | ±50% do valor | data file | tuning por efeito (a Travessia usa esses números para desenhar obstáculos) |
 
 **Output Range:** como listado; a Travessia **não** pode criar obstáculos que exijam mais que esses valores.
-**Example:** um vão de 5 m só é atravessável com ponte (não com investir, que vai até 4 m).
+**Example:** um vão de 6 m só é atravessável com ponte (não com investir, que vai até 5,5 m). Investir e saltar_alto
+só saem com os pés no chão firme (`travessia-e-bloqueios.md`, regra 4; playtest de 2026-12-13).
 
 > **Lente de sistemas (lean, Section D):** limites conferidos. Mente 0 → fator 1 (recarga cheia); a recarga nunca é zero (mínimo 0,4 × 6 = 2,4 s). Deck com 0 cartas é impossível (mínimo 3, e o kit inicial garante 3). Laço positivo possível: uma criatura de Mente alta com habilidade inata de recarga baixa pode encadear a habilidade a cada ~2,5 s — o teto de 0,4 e a faixa de recarga_base ≥ 6 s limitam; vigiar no `/balance-check`.
 
@@ -208,6 +209,14 @@ The **alcance_movimento** values are defined as constants of the effect list:
 - O que pode reagir a um efeito leva a **marca dourada** de acionável (âncora "Anime legível") e, com o eco ativo, um brilho na cor do elemento do eco.
 - Habilidade inata na luta: um efeito de "carga" no corpo da criatura ao usar (aviso para o oponente, pilar *Leitura no Grande*).
 - Os ecos no mundo usam a mesma animação de arquétipo, com o visual "fantasmagórico" do scanner (projeção do Eco), para diferenciar da criatura real.
+  - **Disparo (playtest de 2026-12-13, direção "1 + 3", `docs/gui-conceito/eco-disparo-conceitos.jpg`):** o braço do
+    scanner sobe e dá um tranco; o aparelho do pulso dispara um projétil fantasma na cor do elemento (núcleo claro,
+    casca na cor, rastro de partículas), num arco leve, a 30 m/s. No ponto do eco acende um **selo de runas** no chão
+    (o raio do efeito) e o impacto da própria habilidade irrompe dele (o mesmo desenho da luta, no chão do mundo).
+    Salto alto, avanço e planar têm um impulso no pé do explorador. O som de lançamento e o de impacto são os da
+    habilidade. Eco que não sai (recarga, sem chão firme) solta uma faísca cinza no aparelho.
+  - **HUD:** a recarga, que é uma só, escurece todas as cartas e a roda; a carta e a roda mostram os dois usos
+    (terreno em cima, movimento menor embaixo).
 
 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:poderes-assinatura` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
@@ -259,7 +268,7 @@ The **alcance_movimento** values are defined as constants of the effect list:
 7. **GIVEN** 3 ecos equipados, **WHEN** o jogador segura LB, **THEN** o seletor radial abre, o tempo fica em 30% e soltar sobre um eco o torna ativo.
 8. **GIVEN** um eco usado no mundo, **WHEN** o jogador tenta usar de novo, **THEN** só funciona após 3 s.
 9. **GIVEN** um espinheiro marcado como inflamável, **WHEN** o explorador usa um eco com incendiar, **THEN** o espinheiro queima e a passagem abre em menos de 0,5 s de reação visual.
-10. **GIVEN** um vão de 4 m, **WHEN** o explorador usa um eco com investir na direção do vão, **THEN** ele cruza; com um vão de 5 m, não cruza.
+10. **GIVEN** um vão de 5,2 m, **WHEN** o explorador usa um eco com investir na direção do vão, do chão, **THEN** ele cruza; no ar, o eco não sai.
 11. **GIVEN** uma luta numa arena com capim, **WHEN** o lutador usa uma habilidade inata de Brasa com incendiar perto do capim, **THEN** o oponente sofre o dano do uso de combate e o capim pega fogo.
 12. **(interação) GIVEN** o Scan registra uma habilidade ao ver uma criatura usá-la, **WHEN** o jogador abre o Acervo, **THEN** a habilidade aparece disponível para o deck (se não for habilidade inata da criatura atual) e para os ecos.
 13. **(A3) GIVEN** um espinheiro inflamável, **WHEN** o explorador o queima com um eco, **THEN** a Provocação recebe exatamente 1 estímulo, com origem no espinheiro.

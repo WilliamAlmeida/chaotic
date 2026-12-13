@@ -70,6 +70,7 @@ var _local_em_foco: LocalDados
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	_aj = Dados.ajustes(&"fluxo") as AjustesFluxo
 	_monstros.assign(Dados.catalogo.monstros)
 	_poderes.assign(Dados.catalogo.poderes)
@@ -101,10 +102,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			abrir_etapa(&"")
 		else:
 			fechar_pedido.emit()
-	elif aba == ABA_LUTA and (event.is_action_pressed(&"interface_montagem_ant")
-			or event.is_action_pressed(&"interface_montagem_prox")):
+	elif event.is_action_pressed(&"interface_montagem_ant") or event.is_action_pressed(&"interface_montagem_prox"):
 		get_viewport().set_input_as_handled()
-		abrir_etapa(%EtapasTreino.vizinha(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1))
+		passar_pagina(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1)
+
+
+## LB/RB: uma fileira só de páginas, na ordem da tela: o resumo e as etapas da luta, e depois a aba "Criatura no
+## mundo" (auditoria de controle de 2026-12-13: na aba do mundo, LB/RB não faziam nada e só se chegava às abas
+## subindo com o D-pad). As pontas dão a volta.
+func passar_pagina(passo: int) -> void:
+	if aba == ABA_MUNDO:
+		mostrar_aba(ABA_LUTA)
+		abrir_etapa(&"")
+		if passo < 0:
+			abrir_etapa(%EtapasTreino.vizinha(-1))
+		return
+	var proxima: StringName = %EtapasTreino.vizinha(passo)
+	if (passo > 0 and proxima == &"") or (passo < 0 and etapa == &""):
+		mostrar_aba(ABA_MUNDO)
+		if is_inside_tree():
+			foco_inicial()
+		return
+	abrir_etapa(proxima)
 
 
 ## Abre a etapa `id` da luta de treino (&"" = o resumo) e põe o foco no primeiro item dela.
@@ -338,6 +357,13 @@ func _montar_resumo() -> void:
 		c[id].pressed.connect(abrir_etapa.bind(destino[id]))
 	c[&"voce"].cor = COR_VOCE
 	c[&"oponente"].cor = COR_OPONENTE
+	# Layout estável: na fileira de baixo, o nome fica na mesma altura nos quatro cartões (antes, cada um subia
+	# conforme o número de linhas e o alerta).
+	for id: StringName in [&"deck", &"inatas", &"comportamento", &"regras"]:
+		c[id].linhas_reservadas = 2
+		c[id].reservar_alerta = true
+	for id: StringName in [&"voce", &"arena", &"oponente"]:
+		c[id].linhas_reservadas = 1
 	# Foco: a faixa em cima, os quatro cartões embaixo, o rodapé por último.
 	var faixa: Array[Control] = [c[&"voce"], c[&"arena"], c[&"oponente"]]
 	var baixo: Array[Control] = [c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
@@ -390,7 +416,8 @@ func _atualizar_resumo() -> void:
 	var cartao_d: CartaoArte = c[&"deck"]
 	cartao_d.leque.assign(deck.slice(0, 6))
 	cartao_d.canto = "%d de %d" % [deck.size(), _aj.deck_treino_max]
-	cartao_d.definir("%d habilidades" % deck.size(), PackedStringArray([]), null, CartaoArte.Modo.LEQUE)
+	cartao_d.definir("%d %s" % [deck.size(), "habilidade" if deck.size() == 1 else "habilidades"], PackedStringArray([]),
+		null, CartaoArte.Modo.LEQUE)
 	cartao_d.alerta = "Mínimo %d habilidades" % _aj.deck_treino_min if deck.size() < _aj.deck_treino_min else ""
 	var nomes_comportamento: Array[Node] = %Comportamentos.get_children()
 	var comp := (nomes_comportamento[int(config.comportamento)] as Button).text
@@ -504,6 +531,8 @@ func _ligar_sinais() -> void:
 		config.camera_lenta = v
 		atualizar())
 	%Fechar.pressed.connect(fechar_pedido.emit)
+	# Na aba do mundo e no resumo, o B fecha a tela: o glifo dele fica dentro do Fechar.
+	GlifoBotao.no_botao(%Fechar, &"voltar")
 	%Entrar.pressed.connect(_ao_apertar_entrar)
 
 

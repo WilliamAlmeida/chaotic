@@ -280,7 +280,8 @@ func desafiar(npc: NpcDados = null) -> PreLuta:
 	pre.rng = Sorteio.gerador(Jogo.estado.semente_mundo + _lutas, &"pre_luta")
 	_lutas += 1
 	pre.carta_vista.connect(Jogo.marcar_vista)
-	pre.fechar_pedido.connect(_ao_fechar_pasta)
+	# Aberta por uma escolha na escada (npc dado): fechar volta para a escada, não para o Salão.
+	pre.fechar_pedido.connect(_ao_fechar_pre_luta.bind(npc != null))
 	pre.lutar_pedido.connect(_ao_lutar)
 	pre.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual(),
 		EstadoTelaPasta.Modo.PRE_LUTA, npc if npc != null else oponente()))
@@ -393,6 +394,14 @@ func _ao_escolher_adversario(npc: NpcDados) -> void:
 func _ao_fechar_pasta(montagem: Montagem) -> void:
 	Jogo.salvar_montagem(montagem)
 	fechar_camada()
+
+
+## Fechar a Pré-luta (B): guarda a montagem; se ela veio da escada, a escada abre de novo (auditoria de controle de
+## 2026-12-13: o B levava direto ao Salão).
+func _ao_fechar_pre_luta(montagem: Montagem, da_escada: bool) -> void:
+	_ao_fechar_pasta(montagem)
+	if da_escada:
+		abrir_escada()
 
 
 func _ao_lutar(config: ConfigPartida, montagem: Montagem) -> void:

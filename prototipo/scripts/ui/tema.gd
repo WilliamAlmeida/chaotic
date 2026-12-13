@@ -73,9 +73,22 @@ static func caixa(fundo: Color, borda: Color, largura := 2, raio := 10, brilho :
 ## Desenha texto com contorno (para ficar legível sobre arte).
 static func texto(ci: CanvasItem, f: Font, pos: Vector2, s: String, tamanho: int, cor: Color,
 		largura := -1.0, alinhamento := HORIZONTAL_ALIGNMENT_LEFT, contorno := 0, cor_contorno := Color(0, 0, 0, 0.85)) -> void:
+	# Com largura, o que não cabe termina em "…" (layout estável: nada de texto cortado no meio da palavra).
+	if largura > 0.0 and f != null:
+		s = reticencias(f, s, tamanho, largura)
 	if contorno > 0:
 		ci.draw_string_outline(f, pos, s, alinhamento, largura, tamanho, contorno, cor_contorno)
 	ci.draw_string(f, pos, s, alinhamento, largura, tamanho, cor)
+
+
+## `s` cortado com "…" para caber em `largura` px no `tamanho` (inteiro se já cabe).
+static func reticencias(f: Font, s: String, tamanho: int, largura: float) -> String:
+	if f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x <= largura:
+		return s
+	var corte := s
+	while corte.length() > 1 and f.get_string_size(corte + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > largura:
+		corte = corte.substr(0, corte.length() - 1)
+	return corte.strip_edges() + "…"
 
 
 ## Gradiente vertical num retângulo.

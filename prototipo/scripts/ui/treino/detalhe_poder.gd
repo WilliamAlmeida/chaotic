@@ -31,12 +31,12 @@ func mostrar(p: PoderDados, tecla := "", estado := "") -> void:
 	poder = p
 	_tecla = tecla
 	%Tecla.visible = tecla != ""
-	%Icone.visible = true
+	_aparecer(%Icone, true)
 	%Nome.text = p.nome
 	%Nome.add_theme_color_override(&"font_color", Tema.TEXTO)
 	%Estado.text = estado
 	%Numeros.text = EstiloTreino.texto_numeros(p)
-	%Numeros.visible = true
+	_aparecer(%Numeros, true)
 	var efeito := EstiloTreino.texto_efeito(p)
 	var dono: MonstroDados = Dados.monstro(p.origem)
 	if dono != null:
@@ -51,10 +51,10 @@ func limpar() -> void:
 	poder = null
 	_tecla = ""
 	%Tecla.visible = false
-	%Icone.visible = false
+	_aparecer(%Icone, false)
 	%Nome.text = ""
 	%Estado.text = ""
-	%Numeros.visible = false
+	_aparecer(%Numeros, false)
 	%Efeito.text = texto_vazio
 
 
@@ -66,3 +66,8 @@ func texto_efeito() -> String:
 ## Nome mostrado (testes).
 func nome() -> String:
 	return %Nome.text
+
+## Layout estável: a peça fica no lugar e só aparece (alfa) quando tem o que mostrar; o texto ao lado não anda.
+func _aparecer(no: CanvasItem, sim: bool) -> void:
+	no.visible = true
+	no.modulate.a = 1.0 if sim else 0.0

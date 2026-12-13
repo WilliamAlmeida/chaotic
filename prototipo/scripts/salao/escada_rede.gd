@@ -24,7 +24,12 @@ var _lista: VBoxContainer
 var _fala: Label
 
 
+## Linha que recebe o foco ao abrir (o adversário de agora).
+var _indice_foco := 0
+
+
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var veu := ColorRect.new()
 	veu.color = Color(0.03, 0.05, 0.08, 0.78)
@@ -48,9 +53,14 @@ func _ready() -> void:
 	col.add_child(_lista)
 	_fala = _rotulo("", "texto", 20, Tema.PERGAMINHO, HORIZONTAL_ALIGNMENT_CENTER)
 	_fala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_fala.custom_minimum_size = Vector2(840, 56)
+	# Layout estável: 3 linhas reservadas e no máximo 3 (com "…"); o painel centrado não muda de altura ao andar
+	# entre os NPCs.
+	_fala.custom_minimum_size = Vector2(840, 84)
+	_fala.max_lines_visible = 3
+	_fala.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_fala.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	col.add_child(_fala)
-	col.add_child(_rotulo("[A] Desafiar     [B] Voltar", "texto", 18, Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(BarraGlifos.criar([[&"confirmar", "Desafiar"], [&"voltar", "Voltar"]]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -71,7 +81,8 @@ func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDado
 		var b := _criar_linha(npc)
 		_lista.add_child(b)
 		_botoes.append(b)
-	var foco := _botoes[maxi(0, _ordem.find(atual))] if not _botoes.is_empty() else null
+	_indice_foco = maxi(0, _ordem.find(atual))
+	var foco := _botoes[_indice_foco] if not _botoes.is_empty() else null
 	if foco != null:
 		foco.grab_focus.call_deferred()
 		_mostrar_fala(_ordem[_botoes.find(foco)])
@@ -199,3 +210,9 @@ class IconeCadeado:
 		draw_line(Vector2(w * 0.78, h * 0.42), Vector2(w * 0.78, h * 0.5), cor, 3.0)
 		draw_rect(Rect2(w * 0.08, h * 0.5, w * 0.84, h * 0.48), cor)
 		draw_circle(Vector2(w * 0.5, h * 0.72), w * 0.08, Tema.CARVAO)
+
+
+## Foco na linha do adversário de agora (Fluxo.GRUPO_FOCO: o controle sem foco volta para cá).
+func foco_inicial() -> void:
+	if not _botoes.is_empty():
+		_botoes[clampi(_indice_foco, 0, _botoes.size() - 1)].grab_focus()

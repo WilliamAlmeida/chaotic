@@ -86,7 +86,9 @@ func mostrar(m: MonstroDados, scan: ScanDados, opcoes: Array[ScanDados], indice:
 	var estado: Array = ESTADOS.get(scan.estado, ESTADOS[&"normal"])
 	%Estado.text = str(estado[0])
 	%Estado.add_theme_color_override(&"font_color", estado[1])
-	%SeloNova.visible = nova
+	# Layout estável: o selo guarda o lugar (alfa), para o Estado ao lado não andar.
+	%SeloNova.visible = true
+	%SeloNova.modulate.a = 1.0 if nova else 0.0
 	for chave: String in _barras:
 		var bonus := 0
 		if equipamento != null:
@@ -95,16 +97,20 @@ func mostrar(m: MonstroDados, scan: ScanDados, opcoes: Array[ScanDados], indice:
 	var varias := opcoes.size() > 1
 	%SetaEsquerda.visible = varias
 	%SetaDireita.visible = varias
-	%Tira.visible = varias
+	# A tira de miniaturas saiu (playtest 2026-12-13): as setas e a grade de cartas ao lado já fazem a troca.
+	%Tira.visible = false
 	%Tira.definir(opcoes, indice, monstros)
 	_assinaturas.assign(m.poderes_assinatura.slice(0, 2))
+	# Layout estável: as duas linhas de habilidade inata ficam sempre (a vazia mostra "—"), e a Passiva tem altura
+	# fixa de 3 linhas, cheia ou não: trocar de criatura não sobe nem desce o resto do painel.
 	for i in _linhas_assinatura.size():
-		_linhas_assinatura[i].visible = i < _assinaturas.size()
+		_linhas_assinatura[i].visible = true
 		_linhas_assinatura[i].queue_redraw()
-	%SemAssinatura.visible = _assinaturas.is_empty()
+	%SemAssinatura.visible = false
 	var passiva := m.passiva_nome if m.passiva_nome != "" else "Passiva"
-	%Passiva.text = "[color=#ffe3a0][b]%s:[/b][/color] %s" % [passiva, m.passiva_descricao]
-	%Passiva.visible = m.passiva_descricao != ""
+	%Passiva.text = "[color=#ffe3a0][b]%s:[/b][/color] %s" % [passiva, m.passiva_descricao] \
+			if m.passiva_descricao != "" else ""
+	%Passiva.visible = true
 	%Palco.queue_redraw()
 	%Emblema.queue_redraw()
 	%Energia.queue_redraw()
@@ -222,6 +228,10 @@ func _desenhar_energia() -> void:
 
 func _desenhar_assinatura(indice: int) -> void:
 	if indice >= _assinaturas.size():
+		var vazia := _linhas_assinatura[indice]
+		var texto := "Esta espécie ainda não tem habilidade inata." if _assinaturas.is_empty() and indice == 0 else "—"
+		Tema.texto(vazia, Tema.fonte("texto"), Vector2(0, vazia.size.y / 2.0 + 7), texto, 21, EstiloPasta.COR_SECUNDARIA,
+			vazia.size.x)
 		return
 	var ci := _linhas_assinatura[indice]
 	var p := _assinaturas[indice]

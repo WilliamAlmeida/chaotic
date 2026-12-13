@@ -663,8 +663,13 @@ func _ao_botao_apertado(botao: BaseButton) -> void:
 
 
 func _ao_gui_botao(evento: InputEvent, botao: BaseButton) -> void:
+	if not botao.disabled:
+		return
 	var clique := evento as InputEventMouseButton
-	if clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT and botao.disabled:
+	if clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT:
+		tocar(&"ui_erro")
+	elif clique == null and evento.is_action_pressed(&"ui_accept") and not evento.is_echo():
+		# A (ou Enter) num botão desabilitado com o foco: o mesmo som de erro do clique.
 		tocar(&"ui_erro")
 
 

@@ -177,37 +177,6 @@ func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
 	assert_array(fechou).has_size(1)
 
 
-func test_pasta_tira_de_miniaturas_troca_a_carta_com_o_controle() -> void:
-	var tela := _abrir_pasta([_scan(0, 50), _scan(1, 55), _scan(2, 60)])
-	tela.abrir_etapa(&"criatura")
-	var monstro: DestaqueMonstro = tela.get_node("%Monstro")
-	var tira := monstro.tira()
-	assert_bool(tira.visible).is_true()
-	assert_int(tira.focus_mode).is_equal(Control.FOCUS_ALL)
-	# Monstro -> tira -> Formação, e de volta; à direita do painel, a grade das cartas de criatura.
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tira)
-	assert_object(tira.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%Pronto"))
-	assert_object(tira.find_valid_focus_neighbor(SIDE_TOP)).is_same(monstro)
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(tela.cartoes_opcao()[0])
-	tira.grab_focus()
-	var inicio := tela.estado.indice_monstro()
-	var alvo := 1 if inicio == 0 else inicio - 1
-	tira._gui_input(_acao(&"ui_right" if alvo > inicio else &"ui_left"))
-	assert_int(tela.estado.indice_monstro()).is_equal(alvo)
-	assert_int(tira.atual()).is_equal(alvo)
-	assert_object(_foco()).is_same(tira)
-	# A passa para a próxima, dando a volta.
-	tira._gui_input(_acao(&"ui_accept"))
-	assert_int(tela.estado.indice_monstro()).is_equal(wrapi(alvo + 1, 0, 3))
-	assert_object(_foco()).is_same(tira)
-	# Na ponta, esquerda não sai da tira nem troca a carta.
-	while tela.estado.indice_monstro() > 0:
-		tira._gui_input(_acao(&"ui_left"))
-	tira._gui_input(_acao(&"ui_left"))
-	assert_int(tela.estado.indice_monstro()).is_equal(0)
-	assert_object(_foco()).is_same(tira)
-
-
 func test_pasta_hub_abre_as_etapas_e_lb_rb_trocam() -> void:
 	var tela := _abrir_pasta([_scan(0, 50), _scan(1, 55)])
 	assert_str(String(tela.etapa)).is_equal("")
@@ -230,6 +199,51 @@ func test_pasta_hub_abre_as_etapas_e_lb_rb_trocam() -> void:
 	var outra := 1 - tela.estado.indice_monstro()
 	cartas[outra].pressed.emit()
 	assert_int(tela.estado.indice_monstro()).is_equal(outra)
+
+
+func test_pasta_grade_de_criaturas_rola_com_o_foco() -> void:
+	# Playtest 2026-12-13: com muitas cartas, setas e controle desciam o foco para fora da vista sem rolar.
+	var scans: Array[ScanDados] = []
+	for i in 9:
+		scans.append(_scan(i % Dados.catalogo.monstros.size(), 40 + i))
+	var tela := _abrir_pasta(scans)
+	tela.abrir_etapa(&"criatura")
+	await _layout()
+	var cartas := tela.cartoes_opcao()
+	assert_int(cartas.size()).is_equal(9)
+	# Para baixo, o foco anda de linha em linha (duas colunas).
+	assert_object(cartas[0].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(cartas[2])
+	var rolagem := tela.get_node("Palco/Corpo/PaginaOpcoes/RolagemOpcoes") as ScrollContainer
+	assert_bool(rolagem.follow_focus).is_true()
+	cartas[8].grab_focus()
+	await _layout()
+	assert_int(rolagem.scroll_vertical).is_greater(0)
+
+
+func _botao_joy(botao: JoyButton) -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = botao
+	ev.pressed = true
+	return ev
+
+
+func test_resultado_a_aperta_o_botao_em_foco_e_b_volta_ao_salao() -> void:
+	# Arrange
+	var tela := _abrir("res://cenas/ui/resultado.tscn") as TelaResultado
+	var pedidos: Array[String] = []
+	tela.revanche_pedida.connect(func() -> void: pedidos.append("revanche"))
+	tela.voltar_pedido.connect(func() -> void: pedidos.append("voltar"))
+	# Act + Assert: logo ao abrir (o A do fim da luta), nada.
+	tela._input(_botao_joy(JOY_BUTTON_A))
+	assert_array(pedidos).is_empty()
+	await get_tree().create_timer(TelaResultado.CARENCIA_ENTRADA + 0.1).timeout
+	# Foco na Revanche (o começo): A = Revanche; B = Voltar.
+	tela._input(_botao_joy(JOY_BUTTON_A))
+	tela._input(_botao_joy(JOY_BUTTON_B))
+	# Foco no Voltar: A = Voltar.
+	(tela.get_node(^"%Voltar") as Button).grab_focus()
+	tela._input(_botao_joy(JOY_BUTTON_A))
+	assert_array(pedidos).is_equal(["revanche", "voltar", "voltar"])
 
 
 # --- Escolha do Nó, Escada da Rede, painel de carta nova -----------------------------------------------------
@@ -291,3 +305,53 @@ func test_treino_config_abas_alcancaveis_pelo_d_pad() -> void:
 			break
 	assert_bool(chegou).is_true()
 	assert_object(abas[0].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(abas[1])
+
+
+func test_treino_config_lb_e_rb_passam_pelas_etapas_e_pela_aba_do_mundo() -> void:
+	# Arrange: no resumo da luta.
+	var tela := _abrir("res://cenas/ui/treino_config.tscn") as TreinoConfig
+	tela.abrir(null)
+	await _layout()
+	# Act + Assert: LB do resumo vai para a aba do mundo; RB de lá volta ao resumo; LB de lá, à última etapa.
+	tela._unhandled_input(_acao(&"interface_montagem_ant"))
+	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
+	tela._unhandled_input(_acao(&"interface_montagem_prox"))
+	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_LUTA))
+	assert_str(String(tela.etapa)).is_equal("")
+	tela._unhandled_input(_acao(&"interface_montagem_prox"))
+	assert_str(String(tela.etapa)).is_not_equal("")
+	tela.passar_pagina(1)
+	tela.passar_pagina(1)
+	tela.passar_pagina(1)
+	tela.passar_pagina(1)
+	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
+
+
+func test_pasta_pronto_nao_prende_o_foco_no_equipamento_e_no_cenario() -> void:
+	# Auditoria de 2026-12-13: nas etapas Equipamento e Cenário, os quatro vizinhos do Pronto eram ele mesmo.
+	var tela := _abrir_pasta([_scan(0, 50)])
+	await _layout()
+	for etapa: StringName in [&"equipamento", &"local"]:
+		tela.abrir_etapa(etapa)
+		await _layout()
+		var pronto := tela.get_node(^"%Pronto") as Control
+		var opcoes := tela.cartoes_opcao()
+		assert_bool(opcoes.is_empty()).override_failure_message(String(etapa)).is_false()
+		assert_object(pronto.find_valid_focus_neighbor(SIDE_LEFT)).override_failure_message(String(etapa)) \
+				.is_same(opcoes[opcoes.size() - 1])
+		assert_object(pronto.find_valid_focus_neighbor(SIDE_TOP)).override_failure_message(String(etapa)) \
+				.is_same(opcoes[opcoes.size() - 1])
+
+
+func test_pasta_criatura_equipamento_e_cenario_tem_o_mesmo_layout() -> void:
+	# Layout estável (playtest de 2026-12-13): a grade pulava de x=657 para x=50 e o Formação mudava de lugar.
+	var tela := _abrir_pasta([_scan(0, 50)])
+	await _layout()
+	var posicoes: Array[Vector2] = []
+	for etapa: StringName in [&"criatura", &"equipamento", &"local"]:
+		tela.abrir_etapa(etapa)
+		await _layout()
+		posicoes.append(Vector2((tela.get_node(^"%GradeOpcoes") as Control).global_position.x,
+				(tela.get_node(^"%Pronto") as Control).global_position.x))
+	assert_vector(posicoes[1]).is_equal_approx(posicoes[0], Vector2(1, 1))
+	assert_vector(posicoes[2]).is_equal_approx(posicoes[0], Vector2(1, 1))

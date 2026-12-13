@@ -231,6 +231,8 @@ text = "Esta espécie ainda não tem habilidade inata."
 
 [node name="Passiva" type="RichTextLabel" parent="Conteudo"]
 unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/default_color = Color(0.8901961, 0.9137255, 0.9411765, 1)
@@ -239,7 +241,6 @@ theme_override_fonts/bold_font = ExtResource("4_exob")
 theme_override_font_sizes/normal_font_size = 21
 theme_override_font_sizes/bold_font_size = 21
 bbcode_enabled = true
-fit_content = true
 scroll_active = false
 
 [node name="Bloqueio" type="Label" parent="."]

@@ -43,6 +43,9 @@ instante da habilidade — era impraticável.
    da mira), a até **30 m**, com linha de visão, a barra de marcação enche em **1,2 s**. Escanear só funciona
    mirando; não há tecla E para escanear (A2). Soltar a mira ou sair dessas condições **interrompe a marcação**: a
    barra **esvazia devagar** (0,5 por segundo de barra cheia), não zera de uma vez (A2).
+   - **Anciã só de perto** (playtest de 2026-12-13): uma criatura anciã (o prêmio de um segredo) só se deixa marcar a
+     até **10 m** (`alcance_marcar_ancia`), ou seja, de dentro do lugar dela. Antes, a Abissarca anciã era marcada do
+     píer, a 14 m, sem cruzar a água. Com a anciã no visor e mais longe que isso, o visor mostra "chegue mais perto".
 3. **Acompanhar com a mira:** enquanto mira e segura Escanear, o jogador pode continuar girando a câmera (mouse ou
    analógico direito; `entrada-e-controle.md`).
    > O MVP é **PC (teclado/mouse e controle)** (R5). O protótipo validou no celular mirar e escanear arrastando o
@@ -89,6 +92,10 @@ instante da habilidade — era impraticável.
     **comparação** com a melhor carta que o jogador já tem daquela espécie. No **Acervo**, só **uma carta por espécie**
     pode ser escolhida para a luta (hoje a luta é 1 contra 1; a regra importa quando houver equipe/tabuleiro). Não há
     limite de cartas por espécie na coleção; o jogador pode **descartar** cartas (com confirmação; A6).
+    **Cartas repetidas não entram** (decisão de 2026-12-13): os atributos saem só de espécie e estado, então um scan
+    igual a uma carta que o jogador já tem (mesma espécie, estado e números; momento e traços não contam) não gera
+    carta; a HUD avisa "Você já tem esta carta" e sugere escanear em outro estado. Os poderes do scan ainda são
+    registrados. Ao carregar um save antigo, as cópias somem (fica a primeira).
 12. **Primeira carta da espécie** também registra a espécie no **Bestiário** (Vertical Slice).
 
 **Na luta** (decisões de 2026-11-15)
@@ -155,6 +162,7 @@ The **progresso_marcacao** formula is defined as:
 | taxa_esvaziar | float (/s) | 0,2–2 | data file | quanto a barra esvazia fora da mira (protótipo: 0,5) |
 | angulo_visor | float (°) | 6–20 | data file | tolerância em volta do eixo da mira (protótipo: 12) |
 | alcance_marcar | float (m) | 15–40 | data file | 30 |
+| alcance_marcar_ancia | float (m) | 6–14 | data file | 10 (anciãs; menor que a distância da beira até a anciã em cada segredo) |
 
 **Output Range:** 0 a 1. Perder a mira (ou soltá-la) por 0,5 s no meio custa 0,25 da barra, não tudo (A2).
 **Example:** segurar 0,8 s (0,67), perder a mira 0,4 s (−0,2 → 0,47), voltar 0,64 s → cheia.
@@ -276,6 +284,11 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
   marcada; barra de marcação logo abaixo dele.
 - "MARCADA!" e "REGISTRADO: [habilidade]" sobre a criatura, com som distinto para cada um; som curto de falha para
   "fora da tela".
+- **Luz do scanner no mundo** (playtest de 2026-12-13, direção "2 + 4", `docs/gui-conceito/scanner-feixe-conceitos.jpg`;
+  `EfeitoScanner`): enquanto marca, um feixe fino ciano sai do aparelho do pulso até a criatura e um anel
+  holográfico com marcas sobe pelo corpo dela conforme a barra enche; ao marcar, o anel pulsa nos pés dela; a cada
+  habilidade registrada, partículas voltam da criatura para o aparelho; ao concluir, o aparelho dá um clarão.
+  Perder ou zerar apaga tudo. Só materiais aditivos (renderer Compatibility, sem luzes).
 - A carta nova aparece com o **estado em destaque** (ferida apagada, auge com brilho) e os ícones dos traços; a
   carta ferida mostra o ícone do traço **Calejada** (R8).
 - Comparação lado a lado (melhor carta atual da espécie × nova), com setas verdes/vermelhas por atributo.
@@ -327,6 +340,7 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 1. **GIVEN** a criatura a 20 m no visor com linha de visão, **WHEN** o jogador mira e segura Escanear 1,2 s, **THEN** ela fica marcada.
 2. **GIVEN** a barra em 0,67, **WHEN** a criatura sai do visor (ou o jogador solta a mira) por 0,4 s, **THEN** a barra cai para 0,47 (±0,02) e volta a encher ao reenquadrar mirando (A2).
 3. **GIVEN** a criatura a 35 m no visor, **WHEN** o jogador mira e segura Escanear, **THEN** a barra não enche (alcance de marcar 30 m).
+3a. **GIVEN** a Abissarca anciã na ilhota e o explorador no píer (14 m), **WHEN** o jogador mira e segura Escanear, **THEN** a barra não enche e o visor mostra "chegue mais perto"; **AND** a 3 m, em cima da ilhota, marca.
 4. **GIVEN** a criatura marcada e visível na tela a 20 m, **WHEN** ela anuncia uma habilidade, **THEN** a habilidade é registrada, mesmo sem mirar nem segurar Escanear.
 5. **GIVEN** a criatura marcada fora do campo da câmera, **WHEN** ela anuncia uma habilidade, **THEN** não é registrada e aparece "fora da tela".
 6. **GIVEN** a criatura marcada e em Alerta atacando, **WHEN** usa uma habilidade na tela, **THEN** é registrada.

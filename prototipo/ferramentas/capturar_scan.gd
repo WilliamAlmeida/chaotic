@@ -2,6 +2,8 @@ extends Node
 ## Ferramenta de evidência (story exploracao-e-scan/003): abre a Região cinza, conduz o Scan por Scan.passo() e
 ## monta production/qa/evidence/scan-barra.png com 4 recortes do topo da tela, de cima para baixo: barra vazia,
 ## barra em ~0,67, aviso "fora da tela" (criatura marcada atrás da câmera) e scan concluído (carta nova).
+## Depois, a luz do scanner no mundo (playtest de 2026-12-13): scan-feixe-marcando.png (feixe do aparelho e anel
+## subindo na criatura) e scan-registro-particulas.png (partículas voltando ao aparelho ao registrar).
 ## Rodar sem --headless: godot --path prototipo res://ferramentas/capturar_scan.tscn
 
 const PASSO := 1.0 / 60.0
@@ -51,6 +53,18 @@ func _process(_d: float) -> void:
 		85:
 			_capturar()  # concluída
 			_salvar()
+			_regiao.scan.zerar()
+			_posicionar(9.0)
+		131:
+			_foto("scan-feixe-marcando.png")
+		170:
+			_c.poder_anunciado.emit(_c.especie.poderes_assinatura[0], _c)
+		178:
+			_foto("scan-registro-particulas.png")
+			get_tree().quit()
+	# Marcação em tempo real (um passo por quadro), para o efeito acompanhar como no jogo.
+	if _quadro > 86 and _quadro < 170:
+		_regiao.scan.passo(PASSO, true, true)
 	if _quadro > 600:
 		get_tree().quit(1)
 
@@ -85,4 +99,9 @@ func _salvar() -> void:
 		y += r.get_height() + 6
 	var caminho := ProjectSettings.globalize_path("res://").path_join("../production/qa/evidence/scan-barra.png")
 	print("salvo: ", final.save_png(caminho), " ", caminho)
-	get_tree().quit()
+
+
+func _foto(nome: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	var caminho := ProjectSettings.globalize_path("res://").path_join("../production/qa/evidence/" + nome)
+	print("foto ", nome, ": ", img.save_png(caminho))

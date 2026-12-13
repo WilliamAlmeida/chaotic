@@ -51,6 +51,8 @@ static var _dica_auge_dada := false
 var _olho: Camera3D
 var _scan: Scan
 var _marcada: Criatura
+## A etiqueta da criatura marcada está à esquerda do anel (com tolerância para não ficar pulando).
+var _etiqueta_esquerda := false
 var _registrados := 0
 var _total := 0
 var _duracao_anuncio := 0.6
@@ -191,6 +193,7 @@ func ligar_ecos(ecos: Ecos, travessia: Travessia) -> void:
 		ecos.efeito_certo.connect(_ao_efeito_certo)
 		ecos.sem_eco.connect(_ao_sem_eco)
 		ecos.em_recarga.connect(func() -> void: _bip(0.6))
+		ecos.precisa_chao.connect(_ao_precisar_chao)
 	if _glifo_usar == null:
 		_montar_glifos_ecos()
 		ecos.ativo_mudou.connect(func(_i: int) -> void: _detalhe_ecos_t = tempo_detalhe_ecos)
@@ -424,9 +427,10 @@ func avisando_poder(c: Criatura) -> bool:
 
 ## Texto flutuante sobre uma criatura (sobe e some). Os textos anteriores da mesma criatura sobem para dar lugar.
 func mostrar_texto(texto: String, cor: Color, tamanho: int, c: Criatura) -> void:
+	# Os anteriores sobem deslizando até o lugar novo (desvio_alvo), não de uma vez.
 	for e: Dictionary in _textos:
 		if not bool(e["fixo"]) and e["criatura"] == c:
-			e["desvio"] = float(e["desvio"]) + float(tamanho) + 10.0
+			e["desvio_alvo"] = float(e.get("desvio_alvo", e["desvio"])) + float(tamanho) + 10.0
 	var pos: Vector3 = c.global_position if is_instance_valid(c) and c.is_inside_tree() else Vector3.ZERO
 	_textos.append({"texto": texto, "cor": cor, "tam": tamanho, "criatura": c, "pos": pos, "fixo": false,
 			"tela": Vector2.ZERO, "t": 0.0, "dur": duracao_texto, "desvio": 0.0})
@@ -456,6 +460,8 @@ func _process(delta: float) -> void:
 	for i: int in range(_textos.size() - 1, -1, -1):
 		var e: Dictionary = _textos[i]
 		e["t"] = float(e["t"]) + delta
+		if e.has("desvio_alvo"):
+			e["desvio"] = lerpf(float(e["desvio"]), float(e["desvio_alvo"]), 1.0 - exp(-14.0 * delta))
 		if float(e["t"]) >= float(e["dur"]):
 			_textos.remove_at(i)
 	for c: Variant in _preparando.keys():
@@ -512,8 +518,19 @@ func _ao_zerar() -> void:
 func _ao_concluir(s: ScanDados) -> void:
 	_marcada = null
 	_registrados = 0
+	# A raiz (Regiao) registra a carta no mesmo sinal; o aviso espera para saber se ela era repetida.
+	_avisar_conclusao.call_deferred(s)
+
+
+func _avisar_conclusao(s: ScanDados) -> void:
 	var especie: MonstroDados = Dados.monstro(s.especie_id)
 	var nome: String = especie.nome if especie != null else String(s.especie_id)
+	if Jogo.ultimo_repetido == s:
+		mostrar_aviso("VOCÊ JÁ TEM ESTA CARTA: %s" % nome, Tema.TEXTO, 52, Vector2(0.5, 0.36), 4.0)
+		mostrar_aviso("Escaneie em outro estado (ferida, normal ou no auge) para uma carta diferente.",
+			Tema.TEXTO_SUAVE, 30, Vector2(0.5, 0.43), 4.0)
+		_bip(1.0)
+		return
 	mostrar_aviso("CARTA NOVA: %s" % nome, Tema.OURO_CLARO, 60, Vector2(0.5, 0.36), 4.0)
 	if especie != null and not especie.poderes_assinatura.is_empty():
 		var nomes := PackedStringArray()
@@ -853,7 +870,13 @@ func _desenhar_marcada() -> void:
 	var ancora: Vector2 = pos + Vector2(cos(-0.35), sin(-0.35)) * raio
 	var largura_tag: float = 220.0
 	var tag := Rect2(ancora + Vector2(46.0, -36.0), Vector2(largura_tag, 68.0))
-	if tag.end.x > size.x - 10.0:
+	# Troca de lado com tolerância: vai para a esquerda quando não cabe à direita e só volta quando sobra folga
+	# (antes, perto da borda, ela pulava de um lado para o outro).
+	if _etiqueta_esquerda and tag.end.x < size.x - 90.0:
+		_etiqueta_esquerda = false
+	elif not _etiqueta_esquerda and tag.end.x > size.x - 10.0:
+		_etiqueta_esquerda = true
+	if _etiqueta_esquerda:
 		tag.position.x = pos.x - raio - 46.0 - largura_tag
 		ancora = pos + Vector2(-cos(-0.35), sin(-0.35)) * raio
 	var meio_tag := Vector2(tag.position.x if tag.position.x > pos.x else tag.end.x, tag.get_center().y)
@@ -863,7 +886,8 @@ func _desenhar_marcada() -> void:
 			ConstrutorTema.CANTO_CHIP + 3, Color(ConstrutorTema.CIANO, 0.18), 4)
 	draw_style_box(caixa, tag)
 	var nome: String = _marcada.especie.nome if _marcada.especie != null else ""
-	_texto_lateral(nome, tag.position + Vector2(16.0, 28.0), 22, Tema.TEXTO)
+	_texto_lateral(Tema.reticencias(_fonte, nome, 22, largura_tag - 32.0), tag.position + Vector2(16.0, 28.0), 22,
+			Tema.TEXTO)
 	for i: int in _total:
 		var c := tag.position + Vector2(25.0 + i * 28.0, 49.0)
 		if i < _registrados:
@@ -995,7 +1019,11 @@ func _desenhar_postura() -> void:
 				f + Vector2(6, 4)]), Color(VERDE, 0.9))
 		draw_line(f + Vector2(-12, 12), f + Vector2(7, -9), Color(ConstrutorTema.CONTORNO, 0.8), 2.0, true)
 	_texto_lateral(texto, base + Vector2(34.0, -4.0), 24, Color(cor_t, 0.9))
-	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x if texto != "" else 12.0
+	# Layout estável: as barrinhas ficam sempre no mesmo x (o da palavra mais longa), não deslizam quando a palavra
+	# muda entre "escondido", "agachado" e o ícone de corrida.
+	var largura: float = 0.0
+	for palavra: String in ["escondido", "agachado", "andando", "parado"]:
+		largura = maxf(largura, _fonte.get_string_size(palavra, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x)
 	var nivel := RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
 	var barras := 0
 	if nivel > 0.0:
@@ -1054,6 +1082,11 @@ func _ao_usar_eco(poder: PoderDados, ponto: Vector3, resultado: StringName) -> v
 func _ao_efeito_certo(b: Bloqueio) -> void:
 	_certo = b
 	_certo_t = _ecos.ajustes.tempo_icone_certo if _ecos.ajustes else 2.0
+
+
+func _ao_precisar_chao() -> void:
+	mostrar_aviso("Este eco só sai com os pés no chão", CINZA, 26, Vector2(0.5, 0.78), 1.4)
+	_bip(0.5)
 
 
 func _ao_sem_eco() -> void:
@@ -1155,13 +1188,20 @@ func _carta_eco(c: Vector2, tam: Vector2, giro: float, poder: PoderDados, ativo:
 	var cor: Color = Ecos.CORES.get(StringName(poder.elemento_principal()), CINZA)
 	var efeitos := RegrasTravessia.efeitos_do_poder(poder)
 	var principal: StringName = efeitos[0] if not efeitos.is_empty() else &""
-	IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.12), tam.x * 0.28, principal, Color(cor, a))
+	if efeitos.size() > 1:
+		# Os dois usos (playtest de 2026-12-13: o Bote na Fumaça mostrava só "quebrar" e o salto ficava escondido):
+		# o de terreno grande em cima, o de movimento menor embaixo.
+		IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.2), tam.x * 0.24, principal, Color(cor, a))
+		IconesTravessia.desenhar(self, Vector2(0.0, tam.y * 0.1), tam.x * 0.17, efeitos[1], Color(Tema.TEXTO, 0.9 * a))
+	else:
+		IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.12), tam.x * 0.28, principal, Color(cor, a))
 	_losango_contorno(Vector2(0.0, tam.y * 0.32), 5.5, Color(Tema.OURO, 0.9 * a), 2.0)
-	if ativo:
-		var f: float = _ecos.recarga_fracao()
-		if f < 1.0:
-			var h: float = r.size.y * (1.0 - f)
-			draw_rect(Rect2(r.position, Vector2(r.size.x, h)), Color(0, 0, 0, 0.55 * a))
+	# A recarga é uma só para todos os ecos (regra 18): escurece todas as cartas, não só a ativa, para trocar de eco
+	# não parecer que libera o uso.
+	var f: float = _ecos.recarga_fracao()
+	if f < 1.0:
+		var h: float = r.size.y * (1.0 - f)
+		draw_rect(Rect2(r.position, Vector2(r.size.x, h)), Color(0, 0, 0, 0.55 * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

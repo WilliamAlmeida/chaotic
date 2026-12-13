@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## Resultado e aberta pela desconexão do controle (story 003 do epic jogo-e-fluxo).
 
 const SONDA: GDScript = preload("res://tests/integration/fluxo/sonda_pausa.gd")
+const SONDA_FOCO: GDScript = preload("res://tests/integration/fluxo/sonda_foco.gd")
 
 var _raiz: Node
 var _cena_atual: Node
@@ -100,6 +101,50 @@ func test_primeiro_botao_do_menu_recebe_foco() -> void:
 	assert_str(menu.botao_focado().name).is_equal("Continuar")
 	Fluxo.retomar()
 	assert_object(Fluxo.menu_pausa()).is_null()
+
+
+func test_retomar_devolve_o_foco_ao_botao_do_menu_de_baixo() -> void:
+	# Arrange: um menu aberto no Salão com o foco no segundo botão (auditoria de controle, 2026-12-13: ao fechar a
+	# Pausa, o menu de baixo ficava sem foco e o D-pad e o A não faziam nada).
+	Fluxo.ir_para_salao()
+	await _esperar_ocioso()
+	var tela: Node = SONDA_FOCO.new()
+	_interface.add_child(tela)
+	await get_tree().process_frame
+	tela.primeiro.grab_focus()
+	# Act
+	Fluxo.pausar()
+	await get_tree().process_frame
+	Fluxo.retomar()
+	await get_tree().process_frame
+	# Assert
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(tela.primeiro)
+
+
+func test_controle_sem_foco_chama_o_foco_inicial_da_tela() -> void:
+	# Arrange: uma tela com foco_inicial() e ninguém com foco.
+	Fluxo.ir_para_salao()
+	await _esperar_ocioso()
+	var tela: Node = SONDA_FOCO.new()
+	_interface.add_child(tela)
+	await get_tree().process_frame
+	var dono := get_viewport().gui_get_focus_owner()
+	if dono != null:
+		dono.release_focus()
+	# Act: o D-pad para baixo.
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_DPAD_DOWN
+	e.pressed = true
+	Input.parse_input_event(e)
+	await get_tree().process_frame
+	var solta := InputEventJoypadButton.new()
+	solta.button_index = JOY_BUTTON_DPAD_DOWN
+	solta.pressed = false
+	Input.parse_input_event(solta)
+	await get_tree().process_frame
+	# Assert: o foco foi para onde a tela manda, uma vez só.
+	assert_int(tela.chamadas).is_equal(1)
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(tela.segundo)
 
 
 func test_pausa_durante_transicao_fica_guardada() -> void:

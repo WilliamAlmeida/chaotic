@@ -66,6 +66,8 @@ var _lista: Array[Criatura] = []
 var rastro: RastroPassos
 ## Lições "faça para aprender" (TutorLicoes).
 var tutor: TutorLicoes
+## Luz do scanner no mundo (feixe do scan, anel holográfico, partículas de registro).
+var efeito_scanner: EfeitoScanner
 
 
 func _ready() -> void:
@@ -285,6 +287,11 @@ func _configurar_scan() -> void:
 	if not scan.carta_concluida.is_connected(_ao_concluir_scan):
 		scan.carta_concluida.connect(_ao_concluir_scan)
 	barra_scan.ligar(scan)
+	if efeito_scanner == null:
+		efeito_scanner = EfeitoScanner.new()
+		efeito_scanner.name = "EfeitoScanner"
+		add_child(efeito_scanner)
+	efeito_scanner.ligar(scan, explorador)
 	_configurar_percepcao(lista)
 
 

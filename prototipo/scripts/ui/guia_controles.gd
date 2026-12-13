@@ -32,7 +32,7 @@ const LINHAS := {
 		["{rede_assinatura_1}  /  {rede_assinatura_2}", "Habilidades do monstro"], ["{rede_cantico}", "Cântico"],
 		["{rede_usar_equipamento}", "Usar o equipamento"], ["{rede_esquivar}", "Esquivar"],
 		["{rede_pular}", "Pular"], ["{travar_camera}", "Travar a câmera no oponente"],
-		["{dica_luta} (segure)", "Mostrar os comandos na tela"], ["{pausa}", "Pausa"],
+		["{pausa}", "Pausa"],
 	],
 }
 
@@ -72,6 +72,7 @@ static func linhas(p_cena: StringName, dispositivo: StringName) -> Array:
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_montar()
@@ -148,6 +149,8 @@ func _celula_teclas(spec: String, disp: StringName) -> Control:
 	caixa.alignment = BoxContainer.ALIGNMENT_END
 	caixa.add_theme_constant_override(&"separation", 6)
 	caixa.size_flags_horizontal = Control.SIZE_FILL
+	# Layout estável: a coluna das teclas tem largura mínima; a das ações não anda entre teclado e controle.
+	caixa.custom_minimum_size.x = 200.0
 	var tem_glifo := false
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
 	var pos := 0
@@ -242,3 +245,8 @@ func _montar() -> void:
 	glifo.offset_right = -12.0
 	glifo.offset_left = -12.0
 	_entendi.add_child(glifo)
+
+
+## Foco no Entendi/Voltar (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	_entendi.grab_focus()

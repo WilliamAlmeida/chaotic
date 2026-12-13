@@ -183,11 +183,13 @@ func _montar() -> void:
 	_painel.anchor_left = 0.5
 	_painel.anchor_right = 0.5
 	# No terço de baixo, abaixo da faixa da região (0,7) e acima da barra de Fôlego.
-	_painel.anchor_top = 0.82
-	_painel.anchor_bottom = 0.82
+	# Layout estável: a base fica presa e a caixa cresce só para cima (com 1 ou 2 linhas, o "✓" ou a troca de
+	# dispositivo, ela não se recentraliza).
+	_painel.anchor_top = 0.86
+	_painel.anchor_bottom = 0.86
 	_painel.offset_left = -340
 	_painel.offset_right = 340
-	_painel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_painel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_painel.visible = false
 	add_child(_painel)

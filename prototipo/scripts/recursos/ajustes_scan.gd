@@ -8,6 +8,9 @@ extends Resource
 
 ## Alcance para marcar (m). Origem: scan-por-observacao.md R-marcar (30 m).
 @export var alcance_marcar := 30.0
+## Alcance para marcar uma anciã (m): ela só se deixa marcar de perto, de dentro do lugar dela (a Abissarca anciã
+## não se marca do píer, a 14 m). Origem: playtest de 2026-12-13; scan-por-observacao.md, regra 2.
+@export var alcance_marcar_ancia := 10.0
 ## Segurar Escanear para marcar (s). Origem: scan-por-observacao.md Tuning Knobs (protótipo: 1,2).
 @export var tempo_marcar := 1.2
 ## Distância que faz a marca se perder (m). Origem: scan-por-observacao.md (35 m; o GDD prevalece sobre os 40 m da story, ADR-0001).

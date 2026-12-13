@@ -49,7 +49,10 @@ func _rodar() -> void:
 
 	# 3) Usa o eco pela mira: o espinheiro arde.
 	var r := _mundo.ecos.usar()
-	await _fisica(20)
+	# O projétil fantasma no ar, saindo do aparelho (direção "1 + 3" do playtest de 2026-12-13).
+	await _fisica(5)
+	await _foto("ecos-03a-disparo.png")
+	await _fisica(15)
 	print("3) resultado=", r, " aberto=", esp.aberto)
 	await _foto("ecos-03-espinheiro-ardendo.png")
 

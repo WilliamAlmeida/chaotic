@@ -53,6 +53,7 @@ var _cantico := false
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	_cantico = CartaVisual.cantico_habilitado()
 	_monstro.mudou.connect(_trocar.bind(&"monstro"))
 	_monstro.escolhido.connect(_escolher_monstro)
@@ -66,12 +67,17 @@ func _ready() -> void:
 		var cartao: CartaoArte = _cartoes[e[0]]
 		cartao.titulo = String(e[1]).to_upper()
 		cartao.numero = numero
+		cartao.linhas_reservadas = 2
+		cartao.reservar_alerta = true
 		cartao.pressed.connect(abrir_etapa.bind(StringName(e[0])))
 	_filtro.mudou.connect(func(_arquetipo: String) -> void: atualizar())
 	%Sugerir.pressed.connect(_sugerir)
 	%Limpar.pressed.connect(_limpar)
 	%Pronto.pressed.connect(abrir_etapa.bind(&""))
 	%Voltar.pressed.connect(fechar)
+	# O B faz o que estes botões fazem: o glifo dele fica dentro deles (auditoria de controle de 2026-12-13).
+	GlifoBotao.no_botao(%Pronto, &"voltar")
+	GlifoBotao.no_botao(%Voltar, &"voltar")
 	%Lutar.pressed.connect(lutar)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
 	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
@@ -106,6 +112,14 @@ func abrir(p_estado: EstadoTelaPasta) -> void:
 	abrir_etapa(&"")
 
 
+## Mostra `botao` ou só guarda o lugar dele (alfa 0, sem foco nem clique): o layout não muda.
+func _reservar(botao: Button, mostrar: bool) -> void:
+	botao.visible = true
+	botao.modulate.a = 1.0 if mostrar else 0.0
+	botao.focus_mode = Control.FOCUS_ALL if mostrar else Control.FOCUS_NONE
+	botao.mouse_filter = Control.MOUSE_FILTER_STOP if mostrar else Control.MOUSE_FILTER_IGNORE
+
+
 ## Abre a etapa `id` (&"" = o hub), refaz a tela e põe o foco no primeiro item dela.
 func abrir_etapa(id: StringName) -> void:
 	var anterior := etapa
@@ -113,14 +127,19 @@ func abrir_etapa(id: StringName) -> void:
 	_etapas.marcar(id)
 	%Hub.visible = id == &""
 	%Corpo.visible = id != &""
-	$Palco/Corpo/ColunaTime.visible = id == &"criatura"
-	%PaginaOpcoes.visible = id == &"criatura" or id == &"equipamento" or id == &"local"
-	(%GradeOpcoes as GridContainer).columns = 2 if id == &"criatura" else 4
+	# Layout estável (guia de interface): Criatura, Equipamento e Cenário têm as mesmas colunas (a criatura à
+	# esquerda, com o bônus do equipamento, e a grade de 2 colunas); o rodapé guarda o lugar de Sugerir e Limpar
+	# fora do Deck, para o Formação não mudar de lugar (playtest de 2026-12-13: a tela "ficava mexendo").
+	var com_opcoes := id == &"criatura" or id == &"equipamento" or id == &"local"
+	$Palco/Corpo/ColunaTime.visible = com_opcoes
+	%PaginaOpcoes.visible = com_opcoes
+	(%GradeOpcoes as GridContainer).columns = 2
 	$Palco/Corpo/PainelDeck.visible = id == &"deck"
-	%Sugerir.visible = id == &"deck"
-	%Limpar.visible = id == &"deck"
+	_reservar(%Sugerir, id == &"deck")
+	_reservar(%Limpar, id == &"deck")
 	$Palco/IndicadorDeck.visible = id == &"deck"
 	$Palco/IndicadorColecao.visible = id == &"deck"
+	$Palco/IndicadorOpcoes.visible = %PaginaOpcoes.visible
 	atualizar()
 	if is_inside_tree():
 		foco_inicial(anterior)
@@ -356,7 +375,7 @@ func _ligar_foco() -> void:
 	# Criatura.
 	var tira: TiraScans = _monstro.tira()
 	var opcoes := cartoes_opcao()
-	var lado: Control = opcoes[0] if etapa == &"criatura" and not opcoes.is_empty() else %Pronto
+	var lado: Control = opcoes[0] if not opcoes.is_empty() and %PaginaOpcoes.visible else %Pronto
 	if tira.visible and _monstro.tem_carta():
 		# A tira troca a carta com esquerda/direita: os vizinhos dela são só em cima e embaixo.
 		_vizinhos(tira, null, _monstro, null, %Pronto)
@@ -376,7 +395,9 @@ func _ligar_foco() -> void:
 		centro_baixo = deck[deck.size() - 1]
 	if not livres.is_empty():
 		centro_baixo = livres[0]
-	var acao_volta: Control = %Sugerir if etapa == &"deck" else _monstro if etapa == &"criatura" else null
+	# Equipamento e Cenário: o Pronto volta para a última opção da grade (antes, os vizinhos dele eram ele mesmo).
+	var ultima_opcao: Control = opcoes[opcoes.size() - 1] if not opcoes.is_empty() else null
+	var acao_volta: Control = %Sugerir if etapa == &"deck" else _monstro if etapa == &"criatura" else ultima_opcao
 	_ligar_grade(deck, null, null, chip, %Sugerir)
 	_ligar_grade(livres, null, chip, null, %Sugerir)
 	for i in chips.size():
@@ -387,9 +408,10 @@ func _ligar_foco() -> void:
 	var acoes: Array[Control] = [%Pronto]
 	if etapa == &"deck":
 		acoes = [%Sugerir, %Limpar, %Pronto]
+	var acima: Control = ultima_opcao if etapa == &"equipamento" or etapa == &"local" else null
 	for i in acoes.size():
 		var esquerda: Control = acoes[i - 1] if i > 0 else (centro_baixo if etapa == &"deck" else acao_volta)
-		_vizinhos(acoes[i], esquerda, null, acoes[i + 1] if i + 1 < acoes.size() else null, null)
+		_vizinhos(acoes[i], esquerda, acima, acoes[i + 1] if i + 1 < acoes.size() else null, null)
 
 
 ## Vizinhos de foco de uma grade de duas colunas; fora dela, `esquerda`, `cima`, `baixo` e `direita`.
@@ -526,7 +548,7 @@ func _mostrar_hub() -> void:
 	var leque: Array[PoderDados] = []
 	leque.assign(no_deck.slice(0, 6))
 	cartao_deck.leque = leque
-	cartao_deck.definir("%d habilidades" % no_deck.size(),
+	cartao_deck.definir("%d %s" % [no_deck.size(), "habilidade" if no_deck.size() == 1 else "habilidades"],
 		PackedStringArray(["Custo %d de %d" % [estado.custo(), estado.orcamento()]]), null, CartaoArte.Modo.LEQUE)
 	var fora := no_deck.size() < estado.deck_min() or no_deck.size() > estado.deck_max() \
 		or estado.custo() > estado.orcamento()

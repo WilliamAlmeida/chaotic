@@ -13,6 +13,10 @@ enum Etapa { OCIOSO, SAINDO, TROCANDO, ENTRANDO }
 const REGIAO: StringName = &"regiao"
 const SALAO: StringName = &"salao"
 const LUTA: StringName = &"luta"
+## Grupo das telas que sabem para onde vai o foco (método foco_inicial()). Com o controle e sem ninguém com foco
+## (uma camada fechou e levou o foco junto), a primeira entrada do controle chama o foco_inicial() da tela visível
+## mais recente desse grupo (auditoria de controle de 2026-12-13).
+const GRUPO_FOCO: StringName = &"telas_com_foco"
 
 ## Emitido quando a cena nova terminou de entrar (etapa já é OCIOSO).
 signal cena_trocada(tipo: StringName)
@@ -52,6 +56,8 @@ var _pausa_aberta := false
 var _pausa_pendente := false
 var _resultado_ativo := false
 var _mouse_antes: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+## Quem tinha o foco quando a Pausa abriu: volta para ele ao retomar.
+var _foco_antes: Control
 var _ultima_config: ConfigPartida
 
 var _prototipo := false
@@ -84,6 +90,37 @@ func _ready() -> void:
 		fades_zero = true
 	cena_trocada.connect(_on_cena_trocada)
 	Entrada.controle_desconectado.connect(_on_controle_desconectado)
+
+
+func _input(event: InputEvent) -> void:
+	if not _navega_no_controle(event) or get_viewport().gui_get_focus_owner() != null:
+		return
+	var tela := tela_com_foco()
+	if tela == null:
+		return
+	tela.call(&"foco_inicial")
+	get_viewport().set_input_as_handled()
+
+
+## true para o que o controle usa para andar e confirmar num menu: D-pad, A e o analógico esquerdo.
+func _navega_no_controle(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		var b := event as InputEventJoypadButton
+		return b.pressed and b.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT,
+				JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_A]
+	if event is InputEventJoypadMotion:
+		var m := event as InputEventJoypadMotion
+		return m.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(m.axis_value) > 0.5
+	return false
+
+
+## A tela visível mais recente do grupo GRUPO_FOCO (ou null): a de cima, se houver uma sobre a outra.
+func tela_com_foco() -> Node:
+	var r: Node = null
+	for n: Node in get_tree().get_nodes_in_group(GRUPO_FOCO):
+		if n is CanvasItem and (n as CanvasItem).is_visible_in_tree() and n.has_method(&"foco_inicial"):
+			r = n
+	return r
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -231,6 +268,7 @@ func pausar() -> void:
 	if tipo_atual == &"" or _resultado_ativo:
 		return
 	_pausa_aberta = true
+	_foco_antes = get_viewport().gui_get_focus_owner()
 	_mouse_antes = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_empilhar_contexto()
@@ -242,6 +280,8 @@ func pausar() -> void:
 	_menu_pausa.sair_pedido.connect(get_tree().quit)
 	_menu_pausa.voltar_treino_pedido.connect(_on_voltar_treino)
 	_menu_pausa.salvar_sair_pedido.connect(salvar_e_sair)
+	_menu_pausa.reiniciar_treino_pedido.connect(_on_reiniciar_treino)
+	_menu_pausa.log_treino_pedido.connect(_on_log_treino)
 	_camada_pausa.add_child(_menu_pausa)
 	_menu_pausa.abrir(tipo_atual, em_treino)
 	_menu_pausa.mostrar_salvar(Jogo.salvamento != null)
@@ -260,6 +300,10 @@ func retomar() -> void:
 	get_tree().paused = false
 	_desempilhar_contexto()
 	Input.mouse_mode = _mouse_antes
+	# O foco volta para quem o tinha antes (o menu de baixo ficava sem foco, e o controle sem ação).
+	if is_instance_valid(_foco_antes) and _foco_antes.is_visible_in_tree():
+		_foco_antes.grab_focus()
+	_foco_antes = null
 	pausa_mudou.emit(false)
 
 
@@ -422,6 +466,22 @@ func _on_voltar_salao() -> void:
 func _on_voltar_treino() -> void:
 	retomar()
 	ir_para_salao({"abrir_treino": true})
+
+
+## Luta de treino pela Pausa (o controle não tem R nem L): retoma e reinicia a luta.
+func _on_reiniciar_treino() -> void:
+	retomar()
+	var b := cena() as Batalha
+	if b != null:
+		b.reiniciar_treino()
+
+
+## Luta de treino pela Pausa: retoma e mostra (ou esconde) o log do combate.
+func _on_log_treino() -> void:
+	retomar()
+	var b := cena() as Batalha
+	if b != null and b.treino != null and b.treino.painel != null:
+		b.treino.painel.alternar()
 
 
 ## Grava o jogo se a gravação estiver ligada (Jogo.salvamento) e não for simulação. Devolve o erro (OK = gravou;

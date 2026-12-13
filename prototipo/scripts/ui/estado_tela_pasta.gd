@@ -261,10 +261,14 @@ func dica() -> String:
 		var aviso := AVISO_SUGERIDO if sugerido_automaticamente else ""
 		var fora: Array[PoderDados] = poderes_fora_do_deck()
 		if not fora.is_empty():
+			# No máximo três nomes: a lista inteira crescia o aviso e empurrava os botões do hub para fora da tela.
 			var nomes := PackedStringArray()
-			for p: PoderDados in fora:
+			for p: PoderDados in fora.slice(0, 3):
 				nomes.append(p.nome)
-			return aviso + "Habilidades escaneadas fora do deck: %s. Mova-as de Disponíveis para o deck ou aperte Sugerir." % ", ".join(nomes)
+			var lista := ", ".join(nomes)
+			if fora.size() > 3:
+				lista += " e mais %d" % (fora.size() - 3)
+			return aviso + "Habilidades escaneadas fora do deck: %s. Mova-as para o deck ou aperte Sugerir." % lista
 		if modo == Modo.PRE_LUTA:
 			return aviso + DICA_PRONTA
 		return DICA_VALIDA

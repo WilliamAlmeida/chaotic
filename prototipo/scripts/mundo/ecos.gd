@@ -23,6 +23,9 @@ signal roda_pedida(acao: StringName)
 signal sem_eco()
 ## Tentou usar durante a recarga.
 signal em_recarga()
+## Tentou usar um eco de salto alto ou de avanço fora do chão firme (no ar ou em cima de uma ponte ou pilar): nada
+## acontece e a recarga não começa.
+signal precisa_chao()
 ## O estímulo do eco saiu (exatamente um por uso).
 signal estimulo_emitido(estimulo: Estimulo)
 ## O bloqueio sob a mira (até 15 m) mudou; null = nenhum.
@@ -33,6 +36,8 @@ signal efeito_certo(bloqueio: Bloqueio)
 const USADO: StringName = &"usado"
 const SEM_ECO: StringName = &"sem_eco"
 const RECARREGANDO: StringName = &"recarregando"
+## Salto alto ou avanço fora do chão firme (no ar ou em cima de uma estrutura de eco): não sai.
+const PRECISA_CHAO: StringName = &"precisa_chao"
 ## Cor de cada elemento (estímulo e projeção do eco).
 const CORES := {&"brasa": Color(1.0, 0.5, 0.18), &"mare": Color(0.3, 0.7, 1.0), &"pedra": Color(0.78, 0.66, 0.45),
 	&"tempestade": Color(0.75, 0.9, 1.0)}
@@ -221,8 +226,8 @@ func usar() -> StringName:
 
 
 ## Usa o eco ativo com o efeito em `ponto` (já preso ao alcance) e `mirado` o bloqueio sob a mira (ou null).
-## Devolve o resultado: RegrasTravessia.ABRIU / PARCIAL / ATRAVESSA / NAO_SERVE / JA_ABERTO, USADO, SEM_ECO ou
-## RECARREGANDO.
+## Devolve o resultado: RegrasTravessia.ABRIU / PARCIAL / ATRAVESSA / NAO_SERVE / JA_ABERTO, USADO, SEM_ECO,
+## RECARREGANDO ou PRECISA_CHAO (salto alto e avanço só com os pés no chão firme; o eco inteiro não sai).
 func usar_no_ponto(ponto: Vector3, mirado: Bloqueio = null) -> StringName:
 	var poder := poder_ativo()
 	if poder == null:
@@ -230,7 +235,13 @@ func usar_no_ponto(ponto: Vector3, mirado: Bloqueio = null) -> StringName:
 		return SEM_ECO
 	if recarga > 0.0:
 		em_recarga.emit()
+		_falhar()
 		return RECARREGANDO
+	if explorador != null and RegrasTravessia.movimento_pede_chao(poder.efeito_movimento) \
+			and not explorador.pisando_firme():
+		precisa_chao.emit()
+		_falhar()
+		return PRECISA_CHAO
 	recarga = ajustes.recarga_eco
 	usos += 1
 	var resultados := {}
@@ -247,6 +258,10 @@ func usar_no_ponto(ponto: Vector3, mirado: Bloqueio = null) -> StringName:
 	var terreno_agiu := resultados.values().has(RegrasTravessia.ABRIU) \
 			or resultados.values().has(RegrasTravessia.PARCIAL)
 	if movimento != RegrasTravessia.NENHUM and movimento != &"" and not terreno_agiu:
+		if explorador != null and _pai != null and _pai.is_inside_tree():
+			var rumo := Vector3(ponto.x - explorador.global_position.x, 0.0, ponto.z - explorador.global_position.z)
+			EfeitoEco.impulso(_pai, explorador.global_position, movimento,
+					rumo.normalized() if rumo.length() > 0.1 else -explorador.global_basis.z, poder)
 		_mover(movimento, ponto)
 		if mirado != null and _no_alcance(mirado) and mirado.efeitos().has(movimento):
 			resultados[mirado] = mirado.receber_efeito(movimento)
@@ -354,27 +369,19 @@ func _atualizar_mira() -> void:
 		alvo_mudou.emit(alvo)
 
 
-## Projeção "fantasmagórica" do eco no ponto (poderes-assinatura.md, Visual): uma esfera da cor do elemento que cresce
-## e some (< 0,5 s).
+## Disparo do eco (poderes-assinatura.md, Visual; direção "1 + 3" do playtest de 2026-12-13): o braço do scanner faz
+## o gesto e o aparelho dispara um projétil fantasma na cor do elemento até o ponto, onde um selo de runas acende e o
+## impacto da habilidade irrompe (EfeitoEco).
 func _projecao(poder: PoderDados, ponto: Vector3) -> void:
 	if _pai == null or not _pai.is_inside_tree():
 		return
-	var cor: Color = CORES.get(StringName(poder.elemento_principal()), Color(0.8, 0.95, 1.0))
-	var no := MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = 0.5
-	esfera.height = 1.0
-	no.mesh = esfera
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(cor, 0.6)
-	no.material_override = mat
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_pai.add_child(no)
-	no.global_position = ponto + Vector3.UP * 0.4
-	var tw := no.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(no, "scale", Vector3.ONE * ajustes.raio_efeito * 1.6, 0.4)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.5)
-	tw.chain().tween_callback(no.queue_free)
+	var aparelho := explorador.ponto_scanner() if explorador != null else ponto + Vector3.UP
+	if explorador != null:
+		explorador.gesto_disparo()
+	EfeitoEco.disparar(_pai, aparelho, ponto, poder, ajustes.raio_efeito)
+
+
+## Eco que não sai: faísca apagada no aparelho (o HUD toca o bip e mostra o motivo).
+func _falhar() -> void:
+	if _pai != null and _pai.is_inside_tree() and explorador != null:
+		EfeitoEco.falha(_pai, explorador.ponto_scanner())

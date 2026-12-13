@@ -1,9 +1,10 @@
 class_name TreinoLuta
 extends Node
 ## Sessão da Sala de Treino dentro da Batalha (criada pela Batalha quando config.modo_treino): liga os sinais dos
-## dois lutadores ao LogCombate, mostra o PainelLog (L) e uma faixa discreta com as teclas (R reinicia, L log,
-## Esc pausa; o mouse fica preso na luta, então não há botão). Sinais sobem dos lutadores; este nó só lê e
-## escreve no log (não muda a luta, exceto pedir o reinício).
+## dois lutadores ao LogCombate, mostra o PainelLog e uma faixa discreta com os comandos. Teclado: R reinicia, L
+## mostra o log, Esc pausa. Controle: Back mostra o log e Start abre a Pausa, que no treino tem "Reiniciar a luta" e
+## "Mostrar/ocultar log" (auditoria de controle de 2026-12-13). A faixa troca com o dispositivo. Sinais sobem dos
+## lutadores; este nó só lê e escreve no log (não muda a luta, exceto pedir o reinício).
 
 const CENA_FAIXA := preload("res://cenas/ui/treino/faixa_teclas.tscn")
 
@@ -34,6 +35,7 @@ func configurar(b: Batalha, aj: AjustesFluxo, caminho_log: String) -> void:
 	painel.max_linhas = aj.linhas_painel_log
 	camada.add_child(painel)
 	camada.add_child(_barra_dicas())
+	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
 	log_combate.linha_adicionada.connect(painel.adicionar)
 	painel.definir_caminho(log_combate.abrir_arquivo(caminho_log) if caminho_log != "" else "")
 
@@ -72,6 +74,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.is_action_pressed(&"treino_menu"):
+		get_viewport().set_input_as_handled()
+		painel.alternar()
+		return
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
@@ -197,6 +203,22 @@ func _interruptores(t: ConfigTreino) -> String:
 func _barra_dicas() -> Control:
 	var faixa: FaixaTeclasTreino = CENA_FAIXA.instantiate()
 	faixa.name = "DicasTreino"
-	faixa.definir([PackedStringArray(["R", "reiniciar"]), PackedStringArray(["L", "log"]),
-		PackedStringArray(["Esc", "pausa"])])
+	_preencher_dicas(faixa)
 	return faixa
+
+
+## Teclado: "R reiniciar · L log · Esc pausa". Controle: "Back log · Start pausa e reiniciar" (os nomes vêm de
+## NomesBotoes, como no resto do jogo).
+func _preencher_dicas(faixa: FaixaTeclasTreino) -> void:
+	if Entrada.dispositivo == Entrada.CONTROLE:
+		faixa.definir([PackedStringArray([NomesBotoes.nome(&"treino_menu", Entrada.CONTROLE), "log"]),
+			PackedStringArray([NomesBotoes.nome(&"pausa", Entrada.CONTROLE), "pausa e reiniciar"])])
+	else:
+		faixa.definir([PackedStringArray(["R", "reiniciar"]), PackedStringArray(["L", "log"]),
+			PackedStringArray(["Esc", "pausa"])])
+
+
+func _ao_mudar_dispositivo(_tipo: StringName) -> void:
+	var faixa := get_node_or_null(^"CamadaTreino/DicasTreino") as FaixaTeclasTreino
+	if faixa != null:
+		_preencher_dicas(faixa)

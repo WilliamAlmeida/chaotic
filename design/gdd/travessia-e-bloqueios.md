@@ -38,7 +38,7 @@ preso. A disposição concreta nas regiões é trabalho de level design.
    | Poço seco | encharcar | — | o poço enche e vira plataforma flutuante (alcança uma borda) | permanente |
    | Borda alta (2–4 m) | saltar_alto | erguer (pilar de 2 m como degrau) | o explorador sobe | — (efeito no explorador / pilar temporário) |
    | Névoa densa / corrente de vento | soprar | — | a névoa abre por 30 s, ou o vento para | névoa: temporária (volta em 30 s); vento: permanente |
-   | Vão (até 4 m) | investir | ponte | o explorador atravessa | — (efeito no explorador / ponte temporária) |
+   | Vão (até 5,5 m) | investir | ponte | o explorador atravessa | — (efeito no explorador / ponte temporária) |
    | Água funda (até 8 m) | ponte | — | passarela por 8 s | temporária |
 
 2. **Alternativas** (decisão de 2026-11-15): alguns bloqueios aceitam **dois** efeitos (tabela acima). A alternativa
@@ -52,6 +52,11 @@ preso. A disposição concreta nas regiões é trabalho de level design.
      do contrato de estímulos é `provocacao-e-estimulos.md`.
 4. **Efeitos de movimento** (saltar_alto, investir, planar) agem **no explorador**: o eco é usado na direção da mira e
    desloca o explorador; não há "abrir" — o bloqueio continua lá e só é atravessado.
+   - **Só do chão firme** (playtest de 2026-12-13): um eco de **saltar_alto** ou de **investir** só sai com os pés no
+     chão, e não em cima de uma estrutura de eco (ponte ou pilar). No ar ou em cima de uma estrutura, o eco inteiro não
+     sai (nem o uso de terreno), a recarga não começa e o jogo avisa "Este eco só sai com os pés no chão". Motivo:
+     pular e usar o salto alto no ar somava as alturas (1,2 + 4,35 m) e passava por cima dos paredões; pular e avançar
+     no ar alcançava a ilhota. Planar continua valendo no ar (é para isso que serve).
 5. **Persistência** (decisão de 2026-11-15): espinheiro queimado, rocha quebrada, poço cheio e vento parado ficam
    assim para sempre (salvos com a região, `fluxo-de-cenas.md` regra 10). Ponte (8 s), pilar erguido (8 s) e névoa
    aberta (30 s, valor definido em `poderes-assinatura.md`; A3) são temporários. **Voltam quando a região é
@@ -69,8 +74,20 @@ preso. A disposição concreta nas regiões é trabalho de level design.
    não se volta sem um eco que o jogador ainda não pode ter. Toda área tem saída com os ecos exigidos para entrar.
 9. **Opcional = recompensa**: bloqueios fora do caminho principal levam a segredos (cenário escaneável, criatura rara,
    item); podem exigir efeitos de criaturas de regiões posteriores (revisitar).
-10. **Medidas**: obstáculos respeitam os alcances de `poderes-assinatura.md` (vão ≤ 4 m para investir, borda ≤ 4 m
-    para saltar_alto, água ≤ 8 m para ponte, borda ≤ 1,8 m sem eco). Nenhum bloqueio exige mais.
+10. **Medidas**: obstáculos respeitam os alcances de `poderes-assinatura.md` (vão ≤ 5,5 m para investir, borda ≤ 4 m
+    para saltar_alto, água ≤ 8 m para ponte, borda ≤ 1,2 m sem eco no protótipo). Nenhum bloqueio exige mais.
+10a. **Alturas e vãos mínimos** (playtest de 2026-12-13: o salto alto passava por cima do espinheiro da Grota). O
+    contrário da regra 10: nenhum bloqueio se vence **sem** o efeito dele.
+    - **Bloqueio de passagem** (espinheiro, rocha, névoa, vento) fica numa abertura fechada por cima: um arco, verga ou
+      pedra entalada vai da altura do bloqueio (3,2–3,6 m) até o topo dos paredões. O salto alto bate no arco.
+    - **Paredões e muros** em volta de uma área fechada ficam ≥ 5,5 m acima do chão mais alto a até 4 m deles (salto
+      alto: 4,35 m medidos; o avanço dele no alto é de ~3,4 m).
+    - **Vão** que pede eco é mais largo que o pulo correndo com folga: ≥ 5 m (o pulo correndo cruza ~4,5 m contando o
+      corpo).
+    - **Água** que pede ponte: a margem de chegada fica ≥ 0,8 m mais alta que a de saída. O avanço é reto e para no
+      degrau; da ponte se sobe pulando (1,2 m).
+    - Verificado por simulação (`tests/integration/travessia/atalhos_teralume_test.gd`): o salto alto contra cada
+      bloqueio de passagem termina do lado de fora.
 11. **MVP**: o bosque tem **1 bloqueio obrigatório** (espinheiro seco, aberto pelo incendiar de uma criatura do MVP) e
     **2 opcionais** (game-concept, MVP item 4).
 
@@ -112,9 +129,9 @@ The **alcance_travessia** rule is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| alcance_do_efeito | float (m) | investir 4; saltar_alto 4; ponte 8; erguer 2 (altura) | data file (`poderes-assinatura.md`) | o que cada efeito alcança |
+| alcance_do_efeito | float (m) | investir 5,5; saltar_alto 4; ponte 8; erguer 2 (altura) | data file (`poderes-assinatura.md`) | o que cada efeito alcança |
 | medida_do_obstaculo | float (m) | — | data file (cenário) | largura do vão, altura da borda, largura da água |
-| escalada_sem_eco | float (m) | 1,8 | data file (`movimento-do-explorador.md`) | o que se sobe sem eco |
+| escalada_sem_eco | float (m) | 1,8 (GDD); 1,2 no protótipo, que ainda não tem escalada e usa o pulo | data file (`movimento-do-explorador.md`) | o que se sobe sem eco |
 
 **Output Range:** verdadeiro/falso por bloqueio — uma checagem de dados (ferramenta de validação do level design).
 **Example:** borda de 3,5 m: saltar_alto (4) serve; erguer (pilar 2 m + escalada 1,8 = 3,8 m) também serve; sem eco, não.
@@ -230,6 +247,10 @@ The **custo_alternativa** rule is defined as:
 11. **(A3) GIVEN** um espinheiro seco, **WHEN** o explorador o abre com um eco de incendiar, **THEN** é emitido exatamente 1 estímulo, do tipo elemento, com origem no ponto do eco.
 12. **(R13) GIVEN** um espinheiro queimado com capim queimado em volta, **WHEN** a região é recarregada, **THEN** o espinheiro continua aberto e o capim voltou.
 13. **(A3) GIVEN** uma armadilha natural de uso único já disparada, **WHEN** a região é recarregada, **THEN** ela está pronta de novo.
+14. **(10a) GIVEN** um bloqueio de passagem fechado (espinheiro, rocha, névoa ou vento), **WHEN** o explorador usa o salto alto colado na face de fora mirando além dele, **THEN** termina do lado de fora, no chão.
+15. **(4) GIVEN** o explorador no ar (depois de um pulo), **WHEN** usa um eco de saltar_alto ou investir, **THEN** nada sai, a recarga continua em 0 e aparece o aviso "Este eco só sai com os pés no chão".
+16. **(10a) GIVEN** o vão do andaime, **WHEN** o explorador corre e pula na beira, **THEN** cai no vão; **AND** com investir, cruza.
+17. **(10a) GIVEN** o píer da ilhota, **WHEN** o explorador cria a ponte e anda por ela, **THEN** sobe na ilhota com um pulo no fim; **AND** com investir, não chega.
 
 ## Open Questions
 

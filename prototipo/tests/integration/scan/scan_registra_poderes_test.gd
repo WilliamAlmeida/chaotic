@@ -63,7 +63,17 @@ func test_concluir_o_scan_registra_os_poderes_e_a_pasta_os_sugere_para_o_fumarel
 	for p in Pasta.sugerir(Jogo.estado.colecao, &"fumarel", Dados.monstro(&"fumarel").elementos, Dados.para_pasta()):
 		ids.append(StringName(p.id))
 	assert_array(ids).contains(PODERES)
+	# O aviso sai um quadro depois (espera o registro para saber se a carta era repetida).
+	await get_tree().process_frame
 	assert_array(_regiao.hud_exploracao.textos_visiveis()).contains(["CARTA NOVA: Craguil"])
+	# O mesmo scan de novo dá uma carta igual: não entra e o aviso diz que já a tem.
+	_marcar()
+	for p in _c.especie.poderes_assinatura:
+		_c.poder_anunciado.emit(p, _c)
+	_regiao.scan.concluir_pendente()
+	await get_tree().process_frame
+	assert_int(Jogo.estado.colecao.scans.size()).is_equal(1)
+	assert_array(_regiao.hud_exploracao.textos_visiveis()).contains(["VOCÊ JÁ TEM ESTA CARTA: Craguil"])
 
 
 func test_visor_fica_verde_so_com_a_criatura_enquadrada() -> void:

@@ -73,7 +73,9 @@ horizontal_alignment = 1
 
 [node name="Atributos" type="Label" parent="Caixa/Lista"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
+text_overrun_behavior = 3
 theme_override_fonts/font = ExtResource("3_exo")
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1

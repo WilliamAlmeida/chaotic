@@ -156,6 +156,30 @@ func planar(duracao: float, queda_max: float) -> void:
 	_planar_queda = queda_max
 
 
+## Ponto do aparelho do scanner (a tela no pulso esquerdo), de onde saem o feixe do scan e o disparo do eco.
+func ponto_scanner() -> Vector3:
+	var tela := get_node_or_null(^"Malha/Quadril/Tronco/BracoEsq/Antebraco/Tela") as Node3D
+	return tela.global_position if tela != null else global_position + Vector3.UP * 1.3
+
+
+## Gesto de disparo do eco: o braço do scanner sobe e dá um tranco (ModeloExplorador).
+func gesto_disparo() -> void:
+	if _malha != null and _malha.has_method(&"gesto_disparo"):
+		_malha.call(&"gesto_disparo")
+
+
+## true com os pés no chão firme: no chão e não em cima de uma estrutura de eco (ponte ou pilar). O salto alto e o
+## avanço só saem daqui (RegrasTravessia.movimento_pede_chao).
+func pisando_firme() -> bool:
+	if not is_on_floor():
+		return false
+	for i: int in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		if col.get_normal().dot(up_direction) > 0.7 and col.get_collider() is EstruturaEco:
+			return false
+	return true
+
+
 ## true durante o avanço do investir.
 func investindo() -> bool:
 	return _investida_t > 0.0

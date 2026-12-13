@@ -64,6 +64,12 @@ static func efeitos_do_poder(p: PoderDados) -> Array[StringName]:
 	return r
 
 
+## true para os efeitos de movimento que só saem com os pés no chão firme (salto alto e avanço): usados no ar, eles
+## somavam com o pulo e passavam por cima dos bloqueios (playtest de 2026-12-13; travessia-e-bloqueios.md, regra 4).
+static func movimento_pede_chao(efeito: StringName) -> bool:
+	return efeito == &"saltar_alto" or efeito == &"investir"
+
+
 ## Alcance de um efeito (m) para a medida do bloqueio (alcance_travessia): investir cruza investir_vao; saltar_alto
 ## sobe saltar_alto_altura; ponte cobre ponte_comprimento; erguer = pilar + o que se sobe sem eco. Outros: 0.
 static func alcance_do_efeito(efeito: StringName, aj: AjustesTravessia) -> float:

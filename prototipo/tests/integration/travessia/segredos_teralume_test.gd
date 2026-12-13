@@ -65,12 +65,13 @@ func test_poco_cheio_ergue_a_plataforma_ao_alcance_do_mirante() -> void:
 	var r := poco.receber_efeito(&"encharcar")
 	for i in 90:
 		await get_tree().physics_frame
-	# Assert: a plataforma existe e fica a até 1,8 m (subida sem eco) abaixo do topo do mirante.
+	# Assert: a plataforma existe e fica abaixo do topo do mirante a menos do que se sobe pulando (escalada_sem_eco),
+	# com folga (playtest de 2026-12-13: a 1,6 m, o pulo de 1,2 m não subia).
 	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
 	assert_object(poco.plataforma).is_not_null()
 	var topo_plataforma := poco.plataforma.global_position.y + 0.25
 	var topo_mirante: float = (_t.pontos_segredos["marco_jardim"] as Vector3).y
-	assert_float(topo_mirante - topo_plataforma).is_between(0.5, 1.8)
+	assert_float(topo_mirante - topo_plataforma).is_between(0.3, AjustesTravessia.padrao().escalada_sem_eco - 0.15)
 	assert_bool(Jogo.estado.bloqueios_abertos.has(SegredosTeralume.ID_POCO)).is_true()
 
 

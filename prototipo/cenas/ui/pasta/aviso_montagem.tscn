@@ -36,7 +36,7 @@ autowrap_mode = 3
 
 [node name="Texto" type="Label" parent="Conteudo/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(240, 78)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.8901961, 0.9137255, 0.9411765, 1)
@@ -44,3 +44,5 @@ theme_override_fonts/font = ExtResource("2_exo")
 theme_override_font_sizes/font_size = 21
 theme_override_constants/line_spacing = 0
 autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3

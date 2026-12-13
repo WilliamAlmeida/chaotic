@@ -57,7 +57,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	atualizar()
 	_aberto_t = maxf(0.0, _aberto_t - delta)
-	_dica.visible = aberto() and _dica.text != ""
+	# Layout estável: com o guia aberto, a dica guarda o lugar (2 linhas) e só aparece quando tem texto; o cartão não
+	# encolhe e a linha dourada não pula.
+	_dica.visible = aberto()
+	_dica.modulate.a = 1.0 if _dica.text != "" else 0.0
 	var alfa: float = 1.0 if aberto() else alfa_recolhido
 	_pulso = maxf(0.0, _pulso - delta * 1.6)
 	var cor := Color.WHITE.lerp(Color(1.7, 1.55, 0.9), _pulso)
@@ -177,7 +180,9 @@ func _montar() -> void:
 	coluna.add_child(_titulo)
 	_dica = _rotulo("", 19, Tema.TEXTO_SUAVE)
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dica.custom_minimum_size = Vector2(LARGURA, 0)
+	_dica.custom_minimum_size = Vector2(LARGURA, 50)
+	_dica.max_lines_visible = 2
+	_dica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	coluna.add_child(_dica)
 
 

@@ -40,6 +40,9 @@ dele no mundo.
 4. **Mirando.** Segurando Mirar, o explorador **não corre** (anda ou agacha) e se move a 60% do ritmo atual.
 5. **Ruído.** Cada ritmo tem um nível de ruído e um raio (Formulas). O sistema publica, a cada passo, a posição, o nível e o raio; a **Percepção** decide quem ouve. Pulos e aterrissagens fazem um ruído pontual.
 6. **Pulo.** O pulo tem altura fixa (1,2 m). Pular de frente para uma **borda de até 1,8 m** (a partir do pé) agarra e sobe a borda automaticamente, em 0,6 s. Bordas mais altas não são escaláveis sem uma habilidade (Travessia).
+   > **Protótipo (2026-12-13):** a escalada ainda não existe; o que se sobe sem eco é o pulo, 1,2 m
+   > (`AjustesTravessia.escalada_sem_eco`). Os segredos de Teralume foram medidos com 1,2 m. Quando a escalada entrar,
+   > rever as alturas (`travessia-e-bloqueios.md`, regra 10a).
 7. **Rampas.** Inclinações até 40° são andáveis; acima disso o explorador escorrega.
 8. **Água.** Água **rasa** (até a cintura) reduz a velocidade a 60% e torna o ruído de qualquer ritmo um nível acima (agachado vira andar). Água **funda** é uma barreira no MVP: o explorador não entra (Travessia decide as habilidades que permitem passar).
 9. **Fôlego.** O explorador tem **Fôlego 100**. Ele cai com:

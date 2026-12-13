@@ -88,7 +88,7 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
   - `atributos_capturados`: agilidade, forca, mente, animo, energia (calculados no scan; ver Formulas)
   - `tracos`: hora do dia, clima, local onde foi escaneado (lista de identificadores; o efeito de cada traço é definido no GDD de Scan por observação); uma carta **ferida** ganha também o traço `calejada` (R8, efeito em `atributos-e-estado.md`)
   - `data_scan`: momento do registro (para o Bestiário, VS)
-- **Várias `ScanDados` da mesma espécie convivem na coleção** (cada scan gera uma nova); **só uma por espécie** pode ser escolhida para cada luta (`scan-por-observacao.md`, regra 11). Sem limite por espécie; o jogador pode descartar (com confirmação, A6).
+- **Várias `ScanDados` da mesma espécie convivem na coleção** (cada scan gera uma nova); **só uma por espécie** pode ser escolhida para cada luta (`scan-por-observacao.md`, regra 11). Sem limite por espécie; o jogador pode descartar (com confirmação, A6). Cartas **iguais** (mesma espécie, estado e atributos) não se repetem: o scan repetido não entra (regra 11 de `scan-por-observacao.md`, 2026-12-13).
 - `ConfigLutador.monstro` passa a apontar para uma `ScanDados` (o lutador usa os atributos capturados, não os da espécie).
 - **Carta do NPC (R9)**: o estado é fixo por nível: Novato = normal; Duelista = normal com traço; Mestre = auge.
 

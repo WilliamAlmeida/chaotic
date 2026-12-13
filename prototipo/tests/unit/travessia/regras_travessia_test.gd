@@ -69,11 +69,12 @@ func test_borda_de_3_5m_serve_saltar_alto_e_erguer_com_escalada_de_1_8() -> void
 	assert_bool(RegrasTravessia.bloqueio_valido(BORDA, 4.5, _aj)).is_false()
 
 
-func test_vao_de_5m_so_com_ponte() -> void:
-	# poderes-assinatura.md, alcance_movimento: investir cruza vãos até 4 m; ponte até 8 m.
-	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 4.0, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 5.0, _aj)).is_false()
-	assert_bool(RegrasTravessia.alcanca(VAO, &"ponte", 5.0, _aj)).is_true()
+func test_vao_de_6m_so_com_ponte() -> void:
+	# poderes-assinatura.md, alcance_movimento: investir cruza vãos até 5,5 m (playtest de 2026-12-13: o vão do
+	# andaime passou a 5,2 m, acima do pulo correndo); ponte até 8 m.
+	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 5.5, _aj)).is_true()
+	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 6.0, _aj)).is_false()
+	assert_bool(RegrasTravessia.alcanca(VAO, &"ponte", 6.0, _aj)).is_true()
 	assert_bool(RegrasTravessia.alcanca(AGUA, &"ponte", 8.0, _aj)).is_true()
 	assert_bool(RegrasTravessia.alcanca(AGUA, &"ponte", 9.0, _aj)).is_false()
 
@@ -119,3 +120,12 @@ func test_mira_acerta_o_bloqueio_na_frente_e_ignora_o_de_tras() -> void:
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(0.5, 0, -8), 1.5)).is_equal_approx(8.0, 0.2)
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(0, 0, 8), 1.5)).is_less(0.0)
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(4, 0, -8), 1.5)).is_less(0.0)
+
+
+func test_salto_alto_e_investir_pedem_chao_e_planar_e_ponte_nao() -> void:
+	# Playtest de 2026-12-13: usados no ar, somavam com o pulo e passavam por cima dos bloqueios.
+	assert_bool(RegrasTravessia.movimento_pede_chao(&"saltar_alto")).is_true()
+	assert_bool(RegrasTravessia.movimento_pede_chao(&"investir")).is_true()
+	assert_bool(RegrasTravessia.movimento_pede_chao(&"planar")).is_false()
+	assert_bool(RegrasTravessia.movimento_pede_chao(&"ponte")).is_false()
+	assert_bool(RegrasTravessia.movimento_pede_chao(RegrasTravessia.NENHUM)).is_false()

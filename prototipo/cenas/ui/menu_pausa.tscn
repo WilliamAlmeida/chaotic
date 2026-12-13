@@ -76,6 +76,20 @@ theme_type_variation = &"BotaoLutar"
 theme_override_font_sizes/font_size = 22
 text = "Continuar"
 
+[node name="ReiniciarTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Reiniciar a luta"
+
+[node name="LogTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Mostrar/ocultar log"
+
 [node name="Guia" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 46)

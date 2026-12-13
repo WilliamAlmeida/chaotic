@@ -196,13 +196,15 @@ text = "Novato da Rede"
 
 [node name="TextoFala" type="Label" parent="Centro/Painel/Margem/Conteudo/Fala/Balao/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(520, 84)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16470589, 0.1254902, 0.09411765, 1)
 theme_override_fonts/font = ExtResource("5_exo")
 theme_override_font_sizes/font_size = 23
 text = "“...”"
 autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
 
 [node name="Recompensas" type="VBoxContainer" parent="Centro/Painel/Margem/Conteudo"]
 unique_name_in_owner = true

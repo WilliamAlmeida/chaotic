@@ -9,6 +9,8 @@ extends Node
 
 ## A criatura enquadrada no visor mudou (null = nenhuma): o visor [ ] fica verde quando dá para marcar.
 signal enquadramento_mudou(criatura: Criatura)
+## Uma anciã entrou (ou saiu, null) no visor longe demais para marcar: o visor pede para chegar mais perto.
+signal ancia_longe_mudou(criatura: Criatura)
 ## Barra de marcação mudou. estado: LIVRE, MARCANDO ou MARCADA.
 signal marcacao_mudou(progresso: float, estado: StringName, criatura: Criatura)
 ## A criatura foi marcada (MARCADA!). total = número de poderes-assinatura da espécie.
@@ -46,6 +48,8 @@ var alvo: Criatura
 var marcada: Criatura
 ## Criatura dentro do visor, no alcance e com linha de visão (dá para marcar ao mirar e segurar Escanear).
 var enquadrada: Criatura
+## Anciã no visor, mas longe demais para marcar (alcance_marcar_ancia): o visor pede para chegar mais perto.
+var ancia_longe: Criatura
 
 ## Criatura da última carta concluída (a Região grava a anciã escaneada).
 var ultima_escaneada: Criatura
@@ -224,19 +228,31 @@ func _melhor_no_visor() -> Criatura:
 	var melhor: Criatura = null
 	var melhor_ang := INF
 	var melhor_dist := 0.0
+	# Anciã no visor e no alcance comum, mas além do alcance dela (só se deixa marcar de perto).
+	var longe: Criatura = null
+	var longe_ang := INF
 	for c in _criaturas:
 		if not is_instance_valid(c) or not c.is_inside_tree():
 			continue
 		var ang := rad_to_deg(dir.angle_to(_ponto(c) - o))
 		var dist := _distancia(c)
-		if ang < melhor_ang and RegrasScan.pode_marcar(true, true, dist, ang, true, ajustes):
+		if ang < melhor_ang and RegrasScan.pode_marcar(true, true, dist, ang, true, ajustes, c.ancia):
 			melhor = c
 			melhor_ang = ang
 			melhor_dist = dist
+		elif c.ancia and ang < longe_ang and RegrasScan.pode_marcar(true, true, dist, ang, true, ajustes):
+			longe = c
+			longe_ang = ang
+	var visto: Criatura = null
 	if melhor and RegrasScan.pode_marcar(true, true, melhor_dist, melhor_ang, _linha_visao(o, _ponto(melhor)),
-			ajustes):
-		return melhor
-	return null
+			ajustes, melhor.ancia):
+		visto = melhor
+	if visto != null or (longe != null and not _linha_visao(o, _ponto(longe))):
+		longe = null
+	if longe != ancia_longe:
+		ancia_longe = longe
+		ancia_longe_mudou.emit(longe)
+	return visto
 
 
 ## Assistência de mira (regra 4, AC 11): antes de marcar, gira a câmera para a criatura mais perto do eixo da mira,
@@ -253,7 +269,8 @@ func _assistir(delta: float) -> void:
 		if not is_instance_valid(c) or not c.is_inside_tree():
 			continue
 		var ang := rad_to_deg(dir.angle_to(_ponto(c) - o))
-		if ang <= ajustes.angulo_assist and ang < melhor_ang and _distancia(c) <= ajustes.alcance_marcar:
+		if ang <= ajustes.angulo_assist and ang < melhor_ang \
+				and _distancia(c) <= RegrasScan.alcance_marcar(c.ancia, ajustes):
 			melhor = c
 			melhor_ang = ang
 	if melhor == null or not _linha_visao(o, _ponto(melhor)):

@@ -8,6 +8,8 @@ const NO_INICIAL: StringName = &"central"
 
 ## Emitido depois que um scan entra na coleção (HUD e Salão ouvem).
 signal scan_registrado(scan: ScanDados)
+## Emitido quando o scan daria uma carta igual a uma da coleção: ela não entra (pasta.md, cartas repetidas).
+signal scan_repetido(scan: ScanDados)
 ## Emitido a cada vitória registrada; `primeira` indica a 1ª sobre aquele NPC.
 signal vitoria_registrada(npc: NpcDados, primeira: bool)
 ## Uma carta de Cenário entrou na coleção por um marco de cenário do mundo (segredos de Teralume).
@@ -21,6 +23,8 @@ var relogio: RelogioMundo
 ## não leem nem gravam nada. A tela inicial (main.gd) liga com ativar_salvamento(); os testes usam um caminho
 ## próprio em user:// e voltam para null ao terminar.
 var salvamento: Salvamento
+## Último scan recusado por ser repetido (o objeto recebido em registrar_scan), para a HUD trocar o aviso.
+var ultimo_repetido: ScanDados
 
 
 func _ready() -> void:
@@ -47,12 +51,17 @@ func novo_jogo(semente: int) -> void:
 
 
 ## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12).
-func registrar_scan(scan: ScanDados) -> void:
+func registrar_scan(scan: ScanDados) -> bool:
+	if Pasta.colecao_tem_igual(estado.colecao, scan):
+		ultimo_repetido = scan
+		scan_repetido.emit(scan)
+		return false
 	var copia: ScanDados = scan.duplicate_deep()
 	copia.nova = true
 	estado.colecao.scans.append(copia)
 	estado.cartas_novas_pendentes.append(copia)
 	scan_registrado.emit(copia)
+	return true
 
 
 ## Registra poderes na coleção (scan-por-observacao.md, regra 10: os poderes registrados no scan entram em
@@ -182,6 +191,13 @@ func _sanear(e: EstadoJogo) -> void:
 		e.tempo_no_periodo = 0.0
 	if e.viradas < 0:
 		e.viradas = 0
+	# Saves antigos podiam guardar cópias exatas da mesma carta (antes do bloqueio de repetidas).
+	if e.colecao != null and Pasta.remover_repetidas(e.colecao) > 0:
+		var pendentes: Array[ScanDados] = []
+		for s in e.cartas_novas_pendentes:
+			if e.colecao.scans.has(s):
+				pendentes.append(s)
+		e.cartas_novas_pendentes = pendentes
 
 
 ## Escolhe o adversário do Desafiar (escada da Rede; ia-de-duelista.md, regra 12). O Salão só oferece os

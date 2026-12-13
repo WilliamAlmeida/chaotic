@@ -21,6 +21,7 @@ var _fechada := false
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_montar()
@@ -131,6 +132,10 @@ func _montar() -> void:
 		b.pressed.connect(func() -> void: escolher(acao))
 		coluna.add_child(b)
 		_botoes.append(b)
+	var espaco_dicas := Control.new()
+	espaco_dicas.custom_minimum_size = Vector2(0, 4)
+	coluna.add_child(espaco_dicas)
+	coluna.add_child(BarraGlifos.criar([[&"confirmar", "Escolher"], [&"voltar", "Cancelar"]]))
 	for i: int in _botoes.size():
 		# Caminho relativo: vale também quando mostrar() monta a camada antes de ela entrar na árvore.
 		var b := _botoes[i]
@@ -147,3 +152,9 @@ func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
 	l.add_theme_font_size_override(&"font_size", tamanho)
 	l.add_theme_color_override(&"font_color", cor)
 	return l
+
+
+## Foco no primeiro botão (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	if not _botoes.is_empty():
+		_botoes[0].grab_focus()

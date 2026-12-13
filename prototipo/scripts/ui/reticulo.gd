@@ -19,6 +19,8 @@ var _provocacao: Provocacao
 var _enquadrada := false
 var _progresso := 0.0
 var _estado: StringName = &"livre"
+## Uma anciã no visor longe demais para marcar: pede para chegar mais perto.
+var _ancia_longe := false
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func ligar(scan: Scan, provocacao: Provocacao) -> void:
 	_provocacao = provocacao
 	scan.enquadramento_mudou.connect(_ao_enquadrar)
 	scan.marcacao_mudou.connect(_ao_mudar_marcacao)
+	scan.ancia_longe_mudou.connect(_ao_ancia_longe)
 	set_process(true)
 
 
@@ -55,6 +58,16 @@ func _ao_enquadrar(c: Criatura) -> void:
 	queue_redraw()
 
 
+func _ao_ancia_longe(c: Criatura) -> void:
+	_ancia_longe = c != null
+	queue_redraw()
+
+
+## true quando o visor está pedindo para chegar mais perto de uma anciã.
+func pedindo_perto() -> bool:
+	return _ancia_longe
+
+
 func _ao_mudar_marcacao(progresso: float, estado: StringName, _c: Criatura) -> void:
 	_progresso = progresso
 	_estado = estado
@@ -73,6 +86,15 @@ func _draw() -> void:
 			var q := p + Vector2(sx * meia_largura, sy * meia_altura)
 			draw_polyline(PackedVector2Array([q - Vector2(sx * aba, 0.0), q, q - Vector2(0.0, sy * aba)]), c, esp, true)
 	draw_circle(p, 2.0, c)
+	if _ancia_longe and not _enquadrada:
+		# Anciã longe: só se deixa marcar de perto (scan-por-observacao.md, regra 2).
+		var fonte := get_theme_default_font()
+		var texto := "chegue mais perto"
+		var tam := 18
+		var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		var em := p + Vector2(-largura * 0.5, meia_altura + 30.0)
+		draw_string_outline(fonte, em, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 5, Color(0, 0, 0, 0.7))
+		draw_string(fonte, em, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor_barra)
 	if _estado == Scan.MARCANDO and _progresso > 0.0:
 		# Afastado dos cantos do visor (a quina fica a hypot(meia_largura, meia_altura) do centro).
 		var r: float = Vector2(meia_largura, meia_altura).length() + 14.0

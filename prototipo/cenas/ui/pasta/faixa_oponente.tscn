@@ -44,6 +44,7 @@ size = Vector2i(224, 224)
 enquadramento = "rosto"
 
 [node name="Quem" type="VBoxContainer" parent="Conteudo"]
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -2
@@ -59,7 +60,9 @@ text = "OPONENTE"
 
 [node name="Nome" type="Label" parent="Conteudo/Quem"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
+text_overrun_behavior = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("2_cinzel")
@@ -70,6 +73,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Bicho" type="VBoxContainer" parent="Conteudo"]
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -77,7 +81,9 @@ alignment = 1
 
 [node name="NomeMonstro" type="Label" parent="Conteudo/Bicho"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
+text_overrun_behavior = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
 theme_override_fonts/font = ExtResource("4_exob")

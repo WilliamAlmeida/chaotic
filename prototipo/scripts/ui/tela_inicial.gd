@@ -27,6 +27,7 @@ var _alvo_foco: Control
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	_continuar.pressed.connect(continuar_pedido.emit)
 	_novo_jogo.pressed.connect(_ao_novo_jogo)
 	_sair.pressed.connect(sair_pedido.emit)
@@ -106,6 +107,17 @@ func _fechar_confirmacao() -> void:
 	_confirmacao.visible = false
 	_botoes.visible = true
 	if _continuar.visible:
+		_continuar.grab_focus()
+	else:
+		_novo_jogo.grab_focus()
+
+
+## Foco no botão certo do momento: Voltar na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
+## (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	if _confirmacao.visible:
+		_voltar.grab_focus()
+	elif _continuar.visible:
 		_continuar.grab_focus()
 	else:
 		_novo_jogo.grab_focus()

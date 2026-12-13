@@ -30,6 +30,23 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
    interface ao 3D toon do jogo.
 6. **Cantos chanfrados.** Cantos cortados em diagonal (`corner_detail = 1`), não arredondados. Botão: 7 px; painel:
    12 px; chip e barra: 4 px.
+7. **Layout estável** (playtest de 2026-12-13: telas que "ficavam mexendo" conforme a informação). Trocar a seleção,
+   a etapa ou o resultado não move o resto da tela:
+   - Texto que muda tem 1 linha com "…" (`text_overrun_behavior`, ou `Tema.texto` com largura, que já corta com
+     "…"), ou N linhas com `max_lines_visible` **e** altura reservada para as N (`custom_minimum_size.y`). Nada de
+     `fit_content` sem altura fixa.
+   - `visible = false` só para trocar de modo ou de tela. O que depende da seleção guarda o lugar: alfa 0, sem foco e
+     sem clique (`_reservar`/`_aparecer` nas telas).
+   - Painel com conteúdo variável não cresce para os dois lados nem se recentraliza: fica preso numa borda ou tem as
+     áreas reservadas (ex.: o Resultado reserva a área das recompensas na derrota).
+   - Etapas e abas de uma tela têm as mesmas colunas e o mesmo rodapé (no Acervo, Criatura, Equipamento e Cenário).
+   - Numa fileira de cartões, o nome fica na mesma altura em todos (`CartaoArte.linhas_reservadas`).
+   - No `_draw`, posições vêm de constantes, não do tamanho do texto da vez (ex.: as barrinhas de ruído da postura).
+   - Testes de posição seguram a regra (`controle_telas_test.gd`, `luta_novato_resultado_test.gd`).
+8. **Toda tela funciona no controle.** Foco inicial ao abrir; A confirma o item com foco, B volta ou fecha; LB/RB
+   trocam etapas e abas; nada só no mouse. A tela entra no grupo `Fluxo.GRUPO_FOCO` com um `foco_inicial()`: se o
+   foco se perder (uma camada fechou), a primeira entrada do controle o devolve. O glifo do B fica dentro do botão
+   que ele aciona (`GlifoBotao.no_botao`); dicas de vários botões usam `BarraGlifos`.
 
 ## Cores
 

@@ -362,3 +362,37 @@ func test_sair_leva_a_regiao_pelo_ultimo_no() -> void:
 	await _esperar_ocioso()
 	assert_str(String(Fluxo.tipo_atual)).is_equal(String(Fluxo.REGIAO))
 	assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)
+
+
+func test_fechar_a_pre_luta_aberta_pela_escada_volta_para_a_escada() -> void:
+	# Arrange: com carta de monstro, a Pré-luta aberta por uma escolha na escada.
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	# O painel de carta nova abre ao chegar: fecha.
+	salao.fechar_camada()
+	await get_tree().process_frame
+	var escada := salao.abrir_escada()
+	assert_object(escada).is_not_null()
+	escada.escolhido.emit(Dados.npcs_em_ordem()[0])
+	await get_tree().process_frame
+	var pre := _interface.get_child(_interface.get_child_count() - 1) as PreLuta
+	assert_object(pre).is_not_null()
+	# Act: B (fechar) na Pré-luta.
+	pre.fechar_pedido.emit(Jogo.montagem_atual())
+	await get_tree().process_frame
+	# Assert: a escada está aberta de novo (auditoria de controle de 2026-12-13: voltava ao Salão).
+	var topo := _interface.get_child(_interface.get_child_count() - 1)
+	assert_object(topo).is_instanceof(EscadaRede)
+
+
+func test_fechar_a_pre_luta_do_desafiar_direto_volta_ao_salao() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	await get_tree().process_frame
+	var pre := salao.desafiar()
+	assert_object(pre).is_not_null()
+	pre.fechar_pedido.emit(Jogo.montagem_atual())
+	await get_tree().process_frame
+	for filho: Node in _interface.get_children():
+		assert_bool(filho is PreLuta or filho is EscadaRede).override_failure_message(filho.name).is_false()

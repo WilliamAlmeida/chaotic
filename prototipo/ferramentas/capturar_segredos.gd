@@ -37,6 +37,14 @@ func _rodar() -> void:
 	var p: Dictionary = t.pontos_segredos
 	print("pontos: ", p)
 
+	# 0) Grota: as duas bocas com o arco de pedra por cima do bloqueio (o salto alto não passa).
+	for par: Array in [[TravessiaTeralume.ANG_ENTRADA, "segredo-0-grota-espinheiro.png"],
+			[TravessiaTeralume.ANG_FUNDO, "segredo-0-grota-rocha.png"]]:
+		var fora := TravessiaTeralume.ponto_boca(par[0], TravessiaTeralume.GROTA_RAIO + 9.0)
+		var boca := TravessiaTeralume.ponto_boca(par[0], TravessiaTeralume.GROTA_RAIO)
+		await _olhar_de(fora, Vector3(boca.x, _mundo.altura_chao(boca.x, boca.y) + 2.6, boca.y), -0.08)
+		await _foto(par[1])
+
 	# 1) Mirante da Grota com o marco do Bosque Sussurrante.
 	var mesa := t.centro_mesa()
 	var g := TravessiaTeralume.GROTA

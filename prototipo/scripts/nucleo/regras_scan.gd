@@ -23,9 +23,14 @@ static func progresso_marcacao(progresso: float, delta: float, enchendo: bool, a
 ## Marcar exige mirar E segurar Escanear (A2), a criatura até angulo_visor do eixo da mira, até alcance_marcar e
 ## com linha de visão (regra 2).
 static func pode_marcar(mirando: bool, escaneando: bool, distancia: float, angulo_graus: float, linha_visao: bool,
-		aj: AjustesScan) -> bool:
-	return mirando and escaneando and linha_visao and distancia <= aj.alcance_marcar \
+		aj: AjustesScan, ancia := false) -> bool:
+	return mirando and escaneando and linha_visao and distancia <= alcance_marcar(ancia, aj) \
 			and angulo_graus <= aj.angulo_visor
+
+
+## Alcance para marcar (m): o de sempre, ou o menor, alcance_marcar_ancia, para uma anciã.
+static func alcance_marcar(ancia: bool, aj: AjustesScan) -> float:
+	return minf(aj.alcance_marcar, aj.alcance_marcar_ancia) if ancia else aj.alcance_marcar
 
 
 ## Avalia um anúncio de poder (regra 6): conta se a criatura está marcada, na tela, até alcance_acompanhar e com

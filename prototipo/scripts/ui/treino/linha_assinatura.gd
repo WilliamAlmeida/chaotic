@@ -24,12 +24,17 @@ func definir(p: PoderDados, tecla: String, vazio := "") -> void:
 	poder = p
 	_tecla = tecla
 	%Tecla.visible = tecla != ""
-	%Icone.visible = p != null
-	%Impacto.visible = p != null
-	%Dano.visible = p != null
+	_aparecer(%Icone, p != null)
+	_aparecer(%Impacto, p != null)
+	_aparecer(%Dano, p != null)
 	%Nome.text = p.nome if p != null else vazio
 	%Nome.add_theme_color_override(&"font_color", Tema.TEXTO if p != null else Tema.TEXTO_SUAVE)
 	if p != null:
 		%Dano.text = str(int(p.dano_base))
 	%Tecla.queue_redraw()
 	%Icone.queue_redraw()
+
+## Layout estável: a peça fica no lugar e só aparece (alfa) quando tem o que mostrar; o texto ao lado não anda.
+func _aparecer(no: CanvasItem, sim: bool) -> void:
+	no.visible = true
+	no.modulate.a = 1.0 if sim else 0.0

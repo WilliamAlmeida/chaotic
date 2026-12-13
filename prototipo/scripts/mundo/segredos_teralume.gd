@@ -3,15 +3,20 @@ extends RefCounted
 ## Segredos de Teralume (design/conteudo/mundo-de-teralume.md, "Segredos"; travessia-e-bloqueios.md, regras 7–10):
 ## um por região, cada um aberto de um jeito diferente, com o prêmio visível antes de alcançar. Monta as estruturas
 ## dentro da TravessiaTeralume (grupo navegacao_fonte: entram na navegação assada) e os bloqueios nela.
-## - Costa, Ilhota: píer e ilhota a 4,6 m do fundo da lagoa, 7 m de água entre eles; só a ponte (8 m, some em 8 s)
-##   cruza (investir alcança 6 m, saltar_alto sobe 4 m). Abissarca anciã na ilhota. Sai pulando na lagoa rasa.
+## - Costa, Ilhota: píer a 4,6 m do fundo da lagoa e ilhota 0,8 m mais alta, 7 m de água entre eles; só a ponte (8 m,
+##   some em 8 s) cruza, e do fim dela se sobe pulando. O avanço é reto e para no degrau da ilhota; saltar_alto sobe
+##   4 m, mas não avança 7. Abissarca anciã na ilhota (só se marca de perto). Sai pulando na lagoa rasa.
 ## - Encostas, Fenda da Fumaça: corredor entre paredões de basalto fechado por névoa (soprar abre por 30 s) até uma
-##   câmara com colunas para se esconder e o Braseonte ancião.
-## - Dunas, Ruína: dois cômodos de 9 m com paredes de 4,4 m; a corrente de vento na porta (soprar para de vez); a mureta
-##   entre os cômodos se sobe (1,2 m); o marco do Pátio do Primeiro Eco no segundo.
-## - Colmeia, Fissura do andaime: rampa até um patamar a 4,6 m, vão de 3,6 m (investir ou ponte) até a plataforma, e
-##   nela um poço seco: encharcar enche e ergue a plataforma flutuante que alcança o mirante de 5 m com o marco do
-##   Jardim dos Condutores (o encharcar vem do Velamar do Bosque: revisita).
+##   câmara com colunas para se esconder e o Braseonte ancião. Uma pedra entalada entre os paredões fecha a boca por
+##   cima da névoa.
+## - Dunas, Ruína: dois cômodos de 9 m com paredes de 6 m (acima do salto alto); a corrente de vento na porta (soprar
+##   para de vez), com uma verga de pedra por cima; a mureta entre os cômodos se sobe (1,2 m); o marco do Pátio do
+##   Primeiro Eco no segundo.
+## - Colmeia, Fissura do andaime: rampa até um patamar a 4,6 m, vão de 5,2 m (investir ou ponte; o pulo correndo não
+##   cruza) até a plataforma, e nela um poço seco: encharcar enche e ergue a plataforma flutuante a 0,9 m do mirante de
+##   5 m com o marco do Jardim dos Condutores (o encharcar vem do Velamar do Bosque: revisita).
+## Alturas e vãos mínimos (travessia-e-bloqueios.md): bloqueio de passagem fechado até um arco, verga ou pedra que vai
+## até o topo dos paredões; paredões acima do salto alto; vãos acima do pulo correndo.
 ## As alturas usam a grade do terreno (TravessiaTeralume.altura).
 
 const CENA_BLOQUEIO := preload("res://cenas/mundo/bloqueio.tscn")
@@ -33,20 +38,26 @@ const ILHOTA_RAIO := 4.6
 const PIER := Vector2(-78.0, 126.6)
 const PIER_RAIO := 2.5
 const ILHOTA_ALTURA := 4.6
+## Quanto a ilhota fica acima do píer (m): o avanço, reto, bate no degrau; da ponte se sobe pulando.
+const ILHOTA_DEGRAU := 0.8
 ## Encostas: entrada da fenda (x, z), comprimento do corredor (para o Norte), largura e altura dos paredões.
 const FENDA := Vector2(0.0, -117.0)
 const FENDA_COMPRIMENTO := 14.0
 const FENDA_LARGURA := 3.4
 const FENDA_ALTURA := 6.5
+## Altura da névoa na boca da fenda (m); a pedra entalada fecha daí para cima.
+const NEVOA_ALTURA := 3.4
 const CAMARA_LADO := 12.0
 ## Dunas: canto sudoeste da ruína e tamanho de cada cômodo.
 const RUINA := Vector2(68.0, 8.0)
 const COMODO := 9.0
-const RUINA_ALTURA := 4.4
+## Altura das paredes da ruína acima do chão mais alto em volta delas (m) e a altura da porta (sob a verga).
+const RUINA_ALTURA := 6.0
+const PORTA_ALTURA := 3.6
 ## Colmeia: pé da rampa, patamar, plataforma e mirante (x, z); alturas acima do chão do patamar.
 const ANDAIME := Vector2(-114.0, -71.0)
 const ANDAIME_ALTURA := 4.6
-const VAO_LARGURA := 3.6
+const VAO_LARGURA := 5.2
 const MIRANTE_ALTURA := 5.0
 
 const COR_ROCHA_COSTA := Color(0.43, 0.4, 0.36)
@@ -85,7 +96,7 @@ static func ocupa(x: float, z: float, raio: float) -> bool:
 ## ou NAN fora dela. `altura` é a função do chão (x, z) -> y.
 static func topo_estrutura(x: float, z: float, altura: Callable) -> float:
 	if Vector2(x, z).distance_to(ILHOTA) <= ILHOTA_RAIO:
-		return float(altura.call(ILHOTA.x, ILHOTA.y)) + ILHOTA_ALTURA
+		return float(altura.call(ILHOTA.x, ILHOTA.y)) + ILHOTA_ALTURA + ILHOTA_DEGRAU
 	return NAN
 
 
@@ -277,7 +288,8 @@ func _alto_local(c: Vector2, raio: float) -> float:
 func _ilhota() -> Dictionary:
 	var fundo := _t.altura(ILHOTA.x, ILHOTA.y)
 	var topo := fundo + ILHOTA_ALTURA
-	_cilindro("Ilhota", ILHOTA, fundo - 1.5, topo, ILHOTA_RAIO, COR_ROCHA_COSTA, 12)
+	var topo_ilhota := topo + ILHOTA_DEGRAU
+	_cilindro("Ilhota", ILHOTA, fundo - 1.5, topo_ilhota, ILHOTA_RAIO, COR_ROCHA_COSTA, 12)
 	var chao_pier := _t.altura(PIER.x, PIER.y)
 	_cilindro("Pier", PIER, minf(chao_pier, fundo) - 1.5, topo, PIER_RAIO, COR_ROCHA_COSTA, 9)
 	# Rampa do lado de terra (Sul), subindo até o topo do píer.
@@ -287,7 +299,8 @@ func _ilhota() -> Dictionary:
 	var gap := (PIER.y - PIER_RAIO) - (ILHOTA.y + ILHOTA_RAIO)
 	_bloqueio("AguaFunda", ID_ILHOTA, AGUA_FUNDA, Vector3(beira.x, topo, beira.y), PI, Vector3(2.6, 0.4, 1.0),
 			false, gap)
-	return {"ilhota": Vector3(ILHOTA.x, topo, ILHOTA.y), "pier": Vector3(PIER.x, topo, PIER.y), "gap_ilhota": gap}
+	return {"ilhota": Vector3(ILHOTA.x, topo_ilhota, ILHOTA.y), "pier": Vector3(PIER.x, topo, PIER.y),
+		"gap_ilhota": gap}
 
 
 # --- Encostas: Fenda da Fumaça -----------------------------------------------------------------------------------
@@ -331,10 +344,46 @@ func _fenda() -> Dictionary:
 		_cilindro("Coluna%d" % k, col, _t.altura(col.x, col.y) - 0.5, chao + 3.2 + k * 0.4, 0.7, COR_BASALTO, 6)
 	# Névoa na entrada do corredor (sólida até soprar; volta em 30 s).
 	var b := _bloqueio("NevoaFenda", ID_FENDA, NEVOA, Vector3(FENDA.x, chao - 0.05, FENDA.y + 0.5), 0.0,
-			Vector3(FENDA_LARGURA + 0.4, 3.4, 1.2), true)
+			Vector3(FENDA_LARGURA + 0.4, NEVOA_ALTURA, 1.2), true)
 	b.link_a = Vector3(0, 0.1, 2.5)
 	b.link_b = Vector3(0, 0.1, -2.5)
+	# A boca da fenda é o Sul (+Z): a marca fica na frente da névoa, sob a pedra entalada.
+	b.altura_marca = NEVOA_ALTURA - 1.0
+	b.desvio_marca = Vector3(0.0, 0.0, 0.6 + 0.45)
+	_pedra_entalada(Vector2(FENDA.x, FENDA.y + 0.5), chao - 0.05 + NEVOA_ALTURA)
 	return {"fenda": Vector3(FENDA.x, chao, FENDA.y), "camara": Vector3(FENDA.x, _t.altura(FENDA.x, cz), cz)}
+
+
+## Pedra entalada entre os paredões da fenda, de `base` para cima (2,4 m): fecha a boca por cima da névoa, para o salto
+## alto não passar. Colisão em caixa; o visual são três matacões de basalto apertados.
+func _pedra_entalada(c: Vector2, base: float) -> void:
+	var alto := 2.4
+	var corpo := StaticBody3D.new()
+	corpo.name = "PedraEntalada"
+	corpo.collision_layer = Camadas.TERRENO
+	corpo.collision_mask = 0
+	corpo.position = Vector3(c.x, base + alto * 0.5, c.y)
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(FENDA_LARGURA + 2.4, alto, 2.2)
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	corpo.add_child(cs)
+	var pecas := [[Vector3(-0.9, -0.1, 0.0), Vector3(2.2, 2.3, 2.3)], [Vector3(1.0, 0.15, 0.1), Vector3(2.4, 2.5, 2.2)],
+		[Vector3(0.1, 0.7, -0.2), Vector3(2.0, 1.4, 1.9)]]
+	for p: Array in pecas:
+		var esfera := SphereMesh.new()
+		esfera.radius = 0.5
+		esfera.height = 1.0
+		esfera.radial_segments = 9
+		esfera.rings = 5
+		esfera.material = _material(COR_BASALTO.lightened(_g.randf_range(0.02, 0.12)))
+		var m := MeshInstance3D.new()
+		m.mesh = esfera
+		m.position = p[0]
+		m.scale = p[1]
+		m.rotation = Vector3(_g.randf_range(-0.3, 0.3), _g.randf() * TAU, _g.randf_range(-0.3, 0.3))
+		corpo.add_child(m)
+	_t.add_child(corpo)
 
 
 # --- Dunas: Ruína ------------------------------------------------------------------------------------------------
@@ -343,7 +392,6 @@ func _ruina() -> Dictionary:
 	var x0 := RUINA.x
 	var z0 := RUINA.y
 	var chao := _t.altura(x0 + COMODO, z0 + COMODO * 0.5)
-	var topo := chao + RUINA_ALTURA
 	var e := 1.0
 	# Dois cômodos lado a lado (Oeste e Leste), de COMODO x COMODO; porta de 3 m na parede Oeste do primeiro.
 	var largura := COMODO * 2.0 + e
@@ -355,13 +403,23 @@ func _ruina() -> Dictionary:
 		[Vector2(x0 - e * 0.5, z0 + 1.5), Vector2(e, 3.0)],
 		[Vector2(x0 - e * 0.5, z0 + COMODO - 1.5), Vector2(e, 3.0)],
 	]
+	# Cada parede acima do chão mais alto até 4 m dela (de onde o salto alto sairia), com um pouco de variação.
+	var topos: Array[float] = []
 	var i := 0
 	for s: Array in segs:
 		var c: Vector2 = s[0]
-		_bloco("Ruina%d" % i, c, _t.altura(c.x, c.y) - 1.2, topo - (i % 2) * 0.6, s[1], 0.0, COR_ARENITO)
+		var tam: Vector2 = s[1]
+		var topo_s := _alto_local(c, maxf(tam.x, tam.y) * 0.5 + 4.0) + RUINA_ALTURA - (i % 2) * 0.4
+		topos.append(topo_s)
+		_bloco("Ruina%d" % i, c, _t.altura(c.x, c.y) - 1.2, topo_s, tam, 0.0, COR_ARENITO)
 		i += 1
+	# Verga de pedra sobre a porta (Oeste): da altura da porta até o topo das paredes dos lados.
+	var base_verga := chao - 0.05 + PORTA_ALTURA
+	_bloco("VergaRuina", Vector2(x0 - e * 0.5, cz), base_verga, minf(topos[3], topos[4]), Vector2(e + 0.3, 3.6), 0.0,
+			COR_ARENITO.darkened(0.08))
 	# Parede do meio com a mureta (1,2 m) no vão do meio.
 	var xm := x0 + COMODO + e * 0.5
+	var topo := chao + RUINA_ALTURA
 	_bloco("RuinaMeioN", Vector2(xm, z0 + 1.5), chao - 1.2, topo, Vector2(e, 3.0), 0.0, COR_ARENITO)
 	_bloco("RuinaMeioS", Vector2(xm, z0 + COMODO - 1.5), chao - 1.2, topo, Vector2(e, 3.0), 0.0, COR_ARENITO)
 	_bloco("Mureta", Vector2(xm, cz), chao - 1.2, chao + 1.2, Vector2(e, COMODO - 6.0), 0.0, COR_ARENITO)
@@ -370,8 +428,11 @@ func _ruina() -> Dictionary:
 	_cilindro("ColunaRuina1", Vector2(x0 + COMODO + 3.0, z0 + COMODO - 2.0), chao - 0.3, chao + 1.4, 0.45,
 			COR_PEDRA_CLARA, 8)
 	# Corrente de vento na porta (sólida até soprar; para de vez).
-	_bloqueio("VentoRuina", ID_RUINA, VENTO, Vector3(x0 - e * 0.5, chao - 0.05, cz), PI * 0.5,
-			Vector3(3.4, 3.6, 1.2), true)
+	var vento := _bloqueio("VentoRuina", ID_RUINA, VENTO, Vector3(x0 - e * 0.5, chao - 0.05, cz), PI * 0.5,
+			Vector3(3.4, PORTA_ALTURA, 1.2), true)
+	# A porta olha para o Oeste (-Z local): a marca fica na frente do vento, sob a verga.
+	vento.altura_marca = PORTA_ALTURA - 1.0
+	vento.desvio_marca = Vector3(0.0, 0.0, -(0.6 + 0.45))
 	var marco := Vector3(x0 + COMODO + e + COMODO * 0.5, chao, cz)
 	_marco("MarcoPatio", &"patio_primeiro_eco", marco)
 	return {"ruina_porta": Vector3(x0 - 3.0, chao, cz), "marco_patio": marco}
@@ -399,11 +460,12 @@ func _andaime() -> Dictionary:
 	var beira := patamar + Vector2(0.0, -2.5)
 	_bloqueio("VaoAndaime", ID_VAO, VAO, Vector3(beira.x, topo, beira.y), 0.0, Vector3(4.0, 0.4, 1.0), false,
 			VAO_LARGURA)
-	# Poço seco na plataforma: encharcar enche e ergue a plataforma flutuante até 1,6 m abaixo do mirante.
+	# Poço seco na plataforma: encharcar enche e ergue a plataforma flutuante até 0,9 m abaixo do mirante (sobe-se
+	# pulando, 1,2 m).
 	var poco := plataforma + Vector2(0.0, 1.0)
 	var b := _bloqueio("PocoAndaime", ID_POCO, POCO, Vector3(poco.x, topo, poco.y), 0.0, Vector3(3.0, 0.4, 3.0),
 			false)
-	b.altura_plataforma = MIRANTE_ALTURA - 1.6
+	b.altura_plataforma = MIRANTE_ALTURA - 0.9
 	b.alvo_plataforma = Vector3(0.0, 0.0, -2.0)
 	var marco := Vector3(mirante.x, topo + MIRANTE_ALTURA, mirante.y)
 	_marco("MarcoJardim", &"jardim_condutores", marco)

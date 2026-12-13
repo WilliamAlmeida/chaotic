@@ -8,6 +8,9 @@ extends Button
 
 enum Modo { COBRIR, CONTER, LEQUE }
 
+## Borda do cartão escolhido (verde do visto).
+const VERDE_ESCOLHIDO := Color("#3fc46a")
+
 ## Título no topo ("CRIATURA", "CENÁRIO"...); vazio = sem cabeçalho (cartão de opção).
 var titulo := ""
 ## Texto à direita do título ("5 de 8").
@@ -31,6 +34,11 @@ var selecionado := false:
 		queue_redraw()
 ## Aviso em vermelho no rodapé ("Falta escolher").
 var alerta := ""
+## Linhas de texto (além do nome) que o cartão reserva, cheias ou não, e se reserva a linha do alerta: numa fileira
+## de cartões, o nome fica na mesma altura em todos e não sobe quando aparece um alerta (layout estável, guia de
+## interface). 0 e false = só o que tem.
+var linhas_reservadas := 0
+var reservar_alerta := false
 
 var _mouse := false
 
@@ -66,7 +74,6 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	flat = true
 	text = ""
-	clip_contents = true
 	mouse_entered.connect(func() -> void:
 		_mouse = true
 		queue_redraw())
@@ -92,10 +99,11 @@ func definir(p_nome: String, p_linhas: PackedStringArray, p_arte: Texture2D, p_m
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var ativo := has_focus() or _mouse
-	var borda: Color = cor.lightened(0.35) if has_focus() else (cor if ativo or selecionado else Color(cor, 0.45))
-	var brilho := Color(cor, 0.45) if has_focus() else Color(0, 0, 0, 0)
-	draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16, brilho,
-		14 if has_focus() else 0), r)
+	# Escolhido: borda verde (a mesma cor do visto); o foco clareia e engrossa a borda.
+	var base: Color = VERDE_ESCOLHIDO if selecionado else cor
+	var borda: Color = base.lightened(0.35) if has_focus() else (base if ativo or selecionado else Color(base, 0.45))
+	# Sem brilho de sombra: dentro de uma rolagem ele sai cortado de um lado só.
+	draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16), r)
 	var f_titulo := Tema.fonte("titulo")
 	var f_texto := Tema.fonte("texto")
 	var f_negrito := Tema.fonte("texto_negrito")
@@ -113,7 +121,8 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_RIGHT)
 		topo = 64.0
 	# Área da arte: o que sobra acima do texto (nome + linhas).
-	var altura_texto := 46.0 + 28.0 * linhas.size() + (28.0 if alerta != "" else 0.0)
+	var n_linhas := maxi(linhas.size(), linhas_reservadas)
+	var altura_texto := 46.0 + 28.0 * n_linhas + (28.0 if alerta != "" or reservar_alerta else 0.0)
 	var area := Rect2(16.0, topo, size.x - 32.0, maxf(40.0, size.y - topo - altura_texto - 16.0))
 	_desenhar_arte(area)
 	var y := area.end.y + 38.0
@@ -127,7 +136,7 @@ func _draw() -> void:
 		y += 28.0
 		Tema.texto(self, f_negrito, Vector2(22.0, y), alerta, 20, Tema.VERMELHO.lightened(0.3), size.x - 44.0)
 	if selecionado:
-		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0)
+		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0, VERDE_ESCOLHIDO.darkened(0.15))
 
 
 func _desenhar_arte(area: Rect2) -> void:

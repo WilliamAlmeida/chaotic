@@ -44,6 +44,15 @@ func test_nao_marca_a_35m() -> void:
 	assert_bool(RegrasScan.pode_marcar(true, true, 35.0, 0.0, true, _aj)).is_false()
 
 
+func test_ancia_so_marca_ate_alcance_marcar_ancia() -> void:
+	# Playtest de 2026-12-13: a Abissarca anciã era marcada do píer, a 14 m.
+	assert_bool(RegrasScan.pode_marcar(true, true, 14.0, 0.0, true, _aj, true)).is_false()
+	assert_bool(RegrasScan.pode_marcar(true, true, _aj.alcance_marcar_ancia, 0.0, true, _aj, true)).is_true()
+	assert_bool(RegrasScan.pode_marcar(true, true, 14.0, 0.0, true, _aj, false)).is_true()
+	assert_float(RegrasScan.alcance_marcar(true, _aj)).is_equal(_aj.alcance_marcar_ancia)
+	assert_float(RegrasScan.alcance_marcar(false, _aj)).is_equal(_aj.alcance_marcar)
+
+
 func test_nao_marca_sem_mirar_ou_sem_escanear() -> void:
 	assert_bool(RegrasScan.pode_marcar(false, true, 20.0, 0.0, true, _aj)).is_false()
 	assert_bool(RegrasScan.pode_marcar(true, false, 20.0, 0.0, true, _aj)).is_false()

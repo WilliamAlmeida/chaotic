@@ -13,6 +13,9 @@ signal sair_pedido
 signal voltar_treino_pedido
 ## Gravar o jogo e encerrar (salvar-e-carregar.md).
 signal salvar_sair_pedido
+## Luta de treino: reiniciar a luta e mostrar/ocultar o log (no controle não há R nem L; auditoria de 2026-12-13).
+signal reiniciar_treino_pedido
+signal log_treino_pedido
 
 @onready var _continuar: Button = %Continuar
 @onready var _guia: Button = %Guia
@@ -24,6 +27,8 @@ signal salvar_sair_pedido
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
+@onready var _reiniciar_treino: Button = %ReiniciarTreino
+@onready var _log_treino: Button = %LogTreino
 @onready var _salvar_sair: Button = %SalvarSair
 @onready var _aviso: Label = %AvisoSalvar
 @onready var _sliders: Dictionary = {
@@ -42,10 +47,13 @@ const NOMES_LOCAL := {&"salao": "Salão da Rede", &"regiao": "Região", &"luta":
 
 
 func _ready() -> void:
+	add_to_group(Fluxo.GRUPO_FOCO)
 	_continuar.pressed.connect(continuar_pedido.emit)
 	_voltar_salao.pressed.connect(voltar_salao_pedido.emit)
 	_sair.pressed.connect(sair_pedido.emit)
 	_voltar_treino.pressed.connect(voltar_treino_pedido.emit)
+	_reiniciar_treino.pressed.connect(reiniciar_treino_pedido.emit)
+	_log_treino.pressed.connect(log_treino_pedido.emit)
 	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
 	_guia.pressed.connect(abrir_guia)
 	_lado_mira.pressed.connect(alternar_lado_mira)
@@ -69,11 +77,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Esconde "Voltar ao Salão" quando o jogador já está no Salão e dá foco ao primeiro botão.
-## treino: mostra "Voltar à configuração" e troca o texto de "Voltar ao Salão" por "Sair para o Salão".
+## treino: mostra "Voltar à configuração" e troca o texto de "Voltar ao Salão" por "Sair para o Salão"; na luta de
+## treino, mostra também "Reiniciar a luta" e "Mostrar/ocultar log".
 func abrir(tipo_cena: StringName, treino := false) -> void:
 	_tipo_cena = tipo_cena if tipo_cena != &"" else &"salao"
 	_voltar_salao.visible = tipo_cena != &"salao"
 	_voltar_treino.visible = treino
+	_reiniciar_treino.visible = treino and _tipo_cena == &"luta"
+	_log_treino.visible = treino and _tipo_cena == &"luta"
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_local.text = "Sala de Treino" if treino else NOMES_LOCAL.get(_tipo_cena, "")
 	_continuar.grab_focus()
@@ -178,7 +189,8 @@ func _ao_soltou_slider(_mudou: bool, _barramento: StringName) -> void:
 ## volta ao menu por cima (Música) ou pela esquerda do botão de mira; de qualquer botão do menu, direita vai a Música.
 func _ligar_foco() -> void:
 	var musica: HSlider = _sliders[Som.BUS_MUSICA]
-	for b: Button in [_continuar, _guia, _voltar_treino, _voltar_salao, _salvar_sair, _sair]:
+	for b: Button in [_continuar, _reiniciar_treino, _log_treino, _guia, _voltar_treino, _voltar_salao, _salvar_sair,
+			_sair]:
 		b.focus_neighbor_right = b.get_path_to(musica)
 	musica.focus_neighbor_top = musica.get_path_to(_continuar)
 	_lado_mira.focus_neighbor_left = _lado_mira.get_path_to(_continuar)
@@ -199,3 +211,8 @@ func _process(_delta: float) -> void:
 	var r := _alvo_foco.get_global_rect()
 	var p := get_global_transform().affine_inverse() * r.position
 	_glifo_foco.position = p + Vector2(r.size.x - _glifo_foco.size.x - 14.0, r.size.y * 0.5 - 14.0)
+
+
+## Foco no Continuar (Fluxo.GRUPO_FOCO).
+func foco_inicial() -> void:
+	_continuar.grab_focus()

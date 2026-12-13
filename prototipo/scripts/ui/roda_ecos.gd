@@ -30,6 +30,8 @@ var usar_entrada := true
 ## Câmera lenta enquanto aberta (AjustesTravessia.roda_escala_tempo).
 var escala_tempo := 0.3
 
+## Ecos de onde a roda lê a recarga (compartilhada por todos; null nos testes que montam a roda à mão).
+var ecos: Ecos
 var _mouse := Vector2.ZERO
 var _escala_antes := 1.0
 var _fechou := false
@@ -47,6 +49,7 @@ static func criar(ecos: Ecos, p_acao: StringName) -> RodaEcos:
 	r.max_ecos = aj.max_ecos
 	r.escala_tempo = aj.roda_escala_tempo
 	r.acao_segurada = p_acao
+	r.ecos = ecos
 	var i := 0
 	for p: PoderDados in r.opcoes:
 		if r.equipados.find(p.id) == r.ativo:
@@ -108,6 +111,8 @@ func _ready() -> void:
 	_fonte = Tema.fonte("texto_negrito")
 	_escala_antes = Engine.time_scale
 	Engine.time_scale = escala_tempo
+	# A dica de baixo diz "analógico" ou "mouse": redesenha quando o jogador troca de dispositivo.
+	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void: queue_redraw())
 
 
 func _exit_tree() -> void:
@@ -115,6 +120,8 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(ecos) and ecos.recarga_fracao() < 1.0:
+		queue_redraw()
 	if not usar_entrada or _fechou:
 		return
 	var analogico := Input.get_vector(&"camera_esq", &"camera_dir", &"camera_cima", &"camera_baixo", 0.2)
@@ -175,7 +182,16 @@ func _draw() -> void:
 		draw_arc(c, r, 0.0, TAU, 40, Tema.OURO if i == destaque else Color(cor, 0.7), 4.0 if i == destaque else 2.5,
 				true)
 		var efeitos := RegrasTravessia.efeitos_do_poder(p)
-		IconesTravessia.desenhar(self, c, r * 0.55, efeitos[0] if not efeitos.is_empty() else &"", cor)
+		if efeitos.size() > 1:
+			# Os dois usos: o de terreno em cima, o de movimento menor embaixo (o salto não fica escondido).
+			IconesTravessia.desenhar(self, c + Vector2(0, -r * 0.18), r * 0.45, efeitos[0], cor)
+			IconesTravessia.desenhar(self, c + Vector2(0, r * 0.45), r * 0.28, efeitos[1], Color(Tema.TEXTO, 0.9))
+		else:
+			IconesTravessia.desenhar(self, c, r * 0.55, efeitos[0] if not efeitos.is_empty() else &"", cor)
+		# Recarga (uma só para todos os ecos): um arco escuro que encolhe em volta de cada um.
+		var f: float = ecos.recarga_fracao() if is_instance_valid(ecos) else 1.0
+		if f < 1.0:
+			draw_arc(c, r - 3.0, -PI * 0.5 + TAU * f, PI * 1.5, 40, Color(0, 0, 0, 0.65), 6.0, true)
 		var lugar := equipados.find(p.id)
 		if lugar >= 0:
 			var m := c + Vector2(-r * 0.75, -r * 0.75)

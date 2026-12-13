@@ -46,9 +46,10 @@ static func padrao() -> AjustesTravessia:
 @export_range(0.5, 5.0) var tempo_icone_certo := 2.0
 
 @export_group("Efeitos de movimento (poderes-assinatura.md, regra 6)")
-## investir: distância percorrida (m) e o maior vão que cruza (m).
+## investir: distância percorrida (m) e o maior vão que cruza na validação (m): o avanço, do chão, cruza uns 6 m;
+## 5,5 deixa folga, e o pulo correndo (3,8 m) fica bem abaixo.
 @export var investir_distancia := 6.0
-@export var investir_vao := 4.0
+@export var investir_vao := 5.5
 ## investir: velocidade do avanço (m/s; a distância define a duração).
 @export var investir_velocidade := 16.0
 ## saltar_alto: a borda mais alta que alcança (m); no alto, quanto tempo paira (s) e o avanço (m/s) para pousar em cima.

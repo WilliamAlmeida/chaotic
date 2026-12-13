@@ -49,6 +49,10 @@ func iniciar(p_raiz: Node, tipo: StringName) -> void:
 		_scan.marca_perdida.connect(_ao_marca_perdida)
 		_scan.carta_concluida.connect(_ao_carta_concluida)
 		_scan.poder_registrado.connect(_ao_poder_registrado)
+	# Eco: o som de lançamento da própria habilidade sai do explorador; o do impacto toca na chegada (EfeitoEco).
+	var ecos := explorador.get_node_or_null(^"Ecos") as Ecos
+	if ecos != null:
+		ecos.eco_usado.connect(_ao_usar_eco)
 	var prov := explorador.get_node_or_null(^"Provocacao") as Provocacao
 	if prov != null:
 		prov.pedra_arremessada.connect(_ao_arremesso)
@@ -298,6 +302,10 @@ func _ao_carta_concluida(_scan_dados: ScanDados) -> void:
 
 func _ao_poder_registrado(_poder: PoderDados, _registrados: int, _total: int) -> void:
 	Som.tocar(&"poder_registrado")
+
+
+func _ao_usar_eco(poder: PoderDados, _ponto: Vector3, _resultado: StringName) -> void:
+	Som.tocar_lancamento(poder, explorador.global_position + Vector3.UP)
 
 
 func _ao_arremesso(_alvo: Vector3) -> void:

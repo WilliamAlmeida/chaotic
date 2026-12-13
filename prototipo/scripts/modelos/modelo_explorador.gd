@@ -46,6 +46,8 @@ var _mira: float = 0.0
 var _agachar: float = 0.0
 var _sentar: float = 0.0
 var _lado: float = 0.0
+## Gesto de disparo do eco (1 = começo; cai a 0 em ~0,45 s): o braço do scanner sobe e dá um tranco.
+var _disparo: float = 0.0
 
 @onready var _quadril: Node3D = $Quadril
 @onready var _tronco: Node3D = $Quadril/Tronco
@@ -76,6 +78,11 @@ func _physics_process(delta: float) -> void:
 	animar(delta, local, _corpo.is_on_floor() or no_banco, mirando, abaixado, no_banco)
 
 
+## Dispara o gesto do eco (Explorador.gesto_disparo).
+func gesto_disparo() -> void:
+	_disparo = 1.0
+
+
 ## Avança a animação um quadro. `velocidade` no espaço do boneco (-Z é a frente), em m/s.
 func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bool = false,
 		abaixado: bool = false, no_banco: bool = false) -> void:
@@ -94,6 +101,7 @@ func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bo
 	_agachar = lerpf(_agachar, 1.0 if abaixado else 0.0, k)
 	_sentar = lerpf(_sentar, 1.0 if no_banco else 0.0, k)
 	_lado = lerpf(_lado, clampf(velocidade.x / velocidade_correr, -1.0, 1.0), k)
+	_disparo = maxf(0.0, _disparo - delta * 2.2)
 
 	var s: float = sin(_fase)
 	var c: float = cos(_fase)
@@ -128,10 +136,13 @@ func animar(delta: float, velocidade: Vector3, no_chao: bool = true, mirando: bo
 	var cotovelo: float = 0.22 + 1.05 * _correr * _andar + 0.5 * _agachar
 	var esq_x: float = -s * balanco - 0.25 * _ar
 	var esq_cotovelo: float = cotovelo + maxf(-s, 0.0) * 0.35 * _andar
-	# Mirando, o braço do scanner (esquerdo) sobe à frente do rosto.
-	_braco_esq.rotation.x = lerpf(esq_x, 1.3 + inclinacao, _mira)
-	_braco_esq.rotation.z = lerpf(-0.1 - 0.75 * _ar, 0.3, _mira)
-	_antebraco_esq.rotation.x = lerpf(esq_cotovelo, 0.55, _mira)
+	# Mirando, o braço do scanner (esquerdo) sobe à frente do rosto; no disparo do eco, sobe também e dá um tranco
+	# para cima (recuo).
+	var ergue: float = maxf(_mira, minf(1.0, _disparo * 2.5))
+	var tranco: float = 0.35 * sin(PI * clampf(1.0 - _disparo, 0.0, 1.0)) if _disparo > 0.0 else 0.0
+	_braco_esq.rotation.x = lerpf(esq_x, 1.3 + inclinacao, ergue) + tranco
+	_braco_esq.rotation.z = lerpf(-0.1 - 0.75 * _ar, 0.3, ergue)
+	_antebraco_esq.rotation.x = lerpf(esq_cotovelo, 0.55, ergue) - tranco * 0.6
 	_braco_dir.rotation.x = s * balanco - 0.25 * _ar
 	_braco_dir.rotation.z = 0.1 + 0.75 * _ar
 	_antebraco_dir.rotation.x = cotovelo + maxf(s, 0.0) * 0.35 * _andar

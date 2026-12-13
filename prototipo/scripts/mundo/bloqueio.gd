@@ -35,6 +35,9 @@ const COR_OURO := Color(1.0, 0.8, 0.28)
 @export var raio_mira := 2.0
 ## Altura (m, local) da marca dourada.
 @export var altura_marca := 3.2
+## Desvio (m, local, só x e z) da marca dourada: com um arco ou uma pedra por cima do bloqueio, a marca fica na frente
+## dele, do lado de quem chega (-Z é o lado de fora nos bloqueios de passagem).
+@export var desvio_marca := Vector3.ZERO
 ## Poço seco: altura (m) do topo da plataforma flutuante quando o poço enche (0 = sem plataforma) e o desvio (local)
 ## do centro dela em relação ao poço (travessia-e-bloqueios.md: "o poço enche e vira plataforma flutuante").
 @export var altura_plataforma := 0.0
@@ -77,7 +80,7 @@ func _ready() -> void:
 	link.start_position = link_a
 	link.end_position = link_b
 	link.enabled = false
-	marca.position.y = altura_marca
+	marca.position = Vector3(desvio_marca.x, altura_marca, desvio_marca.z)
 	_montar_visual()
 	if aberto:
 		_aplicar_aberto(false)

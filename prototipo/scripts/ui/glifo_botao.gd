@@ -39,6 +39,26 @@ static func criar(p_acao: StringName, p_altura := 30.0) -> GlifoBotao:
 	return g
 
 
+## Põe o glifo de `p_acao` dentro de `botao`, à esquerda do texto, e abre espaço para ele (o texto não fica por
+## baixo). Padrão das telas para "o que o A/B faz aqui" (Resultado, Acervo, Treino). Devolve o glifo.
+static func no_botao(botao: Button, p_acao: StringName, p_altura := 28.0) -> GlifoBotao:
+	var glifo := GlifoBotao.criar(p_acao, p_altura)
+	glifo.name = "Glifo"
+	botao.add_child(glifo)
+	# Espaço para o glifo à esquerda (cabe "Enter"; no controle, "A"/"B").
+	for estado: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
+		var caixa := botao.get_theme_stylebox(estado)
+		if caixa == null:
+			continue
+		caixa = caixa.duplicate()
+		caixa.content_margin_left = maxf(caixa.content_margin_left, 0.0) + 64.0
+		botao.add_theme_stylebox_override(estado, caixa)
+	var posicionar := func() -> void: glifo.position = Vector2(14.0, (botao.size.y - p_altura) * 0.5)
+	posicionar.call()
+	botao.resized.connect(posicionar)
+	return glifo
+
+
 ## Nome mostrado agora (para testes).
 func nome() -> String:
 	return _nome
