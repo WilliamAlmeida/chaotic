@@ -9,15 +9,15 @@ As demais frentes (scan, luta, técnico) entram depois ou quando surgirem no mei
 
 ## 1. Pendências pequenas (em andamento)
 
-- [x] **P1. A roda de ecos abre no uso certo.** *(Decidido: abre no principal; se nenhum eco faz o principal, no alternativo. Fatias que servem ganham faixa verde.)* Mirando num bloqueio, segurar Eco abre a roda já apontando o uso
+- [x] **P1. A roda de ecos abre no uso certo.** (`b3a0bee`) *(Decidido: abre no principal; se nenhum eco faz o principal, no alternativo. Fatias que servem ganham faixa verde.)* Mirando num bloqueio, segurar Eco abre a roda já apontando o uso
       de que ele precisa (ex.: espinheiro → Incendiar). Sem bloqueio na mira, abre no eco ativo, como hoje.
-- [x] **P2. O portão abre antes do eco chegar.** *(Estado muda na hora; abrir/tremer e o pilar esperam o voo. Salto e avanço seguem instantâneos.)* O efeito no bloqueio é aplicado no disparo, mas o projétil leva
+- [x] **P2. O portão abre antes do eco chegar.** (`b3a0bee`) *(Estado muda na hora; abrir/tremer e o pilar esperam o voo. Salto e avanço seguem instantâneos.)* O efeito no bloqueio é aplicado no disparo, mas o projétil leva
       uns 0,2 s até o ponto. Aplicar quando o projétil chega (`EfeitoEco.disparar` já devolve o tempo de voo).
-- [x] **P3. Ajuda dos atributos com o controle.** *(Decidido: tooltip flutuante. `DicaFoco` no Fluxo; atributos e Vida recebem foco.)* Hoje a explicação só aparece no tooltip do mouse
+- [x] **P3. Ajuda dos atributos com o controle.** (`b3a0bee`) *(Decidido: tooltip flutuante. `DicaFoco` no Fluxo; atributos e Vida recebem foco.)* Hoje a explicação só aparece no tooltip do mouse
       (`treino/barra_atributo.gd`, Acervo). Mostrar quando o item ganha foco pelo controle.
-- [x] **P4. Painel de detalhe rola com o analógico direito.** *(`RolagemAnalogico`; não rola na exploração, onde é a câmera.)* O detalhe do Acervo e o log do Treino só rolam com
+- [x] **P4. Painel de detalhe rola com o analógico direito.** (`b3a0bee`) *(`RolagemAnalogico`; não rola na exploração, onde é a câmera.)* O detalhe do Acervo e o log do Treino só rolam com
       o mouse.
-- [x] **P5. Espaço vazio na derrota do Resultado.** *(Decidido: dica de revanche, pelo motivo do último round e o estilo do rival.)* A área da recompensa fica reservada (layout estável), mas na
+- [x] **P5. Espaço vazio na derrota do Resultado.** (`b3a0bee`) *(Decidido: dica de revanche, pelo motivo do último round e o estilo do rival.)* A área da recompensa fica reservada (layout estável), mas na
       derrota sobra um buraco. Preencher com algo útil.
 - [ ] **P6. Teste com o controle Xbox de verdade.** Checklist pronto em `production/qa/checklist-controle-xbox.md`;
       falta o William rodar no PC. O que travar vira item aqui.
