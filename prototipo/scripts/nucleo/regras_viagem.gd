@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## O destino é a região do mundo (bioma: bosque, cinzas, marés, rocha, dunas). Enquanto uma região não tem cena
 ## própria, ela fica dentro da cena única de Teralume e se chega pelo Nó dela (CHEGADAS). As Cinzas já têm cena
-## própria (E2), e a Costa das Marés também (E4): chega-se no Portal delas.
+## própria (E2), e a Costa das Marés e o Mar de Dunas também (E4): chega-se no Portal delas.
 
 ## Regiões, na ordem do mapa (a de MapaTeralume.IDS).
 const REGIOES: Array[StringName] = [&"bosque", &"cinzas", &"mares", &"rocha", &"dunas"]
@@ -19,7 +19,7 @@ const CHEGADAS := {
 	&"cinzas": [&"cinzas", &"cinzas"],
 	&"mares": [&"mares", &"mares"],
 	&"rocha": [&"teralume", &"rocha"],
-	&"dunas": [&"teralume", &"dunas"],
+	&"dunas": [&"dunas", &"dunas"],
 }
 
 
@@ -32,7 +32,8 @@ const ESPECIES := {
 	&"dunas": [&"sirocal", &"dunamonte", &"miralume", &"aerisca"],
 }
 ## Tabela de aparições das regiões que já têm (para a pista de horário do mapa).
-const TABELAS := {&"cinzas": "res://dados/regioes/cinzas_aparicoes.tres"}
+const TABELAS := {&"cinzas": "res://dados/regioes/cinzas_aparicoes.tres", &"mares": "res://dados/regioes/mares_aparicoes.tres",
+	&"dunas": "res://dados/regioes/dunas_aparicoes.tres"}
 ## Local (arena) que dá a foto do cartão de cada região no mapa.
 const LOCAIS := {&"bosque": &"bosque_sussurrante", &"cinzas": &"caldeira_rubra", &"mares": &"terraco_mares",
 	&"rocha": &"pedreira_viva", &"dunas": &"dunas_vidro"}

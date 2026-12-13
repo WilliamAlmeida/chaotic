@@ -63,8 +63,8 @@ func test_voltar_pelo_no_salva_e_carregar_devolve_pasta_no_e_periodo(timeout := 
 	m.poderes.assign([&"poder_de_teste"])
 	Jogo.salvar_montagem(m)
 	Jogo.relogio.descansar()
-	Jogo.registrar_no(&"dunas")
-	Fluxo.ir_para_regiao(&"teralume", &"dunas")
+	Jogo.registrar_no(&"central")
+	Fluxo.ir_para_regiao(&"teralume", &"central")
 	await _esperar_ocioso()
 	var mundo := Fluxo.cena() as MundoTeralume
 	assert_object(mundo).is_not_null()

@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 ## Atalhos fechados em Teralume (playtest de 2026-12-13; design/gdd/travessia-e-bloqueios.md, "Alturas e vãos
 ## mínimos"): nenhum bloqueio que pede um efeito de terreno se vence pulando por cima com o salto alto; o salto alto e
-## o avanço só saem com os pés no chão (pular e usar no ar somava as alturas); o avanço não alcança a ilhota (só a
-## ponte, e dela se sobe pulando); o vão do andaime não se cruza com um pulo correndo; a anciã só se deixa marcar de
-## perto (a Abissarca não se marca do píer).
+## o avanço só saem com os pés no chão (pular e usar no ar somava as alturas); o vão do andaime não se cruza com um
+## pulo correndo. A ilhota e a ruína foram com as Marés e as Dunas para as cenas próprias delas (atalhos_mares_test,
+## dunas_cena_test).
 
 const CENA := "res://cenas/mundo/teralume.tscn"
 const PASSO := 1.0 / 60.0
@@ -122,25 +122,6 @@ func test_salto_alto_nao_passa_por_cima_da_rocha_do_atalho() -> void:
 	var p := await _saltar_contra(b, fora, dentro)
 	assert_bool(_ficou_fora(b, p, fora, dentro)).override_failure_message("passou: %s" % p).is_true()
 	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
-
-
-func test_salto_alto_nao_passa_pela_porta_da_ruina_nem_pelos_muros() -> void:
-	var b := _t.get_node(^"VentoRuina") as Bloqueio
-	var porta: Vector3 = _t.pontos_segredos["ruina_porta"]
-	var fora := Vector2(porta.x - 2.0, porta.z)
-	var dentro := Vector2(porta.x + 8.0, porta.z)
-	var p := await _saltar_contra(b, fora, dentro)
-	assert_bool(_ficou_fora(b, p, fora, dentro)).override_failure_message("passou pela porta: %s" % p).is_true()
-	# O muro do Sul, de fora, colado nele.
-	var sul := Vector2(SegredosTeralume.RUINA.x + SegredosTeralume.COMODO * 0.5, SegredosTeralume.RUINA.y - 1.6)
-	_equipar(ECO_SALTO)
-	_posicionar(_no_chao(sul), sul + Vector2(0.0, 8.0))
-	await _quadros(6)
-	var alvo := sul + Vector2(0.0, 8.0)
-	_mundo.ecos.usar_no_ponto(Vector3(alvo.x, _mundo.altura_chao(alvo.x, alvo.y), alvo.y), null)
-	await _quadros(150)
-	var q := _mundo.explorador.global_position
-	assert_float(q.z).override_failure_message("passou pelo muro: %s" % q).is_less(SegredosTeralume.RUINA.y)
 
 
 func test_salto_alto_no_ar_nao_sai_e_nao_soma_com_o_pulo() -> void:

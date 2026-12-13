@@ -574,6 +574,8 @@ func _montar_camada(c: Dictionary) -> void:
 			var rv := _geo.r_virtual(x, z)
 			if rv < float(faixa_r[0]) or rv > float(faixa_r[1]):
 				continue
+			if not _geo.aceita_enfeite(String(c["forma"]), x, z):
+				continue
 		var escala := g.randf_range(esc[0], esc[1])
 		var giro := g.randf() * TAU
 		var alt := g.randf_range(alto[0], alto[1])
@@ -684,7 +686,7 @@ static func _na_trilha(x: float, z: float, folga: float) -> bool:
 static func distancia_trilha(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	var menor := INF
-	var alvos: Array[Vector2] = [MapaTeralume.PASSAGEM_CINZAS]
+	var alvos: Array[Vector2] = [MapaTeralume.PASSAGEM_CINZAS, MapaTeralume.PASSAGEM_DUNAS]
 	for id: StringName in MapaTeralume.NOS:
 		if id == &"central":
 			continue
@@ -798,11 +800,16 @@ func _sombra_em(x: float, z: float) -> Color:
 
 
 ## Marcos de uma cena de região: o vulcão das Encostas atrás da serra do Norte (Cinzas); o farol numa ilha além do
-## recife (Marés).
+## recife (Marés); o arco de ossada gigante atrás das dunas altas do Leste (Dunas).
 func _montar_marcos_regiao() -> void:
 	var marcos := Node3D.new()
 	marcos.name = "Marcos"
 	add_child(marcos)
+	if _geo.id() == &"dunas":
+		var arco := _prop(marcos, "ArcoOssada", "ossada", Color(0.92, 0.88, 0.76), Color(0, 0, 0), Color(0, 0, 0),
+				Vector3(205, 0, -12), 9.5, 0.35, 2.0, false, 0.4, true)
+		arco.position.y = _geo.altura(205.0, -12.0) - 3.5
+		return
 	if _geo.id() == &"mares":
 		var ilha := _prop(marcos, "IlhaFarol", "ilha", Color(0.62, 0.6, 0.55), Color(0.42, 0.6, 0.38), Color(0.3, 0.52, 0.3),
 				Vector3(18, MapaTeralume.MAR_NIVEL - 2.2, 190), 0.75, 0.0, 2.0, false, 0.4, true)

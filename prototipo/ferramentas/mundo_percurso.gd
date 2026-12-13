@@ -29,11 +29,11 @@ func _ready() -> void:
 		if NavigationServer3D.map_get_iteration_id(mapa) > 0:
 			break
 	var falhas := 0
-	for id: StringName in [&"rocha", &"dunas"]:
+	for id: StringName in [&"rocha"]:
 		if not await _percorrer(id):
 			falhas += 1
 	# A volta: de cada Nó até a Clareira.
-	for id: StringName in [&"rocha", &"dunas"]:
+	for id: StringName in [&"rocha"]:
 		if not await _percorrer(&"central", id):
 			falhas += 1
 	print("percursos com falha: ", falhas)

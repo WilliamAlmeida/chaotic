@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="TabelaAparicoes" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/aparicao_dados.gd" id="1_aparicao"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_aparicoes.gd" id="2_tabela"]
+
+[sub_resource type="Resource" id="A_sirocal"]
+script = ExtResource("1_aparicao")
+especie = &"sirocal"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P5"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_sirocal_dia"]
+script = ExtResource("1_aparicao")
+especie = &"sirocal"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P5"])
+periodos = Array[StringName]([&"dia"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_miralume"]
+script = ExtResource("1_aparicao")
+especie = &"miralume"
+pontos = Array[StringName]([&"P3", &"P4", &"P6", &"P7"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_miralume_dia"]
+script = ExtResource("1_aparicao")
+especie = &"miralume"
+pontos = Array[StringName]([&"P3", &"P4", &"P6", &"P7"])
+periodos = Array[StringName]([&"dia"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_dunamonte"]
+script = ExtResource("1_aparicao")
+especie = &"dunamonte"
+pontos = Array[StringName]([&"P6", &"P7", &"P8"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.35
+
+[sub_resource type="Resource" id="A_dunamonte_entardecer"]
+script = ExtResource("1_aparicao")
+especie = &"dunamonte"
+pontos = Array[StringName]([&"P6", &"P7", &"P8"])
+periodos = Array[StringName]([&"entardecer"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_aerisca"]
+script = ExtResource("1_aparicao")
+especie = &"aerisca"
+pontos = Array[StringName]([&"P1", &"P2", &"P4", &"P5", &"P8"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_aerisca_amanhecer"]
+script = ExtResource("1_aparicao")
+especie = &"aerisca"
+pontos = Array[StringName]([&"P1", &"P2", &"P4", &"P5", &"P8"])
+periodos = Array[StringName]([&"amanhecer"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_sirocal_vento"]
+script = ExtResource("1_aparicao")
+especie = &"sirocal"
+pontos = Array[StringName]([&"P1", &"P5", &"P8"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([&"vento"])
+chance = 0.25
+
+[sub_resource type="Resource" id="A_miralume_calor"]
+script = ExtResource("1_aparicao")
+especie = &"miralume"
+pontos = Array[StringName]([&"P4", &"P6", &"P7"])
+periodos = Array[StringName]([])
+climas = Array[StringName]([&"calor"])
+chance = 0.2
+
+[resource]
+script = ExtResource("2_tabela")
+linhas = Array[ExtResource("1_aparicao")]([SubResource("A_sirocal"), SubResource("A_sirocal_dia"), SubResource("A_miralume"), SubResource("A_miralume_dia"), SubResource("A_dunamonte"), SubResource("A_dunamonte_entardecer"), SubResource("A_aerisca"), SubResource("A_aerisca_amanhecer"), SubResource("A_sirocal_vento"), SubResource("A_miralume_calor")])

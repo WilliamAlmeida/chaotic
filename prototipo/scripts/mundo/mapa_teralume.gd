@@ -48,6 +48,8 @@ const DESFILADEIRO_FIM := 90.0
 const PASSAGEM_CINZAS := Vector2(0.0, -80.0)
 ## Passagem para a Costa das Marés, no fundo da enseada do setor Sul (x, z); o setor Sul é costão desde a E4.
 const PASSAGEM_MARES := Vector2(0.0, 80.0)
+## Passagem para o Mar de Dunas, no fundo do desfiladeiro do setor Leste (x, z); o setor Leste é serra desde a E4.
+const PASSAGEM_DUNAS := Vector2(80.0, 0.0)
 ## Cânion da Colmeia: começa em CANION_INICIO (x), termina em CANION_FIM; meia largura do fundo.
 const CANION_INICIO := -82.0
 const CANION_FIM := -154.0
@@ -57,7 +59,6 @@ const CANION_LARGURA := 6.5
 const NOS := {
 	&"central": Vector3(0.0, 0.0, 9.0),
 	&"rocha": Vector3(-90.0, 0.0, 21.0),
-	&"dunas": Vector3(100.0, 0.0, -6.0),
 }
 
 static var _ruidos: Dictionary = {}
@@ -161,23 +162,24 @@ static func _h_bosque(x: float, z: float, r: float) -> float:
 ## sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO (íngreme demais para andar ou pular por cima); o
 ## desfiladeiro, de chão baixo, corta a serra no eixo Norte até DESFILADEIRO_FIM.
 static func _h_cinzas(x: float, z: float, r: float) -> float:
-	return _serra(x, z, r, -1.0)
+	return _serra(x, z, r, Vector2(0.0, -1.0))
 
 
 ## Costão do setor Sul com a enseada que leva à passagem para a Costa das Marés (cena própria desde a E4): a mesma
 ## serra do Norte, com o vale no eixo Sul.
 static func _h_mares(x: float, z: float, r: float) -> float:
-	return _serra(x, z, r, 1.0)
+	return _serra(x, z, r, Vector2(0.0, 1.0))
 
 
-## Serra que sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO, com um vale de chão baixo no eixo Z do lado
-## `sinal` (-1 = Norte, +1 = Sul) até DESFILADEIRO_FIM.
-static func _serra(x: float, z: float, r: float, sinal: float) -> float:
+## Serra que sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO, com um vale de chão baixo na direção `eixo`
+## (unitário: Norte (0, -1), Sul (0, 1), Leste (1, 0)) até DESFILADEIRO_FIM.
+static func _serra(x: float, z: float, r: float, eixo: Vector2) -> float:
 	var subida := maxf(0.0, r - SERRA_INICIO) * SERRA_SUBIDA
 	var serra := minf(subida, 46.0) + _ruido(&"serra", 3, 1.0 / 30.0, 3).get_noise_2d(x, z) * 4.0 * smoothstep(0.0, 8.0, subida)
 	var h := 0.4 + serra
-	var vale := (1.0 - smoothstep(DESFILADEIRO_LARGURA, DESFILADEIRO_LARGURA + 4.0, absf(x))) \
-			* (1.0 - smoothstep(DESFILADEIRO_FIM - 6.0, DESFILADEIRO_FIM, r)) * (1.0 if z * sinal > 0.0 else 0.0)
+	var p := Vector2(x, z)
+	var vale := (1.0 - smoothstep(DESFILADEIRO_LARGURA, DESFILADEIRO_LARGURA + 4.0, absf(p.cross(eixo)))) \
+			* (1.0 - smoothstep(DESFILADEIRO_FIM - 6.0, DESFILADEIRO_FIM, r)) * (1.0 if p.dot(eixo) > 0.0 else 0.0)
 	return lerpf(h, 0.4 + _ruido(&"basalto", 2, 1.0 / 16.0, 2).get_noise_2d(x, z) * 0.3, vale)
 
 
@@ -194,14 +196,10 @@ static func _h_rocha(x: float, z: float, r: float) -> float:
 	return h
 
 
+## Serra do setor Leste com o desfiladeiro que leva à passagem para o Mar de Dunas (cena própria desde a E4;
+## GeografiaDunas guarda o relevo das dunas).
 static func _h_dunas(x: float, z: float, r: float) -> float:
-	var n := _ruido(&"dunas", 7, 1.0 / 52.0, 2).get_noise_2d(x * 1.0, z / 2.6)
-	var crista := 1.0 - absf(n)
-	var amplitude := 1.2 + 4.4 * smoothstep(64.0, 140.0, r)
-	var h := amplitude * (crista * crista - 0.25) + 0.3
-	var borda := smoothstep(RAIO_UTIL - 4.0, RAIO_UTIL + 22.0, r)
-	h += borda * (20.0 + crista * 8.0)
-	return h
+	return _serra(x, z, r, Vector2(1.0, 0.0))
 
 
 ## Distância ao centro com uma ondulação lenta (degraus e bancadas sem virar círculos perfeitos).

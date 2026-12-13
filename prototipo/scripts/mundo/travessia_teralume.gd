@@ -24,8 +24,8 @@ const ID_ESPINHEIRO: StringName = &"teralume:espinheiro_grota"
 const ID_ROCHA: StringName = &"teralume:rocha_atalho"
 const ID_MIRANTE: StringName = &"teralume:mirante_grota"
 
-## Qual cena monta: &"teralume" (Grota do Bosque e os segredos de Dunas e Rocha), &"cinzas" (só a fenda da fumaça)
-## ou &"mares" (só a ilhota), nas cenas próprias dessas regiões.
+## Qual cena monta: &"teralume" (Grota do Bosque e o andaime da Rocha), &"cinzas" (só a fenda da fumaça), &"mares"
+## (só a ilhota) ou &"dunas" (só a ruína), nas cenas próprias dessas regiões.
 @export var modo: StringName = &"teralume"
 
 ## Centro (x, z) e raio (m) do anel de paredões da Grota Velha.
@@ -91,6 +91,11 @@ func _ready() -> void:
 	if modo == &"mares":
 		# Cena própria da Costa das Marés (E4): só a ilhota da anciã com o píer.
 		pontos_segredos = SegredosTeralume.new(self).montar_ilhota(GeografiaMares.ILHOTA, GeografiaMares.PIER)
+		super._ready()
+		return
+	if modo == &"dunas":
+		# Cena própria do Mar de Dunas (E4): só a ruína do vento com o marco do Pátio.
+		pontos_segredos = SegredosTeralume.new(self).montar_ruina(GeografiaDunas.RUINA)
 		super._ready()
 		return
 	_montar_muros()

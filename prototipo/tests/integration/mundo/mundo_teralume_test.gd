@@ -11,7 +11,6 @@ const PASSO := 1.0 / 60.0
 const QUANTIDADES := {
 	&"bosque": {&"fumarel": 1, &"craguil": 1, &"velamar": 1},
 	&"rocha": {&"craguil": 2, &"talhuno": 1, &"prismolito": 2},
-	&"dunas": {&"sirocal": 2, &"dunamonte": 1, &"miralume": 2, &"aerisca": 2},
 }
 
 var _mundo: MundoTeralume
@@ -29,7 +28,7 @@ func before() -> void:
 	add_child(_mundo)
 	_ms_carga = Time.get_ticks_msec() - t0
 	# Espera a malha de navegação entrar no mapa (a sincronização do servidor é feita nos quadros de física).
-	var alvo: Vector3 = (_mundo.nos[&"dunas"] as Node3D).global_position
+	var alvo: Vector3 = (_mundo.nos[&"rocha"] as Node3D).global_position
 	for i in 240:
 		await get_tree().physics_frame
 		if NavigationServer3D.map_get_iteration_id(_mundo.get_world_3d().navigation_map) == 0:
@@ -58,12 +57,27 @@ func _mapa() -> RID:
 func test_mundo_carrega_rapido_com_os_nos_e_as_chegadas() -> void:
 	# Limite de carregamento de fluxo-de-cenas.md (3 s), medido aqui em headless.
 	assert_int(_ms_carga).is_less(3000)
-	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"rocha", &"dunas"])
+	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"rocha"])
 	for id: StringName in _mundo.nos:
 		assert_object(_mundo.spawns.get_node_or_null(NodePath(String(id)))).is_not_null()
 	assert_object(_mundo.spawns.get_node_or_null(^"Inicio")).is_not_null()
 	var nav := _mundo.get_node(^"Navegacao") as NavigationRegion3D
 	assert_int(nav.navigation_mesh.get_polygon_count()).is_greater(1000)
+
+
+func test_desfiladeiro_do_leste_tem_a_passagem_para_as_dunas() -> void:
+	# E4: o setor Leste é serra; o desfiladeiro leva à cena própria do Mar de Dunas.
+	var p := _mundo.passagem_por_id(&"leste_dunas")
+	assert_object(p).is_not_null()
+	assert_str(String(p.destino)).is_equal("dunas")
+	assert_str(String(p.chegada_no_destino)).is_equal("oeste_bosque")
+	var fundo := _mundo.altura_chao(p.global_position.x, p.global_position.z)
+	assert_float(_mundo.altura_chao(p.global_position.x, p.global_position.z + 18.0) - fundo).is_greater(10.0)
+	assert_float(_mundo.altura_chao(p.global_position.x, p.global_position.z - 18.0) - fundo).is_greater(10.0)
+	# Chegando por ela, o explorador fica para dentro (Oeste) da passagem.
+	_mundo.posicionar_explorador(&"leste_dunas")
+	assert_float(_mundo.explorador.global_position.x).is_less(p.global_position.x - p.tamanho.z)
+	_mundo.posicionar_explorador(&"central")
 
 
 func test_desfiladeiro_do_norte_tem_a_passagem_para_as_cinzas() -> void:
@@ -96,9 +110,9 @@ func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
 			esperado["%s:%s" % [regiao, especie]] = QUANTIDADES[regiao][especie]
 			especies[especie] = true
 	assert_dict(contagem).is_equal(esperado)
-	# Cindravil, Braseonte, Pirocanto e Cinzalar vivem na cena das Cinzas (E2); Abissarca e Nacarim, na das Marés
-	# (E4); as anciãs foram com as regiões delas.
-	assert_int(especies.size()).is_equal(9)
+	# Cindravil, Braseonte, Pirocanto e Cinzalar vivem na cena das Cinzas (E2); Abissarca e Nacarim, na das Marés,
+	# e as quatro do deserto, na do Mar de Dunas (E4); as anciãs foram com as regiões delas.
+	assert_int(especies.size()).is_equal(5)
 	assert_int(ancias).is_equal(0)
 
 
@@ -194,11 +208,11 @@ func test_grade_salva_bate_com_a_funcao_de_altura() -> void:
 
 func test_hud_mostra_a_regiao_ao_entrar_e_a_bussola_com_os_nos() -> void:
 	Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
-	var no: NoTeralume = _mundo.nos[&"dunas"]
+	var no: NoTeralume = _mundo.nos[&"rocha"]
 	_mundo.explorador.teleportar(no.transformacao_chegada())
 	await _quadros_fisica(3)
-	assert_str(String(_mundo.regiao_atual)).is_equal("dunas")
-	assert_str(_mundo.hud_exploracao.texto_regiao()).is_equal("Mar de Dunas")
+	assert_str(String(_mundo.regiao_atual)).is_equal("rocha")
+	assert_str(_mundo.hud_exploracao.texto_regiao()).is_equal(Dados.regiao(&"rocha").nome)
 	assert_bool(_mundo.hud_exploracao.tem_bussola()).is_true()
 	var rotulos: Array[String] = []
 	for it: Dictionary in _mundo.hud_exploracao.itens_bussola():
@@ -301,10 +315,9 @@ func test_escolha_do_no_mostra_tres_opcoes_e_descansar_vira_o_periodo() -> void:
 
 func test_ganchos_do_som_superficie_grupos_e_sinal_de_regiao() -> void:
 	assert_bool(_mundo.is_in_group(&"mundo_superficie")).is_true()
-	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(3)
+	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(2)
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, 0)))).is_equal("grama")
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, -110)))).is_equal("pedra")
-	assert_str(String(_mundo.superficie_em(Vector3(110, 0, 0)))).is_equal("areia")
 	assert_str(String(_mundo.superficie_em(Vector3(MapaTeralume.LAGO.x, 0, MapaTeralume.LAGO.y)))).is_equal("agua")
 	var recebidos: Array = []
 	var ouvir := func(b: BiomaDados) -> void: recebidos.append(b.id)
@@ -317,22 +330,3 @@ func test_ganchos_do_som_superficie_grupos_e_sinal_de_regiao() -> void:
 	assert_array(recebidos).contains([&"rocha"])
 	_mundo.posicionar_explorador(&"central")
 	await _quadros_fisica(2)
-
-
-## Playtest 2026-12-12: as pedras grandes do deserto (e das outras regiões sem colisão antes) barram o Explorador.
-func test_pedras_grandes_das_dunas_tem_colisao() -> void:
-	var enfeites := _mundo.get_node(^"Cenario/Enfeites") as CenarioTeralume
-	var dunas := MapaTeralume.indice(&"dunas")
-	var achadas := 0
-	for no: Node in enfeites.find_children("*", "CollisionShape3D", true, false):
-		var cs := no as CollisionShape3D
-		var cil := cs.shape as CylinderShape3D
-		if cil == null:
-			continue
-		var p := cs.global_position
-		# Raio de pedra grande (0,9 × escala 0,75–1,3) e altura de pedra (não de coluna nem de cristal).
-		if cil.radius < 0.67 or cil.radius > 1.18 or cil.height > 1.8:
-			continue
-		if MapaTeralume.pesos(p.x, p.z)[dunas] >= 0.6:
-			achadas += 1
-	assert_int(achadas).is_greater(3)

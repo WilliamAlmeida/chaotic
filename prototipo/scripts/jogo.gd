@@ -211,6 +211,10 @@ func _sanear(e: EstadoJogo) -> void:
 	antigo = e.bloqueios_abertos.find(SegredosTeralume.ID_ILHOTA_ANTIGO)
 	if antigo >= 0:
 		e.bloqueios_abertos[antigo] = SegredosTeralume.ID_ILHOTA
+	# E a ruína foi para a cena do Mar de Dunas (E4).
+	antigo = e.bloqueios_abertos.find(SegredosTeralume.ID_RUINA_ANTIGO)
+	if antigo >= 0:
+		e.bloqueios_abertos[antigo] = SegredosTeralume.ID_RUINA
 	# Saves de antes da viagem direta (2026-12-13): os destinos saem das regiões gravadas nas cartas.
 	if e.destinos_liberados.is_empty() and e.colecao != null:
 		e.destinos_liberados = RegrasViagem.deduzir_das_cartas(e.colecao.scans)

@@ -55,10 +55,11 @@ func em_liquido(x: float, z: float, folga := 0.0) -> bool:
 
 
 func ocupado(x: float, z: float, raio: float) -> bool:
-	# Grota Velha e segredos; e o desfiladeiro da passagem para as Cinzas.
+	# Grota Velha e segredos; e os desfiladeiros das passagens para as Cinzas, as Marés e as Dunas.
 	return TravessiaTeralume.ocupa(x, z, raio) \
 			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_CINZAS) < 10.0 + raio \
-			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_MARES) < 10.0 + raio
+			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_MARES) < 10.0 + raio \
+			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_DUNAS) < 10.0 + raio
 
 
 func topo_estrutura(x: float, z: float, altura_fn: Callable) -> float:

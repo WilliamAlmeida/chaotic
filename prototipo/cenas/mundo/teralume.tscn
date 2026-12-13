@@ -16,13 +16,9 @@
 [ext_resource type="Script" path="res://scripts/mundo/travessia_teralume.gd" id="sc_travessia"]
 [ext_resource type="Script" path="res://scripts/mundo/ecos.gd" id="sc_ecos"]
 [ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="sc_passagem"]
-[ext_resource type="Resource" path="res://dados/monstros/aerisca.tres" id="mo_aerisca"]
 [ext_resource type="Resource" path="res://dados/monstros/craguil.tres" id="mo_craguil"]
-[ext_resource type="Resource" path="res://dados/monstros/dunamonte.tres" id="mo_dunamonte"]
 [ext_resource type="Resource" path="res://dados/monstros/fumarel.tres" id="mo_fumarel"]
-[ext_resource type="Resource" path="res://dados/monstros/miralume.tres" id="mo_miralume"]
 [ext_resource type="Resource" path="res://dados/monstros/prismolito.tres" id="mo_prismolito"]
-[ext_resource type="Resource" path="res://dados/monstros/sirocal.tres" id="mo_sirocal"]
 [ext_resource type="Resource" path="res://dados/monstros/talhuno.tres" id="mo_talhuno"]
 [ext_resource type="Resource" path="res://dados/monstros/velamar.tres" id="mo_velamar"]
 
@@ -98,11 +94,6 @@ transform = Transform3D(0.2272, 0, -0.9738, 0, 1, 0, 0.9738, 0, 0.2272, -90, 0, 
 id_no = &"rocha"
 nome = "Portal da Rocha"
 
-[node name="dunas" parent="Cenario/Nos" instance=ExtResource("cn_no")]
-transform = Transform3D(-0.0599, 0, 0.9982, 0, 1, 0, -0.9982, 0, -0.0599, 100, 0, -6)
-id_no = &"dunas"
-nome = "Portal das Dunas"
-
 [node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]
 script = ExtResource("sc_travessia")
 
@@ -123,6 +114,14 @@ id_passagem = &"sul_mares"
 destino = &"mares"
 chegada_no_destino = &"norte_bosque"
 nome_destino = "a Costa das Marés"
+
+[node name="leste_dunas" type="Area3D" parent="Passagens"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 80, 0, 0)
+script = ExtResource("sc_passagem")
+id_passagem = &"leste_dunas"
+destino = &"dunas"
+chegada_no_destino = &"oeste_bosque"
+nome_destino = "o Mar de Dunas"
 
 [node name="Navegacao" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
@@ -229,83 +228,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126, 0, 46)
 [node name="P3" type="Marker3D" parent="PontosInteresse/Rocha_Prismolito2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -144, 0, 22)
 
-[node name="Dunas_Sirocal1" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0, -56)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 0, -46)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -66)
-
-[node name="Dunas_Sirocal2" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 58)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 50)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Sirocal2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, 68)
-
-[node name="Dunas_Dunamonte" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Dunamonte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 6)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Dunamonte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132, 0, -8)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Dunamonte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146, 0, 18)
-
-[node name="Dunas_Miralume1" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Miralume1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 0, -40)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Miralume1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 0, -30)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Miralume1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, 0, -50)
-
-[node name="Dunas_Miralume2" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Miralume2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118, 0, 40)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Miralume2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 0, 30)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Miralume2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128, 0, 48)
-
-[node name="Dunas_Aerisca1" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 30)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 0, 18)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 0, 40)
-
-[node name="Dunas_Aerisca2" type="Node3D" parent="PontosInteresse"]
-
-[node name="P1" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0, -18)
-
-[node name="P2" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136, 0, -30)
-
-[node name="P3" type="Marker3D" parent="PontosInteresse/Dunas_Aerisca2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118, 0, -6)
-
 [node name="AgendadorIA" type="Node" parent="."]
 script = ExtResource("sc_agendador")
 
@@ -342,34 +264,6 @@ especie = ExtResource("mo_prismolito")
 [node name="Rocha_Prismolito2" parent="Criaturas" instance=ExtResource("cn_criatura")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, 34)
 especie = ExtResource("mo_prismolito")
-
-[node name="Dunas_Sirocal1" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0, -56)
-especie = ExtResource("mo_sirocal")
-
-[node name="Dunas_Sirocal2" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 58)
-especie = ExtResource("mo_sirocal")
-
-[node name="Dunas_Dunamonte" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 6)
-especie = ExtResource("mo_dunamonte")
-
-[node name="Dunas_Miralume1" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 0, -40)
-especie = ExtResource("mo_miralume")
-
-[node name="Dunas_Miralume2" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118, 0, 40)
-especie = ExtResource("mo_miralume")
-
-[node name="Dunas_Aerisca1" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 30)
-especie = ExtResource("mo_aerisca")
-
-[node name="Dunas_Aerisca2" parent="Criaturas" instance=ExtResource("cn_criatura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0, -18)
-especie = ExtResource("mo_aerisca")
 
 [node name="Clima" type="Node3D" parent="."]
 script = ExtResource("sc_clima")

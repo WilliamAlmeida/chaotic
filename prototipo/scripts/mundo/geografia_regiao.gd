@@ -22,6 +22,8 @@ static func de(id: StringName) -> GeografiaRegiao:
 			return GeografiaCinzas.new()
 		&"mares":
 			return GeografiaMares.new()
+		&"dunas":
+			return GeografiaDunas.new()
 	push_error("GeografiaRegiao: geografia desconhecida '%s'; usando Teralume." % id)
 	return GeografiaTeralume.new()
 
@@ -125,6 +127,12 @@ func r_virtual(x: float, z: float) -> float:
 ## Meio lado (m) da área jogável quadrada (0 = a cena usa outro limite, como o anel de Teralume).
 func meio_util() -> float:
 	return 0.0
+
+
+## true se um enfeite da `forma` cabe no ponto (uma cena pode juntar cada tipo num canto dela, como os cristais ao
+## Norte e as ossadas ao Sul do Mar de Dunas).
+func aceita_enfeite(_forma: String, _x: float, _z: float) -> bool:
+	return true
 
 
 ## Fator de quantidade dos enfeites (CenarioTeralume.CAMADAS foram calibradas para um setor de Teralume).

@@ -46,7 +46,8 @@ func test_rota_da_regiao_teralume_e_a_cena_do_mundo() -> void:
 
 
 func test_saida_do_salao_leva_ao_ultimo_no_e_voltar_grava_o_no_usado(timeout := 120000) -> void:
-	Jogo.registrar_no(&"dunas")
+	# A Rocha ainda vive na cena de Teralume (as Dunas têm cena própria desde a E4).
+	Jogo.registrar_no(&"rocha")
 	Fluxo.ir_para_salao()
 	await _esperar_ocioso()
 	var salao := Fluxo.cena() as Salao
@@ -57,18 +58,18 @@ func test_saida_do_salao_leva_ao_ultimo_no_e_voltar_grava_o_no_usado(timeout := 
 	var mundo := Fluxo.cena() as MundoTeralume
 	assert_object(mundo).is_not_null()
 	assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)
-	var chegada := (mundo.spawns.get_node(^"dunas") as Marker3D).global_position
+	var chegada := (mundo.spawns.get_node(^"rocha") as Marker3D).global_position
 	assert_float(mundo.explorador.global_position.distance_to(chegada)).is_less(1.0)
-	assert_str(String(mundo.regiao_do_explorador())).is_equal("dunas")
-	# Volta pelo Nó da Rocha: o Salão guarda a Rocha como último Nó.
-	var no: NoTeralume = mundo.nos[&"rocha"]
+	assert_str(String(mundo.regiao_do_explorador())).is_equal("rocha")
+	# Volta pelo Nó da Clareira: o Salão guarda a Clareira como último Nó.
+	var no: NoTeralume = mundo.nos[&"central"]
 	mundo.explorador.teleportar(Transform3D(Basis.IDENTITY, no.global_position + no.global_basis.z * 1.2))
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	assert_object(mundo.no_perto).is_same(no)
 	mundo.voltar_ao_salao()
 	await _esperar_ocioso()
-	assert_str(String(Jogo.estado.ultimo_no)).is_equal("rocha")
+	assert_str(String(Jogo.estado.ultimo_no)).is_equal("central")
 	assert_object(Fluxo.cena() as Salao).is_not_null()
 
 
@@ -134,7 +135,8 @@ func test_mapa_abre_na_origem_e_viaja_para_a_regiao_escolhida(timeout := 120000)
 	mapa.confirmar()
 	await _esperar_ocioso()
 	var mundo := Fluxo.cena() as MundoTeralume
-	assert_str(String(mundo.id_regiao)).is_equal("teralume")
+	# O Mar de Dunas tem cena própria desde a E4: chega-se no Portal dele.
+	assert_str(String(mundo.id_regiao)).is_equal("dunas")
 	var chegada := (mundo.spawns.get_node(^"dunas") as Marker3D).global_position
 	assert_float(mundo.explorador.global_position.distance_to(chegada)).is_less(1.0)
 	assert_str(String(Jogo.estado.ultimo_no)).is_equal("dunas")

@@ -1,4 +1,4 @@
-"""Gera prototipo/cenas/mundo/teralume.tscn e cinzas.tscn (plano de regiões, E2: as Encostas de Cinza têm cena própria;
+"""Gera prototipo/cenas/mundo/teralume.tscn, cinzas.tscn, mares.tscn e dunas.tscn (plano de regiões, E2: as Encostas de Cinza têm cena própria;
 em Teralume o setor Norte é serra, com a passagem para elas no desfiladeiro).
 Teralume: a raiz do mundo de Teralume (MundoTeralume), os Nós, as criaturas com
 os pontos de rotina de cada uma e a HUD de exploração. A cena guarda só x e z: o MundoTeralume põe tudo na altura
@@ -16,12 +16,12 @@ RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SAIDA = os.path.join(RAIZ, "cenas", "mundo", "teralume.tscn")
 SAIDA_CINZAS = os.path.join(RAIZ, "cenas", "mundo", "cinzas.tscn")
 SAIDA_MARES = os.path.join(RAIZ, "cenas", "mundo", "mares.tscn")
+SAIDA_DUNAS = os.path.join(RAIZ, "cenas", "mundo", "dunas.tscn")
 
 # Nós: id, nome, (x, z). A frente do portal olha para fora do centro (a do central olha para o Norte).
 NOS = [
     ("central", "Portal da Clareira", (0.0, 9.0)),
     ("rocha", "Portal da Rocha", (-90.0, 21.0)),
-    ("dunas", "Portal das Dunas", (100.0, -6.0)),
 ]
 
 
@@ -42,21 +42,14 @@ CRIATURAS = [
     ("Rocha_Talhuno", "talhuno", [(-126, eixo_canion(-126)), (-114, eixo_canion(-114)), (-138, eixo_canion(-138))]),
     ("Rocha_Prismolito1", "prismolito", [(-118, -50), (-130, -40), (-108, -62)]),
     ("Rocha_Prismolito2", "prismolito", [(-136, 34), (-126, 46), (-144, 22)]),
-    # Mar de Dunas.
-    ("Dunas_Sirocal1", "sirocal", [(78, -56), (88, -46), (70, -66)]),
-    ("Dunas_Sirocal2", "sirocal", [(80, 58), (90, 50), (72, 68)]),
-    ("Dunas_Dunamonte", "dunamonte", [(140, 6), (132, -8), (146, 18)]),
-    ("Dunas_Miralume1", "miralume", [(112, -40), (122, -30), (104, -50)]),
-    ("Dunas_Miralume2", "miralume", [(118, 40), (108, 30), (128, 48)]),
-    ("Dunas_Aerisca1", "aerisca", [(96, 30), (108, 18), (88, 40)]),
-    ("Dunas_Aerisca2", "aerisca", [(126, -18), (136, -30), (118, -6)]),
     # Anciãs dos segredos (design/conteudo/mundo-de-teralume.md, "Segredos"; SegredosTeralume): no fim da lista para
     # não mudar a semente das outras. As duas (Braseonte e Abissarca) foram com as regiões delas para as cenas próprias.
 ]
 
 # Passagens: id, destino, chegada no destino, nome mostrado, (x, z), yaw (a frente +Z local aponta para dentro).
 PASSAGENS = [("norte_cinzas", "cinzas", "sul_bosque", "as Encostas de Cinza", (0.0, -80.0), 0.0),
-             ("sul_mares", "mares", "norte_bosque", "a Costa das Marés", (0.0, 80.0), math.pi)]
+             ("sul_mares", "mares", "norte_bosque", "a Costa das Marés", (0.0, 80.0), math.pi),
+             ("leste_dunas", "dunas", "oeste_bosque", "o Mar de Dunas", (80.0, 0.0), -math.pi / 2.0)]
 
 # --- Encostas de Cinza (cena própria; GeografiaCinzas) ------------------------------------------------------------
 NOS_CINZAS = [("cinzas", "Portal das Cinzas", (16.0, 86.0), math.pi)]
@@ -80,6 +73,22 @@ APARICOES_MARES = [
     ("P6", (-25, 75), [(-34, 82), (-16, 68)]),
     ("P7", (10, 84), [(18, 88), (2, 80)]),
     ("P8", (-80, -5), [(-88, 4), (-72, -12)]),
+]
+
+# --- Mar de Dunas (cena própria; GeografiaDunas) ----------------------------------------------------------------
+NOS_DUNAS = [("dunas", "Portal das Dunas", (-88.0, 16.0), math.pi / 2.0)]
+# Nenhuma criatura fixa: todas vêm da tabela de aparições (dados/regioes/dunas_aparicoes.tres).
+CRIATURAS_DUNAS = []
+PASSAGENS_DUNAS = [("oeste_bosque", "teralume", "leste_dunas", "o Bosque Sussurrante", (-112.0, 0.0), math.pi / 2.0)]
+APARICOES_DUNAS = [
+    ("P1", (-50, -50), [(-60, -42), (-40, -58)]),
+    ("P2", (-30, 45), [(-40, 52), (-20, 38)]),
+    ("P3", (0, -15), [(-10, -22), (8, -6)]),
+    ("P4", (10, 60), [(20, 66), (0, 54)]),
+    ("P5", (20, -70), [(30, -76), (10, -62)]),
+    ("P6", (70, -40), [(80, -48), (62, -30)]),
+    ("P7", (75, 45), [(84, 52), (66, 38)]),
+    ("P8", (90, 0), [(96, -10), (96, 10)]),
 ]
 
 # Pontos de aparição: nome, (x, z) e os pontos de rotina em volta (o próprio ponto entra como o primeiro).
@@ -115,6 +124,8 @@ def main():
           modo_travessia="cinzas", aparicoes=("res://dados/regioes/cinzas_aparicoes.tres", APARICOES_CINZAS))
     gerar(SAIDA_MARES, "Mares", "mares", NOS_MARES, CRIATURAS_MARES, PASSAGENS_MARES, geografia="mares",
           modo_travessia="mares", aparicoes=("res://dados/regioes/mares_aparicoes.tres", APARICOES_MARES))
+    gerar(SAIDA_DUNAS, "Dunas", "dunas", NOS_DUNAS, CRIATURAS_DUNAS, PASSAGENS_DUNAS, geografia="dunas",
+          modo_travessia="dunas", aparicoes=("res://dados/regioes/dunas_aparicoes.tres", APARICOES_DUNAS))
 
 
 def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", modo_travessia="", aparicoes=None):

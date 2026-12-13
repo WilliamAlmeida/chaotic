@@ -34,7 +34,10 @@ const ID_ILHOTA_ANTIGO: StringName = &"teralume:ilhota_mares"
 const ID_FENDA: StringName = &"cinzas:fenda_fumaca"
 ## Id antigo da fenda (saves de antes de 2026-12-13; Jogo._sanear troca pelo novo).
 const ID_FENDA_ANTIGO: StringName = &"teralume:fenda_fumaca"
-const ID_RUINA: StringName = &"teralume:ruina_dunas"
+## A ruína foi com o Mar de Dunas para a cena própria dele (plano de regiões, E4): o id mudou com ela.
+const ID_RUINA: StringName = &"dunas:ruina_dunas"
+## Id antigo da ruína (saves de antes de 2026-12-13; Jogo._sanear troca pelo novo).
+const ID_RUINA_ANTIGO: StringName = &"teralume:ruina_dunas"
 const ID_VAO: StringName = &"teralume:vao_andaime"
 const ID_POCO: StringName = &"teralume:poco_andaime"
 
@@ -54,7 +57,8 @@ const FENDA_ALTURA := 6.5
 ## Altura da névoa na boca da fenda (m); a pedra entalada fecha daí para cima.
 const NEVOA_ALTURA := 3.4
 const CAMARA_LADO := 12.0
-## Dunas: canto sudoeste da ruína e tamanho de cada cômodo.
+## Dunas: canto sudoeste da ruína (a posição antiga, em Teralume; a cena das Dunas passa a dela) e tamanho de cada
+## cômodo.
 const RUINA := Vector2(68.0, 8.0)
 const COMODO := 9.0
 ## Altura das paredes da ruína acima do chão mais alto em volta delas (m) e a altura da porta (sob a verga).
@@ -79,6 +83,8 @@ var _fenda_em := FENDA
 ## Ilhota e píer nesta cena (as constantes são as posições antigas, em Teralume; a cena das Marés passa as dela).
 var _ilhota_em := ILHOTA
 var _pier_em := PIER
+## Canto sudoeste da ruína nesta cena.
+var _ruina_em := RUINA
 
 
 func _init(t: TravessiaTeralume) -> void:
@@ -89,7 +95,6 @@ func _init(t: TravessiaTeralume) -> void:
 ## Áreas (x, z, raio) onde o CenarioTeralume não planta enfeites.
 static func areas() -> Array[Vector3]:
 	return [
-		Vector3(RUINA.x + COMODO, RUINA.y + COMODO * 0.5, 13.0),
 		Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0),
 	]
 
@@ -107,13 +112,10 @@ static func topo_estrutura(_x: float, _z: float, _altura: Callable) -> float:
 	return NAN
 
 
-## Monta os segredos de Teralume. Devolve os pontos-chave por nome (para testes e capturas). A fenda da fumaça foi
-## para a cena das Cinzas (montar_fenda).
+## Monta os segredos de Teralume. Devolve os pontos-chave por nome (para testes e capturas). A fenda, a ilhota e a
+## ruína foram para as cenas das regiões delas (montar_fenda, montar_ilhota, montar_ruina).
 func montar() -> Dictionary:
-	var r := {}
-	r.merge(_ruina())
-	r.merge(_andaime())
-	return r
+	return _andaime()
 
 
 # --- Peças ------------------------------------------------------------------------------------------------------
@@ -410,9 +412,15 @@ func _pedra_entalada(c: Vector2, base: float) -> void:
 
 # --- Dunas: Ruína ------------------------------------------------------------------------------------------------
 
+## Monta só a ruína, com o canto sudoeste em `canto` (cena do Mar de Dunas).
+func montar_ruina(canto: Vector2) -> Dictionary:
+	_ruina_em = canto
+	return _ruina()
+
+
 func _ruina() -> Dictionary:
-	var x0 := RUINA.x
-	var z0 := RUINA.y
+	var x0 := _ruina_em.x
+	var z0 := _ruina_em.y
 	var chao := _t.altura(x0 + COMODO, z0 + COMODO * 0.5)
 	var e := 1.0
 	# Dois cômodos lado a lado (Oeste e Leste), de COMODO x COMODO; porta de 3 m na parede Oeste do primeiro.

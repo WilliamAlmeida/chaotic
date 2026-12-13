@@ -22,7 +22,7 @@ const REGIOES: Array[Array] = [
 	# As Cinzas têm cena própria desde o plano de regiões (E2): capturar_cinzas.tscn.
 	# As Marés têm cena própria desde a E4: capturar_mares.tscn.
 	["rocha", "Rocha_Prismolito1", -5.0],
-	["dunas", "Dunas_Miralume1"],
+	# O Mar de Dunas tem cena própria desde a E4: capturar_dunas.tscn.
 ]
 
 var _pasta := ""
@@ -97,7 +97,7 @@ func _rodar() -> void:
 		await _olhar_de(diag * 92.0 + Vector2(-14, 14), Vector3(diag.x * 130.0, 2.0, diag.y * 130.0))
 		await _foto("mundo-v3-05-transicao-dunas-mares.png")
 	if _quer("hud"):
-		var no: NoTeralume = _mundo.nos[&"dunas"]
+		var no: NoTeralume = _mundo.nos[&"rocha"]
 		_mundo.explorador.teleportar(Transform3D(Basis.IDENTITY, Vector3(60, 0, -4)))
 		_mundo.explorador.global_position.y = _mundo.altura_chao(60, -4) + 0.1
 		_mundo.camera.yaw = -PI * 0.5
@@ -134,7 +134,7 @@ func _clima() -> void:
 		await _olhar_de(Vector2(0, 3), Vector3(10, 30, -268))
 		await _foto("mundo-v3-clima-01-clareira-%s.png" % p)
 	var climas := [[&"limpo", &"rocha", "Rocha_Craguil1"],
-		[&"nevoa", &"bosque", "Bosque_Fumarel"], [&"vento", &"dunas", "Dunas_Miralume1"]]
+		[&"nevoa", &"bosque", "Bosque_Fumarel"]]
 	for k: Array in climas:
 		_momento(&"dia", {k[1]: k[0]})
 		await _ver_criatura(String(k[2]))

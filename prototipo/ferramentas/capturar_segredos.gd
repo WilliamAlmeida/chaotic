@@ -57,15 +57,7 @@ func _rodar() -> void:
 	# 3) A fenda da fumaça foi com as Encostas de Cinza para a cena própria delas (plano de regiões, E2):
 	#    capturar_cinzas.tscn grava cinzas-fenda.webp.
 
-	# 4) Dunas: a porta da ruína com o vento; aberta, o marco do Pátio no segundo cômodo.
-	var porta: Vector3 = p["ruina_porta"]
-	await _olhar_de(Vector2(porta.x - 10.0, porta.z - 4.0), porta + Vector3(4, 1.5, 0), -0.15)
-	await _foto("segredo-4-ruina.png")
-	print("vento: ", (t.get_node(^"VentoRuina") as Bloqueio).receber_efeito(&"soprar"))
-	var marco_p: Vector3 = p["marco_patio"]
-	await _olhar_de(Vector2(porta.x + 7.0, porta.z - 3.2), marco_p + Vector3.UP * 1.5, -0.32)
-	await _fisica(40)
-	await _foto("segredo-4-patio.png")
+	# 4) A ruína foi com o Mar de Dunas para a cena própria dele (E4): capturar_dunas.tscn grava dunas-ruina.webp.
 
 	# 5) Colmeia: rampa, vão, plataforma e mirante; depois o poço cheio com a plataforma flutuante.
 	var plat: Vector3 = p["plataforma"]

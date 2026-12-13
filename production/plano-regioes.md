@@ -105,6 +105,31 @@ Itens originais:
 - Testes: `mares_cena_test` (7) e `atalhos_mares_test` (4, vindos de Teralume). Evidência `mares-*.webp`,
   `teralume-enseada.webp` (`ferramentas/capturar_mares.tscn`).
 
+**Mar de Dunas — feito em 2026-12-13**
+- `cenas/mundo/dunas.tscn` com `GeografiaDunas` (as dunas de Teralume contadas a partir da entrada Oeste, dunas
+  altas na borda, chão plano em volta da ruína), a ruína do vento com o marco do Pátio (`SegredosTeralume.montar_ruina`)
+  e a tabela `dados/regioes/dunas_aparicoes.tres` (as quatro espécies em todo período, mais no delas; de noite
+  dormem). Nenhuma criatura fixa.
+- Enfeites por canto: `GeografiaRegiao.aceita_enfeite` (cristais ao Norte; ossadas e restos de ruína ao Sul). O arco
+  de ossada é o marco, atrás das dunas do Leste.
+- Teralume: setor Leste virou serra com desfiladeiro e a passagem `leste_dunas` ↔ `oeste_bosque`
+  (`MapaTeralume._serra` agora aceita qualquer eixo). Save: `teralume:ruina_dunas` → `dunas:ruina_dunas`.
+- Testes: `dunas_cena_test` (11, com o da ruína vindo de `atalhos_teralume_test` e o das pedras de
+  `mundo_teralume_test`). Evidência `dunas-*.webp`, `teralume-desfiladeiro-leste.webp` (`ferramentas/capturar_dunas.tscn`).
+
+**Proposta aprovada (2026-12-13): Mar de Dunas**
+- Mapa (250 m; serra nas bordas):
+  - **Oeste**: passagem para o Bosque e o Portal das Dunas (a entrada fica do lado do Bosque).
+  - **Centro**: o mar de dunas, com ondas de areia altas e vales entre elas.
+  - **Meio-Leste**: a ruína do segredo do vento, com o marco do Pátio no segundo cômodo.
+  - **Norte**: campo de cristais; **Sul**: ossadas e cacos de ruína.
+  - **Leste**: o arco de ossada gigante como marco, atrás da serra.
+- Espécies: Sirocal (dia; vento), Miralume (dia; calor e limpo), Dunamonte (entardecer; calor e vento), Aerisca
+  (amanhecer; voa). Nenhuma é da noite: **de noite elas ficam, dormindo** (o mesmo que decidimos para as Marés, ao
+  contrário); espécies noturnas do deserto entram depois.
+- Teralume: o setor Leste vira serra com desfiladeiro e a passagem; criaturas, Nó e ruína saem.
+- Save: `teralume:ruina_dunas` → `dunas:ruina_dunas`.
+
 **Proposta aprovada (2026-12-13): Costa das Marés**
 - Mapa (250 m; a borda Sul é o mar aberto, as outras são serra/costão):
   - **Norte**: passagem para o Bosque e o Portal das Marés.
