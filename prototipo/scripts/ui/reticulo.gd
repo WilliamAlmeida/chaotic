@@ -74,12 +74,13 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([q - Vector2(sx * aba, 0.0), q, q - Vector2(0.0, sy * aba)]), c, esp, true)
 	draw_circle(p, 2.0, c)
 	if _estado == Scan.MARCANDO and _progresso > 0.0:
-		var r: float = meia_largura + 10.0
+		# Afastado dos cantos do visor (a quina fica a hypot(meia_largura, meia_altura) do centro).
+		var r: float = Vector2(meia_largura, meia_altura).length() + 14.0
 		draw_arc(p, r, 0.0, TAU, 40, Color(0, 0, 0, 0.35), 4.0, true)
 		draw_arc(p, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(_progresso, 0.0, 1.0), 40, cor_barra, 3.0, true)
 	if _provocacao != null:
 		var f: float = _provocacao.recarga_fracao()
 		if f < 1.0:
-			var centro := Vector2(p.x + meia_largura + 26.0, p.y)
+			var centro := Vector2(p.x + Vector2(meia_largura, meia_altura).length() + 30.0, p.y)
 			draw_arc(centro, 8.0, 0.0, TAU, 24, Color(0, 0, 0, 0.45), 4.0, true)
 			draw_arc(centro, 8.0, -PI * 0.5, -PI * 0.5 + TAU * f, 24, cor_barra, 2.5, true)

@@ -60,6 +60,18 @@ func _draw() -> void:
 	if local == null:
 		return
 	var r := Rect2(Vector2.ZERO, size).grow(-2.0)
+	var foto := ArteLocal.textura(local)
+	if foto != null:
+		ArteLocal.cobrir(self, r, foto)
+	else:
+		_paisagem(r)
+	if not selecionado and not _mouse and not has_focus():
+		draw_rect(r, Color(0.03, 0.05, 0.08, 0.3))
+	_borda(r)
+
+
+## Paisagem pintada com as cores da carta (só para um Local sem foto da arena).
+func _paisagem(r: Rect2) -> void:
 	var horizonte := r.position.y + r.size.y * 0.56
 	Tema.gradiente(self, Rect2(r.position, Vector2(r.size.x, horizonte - r.position.y)), local.cor_ceu_topo, local.cor_ceu_horizonte)
 	Tema.brilho_radial(self, Vector2(r.position.x + r.size.x * 0.72, horizonte - 5.0), r.size.y * 0.3,
@@ -85,8 +97,9 @@ func _draw() -> void:
 			for k in 8:
 				pts.append(Vector2(r.position.x + 8.0 + k * 5.0, r.position.y + 8.0 + i * 7.0 + sin(k * 0.9 + i) * 2.0))
 			draw_polyline(pts, Color(1, 1, 1, 0.6), 1.5, true)
-	if not selecionado and not _mouse and not has_focus():
-		draw_rect(r, Color(0.03, 0.05, 0.08, 0.3))
+
+
+func _borda(r: Rect2) -> void:
 	var borda := Color(Tema.MEDIO, 1.0)
 	var largura := 2
 	var brilho := Color(0, 0, 0, 0)

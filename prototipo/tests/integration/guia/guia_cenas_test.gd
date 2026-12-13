@@ -112,17 +112,3 @@ func test_guia_no_salao_vai_da_saida_a_pasta_e_ao_desafio() -> void:
 	GuiaObjetivos.pasta_vista_cartas = 1
 	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Desafie o %s" % salao.oponente().nome)
-
-
-func test_chip_correndo_aparece_com_a_corrida_ligada() -> void:
-	var salao := (load(CENA_SALAO) as PackedScene).instantiate() as Salao
-	_cena = salao
-	add_child(salao)
-	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
-	var chip := guia.chip()
-	guia.atualizar()
-	assert_bool(chip.visible).is_false()
-	salao.explorador.corrida_ligada = true
-	guia.atualizar()
-	assert_bool(chip.visible).is_true()
-	assert_str(chip.text).contains("CORRENDO")

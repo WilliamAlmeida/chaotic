@@ -68,9 +68,10 @@ static func caixa(fundo: Color, borda: Color, largura := 2, canto := CANTO_BOTAO
 	return s
 
 
-## Estilo de foco do controle: só a borda ciano e o brilho (o Godot desenha por cima do estado atual).
-static func foco(canto := CANTO_BOTAO) -> StyleBoxFlat:
-	var s := caixa(Color(0, 0, 0, 0), CIANO, 3, canto, Color(CIANO, 0.45), 9)
+## Estilo de foco do controle: só a borda e o brilho (o Godot desenha por cima do estado atual). A cor segue a
+## família do botão (ciano no padrão, vermelho claro no de perigo), para o contorno não brigar com o fundo.
+static func foco(canto := CANTO_BOTAO, cor := CIANO) -> StyleBoxFlat:
+	var s := caixa(Color(0, 0, 0, 0), cor, 3, canto, Color(cor, 0.45), 9)
 	s.draw_center = false
 	s.expand_margin_left = 2
 	s.expand_margin_top = 2
@@ -108,9 +109,11 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	_variacao(t, &"BotaoPerigo", &"Button")
 	var per := caixa(Color("#4a1420"), ALERTA.darkened(0.2), 2)
 	per.border_width_bottom = 4
-	var per_h := caixa(Color("#6a1c2c"), ALERTA, 2, CANTO_BOTAO, Color(ALERTA, 0.35), 8)
+	# Hover sem borda própria: o foco (vermelho claro) já faz o contorno, e só ele aparece, com ou sem mouse.
+	var per_h := caixa(Color("#6a1c2c"), ALERTA.darkened(0.2), 2)
 	per_h.border_width_bottom = 4
-	_estilos(t, &"BotaoPerigo", per, per_h, caixa(Color("#320d16"), ALERTA, 2), disabled, foco())
+	_estilos(t, &"BotaoPerigo", per, per_h, caixa(Color("#320d16"), ALERTA.darkened(0.2), 2), disabled,
+			foco(CANTO_BOTAO, ALERTA.lightened(0.25)))
 	t.set_color(&"font_hover_color", &"BotaoPerigo", Color.WHITE)
 	# Aba (filtros feitos com botões): ativa = pressionada (toggle).
 	_variacao(t, &"Aba", &"Button")
@@ -121,7 +124,7 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	t.set_color(&"font_pressed_color", &"Aba", OURO_CLARO)
 	t.set_color(&"font_hover_pressed_color", &"Aba", OURO_CLARO)
 	t.set_font_size(&"font_size", &"Aba", 18)
-	# O botão Lutar que já existe ganha o canto chanfrado e o foco ciano.
+	# O botão Lutar que já existe ganha o canto chanfrado.
 	for estado: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var s := t.get_stylebox(estado, &"BotaoLutar") as StyleBoxFlat
 		if s != null:
@@ -129,7 +132,8 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 			s.set_corner_radius_all(10)
 			s.corner_detail = 1
 			t.set_stylebox(estado, &"BotaoLutar", s)
-	t.set_stylebox(&"focus", &"BotaoLutar", foco(10))
+	# Botão vermelho: foco dourado (ciano sobre vermelho brigava; playtest 2026-12-12).
+	t.set_stylebox(&"focus", &"BotaoLutar", foco(10, OURO_CLARO))
 
 
 static func _paineis(t: Theme) -> void:

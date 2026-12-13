@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## RastroPassos (playtest de 2026-12-12): pegadas espaçadas ao longo do caminho, alternando os pés, com folga no
+## RastroPassos (playtest de 2026-12-12): setas espaçadas sobre a linha do caminho, com folga no
 ## começo e no fim e limitadas ao alcance.
 
 
@@ -12,16 +12,15 @@ func _rastro() -> RastroPassos:
 	return r
 
 
-func test_pegadas_espacadas_alternando_os_pes_com_folgas() -> void:
+func test_setas_espacadas_sobre_o_caminho_com_folgas() -> void:
 	var r := _rastro()
 	var pontos := r._amostrar(PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -10)]))
-	# De 1,0 m a 9,0 m, a cada 0,5 m: 17 pegadas.
+	# De 1,0 m a 9,0 m, a cada 0,5 m: 17 setas.
 	assert_int(pontos.size()).is_equal(17)
 	assert_float(float(pontos[0]["dist"])).is_equal_approx(1.0, 0.001)
 	assert_float(float(pontos[-1]["dist"])).is_equal_approx(9.0, 0.001)
-	assert_float(float(pontos[0]["lado"])).is_equal(-float(pontos[1]["lado"]))
-	# Os pés ficam dos dois lados da linha do caminho.
-	assert_float((pontos[0]["pos"] as Vector3).x * (pontos[1]["pos"] as Vector3).x).is_less(0.0)
+	# As setas ficam sobre a linha do caminho.
+	assert_float((pontos[0]["pos"] as Vector3).x).is_equal_approx(0.0, 0.001)
 	r.free()
 
 

@@ -114,12 +114,16 @@ autowrap_mode = 3
 
 [node name="Barra" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -60.0
-grow_horizontal = 2
+offset_left = -48.0
+offset_top = -104.0
+offset_right = -48.0
+offset_bottom = -40.0
+grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"PainelHUD"
 
@@ -151,7 +155,7 @@ layout_mode = 2
 text = "Voltar"
 
 [node name="Margem" type="Control" parent="Barra/Linha"]
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 
 [node name="GlifoFoco" type="Control" parent="."]

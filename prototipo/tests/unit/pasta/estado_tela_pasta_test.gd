@@ -268,3 +268,22 @@ func test_posicao_e_total_das_colunas() -> void:
 	assert_int(est.posicao(&"equipamento")).is_equal(col.equipamentos.find(est.montagem.equipamento_id))
 	assert_int(est.total(&"local")).is_equal(col.locais.size())
 	assert_int(est.posicao(&"local")).is_equal(0)
+
+
+func test_setas_passam_por_cartas_iguais_sem_travar() -> void:
+	# Playtest 2026-12-12: cartas iguais (mesma espécie e números, sem data de scan) travavam a troca.
+	var a := _especie(0)
+	var b := _especie(1)
+	var col := _colecao([_scan(a, 50, 0), _scan(a, 50, 0), _scan(b, 50, 0), _scan(a, 50, 0)] as Array[ScanDados])
+	var est := EstadoTelaPasta.new(col, _cat())
+	est.trocar(&"monstro", -est.indice_monstro())
+	assert_int(est.indice_monstro()).is_equal(0)
+	var vistos: Array[int] = []
+	for i in 4:
+		est.trocar(&"monstro", 1)
+		vistos.append(est.indice_monstro())
+	assert_array(vistos).is_equal([1, 2, 3, 0])
+	# A ordem não muda entre chamadas.
+	var ordem := est.opcoes_monstro()
+	for i in ordem.size():
+		assert_object(est.opcoes_monstro()[i]).is_same(ordem[i])

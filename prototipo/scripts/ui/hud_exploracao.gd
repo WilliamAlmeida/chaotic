@@ -22,6 +22,8 @@ extends Control
 
 ## Cores do guia de interface (design/ux/guia-de-interface.md): Vida, Ouro claro, Texto suave e Alerta.
 const VERDE := Color("#1ee891")
+## Ícone de corrida (gerado; branco com alfa, pintado na cor do estado).
+const ICONE_CORRER: Texture2D = preload("res://ui/icones/correr.png")
 const AMARELO := Color("#ffd24d")
 const CINZA := Color(0.86, 0.88, 0.92)
 const VERMELHO := Color("#ff6a7a")
@@ -637,8 +639,6 @@ func _projetar(p3: Vector3) -> Dictionary:
 func _draw() -> void:
 	if _olho == null or not _olho.is_inside_tree():
 		return
-	if _explorador != null:
-		_desenhar_ruido()
 	_desenhar_portal()
 	if is_instance_valid(_marcada) and _marcada.is_inside_tree():
 		_desenhar_marcada()
@@ -764,29 +764,6 @@ func _desenhar_portal() -> void:
 
 ## Ondas no chão em volta do Explorador para o ruído (direção H): somem parado, fracas agachado, grandes correndo;
 ## verdes quando ele está escondido no capim.
-func _desenhar_ruido() -> void:
-	var nivel: float = RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
-	if nivel <= 0.0:
-		return
-	var base: Vector3 = _explorador.global_position + Vector3.UP * 0.06
-	var raio_max: float = 0.8 + 2.0 * clampf(nivel, 0.0, 1.0)
-	var cor: Color = VERDE if _explorador.escondido() else ConstrutorTema.CIANO
-	for i: int in 3:
-		var k: float = fmod(_relogio * 0.55 + float(i) / 3.0, 1.0)
-		var r: float = lerpf(0.45, raio_max, k)
-		var alfa: float = (1.0 - k) * (0.35 + 0.45 * nivel)
-		var pontos := PackedVector2Array()
-		for j: int in 33:
-			var ang: float = TAU * float(j) / 32.0
-			var q: Vector3 = base + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
-			if _olho.is_position_behind(q):
-				pontos.clear()
-				break
-			pontos.append(_olho.unproject_position(q))
-		if pontos.size() > 2:
-			draw_polyline(pontos, Color(cor.lightened(0.3), alfa), 2.5, true)
-
-
 ## Linha fina que nasce forte em `de` e some ao longo de `comprimento` (lado: 1 = para a direita, -1 = esquerda).
 func _linha_fade(de: Vector2, comprimento: float, lado: float, cor: Color) -> void:
 	var passos := 12
@@ -1007,13 +984,18 @@ func _desenhar_postura() -> void:
 	var escondido: bool = _explorador.escondido()
 	var cor_t: Color = VERDE if escondido else Tema.TEXTO
 	var texto := "escondido" if escondido else texto_postura().to_lower()
+	# Correndo: o ícone no lugar da palavra (playtest 2026-12-12: texto de estado não é como um jogo mostra isso).
+	if not escondido and _explorador.ritmo == RegrasMovimento.Ritmo.CORRER:
+		texto = ""
+		draw_texture_rect(ICONE_CORRER, Rect2(base + Vector2(2.0, -40.0), Vector2(40.0, 40.0)), false,
+				Color(VERDE, 0.95))
 	if escondido:
 		var f := base + Vector2(12.0, -14.0)
 		draw_colored_polygon(PackedVector2Array([f + Vector2(-10, 9), f + Vector2(-6, -6), f + Vector2(10, -12),
 				f + Vector2(6, 4)]), Color(VERDE, 0.9))
 		draw_line(f + Vector2(-12, 12), f + Vector2(7, -9), Color(ConstrutorTema.CONTORNO, 0.8), 2.0, true)
 	_texto_lateral(texto, base + Vector2(34.0, -4.0), 24, Color(cor_t, 0.9))
-	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var largura: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x if texto != "" else 12.0
 	var nivel := RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
 	var barras := 0
 	if nivel > 0.0:

@@ -1,8 +1,9 @@
 class_name RastroPassos
 extends Node3D
 ## Rastro de passos luminosos até o objetivo (playtest de 2026-12-12: "se eu não vejo o portal, o objetivo não faz
-## sentido; um caminho iluminado, como passos, que qualquer criança segue"). Pegadas no chão, esquerda e direita,
-## do Explorador até o ponto do objetivo atual. Aparece em PULSOS (2º playtest do dia: "ela tinha que mostrar uma
+## sentido; um caminho iluminado, como passos, que qualquer criança segue"). Setas duplas (divisas) no chão, sobre a
+## linha do caminho e apontando para onde ir, do Explorador até o ponto do objetivo atual (arte gerada em
+## ui/icones/seta_caminho.png; marcador de jogo, não pegada literal). Aparece em PULSOS (2º playtest do dia: "ela tinha que mostrar uma
 ## vez e depois sumir; depois de um tempo mostra de novo, e não se reconstruir cada vez que eu ando"): o caminho é
 ## calculado uma vez, as pegadas acendem em sequência até o destino, ficam um tempo e apagam em ordem; depois de
 ## `intervalo_repeticao` sem chegar, um novo pulso sai de onde o Explorador estiver. Mudar o objetivo dispara na hora.
@@ -10,10 +11,8 @@ extends Node3D
 ## malha de navegação quando ela existe (Região) e é reto sem ela (Salão). Some perto do destino.
 ## Só desenha: não consome entrada nem mexe no Explorador.
 
-## Distância (m) entre duas pegadas seguidas.
-@export var passo := 0.85
-## Afastamento lateral (m) de cada pegada em relação à linha do caminho.
-@export var bitola := 0.19
+## Distância (m) entre duas setas seguidas.
+@export var passo := 1.3
 ## Onde começa (m à frente do Explorador) e onde termina (m antes do destino).
 @export var folga_inicio := 1.2
 @export var folga_fim := 1.4
@@ -69,30 +68,25 @@ void vertex() {
 	dados = INSTANCE_CUSTOM;
 }
 
-float elipse(vec2 p, vec2 c, vec2 r) {
-	return length((p - c) / r);
-}
+// Seta dupla pintada (ui/icones/seta_caminho.png, branca com alfa; ponta em -V).
+uniform sampler2D forma : source_color, filter_linear_mipmap, repeat_disable;
 
-// Pegada (ponta em -V): planta, calcanhar e quatro dedos, com o arco puxado para dentro (dados.b = lado).
-// Devolve a distância normalizada até a borda (<1 dentro).
-float pegada(vec2 uv, float lado) {
-	vec2 p = uv - vec2(0.5);
-	p.x *= lado;
-	float d = elipse(p, vec2(0.03, -0.08), vec2(0.26, 0.2));
-	d = min(d, elipse(p, vec2(-0.01, 0.26), vec2(0.19, 0.15)));
-	d = min(d, elipse(p, vec2(-0.13, -0.33), vec2(0.075, 0.08)));
-	d = min(d, elipse(p, vec2(-0.02, -0.37), vec2(0.07, 0.075)));
-	d = min(d, elipse(p, vec2(0.09, -0.35), vec2(0.06, 0.065)));
-	d = min(d, elipse(p, vec2(0.18, -0.29), vec2(0.05, 0.055)));
-	return d;
+// Maior alfa da forma num anel de 8 amostras a `r` de distância (engorda a silhueta para o contorno e o brilho).
+float vizinhos(vec2 uv, float r) {
+	float m = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.785398;
+		m = max(m, texture(forma, uv + vec2(cos(a), sin(a)) * r).a);
+	}
+	return m;
 }
 
 void fragment() {
-	float d = pegada(UV, dados.b);
-	// Miolo claro, contorno escuro (como o traço do resto da arte) e um brilho fraco em volta.
-	float miolo = 1.0 - smoothstep(0.78, 0.9, d);
-	float contorno = 1.0 - smoothstep(1.12, 1.24, d);
-	float halo = (1.0 - smoothstep(1.24, 2.1, d)) * 0.35;
+	vec2 uv = UV;
+	// Miolo claro, contorno escuro (como o traço do resto da arte) e brilho fraco.
+	float miolo = texture(forma, uv).a;
+	float contorno = max(miolo, vizinhos(uv, 0.035));
+	float halo = vizinhos(uv, 0.09) * 0.35;
 	// Pulso: a pegada acende no seu atraso (dados.r) com um clarão, fica acesa e apaga em ordem.
 	float t = tempo - dados.r;
 	float janela = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(duracao, duracao + 0.6, t));
@@ -109,7 +103,7 @@ func _ready() -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	var plano := PlaneMesh.new()
-	plano.size = Vector2(0.56, 0.84)
+	plano.size = Vector2(0.75, 0.75)
 	_multi.transform_format = MultiMesh.TRANSFORM_3D
 	_multi.use_custom_data = true
 	# As pegadas mudam de lugar o tempo todo: uma caixa grande fixa evita que o recorte use uma área velha.
@@ -119,6 +113,7 @@ func _ready() -> void:
 	shader.code = SHADER
 	_material.shader = shader
 	_material.set_shader_parameter(&"cor", cor)
+	_material.set_shader_parameter(&"forma", preload("res://ui/icones/seta_caminho.png"))
 	_material.set_shader_parameter(&"opacidade", 0.0)
 	_material.set_shader_parameter(&"duracao", duracao_visivel)
 	plano.material = _material
@@ -221,7 +216,7 @@ func recalcular(ate: Vector3) -> void:
 		_multi.set_instance_transform(i, Transform3D(base, _posicoes[i]))
 		# Mais fraca nas duas primeiras e nas últimas; r = atraso para acender no pulso.
 		var fade: float = clampf(float(i + 1) / 2.0, 0.0, 1.0) * clampf(float(total - 1 - i) / 3.0 + 0.4, 0.0, 1.0)
-		_multi.set_instance_custom_data(i, Color(float(i) * atraso_por_pegada, fade, float(p["lado"]), 0.0))
+		_multi.set_instance_custom_data(i, Color(float(i) * atraso_por_pegada, fade, 0.0, 0.0))
 	_multi.visible_instance_count = total
 
 
@@ -248,7 +243,7 @@ func _caminho(de: Vector3, ate: Vector3) -> PackedVector3Array:
 	return PackedVector3Array([de, ate])
 
 
-## Pegadas ao longo do caminho: [{pos, frente, dist, lado}], de folga_inicio até folga_fim antes do destino.
+## Setas ao longo do caminho: [{pos, frente, dist}], de folga_inicio até folga_fim antes do destino.
 func _amostrar(caminho: PackedVector3Array) -> Array[Dictionary]:
 	var r: Array[Dictionary] = []
 	var total := 0.0
@@ -256,7 +251,6 @@ func _amostrar(caminho: PackedVector3Array) -> Array[Dictionary]:
 		total += _plano(caminho[i] - caminho[i - 1]).length()
 	var fim: float = minf(total - folga_fim, alcance)
 	var d := folga_inicio
-	var lado := 1.0
 	var seg := 1
 	var andado := 0.0
 	while d <= fim and seg < caminho.size():
@@ -269,10 +263,8 @@ func _amostrar(caminho: PackedVector3Array) -> Array[Dictionary]:
 			continue
 		var t := (d - andado) / maxf(comp, 0.001)
 		var frente := _plano(b - a).normalized()
-		var lateral := Vector3(-frente.z, 0.0, frente.x)
-		var pos := a.lerp(b, t) + lateral * bitola * lado
-		r.append({"pos": pos, "frente": frente, "dist": d, "lado": lado})
-		lado = -lado
+		var pos := a.lerp(b, t)
+		r.append({"pos": pos, "frente": frente, "dist": d})
 		d += passo
 	return r
 

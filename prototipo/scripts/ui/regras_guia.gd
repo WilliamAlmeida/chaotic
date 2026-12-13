@@ -86,7 +86,7 @@ static func dica(obj: StringName, dispositivo: StringName, _e: Dictionary) -> St
 	var provocar: String = tecla(&"provocar", dispositivo)
 	match obj:
 		IR_SAIDA:
-			return "Siga os passos de luz até o portal e aperte %s: ele leva à Região." % interagir
+			return "Siga as setas de luz até o portal e aperte %s: ele leva à Região." % interagir
 		ENCONTRAR:
 			return "Explore a Região. %s liga e desliga a corrida." % tecla(&"correr", dispositivo)
 		MARCAR:
@@ -96,11 +96,11 @@ static func dica(obj: StringName, dispositivo: StringName, _e: Dictionary) -> St
 		ACOMPANHAR:
 			return "Não precisa mirar. Jogue outra pedra (%s) para ela usar a próxima habilidade." % provocar
 		VOLTAR_NO:
-			return "Siga os passos de luz até o portal e aperte %s. Ou escaneie a outra criatura: as habilidades dela viram cartas do seu deck." % interagir
+			return "Siga as setas de luz até o portal e aperte %s. Ou escaneie a outra criatura: as habilidades dela viram cartas do seu deck." % interagir
 		ABRIR_PASTA:
-			return "Carta nova! Siga os passos de luz até o Acervo e aperte %s para montar o deck." % interagir
+			return "Carta nova! Siga as setas de luz até o Acervo e aperte %s para montar o deck." % interagir
 		DESAFIAR:
-			return "Siga os passos de luz até a estação Desafiar e aperte %s." % interagir
+			return "Siga as setas de luz até a estação Desafiar e aperte %s." % interagir
 		LIVRE:
 			return "Saia pela Saída: habilidades de outras espécies viram cartas do seu deck."
 	return ""

@@ -17,8 +17,43 @@ const COR_NEVOA := Color(0.93, 0.96, 1.0)
 const CONTORNO := Color(0.04, 0.03, 0.06, 0.55)
 
 
-## Desenha a arte inteira do Local dentro de `r`.
+## Fotos das arenas tiradas do jogo (ferramentas/gerar_miniaturas.gd). Com a foto, a carta e as miniaturas usam
+## ela; o desenho em código abaixo fica só para um Local sem foto.
+const PASTA_FOTOS := "res://ui/locais/"
+
+static var _fotos: Dictionary = {}
+
+
+## Caminho da foto da arena do Local `id`.
+static func foto(id: String) -> String:
+	return PASTA_FOTOS + id + ".webp"
+
+
+## Foto da arena (null se ainda não foi gerada).
+static func textura(loc: LocalDados) -> Texture2D:
+	if loc == null:
+		return null
+	if not _fotos.has(loc.id):
+		var c := foto(loc.id)
+		_fotos[loc.id] = load(c) as Texture2D if ResourceLoader.exists(c) else null
+	return _fotos[loc.id]
+
+
+## Desenha `tex` cobrindo `r` sem deformar (corta as sobras, centrado).
+static func cobrir(ci: CanvasItem, r: Rect2, tex: Texture2D) -> void:
+	var t := Vector2(tex.get_size())
+	var k := maxf(r.size.x / t.x, r.size.y / t.y)
+	var fonte := Rect2(Vector2.ZERO, r.size / k)
+	fonte.position = (t - fonte.size) * 0.5
+	ci.draw_texture_rect_region(tex, r, fonte)
+
+
+## Desenha a arte inteira do Local dentro de `r` (a foto, quando existe).
 static func desenhar(ci: CanvasItem, r: Rect2, loc: LocalDados) -> void:
+	var tex := textura(loc)
+	if tex != null:
+		cobrir(ci, r, tex)
+		return
 	var horizonte := r.position.y + r.size.y * 0.42
 	_ceu(ci, r, horizonte, loc)
 	paisagem(ci, r, horizonte, loc)

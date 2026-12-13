@@ -175,6 +175,8 @@ func concluir_pendente() -> void:
 	var tracos: Array[StringName] = c.tracos_momento()
 	var id := StringName(c.especie.resource_path.get_file().get_basename())
 	var s := RegrasScan.criar_scan(id, c.especie, estado, tracos, ajustes, ajustes_combate)
+	# Momento do scan: distingue duas cartas da mesma espécie com os mesmos números (a Pasta ordena e troca por ele).
+	s.data_scan = int(Time.get_unix_time_from_system())
 	ultima_escaneada = c
 	marcada = null
 	_dono = null

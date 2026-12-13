@@ -23,6 +23,8 @@ var montagem: Montagem
 var npc: NpcDados
 ## A abertura da Pré-luta aplicou o Sugerir porque o deck salvo estava vazio ou inválido.
 var sugerido_automaticamente := false
+## Posição (em opcoes_monstro()) da carta escolhida pelas setas; -1 = procurar pelo conteúdo.
+var _indice_escolhido := -1
 
 
 func _init(p_colecao: Colecao, p_cat: CatalogoPasta, p_montagem: Montagem = null, p_modo: Modo = Modo.ESTACAO,
@@ -57,15 +59,27 @@ func sem_monstro() -> bool:
 
 ## Cartas de monstro da coleção, da mais forte para a mais fraca (desempate por espécie e data).
 func opcoes_monstro() -> Array[ScanDados]:
-	var lista: Array[ScanDados] = colecao.scans.duplicate()
-	lista.sort_custom(func(a: ScanDados, b: ScanDados) -> bool:
+	# Ordem total e estável: sem data de scan nas cartas (data_scan fica 0), dois empates trocavam de lugar entre
+	# uma chamada e outra e as setas pulavam ou travavam (playtest 2026-12-12). O último desempate é a posição na
+	# coleção.
+	var ordem: Array[int] = []
+	for i in colecao.scans.size():
+		ordem.append(i)
+	ordem.sort_custom(func(ia: int, ib: int) -> bool:
+		var a: ScanDados = colecao.scans[ia]
+		var b: ScanDados = colecao.scans[ib]
 		var fa := forca_total(a)
 		var fb := forca_total(b)
 		if fa != fb:
 			return fa > fb
 		if a.especie_id != b.especie_id:
 			return String(a.especie_id) < String(b.especie_id)
-		return a.data_scan > b.data_scan)
+		if a.data_scan != b.data_scan:
+			return a.data_scan > b.data_scan
+		return ia < ib)
+	var lista: Array[ScanDados] = []
+	for i in ordem:
+		lista.append(colecao.scans[i])
 	return lista
 
 
@@ -80,6 +94,10 @@ func carta_monstro() -> ScanDados:
 ## Índice da carta atual em opcoes_monstro() (-1 se nenhuma).
 func indice_monstro() -> int:
 	var lista := opcoes_monstro()
+	# Cartas iguais (mesma espécie, estado e números) não se distinguem pelo conteúdo: vale a posição escolhida.
+	if _indice_escolhido >= 0 and _indice_escolhido < lista.size() \
+			and Pasta.mesma_carta(lista[_indice_escolhido], montagem.scan):
+		return _indice_escolhido
 	for i in lista.size():
 		if Pasta.mesma_carta(lista[i], montagem.scan):
 			return i
@@ -95,10 +113,22 @@ func trocar(tipo: StringName, passo: int) -> void:
 				return
 			var i := wrapi(indice_monstro() + passo, 0, lista.size())
 			montagem.scan = lista[i].duplicate_deep() as ScanDados
+			_indice_escolhido = i
 		&"equipamento":
 			montagem.equipamento_id = _proximo(colecao.equipamentos, montagem.equipamento_id, passo)
 		&"local":
 			montagem.local_id = _proximo(colecao.locais, montagem.local_id, passo)
+
+
+## Escolhe direto a carta `id` de uma coluna (&"equipamento" ou &"local"); ignora um id fora da coleção.
+func escolher(tipo: StringName, id: StringName) -> void:
+	match tipo:
+		&"equipamento":
+			if colecao.equipamentos.has(id):
+				montagem.equipamento_id = id
+		&"local":
+			if colecao.locais.has(id):
+				montagem.local_id = id
 
 
 ## Pré-luta pronta para lutar: com uma carta de monstro na montagem e o deck vazio ou inválido, aplica o

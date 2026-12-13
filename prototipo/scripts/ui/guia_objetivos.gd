@@ -3,8 +3,8 @@ extends Control
 ## Guia de objetivos (playtest do Marco A, 2026-11-21: "as dicas no canto não bastam; falta um objetivo guiado
 ## passo a passo"). Um objetivo por vez, grande, no topo da tela, que avança conforme o jogador faz. Funciona na
 ## Região e no Salão: `fonte` é a raiz da cena (Regiao ou Salao) e o guia só LÊ o estado dela e do Jogo; a decisão
-## fica em RegrasGuia. Mostra as teclas do dispositivo em uso (Entrada.dispositivo) e o estado "CORRENDO" (a
-## corrida agora alterna). Não consome entrada.
+## fica em RegrasGuia. Mostra as teclas do dispositivo em uso (Entrada.dispositivo). A corrida
+## ligada aparece como ícone no canto da postura da HUD, não aqui. Não consome entrada.
 
 ## Quantas cartas o jogador tinha na última vez que abriu a Pasta (memória da sessão, entre cenas).
 static var pasta_vista_cartas := 0
@@ -31,7 +31,6 @@ var _coluna: VBoxContainer
 var _painel: PanelContainer
 var _titulo: Label
 var _dica: Label
-var _chip: Label
 var _encontrou := false
 var _marcada_ant: Criatura
 var _arremessos_na_marca := 0
@@ -69,11 +68,6 @@ func _process(delta: float) -> void:
 ## O cartão está aberto (mostra a dica); recolhido, só o título.
 func aberto() -> bool:
 	return _aberto_t > 0.0
-
-
-## Chip "CORRENDO" (para teste).
-func chip() -> Label:
-	return _chip
 
 
 ## Desce o cartão para abrir espaço no topo (o período e o clima do mundo de Teralume ficam acima dele).
@@ -138,10 +132,6 @@ func atualizar() -> void:
 	_dica.text = RegrasGuia.dica(objetivo, Entrada.dispositivo, e)
 	var salao: Salao = fonte as Salao
 	_painel.visible = salao == null or salao.camada_aberta() == null
-	var expl: Explorador = (fonte.get(&"explorador") as Explorador) if fonte != null else null
-	_chip.visible = expl != null and expl.corrida_ligada and _painel.visible
-	if _chip.visible:
-		_chip.text = "CORRENDO · %s desliga" % RegrasGuia.tecla(&"correr", Entrada.dispositivo)
 
 
 ## Uma criatura conta como encontrada quando está perto e na tela; deixa de contar quando todas ficam longe.
@@ -165,7 +155,7 @@ func _criatura_perto(regiao: Regiao) -> bool:
 
 ## Objetivo no canto superior esquerdo sem caixa (direção F + H, design/ux/hud-regiao-conceitos.md): um losango
 ## dourado, o título numa linha e a dica embaixo enquanto o cartão está aberto; uma linha fina que some para a
-## direita. O chip "CORRENDO" fica logo abaixo, como texto verde.
+## direita.
 func _montar() -> void:
 	_coluna = VBoxContainer.new()
 	_coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -189,10 +179,6 @@ func _montar() -> void:
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dica.custom_minimum_size = Vector2(LARGURA, 0)
 	coluna.add_child(_dica)
-	_chip = _rotulo("", 19, ConstrutorTema.VIDA)
-	_chip.add_theme_font_override(&"font", Tema.fonte("texto_negrito"))
-	_chip.visible = false
-	_coluna.add_child(_chip)
 
 
 ## Losango e linha que some, desenhados junto do texto (seguem a opacidade do título).
