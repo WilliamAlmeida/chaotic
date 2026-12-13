@@ -13,6 +13,13 @@ func test_jogo_novo_so_tem_a_inicial_e_nao_abre_o_mapa() -> void:
 	assert_bool(RegrasViagem.precisa_mapa(nenhum, &"bosque")).is_false()
 
 
+func test_sem_scan_fora_da_origem_sai_direto_mesmo_longe_do_bosque() -> void:
+	var nenhum: Array[StringName] = []
+	assert_bool(RegrasViagem.precisa_mapa(nenhum, &"dunas")).is_false()
+	var so_a_origem: Array[StringName] = [&"dunas"]
+	assert_bool(RegrasViagem.precisa_mapa(so_a_origem, &"dunas")).is_false()
+
+
 func test_scan_nas_dunas_vindo_das_cinzas_abre_o_mapa_com_as_tres() -> void:
 	var liberados: Array[StringName] = [&"dunas"]
 	assert_array(RegrasViagem.destinos(liberados, &"cinzas")).contains_exactly([&"bosque", &"cinzas", &"dunas"])

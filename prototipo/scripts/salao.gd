@@ -15,6 +15,8 @@ const ESTACAO_TREINO: StringName = &"treino"
 const REGIAO_PADRAO: StringName = &"teralume"
 ## Camada de escolha do adversário (escada da Rede).
 const CENA_ESCADA := "res://cenas/ui/escada_rede.tscn"
+## Mapa "Para onde?" (fluxo-de-cenas.md, regra 5a; plano de regiões, E3).
+const CENA_MAPA := "res://cenas/ui/mapa_destinos.tscn"
 ## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
@@ -217,7 +219,7 @@ func interagir(estacao: StringName) -> Node:
 		ESTACAO_DESAFIAR:
 			return abrir_desafio()
 		ESTACAO_SAIDA:
-			sair()
+			return sair()
 		ESTACAO_TREINO:
 			return abrir_treino()
 	return null
@@ -294,17 +296,40 @@ func oponente() -> NpcDados:
 
 
 ## Sai pelo Nó para a Região, no último Nó usado (fluxo AC 2). A cena vem da região desse Nó (RegrasViagem): o Portal
-## das Cinzas leva à cena própria delas (plano de regiões, E2); os outros Nós, a Teralume.
-func sair() -> void:
+## das Cinzas leva à cena própria delas (plano de regiões, E2); os outros Nós, a Teralume. Com 2+ destinos liberados
+## (regra 5a), abre antes o mapa "Para onde?" e devolve a camada dele (null quando sai direto).
+func sair() -> Control:
 	var no: StringName = Jogo.estado.ultimo_no
 	if contexto.has("regiao"):
 		Fluxo.ir_para_regiao(StringName(contexto["regiao"]), no)
-		return
+		return null
 	var regiao := RegrasViagem.regiao_do_no(no)
 	if regiao == &"":
 		Fluxo.ir_para_regiao(REGIAO_PADRAO, no)
-		return
-	var chegada := RegrasViagem.chegada(regiao)
+		return null
+	if RegrasViagem.precisa_mapa(Jogo.estado.destinos_liberados, regiao):
+		return abrir_mapa(regiao)
+	viajar(regiao)
+	return null
+
+
+## Mapa "Para onde?" com a origem em destaque.
+func abrir_mapa(origem: StringName) -> MapaDestinos:
+	var tela := _abrir(CENA_MAPA) as MapaDestinos
+	if tela == null:
+		return null
+	tela.fechar_pedido.connect(fechar_camada)
+	tela.escolhido.connect(func(id: StringName) -> void:
+		fechar_camada()
+		viajar(id))
+	tela.mostrar(Jogo.estado.destinos_liberados, origem, Jogo.relogio, Jogo.estado.colecao.scans)
+	return tela
+
+
+## Vai para a região `id`, chegando no Portal dela (que passa a ser o último Portal usado).
+func viajar(id: StringName) -> void:
+	var chegada := RegrasViagem.chegada(id)
+	Jogo.registrar_no(chegada[1])
 	Fluxo.ir_para_regiao(chegada[0], chegada[1])
 
 

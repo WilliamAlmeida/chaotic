@@ -82,7 +82,14 @@ Itens originais:
 - Teralume continua com as outras 4 regiões; no Norte, a borda vira uma **passagem para as Cinzas**.
 - Migração do save: `teralume:*` das Cinzas → `cinzas:*`.
 
-### E3. Mapa "Para onde?" ao sair do Salão
+### E3. Mapa "Para onde?" ao sair do Salão — feita em 2026-12-13
+- Direção escolhida: fila de cartões de destino (conceito 2 de `docs/gui-conceito/mapa-para-onde-conceitos.jpg`)
+  com o mapinha das regiões e borda dourada no escolhido. `scripts/salao/mapa_destinos.gd`, `cenas/ui/mapa_destinos.tscn`.
+- Regra esclarecida com o William: o mapa só abre com uma região liberada por scan além da de origem; senão a
+  saída é direta para a origem (GDD regra 5a atualizada). Viajar registra o Portal de chegada como o último usado.
+- Testes AC 19–21 em `mundo_fluxo_nos_test`; evidência `mapa-para-onde-origem/fechada.webp`.
+
+Itens originais:
 - Abre com 2+ destinos liberados; foco na origem; regiões fechadas apagadas com a dica; por região: período,
   clima, "x de y espécies" e a pista de horário. Controle: D-pad/analógico, A viaja, B volta.
 

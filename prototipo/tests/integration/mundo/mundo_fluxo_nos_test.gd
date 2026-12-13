@@ -98,3 +98,56 @@ func test_portal_das_cinzas_e_passagens_levam_e_trazem_entre_as_cenas(timeout :=
 	norte.atravessar()
 	await _esperar_ocioso()
 	assert_str(String((Fluxo.cena() as MundoTeralume).id_regiao)).is_equal("cinzas")
+
+
+func _sair_do_salao() -> Control:
+	Fluxo.ir_para_salao()
+	await _esperar_ocioso()
+	var salao := Fluxo.cena() as Salao
+	salao.fechar_camada()
+	return salao.interagir(Salao.ESTACAO_SAIDA)
+
+
+func test_so_um_destino_sai_direto_sem_mapa(timeout := 120000) -> void:
+	# AC 19: jogo novo, só a região inicial liberada.
+	Jogo.registrar_no(&"central")
+	var mapa: Control = await _sair_do_salao()
+	assert_object(mapa).is_null()
+	await _esperar_ocioso()
+	assert_object(Fluxo.cena() as MundoTeralume).is_not_null()
+
+
+func test_mapa_abre_na_origem_e_viaja_para_a_regiao_escolhida(timeout := 120000) -> void:
+	# AC 20: scan concluído nas Dunas, entrando no Salão pelas Cinzas.
+	Jogo.liberar_destino(&"dunas")
+	Jogo.registrar_no(&"cinzas")
+	var mapa := await _sair_do_salao() as MapaDestinos
+	assert_object(mapa).is_not_null()
+	assert_str(String(mapa.regiao_destacada())).is_equal("cinzas")
+	assert_bool(mapa.liberada(&"dunas")).is_true()
+	assert_bool(mapa.liberada(&"mares")).is_false()
+	# Fechada não viaja.
+	mapa.destaque = MapaDestinos.ORDEM.find(&"mares")
+	mapa.confirmar()
+	assert_object((Fluxo.cena() as Salao).camada_aberta()).is_same(mapa)
+	mapa.destaque = MapaDestinos.ORDEM.find(&"dunas")
+	mapa.confirmar()
+	await _esperar_ocioso()
+	var mundo := Fluxo.cena() as MundoTeralume
+	assert_str(String(mundo.id_regiao)).is_equal("teralume")
+	var chegada := (mundo.spawns.get_node(^"dunas") as Marker3D).global_position
+	assert_float(mundo.explorador.global_position.distance_to(chegada)).is_less(1.0)
+	assert_str(String(Jogo.estado.ultimo_no)).is_equal("dunas")
+
+
+func test_b_no_mapa_fica_no_salao(timeout := 120000) -> void:
+	# AC 21.
+	Jogo.liberar_destino(&"mares")
+	Jogo.registrar_no(&"central")
+	var mapa := await _sair_do_salao() as MapaDestinos
+	assert_object(mapa).is_not_null()
+	mapa.cancelar()
+	await get_tree().process_frame
+	var salao := Fluxo.cena() as Salao
+	assert_object(salao).is_not_null()
+	assert_object(salao.camada_aberta()).is_null()
