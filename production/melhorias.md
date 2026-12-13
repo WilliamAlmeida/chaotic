@@ -21,10 +21,39 @@ As demais frentes (scan, luta, técnico) entram depois ou quando surgirem no mei
       derrota sobra um buraco. Preencher com algo útil.
 - [ ] **P6. Teste com o controle Xbox de verdade.** Checklist pronto em `production/qa/checklist-controle-xbox.md`;
       falta o William rodar no PC. O que travar vira item aqui.
-- [ ] **P7. Avisos da malha de navegação.** "Edge errors" ao carregar Teralume (arestas sobrepostas no bake).
-      *Tentativa de 2026-12-13: `navigation/3d/merge_rasterizer_cell_scale=0.1` piorou (4 → 54 avisos) e foi
-      desfeita. Próximo passo: rebake com outro `cell_size` ou achar quais peças sobrepõem arestas. Baixa
-      prioridade; não há sintoma visível.*
+- [x] **P7. Avisos da malha de navegação.** *(Decidido: desligar só esse aviso,
+      `navigation/3d/warnings/navmesh_edge_merge_errors=false`. São 4 arestas de ~14.700 polígonos que o Godot não
+      liga; nenhum ajuste de bake testado zerou (o melhor ficou em 2). Sem efeito visível nas criaturas.)*
+
+## Em debate: regiões como cenas próprias (ideia do William, 2026-12-13)
+
+Hoje Teralume é **uma cena só** (440 m de lado, raio jogável ~186 m) com as 5 regiões dentro; cada região fica com
+uns 80–90 m e qualquer mudança mexe no mundo inteiro (uma malha de navegação, um terreno, testes compartilhados).
+As criaturas ficam em pontos fixos; o período (dia/noite) só muda sono e auge, **não quem aparece**.
+
+Proposta em discussão:
+- Teralume vira o **mapa/hub**; cada região vira **uma cena própria**, maior, com terreno, malha e testes dela.
+- **Tabela de aparições por região**: espécie × período (dia, noite, crepúsculo) × clima × chance × pontos.
+- Fazer por etapas: decisões no GDD → base comum de região + transição + gravação → **uma região piloto** →
+  migrar as outras → tabela de aparições.
+
+Decidido (2026-12-13): **passagens nas bordas + mapa**; regiões de **~250 m** de lado; **piloto nas Cinzas**.
+O GDD `design/gdd/fluxo-de-cenas.md` já previa "uma cena por região" e passagens (regras 1 e 9); o protótipo é que
+juntou tudo numa cena só.
+
+Ideia do William para o Portal (em debate): sem região aberta ainda, sair do Salão leva normal à região de origem;
+depois que o jogador **escaneou em outras regiões**, sair do Salão deixa escolher **ir direto** para uma delas.
+Proposta detalhada (**aprovada em 2026-12-13**; destino liberado **só pelo 1º scan concluído** na região):
+- Sair do Salão abre o **mapa de Teralume** ("Para onde?"), com o foco na região de origem.
+- Uma região vira destino quando o jogador **conclui o 1º scan nela**; a região de origem e a inicial estão sempre
+  liberadas. Com só um destino, o mapa é pulado e a saída é direta (como hoje).
+- Chega-se sempre no **Portal** da região escolhida.
+- Regiões fechadas aparecem apagadas, com "Escaneie uma criatura aqui para viajar direto".
+- O mapa mostra, por região: período e clima agora, espécies já escaneadas ali (x de y) e uma pista do que aparece
+  em outro horário (ligada à tabela de aparições).
+
+Plano por etapas (E1 base comum → E2 piloto Cinzas → E3 mapa → E4 outras regiões → E5 limpeza):
+`production/plano-regioes.md`.
 
 ## 2. Áudio (próxima frente)
 

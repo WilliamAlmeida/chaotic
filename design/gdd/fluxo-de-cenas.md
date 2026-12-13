@@ -32,11 +32,12 @@ a carta → voltar em outro momento" não fecha. O protótipo atual tem só **Lo
 
 ### Core Rules
 
-1. **Cenas.** O jogo tem estas cenas de topo: **Título**, **Região** (uma por região), **Salão da Rede** (único no MVP), **Preparação** (escolha da Formação e do oponente, dentro do Salão), **Luta** (uma arena da Rede) e **Resultado** (sobre a Luta). A **Pausa** é uma camada por cima de qualquer cena jogável.
+1. **Cenas.** O jogo tem estas cenas de topo: **Título**, **Região** (uma cena por região, com cerca de 250 m de lado, terreno, malha de navegação e testes próprios; decisão de 2026-12-13, que separa as regiões que o protótipo juntou numa cena só de Teralume), **Salão da Rede** (único no MVP), **Preparação** (escolha da Formação e do oponente, dentro do Salão), **Luta** (uma arena da Rede) e **Resultado** (sobre a Luta). A **Pausa** é uma camada por cima de qualquer cena jogável.
 2. **Uma cena de jogo por vez.** Só uma Região, o Salão ou uma Luta fica carregada. Trocar de uma para outra descarrega a anterior.
 3. **Entrar na Rede só pelo Salão.** Uma luta só começa a partir do Salão (decisão do conceito). Não há luta acionada do menu.
 4. **Portal → Salão.** Interagir com um Portal numa região leva ao Salão. O Salão guarda **de qual região e de qual Portal** o jogador veio, e esse Portal passa a ser o **último Portal usado**. Um **jogo novo** já começa com o **Portal da região inicial** registrado como último Portal usado, então a derrota no mundo sempre tem destino (R10).
-5. **Salão → Região.** Sair do Salão leva de volta à região de origem, com o jogador na saída daquele Portal.
+5. **Salão → Região.** Sair do Salão leva de volta à região de origem, com o jogador na saída daquele Portal, **enquanto ela for o único destino liberado** (regra 5a).
+5a. **Viagem direta pelo Portal** (decisão de 2026-12-13). Uma região vira **destino liberado** quando o jogador **conclui o 1º scan nela** (carta de criatura obtida ali). A região de origem e a região inicial estão sempre liberadas. Com **dois ou mais destinos**, sair do Salão abre o **mapa de Teralume ("Para onde?")**, com o foco na região de origem; o jogador escolhe uma região liberada e chega no **Portal dela**. Com um destino só, o mapa é pulado e a saída é direta (regra 5). Regiões fechadas aparecem apagadas, com "Escaneie uma criatura aqui para viajar direto". Cada região liberada mostra o período e o clima de agora, quantas espécies já foram escaneadas ali (ex.: "3 de 7") e uma pista do que muda em outro horário (tabela de aparições, `ia-de-criatura.md`). Os destinos liberados ficam no save.
 6. **Salão no MVP.** Um único Salão serve a todos os Portais. **No futuro haverá um Salão por região** (decisão de 2026-11-15), com visual e rivais próprios; a regra 4 já guarda a região de origem para isso. No Salão o relógio do mundo está parado. Ele tem três estações:
    - **Descansar** (Tempo e clima): avança ao próximo período.
    - **Acervo**: ver e montar as cartas. O Acervo **só abre aqui e na Preparação**, nunca no campo (R3).
@@ -63,7 +64,8 @@ a carta → voltar em outro momento" não fecha. O protótipo atual tem só **Lo
 | Região | Salão | Interagir com um Portal | Salão | Região (guarda o estado persistente) |
 | Região | Salão | Explorador derrotado no mundo (volta pelo último Portal usado, R10) | Salão | Região (criaturas renascem na volta) |
 | Região | Outra região | Entrar numa passagem | Região de destino | Região atual (guarda o estado persistente) |
-| Salão | Região de origem | Sair pelo Portal | Região de origem | Salão |
+| Salão | Região de origem | Sair pelo Portal, com um destino liberado só (regra 5) | Região de origem | Salão |
+| Salão | Região escolhida | Sair pelo Portal e escolher no mapa "Para onde?" (regra 5a) | Região escolhida (no Portal dela) | Salão |
 | Salão | Preparação | Estação Desafiar, com ao menos 1 carta de criatura (A6) | — (camada no Salão) | — |
 | Preparação | Luta | Lutar com a Formação válida; Cenário sorteado entre os dois candidatos (R7) | Arena do Cenário sorteado | Salão |
 | Luta | Resultado | Um lutador vence 2 rodadas (R6) | — (camada na Luta) | — |
@@ -137,6 +139,9 @@ The **tempo_entrada_rede** formula is defined as:
 - **If o explorador for derrotado no mundo** (pode acontecer: decisão de 2026-11-15; o que o derrota é do GDD de Percepção / IA de criatura): ele volta ao Salão pelo **último Portal usado**, e a região é tratada como descarregada (as criaturas renascem na volta, regra 10). Num jogo novo em que nenhum Portal foi usado, o destino é o **Portal da região inicial** (R10). Scans em andamento são perdidos; cartas já obtidas não.
 - **If um scan terminar no mesmo quadro da derrota** (R12): a conclusão do scan tem prioridade e a carta fica com o jogador; o painel de carta nova aparece ao chegar ao Salão e a carta ganha o selo "NOVA" no Acervo (regra 14).
 - **If o Salão for aberto sem região de origem** (Continuar de um save antigo): a saída leva à região inicial.
+- **If o jogador cancelar o mapa "Para onde?"** (B / Esc): o mapa fecha e ele continua no Salão; nada é carregado.
+- **If o 1º scan de uma região terminar no quadro da derrota** (R12): a carta fica com o jogador e a região **é** liberada como destino.
+- **If um save antigo não tiver a lista de destinos** (antes de 2026-12-13): ela é montada a partir das cartas da coleção (a região onde cada carta foi escaneada) mais a região inicial.
 
 ## Dependencies
 
@@ -184,6 +189,7 @@ The **tempo_entrada_rede** formula is defined as:
 
 - **Salão**: três estações interagíveis (Descansar, Acervo, Desafiar) com aviso de botão; a estação Descansar mostra a previsão do próximo período (`tempo-e-clima.md`). Sem nenhuma carta de criatura, Desafiar mostra "Escaneie uma criatura primeiro" (A6).
 - **Preparação**: a tela de Formação (evolução do `loadout.tscn` atual) com as cartas escaneadas, o NPC escolhido e os **dois candidatos a Cenário** (o do jogador e o do oponente, R7).
+- **Mapa "Para onde?"** (regra 5a): Teralume vista de cima com as regiões; foco na de origem; regiões liberadas com nome, período e clima, "x de y espécies" e uma pista de horário; fechadas apagadas com a dica de como liberar; navegável com o controle (D-pad/analógico entre regiões, A viaja, B volta ao Salão).
 - **Resultado**: vencedor, Revanche e Voltar ao Salão, navegáveis com o controle; na 1ª vitória contra um NPC, a carta de Cenário ganha (R9).
 - **Salão, ao chegar**: o painel de carta nova adiado, quando houver (R12).
 - **Transições**: indicador de carregamento só quando o carregamento passar de 1,0 s.
@@ -215,6 +221,10 @@ The **tempo_entrada_rede** formula is defined as:
 16. **(R10) GIVEN** um jogo novo em que nenhum Portal foi usado, **WHEN** o explorador é derrotado no mundo, **THEN** o Salão carrega e a saída leva ao Portal da região inicial.
 17. **(R12) GIVEN** um scan que termina no mesmo quadro da derrota do explorador, **WHEN** o Salão carrega, **THEN** a carta está na coleção, o painel de carta nova aparece e a carta tem o selo "NOVA" no Acervo.
 18. **(A6) GIVEN** uma montagem inválida (deck de 2 cartas) e ao menos uma carta de criatura, **WHEN** o jogador usa Desafiar, **THEN** a Preparação abre e só o Lutar fica bloqueado com o motivo; **GIVEN** nenhuma carta de criatura, **WHEN** usa Desafiar, **THEN** a Preparação não abre e aparece "Escaneie uma criatura primeiro".
+
+19. **(5a) GIVEN** um jogo novo em que só a região inicial está liberada, **WHEN** o jogador sai do Salão, **THEN** o mapa "Para onde?" não abre e ele aparece no Portal de origem.
+20. **(5a) GIVEN** o 1º scan concluído nas Dunas e o jogador no Salão vindo das Cinzas, **WHEN** ele sai do Salão, **THEN** o mapa abre com o foco nas Cinzas, as Dunas aparecem liberadas e uma região sem scan aparece apagada; **WHEN** escolhe as Dunas, **THEN** ele aparece no Portal das Dunas.
+21. **(5a) GIVEN** o mapa "Para onde?" aberto, **WHEN** o jogador aperta B, **THEN** o mapa fecha e ele continua no Salão.
 
 ## Open Questions
 
