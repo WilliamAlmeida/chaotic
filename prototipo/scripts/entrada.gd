@@ -24,6 +24,25 @@ var _id_controle_ativo: int = -1
 
 func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	ligar_botoes_de_interface()
+
+
+## Liga o A do controle a ui_accept e o B a ui_cancel. No Godot 4.7 essas ações embutidas só trazem teclas, e todas
+## as telas confirmam e voltam por elas (teste no controle Xbox, 2026-12-13: A e B não respondiam em nenhuma tela).
+## Pode ser chamada de novo: não duplica.
+func ligar_botoes_de_interface() -> void:
+	for par: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var acao: StringName = par[0]
+		var botao: JoyButton = par[1]
+		var tem := false
+		for e: InputEvent in InputMap.action_get_events(acao):
+			if e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == botao:
+				tem = true
+		if not tem:
+			var b := InputEventJoypadButton.new()
+			b.device = -1
+			b.button_index = botao
+			InputMap.action_add_event(acao, b)
 
 
 func _input(event: InputEvent) -> void:

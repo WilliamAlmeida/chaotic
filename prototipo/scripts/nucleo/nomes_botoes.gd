@@ -12,7 +12,7 @@ const GRUPOS := {
 	&"mover": {&"teclado_mouse": "W A S D", &"controle": "analógico esquerdo"},
 	&"camera": {&"teclado_mouse": "mouse", &"controle": "analógico direito"},
 	&"dica_luta": {&"teclado_mouse": "F1", &"controle": "Back"},
-	# ui_cancel é ação embutida do Godot (Esc e o B do controle), sem os eventos do controle no Input Map do projeto.
+	# ui_accept e ui_cancel são ações embutidas do Godot; o A e o B do controle são ligados pela Entrada ao abrir.
 	&"voltar": {&"teclado_mouse": "Esc", &"controle": "B"},
 	&"confirmar": {&"teclado_mouse": "Enter", &"controle": "A"},
 }
