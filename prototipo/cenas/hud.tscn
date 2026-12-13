@@ -19,6 +19,40 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
+[node name="Degrade" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -320.0
+mouse_filter = 2
+
+[node name="DegradeTopo" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 220.0
+mouse_filter = 2
+
+[node name="Perigo" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="VidaMundo" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="PainelJogador" parent="Raiz" unique_id=2130230169 instance=ExtResource("2_345sl")]
 unique_name_in_owner = true
 layout_mode = 0
@@ -83,10 +117,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -574.0
-offset_top = -166.0
-offset_right = -302.0
-offset_bottom = -14.0
+offset_left = -250.0
+offset_top = -292.0
+offset_right = -100.0
+offset_bottom = -60.0
 
 [node name="Carta2" parent="Raiz" instance=ExtResource("3_mao")]
 unique_name_in_owner = true
@@ -95,10 +129,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -292.0
-offset_top = -166.0
-offset_right = -20.0
-offset_bottom = -14.0
+offset_left = -75.0
+offset_top = -292.0
+offset_right = 75.0
+offset_bottom = -60.0
 
 [node name="Carta3" parent="Raiz" instance=ExtResource("3_mao")]
 unique_name_in_owner = true
@@ -107,46 +141,59 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -166.0
-offset_right = 262.0
-offset_bottom = -14.0
+offset_left = 100.0
+offset_top = -292.0
+offset_right = 250.0
+offset_bottom = -60.0
 
 [node name="Assinatura1" parent="Raiz" instance=ExtResource("7_chip")]
 unique_name_in_owner = true
 layout_mode = 0
-anchor_left = 0.5
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 274.0
-offset_top = -166.0
-offset_right = 574.0
-offset_bottom = -94.0
+offset_left = -370.0
+offset_top = -220.0
+offset_right = -260.0
+offset_bottom = -110.0
 
 [node name="Assinatura2" parent="Raiz" instance=ExtResource("7_chip")]
 unique_name_in_owner = true
 layout_mode = 0
-anchor_left = 0.5
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 274.0
-offset_top = -86.0
-offset_right = 574.0
-offset_bottom = -14.0
+offset_left = -335.0
+offset_top = -355.0
+offset_right = -225.0
+offset_bottom = -245.0
 
 [node name="Equipamento" type="Control" parent="Raiz"]
 unique_name_in_owner = true
 layout_mode = 0
-anchor_left = 0.5
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 274.0
-offset_top = -238.0
-offset_right = 574.0
-offset_bottom = -174.0
+offset_left = -210.0
+offset_top = -395.0
+offset_right = -100.0
+offset_bottom = -285.0
+mouse_filter = 2
+
+[node name="Esquiva" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -235.0
+offset_top = -245.0
+offset_right = -75.0
+offset_bottom = -85.0
 mouse_filter = 2
 
 [node name="GolpeUsado" type="Label" parent="Raiz"]
@@ -157,9 +204,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -420.0
-offset_top = -282.0
+offset_top = -340.0
 offset_right = 420.0
-offset_bottom = -226.0
+offset_bottom = -284.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("5_osml6")
 theme_override_font_sizes/font_size = 36
@@ -178,16 +225,16 @@ temporaria = true
 
 [node name="Status" type="Control" parent="Raiz" unique_id=971245730]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(836, 32)
+custom_minimum_size = Vector2(300, 120)
 anchors_preset = 0
-anchor_left = 0.5
+anchor_left = 0.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 0.0
 anchor_bottom = 1.0
-offset_left = -574.0
-offset_top = -204.0
-offset_right = 262.0
-offset_bottom = -172.0
+offset_left = 40.0
+offset_top = -190.0
+offset_right = 300.0
+offset_bottom = -40.0
 mouse_filter = 2
 
 [node name="Combo" type="Control" parent="Raiz" unique_id=890130241]
@@ -216,12 +263,22 @@ theme_override_font_sizes/font_size = 24
 text = "○○   RODADA 1   ○○"
 horizontal_alignment = 1
 
+[node name="FundoBanner" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_top = 0.2
+anchor_right = 1.0
+anchor_bottom = 0.2
+offset_top = -20.0
+offset_bottom = 110.0
+mouse_filter = 2
+
 [node name="Banner" type="Label" parent="Raiz" unique_id=608929478]
 unique_name_in_owner = true
 layout_mode = 0
-anchor_top = 0.3
+anchor_top = 0.2
 anchor_right = 1.0
-anchor_bottom = 0.3
+anchor_bottom = 0.2
 offset_bottom = 90.0
 theme_type_variation = &"Banner"
 horizontal_alignment = 1

@@ -39,19 +39,32 @@ tempo no centro. Este GDD documenta o que existe e lista o que os sistemas novos
 
 ### Core Rules
 
+**Visual (revisado em 2026-12-12)**: direção A + C escolhida pelo William (`design/ux/hud-luta-conceitos.md`;
+conceitos em `docs/gui-conceito/hud-luta/AC*.jpg`), no idioma do HUD da Região: vidro fosco, linhas douradas finas
+que somem, ciano só no que está pronto, vermelho só para perigo. O topo emoldura a luta; o meio fica livre; embaixo,
+só um degradê leve (sem faixa escura).
+
 **Implementado**
 
-1. **Painéis dos lutadores** (topo, esquerda e direita): retrato 3D animado da criatura, nome, facção, **Vida em barra
-   inclinada com rastro de dano** (a parte perdida some devagar) e **escudo**. As **cargas de Cântico** (símbolos) só
+1. **Painéis dos lutadores** (topo, esquerda e direita): retrato 3D da criatura num **losango dourado**, nome, **Vida
+   em barra fina e inclinada com rastro de dano** (a parte perdida some devagar), o valor e o **escudo**; estados e o
+   equipamento revelado numa linha discreta embaixo. **Vida baixa** (< 30%): barra vermelha que pulsa, borda do
+   losango vermelha e vinheta vermelha leve nas bordas da tela. A **Vida do oponente também flutua sobre ele** (faixa
+   de vidro com nome, barra e valor, presa por uma linha), e some com ele escondido. As **cargas de Cântico** (símbolos) só
    aparecem no Vertical Slice; no MVP a luta não tem Cântico (A4).
-2. **Cronômetro** octogonal no topo, centro.
-3. **Mão de 3 cartas** (inferior, centro): cada carta com o botão (LB / Y / RB ou 1 / 2 / 3), recarga radial, estado
-   desabilitado (atordoado; no VS, também cantando) e o **chip de condição**, que acende quando a condição vale
-   contra o oponente atual e fica apagado quando não vale.
+2. **Cronômetro**: octógono de vidro pequeno no topo, centro, com "RODADA N" acima e os **pontos de rodada** embaixo
+   (ouro: jogador; vermelho: oponente).
+3. **Mão de 3 cartas** (inferior, centro): cartas em pé com o glifo do botão embaixo (LB / Y / RB ou 1 / 2 / 3), o
+   ícone do arquétipo na cor do elemento, o dano no canto, o nome e o **chip de condição** (acende quando vale contra o
+   oponente atual). **Pronta**: borda ciano com brilho e a carta sobe. **Recarregando**: fantasma (50%), varredura escura
+   e os segundos. **Bloqueada** (atordoado; no VS, cantando): véu e o motivo. Ao lado, **medalhões** redondos das
+   habilidades inatas (LT / L3), do equipamento (RT) e da esquiva (B), com anel de recarga e o glifo; ciano quando
+   prontos. **Deck** no canto inferior esquerdo: quantas faltam comprar, o descarte e a próxima carta ("?" quando
+   a compra vai ser embaralhada).
 4. **Painel de Cântico** e, ao cantar, o **ritmo** (sequência de 4 notas com as teclas/direções): *Vertical Slice*
    (A4). Existe no protótipo e fica desligado no MVP.
 5. **Combo**: "N GOLPES – Boa Sequência!".
-6. **Banners**: Cenário, iniciativa, "Equipamentos revelados!", "LUTEM!", "VITÓRIA!"/"DERROTA", "Rajada de vento!". O
+6. **Banners** (em faixa de vidro com linhas douradas; a parte de baixo apaga enquanto o banner da introdução está na tela): Cenário, iniciativa, "Equipamentos revelados!", "LUTEM!", "VITÓRIA!"/"DERROTA", "Rajada de vento!". O
    banner do Cenário mostra o **Cenário sorteado** entre a carta de Cenário do jogador e a do oponente (R7,
    `fluxo-de-cenas.md`); a Preparação já mostrou os dois candidatos.
 7. **Resultado**: vencedor, motivo, tempo; Revanche e Voltar (agora "Voltar ao Salão", `fluxo-de-cenas.md`). Abre

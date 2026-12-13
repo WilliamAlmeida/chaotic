@@ -231,6 +231,9 @@ func _comecar_round(primeiro: bool) -> void:
 
 	if _encerrada:
 		return
+	# Primeira luta do jogador: o guia de controles aparece uma vez antes do "LUTEM!" (depois, só na Pausa).
+	if primeiro and not config.simulacao and Preferencias.mostrar_guia_automatico(&"luta"):
+		await _mostrar_guia_controles()
 	hud.banner("LUTEM!", 1.0)
 	jogador.controles_ativos = true
 	inimigo.controles_ativos = true
@@ -536,3 +539,15 @@ func _devolver_escala() -> void:
 	if _escala_base != 1.0:
 		_escala_base = 1.0
 		Engine.time_scale = 1.0
+
+
+## Guia de controles da luta sobre o HUD (só na primeira luta); espera o jogador fechar.
+func _mostrar_guia_controles() -> void:
+	var guia := GuiaControles.criar(&"luta")
+	Preferencias.marcar_guia_visto(&"luta")
+	var modo := Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.add_child(guia)
+	await guia.fechado
+	guia.queue_free()
+	Input.mouse_mode = modo
