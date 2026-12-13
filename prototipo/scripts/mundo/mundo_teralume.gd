@@ -270,7 +270,10 @@ func _assar_navegacao() -> void:
 	nav.navigation_layers = CAMADAS_NAVEGACAO
 	if not assar_ao_carregar:
 		return
-	var salva: NavigationMesh = load(CAMINHO_NAVEGACAO) as NavigationMesh if ResourceLoader.exists(CAMINHO_NAVEGACAO) else null
+	# O arquivo vem da geografia da cena (plano de regiões, E1); para Teralume é o mesmo CAMINHO_NAVEGACAO.
+	var caminho := terreno.geografia.caminho_navegacao() if terreno != null and terreno.geografia != null \
+			else CAMINHO_NAVEGACAO
+	var salva: NavigationMesh = load(caminho) as NavigationMesh if ResourceLoader.exists(caminho) else null
 	if salva != null and salva.get_polygon_count() > 0:
 		nav.navigation_mesh = salva
 		return

@@ -200,11 +200,28 @@ func ponto_spawn(no: StringName) -> Marker3D:
 	return spawns.get_node(NodePath(String(SPAWN_PADRAO))) as Marker3D
 
 
-## Coloca o Explorador no spawn e reinicia a câmera atrás dele, sem suavizar.
+## Coloca o Explorador no spawn e reinicia a câmera atrás dele, sem suavizar. `no` pode ser o id de uma Passagem
+## (chegada vinda da região vizinha, fluxo-de-cenas.md regra 9): aí ele aparece na chegada dela.
 func posicionar_explorador(no: StringName) -> void:
+	var passagem := passagem_por_id(no)
+	if passagem != null:
+		var t := passagem.transformacao_chegada()
+		explorador.teleportar(t)
+		camera.iniciar_exploracao(explorador, t.basis.get_euler().y)
+		return
 	var m := ponto_spawn(no)
 	explorador.teleportar(m.global_transform)
 	camera.iniciar_exploracao(explorador, m.global_rotation.y)
+
+
+## Passagem desta região com o id dado (null se não há).
+func passagem_por_id(id: StringName) -> Passagem:
+	if id == &"":
+		return null
+	for p: Node in find_children("*", "Passagem", true, false):
+		if (p as Passagem).id_passagem == id:
+			return p as Passagem
+	return null
 
 
 ## Configura cada criatura (ADR-0010 §1, §8): renasce na origem, com um gerador derivado de semente_mundo e do
@@ -447,12 +464,20 @@ func processar_derrota() -> void:
 	_derrotado = false
 
 
+## Região do mundo onde a criatura foi escaneada (a do clima dela; numa cena de uma região só, o id da região).
+func regiao_do_scan(c: Criatura) -> StringName:
+	return c.regiao_clima if c.regiao_clima != &"" else id_regiao
+
+
 ## A raiz é quem escreve no Jogo: a carta entra na coleção com o selo NOVA.
 ## Os poderes-assinatura registrados no scan entram em poderes_registrados (scan-por-observacao.md, regra 10):
 ## viram cartas do deck para os monstros de OUTRAS espécies.
 func _ao_concluir_scan(s: ScanDados) -> void:
 	Jogo.registrar_scan(s)
 	var c: Criatura = scan.ultima_escaneada
+	# 1º scan concluído numa região a libera como destino direto do Portal (fluxo-de-cenas.md, regra 5a).
+	if is_instance_valid(c):
+		Jogo.liberar_destino(regiao_do_scan(c))
 	if is_instance_valid(c) and c.ancia and not Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
 		Jogo.estado.ancias_escaneadas.append(StringName(c.name))
 	var especie: MonstroDados = Dados.monstro(s.especie_id)

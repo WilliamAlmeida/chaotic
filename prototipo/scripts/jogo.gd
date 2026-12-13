@@ -8,6 +8,8 @@ const NO_INICIAL: StringName = &"central"
 
 ## Emitido depois que um scan entra na coleção (HUD e Salão ouvem).
 signal scan_registrado(scan: ScanDados)
+## Uma região virou destino direto do Portal (regra 5a).
+signal destino_liberado(id: StringName)
 ## Emitido quando o scan daria uma carta igual a uma da coleção: ela não entra (pasta.md, cartas repetidas).
 signal scan_repetido(scan: ScanDados)
 ## Emitido a cada vitória registrada; `primeira` indica a 1ª sobre aquele NPC.
@@ -117,6 +119,16 @@ func registrar_no(id: StringName) -> void:
 	estado.ultimo_no = id
 
 
+## Libera a região `id` como destino direto do Portal (1º scan concluído nela, fluxo-de-cenas.md regra 5a).
+## Devolve true se ela era nova; ids que não são região do mundo (ex.: a sala cinza) são ignorados.
+func liberar_destino(id: StringName) -> bool:
+	if estado == null or not RegrasViagem.e_regiao(id) or estado.destinos_liberados.has(id):
+		return false
+	estado.destinos_liberados.append(id)
+	destino_liberado.emit(id)
+	return true
+
+
 ## Montagem atual (Marco A: a 1ª das montagens; uma vazia se não houver). Só leitura: grave com salvar_montagem.
 func montagem_atual() -> Montagem:
 	if estado.montagens.is_empty():
@@ -191,6 +203,9 @@ func _sanear(e: EstadoJogo) -> void:
 		e.tempo_no_periodo = 0.0
 	if e.viradas < 0:
 		e.viradas = 0
+	# Saves de antes da viagem direta (2026-12-13): os destinos saem das regiões gravadas nas cartas.
+	if e.destinos_liberados.is_empty() and e.colecao != null:
+		e.destinos_liberados = RegrasViagem.deduzir_das_cartas(e.colecao.scans)
 	# Saves antigos podiam guardar cópias exatas da mesma carta (antes do bloqueio de repetidas).
 	if e.colecao != null and Pasta.remover_repetidas(e.colecao) > 0:
 		var pendentes: Array[ScanDados] = []

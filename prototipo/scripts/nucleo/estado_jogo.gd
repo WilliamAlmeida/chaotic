@@ -31,6 +31,12 @@ extends Resource
 @export var adversario_escolhido: StringName = &""
 
 
+@export_group("Viagem")
+## Regiões liberadas como destino direto ao sair do Salão: o 1º scan concluído nelas (fluxo-de-cenas.md, regra 5a).
+## A inicial e a de origem não precisam estar aqui (RegrasViagem.destinos).
+@export var destinos_liberados: Array[StringName] = []
+
+
 @export_group("Travessia")
 ## Bloqueios permanentes já abertos (espinheiro queimado, rocha quebrada, poço cheio, vento parado), pelo id único no
 ## mundo (travessia-e-bloqueios.md, regra 5). Os temporários nunca entram aqui.

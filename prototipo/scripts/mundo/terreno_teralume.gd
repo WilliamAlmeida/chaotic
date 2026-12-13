@@ -4,6 +4,9 @@ extends StaticBody3D
 ## e colisão em triângulos, as duas feitas da mesma GradeAltura. A grade e a malha são pré-geradas por
 ## ferramentas/mundo_gerar_terreno.tscn (gerar em tempo de carga passaria do limite de 3 s, fluxo-de-cenas.md) e
 ## salvas em cenas/mundo/; se faltarem, são geradas aqui mesmo (mais lento, com aviso).
+## Desde o plano de regiões (E1), o relevo, o tamanho e os arquivos vêm da GeografiaRegiao da cena (`id_geografia`):
+## o mesmo chão serve ao mundo único de Teralume e às cenas próprias de cada região. Sem geografia indicada nas
+## funções estáticas, vale a de Teralume (compatível com quem já as chamava).
 
 const CAMINHO_GRADE := "res://cenas/mundo/teralume_grade.res"
 const CAMINHO_MALHA := "res://cenas/mundo/teralume_terreno_malha.res"
@@ -14,36 +17,49 @@ const PASSO := 2.0
 ## Só o miolo jogável recebe colisão (o resto é paisagem atrás da borda).
 const RAIO_COLISAO := 186.0
 
+## Geografia desta cena (GeografiaRegiao.de): &"teralume" = o mundo único atual.
+@export var id_geografia: StringName = &"teralume"
+
 ## Grade de alturas em uso (carregada ou gerada).
 var grade: GradeAltura
+## Geografia em uso.
+var geografia: GeografiaRegiao
 
 
 func _ready() -> void:
-	grade = carregar_grade()
-	var malha: ArrayMesh = load(CAMINHO_MALHA) as ArrayMesh if ResourceLoader.exists(CAMINHO_MALHA) else null
+	geografia = GeografiaRegiao.de(id_geografia)
+	grade = carregar_grade(geografia)
+	var caminho_malha := geografia.caminho_malha()
+	var malha: ArrayMesh = load(caminho_malha) as ArrayMesh if ResourceLoader.exists(caminho_malha) else null
 	if malha == null:
 		push_warning("TerrenoTeralume: malha pré-gerada ausente; gerando agora (rode ferramentas/mundo_gerar_terreno).")
-		malha = gerar_malha(grade, biomas())
+		malha = gerar_malha(grade, geografia.biomas(), geografia)
 	var vis := MeshInstance3D.new()
 	vis.name = "Malha"
 	vis.mesh = malha
-	vis.material_override = material(biomas())
+	vis.material_override = material(geografia.biomas(), geografia)
 	vis.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(vis)
 	var forma := CollisionShape3D.new()
 	forma.name = "Colisao"
-	forma.shape = gerar_colisao(grade)
+	forma.shape = gerar_colisao(grade, geografia)
 	add_child(forma)
 
 
-## Grade salva (ou gerada agora, se não houver).
-static func carregar_grade() -> GradeAltura:
-	if ResourceLoader.exists(CAMINHO_GRADE):
-		var g := load(CAMINHO_GRADE) as GradeAltura
+## Grade salva da geografia (ou gerada agora, se não houver).
+static func carregar_grade(geo: GeografiaRegiao = null) -> GradeAltura:
+	geo = _geo(geo)
+	var caminho := geo.caminho_grade()
+	if ResourceLoader.exists(caminho):
+		var g := load(caminho) as GradeAltura
 		if g != null and g.alturas.size() == g.n * g.n:
 			return g
 	push_warning("TerrenoTeralume: grade pré-gerada ausente; gerando agora (rode ferramentas/mundo_gerar_terreno).")
-	return gerar_grade()
+	return gerar_grade(geo)
+
+
+static func _geo(geo: GeografiaRegiao) -> GeografiaRegiao:
+	return geo if geo != null else GeografiaTeralume.new()
 
 
 ## As 5 regiões na ordem de MapaTeralume.IDS.
@@ -54,25 +70,29 @@ static func biomas() -> Array[BiomaDados]:
 	return r
 
 
-## Amostra MapaTeralume.altura numa grade LADO x LADO com passo PASSO.
-static func gerar_grade() -> GradeAltura:
+## Amostra a altura da geografia numa grade lado x lado com o passo dela.
+static func gerar_grade(geo: GeografiaRegiao = null) -> GradeAltura:
+	geo = _geo(geo)
+	var lado := geo.lado()
+	var passo := geo.passo()
 	var g := GradeAltura.new()
-	g.n = int(round(LADO / PASSO)) + 1
-	g.lado = LADO
+	g.n = int(round(lado / passo)) + 1
+	g.lado = lado
 	var alturas := PackedFloat32Array()
 	alturas.resize(g.n * g.n)
-	var meio := LADO * 0.5
+	var meio := lado * 0.5
 	for j: int in g.n:
-		var z := -meio + j * PASSO
+		var z := -meio + j * passo
 		for i: int in g.n:
-			alturas[j * g.n + i] = MapaTeralume.altura(-meio + i * PASSO, z)
+			alturas[j * g.n + i] = geo.altura(-meio + i * passo, z)
 	g.alturas = alturas
 	return g
 
 
 ## Malha do relevo: vértice por amostra, cor de vértice misturando as regiões e os pesos das regiões em UV/UV2
 ## (cinzas, marés | rocha, dunas) para o detalhe do shader.
-static func gerar_malha(g: GradeAltura, regioes: Array[BiomaDados]) -> ArrayMesh:
+static func gerar_malha(g: GradeAltura, regioes: Array[BiomaDados], geo: GeografiaRegiao = null) -> ArrayMesh:
+	geo = _geo(geo)
 	var n := g.n
 	var passo := g.passo
 	var meio := g.lado * 0.5
@@ -94,10 +114,10 @@ static func gerar_malha(g: GradeAltura, regioes: Array[BiomaDados]) -> ArrayMesh
 			var h := g.alturas[k]
 			var nm := Vector3(g.amostra(i - 1, j) - g.amostra(i + 1, j), 2.0 * passo,
 					g.amostra(i, j - 1) - g.amostra(i, j + 1)).normalized()
-			var w := MapaTeralume.pesos(x, z)
+			var w := geo.pesos(x, z)
 			vertices[k] = Vector3(x, h, z)
 			normais[k] = nm
-			cores[k] = cor_do_chao(x, z, h, nm, w, regioes, i * 92821 + j * 68917)
+			cores[k] = geo.cor_do_chao(x, z, h, nm, w, regioes, i * 92821 + j * 68917)
 			uv[k] = Vector2(w[1], w[2])
 			uv2[k] = Vector2(w[3], w[4])
 	var indices := PackedInt32Array()
@@ -130,19 +150,19 @@ static func gerar_malha(g: GradeAltura, regioes: Array[BiomaDados]) -> ArrayMesh
 
 
 ## Colisão em triângulos do miolo jogável (mesma triangulação da malha).
-static func gerar_colisao(g: GradeAltura) -> ConcavePolygonShape3D:
+static func gerar_colisao(g: GradeAltura, geo: GeografiaRegiao = null) -> ConcavePolygonShape3D:
+	geo = _geo(geo)
 	var n := g.n
 	var passo := g.passo
 	var meio := g.lado * 0.5
 	var faces := PackedVector3Array()
-	var lim2 := RAIO_COLISAO * RAIO_COLISAO
 	for j: int in n - 1:
 		var z0 := -meio + j * passo
 		for i: int in n - 1:
 			var x0 := -meio + i * passo
 			var cx := x0 + passo * 0.5
 			var cz := z0 + passo * 0.5
-			if cx * cx + cz * cz > lim2:
+			if not geo.tem_colisao(cx, cz):
 				continue
 			var a := Vector3(x0, g.alturas[j * n + i], z0)
 			var b := Vector3(x0 + passo, g.alturas[j * n + i + 1], z0)
@@ -161,10 +181,11 @@ static func gerar_colisao(g: GradeAltura) -> ConcavePolygonShape3D:
 
 
 ## Material do chão (detalhe por região no shader).
-static func material(regioes: Array[BiomaDados]) -> ShaderMaterial:
+static func material(regioes: Array[BiomaDados], geo: GeografiaRegiao = null) -> ShaderMaterial:
+	geo = _geo(geo)
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter(&"nivel_mar", MapaTeralume.MAR_NIVEL)
+	mat.set_shader_parameter(&"nivel_mar", geo.nivel_mar())
 	var sombra := Color(0.45, 0.45, 0.62)
 	if not regioes.is_empty() and regioes[0] != null:
 		sombra = regioes[0].cor_sombra
@@ -176,17 +197,7 @@ static func material(regioes: Array[BiomaDados]) -> ShaderMaterial:
 ## pesos, com um tom sorteado por vértice (hash fixo, sem aleatoriedade global) e as margens de água e lava.
 static func cor_do_chao(x: float, z: float, h: float, nm: Vector3, w: PackedFloat32Array, regioes: Array[BiomaDados],
 		semente: int) -> Color:
-	var cor := Color(0, 0, 0)
-	var encosta := smoothstep(0.93, 0.72, nm.y)
-	for k: int in w.size():
-		if w[k] <= 0.0001:
-			continue
-		var b := regioes[k] if k < regioes.size() else null
-		if b == null:
-			continue
-		var c := b.cor_chao.lerp(b.cor_chao_alto, smoothstep(0.0, b.altura_cor_alta, h))
-		c = c.lerp(b.cor_encosta, encosta * 0.85)
-		cor += c * w[k]
+	var cor := _mistura(h, nm, w, regioes)
 	# Margens: lama na beira do lago, areia molhada/rocha do recife, chão queimado perto da lava.
 	var d_lago := Vector2(x, z).distance_to(MapaTeralume.LAGO)
 	if d_lago < MapaTeralume.LAGO_RAIO + 1.0 and h < MapaTeralume.LAGO_NIVEL + 0.5:
@@ -203,6 +214,32 @@ static func cor_do_chao(x: float, z: float, h: float, nm: Vector3, w: PackedFloa
 		cor = cor.lerp(Color(0.44, 0.46, 0.44), smoothstep(141.0, 148.0, r) * w[2])
 	if MapaTeralume.em_rio_lava(x, z, 2.5) or _perto_lava(x, z, 2.8):
 		cor = cor.lerp(Color(0.1, 0.06, 0.07), 0.7 * w[1])
+	return _tom(cor, semente)
+
+
+## Cor de chão sem as margens de Teralume: as regiões misturadas pelos pesos e o tom por vértice (cenas de região).
+static func cor_base(h: float, nm: Vector3, w: PackedFloat32Array, regioes: Array[BiomaDados], semente: int) -> Color:
+	return _tom(_mistura(h, nm, w, regioes), semente)
+
+
+## A cor de cada região (baixa → alta pela altura, encosta pela inclinação) misturada pelos pesos.
+static func _mistura(h: float, nm: Vector3, w: PackedFloat32Array, regioes: Array[BiomaDados]) -> Color:
+	var cor := Color(0, 0, 0)
+	var encosta := smoothstep(0.93, 0.72, nm.y)
+	for k: int in w.size():
+		if w[k] <= 0.0001:
+			continue
+		var b := regioes[k] if k < regioes.size() else null
+		if b == null:
+			continue
+		var c := b.cor_chao.lerp(b.cor_chao_alto, smoothstep(0.0, b.altura_cor_alta, h))
+		c = c.lerp(b.cor_encosta, encosta * 0.85)
+		cor += c * w[k]
+	return cor
+
+
+## Tom sorteado por vértice (hash fixo, sem aleatoriedade global).
+static func _tom(cor: Color, semente: int) -> Color:
 	var tom := (float(hash(semente) % 1000) / 1000.0 - 0.5) * 0.08
 	return Color(clampf(cor.r + tom, 0.0, 1.0), clampf(cor.g + tom, 0.0, 1.0), clampf(cor.b + tom * 0.8, 0.0, 1.0))
 

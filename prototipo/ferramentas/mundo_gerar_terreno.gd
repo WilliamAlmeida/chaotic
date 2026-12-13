@@ -6,15 +6,26 @@ extends Node
 ## teralume_navegacao.res (malha de navegação assada com o chão e as colisões do cenário). Assar o navmesh deste
 ## mapa na carga passaria do limite de 3 s (fluxo-de-cenas.md); a Regiao usa o recurso salvo.
 ## --so=terreno pula a navegação; --so=navegacao só reassa a navegação (usa a grade salva).
+## Plano de regiões (E1): --geografia=<id> escolhe a GeografiaRegiao (padrão teralume) e --cena=<res://...tscn> a
+## cena cujas colisões entram na navegação (padrão: a de Teralume). Os arquivos saem com o prefixo da geografia.
 
 const CENA := "res://cenas/mundo/teralume.tscn"
+
+var _geo: GeografiaRegiao
+var _cena := CENA
 
 
 func _ready() -> void:
 	var so := ""
+	var id_geo: StringName = &"teralume"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--so="):
 			so = arg.get_slice("=", 1)
+		elif arg.begins_with("--geografia="):
+			id_geo = StringName(arg.get_slice("=", 1))
+		elif arg.begins_with("--cena="):
+			_cena = arg.get_slice("=", 1)
+	_geo = GeografiaRegiao.de(id_geo)
 	if so != "navegacao":
 		_gerar_terreno()
 	if so != "terreno":
@@ -24,20 +35,20 @@ func _ready() -> void:
 
 func _gerar_terreno() -> void:
 	var t0 := Time.get_ticks_msec()
-	var grade := TerrenoTeralume.gerar_grade()
+	var grade := TerrenoTeralume.gerar_grade(_geo)
 	print("grade %dx%d em %d ms" % [grade.n, grade.n, Time.get_ticks_msec() - t0])
-	_salvar(grade, TerrenoTeralume.CAMINHO_GRADE)
+	_salvar(grade, _geo.caminho_grade())
 	t0 = Time.get_ticks_msec()
-	var malha := TerrenoTeralume.gerar_malha(grade, TerrenoTeralume.biomas())
+	var malha := TerrenoTeralume.gerar_malha(grade, _geo.biomas(), _geo)
 	print("malha em %d ms" % (Time.get_ticks_msec() - t0))
-	_salvar(malha, TerrenoTeralume.CAMINHO_MALHA)
+	_salvar(malha, _geo.caminho_malha())
 
 
 func _assar_navegacao() -> void:
-	if not ResourceLoader.exists(CENA):
-		print("sem a cena do mundo; navegação não assada")
+	if not ResourceLoader.exists(_cena):
+		print("sem a cena %s; navegação não assada" % _cena)
 		return
-	var mundo := (load(CENA) as PackedScene).instantiate() as Node3D
+	var mundo := (load(_cena) as PackedScene).instantiate() as Node3D
 	mundo.set(&"assar_ao_carregar", false)
 	add_child(mundo)
 	await get_tree().physics_frame
@@ -65,7 +76,7 @@ func _assar_navegacao() -> void:
 	NavigationServer3D.bake_from_source_geometry_data(navmesh, fonte)
 	print("navegação assada em %d ms: %d polígonos, %d vértices" % [Time.get_ticks_msec() - t0,
 			navmesh.get_polygon_count(), navmesh.get_vertices().size()])
-	_salvar(navmesh, MundoTeralume.CAMINHO_NAVEGACAO)
+	_salvar(navmesh, _geo.caminho_navegacao())
 	mundo.queue_free()
 
 
