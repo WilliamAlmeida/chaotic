@@ -31,6 +31,8 @@ func _ready() -> void:
 	await _foto(camada, vitoria, "resultado-vitoria.png")
 
 	var derrota := _resultado(false, "0-2", 74.0, Dados.npc(&"duelista"))
+	# Melhorias P5: a derrota mostra a dica de revanche (aqui, caiu da arena no round decisivo).
+	derrota.motivo = "ring_out"
 	await _foto(camada, derrota, "resultado-derrota.png")
 	get_tree().quit()
 
@@ -50,7 +52,7 @@ func _foto(camada: CanvasLayer, r: ResultadoLuta, nome: String) -> void:
 	var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
 	camada.add_child(tela)
 	tela.mostrar(r)
-	for i in 70:
+	for i in 180:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)

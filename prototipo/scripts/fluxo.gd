@@ -77,6 +77,10 @@ var _rng_fluxo: RandomNumberGenerator
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Tooltip flutuante no foco do controle (melhorias P3): um só para o jogo todo.
+	var dica := DicaFoco.new()
+	dica.name = "DicaFoco"
+	add_child.call_deferred(dica)
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--autoteste":
 			_simulacoes_restantes = 1

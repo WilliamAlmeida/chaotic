@@ -18,6 +18,12 @@ const ARCO := 0.06
 const VIDA_SELO := 1.4
 
 
+## Tempo (s) que o projétil leva do aparelho até o ponto: quem aplica o efeito espera isso para o bloqueio abrir
+## junto com o impacto (melhorias P2).
+static func tempo_de_voo(origem: Vector3, ponto: Vector3) -> float:
+	return maxf(VOO_MIN, origem.distance_to(ponto) / VELOCIDADE)
+
+
 ## Dispara o eco: projétil de `origem` (o aparelho) até `ponto` e, na chegada, o selo e o impacto. `raio` = raio do
 ## efeito de terreno (o selo tem esse tamanho). Devolve o tempo de voo (s).
 static func disparar(pai: Node, origem: Vector3, ponto: Vector3, poder: PoderDados, raio: float) -> float:
@@ -28,7 +34,7 @@ static func disparar(pai: Node, origem: Vector3, ponto: Vector3, poder: PoderDad
 	var c1: Color = vis.cor1(cor)
 	var c2: Color = vis.cor2(cor)
 	var distancia := origem.distance_to(ponto)
-	var voo := maxf(VOO_MIN, distancia / VELOCIDADE)
+	var voo := tempo_de_voo(origem, ponto)
 	clarao(pai, origem, c2, 0.35)
 	# Projétil: núcleo claro, casca na cor e um rastro de partículas que fica no ar.
 	var orbe := P.raiz(pai, origem, voo + 0.05, "OrbeEco")

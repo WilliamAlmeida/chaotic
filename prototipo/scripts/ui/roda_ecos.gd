@@ -39,6 +39,8 @@ var ativo := 0
 var max_ecos := 3
 ## Uso apontado (índice em USOS; -1 = nenhum).
 var uso := -1
+## Usos (índices em USOS) que servem para o bloqueio na mira ao abrir: contorno verde na fatia.
+var usos_que_servem: Array[int] = []
 ## Índice em `opcoes` da carta escolhida (-1 = nenhuma).
 var destaque := -1
 ## Ação que abriu a roda; soltá-la confirma (&"" = só confirma com ui_accept).
@@ -73,7 +75,30 @@ static func criar(ecos: Ecos, p_acao: StringName) -> RodaEcos:
 	r.acao_segurada = p_acao
 	r.ecos = ecos
 	r._comecar_no_ativo()
+	if is_instance_valid(ecos.alvo):
+		r.sugerir_para(ecos.alvo)
 	return r
+
+
+## Mirando num bloqueio fechado, a roda abre no uso de que ele precisa (melhorias P1, 2026-12-13): o principal; se
+## nenhum eco registrado faz o principal mas algum faz o alternativo, o alternativo. Os usos que servem ganham
+## contorno verde.
+func sugerir_para(b: Bloqueio) -> void:
+	if b == null or b.dados == null or (b.aberto and b.dados.abre):
+		return
+	usos_que_servem.clear()
+	for e: StringName in b.efeitos():
+		var k := USOS.find(e)
+		if k >= 0:
+			usos_que_servem.append(k)
+	var principal := USOS.find(b.dados.efeito_principal)
+	var alternativo := USOS.find(b.dados.efeito_alternativo) if b.dados.efeito_alternativo != &"" else -1
+	var escolhido := principal
+	if (principal < 0 or ecos_do_uso(principal).is_empty()) and alternativo >= 0 \
+			and not ecos_do_uso(alternativo).is_empty():
+		escolhido = alternativo
+	if escolhido >= 0:
+		_ir_para_uso(escolhido)
 
 
 ## Índice da fatia na direção `dir` (tela: y para baixo), com `n` fatias a partir do topo, no sentido horário.
@@ -352,6 +377,9 @@ func _desenhar_fatia(centro: Vector2, i: int) -> void:
 	var borda := pontos.duplicate()
 	borda.append(pontos[0])
 	draw_polyline(borda, Tema.OURO if escolhida else Color(Tema.OURO_ESCURO, 0.8), 3.0 if escolhida else 1.5, true)
+	if usos_que_servem.has(i):
+		# Serve para o bloqueio na mira: faixa verde na borda de fora.
+		draw_arc(c, RAIO_FORA - 5.0, meio - meia + 0.04, meio + meia - 0.04, 16, Tema.VERDE_ATIVO, 6.0, true)
 	var efeito := USOS[i]
 	var cor := _cor_do_uso(efeito)
 	if vazia:

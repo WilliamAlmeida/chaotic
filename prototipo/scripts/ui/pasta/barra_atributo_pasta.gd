@@ -14,6 +14,10 @@ var _bonus := 0
 
 func _ready() -> void:
 	tooltip_text = str(Regras.AJUDA_ATRIBUTOS.get(chave, ""))
+	# Com foco, o controle chega até o atributo e a DicaFoco mostra a ajuda (melhorias P3).
+	focus_mode = Control.FOCUS_ALL
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
 
 
 ## Valor da carta escaneada e bônus do equipamento.
@@ -29,6 +33,8 @@ func total() -> int:
 
 
 func _draw() -> void:
+	if has_focus():
+		draw_rect(Rect2(Vector2(-6, -4), size + Vector2(12, 8)), Tema.OURO, false, 2.0)
 	var cor: Color = Icones.CORES_ATRIBUTO.get(chave, Color.WHITE)
 	Icones.atributo(self, chave, Vector2(16, 17), 15)
 	Tema.texto(self, Tema.fonte("texto_negrito"), Vector2(40, 25), str(Regras.ATRIBUTOS.get(chave, chave)), 22, Tema.TEXTO)

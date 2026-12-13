@@ -120,3 +120,34 @@ func test_uso_sem_eco_nao_equipa_nada() -> void:
 			assert_str(String(r.id_destacado())).is_equal("")
 			assert_str(r.texto_efeito()).is_equal("Nenhum eco faz isso ainda")
 			return
+
+
+func _bloqueio(principal: StringName, alternativo: StringName = &"") -> Bloqueio:
+	var b: Bloqueio = auto_free(Bloqueio.new())
+	b.dados = BloqueioDados.new()
+	b.dados.efeito_principal = principal
+	b.dados.efeito_alternativo = alternativo
+	return b
+
+
+func test_mirando_um_bloqueio_a_roda_abre_no_uso_principal() -> void:
+	# Melhorias P1: segurar Eco mirando no bloqueio já aponta o uso de que ele precisa.
+	var r := _roda()
+	r.sugerir_para(_bloqueio(&"erguer"))
+	assert_int(r.uso).is_equal(RodaEcos.USOS.find(&"erguer"))
+	assert_str(String(r.id_destacado())).is_equal("pilar_erguido")
+	assert_array(r.usos_que_servem).contains([RodaEcos.USOS.find(&"erguer")])
+
+
+func test_sem_eco_do_principal_abre_no_alternativo() -> void:
+	var r := _roda()
+	var vazio: StringName = &""
+	for i: int in RodaEcos.USOS.size():
+		if r.ecos_do_uso(i).is_empty():
+			vazio = RodaEcos.USOS[i]
+			break
+	if vazio == &"":
+		return
+	r.sugerir_para(_bloqueio(vazio, &"erguer"))
+	assert_int(r.uso).is_equal(RodaEcos.USOS.find(&"erguer"))
+	assert_array(r.usos_que_servem).contains([RodaEcos.USOS.find(vazio), RodaEcos.USOS.find(&"erguer")])

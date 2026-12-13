@@ -65,6 +65,12 @@ func _init() -> void:
 	_legenda = conteudo.get_node("%Legenda")
 
 
+func _process(delta: float) -> void:
+	# No controle, o analógico direito rola o log (melhorias P4).
+	if _texto != null:
+		RolagemAnalogico.rolar(_texto, delta)
+
+
 ## Mostra onde o arquivo do log está sendo gravado (só as duas últimas partes do caminho, para caber).
 func definir_caminho(caminho_real: String) -> void:
 	if caminho_real == "":

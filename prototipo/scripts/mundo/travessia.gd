@@ -42,7 +42,7 @@ func bloqueio(id: StringName) -> Bloqueio:
 
 ## Aplica um efeito de terreno em volta de `ponto` (raio em m, no plano, contado da borda do bloqueio). Devolve
 ## {Bloqueio: resultado} dos que receberam.
-func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float) -> Dictionary:
+func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float, atraso := 0.0) -> Dictionary:
 	var r := {}
 	if efeito == &"" or efeito == RegrasTravessia.NENHUM:
 		return r
@@ -50,7 +50,7 @@ func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float) -> Dictiona
 		if not is_instance_valid(b) or not b.is_inside_tree():
 			continue
 		if distancia_plana(b, ponto) <= raio:
-			r[b] = b.receber_efeito(efeito)
+			r[b] = b.receber_efeito(efeito, atraso)
 	return r
 
 

@@ -155,6 +155,25 @@ func test_derrota_sem_carta_nova_na_tela() -> void:
 	assert_bool(tela.recompensa_aparece()).is_false()
 
 
+
+func test_derrota_mostra_dica_de_revanche_no_lugar_da_recompensa() -> void:
+	# Melhorias P5 (2026-12-13): na derrota, a área reservada da recompensa traz uma dica para a revanche.
+	# Arrange
+	var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
+	add_child(tela)
+	auto_free(tela)
+	var r := ResultadoLuta.new()
+	r.vitoria_jogador = false
+	r.motivo = "ring_out"
+	r.config = ConfigPartida.new()
+	r.config.npc = Dados.npcs_em_ordem()[0]
+	# Act
+	tela.mostrar(r)
+	# Assert
+	assert_str(tela.dica_revanche()).contains("bordas")
+	assert_bool(tela.recompensa_aparece()).is_false()
+
+
 func test_vitoria_e_derrota_tem_titulo_e_botoes_no_mesmo_lugar() -> void:
 	# Layout estável (playtest de 2026-12-13): antes, o título e os botões mudavam de altura conforme a recompensa.
 	var npc := Dados.npcs_em_ordem()[0]

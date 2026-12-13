@@ -44,6 +44,10 @@ func _ready() -> void:
 	%Emblema.draw.connect(_desenhar_emblema)
 	%Energia.draw.connect(_desenhar_energia)
 	%Energia.tooltip_text = str(Regras.AJUDA_ATRIBUTOS["energia"])
+	# Com foco, o controle chega até a Vida e a DicaFoco mostra a ajuda (melhorias P3).
+	%Energia.focus_mode = Control.FOCUS_ALL
+	%Energia.focus_entered.connect(%Energia.queue_redraw)
+	%Energia.focus_exited.connect(%Energia.queue_redraw)
 	for i in _linhas_assinatura.size():
 		_linhas_assinatura[i].draw.connect(_desenhar_assinatura.bind(i))
 	%SetaEsquerda.pressed.connect(_pedir.bind(-1))
@@ -219,7 +223,8 @@ func _desenhar_emblema() -> void:
 func _desenhar_energia() -> void:
 	var ci: Control = %Energia
 	var meio := ci.size.y / 2.0
-	ci.draw_style_box(Tema.caixa(Color("#0a0f17"), Color(COR_ENERGIA, 0.55), 2, 8), Rect2(Vector2.ZERO, ci.size))
+	ci.draw_style_box(Tema.caixa(Color("#0a0f17"), Tema.OURO if ci.has_focus() else Color(COR_ENERGIA, 0.55), 2, 8),
+			Rect2(Vector2.ZERO, ci.size))
 	EstiloPasta.coracao(ci, Vector2(24, meio + 1), 11, COR_ENERGIA)
 	Tema.texto(ci, Tema.fonte("texto_negrito"), Vector2(46, meio + 8), "Vida", 22, Tema.TEXTO)
 	Tema.texto(ci, Tema.fonte("numero"), Vector2(ci.size.x - 132, meio + 12), str(energia()), 36, Tema.TEXTO, 120,

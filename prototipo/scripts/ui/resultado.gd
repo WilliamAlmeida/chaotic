@@ -27,6 +27,9 @@ var _rounds_jogador := 0
 var _rounds_oponente := 0
 var _monstro_npc: MonstroDados
 var _t := 0.0
+## Dica para a revanche (derrota), no lugar da carta ganha (melhorias P5).
+var _dica: Label
+var _titulo_recompensas := ""
 
 @onready var _titulo: Label = %Titulo
 @onready var _detalhe: Label = %Detalhe
@@ -50,6 +53,7 @@ func _ready() -> void:
 	%Imagem.texture = %Retrato3D.get_texture()
 	_titulo.resized.connect(func() -> void: _titulo.pivot_offset = _titulo.size / 2.0)
 	_aplicar_cores()
+	_montar_dica()
 	_reservar(%Recompensas, false)
 	_reservar(%Fala, false)
 	%Retrato3D.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -116,7 +120,45 @@ func mostrar(resultado: ResultadoLuta) -> void:
 		seguinte = EscadaNpcs.npc_seguinte(npc, Dados.npcs_em_ordem())
 	_montar_novo_adversario(seguinte)
 	_reservar(%Recompensas, tem_local or seguinte != null)
+	if not _vitoria:
+		_mostrar_dica(DicaRevanche.texto(resultado.motivo, npc if not treino else null))
 	_revanche.grab_focus()
+
+
+## Texto da dica de revanche à vista ("" na vitória).
+func dica_revanche() -> String:
+	return _dica.text if _dica != null and _dica.visible and %Recompensas.modulate.a > 0.0 else ""
+
+
+## Label da dica, criado aqui (fora da cena) logo depois da carta ganha. Ela ocupa o lugar da carta na derrota, com
+## a mesma altura, para os botões não mudarem de lugar.
+func _montar_dica() -> void:
+	_titulo_recompensas = (%Recompensas.get_node(^"TituloRecompensas") as Label).text
+	_dica = Label.new()
+	_dica.name = "DicaRevanche"
+	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_dica.max_lines_visible = 4
+	_dica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_dica.add_theme_font_override(&"font", Tema.fonte("texto"))
+	_dica.add_theme_font_size_override(&"font_size", 22)
+	_dica.add_theme_color_override(&"font_color", Tema.TEXTO)
+	_dica.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dica.visible = false
+	%Recompensas.add_child(_dica)
+	%Recompensas.move_child(_dica, %CartaGanha.get_index() + 1)
+
+
+func _mostrar_dica(texto: String) -> void:
+	if texto == "":
+		return
+	_dica.custom_minimum_size = Vector2(0, %CartaGanha.get_combined_minimum_size().y)
+	_dica.text = texto
+	%CartaGanha.visible = false
+	_dica.visible = true
+	(%Recompensas.get_node(^"TituloRecompensas") as Label).text = DicaRevanche.TITULO
+	_reservar(%Recompensas, true)
 
 
 ## true se a carta de Cenário ganha aparece (a área fica sempre no lugar; sem carta, ela tem alfa 0).

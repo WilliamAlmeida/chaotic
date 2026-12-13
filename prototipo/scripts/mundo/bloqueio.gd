@@ -97,8 +97,9 @@ func centro() -> Vector3:
 
 
 ## Aplica um efeito (eco ou criatura selvagem). Não emite estímulo: o estímulo é só o do eco (A3), e o da criatura
-## não existe (A5). Devolve o resultado (RegrasTravessia).
-func receber_efeito(efeito: StringName) -> StringName:
+## não existe (A5). Devolve o resultado (RegrasTravessia). `atraso` (s) adia só o que se vê (abrir ou tremer) até o
+## projétil do eco chegar (melhorias P2, 2026-12-13); o estado muda na hora.
+func receber_efeito(efeito: StringName, atraso := 0.0) -> StringName:
 	if aberto and dados != null and dados.abre:
 		efeito_recebido.emit(self, efeito, RegrasTravessia.JA_ABERTO)
 		return RegrasTravessia.JA_ABERTO
@@ -106,22 +107,33 @@ func receber_efeito(efeito: StringName) -> StringName:
 	usos_alternativa = int(r["usos"])
 	var resultado: StringName = r["resultado"]
 	if resultado == RegrasTravessia.ABRIU:
-		abrir(true)
+		abrir(true, atraso)
 	elif resultado == RegrasTravessia.PARCIAL:
-		_tremer()
+		_depois(atraso, _tremer)
 	efeito_recebido.emit(self, efeito, resultado)
 	return resultado
 
 
 ## Abre: tira a colisão, liga o atalho da malha e mostra o efeito (animar = false na restauração da gravação).
-func abrir(animar: bool) -> void:
+## `atraso` adia a parte física e visual (o estado e o sinal são na hora).
+func abrir(animar: bool, atraso := 0.0) -> void:
 	if aberto:
 		return
 	aberto = true
 	tempo_aberto = dados.duracao_aberto if dados != null and not dados.permanente else 0.0
 	if is_node_ready():
-		_aplicar_aberto(animar)
+		_depois(atraso, _aplicar_aberto.bind(animar))
 	abriu.emit(self)
+
+
+## Chama `f` agora (atraso <= 0) ou depois de `atraso` s, se o bloqueio ainda existir.
+func _depois(atraso: float, f: Callable) -> void:
+	if atraso <= 0.0 or not is_inside_tree():
+		f.call()
+		return
+	get_tree().create_timer(atraso, false).timeout.connect(func() -> void:
+		if is_instance_valid(self) and is_inside_tree():
+			f.call())
 
 
 func _aplicar_aberto(animar: bool) -> void:

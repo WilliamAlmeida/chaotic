@@ -187,3 +187,16 @@ func test_efeito_longe_do_bloqueio_nao_abre() -> void:
 	_equipar([&"garra_cinzenta"] as Array[StringName])
 	_ecos.usar_no_ponto(Vector3(0, 0, -12))
 	assert_bool(b.aberto).is_false()
+
+
+func test_com_atraso_o_estado_muda_na_hora_e_a_colisao_so_quando_o_eco_chega() -> void:
+	# Melhorias P2: o bloqueio abre junto com o impacto do projétil, não no disparo.
+	var b := _bloqueio(ESPINHEIRO, &"teste:espinheiro_atraso", Vector3.ZERO)
+	var camada := b.corpo.collision_layer
+	var r := b.receber_efeito(&"incendiar", 0.2)
+	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
+	assert_bool(b.aberto).is_true()
+	assert_int(b.corpo.collision_layer).is_equal(camada)
+	await await_millis(300)
+	assert_int(b.corpo.collision_layer).is_equal(0)
+	assert_bool(b.link.enabled).is_true()

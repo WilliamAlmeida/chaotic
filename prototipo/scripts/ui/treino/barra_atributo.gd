@@ -15,6 +15,15 @@ var _animacao: Tween
 func _ready() -> void:
 	%Icone.draw.connect(_desenhar_icone)
 	%Barra.draw.connect(_desenhar_barra)
+	# Com foco, o controle chega até o atributo e a DicaFoco mostra a ajuda (melhorias P3).
+	focus_mode = Control.FOCUS_ALL
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
+
+
+func _draw() -> void:
+	if has_focus():
+		draw_rect(Rect2(Vector2(-6, -3), size + Vector2(12, 6)), Tema.OURO, false, 2.0)
 
 
 ## Mostra o atributo `chave` ("agilidade", "forca", "mente", "animo" ou "energia") com `valor` de `maximo`.

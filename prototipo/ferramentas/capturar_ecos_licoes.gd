@@ -73,6 +73,14 @@ func _rodar() -> void:
 	_mundo.hud_exploracao.queue_redraw()
 	await _fisica(10)
 	await _foto("ecos-roda-controle.png")
+	# 4) Melhorias P1: mirando no espinheiro, a roda abre em Incendiar com a faixa verde.
+	for b: Bloqueio in _mundo.find_children("*", "Bloqueio", true, false):
+		if b.dados != null and b.dados.efeito_principal == &"incendiar" and not b.aberto:
+			roda.sugerir_para(b)
+			break
+	roda.queue_redraw()
+	await _fisica(10)
+	await _foto("ecos-roda-sugestao.png")
 	roda.confirmar()
 	await _fisica(20)
 	print("ecos=", Jogo.estado.colecao.ecos, " ativo=", _mundo.ecos.ativo)

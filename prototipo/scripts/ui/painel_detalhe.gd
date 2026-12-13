@@ -25,6 +25,11 @@ func _ready() -> void:
 	%Corpo.resized.connect(_pedir_ajuste)
 
 
+func _process(delta: float) -> void:
+	# No controle, o analógico direito rola o corpo quando o texto não cabe (melhorias P4).
+	RolagemAnalogico.rolar(%Corpo, delta)
+
+
 ## Tamanho de letra em uso no corpo (encolhe quando o texto não cabe).
 func tamanho_corpo() -> int:
 	return %Corpo.get_theme_font_size(&"normal_font_size")

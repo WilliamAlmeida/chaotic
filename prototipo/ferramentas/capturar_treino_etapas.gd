@@ -30,6 +30,17 @@ func _ready() -> void:
 		tela.abrir_etapa(id)
 		await _quadros(30)
 		await _foto("treino-v3-etapa-%s.png" % id)
+		if id == &"lutadores":
+			# Melhorias P3: no controle, o foco num atributo mostra a caixinha de ajuda (DicaFoco).
+			Entrada.dispositivo = Entrada.CONTROLE
+			var barras := tela.find_children("*", "BarraAtributoTreino", true, false)
+			for b: Node in barras:
+				if (b as Control).is_visible_in_tree():
+					(b as Control).grab_focus()
+					break
+			await _quadros(10)
+			await _foto("treino-v3-dica-foco.png")
+			Entrada.dispositivo = Entrada.TECLADO_MOUSE
 	get_tree().quit()
 
 

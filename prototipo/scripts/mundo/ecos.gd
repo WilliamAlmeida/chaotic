@@ -245,13 +245,17 @@ func usar_no_ponto(ponto: Vector3, mirado: Bloqueio = null) -> StringName:
 	recarga = ajustes.recarga_eco
 	usos += 1
 	var resultados := {}
+	# O terreno reage quando o projétil chega, não no disparo (melhorias P2): o resultado é calculado na hora, só o
+	# que se vê (bloqueio abrindo, pilar brotando) espera o voo.
+	var voo := EfeitoEco.tempo_de_voo(explorador.ponto_scanner(), ponto) if explorador != null else 0.0
 	# Terreno: no ponto do eco (erguer também cria o pilar).
 	var terreno := poder.uso_terreno
 	if terreno != RegrasTravessia.NENHUM and terreno != &"":
 		if terreno == &"erguer":
-			_criar(EstruturaEco.pilar(ponto, ajustes.pilar_altura, ajustes.pilar_raio, ajustes.pilar_duracao))
+			_criar_depois(EstruturaEco.pilar(ponto, ajustes.pilar_altura, ajustes.pilar_raio, ajustes.pilar_duracao),
+					voo)
 		if travessia != null:
-			resultados = travessia.aplicar_efeito(terreno, ponto, ajustes.raio_efeito)
+			resultados = travessia.aplicar_efeito(terreno, ponto, ajustes.raio_efeito, voo)
 	# Movimento: no explorador, na direção do ponto do eco (regra 4). Se o terreno já abriu (ou rachou) um bloqueio,
 	# o eco fez o que o alvo pedia e o explorador não sai voando junto.
 	var movimento := poder.efeito_movimento
@@ -330,6 +334,18 @@ func _emitir_estimulo(poder: PoderDados, ponto: Vector3) -> void:
 		if is_instance_valid(c) and c.is_inside_tree() and c.ativa and not c.fora_de_cena:
 			c.receber_estimulo(e)
 	estimulo_emitido.emit(e)
+
+
+## Cria a estrutura quando o projétil chega (`atraso` s).
+func _criar_depois(e: EstruturaEco, atraso: float) -> void:
+	if atraso <= 0.0 or not is_inside_tree():
+		_criar(e)
+		return
+	get_tree().create_timer(atraso, false).timeout.connect(func() -> void:
+		if is_instance_valid(self):
+			_criar(e)
+		else:
+			e.free())
 
 
 func _criar(e: EstruturaEco) -> void:
