@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Roda de ecos (playtest de 2026-12-12): apontar escolhe a opção, soltar equipa, cancelar não troca, e a câmera
-## lenta volta ao normal ao fechar.
+## Roda de ecos por uso (playtest de 2026-12-13): 9 fatias fixas, apontar escolhe o uso, passar anda entre os ecos
+## do uso, soltar equipa, cancelar não troca, e a câmera lenta volta ao normal ao fechar.
 
 var _raiz: Node3D
 var _ecos: Ecos
@@ -53,8 +53,12 @@ func test_escolher_um_fora_troca_o_ativo_e_volta_o_tempo() -> void:
 	assert_float(Engine.time_scale).is_less(1.0)
 	var escolhido: Array = []
 	r.fechada.connect(func(id: StringName) -> void: escolhido.append(id))
-	# Act: aponta para o pilar (4ª opção, à esquerda) e confirma.
-	r.apontar(Vector2.LEFT)
+	# Act: aponta para o uso Erguer, anda até o pilar e confirma.
+	r.apontar(RodaEcos.direcao_do_uso(&"erguer"))
+	for _i: int in r.opcoes.size():
+		if r.id_destacado() == &"pilar_erguido":
+			break
+		r.passar(1)
 	assert_str(r.texto_efeito()).contains("Entra no lugar de")
 	r.confirmar()
 	_ecos.escolher(escolhido[0])
@@ -69,8 +73,50 @@ func test_cancelar_nao_troca() -> void:
 	var r := _roda()
 	var escolhido: Array = []
 	r.fechada.connect(func(id: StringName) -> void: escolhido.append(id))
-	r.apontar(Vector2.LEFT)
+	r.apontar(RodaEcos.direcao_do_uso(&"erguer"))
 	r.cancelar()
 	assert_array(escolhido).contains_exactly([&""])
 	assert_array(Jogo.estado.colecao.ecos).contains_exactly(
 			[&"garra_cinzenta", &"abalo_de_placas", &"rasante"] as Array[StringName])
+
+
+func test_fatias_sao_fixas_e_cada_uso_lista_so_quem_faz_aquilo() -> void:
+	var r := _roda()
+	assert_int(RodaEcos.USOS.size()).is_equal(9)
+	for i: int in RodaEcos.USOS.size():
+		# A direção do meio de cada fatia aponta para ela mesma.
+		assert_int(RodaEcos.indice_na_direcao(RodaEcos.direcao_do_uso(RodaEcos.USOS[i]), 9)).is_equal(i)
+		for k: int in r.ecos_do_uso(i):
+			assert_bool(RegrasTravessia.efeitos_do_poder(r.opcoes[k]).has(RodaEcos.USOS[i])).is_true()
+
+
+func test_passar_da_a_volta_dentro_do_uso() -> void:
+	var r := _roda()
+	var achou := false
+	for i: int in RodaEcos.USOS.size():
+		var lista := r.ecos_do_uso(i)
+		if lista.size() < 2:
+			continue
+		achou = true
+		r.apontar(RodaEcos.direcao_do_uso(RodaEcos.USOS[i]))
+		var primeiro := r.destaque
+		for _j: int in lista.size():
+			r.passar(1)
+			assert_bool(lista.has(r.destaque)).is_true()
+		assert_int(r.destaque).is_equal(primeiro)
+		break
+	if not achou:
+		# Nenhum uso com 2 ecos: passar não sai do lugar.
+		var antes := r.destaque
+		r.passar(1)
+		assert_int(r.destaque).is_equal(antes)
+
+
+func test_uso_sem_eco_nao_equipa_nada() -> void:
+	var r := _roda()
+	for i: int in RodaEcos.USOS.size():
+		if r.ecos_do_uso(i).is_empty():
+			r.apontar(RodaEcos.direcao_do_uso(RodaEcos.USOS[i]))
+			assert_str(String(r.id_destacado())).is_equal("")
+			assert_str(r.texto_efeito()).is_equal("Nenhum eco faz isso ainda")
+			return

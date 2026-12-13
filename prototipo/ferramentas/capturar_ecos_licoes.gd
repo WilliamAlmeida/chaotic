@@ -27,6 +27,11 @@ func _ready() -> void:
 	Jogo.novo_jogo(11)
 	for id: StringName in ECOS:
 		Jogo.estado.colecao.poderes_registrados.append(id)
+	# Playtest de 2026-12-13: a roda com ~20 ecos registrados ficava ilegível. Registra todos os que servem de eco.
+	for id: String in Dados.poderes:
+		var pd: PoderDados = Dados.poderes[id]
+		if RegrasEcos.serve_de_eco(pd) and not Jogo.estado.colecao.poderes_registrados.has(StringName(id)):
+			Jogo.estado.colecao.poderes_registrados.append(StringName(id))
 	Jogo.definir_ecos(ECOS.slice(0, 3))
 	_rodar()
 
@@ -56,12 +61,14 @@ func _rodar() -> void:
 	# 2) Roda de ecos no teclado: apontando a 4ª (fora dos equipados).
 	var roda := _mundo.abrir_roda_ecos()
 	roda.usar_entrada = false
-	roda.apontar(Vector2.LEFT)
+	roda.apontar(RodaEcos.direcao_do_uso(&"incendiar"))
+	roda.passar(1)
 	await _fisica(10)
+	print("roda: ", RodaEcos.USOS.size(), " usos, ", roda.opcoes.size(), " ecos")
 	await _foto("ecos-roda-teclado.png")
 	# 3) No controle: a dica muda para o analógico e o B.
 	Entrada.dispositivo = Entrada.CONTROLE
-	roda.apontar(Vector2.RIGHT)
+	roda.apontar(RodaEcos.direcao_do_uso(&"saltar_alto"))
 	roda.queue_redraw()
 	_mundo.hud_exploracao.queue_redraw()
 	await _fisica(10)

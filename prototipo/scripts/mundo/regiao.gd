@@ -333,7 +333,16 @@ func abrir_roda_ecos(acao: StringName = &"") -> RodaEcos:
 	roda_ecos.fechada.connect(_ao_fechar_roda.bind(roda_ecos))
 	if not Fluxo.abrir_camada_no(roda_ecos):
 		$HUD.add_child(roda_ecos)
+	_esconder_hud_sob_roda(true)
 	return roda_ecos
+
+
+## A roda cobre a tela inteira e já mostra os ecos: a lição do tutor e a HUD da exploração somem enquanto ela está
+## aberta, para nada aparecer atravessando a roda (playtest de 2026-12-13).
+func _esconder_hud_sob_roda(esconder: bool) -> void:
+	for no: CanvasItem in [tutor, hud_exploracao]:
+		if is_instance_valid(no):
+			no.modulate.a = 0.0 if esconder else 1.0
 
 
 func _ao_fechar_roda(id: StringName, roda: RodaEcos) -> void:
@@ -345,6 +354,7 @@ func _ao_fechar_roda(id: StringName, roda: RodaEcos) -> void:
 		roda.queue_free()
 	if roda == roda_ecos:
 		roda_ecos = null
+		_esconder_hud_sob_roda(false)
 
 
 ## Habilidades recém-registradas com uso de travessia entram como ecos nos lugares vagos. Com os ecos cheios nada sai:
