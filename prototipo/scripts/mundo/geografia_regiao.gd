@@ -18,6 +18,8 @@ static func de(id: StringName) -> GeografiaRegiao:
 	match id:
 		&"teralume", &"":
 			return GeografiaTeralume.new()
+		&"cinzas":
+			return GeografiaCinzas.new()
 	push_error("GeografiaRegiao: geografia desconhecida '%s'; usando Teralume." % id)
 	return GeografiaTeralume.new()
 
@@ -69,6 +71,52 @@ func biomas() -> Array[BiomaDados]:
 	for i: StringName in MapaTeralume.IDS:
 		r.append(Dados.regiao(i))
 	return r
+
+
+## Região do mundo no ponto: {"id", "peso"} (a de maior peso). Numa cena de uma região só, sempre ela.
+func regiao_em(x: float, z: float) -> Dictionary:
+	var w := pesos(x, z)
+	var i := 0
+	for k: int in w.size():
+		if w[k] > w[i]:
+			i = k
+	return {"id": MapaTeralume.IDS[i], "peso": w[i]}
+
+
+## Superfície do chão (passos do som): &"grama", &"pedra", &"areia" ou &"agua".
+func superficie_em(_x: float, _z: float, _h: float) -> StringName:
+	return &"pedra"
+
+
+## true dentro de um líquido (água ou lava): o cenário não planta nada aí.
+func em_liquido(_x: float, _z: float, _folga := 0.0) -> bool:
+	return false
+
+
+## true se o ponto está numa área reservada (estruturas, segredos, passagens): sem enfeites.
+func ocupado(_x: float, _z: float, _raio: float) -> bool:
+	return false
+
+
+## Topo de uma estrutura onde criaturas ficam em cima (ou NAN).
+func topo_estrutura(_x: float, _z: float, _altura: Callable) -> float:
+	return NAN
+
+
+## Rio e poças de lava desta cena ({} = nenhum): {"centro": Vector2, "raio", "largura", "ang0", "ang1" (graus de
+## atan2(z, x) em volta do centro), "nivel", "pocas": Array[Vector3] (x, z, raio)}.
+func lava() -> Dictionary:
+	return {}
+
+
+## Meio lado (m) da área jogável quadrada (0 = a cena usa outro limite, como o anel de Teralume).
+func meio_util() -> float:
+	return 0.0
+
+
+## Fator de quantidade dos enfeites (CenarioTeralume.CAMADAS foram calibradas para um setor de Teralume).
+func densidade() -> float:
+	return 1.0
 
 
 func caminho_grade() -> String:

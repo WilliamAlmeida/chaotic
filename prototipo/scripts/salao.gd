@@ -293,9 +293,19 @@ func oponente() -> NpcDados:
 	return EscadaNpcs.adversario(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, Jogo.estado.adversario_escolhido)
 
 
-## Sai pelo Nó para a Região, no último Nó usado (fluxo AC 2).
+## Sai pelo Nó para a Região, no último Nó usado (fluxo AC 2). A cena vem da região desse Nó (RegrasViagem): o Portal
+## das Cinzas leva à cena própria delas (plano de regiões, E2); os outros Nós, a Teralume.
 func sair() -> void:
-	Fluxo.ir_para_regiao(StringName(contexto.get("regiao", REGIAO_PADRAO)), Jogo.estado.ultimo_no)
+	var no: StringName = Jogo.estado.ultimo_no
+	if contexto.has("regiao"):
+		Fluxo.ir_para_regiao(StringName(contexto["regiao"]), no)
+		return
+	var regiao := RegrasViagem.regiao_do_no(no)
+	if regiao == &"":
+		Fluxo.ir_para_regiao(REGIAO_PADRAO, no)
+		return
+	var chegada := RegrasViagem.chegada(regiao)
+	Fluxo.ir_para_regiao(chegada[0], chegada[1])
 
 
 ## Painel de carta nova com as cartas pendentes (R12); null se não há nenhuma.

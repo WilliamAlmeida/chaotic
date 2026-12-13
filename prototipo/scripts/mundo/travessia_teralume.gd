@@ -24,6 +24,10 @@ const ID_ESPINHEIRO: StringName = &"teralume:espinheiro_grota"
 const ID_ROCHA: StringName = &"teralume:rocha_atalho"
 const ID_MIRANTE: StringName = &"teralume:mirante_grota"
 
+## Qual cena monta: &"teralume" (Grota do Bosque e os segredos de Marés, Dunas e Rocha) ou &"cinzas" (só a
+## fenda da fumaça, na cena própria das Encostas de Cinza).
+@export var modo: StringName = &"teralume"
+
 ## Centro (x, z) e raio (m) do anel de paredões da Grota Velha.
 const GROTA := Vector2(-26.0, 28.0)
 const GROTA_RAIO := 10.0
@@ -79,6 +83,11 @@ static func ponto_boca(angulo_graus: float, distancia: float) -> Vector2:
 func _ready() -> void:
 	var terreno := get_node_or_null(^"../Cenario/Terreno") as TerrenoTeralume
 	_grade = terreno.grade if terreno != null and terreno.grade != null else TerrenoTeralume.carregar_grade()
+	if modo == &"cinzas":
+		# Cena própria das Encostas de Cinza (plano de regiões, E2): só a fenda da fumaça, sem a Grota do Bosque.
+		pontos_segredos = SegredosTeralume.new(self).montar_fenda(GeografiaCinzas.FENDA)
+		super._ready()
+		return
 	_montar_muros()
 	_montar_mesa()
 	_bloqueio_na_boca(ID_ESPINHEIRO, ESPINHEIRO, ANG_ENTRADA, 2.7)

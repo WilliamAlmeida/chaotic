@@ -124,15 +124,6 @@ func test_salto_alto_nao_passa_por_cima_da_rocha_do_atalho() -> void:
 	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
 
 
-func test_salto_alto_nao_passa_por_cima_da_nevoa_da_fenda() -> void:
-	var b := _t.get_node(^"NevoaFenda") as Bloqueio
-	var fora := SegredosTeralume.FENDA + Vector2(0.0, 5.0)
-	var dentro := SegredosTeralume.FENDA + Vector2(0.0, -5.0)
-	var p := await _saltar_contra(b, fora, dentro)
-	assert_bool(_ficou_fora(b, p, fora, dentro)).override_failure_message("passou: %s" % p).is_true()
-	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
-
-
 func test_salto_alto_nao_passa_pela_porta_da_ruina_nem_pelos_muros() -> void:
 	var b := _t.get_node(^"VentoRuina") as Bloqueio
 	var porta: Vector3 = _t.pontos_segredos["ruina_porta"]

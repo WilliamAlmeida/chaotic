@@ -26,6 +26,8 @@ var relogio: Object
 var materiais_marco: Array[ShaderMaterial] = []
 
 var _biomas: Array[BiomaDados] = []
+## Geografia da cena (o MundoTeralume passa a do Terreno; plano de regiões, E2). Sem ela, a de Teralume.
+var geografia: GeografiaRegiao
 var _aj: AjustesTempo
 var _pesos := PackedFloat32Array([1.0, 0.0, 0.0, 0.0, 0.0])
 ## Mistura dos períodos: {periodo: peso}.
@@ -93,7 +95,7 @@ func regiao_atual() -> StringName:
 func ajustar_agora() -> void:
 	if alvo != null:
 		_seguidor.global_position = alvo.global_position
-		_pesos = MapaTeralume.pesos(alvo.global_position.x, alvo.global_position.z)
+		_pesos = _pesos_em(alvo.global_position.x, alvo.global_position.z)
 	_mirar_misturas(1.0)
 	_aplicar()
 
@@ -102,7 +104,7 @@ func _process(delta: float) -> void:
 	if alvo == null or not is_instance_valid(alvo):
 		return
 	_seguidor.global_position = alvo.global_position
-	var destino := MapaTeralume.pesos(alvo.global_position.x, alvo.global_position.z)
+	var destino := _pesos_em(alvo.global_position.x, alvo.global_position.z)
 	var k := 1.0 - exp(-delta * 3.0 / maxf(tempo_regiao, 0.01))
 	for i: int in _pesos.size():
 		_pesos[i] = destino[i] if absf(_pesos[i] - destino[i]) < 0.002 else lerpf(_pesos[i], destino[i], k)
@@ -269,3 +271,7 @@ func _criar_particula(b: BiomaDados, tema: String, qtd: int, cor: Color, i: int,
 	p.name = "%s_%s_%s" % [b.id, tipo, tema]
 	_seguidor.add_child(p)
 	_particulas.append([p, p.color, i, tipo])
+
+
+func _pesos_em(x: float, z: float) -> PackedFloat32Array:
+	return geografia.pesos(x, z) if geografia != null else MapaTeralume.pesos(x, z)

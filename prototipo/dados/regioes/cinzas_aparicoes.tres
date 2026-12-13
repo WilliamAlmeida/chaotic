@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TabelaAparicoes" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/aparicao_dados.gd" id="1_aparicao"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_aparicoes.gd" id="2_tabela"]
+
+[sub_resource type="Resource" id="A_cindravil"]
+script = ExtResource("1_aparicao")
+especie = &"cindravil"
+pontos = Array[StringName]([&"P4", &"P5", &"P6", &"P7", &"P8"])
+periodos = Array[StringName]([&"dia"])
+climas = Array[StringName]([])
+chance = 0.6
+
+[sub_resource type="Resource" id="A_fumarel"]
+script = ExtResource("1_aparicao")
+especie = &"fumarel"
+pontos = Array[StringName]([])
+periodos = Array[StringName]([&"noite"])
+climas = Array[StringName]([])
+chance = 0.65
+
+[sub_resource type="Resource" id="A_pirocanto"]
+script = ExtResource("1_aparicao")
+especie = &"pirocanto"
+pontos = Array[StringName]([&"P5", &"P6", &"P7", &"P4"])
+periodos = Array[StringName]([&"entardecer"])
+climas = Array[StringName]([])
+chance = 0.6
+
+[sub_resource type="Resource" id="A_cinzalar"]
+script = ExtResource("1_aparicao")
+especie = &"cinzalar"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P8"])
+periodos = Array[StringName]([&"amanhecer"])
+climas = Array[StringName]([])
+chance = 0.7
+
+[sub_resource type="Resource" id="A_braseonte"]
+script = ExtResource("1_aparicao")
+especie = &"braseonte"
+pontos = Array[StringName]([&"P1", &"P2", &"P3", &"P4", &"P8"])
+periodos = Array[StringName]([&"dia", &"entardecer"])
+climas = Array[StringName]([])
+chance = 0.3
+
+[sub_resource type="Resource" id="A_fumarel_sempre"]
+script = ExtResource("1_aparicao")
+especie = &"fumarel"
+pontos = Array[StringName]([&"P1", &"P2", &"P3"])
+periodos = Array[StringName]([&"amanhecer", &"dia", &"entardecer"])
+climas = Array[StringName]([])
+chance = 0.2
+
+[sub_resource type="Resource" id="A_cindravil_amanhecer"]
+script = ExtResource("1_aparicao")
+especie = &"cindravil"
+pontos = Array[StringName]([&"P4", &"P5", &"P6", &"P7"])
+periodos = Array[StringName]([&"amanhecer", &"noite"])
+climas = Array[StringName]([])
+chance = 0.3
+
+[resource]
+script = ExtResource("2_tabela")
+linhas = Array[ExtResource("1_aparicao")]([SubResource("A_cindravil"), SubResource("A_fumarel"), SubResource("A_pirocanto"), SubResource("A_cinzalar"), SubResource("A_braseonte"), SubResource("A_fumarel_sempre"), SubResource("A_cindravil_amanhecer")])

@@ -194,7 +194,8 @@ static func material(regioes: Array[BiomaDados], geo: GeografiaRegiao = null) ->
 
 
 ## Cor de vértice do chão: a de cada região (baixa → alta pela altura, encosta pela inclinação) misturada pelos
-## pesos, com um tom sorteado por vértice (hash fixo, sem aleatoriedade global) e as margens de água e lava.
+## pesos, com um tom sorteado por vértice (hash fixo, sem aleatoriedade global) e as margens de água (a lava foi com
+## as Cinzas para a cena própria delas, GeografiaCinzas).
 static func cor_do_chao(x: float, z: float, h: float, nm: Vector3, w: PackedFloat32Array, regioes: Array[BiomaDados],
 		semente: int) -> Color:
 	var cor := _mistura(h, nm, w, regioes)
@@ -212,8 +213,6 @@ static func cor_do_chao(x: float, z: float, h: float, nm: Vector3, w: PackedFloa
 		cor = cor.lerp(Color(0.45, 0.37, 0.25), trilha * 0.75 * w[0])
 	if r > 141.0:
 		cor = cor.lerp(Color(0.44, 0.46, 0.44), smoothstep(141.0, 148.0, r) * w[2])
-	if MapaTeralume.em_rio_lava(x, z, 2.5) or _perto_lava(x, z, 2.8):
-		cor = cor.lerp(Color(0.1, 0.06, 0.07), 0.7 * w[1])
 	return _tom(cor, semente)
 
 
@@ -243,9 +242,3 @@ static func _tom(cor: Color, semente: int) -> Color:
 	var tom := (float(hash(semente) % 1000) / 1000.0 - 0.5) * 0.08
 	return Color(clampf(cor.r + tom, 0.0, 1.0), clampf(cor.g + tom, 0.0, 1.0), clampf(cor.b + tom * 0.8, 0.0, 1.0))
 
-
-static func _perto_lava(x: float, z: float, folga: float) -> bool:
-	for p: Vector3 in MapaTeralume.LAVA_POCAS:
-		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + folga:
-			return true
-	return false

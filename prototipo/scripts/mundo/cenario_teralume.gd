@@ -170,6 +170,10 @@ const MOITAS: Array[Vector3] = [Vector3(9, -9, 2.8), Vector3(19, -21, 3.0), Vect
 	Vector3(6, -40, 3.0), Vector3(40, 18, 2.8), Vector3(-30, 30, 3.0)]
 
 var _grade: GradeAltura
+## Geografia da cena (a do Terreno irmão): o cenário serve ao mundo único de Teralume e às cenas próprias de cada
+## região (plano de regiões, E2). O que é só de Teralume (marcos, lago, mar, paisagem, capim, trilhas, anel do
+## limite) só entra com a geografia de Teralume; a lava e o limite quadrado vêm da geografia.
+var _geo: GeografiaRegiao
 var _obstaculos: StaticBody3D
 var _finos: StaticBody3D
 ## Pontos (x, z, raio) já ocupados por enfeites com colisão (não deixar dois colados fecharem passagem).
@@ -178,7 +182,8 @@ var _ocupados: Array[Vector3] = []
 
 func _ready() -> void:
 	var terreno := get_node_or_null(^"../Terreno") as TerrenoTeralume
-	_grade = terreno.grade if terreno != null and terreno.grade != null else TerrenoTeralume.carregar_grade()
+	_geo = terreno.geografia if terreno != null and terreno.geografia != null else GeografiaTeralume.new()
+	_grade = terreno.grade if terreno != null and terreno.grade != null else TerrenoTeralume.carregar_grade(_geo)
 	_obstaculos = StaticBody3D.new()
 	_obstaculos.name = "Obstaculos"
 	add_child(_obstaculos)
@@ -186,14 +191,26 @@ func _ready() -> void:
 	_finos.name = "Finos"
 	_finos.add_to_group(Regiao.GRUPO_FINO)
 	add_child(_finos)
-	_montar_marcos()
-	_montar_agua_e_lava()
+	var teralume := _e_teralume()
+	if teralume:
+		_montar_marcos()
+		_montar_agua()
+	else:
+		_montar_marcos_regiao()
+	_montar_lava(_geo.lava())
 	for c: Dictionary in CAMADAS:
 		_montar_camada(c)
-	for p: Dictionary in PAISAGEM:
-		_montar_paisagem(p)
-	_montar_moitas()
-	_montar_limite()
+	if teralume:
+		for p: Dictionary in PAISAGEM:
+			_montar_paisagem(p)
+		_montar_moitas()
+		_montar_limite()
+	else:
+		_montar_limite_quadrado(_geo.meio_util())
+
+
+func _e_teralume() -> bool:
+	return _geo == null or _geo.id() == &"teralume"
 
 
 ## Altura do chão (a mesma da malha).
@@ -290,10 +307,17 @@ func _prop(pai: Node3D, nome: String, forma: String, a: Color, b: Color, c: Colo
 
 # --- Água e lava ------------------------------------------------------------------------------------------------
 
-func _montar_agua_e_lava() -> void:
-	var agua := Node3D.new()
-	agua.name = "Liquidos"
-	add_child(agua)
+func _liquidos() -> Node3D:
+	var agua := get_node_or_null(^"Liquidos") as Node3D
+	if agua == null:
+		agua = Node3D.new()
+		agua.name = "Liquidos"
+		add_child(agua)
+	return agua
+
+
+func _montar_agua() -> void:
+	var agua := _liquidos()
 	# Lago do Bosque: água esverdeada, rasa na beira.
 	var l := MapaTeralume.LAGO
 	var r_lago := MapaTeralume.LAGO_RAIO + 2.0
@@ -317,27 +341,38 @@ func _montar_agua_e_lava() -> void:
 		var lado := p.z + 2.5
 		_agua(agua, "Poca%d" % i, nivel, Rect2(p.x - lado, p.y - lado, 2.0 * lado, 2.0 * lado), 0.0,
 				Color(0.24, 0.64, 0.7), Color(0.04, 0.2, 0.36) if i == 0 else Color(0.1, 0.38, 0.52), 1.8)
-	# Rio e poças de lava das Encostas (não se atravessa: colisão nas margens).
+
+
+## Rio e poças de lava da geografia (não se atravessa: colisão nas margens). `l` vem de GeografiaRegiao.lava().
+func _montar_lava(l: Dictionary) -> void:
+	if l.is_empty():
+		return
+	var agua := _liquidos()
+	var c: Vector2 = l["centro"]
+	var r: float = l["raio"]
+	var lg: float = float(l["largura"]) + 0.8
+	var ang0: float = l["ang0"]
+	var ang1: float = l["ang1"]
+	var nivel: float = l["nivel"]
 	var rio := MeshInstance3D.new()
 	rio.name = "RioLava"
-	var r := MapaTeralume.LAVA_RIO_RAIO
-	var lg := MapaTeralume.LAVA_RIO_LARGURA + 0.8
-	rio.mesh = _malha_setor(r - lg, r + lg, MapaTeralume.LAVA_RIO_INICIO - 3.0, MapaTeralume.LAVA_RIO_FIM + 3.0, 40, 2)
-	rio.position.y = MapaTeralume.nivel_lava_rio()
+	rio.mesh = _malha_setor(r - lg, r + lg, ang0 - 3.0, ang1 + 3.0, 40, 2)
+	rio.position = Vector3(c.x, nivel, c.y)
 	rio.material_override = FormasCenario.material_liquido("lava", 0.0, Color(0.44, 0.31, 0.44))
 	rio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	agua.add_child(rio)
 	var passos := 18
 	for k: int in passos + 1:
-		var ang := deg_to_rad(lerpf(MapaTeralume.LAVA_RIO_INICIO - 1.5, MapaTeralume.LAVA_RIO_FIM + 1.5, float(k) / passos))
-		var centro := Vector3(cos(ang) * r, 0, sin(ang) * r)
-		var trecho := deg_to_rad(MapaTeralume.LAVA_RIO_FIM - MapaTeralume.LAVA_RIO_INICIO + 3.0) * r / passos * 1.3
-		_caixa_col(_obstaculos, centro + Vector3(0, MapaTeralume.nivel_lava_rio(), 0), Vector3(2.0 * lg, 8.0, trecho), -ang)
-	for i: int in MapaTeralume.LAVA_POCAS.size():
-		var p: Vector3 = MapaTeralume.LAVA_POCAS[i]
-		var nivel := _menor_altura_em_volta(p.x, p.y, p.z + 1.6) - 0.35
-		_liquido(agua, "PocaLava%d" % i, "lava", Vector3(p.x, nivel, p.y), p.z + 2.0)
-		_cilindro(_obstaculos, Vector3(p.x, nivel - 0.5, p.y), p.z + 0.6, 6.0)
+		var ang := deg_to_rad(lerpf(ang0 - 1.5, ang1 + 1.5, float(k) / passos))
+		var centro := Vector3(c.x + cos(ang) * r, 0, c.y + sin(ang) * r)
+		var trecho := deg_to_rad(ang1 - ang0 + 3.0) * r / passos * 1.3
+		_caixa_col(_obstaculos, centro + Vector3(0, nivel, 0), Vector3(2.0 * lg, 8.0, trecho), -ang)
+	var pocas: Array = l["pocas"]
+	for i: int in pocas.size():
+		var p: Vector3 = pocas[i]
+		var nivel_poca := _menor_altura_em_volta(p.x, p.y, p.z + 1.6) - 0.35
+		_liquido(agua, "PocaLava%d" % i, "lava", Vector3(p.x, nivel_poca, p.y), p.z + 2.0)
+		_cilindro(_obstaculos, Vector3(p.x, nivel_poca - 0.5, p.y), p.z + 0.6, 6.0)
 		_ocupados.append(Vector3(p.x, p.y, p.z + 2.0))
 
 
@@ -494,9 +529,13 @@ func _menor_altura_em_volta(x: float, z: float, raio: float) -> float:
 func _montar_camada(c: Dictionary) -> void:
 	var regiao: StringName = c["regiao"]
 	var ir := MapaTeralume.indice(regiao)
+	var canion: StringName = c.get("canion", &"")
+	# Camada de outra região, ou presa ao cânion da Colmeia, numa cena que não é Teralume: nada a montar.
+	if not _e_teralume() and (canion != &"" or _geo.pesos(0.0, 0.0)[ir] <= 0.0):
+		return
 	var g := RandomNumberGenerator.new()
 	g.seed = int(c.get("semente", 1)) * 7919 + 13
-	var n: int = c["n"]
+	var n: int = int(round(int(c["n"]) * _geo.densidade()))
 	var faixa_r: Array = c.get("r", [0.0, 170.0])
 	var esc: Array = c.get("escala", [1.0, 1.0])
 	var alto: Array = c.get("alto", [1.0, 1.0])
@@ -509,7 +548,6 @@ func _montar_camada(c: Dictionary) -> void:
 	var incl: float = c.get("inclinacao", 0.0)
 	var afundar: float = c.get("afundar", 0.0)
 	var tombo: float = deg_to_rad(float(c.get("tombo", 0.0)))
-	var canion: StringName = c.get("canion", &"")
 	var por_pedaco: Dictionary = {}
 	var postos := 0
 	for tentativa: int in n * 14:
@@ -525,7 +563,7 @@ func _montar_camada(c: Dictionary) -> void:
 		var tom := 1.0 - g.randf() * 0.14
 		var inclina := Vector2(g.randf_range(-1, 1), g.randf_range(-1, 1)) * tombo
 		var subir := g.randf_range(y_extra[0], y_extra[1])
-		if MapaTeralume.pesos(x, z)[ir] < peso_min:
+		if _geo.pesos(x, z)[ir] < peso_min:
 			continue
 		if not _livre(x, z, raio_col * escala, c):
 			continue
@@ -584,18 +622,22 @@ func _montar_camada(c: Dictionary) -> void:
 
 ## O ponto (x, z) aceita um enfeite com colisão de raio `raio`?
 func _livre(x: float, z: float, raio: float, c: Dictionary) -> bool:
-	if MapaTeralume.em_liquido(x, z, 1.0):
+	if _geo.em_liquido(x, z, 1.0):
 		return false
-	for id: StringName in MapaTeralume.NOS:
-		var no: Vector3 = MapaTeralume.NOS[id]
-		if Vector2(x, z).distance_to(Vector2(no.x, no.z)) < FOLGA_NO + raio:
-			return false
-	if bool(c.get("trilha", false)) and _na_trilha(x, z, raio + 1.0):
+	# Os Nós (portais) da cena: os irmãos em ../Nos.
+	var nos := get_node_or_null(^"../Nos")
+	if nos != null:
+		for no: Node in nos.get_children():
+			var p := (no as Node3D).position
+			if Vector2(x, z).distance_to(Vector2(p.x, p.z)) < FOLGA_NO + raio:
+				return false
+	var teralume := _e_teralume()
+	if teralume and bool(c.get("trilha", false)) and _na_trilha(x, z, raio + 1.0):
 		return false
-	# Grota Velha (TravessiaTeralume): nada nos paredões e nas bocas; dentro, só enfeites sem colisão.
-	if TravessiaTeralume.ocupa(x, z, raio):
+	# Áreas reservadas da geografia (Grota Velha e segredos em Teralume; fenda, Portal e passagem nas Cinzas).
+	if _geo.ocupado(x, z, raio):
 		return false
-	if bool(c.get("vista", false)) and na_vista(x, z):
+	if teralume and bool(c.get("vista", false)) and na_vista(x, z):
 		return false
 	if raio > 0.0:
 		for o: Vector3 in _ocupados:
@@ -625,11 +667,13 @@ static func _na_trilha(x: float, z: float, folga: float) -> bool:
 static func distancia_trilha(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	var menor := INF
+	var alvos: Array[Vector2] = [MapaTeralume.PASSAGEM_CINZAS]
 	for id: StringName in MapaTeralume.NOS:
 		if id == &"central":
 			continue
 		var no: Vector3 = MapaTeralume.NOS[id]
-		var b := Vector2(no.x, no.z)
+		alvos.append(Vector2(no.x, no.z))
+	for b: Vector2 in alvos:
 		var t := clampf(p.dot(b) / b.length_squared(), 0.0, 1.0)
 		menor = minf(menor, p.distance_to(b * t))
 	return menor
@@ -734,3 +778,32 @@ func _sombra(regiao: StringName) -> Color:
 
 func _sombra_em(x: float, z: float) -> Color:
 	return _sombra(MapaTeralume.regiao_em(x, z)["id"])
+
+
+## Marcos de uma cena de região: o vulcão das Encostas atrás da serra do Norte (visto de toda a região das Cinzas).
+func _montar_marcos_regiao() -> void:
+	if _geo.id() != &"cinzas":
+		return
+	var marcos := Node3D.new()
+	marcos.name = "Marcos"
+	add_child(marcos)
+	var vulcao := _prop(marcos, "Vulcao", "vulcao", Color(0.15, 0.09, 0.1), Color(0.27, 0.15, 0.13), Color(1, 0.42, 0.1),
+			Vector3(18, -8, -235), 1.9, 0.4, 1.4, false, 0.4, true)
+	vulcao.scale = Vector3(1.9, 2.3, 1.9)
+	var fumaca := _prop(marcos, "FumacaVulcao", "nuvem", Color(0.3, 0.2, 0.2), Color(0.55, 0.3, 0.22), Color(0, 0, 0),
+			Vector3(22, 112, -235), 4.0, 0.2, 0.0, true, 0.45)
+	fumaca.scale = Vector3(4.0, 2.6, 4.0)
+
+
+## Limite quadrado de uma cena de região: paredes de colisão logo atrás da área jogável (a serra segura a vista).
+func _montar_limite_quadrado(meio: float) -> void:
+	if meio <= 0.0:
+		return
+	var limite := StaticBody3D.new()
+	limite.name = "Limite"
+	add_child(limite)
+	var d := meio + 8.0
+	for k: int in 4:
+		var giro := PI * 0.5 * k
+		var centro := Vector3(sin(giro) * d, 20.0, cos(giro) * d)
+		_caixa_col(limite, centro, Vector3(2.0 * d + 4.0, 80.0, 2.0), giro)

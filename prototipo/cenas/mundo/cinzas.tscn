@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/mundo_teralume.gd" id="sc_mundo"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/explorador.tscn" id="cn_explorador"]
+[ext_resource type="PackedScene" path="res://cenas/camera_orbita.tscn" id="cn_camera"]
+[ext_resource type="PackedScene" path="res://cenas/ui/reticulo.tscn" id="cn_reticulo"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/criatura.tscn" id="cn_criatura"]
+[ext_resource type="Script" path="res://scripts/mundo/agendador_ia.gd" id="sc_agendador"]
+[ext_resource type="PackedScene" path="res://cenas/ui/barra_scan.tscn" id="cn_barra"]
+[ext_resource type="Script" path="res://scripts/ui/hud_exploracao.gd" id="sc_hud"]
+[ext_resource type="Script" path="res://scripts/ui/guia_objetivos.gd" id="sc_guia"]
+[ext_resource type="Script" path="res://scripts/mundo/terreno_teralume.gd" id="sc_terreno"]
+[ext_resource type="Script" path="res://scripts/mundo/cenario_teralume.gd" id="sc_cenario"]
+[ext_resource type="Script" path="res://scripts/mundo/clima_teralume.gd" id="sc_clima"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/no_teralume.tscn" id="cn_no"]
+[ext_resource type="Script" path="res://scripts/mundo/travessia_teralume.gd" id="sc_travessia"]
+[ext_resource type="Script" path="res://scripts/mundo/ecos.gd" id="sc_ecos"]
+[ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="sc_passagem"]
+[ext_resource type="Resource" path="res://dados/regioes/cinzas_aparicoes.tres" id="tb_aparicoes"]
+[ext_resource type="Resource" path="res://dados/monstros/braseonte.tres" id="mo_braseonte"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ceu_material"]
+sky_top_color = Color(0.2, 0.46, 0.72, 1)
+sky_horizon_color = Color(0.78, 0.9, 0.82, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.12, 0.18, 0.11, 1)
+ground_horizon_color = Color(0.78, 0.9, 0.82, 1)
+sun_angle_max = 18.0
+
+[sub_resource type="Sky" id="ceu"]
+sky_material = SubResource("ceu_material")
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("ceu")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.78, 0.68, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.03
+fog_enabled = true
+fog_light_color = Color(0.72, 0.87, 0.78, 1)
+fog_density = 0.0026
+fog_sky_affect = 0.2
+fog_height = 1.5
+fog_height_density = 0.12
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 9
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navegacao_fonte"
+agent_radius = 0.75
+agent_max_climb = 0.5
+agent_max_slope = 38.0
+region_min_size = 8.0
+
+[node name="Cinzas" type="Node3D"]
+script = ExtResource("sc_mundo")
+id_regiao = &"cinzas"
+aparicoes = ExtResource("tb_aparicoes")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5736, 0.6275, -0.5265, 0, 0.6428, 0.766, 0.8192, -0.4394, 0.3687, 0, 30, 0)
+light_color = Color(1, 0.95, 0.8, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Cenario" type="Node3D" parent="." groups=["navegacao_fonte"]]
+
+[node name="Terreno" type="StaticBody3D" parent="Cenario"]
+script = ExtResource("sc_terreno")
+id_geografia = &"cinzas"
+
+[node name="Enfeites" type="Node3D" parent="Cenario"]
+script = ExtResource("sc_cenario")
+
+[node name="Nos" type="Node3D" parent="Cenario"]
+
+[node name="cinzas" parent="Cenario/Nos" instance=ExtResource("cn_no")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, 86)
+id_no = &"cinzas"
+nome = "Portal das Cinzas"
+
+[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]
+script = ExtResource("sc_travessia")
+modo = &"cinzas"
+
+[node name="Passagens" type="Node3D" parent="."]
+
+[node name="sul_bosque" type="Area3D" parent="Passagens"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 112)
+script = ExtResource("sc_passagem")
+id_passagem = &"sul_bosque"
+destino = &"teralume"
+chegada_no_destino = &"norte_cinzas"
+nome_destino = "o Bosque Sussurrante"
+
+[node name="Aparicoes" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -40)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
+
+[node name="P2" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 0, 30)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 10)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -8)
+
+[node name="P3" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 70)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
+
+[node name="P4" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -40)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8)
+
+[node name="P5" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 20)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -8)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 8)
+
+[node name="P6" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -30)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 10)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -10)
+
+[node name="P7" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, 0, -20)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 10)
+
+[node name="P8" type="Marker3D" parent="Aparicoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -75)
+
+[node name="R1" type="Marker3D" parent="Aparicoes/P8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 7)
+
+[node name="R2" type="Marker3D" parent="Aparicoes/P8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -9)
+
+[node name="Navegacao" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+navigation_layers = 3
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="PontosInteresse" type="Node3D" parent="."]
+
+[node name="Cinzas_Braseonte_Ancio" type="Node3D" parent="PontosInteresse"]
+
+[node name="P1" type="Marker3D" parent="PontosInteresse/Cinzas_Braseonte_Ancio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -104)
+
+[node name="P2" type="Marker3D" parent="PontosInteresse/Cinzas_Braseonte_Ancio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -101)
+
+[node name="P3" type="Marker3D" parent="PontosInteresse/Cinzas_Braseonte_Ancio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -106)
+
+[node name="AgendadorIA" type="Node" parent="."]
+script = ExtResource("sc_agendador")
+
+[node name="Criaturas" type="Node3D" parent="."]
+
+[node name="Cinzas_Braseonte_Ancio" parent="Criaturas" instance=ExtResource("cn_criatura")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -104)
+especie = ExtResource("mo_braseonte")
+ancia = true
+
+[node name="Clima" type="Node3D" parent="."]
+script = ExtResource("sc_clima")
+
+[node name="Explorador" parent="." instance=ExtResource("cn_explorador")]
+
+[node name="Ecos" type="Node" parent="Explorador"]
+script = ExtResource("sc_ecos")
+
+[node name="Camera" parent="." instance=ExtResource("cn_camera")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Reticulo" parent="HUD" instance=ExtResource("cn_reticulo")]
+
+[node name="HudExploracao" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("sc_hud")
+
+[node name="BarraScan" parent="HUD" instance=ExtResource("cn_barra")]
+
+[node name="GuiaObjetivos" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("sc_guia")
+cena = &"regiao"
+
+[node name="Aviso" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -150.0
+offset_right = 400.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1

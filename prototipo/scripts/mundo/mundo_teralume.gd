@@ -37,6 +37,10 @@ const PESO_ANUNCIO := 0.62
 @export var assar_ao_carregar := true
 ## Abaixo do chão por mais disto (m), o Explorador volta ao último Nó (rede de segurança).
 @export var queda_maxima := 6.0
+## Tabela de aparições da cena (ia-de-criatura.md, regra 2a; plano de regiões, E2). Com ela, cada Marker3D em
+## "Aparicoes" sorteia a espécie pelo período e clima de agora; os filhos de cada marcador são os pontos de rotina.
+## Sem tabela, valem só as criaturas fixas da cena (como no mundo único de Teralume).
+@export var aparicoes: TabelaAparicoes
 
 ## Nós do mundo por id (central, cinzas, mares, rocha, dunas).
 var nos: Dictionary = {}
@@ -64,6 +68,8 @@ func _ready() -> void:
 		var n := no as NoTeralume
 		if n != null:
 			nos[n.id_no] = n
+	clima.geografia = terreno.geografia
+	_povoar_aparicoes()
 	_assentar_no_chao()
 	_montar_chegadas()
 	super._ready()
@@ -148,25 +154,7 @@ func descansar() -> void:
 ## Superfície sob a posição (para os passos do som): &"grama", &"pedra", &"areia" ou &"agua". Água rasa do lago, das
 ## poças e da Costa é &"agua"; fora d'água vale a região de maior peso no ponto (o recife e o cânion são pedra).
 func superficie_em(posicao: Vector3) -> StringName:
-	var x := posicao.x
-	var z := posicao.z
-	var h := altura_chao(x, z)
-	if Vector2(x, z).distance_to(MapaTeralume.LAGO) < MapaTeralume.LAGO_RAIO and h < MapaTeralume.LAGO_NIVEL - 0.05:
-		return AGUA
-	for p: Vector4 in MapaTeralume.POCAS:
-		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + 0.4:
-			return AGUA
-	var w := MapaTeralume.pesos(x, z)
-	if w[2] > 0.3 and h < MapaTeralume.MAR_NIVEL - 0.05:
-		return AGUA
-	match StringName(MapaTeralume.regiao_em(x, z)["id"]):
-		MapaTeralume.BOSQUE:
-			return GRAMA
-		MapaTeralume.MARES:
-			return PEDRA if Vector2(x, z).length() > 141.0 else AREIA
-		MapaTeralume.DUNAS:
-			return AREIA
-	return PEDRA
+	return terreno.geografia.superficie_em(posicao.x, posicao.z, altura_chao(posicao.x, posicao.z))
 
 
 func _ao_escolher(acao: StringName) -> void:
@@ -225,7 +213,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Volta ao Salão pelo Nó ao alcance (ou o central) e grava esse Nó como o último usado.
 func voltar_ao_salao() -> void:
-	var id: StringName = no_perto.id_no if no_perto != null else Jogo.NO_INICIAL
+	var id: StringName = no_perto.id_no if no_perto != null else _no_padrao()
 	Jogo.registrar_no(id)
 	Fluxo.ir_para_salao()
 
@@ -234,9 +222,16 @@ func voltar_ao_salao() -> void:
 func configurar(ctx: Dictionary) -> void:
 	super.configurar(ctx)
 	var no := StringName(ctx.get("no", SPAWN_PADRAO))
-	_ultimo_no_usado = no if nos.has(no) else Jogo.NO_INICIAL
+	_ultimo_no_usado = no if nos.has(no) else _no_padrao()
 	clima.ajustar_agora()
 	_atualizar_regiao(true)
+
+
+## Nó de volta quando o contexto não traz um Nó desta cena (chegada por passagem): o central ou o único da cena.
+func _no_padrao() -> StringName:
+	if nos.has(Jogo.NO_INICIAL) or nos.is_empty():
+		return Jogo.NO_INICIAL
+	return nos.keys()[0]
 
 
 ## Altura do chão no ponto (a mesma da malha e da colisão).
@@ -253,13 +248,13 @@ func _relogio_das_criaturas() -> Object:
 
 ## A criatura usa o clima da região onde nasceu.
 func _regiao_clima_de(c: Criatura) -> StringName:
-	return MapaTeralume.regiao_em(c.global_position.x, c.global_position.z)["id"]
+	return terreno.geografia.regiao_em(c.global_position.x, c.global_position.z)["id"]
 
 
 ## Região onde o Explorador está (a de maior peso no ponto).
 func regiao_do_explorador() -> StringName:
 	var p := explorador.global_position
-	return MapaTeralume.regiao_em(p.x, p.z)["id"]
+	return terreno.geografia.regiao_em(p.x, p.z)["id"]
 
 
 ## Carrega a navegação pré-assada (camadas chão + voo). Sem o recurso salvo, assa agora (lento; com aviso).
@@ -281,6 +276,47 @@ func _assar_navegacao() -> void:
 	super._assar_navegacao()
 
 
+## Cria as criaturas sorteadas pela tabela de aparições (antes do Regiao._ready, que as configura). A semente junta
+## a do mundo, a região e a virada de período: dentro de um período a região é sempre igual; no próximo, muda.
+func _povoar_aparicoes() -> void:
+	var raiz := get_node_or_null(^"Aparicoes")
+	if aparicoes == null or raiz == null:
+		return
+	var pontos: Array[StringName] = []
+	for m: Node in raiz.get_children():
+		if m is Marker3D:
+			pontos.append(StringName(m.name))
+	var periodo: StringName = relogio.periodo() if relogio != null else RegrasTempo.DIA
+	var reg := terreno.geografia.regiao_em(0.0, 0.0)["id"] as StringName
+	var clima_agora: StringName = relogio.clima(reg) if relogio != null else RegrasTempo.LIMPO
+	var semente := hash("%d:%s:%d" % [Jogo.estado.semente_mundo if Jogo.estado else 0, id_regiao,
+			Jogo.estado.viradas if Jogo.estado else 0])
+	var sorteio := aparicoes.sortear(pontos, periodo, clima_agora, semente)
+	var cena := load("res://cenas/mundo/criatura.tscn") as PackedScene
+	for ponto: StringName in sorteio:
+		var especie := Dados.monstro(sorteio[ponto])
+		if especie == null:
+			continue
+		var marcador := raiz.get_node(NodePath(String(ponto))) as Marker3D
+		var nome := "%s_%s" % [String(ponto), String(especie.id)]
+		var c := cena.instantiate() as Criatura
+		c.name = nome
+		c.especie = especie
+		c.position = Vector3(marcador.position.x, 0.0, marcador.position.z)
+		criaturas.add_child(c)
+		var grupo := Node3D.new()
+		grupo.name = nome
+		pontos_interesse.add_child(grupo)
+		var k := 1
+		for filho: Node in [marcador] + marcador.get_children():
+			if filho is Marker3D:
+				var mk := Marker3D.new()
+				mk.name = "P%d" % k
+				grupo.add_child(mk)
+				mk.global_position = (filho as Marker3D).global_position
+				k += 1
+
+
 ## Põe criaturas, pontos de interesse e Nós na altura do chão (a cena guarda só x e z). As voadoras ficam na
 ## altura de voo.
 func _assentar_no_chao() -> void:
@@ -299,11 +335,14 @@ func _assentar_no_chao() -> void:
 	for id: StringName in nos:
 		var n: NoTeralume = nos[id]
 		n.global_position.y = altura_chao(n.global_position.x, n.global_position.z) - 0.05
+	for p: Node in find_children("*", "Passagem", true, false):
+		var ps := p as Passagem
+		ps.global_position.y = altura_chao(ps.global_position.x, ps.global_position.z) - 0.5
 
 
 ## Chão em (x, z), ou o topo de uma estrutura dos segredos que fica sobre ele (a ilhota).
 func _chao_ou_estrutura(x: float, z: float) -> float:
-	var topo := SegredosTeralume.topo_estrutura(x, z, altura_chao)
+	var topo := terreno.geografia.topo_estrutura(x, z, altura_chao)
 	return altura_chao(x, z) if is_nan(topo) else topo
 
 
@@ -314,7 +353,8 @@ func _montar_chegadas() -> void:
 		var t := n.transformacao_chegada()
 		t.origin.y = altura_chao(t.origin.x, t.origin.z) + 0.05
 		_marcador(String(id), t)
-		if id == Jogo.NO_INICIAL:
+		# Spawn padrão: a chegada do Nó central (Teralume) ou, numa cena de região sem ele, a do Nó dela.
+		if id == Jogo.NO_INICIAL or (not nos.has(Jogo.NO_INICIAL) and spawns.get_node_or_null(NodePath(String(SPAWN_PADRAO))) == null):
 			_marcador(String(SPAWN_PADRAO), t)
 
 
@@ -337,7 +377,7 @@ func _conferir_queda() -> void:
 ## Anuncia no HUD a região nova quando ela passa a dominar o ponto do Explorador.
 func _atualizar_regiao(forcar: bool) -> void:
 	var p := explorador.global_position
-	var info := MapaTeralume.regiao_em(p.x, p.z)
+	var info := terreno.geografia.regiao_em(p.x, p.z)
 	var id: StringName = info["id"]
 	if id == regiao_atual and not forcar:
 		return

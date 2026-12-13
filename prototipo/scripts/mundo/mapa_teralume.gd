@@ -42,13 +42,15 @@ const MAR_ANGULO_FIM := 158.0
 ## Poças de maré da Costa: (x, z, raio, profundidade). A primeira é a poça funda do Abissarca.
 const POCAS: Array[Vector4] = [Vector4(30.0, 104.0, 7.5, 2.4), Vector4(-22.0, 96.0, 4.0, 1.1),
 	Vector4(-44.0, 112.0, 3.5, 1.0), Vector4(8.0, 90.0, 3.2, 0.9), Vector4(52.0, 96.0, 3.0, 0.9)]
-## Rio de lava das Encostas: raio do arco, meia largura e ângulos (graus) de início e fim.
-const LAVA_RIO_RAIO := 128.0
-const LAVA_RIO_LARGURA := 2.6
-const LAVA_RIO_INICIO := -122.0
-const LAVA_RIO_FIM := -98.0
-## Poças de lava das Encostas: (x, z, raio).
-const LAVA_POCAS: Array[Vector3] = [Vector3(-36.0, -104.0, 5.5), Vector3(42.0, -138.0, 6.0)]
+## Setor das Encostas de Cinza (Norte): desde o plano de regiões (E2, 2026-12-13) as Cinzas têm cena própria
+## (GeografiaCinzas); aqui o setor é uma serra íngreme com um desfiladeiro no meio, onde fica a passagem.
+## Raio onde a serra começa a subir, quanto sobe por metro e o fim do desfiladeiro.
+const SERRA_INICIO := 58.0
+const SERRA_SUBIDA := 1.4
+const DESFILADEIRO_LARGURA := 6.0
+const DESFILADEIRO_FIM := 90.0
+## Passagem para as Cinzas, no fundo do desfiladeiro (x, z).
+const PASSAGEM_CINZAS := Vector2(0.0, -80.0)
 ## Cânion da Colmeia: começa em CANION_INICIO (x), termina em CANION_FIM; meia largura do fundo.
 const CANION_INICIO := -82.0
 const CANION_FIM := -154.0
@@ -57,7 +59,6 @@ const CANION_LARGURA := 6.5
 ## Ponto de cada Nó (x, z) e para onde o portal olha (graus de yaw).
 const NOS := {
 	&"central": Vector3(0.0, 0.0, 9.0),
-	&"cinzas": Vector3(6.0, 0.0, -96.0),
 	&"mares": Vector3(-8.0, 0.0, 100.0),
 	&"rocha": Vector3(-90.0, 0.0, 21.0),
 	&"dunas": Vector3(100.0, 0.0, -6.0),
@@ -133,11 +134,6 @@ static func normal(x: float, z: float, e := 0.75) -> Vector3:
 	return Vector3(altura(x - e, z) - altura(x + e, z), 2.0 * e, altura(x, z - e) - altura(x, z + e)).normalized()
 
 
-## Nível do lava do rio das Encostas (o canal fica no patamar do raio LAVA_RIO_RAIO).
-static func nivel_lava_rio() -> float:
-	return _degraus(LAVA_RIO_RAIO, 58.0, 16.0, 2.4, 0.62) - 0.7
-
-
 ## Distância (m) do ponto ao eixo do cânion da Colmeia (INF fora do trecho do cânion).
 static func distancia_canion(x: float, z: float) -> float:
 	if x > CANION_INICIO + 6.0 or x < CANION_FIM - 6.0:
@@ -150,26 +146,14 @@ static func eixo_canion(x: float) -> float:
 	return 7.0 * sin((x - CANION_INICIO) / 21.0)
 
 
-## true se o ponto está dentro de um líquido (lago, poça, mar, lava): o cenário não planta nada aí.
+## true se o ponto está dentro de um líquido (lago, poça, mar): o cenário não planta nada aí.
 static func em_liquido(x: float, z: float, folga := 0.0) -> bool:
 	if Vector2(x, z).distance_to(LAGO) < LAGO_RAIO * 0.62 + folga:
 		return true
 	for p: Vector4 in POCAS:
 		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + folga:
 			return true
-	for p: Vector3 in LAVA_POCAS:
-		if Vector2(x, z).distance_to(Vector2(p.x, p.y)) < p.z + 1.0 + folga:
-			return true
-	if em_rio_lava(x, z, folga + 1.0):
-		return true
 	return altura(x, z) < MAR_NIVEL + 0.15 and pesos(x, z)[2] > 0.3
-
-
-## true dentro do rio de lava (com folga nas margens).
-static func em_rio_lava(x: float, z: float, folga := 0.0) -> bool:
-	var r := sqrt(x * x + z * z)
-	var ang := rad_to_deg(atan2(z, x))
-	return absf(r - LAVA_RIO_RAIO) < LAVA_RIO_LARGURA + folga and ang > LAVA_RIO_INICIO - 1.0 and ang < LAVA_RIO_FIM + 1.0
 
 
 # --- Relevo de cada região ------------------------------------------------------------------------
@@ -182,21 +166,16 @@ static func _h_bosque(x: float, z: float, r: float) -> float:
 	return lerpf(h, -1.55, bacia)
 
 
+## Serra do setor Norte com o desfiladeiro que leva à passagem para as Cinzas (cena própria desde a E2): a encosta
+## sobe SERRA_SUBIDA m por metro a partir de SERRA_INICIO (íngreme demais para andar ou pular por cima); o
+## desfiladeiro, de chão baixo, corta a serra no eixo Norte até DESFILADEIRO_FIM.
 static func _h_cinzas(x: float, z: float, r: float) -> float:
-	var h := _degraus(_r_ondulado(x, z, r), 58.0, 16.0, 2.4, 0.62)
-	var rugas := _ruido(&"basalto", 2, 1.0 / 16.0, 2).get_noise_2d(x, z) * 0.55
-	# Rio de lava: canal raso ao longo do arco (sem rugas dentro dele).
-	var ang := rad_to_deg(atan2(z, x))
-	var no_arco := smoothstep(LAVA_RIO_INICIO - 4.0, LAVA_RIO_INICIO + 1.0, ang) \
-			* (1.0 - smoothstep(LAVA_RIO_FIM - 1.0, LAVA_RIO_FIM + 4.0, ang))
-	var canal := (1.0 - smoothstep(LAVA_RIO_LARGURA, LAVA_RIO_LARGURA + 2.2, absf(r - LAVA_RIO_RAIO))) * no_arco
-	h = lerpf(h + rugas, nivel_lava_rio() - 0.8, canal)
-	for p: Vector3 in LAVA_POCAS:
-		var d := Vector2(x, z).distance_to(Vector2(p.x, p.y))
-		h -= 1.4 * (1.0 - smoothstep(p.z - 0.5, p.z + 1.8, d))
-	var borda := smoothstep(RAIO_UTIL - 2.0, RAIO_UTIL + 24.0, r)
-	h += borda * (24.0 + _ruido(&"serra", 3, 1.0 / 30.0, 3).get_noise_2d(x, z) * 9.0)
-	return h
+	var subida := maxf(0.0, r - SERRA_INICIO) * SERRA_SUBIDA
+	var serra := minf(subida, 46.0) + _ruido(&"serra", 3, 1.0 / 30.0, 3).get_noise_2d(x, z) * 4.0 * smoothstep(0.0, 8.0, subida)
+	var h := 0.4 + serra
+	var vale := (1.0 - smoothstep(DESFILADEIRO_LARGURA, DESFILADEIRO_LARGURA + 4.0, absf(x))) \
+			* (1.0 - smoothstep(DESFILADEIRO_FIM - 6.0, DESFILADEIRO_FIM, r)) * (1.0 if z < 0.0 else 0.0)
+	return lerpf(h, 0.4 + _ruido(&"basalto", 2, 1.0 / 16.0, 2).get_noise_2d(x, z) * 0.3, vale)
 
 
 static func _h_mares(x: float, z: float, r: float) -> float:

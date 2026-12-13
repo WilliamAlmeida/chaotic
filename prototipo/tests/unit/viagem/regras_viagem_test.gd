@@ -19,8 +19,8 @@ func test_scan_nas_dunas_vindo_das_cinzas_abre_o_mapa_com_as_tres() -> void:
 	assert_bool(RegrasViagem.precisa_mapa(liberados, &"cinzas")).is_true()
 
 
-func test_cada_regiao_chega_no_no_dela_em_teralume() -> void:
-	assert_array(RegrasViagem.chegada(&"cinzas")).contains_exactly([&"teralume", &"cinzas"])
+func test_cada_regiao_chega_no_portal_dela() -> void:
+	assert_array(RegrasViagem.chegada(&"cinzas")).contains_exactly([&"cinzas", &"cinzas"])
 	assert_array(RegrasViagem.chegada(&"bosque")).contains_exactly([&"teralume", &"central"])
 	assert_str(String(RegrasViagem.regiao_do_no(&"central"))).is_equal("bosque")
 

@@ -27,7 +27,10 @@ const VAO := preload("res://dados/bloqueios/vao.tres")
 const POCO := preload("res://dados/bloqueios/poco_seco.tres")
 
 const ID_ILHOTA: StringName = &"teralume:ilhota_mares"
-const ID_FENDA: StringName = &"teralume:fenda_fumaca"
+## A fenda saiu de Teralume para a cena própria das Encostas de Cinza (plano de regiões, E2): o id mudou com ela.
+const ID_FENDA: StringName = &"cinzas:fenda_fumaca"
+## Id antigo da fenda (saves de antes de 2026-12-13; Jogo._sanear troca pelo novo).
+const ID_FENDA_ANTIGO: StringName = &"teralume:fenda_fumaca"
 const ID_RUINA: StringName = &"teralume:ruina_dunas"
 const ID_VAO: StringName = &"teralume:vao_andaime"
 const ID_POCO: StringName = &"teralume:poco_andaime"
@@ -68,6 +71,8 @@ const COR_METAL := Color(0.45, 0.5, 0.56)
 
 var _t: TravessiaTeralume
 var _g := RandomNumberGenerator.new()
+## Entrada da fenda nesta cena (a constante FENDA é a posição antiga, em Teralume; a cena das Cinzas passa a dela).
+var _fenda_em := FENDA
 
 
 func _init(t: TravessiaTeralume) -> void:
@@ -79,7 +84,6 @@ func _init(t: TravessiaTeralume) -> void:
 static func areas() -> Array[Vector3]:
 	return [
 		Vector3(ILHOTA.x, (ILHOTA.y + PIER.y) * 0.5, 12.0),
-		Vector3(FENDA.x, FENDA.y - FENDA_COMPRIMENTO * 0.5 - CAMARA_LADO * 0.5, 17.0),
 		Vector3(RUINA.x + COMODO, RUINA.y + COMODO * 0.5, 13.0),
 		Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0),
 	]
@@ -100,11 +104,11 @@ static func topo_estrutura(x: float, z: float, altura: Callable) -> float:
 	return NAN
 
 
-## Monta tudo. Devolve os pontos-chave por nome (para testes e capturas).
+## Monta os segredos de Teralume. Devolve os pontos-chave por nome (para testes e capturas). A fenda da fumaça foi
+## para a cena das Cinzas (montar_fenda).
 func montar() -> Dictionary:
 	var r := {}
 	r.merge(_ilhota())
-	r.merge(_fenda())
 	r.merge(_ruina())
 	r.merge(_andaime())
 	return r
@@ -305,18 +309,25 @@ func _ilhota() -> Dictionary:
 
 # --- Encostas: Fenda da Fumaça -----------------------------------------------------------------------------------
 
+## Monta só a fenda da fumaça, com a entrada em `em` (cena das Encostas de Cinza).
+func montar_fenda(em: Vector2) -> Dictionary:
+	_fenda_em = em
+	return _fenda()
+
+
 func _fenda() -> Dictionary:
+	var fenda := _fenda_em
 	var meia := FENDA_LARGURA * 0.5
-	var chao := _t.altura(FENDA.x, FENDA.y)
-	var fim_z := FENDA.y - FENDA_COMPRIMENTO
+	var chao := _t.altura(fenda.x, fenda.y)
+	var fim_z := fenda.y - FENDA_COMPRIMENTO
 	var g := RandomNumberGenerator.new()
 	g.seed = 7171
 	# Paredões do corredor (Oeste e Leste), em blocos irregulares de basalto.
 	for lado: float in [-1.0, 1.0]:
 		var k := 0
-		var z := FENDA.y
+		var z := fenda.y
 		while z > fim_z:
-			var c := Vector2(FENDA.x + lado * (meia + 1.0), z - 1.25)
+			var c := Vector2(fenda.x + lado * (meia + 1.0), z - 1.25)
 			var base := _t.altura(c.x, c.y) - 1.0
 			_bloco("FendaMuro%d_%d" % [int(lado), k], c, base, _alto_local(c, 2.0) + FENDA_ALTURA + g.randf_range(-0.3, 1.2),
 					Vector2(2.0, 2.6), g.randf_range(-0.08, 0.08), COR_BASALTO)
@@ -326,11 +337,11 @@ func _fenda() -> Dictionary:
 	var cz := fim_z - CAMARA_LADO * 0.5
 	var lado_c := CAMARA_LADO
 	var paredes := [
-		[Vector2(FENDA.x, cz - lado_c * 0.5 - 1.0), Vector2(lado_c + 4.0, 2.0)],
-		[Vector2(FENDA.x - lado_c * 0.5 - 1.0, cz), Vector2(2.0, lado_c + 2.0)],
-		[Vector2(FENDA.x + lado_c * 0.5 + 1.0, cz), Vector2(2.0, lado_c + 2.0)],
-		[Vector2(FENDA.x - (lado_c * 0.5 + meia) * 0.5 - 0.5, fim_z + 1.0), Vector2(lado_c * 0.5 - meia + 1.0, 2.0)],
-		[Vector2(FENDA.x + (lado_c * 0.5 + meia) * 0.5 + 0.5, fim_z + 1.0), Vector2(lado_c * 0.5 - meia + 1.0, 2.0)],
+		[Vector2(fenda.x, cz - lado_c * 0.5 - 1.0), Vector2(lado_c + 4.0, 2.0)],
+		[Vector2(fenda.x - lado_c * 0.5 - 1.0, cz), Vector2(2.0, lado_c + 2.0)],
+		[Vector2(fenda.x + lado_c * 0.5 + 1.0, cz), Vector2(2.0, lado_c + 2.0)],
+		[Vector2(fenda.x - (lado_c * 0.5 + meia) * 0.5 - 0.5, fim_z + 1.0), Vector2(lado_c * 0.5 - meia + 1.0, 2.0)],
+		[Vector2(fenda.x + (lado_c * 0.5 + meia) * 0.5 + 0.5, fim_z + 1.0), Vector2(lado_c * 0.5 - meia + 1.0, 2.0)],
 	]
 	var i := 0
 	for p: Array in paredes:
@@ -340,18 +351,18 @@ func _fenda() -> Dictionary:
 				p[1], 0.0, COR_BASALTO)
 		i += 1
 	for k: int in 3:
-		var col := Vector2(FENDA.x + [-3.0, 3.2, -0.4][k], cz + [1.5, -1.2, -3.8][k])
+		var col := Vector2(fenda.x + [-3.0, 3.2, -0.4][k], cz + [1.5, -1.2, -3.8][k])
 		_cilindro("Coluna%d" % k, col, _t.altura(col.x, col.y) - 0.5, chao + 3.2 + k * 0.4, 0.7, COR_BASALTO, 6)
 	# Névoa na entrada do corredor (sólida até soprar; volta em 30 s).
-	var b := _bloqueio("NevoaFenda", ID_FENDA, NEVOA, Vector3(FENDA.x, chao - 0.05, FENDA.y + 0.5), 0.0,
+	var b := _bloqueio("NevoaFenda", ID_FENDA, NEVOA, Vector3(fenda.x, chao - 0.05, fenda.y + 0.5), 0.0,
 			Vector3(FENDA_LARGURA + 0.4, NEVOA_ALTURA, 1.2), true)
 	b.link_a = Vector3(0, 0.1, 2.5)
 	b.link_b = Vector3(0, 0.1, -2.5)
 	# A boca da fenda é o Sul (+Z): a marca fica na frente da névoa, sob a pedra entalada.
 	b.altura_marca = NEVOA_ALTURA - 1.0
 	b.desvio_marca = Vector3(0.0, 0.0, 0.6 + 0.45)
-	_pedra_entalada(Vector2(FENDA.x, FENDA.y + 0.5), chao - 0.05 + NEVOA_ALTURA)
-	return {"fenda": Vector3(FENDA.x, chao, FENDA.y), "camara": Vector3(FENDA.x, _t.altura(FENDA.x, cz), cz)}
+	_pedra_entalada(Vector2(fenda.x, fenda.y + 0.5), chao - 0.05 + NEVOA_ALTURA)
+	return {"fenda": Vector3(fenda.x, chao, fenda.y), "camara": Vector3(fenda.x, _t.altura(fenda.x, cz), cz)}
 
 
 ## Pedra entalada entre os paredões da fenda, de `base` para cima (2,4 m): fecha a boca por cima da névoa, para o salto

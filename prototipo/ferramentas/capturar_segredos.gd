@@ -57,15 +57,8 @@ func _rodar() -> void:
 	await _olhar_de(Vector2(ilhota.x + 9.0, ilhota.z + 22.0), ilhota, -0.25)
 	await _foto("segredo-2-ilhota.png")
 
-	# 3) Encostas: a entrada da fenda com a névoa; depois aberta, a câmara com o Braseonte ancião.
-	var fenda: Vector3 = p["fenda"]
-	await _olhar_de(Vector2(fenda.x + 4.0, fenda.z + 12.0), fenda + Vector3.UP * 2.0, -0.18)
-	await _foto("segredo-3-fenda.png")
-	var nevoa := t.get_node(^"NevoaFenda") as Bloqueio
-	print("névoa: ", nevoa.receber_efeito(&"soprar"))
-	await _olhar_de(Vector2(fenda.x, fenda.z - 6.0), p["camara"], -0.15)
-	await _fisica(60)
-	await _foto("segredo-3-camara.png")
+	# 3) A fenda da fumaça foi com as Encostas de Cinza para a cena própria delas (plano de regiões, E2):
+	#    capturar_cinzas.tscn grava cinzas-fenda.webp.
 
 	# 4) Dunas: a porta da ruína com o vento; aberta, o marco do Pátio no segundo cômodo.
 	var porta: Vector3 = p["ruina_porta"]

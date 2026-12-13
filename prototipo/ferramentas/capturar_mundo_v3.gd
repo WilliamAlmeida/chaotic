@@ -19,7 +19,7 @@ const MARCOS: Array[Array] = [
 ## Regiões: sufixo e a criatura que entra em cena (o Explorador fica a ~10 m dela, do lado do centro do mapa).
 const REGIOES: Array[Array] = [
 	["bosque", "Bosque_Fumarel", -4.0],
-	["cinzas", "Cinzas_Fumarel2"],
+	# As Cinzas têm cena própria desde o plano de regiões (E2): capturar_cinzas.tscn.
 	["mares", "Mares_Velamar2"],
 	["rocha", "Rocha_Prismolito1", -5.0],
 	["dunas", "Dunas_Miralume1"],
@@ -134,7 +134,7 @@ func _clima() -> void:
 		await _olhar_de(Vector2(0, 3), Vector3(10, 30, -268))
 		await _foto("mundo-v3-clima-01-clareira-%s.png" % p)
 	var climas := [[&"limpo", &"rocha", "Rocha_Craguil1"], [&"chuva", &"mares", "Mares_Velamar2"],
-		[&"nevoa", &"bosque", "Bosque_Fumarel"], [&"vento", &"dunas", "Dunas_Miralume1"], [&"calor", &"cinzas", "Cinzas_Fumarel2"]]
+		[&"nevoa", &"bosque", "Bosque_Fumarel"], [&"vento", &"dunas", "Dunas_Miralume1"]]
 	for k: Array in climas:
 		_momento(&"dia", {k[1]: k[0]})
 		await _ver_criatura(String(k[2]))

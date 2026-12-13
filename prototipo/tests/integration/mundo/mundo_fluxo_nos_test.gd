@@ -70,3 +70,31 @@ func test_saida_do_salao_leva_ao_ultimo_no_e_voltar_grava_o_no_usado(timeout := 
 	await _esperar_ocioso()
 	assert_str(String(Jogo.estado.ultimo_no)).is_equal("rocha")
 	assert_object(Fluxo.cena() as Salao).is_not_null()
+
+
+func test_portal_das_cinzas_e_passagens_levam_e_trazem_entre_as_cenas(timeout := 180000) -> void:
+	# Plano de regiões (E2): o Salão sai pelo Portal das Cinzas na cena própria delas; a passagem do Sul leva ao
+	# desfiladeiro de Teralume e a de lá traz de volta.
+	Jogo.registrar_no(&"cinzas")
+	Fluxo.ir_para_salao()
+	await _esperar_ocioso()
+	var salao := Fluxo.cena() as Salao
+	salao.fechar_camada()
+	salao.interagir(Salao.ESTACAO_SAIDA)
+	await _esperar_ocioso()
+	var cinzas := Fluxo.cena() as MundoTeralume
+	assert_str(String(cinzas.id_regiao)).is_equal("cinzas")
+	var chegada := (cinzas.spawns.get_node(^"cinzas") as Marker3D).global_position
+	assert_float(cinzas.explorador.global_position.distance_to(chegada)).is_less(1.0)
+	# Passagem do Sul -> Teralume, no desfiladeiro.
+	cinzas.passagem_por_id(&"sul_bosque").atravessar()
+	await _esperar_ocioso()
+	var teralume := Fluxo.cena() as MundoTeralume
+	assert_str(String(teralume.id_regiao)).is_equal("teralume")
+	var norte := teralume.passagem_por_id(&"norte_cinzas")
+	var e := teralume.explorador.global_position
+	assert_float(Vector2(e.x, e.z).distance_to(Vector2(norte.global_position.x, norte.global_position.z))).is_less(norte.distancia_chegada + 1.0)
+	# E de volta pela passagem do Norte.
+	norte.atravessar()
+	await _esperar_ocioso()
+	assert_str(String((Fluxo.cena() as MundoTeralume).id_regiao)).is_equal("cinzas")

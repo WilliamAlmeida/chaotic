@@ -5,7 +5,8 @@ extends RefCounted
 ## sair do Salão abre o mapa "Para onde?"; com 1, a saída é direta.
 ##
 ## O destino é a região do mundo (bioma: bosque, cinzas, marés, rocha, dunas). Enquanto uma região não tem cena
-## própria, ela fica dentro da cena única de Teralume e se chega pelo Nó dela (CHEGADAS); a E2 move as Cinzas.
+## própria, ela fica dentro da cena única de Teralume e se chega pelo Nó dela (CHEGADAS). As Cinzas já têm cena
+## própria (E2): chega-se no Portal delas.
 
 ## Regiões, na ordem do mapa (a de MapaTeralume.IDS).
 const REGIOES: Array[StringName] = [&"bosque", &"cinzas", &"mares", &"rocha", &"dunas"]
@@ -14,7 +15,7 @@ const INICIAL: StringName = &"bosque"
 ## Onde se chega em cada região: [id da cena em AjustesFluxo.cenas_regiao, id do Nó/Portal de chegada].
 const CHEGADAS := {
 	&"bosque": [&"teralume", &"central"],
-	&"cinzas": [&"teralume", &"cinzas"],
+	&"cinzas": [&"cinzas", &"cinzas"],
 	&"mares": [&"teralume", &"mares"],
 	&"rocha": [&"teralume", &"rocha"],
 	&"dunas": [&"teralume", &"dunas"],

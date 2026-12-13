@@ -46,7 +46,37 @@ Itens originais:
   antigos); ids de bloqueio e anciã com a região certa.
 - Tabela de aparições (recurso + sorteio por período e clima, com testes de regra).
 
-### E2. Piloto: Cinzas em cena própria (~250 m)
+### E2. Piloto: Cinzas em cena própria (~250 m) — feita em 2026-12-13
+
+**Como ficou:**
+- `cenas/mundo/cinzas.tscn` (gerada por `ferramentas/mundo_gerar_cena.py`, junto com Teralume), com
+  `GeografiaCinzas` (250 m; planalto, lava a Leste, campo de cinzas a Oeste, fenda ao Norte, corredor ao Sul) e os
+  pré-gerados `cinzas_grade/terreno_malha/navegacao.res`.
+- `MundoTeralume`, `CenarioTeralume` e `ClimaTeralume` leem a geografia da cena; o mesmo script serve às duas cenas.
+- Criaturas pela tabela `dados/regioes/cinzas_aparicoes.tres` (8 pontos; mín. 2 por período); a anciã fica sempre.
+- Teralume: setor Norte virou serra com desfiladeiro; passagem `norte_cinzas` ↔ `sul_bosque`.
+- Save: `teralume:fenda_fumaca` → `cinzas:fenda_fumaca`; o Salão sai pela região do último Portal (`RegrasViagem`).
+- Testes: `cinzas_cena_test` (8), ida e volta pelo Fluxo em `mundo_fluxo_nos_test`; suítes de Teralume ajustadas.
+- Evidência: `cinzas-chegada/lava/fenda/campo.webp`, `teralume-desfiladeiro.webp` (`ferramentas/capturar_cinzas.tscn`).
+
+**Proposta aprovada (2026-12-13):**
+- Mapa da cena (quadrado de 250 m, área jogável ~200 m, serra na borda):
+  - **Sul**: chegada pela passagem do Bosque e o **Portal da Rede** perto dela.
+  - **Centro**: planalto de basalto em degraus, com fumarolas.
+  - **Leste**: o rio de lava em arco e as poças.
+  - **Oeste**: campo de cinzas, mais aberto.
+  - **Norte**: a fenda da fumaça (segredo) que leva à câmara da **anciã Braseonte**.
+- Tabela de aparições (8 pontos; a anciã fica sempre):
+  - Cindravil de **dia**; Fumarel de **noite**; Pirocanto no **entardecer**; Cinzalar no **amanhecer**;
+    Braseonte de **dia e entardecer**. Chances que deixam 4–6 criaturas por período, nunca a região vazia.
+- Teralume: o setor Norte vira **serra** com um **desfiladeiro** onde fica a passagem para as Cinzas; criaturas,
+  Nó e segredo das Cinzas saem de Teralume. Regerar terreno e navegação das duas cenas.
+- Save: `teralume:fenda_fumaca` → `cinzas:fenda_fumaca`; a anciã mantém o nome do nó (sem migração).
+- RegrasViagem: `cinzas` passa a chegar em `[cinzas, portal]`.
+- Testes: suíte própria das Cinzas (passagem nos dois sentidos, aparições por período, fenda, anciã) e ajuste
+  das suítes de Teralume que contavam as Cinzas.
+
+Itens originais:
 - Terreno novo das Cinzas no quadrado inteiro (rios e poças de lava, fenda), Portal, anciã Braseonte, segredo da
   fenda, bloqueios das Cinzas, criaturas pela tabela de aparições (dia/noite), navegação própria e testes próprios.
 - Teralume continua com as outras 4 regiões; no Norte, a borda vira uma **passagem para as Cinzas**.

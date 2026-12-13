@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Mundo de Teralume (design/conteudo/mundo-de-teralume.md; frente 3, etapa 1): carrega com os 5 Nós; as espécies
+## Mundo de Teralume (design/conteudo/mundo-de-teralume.md; frente 3, etapa 1): carrega com os Nós (as Cinzas têm
+## cena própria desde o plano de regiões, E2: cinzas_cena_test); as espécies
 ## estão nas regiões e quantidades do documento, cada criatura sobre a malha de navegação; há caminho da Clareira a
 ## cada Nó; só as criaturas a até 60 m do jogador decidem; o scan de uma espécie nova registra a carta e os poderes;
 ## a grade salva bate com a função de altura; o HUD mostra a região e a bússola.
@@ -9,7 +10,6 @@ const PASSO := 1.0 / 60.0
 ## Quantidades do documento: região -> {espécie: quantidade}.
 const QUANTIDADES := {
 	&"bosque": {&"fumarel": 1, &"craguil": 1, &"velamar": 1},
-	&"cinzas": {&"fumarel": 2, &"cindravil": 2, &"braseonte": 1, &"pirocanto": 1, &"cinzalar": 2},
 	&"mares": {&"velamar": 2, &"abissarca": 1, &"nacarim": 2},
 	&"rocha": {&"craguil": 2, &"talhuno": 1, &"prismolito": 2},
 	&"dunas": {&"sirocal": 2, &"dunamonte": 1, &"miralume": 2, &"aerisca": 2},
@@ -56,15 +56,27 @@ func _mapa() -> RID:
 	return _mundo.get_world_3d().navigation_map
 
 
-func test_mundo_carrega_rapido_com_os_5_nos_e_as_chegadas() -> void:
+func test_mundo_carrega_rapido_com_os_nos_e_as_chegadas() -> void:
 	# Limite de carregamento de fluxo-de-cenas.md (3 s), medido aqui em headless.
 	assert_int(_ms_carga).is_less(3000)
-	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"cinzas", &"mares", &"rocha", &"dunas"])
+	assert_array(_mundo.nos.keys()).contains_exactly_in_any_order([&"central", &"mares", &"rocha", &"dunas"])
 	for id: StringName in _mundo.nos:
 		assert_object(_mundo.spawns.get_node_or_null(NodePath(String(id)))).is_not_null()
 	assert_object(_mundo.spawns.get_node_or_null(^"Inicio")).is_not_null()
 	var nav := _mundo.get_node(^"Navegacao") as NavigationRegion3D
 	assert_int(nav.navigation_mesh.get_polygon_count()).is_greater(1000)
+
+
+func test_desfiladeiro_do_norte_tem_a_passagem_para_as_cinzas() -> void:
+	# Plano de regiões (E2): o setor Norte é serra; o desfiladeiro leva à cena própria das Cinzas.
+	var p := _mundo.passagem_por_id(&"norte_cinzas")
+	assert_object(p).is_not_null()
+	assert_str(String(p.destino)).is_equal("cinzas")
+	assert_str(String(p.chegada_no_destino)).is_equal("sul_bosque")
+	# A serra dos lados do desfiladeiro é alta demais para pular (o chão do desfiladeiro fica baixo).
+	var fundo := _mundo.altura_chao(p.global_position.x, p.global_position.z)
+	assert_float(_mundo.altura_chao(p.global_position.x + 18.0, p.global_position.z) - fundo).is_greater(10.0)
+	assert_float(_mundo.altura_chao(p.global_position.x - 18.0, p.global_position.z) - fundo).is_greater(10.0)
 
 
 func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
@@ -85,8 +97,9 @@ func test_especies_nas_regioes_e_quantidades_do_documento() -> void:
 			esperado["%s:%s" % [regiao, especie]] = QUANTIDADES[regiao][especie]
 			especies[especie] = true
 	assert_dict(contagem).is_equal(esperado)
-	assert_int(especies.size()).is_equal(15)
-	assert_int(ancias).is_equal(2)
+	# Cindravil, Braseonte, Pirocanto e Cinzalar (e o Braseonte ancião) vivem na cena própria das Cinzas (E2).
+	assert_int(especies.size()).is_equal(11)
+	assert_int(ancias).is_equal(1)
 
 
 func test_cada_criatura_nasce_sobre_a_malha_de_navegacao() -> void:
@@ -181,11 +194,11 @@ func test_grade_salva_bate_com_a_funcao_de_altura() -> void:
 
 func test_hud_mostra_a_regiao_ao_entrar_e_a_bussola_com_os_nos() -> void:
 	Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
-	var no: NoTeralume = _mundo.nos[&"cinzas"]
+	var no: NoTeralume = _mundo.nos[&"dunas"]
 	_mundo.explorador.teleportar(no.transformacao_chegada())
 	await _quadros_fisica(3)
-	assert_str(String(_mundo.regiao_atual)).is_equal("cinzas")
-	assert_str(_mundo.hud_exploracao.texto_regiao()).is_equal("Encostas de Cinza")
+	assert_str(String(_mundo.regiao_atual)).is_equal("dunas")
+	assert_str(_mundo.hud_exploracao.texto_regiao()).is_equal("Mar de Dunas")
 	assert_bool(_mundo.hud_exploracao.tem_bussola()).is_true()
 	var rotulos: Array[String] = []
 	for it: Dictionary in _mundo.hud_exploracao.itens_bussola():
@@ -288,7 +301,7 @@ func test_escolha_do_no_mostra_tres_opcoes_e_descansar_vira_o_periodo() -> void:
 
 func test_ganchos_do_som_superficie_grupos_e_sinal_de_regiao() -> void:
 	assert_bool(_mundo.is_in_group(&"mundo_superficie")).is_true()
-	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(5)
+	assert_int(get_tree().get_nodes_in_group(&"no_portal").size()).is_equal(4)
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, 0)))).is_equal("grama")
 	assert_str(String(_mundo.superficie_em(Vector3(0, 0, -110)))).is_equal("pedra")
 	assert_str(String(_mundo.superficie_em(Vector3(110, 0, 0)))).is_equal("areia")

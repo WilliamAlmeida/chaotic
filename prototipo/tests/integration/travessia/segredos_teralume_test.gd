@@ -40,12 +40,13 @@ func _criatura(nome: String) -> Criatura:
 func test_cada_segredo_tem_bloqueio_de_tipo_diferente_e_medidas_validas() -> void:
 	var aj := AjustesTravessia.padrao()
 	var tipos: Array[StringName] = []
-	for nome: String in ["AguaFunda", "NevoaFenda", "VentoRuina", "VaoAndaime", "PocoAndaime"]:
+	# A névoa da fenda foi com as Cinzas para a cena própria delas (cinzas_cena_test).
+	for nome: String in ["AguaFunda", "VentoRuina", "VaoAndaime", "PocoAndaime"]:
 		var b := _bloqueio(nome)
 		assert_object(b).override_failure_message(nome).is_not_null()
 		assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, aj)).override_failure_message(nome).is_true()
 		tipos.append(b.dados.id)
-	assert_int(tipos.size()).is_equal(5)
+	assert_int(tipos.size()).is_equal(4)
 	# A ilhota: só a ponte cruza (investir não alcança).
 	var gap: float = _t.pontos_segredos["gap_ilhota"]
 	assert_float(gap).is_greater(aj.investir_distancia)
@@ -75,24 +76,12 @@ func test_poco_cheio_ergue_a_plataforma_ao_alcance_do_mirante() -> void:
 	assert_bool(Jogo.estado.bloqueios_abertos.has(SegredosTeralume.ID_POCO)).is_true()
 
 
-func test_nevoa_abre_com_soprar_e_volta_a_fechar() -> void:
-	var nevoa := _bloqueio("NevoaFenda")
-	nevoa.fechar()
-	assert_str(String(nevoa.receber_efeito(&"incendiar"))).is_equal(String(RegrasTravessia.NAO_SERVE))
-	assert_str(String(nevoa.receber_efeito(&"soprar"))).is_equal(String(RegrasTravessia.ABRIU))
-	nevoa.passo(31.0)
-	assert_bool(nevoa.aberto).is_false()
-
-
 func test_ancias_nascem_no_lugar_e_contam_como_auge() -> void:
 	var abissarca := _criatura("Mares_Abissarca_Ancia")
-	var braseonte := _criatura("Cinzas_Braseonte_Ancio")
 	assert_bool(abissarca.ancia).is_true()
-	assert_bool(braseonte.ancia).is_true()
 	# A da ilhota nasce em cima dela, não no fundo da lagoa.
 	assert_float(abissarca.global_position.y).is_greater((_t.pontos_segredos["ilhota"] as Vector3).y - 0.5)
 	assert_str(String(abissarca.estado_momento())).is_equal(String(RegrasCriatura.AUGE))
-	assert_str(String(braseonte.estado_momento())).is_equal(String(RegrasCriatura.AUGE))
 	# A Abissarca comum continua seguindo o relógio.
 	assert_bool(_criatura("Mares_Abissarca").ancia).is_false()
 

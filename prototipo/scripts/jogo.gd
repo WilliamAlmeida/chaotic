@@ -203,6 +203,10 @@ func _sanear(e: EstadoJogo) -> void:
 		e.tempo_no_periodo = 0.0
 	if e.viradas < 0:
 		e.viradas = 0
+	# A fenda da fumaça foi para a cena das Cinzas (plano de regiões, E2): o id aberto muda junto.
+	var antigo := e.bloqueios_abertos.find(SegredosTeralume.ID_FENDA_ANTIGO)
+	if antigo >= 0:
+		e.bloqueios_abertos[antigo] = SegredosTeralume.ID_FENDA
 	# Saves de antes da viagem direta (2026-12-13): os destinos saem das regiões gravadas nas cartas.
 	if e.destinos_liberados.is_empty() and e.colecao != null:
 		e.destinos_liberados = RegrasViagem.deduzir_das_cartas(e.colecao.scans)

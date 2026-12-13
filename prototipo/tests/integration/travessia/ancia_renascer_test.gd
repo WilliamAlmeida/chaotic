@@ -23,6 +23,6 @@ func test_ancia_escaneada_nao_volta_ao_montar_o_mundo() -> void:
 	for c: Criatura in mundo.lista_criaturas():
 		nomes.append(String(c.name))
 	assert_bool(nomes.has("Mares_Abissarca_Ancia")).is_false()
-	assert_bool(nomes.has("Cinzas_Braseonte_Ancio")).is_true()
+	assert_bool(nomes.has("Bosque_Fumarel")).is_true()
 	assert_bool(nomes.has("Mares_Abissarca")).is_true()
 	mundo.free()

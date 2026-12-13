@@ -1,4 +1,6 @@
-"""Gera prototipo/cenas/mundo/teralume.tscn: a raiz do mundo de Teralume (MundoTeralume), os 5 Nós, as criaturas com
+"""Gera prototipo/cenas/mundo/teralume.tscn e cinzas.tscn (plano de regiões, E2: as Encostas de Cinza têm cena própria;
+em Teralume o setor Norte é serra, com a passagem para elas no desfiladeiro).
+Teralume: a raiz do mundo de Teralume (MundoTeralume), os Nós, as criaturas com
 os pontos de rotina de cada uma e a HUD de exploração. A cena guarda só x e z: o MundoTeralume põe tudo na altura
 do chão ao carregar. O relevo, o cenário e o clima são montados por código (TerrenoTeralume, CenarioTeralume,
 ClimaTeralume); a navegação é pré-assada por ferramentas/mundo_gerar_terreno.tscn.
@@ -12,11 +14,11 @@ import os
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SAIDA = os.path.join(RAIZ, "cenas", "mundo", "teralume.tscn")
+SAIDA_CINZAS = os.path.join(RAIZ, "cenas", "mundo", "cinzas.tscn")
 
 # Nós: id, nome, (x, z). A frente do portal olha para fora do centro (a do central olha para o Norte).
 NOS = [
     ("central", "Portal da Clareira", (0.0, 9.0)),
-    ("cinzas", "Portal das Cinzas", (6.0, -96.0)),
     ("mares", "Portal das Marés", (-8.0, 100.0)),
     ("rocha", "Portal da Rocha", (-90.0, 21.0)),
     ("dunas", "Portal das Dunas", (100.0, -6.0)),
@@ -34,15 +36,6 @@ CRIATURAS = [
     ("Bosque_Fumarel", "fumarel", [(12, -15), (20, -8), (7, -24), (16, -26)]),
     ("Bosque_Craguil", "craguil", [(-17, -5), (-25, 4), (-11, -14), (-20, -12)]),
     ("Bosque_Velamar", "velamar", [(16, 28), (22, 33), (12, 34), (20, 24)]),
-    # Encostas de Cinza.
-    ("Cinzas_Fumarel1", "fumarel", [(-30, -78), (-42, -86), (-22, -90)]),
-    ("Cinzas_Fumarel2", "fumarel", [(34, -84), (46, -92), (26, -98)]),
-    ("Cinzas_Cindravil1", "cindravil", [(-62, -100), (-70, -90), (-55, -110)]),
-    ("Cinzas_Cindravil2", "cindravil", [(66, -98), (74, -88), (60, -108)]),
-    ("Cinzas_Braseonte", "braseonte", [(24, -147), (34, -151), (14, -154)]),
-    ("Cinzas_Pirocanto", "pirocanto", [(22, -116), (12, -108), (32, -122)]),
-    ("Cinzas_Cinzalar1", "cinzalar", [(52, -116), (60, -126), (44, -106)]),
-    ("Cinzas_Cinzalar2", "cinzalar", [(-46, -146), (-34, -152), (-56, -136)]),
     # Costa das Marés.
     ("Mares_Velamar1", "velamar", [(-30, 122), (-18, 128), (-40, 130)]),
     ("Mares_Velamar2", "velamar", [(40, 126), (28, 132), (50, 120)]),
@@ -64,9 +57,30 @@ CRIATURAS = [
     ("Dunas_Aerisca1", "aerisca", [(96, 30), (108, 18), (88, 40)]),
     ("Dunas_Aerisca2", "aerisca", [(126, -18), (136, -30), (118, -6)]),
     # Anciãs dos segredos (design/conteudo/mundo-de-teralume.md, "Segredos"; SegredosTeralume): no fim da lista para
-    # não mudar a semente das outras. A da ilhota fica no topo dela; o da Fenda, na câmara de basalto.
+    # não mudar a semente das outras. A da ilhota fica no topo dela; o Braseonte ancião foi com a Fenda para as Cinzas.
     ("Mares_Abissarca_Ancia", "abissarca", [(-78, 112.5), (-76, 114), (-80, 111)], True),
-    ("Cinzas_Braseonte_Ancio", "braseonte", [(0, -138), (2.5, -135), (-2.5, -140)], True),
+]
+
+# Passagens: id, destino, chegada no destino, nome mostrado, (x, z), yaw (a frente +Z local aponta para dentro).
+PASSAGENS = [("norte_cinzas", "cinzas", "sul_bosque", "as Encostas de Cinza", (0.0, -80.0), 0.0)]
+
+# --- Encostas de Cinza (cena própria; GeografiaCinzas) ------------------------------------------------------------
+NOS_CINZAS = [("cinzas", "Portal das Cinzas", (16.0, 86.0))]
+# Só a anciã é fixa; as outras criaturas vêm da tabela de aparições (dados/regioes/cinzas_aparicoes.tres).
+CRIATURAS_CINZAS = [
+    ("Cinzas_Braseonte_Ancio", "braseonte", [(0, -104), (2.5, -101), (-2.5, -106)], True),
+]
+PASSAGENS_CINZAS = [("sul_bosque", "teralume", "norte_cinzas", "o Bosque Sussurrante", (0.0, 112.0), math.pi)]
+# Pontos de aparição: nome, (x, z) e os pontos de rotina em volta (o próprio ponto entra como o primeiro).
+APARICOES_CINZAS = [
+    ("P1", (-60, -40), [(-70, -48), (-52, -30)]),
+    ("P2", (-75, 30), [(-84, 40), (-66, 22)]),
+    ("P3", (-40, 70), [(-50, 62), (-30, 78)]),
+    ("P4", (10, -40), [(18, -48), (2, -32)]),
+    ("P5", (25, 20), [(34, 12), (16, 28)]),
+    ("P6", (55, -30), [(60, -20), (48, -40)]),
+    ("P7", (92, -20), [(98, -30), (86, -10)]),
+    ("P8", (-35, -75), [(-44, -68), (-28, -84)]),
 ]
 
 
@@ -85,7 +99,13 @@ def pos(x, z):
 
 
 def main():
-    especies = sorted({c[1] for c in CRIATURAS})
+    gerar(SAIDA, "Teralume", "teralume", NOS, CRIATURAS, PASSAGENS)
+    gerar(SAIDA_CINZAS, "Cinzas", "cinzas", NOS_CINZAS, CRIATURAS_CINZAS, PASSAGENS_CINZAS, geografia="cinzas",
+          modo_travessia="cinzas", aparicoes=("res://dados/regioes/cinzas_aparicoes.tres", APARICOES_CINZAS))
+
+
+def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", modo_travessia="", aparicoes=None):
+    especies = sorted({c[1] for c in criaturas})
     ext = [
         ('Script', 'res://scripts/mundo/mundo_teralume.gd', 'sc_mundo'),
         ('PackedScene', 'res://cenas/mundo/explorador.tscn', 'cn_explorador'),
@@ -102,7 +122,10 @@ def main():
         ('PackedScene', 'res://cenas/mundo/no_teralume.tscn', 'cn_no'),
         ('Script', 'res://scripts/mundo/travessia_teralume.gd', 'sc_travessia'),
         ('Script', 'res://scripts/mundo/ecos.gd', 'sc_ecos'),
+        ('Script', 'res://scripts/mundo/passagem.gd', 'sc_passagem'),
     ]
+    if aparicoes:
+        ext.append(('Resource', aparicoes[0], 'tb_aparicoes'))
     for e in especies:
         ext.append(('Resource', f'res://dados/monstros/{e}.tres', f'mo_{e}'))
     L = ["[gd_scene format=3]", ""]
@@ -122,18 +145,24 @@ def main():
           "geometry_collision_mask = 9", "geometry_source_geometry_mode = 1",
           'geometry_source_group_name = &"navegacao_fonte"', "agent_radius = 0.75", "agent_max_climb = 0.5",
           "agent_max_slope = 38.0", "region_min_size = 8.0", ""]
-    L += ['[node name="Teralume" type="Node3D"]', 'script = ExtResource("sc_mundo")', 'id_regiao = &"teralume"', ""]
+    raiz = [f'[node name="{nome_raiz}" type="Node3D"]', 'script = ExtResource("sc_mundo")', f'id_regiao = &"{id_regiao}"']
+    if aparicoes:
+        raiz.append('aparicoes = ExtResource("tb_aparicoes")')
+    L += raiz + [""]
     L += ['[node name="Ambiente" type="WorldEnvironment" parent="."]', 'environment = SubResource("ambiente")', ""]
     L += ['[node name="Sol" type="DirectionalLight3D" parent="."]',
           "transform = Transform3D(0.5736, 0.6275, -0.5265, 0, 0.6428, 0.766, 0.8192, -0.4394, 0.3687, 0, 30, 0)",
           "light_color = Color(1, 0.95, 0.8, 1)", "light_energy = 1.15", "shadow_enabled = true",
           "directional_shadow_max_distance = 45.0", ""]
     L += ['[node name="Cenario" type="Node3D" parent="." groups=["navegacao_fonte"]]', ""]
-    L += ['[node name="Terreno" type="StaticBody3D" parent="Cenario"]', 'script = ExtResource("sc_terreno")', ""]
+    terreno = ['[node name="Terreno" type="StaticBody3D" parent="Cenario"]', 'script = ExtResource("sc_terreno")']
+    if geografia:
+        terreno.append(f'id_geografia = &"{geografia}"')
+    L += terreno + [""]
     L += ['[node name="Enfeites" type="Node3D" parent="Cenario"]', 'script = ExtResource("sc_cenario")', ""]
     L += ['[node name="Nos" type="Node3D" parent="Cenario"]', ""]
-    for ident, nome, (x, z) in NOS:
-        if ident == "central":
+    for ident, nome, (x, z) in nos:
+        if ident == "central" or geografia:
             yaw = math.pi
         else:
             d = math.hypot(x, z)
@@ -141,19 +170,34 @@ def main():
         L += [f'[node name="{ident}" parent="Cenario/Nos" instance=ExtResource("cn_no")]',
               f"transform = {transform_yaw(yaw, x, 0, z)}", f'id_no = &"{ident}"', f'nome = "{nome}"', ""]
     # Bloqueios de travessia (Grota Velha): montados por código; entram na navegação assada (navegacao_fonte).
-    L += ['[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]',
-          'script = ExtResource("sc_travessia")', ""]
+    trav = ['[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]', 'script = ExtResource("sc_travessia")']
+    if modo_travessia:
+        trav.append(f'modo = &"{modo_travessia}"')
+    L += trav + [""]
+    # Passagens nas bordas (fluxo-de-cenas.md, regra 9): a altura é posta pelo MundoTeralume ao carregar.
+    L += ['[node name="Passagens" type="Node3D" parent="."]', ""]
+    for ident, destino, chegada, nome, (x, z), yaw in passagens:
+        L += [f'[node name="{ident}" type="Area3D" parent="Passagens"]', f"transform = {transform_yaw(yaw, x, 0, z)}",
+              'script = ExtResource("sc_passagem")', f'id_passagem = &"{ident}"', f'destino = &"{destino}"',
+              f'chegada_no_destino = &"{chegada}"', f'nome_destino = "{nome}"', ""]
+    if aparicoes:
+        L += ['[node name="Aparicoes" type="Node3D" parent="."]', ""]
+        for nome, (x, z), extras in aparicoes[1]:
+            L += [f'[node name="{nome}" type="Marker3D" parent="Aparicoes"]', f"transform = {pos(x, z)}", ""]
+            for k, (ex, ez) in enumerate(extras):
+                L += [f'[node name="R{k + 1}" type="Marker3D" parent="Aparicoes/{nome}"]',
+                      f"transform = {pos(ex - x, ez - z)}", ""]
     L += ['[node name="Navegacao" type="NavigationRegion3D" parent="."]', 'navigation_mesh = SubResource("navmesh")',
           "navigation_layers = 3", ""]
     L += ['[node name="Spawns" type="Node3D" parent="."]', ""]
     L += ['[node name="PontosInteresse" type="Node3D" parent="."]', ""]
-    for nome, _e, pontos, *_ in CRIATURAS:
+    for nome, _e, pontos, *_ in criaturas:
         L += [f'[node name="{nome}" type="Node3D" parent="PontosInteresse"]', ""]
         for k, (x, z) in enumerate(pontos):
             L += [f'[node name="P{k + 1}" type="Marker3D" parent="PontosInteresse/{nome}"]', f"transform = {pos(x, z)}", ""]
     L += ['[node name="AgendadorIA" type="Node" parent="."]', 'script = ExtResource("sc_agendador")', ""]
     L += ['[node name="Criaturas" type="Node3D" parent="."]', ""]
-    for nome, e, pontos, *extra in CRIATURAS:
+    for nome, e, pontos, *extra in criaturas:
         x, z = pontos[0]
         L += [f'[node name="{nome}" parent="Criaturas" instance=ExtResource("cn_criatura")]',
               f"transform = {pos(x, z)}", f'especie = ExtResource("mo_{e}")']
@@ -177,9 +221,9 @@ def main():
           "theme_override_font_sizes/font_size = 30", "theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)",
           "theme_override_colors/font_outline_color = Color(0, 0, 0, 1)", "theme_override_constants/outline_size = 8",
           "horizontal_alignment = 1", ""]
-    with open(SAIDA, "w", encoding="utf-8", newline="\n") as f:
+    with open(saida, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L).rstrip("\n") + "\n")
-    print("gravado", SAIDA, "com", len(CRIATURAS), "criaturas")
+    print("gravado", saida, "com", len(criaturas), "criaturas fixas")
 
 
 if __name__ == "__main__":
