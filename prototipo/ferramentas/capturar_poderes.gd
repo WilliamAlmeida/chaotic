@@ -9,7 +9,7 @@ extends Node
 ## --camera=luta usa a câmera do jogo (atrás do jogador) e põe "-luta" no nome; --quem=oponente faz o boneco usar a
 ## skill contra o jogador ("-oponente" no nome): é assim que o jogador lê o golpe para esquivar. Com a câmera do jogo
 ## as folhas de contato saem do aviso e do impacto.
-## Fora da Central (--local) o Local vai no nome (poder-v2-<id>-impacto-<local>.png); use --so_impacto para só o impacto.
+## Fora da Central (--local) o Local vai no nome (poder-v2-<id>-impacto-<local>.webp); use --so_impacto para só o impacto.
 
 const LOCAL_PADRAO := &"central_da_rede"
 const MONSTRO := &"craguil"
@@ -238,7 +238,7 @@ func _nome_arquivo(p: PoderDados, momento: String) -> String:
 func _foto(p: PoderDados, momento: String) -> void:
 	await RenderingServer.frame_post_draw
 	var imagem := get_viewport().get_texture().get_image()
-	imagem.save_png(_nome_arquivo(p, momento))
+	imagem.save_webp(Captura.webp(_nome_arquivo(p, momento)), true, Captura.QUALIDADE)
 	print("Captura: ", _nome_arquivo(p, momento))
 
 
@@ -310,7 +310,7 @@ func _folhas_do_momento(grupos: Dictionary, ordem: Array[String], base: String) 
 		var sufixo := "" if _local == LOCAL_PADRAO else "-" + String(_local).get_slice("_", 0)
 		sufixo += _tag() + ("-aviso" if base == "1-aviso" else "")
 		var caminho := _pasta.path_join("poder-v2-folha-%s%s.png" % [nome, sufixo])
-		get_viewport().get_texture().get_image().save_png(caminho)
+		get_viewport().get_texture().get_image().save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 		print("Folha: ", caminho)
 		camada.queue_free()
 		await get_tree().process_frame

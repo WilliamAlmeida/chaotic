@@ -178,5 +178,5 @@ func _quadros(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var caminho := _pasta.path_join("%s%s%s.png" % [PREFIXO, nome, _sufixo])
-	get_viewport().get_texture().get_image().save_png(caminho)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 	print("Captura: ", caminho)

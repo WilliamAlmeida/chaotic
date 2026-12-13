@@ -366,18 +366,18 @@ func _redimensionar(tamanho: Vector2i) -> void:
 	await _quadros(30)
 
 
-## Salva a tela; com `recorte`, também a faixa da mão ampliada 2x (carta-v2-...-recorte.png).
+## Salva a tela; com `recorte`, também a faixa da mão ampliada 2x (carta-v2-...-recorte.webp).
 func _foto(nome: String, recorte := false) -> void:
 	await RenderingServer.frame_post_draw
 	var imagem := get_viewport().get_texture().get_image()
-	imagem.save_png(_pasta.path_join(nome))
+	imagem.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", _pasta.path_join(nome), " ", imagem.get_size())
 	if recorte:
 		var k := float(imagem.get_width()) / 1920.0
 		var r := Rect2i(Vector2i(REGIAO_MAO.position * k), Vector2i(REGIAO_MAO.size * k))
 		var parte := imagem.get_region(r)
 		parte.resize(r.size.x * 2, r.size.y * 2, Image.INTERPOLATE_NEAREST)
-		parte.save_png(_pasta.path_join(nome.replace(".png", "-recorte.png")))
+		parte.save_webp(Captura.webp(_pasta.path_join(nome.replace(".png", "-recorte.png"))), true, Captura.QUALIDADE)
 
 
 func _quadros(n: int) -> void:

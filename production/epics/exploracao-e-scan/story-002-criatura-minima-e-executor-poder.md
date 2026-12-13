@@ -51,7 +51,7 @@ tipados com `return` explícito.
 - [x] O renascimento é semeado: com a mesma `semente_mundo` e o mesmo índice a criatura nasce igual (estado
   `normal` fixo no Marco A) e a posição de origem é a do ponto da Região
 - [x] O anúncio é **legível**: o `Telegrafo` existente (ou equivalente) mostra qual poder vai sair durante o 0,6 s;
-  captura retida em `production/qa/evidence/criatura-anuncio.png`
+  captura retida em `production/qa/evidence/criatura-anuncio.webp`
 - [x] Nenhum `randf`/`randi` global no código novo de `scripts/mundo/`; o perfil CRIATURA do executor **não** calcula
   dano (a criatura do Marco A não ataca o Explorador)
 
@@ -94,7 +94,7 @@ tipados com `return` explícito.
 - `prototipo/cenas/mundo/criatura.tscn`, `prototipo/cenas/regiao_cinza.tscn` (alterado: criatura e navmesh)
 - `prototipo/tests/unit/criatura/regras_criatura_test.gd`
 - `prototipo/tests/integration/criatura/criatura_rotina_poder_test.gd`
-- `production/qa/evidence/criatura-anuncio.png`
+- `production/qa/evidence/criatura-anuncio.webp`
 
 ---
 
@@ -124,5 +124,5 @@ acima.*
 
 ## Completion Notes
 - Custo da IA medido no teste de integração: no máximo 0,914 ms por quadro com 1 criatura (teto 1,5 ms, ADR-0008).
-- Captura `production/qa/evidence/criatura-anuncio.png` conferida pelo coordenador: rótulo "Garra Cinzenta" e telegrafo no chão visíveis.
+- Captura `production/qa/evidence/criatura-anuncio.webp` conferida pelo coordenador: rótulo "Garra Cinzenta" e telegrafo no chão visíveis.
 - Pendente: sign-off de feel pelo lead e conferir o navmesh no editor.

@@ -13,7 +13,7 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 > godot --path prototipo res://ferramentas/galeria_interface.tscn
 > ```
 >
-> O resultado fica em `production/qa/evidence/galeria-interface.png`.
+> O resultado fica em `production/qa/evidence/galeria-interface.webp`.
 
 ## Regras
 

@@ -47,5 +47,5 @@ func _quadros(n: int) -> void:
 
 
 func _salvar(caminho: String) -> void:
-	get_viewport().get_texture().get_image().save_png(caminho)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 	print("Captura: ", caminho)

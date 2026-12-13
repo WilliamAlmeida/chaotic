@@ -6,7 +6,7 @@ código (`prototipo/scripts/mundo/segredos_teralume.gd` e `travessia_teralume.gd
 
 > **Para que serve.** Os segredos funcionam, mas hoje são caixas e cilindros empilhados em fiadas. Este plano lista
 > as peças que viram modelo próprio, com as medidas que cada uma precisa respeitar, a ordem de trabalho e como
-> conferir. As imagens de hoje ficam em `production/qa/evidence/segredo-*.png`. Para refazer:
+> conferir. As imagens de hoje ficam em `production/qa/evidence/segredo-*.webp`. Para refazer:
 >
 > ```
 > godot --path prototipo res://ferramentas/capturar_segredos.tscn
@@ -127,7 +127,7 @@ Cada passo fecha com uma captura de antes e depois e com os testes dos segredos 
 
 - A medida bate com o bloco que substitui, com até 5 cm de diferença. O pivô fica no centro da base.
 - `tests/integration/travessia/segredos_teralume_test.gd` e `grota_teralume_test.gd` passam sem alteração.
-- A captura em `production/qa/evidence/segredo-*.png` mostra a peça de perto e o segredo reconhecível de longe.
+- A captura em `production/qa/evidence/segredo-*.webp` mostra a peça de perto e o segredo reconhecível de longe.
 - O orçamento de triângulos é respeitado (o script do Blender imprime a contagem).
 
 ## Decisões (2026-12-12)

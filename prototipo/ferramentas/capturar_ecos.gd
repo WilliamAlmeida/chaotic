@@ -2,7 +2,7 @@ extends Node
 ## Evidência dos ecos e da travessia no mundo de Teralume (travessia-e-bloqueios.md, hud-exploracao.md): o
 ## Espinheiro da Grota fechado com o ícone branco (nenhum eco equipado serve), o mesmo com o ícone verde (o eco do
 ## Fumarel equipado), o espinheiro ardendo logo depois do eco de incendiar pela mira, o caminho aberto para dentro da
-## Grota e o explorador no Mirante depois do saltar_alto. Grava ecos-*.png.
+## Grota e o explorador no Mirante depois do saltar_alto. Grava ecos-*.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_ecos.tscn -- --saida=C:/caminho/production/qa/evidence
 
@@ -123,4 +123,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", error_string(img.save_png(_pasta.path_join(nome))))
+	print("foto ", nome, ": ", error_string(img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)))

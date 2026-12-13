@@ -203,8 +203,8 @@ Testes em `prototipo/tests/unit/salvar/` e `prototipo/tests/integration/salvar/`
 17. Pausa com o save ligado mostra "Salvar e sair" (e "Sair sem salvar"); Salvar e sair grava e encerra; sem o save
     ligado, só "Sair do jogo".
 18. Se a gravação falhar, Salvar e sair mostra o aviso e não encerra.
-19. Evidência: `production/qa/evidence/salvar-continuar.png` (tela inicial com Continuar) e
-    `salvar-confirmar-novo-jogo.png`, gerados por `prototipo/ferramentas/capturar_salvar.tscn` com janela.
+19. Evidência: `production/qa/evidence/salvar-continuar.webp` (tela inicial com Continuar) e
+    `salvar-confirmar-novo-jogo.webp`, gerados por `prototipo/ferramentas/capturar_salvar.tscn` com janela.
 
 ## Open Questions
 

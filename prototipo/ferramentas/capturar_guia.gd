@@ -2,7 +2,7 @@ extends Node
 ## Guia de controles aberto pela Pausa no Salão, no teclado e no controle (guia de interface, item 2). Rodar sem
 ## --headless:
 ##   godot --path prototipo res://ferramentas/capturar_guia.tscn -- --saida=C:/caminho/production/qa/evidence
-## Grava guia-controles-teclado.png e guia-controles-controle.png.
+## Grava guia-controles-teclado.webp e guia-controles-controle.webp.
 
 
 func _ready() -> void:
@@ -27,5 +27,5 @@ func _ready() -> void:
 		for i in 10:
 			await get_tree().process_frame
 		var nome := "guia-controles-%s.png" % ("teclado" if disp == Entrada.TECLADO_MOUSE else "controle")
-		get_viewport().get_texture().get_image().save_png(pasta.path_join(nome))
+		get_viewport().get_texture().get_image().save_webp(Captura.webp(pasta.path_join(nome)), true, Captura.QUALIDADE)
 	get_tree().quit()

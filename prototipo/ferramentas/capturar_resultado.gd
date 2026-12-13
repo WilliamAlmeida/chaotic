@@ -1,7 +1,7 @@
 extends Node
 ## Evidência da tela de Resultado (fluxo-de-cenas R6, R9): vitória sobre o Novato (placar 2-1, fala do NPC,
 ## carta de Cenário ganha e Duelista destravado) e derrota para o Duelista (placar 0-2, fala de vitória dele).
-## Grava resultado-vitoria.png e resultado-derrota.png. Rodar sem --headless:
+## Grava resultado-vitoria.webp e resultado-derrota.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_resultado.tscn -- --saida=C:/caminho/production/qa/evidence
 ## Sem --saida, grava em production/qa/evidence do repositório.
 
@@ -53,7 +53,7 @@ func _foto(camada: CanvasLayer, r: ResultadoLuta, nome: String) -> void:
 	for i in 70:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", nome)
 	tela.queue_free()
 	await get_tree().process_frame

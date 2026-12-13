@@ -1,6 +1,6 @@
 extends Node
 ## Evidência dos segredos de Teralume (design/conteudo/mundo-de-teralume.md, "Segredos"): cada um de fora e depois
-## de aberto. Grava segredo-*.png. Rodar sem --headless:
+## de aberto. Grava segredo-*.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_segredos.tscn -- --saida=C:/caminho/production/qa/evidence
 
 const CENA := "res://cenas/mundo/teralume.tscn"
@@ -111,4 +111,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", img.save_png(_pasta.path_join(nome)))
+	print("foto ", nome, ": ", img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE))

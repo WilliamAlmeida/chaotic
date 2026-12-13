@@ -1,7 +1,7 @@
 extends Node
 ## Evidência do Salão da Rede v2 (cenário do átrio e boneco do Explorador): a chegada pela câmera do jogador,
 ## um close de cada estação com o Explorador ao lado (anel aceso e aviso "[E]"), a vista aérea do átrio e o
-## Explorador de frente, de costas, correndo e mirando. Grava salao-v2-*.png. Rodar sem --headless:
+## Explorador de frente, de costas, correndo e mirando. Grava salao-v2-*.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_salao.tscn -- --saida=C:/caminho/production/qa/evidence
 ## Sem --saida, grava em production/qa/evidence do repositório. --so=chegada,estacoes,aerea,explorador,desempenho
 ## limita as capturas; --so=volta grava 12 quadros girando a câmera 360° no ponto de chegada.
@@ -160,4 +160,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", img.save_png(_pasta.path_join(nome)))
+	print("foto ", nome, ": ", img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE))

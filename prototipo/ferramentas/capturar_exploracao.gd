@@ -50,6 +50,6 @@ func _atras_de(regiao: Regiao, obstaculo: Node3D, recuo: float) -> void:
 
 func _salvar(pasta: String, nome: String, regiao: Regiao) -> void:
 	var caminho := pasta.path_join(nome)
-	get_viewport().get_texture().get_image().save_png(caminho)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 	print("captura %s: modo=%d distancia=%.2f fov=%.1f visor=%s" % [caminho, regiao.camera.modo,
 			regiao.camera.distancia_atual(), regiao.camera.camera.fov, regiao.camera.ponto_visor()])

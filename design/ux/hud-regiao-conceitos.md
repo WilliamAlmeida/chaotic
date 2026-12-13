@@ -81,7 +81,7 @@ direito, alertas que "rasgam" a tela em faixas diagonais quando uma criatura te 
 
 ## Prompts (para gerar com a captura do jogo como referência)
 
-Imagem de referência: `production/qa/evidence/hud-regiao-base-sem-hud.png` (o jogo sem HUD). Modelo sugerido:
+Imagem de referência: `production/qa/evidence/hud-regiao-base-sem-hud.webp` (o jogo sem HUD). Modelo sugerido:
 edição por referência (Nano Banana Pro ou FLUX Kontext) para manter o cenário e só desenhar a interface. Texto do
 HUD em inglês ou sem texto; o texto em português entra na engine.
 

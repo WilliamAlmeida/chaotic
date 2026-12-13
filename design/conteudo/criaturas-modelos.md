@@ -94,7 +94,7 @@ decisão.
 
 ### Abissarca · Marés · Maré + Pedra
 
-![Abissarca: frente, lado e costas](criaturas/abissarca-vistas.png)
+![Abissarca: frente, lado e costas](criaturas/abissarca-vistas.webp)
 
 | | |
 |---|---|
@@ -114,7 +114,7 @@ decisão.
 
 ### Aerisca · Areia · Tempestade + Pedra
 
-![Aerisca: frente, lado e costas](criaturas/aerisca-vistas.png)
+![Aerisca: frente, lado e costas](criaturas/aerisca-vistas.webp)
 
 | | |
 |---|---|
@@ -132,7 +132,7 @@ decisão.
 
 ### Braseonte · Cinzas · Brasa + Pedra
 
-![Braseonte: frente, lado e costas](criaturas/braseonte-vistas.png)
+![Braseonte: frente, lado e costas](criaturas/braseonte-vistas.webp)
 
 | | |
 |---|---|
@@ -151,7 +151,7 @@ decisão.
 
 ### Cindravil · Cinzas · Brasa + Tempestade
 
-![Cindravil: frente, lado e costas](criaturas/cindravil-vistas.png)
+![Cindravil: frente, lado e costas](criaturas/cindravil-vistas.webp)
 
 | | |
 |---|---|
@@ -171,7 +171,7 @@ decisão.
 
 ### Cinzalar · Cinzas · Brasa + Tempestade
 
-![Cinzalar: frente, lado e costas](criaturas/cinzalar-vistas.png)
+![Cinzalar: frente, lado e costas](criaturas/cinzalar-vistas.webp)
 
 | | |
 |---|---|
@@ -190,7 +190,7 @@ decisão.
 
 ### Craguil · Rocha · Pedra + Brasa
 
-![Craguil: frente, lado e costas](criaturas/craguil-vistas.png)
+![Craguil: frente, lado e costas](criaturas/craguil-vistas.webp)
 
 | | |
 |---|---|
@@ -210,7 +210,7 @@ decisão.
 
 ### Dunamonte · Areia · Pedra + Tempestade
 
-![Dunamonte: frente, lado e costas](criaturas/dunamonte-vistas.png)
+![Dunamonte: frente, lado e costas](criaturas/dunamonte-vistas.webp)
 
 | | |
 |---|---|
@@ -230,7 +230,7 @@ decisão.
 
 ### Fumarel · Cinzas · Brasa + Pedra
 
-![Fumarel: frente, lado e costas](criaturas/fumarel-vistas.png)
+![Fumarel: frente, lado e costas](criaturas/fumarel-vistas.webp)
 
 | | |
 |---|---|
@@ -253,7 +253,7 @@ decisão.
 
 ### Miralume · Areia · Tempestade + Brasa
 
-![Miralume: frente, lado e costas](criaturas/miralume-vistas.png)
+![Miralume: frente, lado e costas](criaturas/miralume-vistas.webp)
 
 | | |
 |---|---|
@@ -273,7 +273,7 @@ decisão.
 
 ### Nacarim · Marés · Maré + Tempestade
 
-![Nacarim: frente, lado e costas](criaturas/nacarim-vistas.png)
+![Nacarim: frente, lado e costas](criaturas/nacarim-vistas.webp)
 
 | | |
 |---|---|
@@ -292,7 +292,7 @@ decisão.
 
 ### Pirocanto · Cinzas · Brasa + Tempestade
 
-![Pirocanto: frente, lado e costas](criaturas/pirocanto-vistas.png)
+![Pirocanto: frente, lado e costas](criaturas/pirocanto-vistas.webp)
 
 | | |
 |---|---|
@@ -311,7 +311,7 @@ decisão.
 
 ### Prismolito · Rocha · Pedra + Tempestade
 
-![Prismolito: frente, lado e costas](criaturas/prismolito-vistas.png)
+![Prismolito: frente, lado e costas](criaturas/prismolito-vistas.webp)
 
 | | |
 |---|---|
@@ -330,7 +330,7 @@ decisão.
 
 ### Sirocal · Areia · Tempestade + Pedra
 
-![Sirocal: frente, lado e costas](criaturas/sirocal-vistas.png)
+![Sirocal: frente, lado e costas](criaturas/sirocal-vistas.webp)
 
 | | |
 |---|---|
@@ -348,7 +348,7 @@ decisão.
 
 ### Talhuno · Rocha · Pedra
 
-![Talhuno: frente, lado e costas](criaturas/talhuno-vistas.png)
+![Talhuno: frente, lado e costas](criaturas/talhuno-vistas.webp)
 
 | | |
 |---|---|
@@ -368,7 +368,7 @@ decisão.
 
 ### Velamar · Marés · Maré + Tempestade
 
-![Velamar: frente, lado e costas](criaturas/velamar-vistas.png)
+![Velamar: frente, lado e costas](criaturas/velamar-vistas.webp)
 
 | | |
 |---|---|

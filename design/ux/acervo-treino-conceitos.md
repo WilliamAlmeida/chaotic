@@ -43,4 +43,4 @@ As direções combinam (ex.: Acervo B como entrada + A/C/D como as telas de cada
   Deck, Habilidades inatas, Oponente faz e Regras; etapas Lutadores, Deck, Cenário (fotos grandes) e Regras.
 - Arte: ícones dos 8 equipamentos (`ui/equipamentos/`, FLUX 3 Klein + BiRefNet, ~US$ 0,004); fotos das arenas e
   imagens das criaturas geradas do jogo (`ferramentas/gerar_miniaturas.gd`).
-- Evidência: `production/qa/evidence/acervo-v4-*.png` e `treino-v3-*.png`.
+- Evidência: `production/qa/evidence/acervo-v4-*.webp` e `treino-v3-*.webp`.

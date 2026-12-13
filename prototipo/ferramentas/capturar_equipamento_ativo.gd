@@ -2,7 +2,7 @@ extends Node
 ## Evidência do equipamento multiuso (design/gdd/equipamento-multiuso.md, AC 15): três ativos de ambiente
 ## acontecendo na Central da Rede, vistos pela câmera da luta. Rodar SEM --headless:
 ##   godot --path prototipo res://ferramentas/capturar_equipamento_ativo.tscn -- [--saida=C:/pasta]
-## Grava equipamento-ativo-<nome>.png em production/qa/evidence (padrão) ou na pasta de --saida.
+## Grava equipamento-ativo-<nome>.webp em production/qa/evidence (padrão) ou na pasta de --saida.
 
 ## Cada captura: equipamento do jogador, onde fica o oponente, quanto esperar depois de usar (s) e o nome do arquivo.
 const CENAS := [
@@ -53,7 +53,7 @@ func _capturar(c: Dictionary, saida: String) -> void:
 		push_error("capturar_equipamento_ativo: o ativo de %s não saiu." % c["equip"])
 	await _esperar(float(c["espera"]))
 	var arquivo := saida.path_join("equipamento-ativo-%s.png" % c["arquivo"])
-	get_viewport().get_texture().get_image().save_png(arquivo)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(arquivo), true, Captura.QUALIDADE)
 	print("capturar_equipamento_ativo: " + arquivo)
 	remove_child(batalha)
 	batalha.queue_free()

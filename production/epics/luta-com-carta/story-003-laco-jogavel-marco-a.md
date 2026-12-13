@@ -47,7 +47,7 @@ Pasta a coloca na `ConfigPartida`; o orçamento de desempenho é validado em bui
   até a carta concluir, vai ao Salão, vê o painel de carta nova, monta a pasta (Sugerir), desafia o Novato, luta a
   melhor de 3, vê o Resultado e usa Revanche e Voltar ao Salão; sem erro no console
 - [ ] **Capturas retidas** de cada etapa (Região com a barra do scan, carta nova, Pasta, Pré-luta, Luta com a carta
-  escaneada, Resultado) em `production/qa/evidence/laco-marco-a-*.png`, com sign-off em
+  escaneada, Resultado) em `production/qa/evidence/laco-marco-a-*.webp`, com sign-off em
   `production/qa/evidence/laco-marco-a-evidence.md`
 - [ ] **Tempos**: Região → Salão e a entrada na Rede cronometrados no PC de desenvolvimento em build exportada (≤ 3,0 s
   cada, GDD) e o tempo de quadro do laço registrado; o hardware (CPU, GPU, RAM) é anotado para a ADR-0008. Draw calls e

@@ -86,7 +86,7 @@ funcionar só com o controle; linhas de `CanvasItem` ficam mais grossas porque p
 - `prototipo/scripts/ui/tela_pasta.gd`, `pre_luta.gd`, `painel_carta_nova.gd`
 - `prototipo/cenas/ui/tela_pasta.tscn`, `pre_luta.tscn`, `painel_carta_nova.tscn`
 - `prototipo/tests/integration/salao/salao_pasta_pre_luta_test.gd`
-- `production/qa/evidence/salao-*.png`
+- `production/qa/evidence/salao-*.webp`
 
 ---
 
@@ -103,7 +103,7 @@ acima.*
 **Required evidence**:
 - UI: captura retida de cada tela tocada em `production/qa/evidence/`; mais o teste de integração
 
-**Status**: [x] Criada — `prototipo/tests/unit/pasta/estado_tela_pasta_test.gd` (11), `prototipo/tests/integration/salao/salao_pasta_pre_luta_test.gd` (4); capturas `production/qa/evidence/salao-carta-nova.png`, `salao-estacoes.png`, `salao-tela-pasta.png`, `salao-pre-luta.png`, `salao-pre-luta-bloqueada.png`, `salao-desafiar-sem-monstro.png` (geradas por `prototipo/ferramentas/capturar_salao.tscn`, lançando `main.tscn`)
+**Status**: [x] Criada — `prototipo/tests/unit/pasta/estado_tela_pasta_test.gd` (11), `prototipo/tests/integration/salao/salao_pasta_pre_luta_test.gd` (4); capturas `production/qa/evidence/salao-carta-nova.webp`, `salao-estacoes.webp`, `salao-tela-pasta.webp`, `salao-pre-luta.webp`, `salao-pre-luta-bloqueada.webp`, `salao-desafiar-sem-monstro.webp` (geradas por `prototipo/ferramentas/capturar_salao.tscn`, lançando `main.tscn`)
 
 ---
 

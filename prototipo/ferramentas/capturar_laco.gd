@@ -99,5 +99,5 @@ func _quadros(n: int) -> void:
 
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", nome)

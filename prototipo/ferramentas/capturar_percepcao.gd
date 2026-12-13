@@ -3,7 +3,7 @@ extends Node
 ## criatura nota o explorador parado à vista ("?" amarelo enchendo), fica Alerta ("!" vermelho) e a Territorial
 ## ataca (barra de Fôlego); o explorador agachado no capim alto (postura "escondido"); e a seta na borda para uma
 ## criatura em Alerta fora da tela. O medidor enche pela Percepção de verdade (sem pôr o valor à mão), de dia e com
-## céu limpo. Grava percepcao-*.png.
+## céu limpo. Grava percepcao-*.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_percepcao.tscn -- --saida=C:/caminho/production/qa/evidence
 
@@ -121,4 +121,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", error_string(img.save_png(_pasta.path_join(nome))))
+	print("foto ", nome, ": ", error_string(img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)))

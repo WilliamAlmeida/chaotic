@@ -1,9 +1,9 @@
 extends Node
 ## Folha de poses das animações de uma criatura com modelo GLB (ModeloGlb): para cada clipe, quadros poses
 ## igualmente espaçadas, vistas de três quartos, numa grade (uma linha por clipe). Sai em duas folhas de
-## 6 clipes: <id>-animacoes-1.png e <id>-animacoes-2.png. Rodar sem --headless:
+## 6 clipes: <id>-animacoes-1.webp e <id>-animacoes-2.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_animacoes_glb.tscn -- --id=fumarel --pasta=C:/.../evidence
-## Com --proprios, a folha é só dos clipes próprios de habilidade (clipe_NNN), em 8 poses: <id>-clipes-1.png.
+## Com --proprios, a folha é só dos clipes próprios de habilidade (clipe_NNN), em 8 poses: <id>-clipes-1.webp.
 
 const CELULA := Vector2i(320, 250)
 const QUADROS_PROPRIOS := 8
@@ -63,7 +63,7 @@ func _ready() -> void:
 		print("[animacoes] %s (%.2f s)" % [nome, duracao])
 		if i % CLIPES_POR_FOLHA == CLIPES_POR_FOLHA - 1 or i == clipes.size() - 1:
 			var caminho := _pasta.path_join("%s-%s-%d.png" % [_id, "clipes" if _proprios else "animacoes", i / CLIPES_POR_FOLHA + 1])
-			folha.save_png(caminho)
+			folha.save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 			print("[animacoes] ", caminho)
 	get_tree().quit()
 

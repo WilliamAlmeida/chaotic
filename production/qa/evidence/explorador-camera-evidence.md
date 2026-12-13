@@ -7,10 +7,10 @@ A ferramenta abre o jogo pelo `main.tscn`, vai à Região cinza pelo Fluxo e sal
 
 | Captura | O que mostra | Medido pela ferramenta |
 |---|---|---|
-| `explorador-explorar.png` | Modo Explorar, retículo no visor | distância 5,00 m, FOV 70,0°, visor (960; 432) |
-| `explorador-mirar.png` | Modo Mirar (Mirar segurado), retículo | distância 2,51 m, FOV 55,0°, mesmo giro |
-| `camera-colisao-rocha.png` | Rocha (camada `terreno`) atrás do explorador empurra a câmera | distância 2,25 m (de 5,0) |
-| `camera-colisao-fino.png` | Pilar do grupo `fino` fica semitransparente; a câmera não se move | distância 5,00 m |
+| `explorador-explorar.webp` | Modo Explorar, retículo no visor | distância 5,00 m, FOV 70,0°, visor (960; 432) |
+| `explorador-mirar.webp` | Modo Mirar (Mirar segurado), retículo | distância 2,51 m, FOV 55,0°, mesmo giro |
+| `camera-colisao-rocha.webp` | Rocha (camada `terreno`) atrás do explorador empurra a câmera | distância 2,25 m (de 5,0) |
+| `camera-colisao-fino.webp` | Pilar do grupo `fino` fica semitransparente; a câmera não se move | distância 5,00 m |
 
 Observação do lançamento: na primeira rodada o pilar não ficou transparente, porque `GeometryInstance3D.transparency`
 não aparece no renderer Compatibility. A câmera passou a trocar o material por um com alfa (25% de opacidade), e a

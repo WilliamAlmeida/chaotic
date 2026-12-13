@@ -25,7 +25,7 @@ criatura; o deck vira uma mão de 3 cartas; a criatura tem 1–2 habilidades ina
 | Banners: LUTEM!, RODADA 2, VITÓRIA, Cenário | momento | eventos |
 | Textos no mundo: dano, CRÍTICO, Esquivou!, Duelo! | momento | durante a luta |
 
-Problemas do HUD atual (captura `production/qa/evidence/hud-luta-atual.png`): os painéis do topo ocupam muito; as
+Problemas do HUD atual (captura `production/qa/evidence/hud-luta-atual.webp`): os painéis do topo ocupam muito; as
 cartas embaixo são caixas cheias de números e texto pequeno (custo, recarga em segundos, efeito); as inatas e o
 equipamento viram uma pilha de caixas no canto; linha de texto de controles fixa no canto esquerdo; o centro da tela
 (onde a luta acontece) disputa com tudo isso.
@@ -74,7 +74,7 @@ meio; um "terço inferior" elegante com a mão; tudo baixo, largo e fino, deixan
 
 ## Prompts
 
-Base comum (antes de cada direção), com a captura `production/qa/evidence/hud-luta-base-sem-hud.png`:
+Base comum (antes de cada direção), com a captura `production/qa/evidence/hud-luta-base-sem-hud.webp`:
 > Edit this exact 3D game screenshot: keep the arena, both creatures and the camera exactly, and paint a professional
 > game HUD overlay on top. Game: stylized toon-shaded 3D creature fighting game where your deck becomes a hand of
 > cards, Xbox controller, 16:9. Player creature: golden bird "Aerisca" (Nomads of the Sand), 215/250 HP. Opponent:

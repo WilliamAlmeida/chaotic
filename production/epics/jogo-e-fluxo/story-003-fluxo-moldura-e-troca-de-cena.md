@@ -56,7 +56,7 @@ e a cena por baixo para; que o quadro não passa de 16,67 ms durante o carregame
 - [x] `--autoteste` e `--simular=N` continuam indo direto a lutas IA×IA sem Região nem Salão, com fades de 0 s (AC 8);
   ao fim o resultado é o mesmo de antes da story para a mesma semente
 - [x] `ResourceLoader.load_threaded_*` verificado no 4.7.2 conforme as Engine Notes; a captura de tela do menu da Pausa
-  em `production/qa/evidence/fluxo-pausa.png`
+  em `production/qa/evidence/fluxo-pausa.webp`
 
 ---
 
@@ -98,7 +98,7 @@ e a cena por baixo para; que o quadro não passa de 16,67 ms durante o carregame
   `prototipo/cenas/ui/resultado.tscn`, `prototipo/cenas/ui/menu_pausa.tscn` (esqueletos)
 - `prototipo/tests/integration/fluxo/fluxo_troca_cena_test.gd`
 - `prototipo/tests/integration/fluxo/fluxo_pausa_test.gd`
-- `production/qa/evidence/fluxo-pausa.png`
+- `production/qa/evidence/fluxo-pausa.webp`
 
 ---
 
@@ -115,7 +115,7 @@ acima.*
 **Required evidence**:
 - Integration: `prototipo/tests/integration/fluxo/` que existe e passa, e a captura retida do menu da Pausa
 
-**Status**: [x] Criado e passando: `prototipo/tests/integration/fluxo/`; captura em `production/qa/evidence/fluxo-pausa.png`
+**Status**: [x] Criado e passando: `prototipo/tests/integration/fluxo/`; captura em `production/qa/evidence/fluxo-pausa.webp`
 
 ---
 

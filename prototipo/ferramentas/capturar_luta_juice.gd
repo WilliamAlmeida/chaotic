@@ -2,7 +2,7 @@ extends Node
 ## Luta do Marco A (Fumarel + kit da Rede contra o Novato, IA nos dois lados) com capturas nos momentos de
 ## efeito: carta usada (rastro, aviso), assinatura, impacto (faíscas), esquiva e KO. Evidência do playtest.
 ##   godot --path prototipo res://ferramentas/capturar_luta_juice.tscn -- --saida=C:/pasta --semente=5
-## Grava luta-juice-<momento>.png na pasta dada e fecha no fim do 1º round (ou em TEMPO_MAX segundos).
+## Grava luta-juice-<momento>.webp na pasta dada e fecha no fim do 1º round (ou em TEMPO_MAX segundos).
 
 const TEMPO_MAX := 70.0
 ## Quadros depois do fim do aviso, para o efeito estar no meio do caminho.
@@ -101,4 +101,4 @@ func _capturar(nome: String, quadros: int) -> void:
 	for i in quadros:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join("luta-juice-%s.png" % nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join("luta-juice-%s.png" % nome)), true, Captura.QUALIDADE)

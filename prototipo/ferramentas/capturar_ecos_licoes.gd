@@ -1,6 +1,6 @@
 extends Node
 ## Evidência do playtest de 2026-12-12 (ecos trocados no jogo e lições "faça para aprender"): a roda de ecos aberta
-## (teclado e controle) e uma lição na tela perto de uma criatura. Grava ecos-roda-*.png e licao-agachar.png.
+## (teclado e controle) e uma lição na tela perto de uma criatura. Grava ecos-roda-*.webp e licao-agachar.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_ecos_licoes.tscn -- --saida=C:/caminho/production/qa/evidence
 ## Usa um arquivo de preferências próprio (não mexe no do jogador).
@@ -88,4 +88,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", img.save_png(_pasta.path_join(nome)))
+	print("foto ", nome, ": ", img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE))

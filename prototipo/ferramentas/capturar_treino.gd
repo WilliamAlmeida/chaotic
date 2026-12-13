@@ -107,7 +107,7 @@ func _redimensionar(tamanho: Vector2i) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var imagem := get_viewport().get_texture().get_image()
-	imagem.save_png(_pasta.path_join(nome))
+	imagem.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", _pasta.path_join(nome), " ", imagem.get_size())
 
 

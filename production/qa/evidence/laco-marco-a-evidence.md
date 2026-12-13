@@ -5,17 +5,17 @@ Data: 2026-11-16 · Godot 4.7.2 (editor/executável, **não** build exportada: s
 ## Capturas (geradas por `res://ferramentas/capturar_laco.tscn`, sem --headless, 1280x720)
 | Etapa | Arquivo |
 |---|---|
-| Salão no jogo novo | laco-marco-a-01-salao-inicio.png |
-| Região com a barra do scan | laco-marco-a-02-regiao-barra-scan.png |
-| Marcada + 1º poder registrado | laco-marco-a-03-regiao-marcada.png |
-| Carta concluída | laco-marco-a-04-regiao-concluida.png |
-| Nó de saída com o aviso "[E] Voltar ao Salão" | laco-marco-a-05-regiao-no-saida.png |
-| Painel de carta nova | laco-marco-a-06-carta-nova.png |
-| Pasta | laco-marco-a-07-pasta.png |
-| Pré-luta | laco-marco-a-08-pre-luta.png |
-| Luta com a carta escaneada (Tigrana 275/275 contra o Cindravil do Novato) | laco-marco-a-09-luta-carta-escaneada.png |
-| Resultado | laco-marco-a-10-resultado.png |
-| Volta ao Salão (coleção com 1 carta) | laco-marco-a-11-salao-volta.png |
+| Salão no jogo novo | laco-marco-a-01-salao-inicio.webp |
+| Região com a barra do scan | laco-marco-a-02-regiao-barra-scan.webp |
+| Marcada + 1º poder registrado | laco-marco-a-03-regiao-marcada.webp |
+| Carta concluída | laco-marco-a-04-regiao-concluida.webp |
+| Nó de saída com o aviso "[E] Voltar ao Salão" | laco-marco-a-05-regiao-no-saida.webp |
+| Painel de carta nova | laco-marco-a-06-carta-nova.webp |
+| Pasta | laco-marco-a-07-pasta.webp |
+| Pré-luta | laco-marco-a-08-pre-luta.webp |
+| Luta com a carta escaneada (Tigrana 275/275 contra o Cindravil do Novato) | laco-marco-a-09-luta-carta-escaneada.webp |
+| Resultado | laco-marco-a-10-resultado.webp |
+| Volta ao Salão (coleção com 1 carta) | laco-marco-a-11-salao-volta.webp |
 
 Na captura 03 a Tigrana aparece acima do chão: a ferramenta a coloca no raio da mira para a foto (não é bug de jogo).
 

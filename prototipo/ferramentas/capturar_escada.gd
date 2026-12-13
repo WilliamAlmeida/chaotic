@@ -1,7 +1,7 @@
 extends Node
 ## Evidência da escada da Rede (ia-de-duelista.md, regra 12), lançada pelo jogo (main.tscn): o Salão com a escada
 ## aberta (Novato vencido, Duelista disponível, Mestre bloqueado), a escada com o Mestre destravado, a Pré-luta
-## contra o Mestre e a luta contra ele (IA nos dois lados para a luta andar sozinha). Grava escada-*.png.
+## contra o Mestre e a luta contra ele (IA nos dois lados para a luta andar sozinha). Grava escada-*.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_escada.tscn -- --saida=C:/caminho/production/qa/evidence
 ## Sem --saida, grava em production/qa/evidence do repositório.
@@ -80,5 +80,5 @@ func _quadros(n: int) -> void:
 
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", nome)

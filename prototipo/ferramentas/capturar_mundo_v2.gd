@@ -1,6 +1,6 @@
 extends Node
 ## Ferramenta de evidência da exploração e do scan v2 (playtest do Marco A, 2026-11-21): abre a Região cinza e
-## grava production/qa/evidence/mundo-v2-*.png: o guia, o visor verde com a barra, a marcação, o arco da pedra, a
+## grava production/qa/evidence/mundo-v2-*.webp: o guia, o visor verde com a barra, a marcação, o arco da pedra, a
 ## criatura reagindo, os textos flutuantes, o "fora da tela", a carta nova, o Nó de longe e o guia no Salão.
 ## Rodar sem --headless: godot --path prototipo res://ferramentas/capturar_mundo_v2.tscn
 
@@ -142,4 +142,4 @@ func _ate(cond: Callable, max_quadros: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", img.save_png(_pasta.path_join(nome)))
+	print("foto ", nome, ": ", img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE))

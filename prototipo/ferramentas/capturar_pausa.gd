@@ -1,6 +1,6 @@
 extends Node
 ## Abre o Salão pelo Fluxo, abre a Pausa e salva a captura (evidência da story jogo-e-fluxo/003).
-##   godot --path prototipo res://ferramentas/capturar_pausa.tscn -- --saida=C:/pasta/fluxo-pausa.png
+##   godot --path prototipo res://ferramentas/capturar_pausa.tscn -- --saida=C:/pasta/fluxo-pausa.webp
 
 
 func _ready() -> void:
@@ -16,5 +16,5 @@ func _ready() -> void:
 	Fluxo.pausar()
 	for i in 10:
 		await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(saida)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(saida), true, Captura.QUALIDADE)
 	get_tree().quit()

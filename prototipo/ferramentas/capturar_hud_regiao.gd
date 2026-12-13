@@ -1,8 +1,8 @@
 extends Node
 ## HUD da Região nos momentos dos conceitos (design/ux/hud-regiao-conceitos.md, direção F + H): explorando,
-## escaneando (agachado, marcada, desconfiada), notado trocando de eco (Alerta, correndo) e mirando um bloqueio. Grava hud-regiao-*.png. Rodar sem --headless:
+## escaneando (agachado, marcada, desconfiada), notado trocando de eco (Alerta, correndo) e mirando um bloqueio. Grava hud-regiao-*.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_hud_regiao.tscn -- --saida=C:/caminho/production/qa/evidence
-##   (--controle mostra os glifos do controle; --sem-hud grava só hud-regiao-base-sem-hud.png, o jogo limpo com uma
+##   (--controle mostra os glifos do controle; --sem-hud grava só hud-regiao-base-sem-hud.webp, o jogo limpo com uma
 ##   criatura por perto, base para os conceitos de design/ux/hud-regiao-conceitos.md)
 
 const CENA := "res://cenas/mundo/teralume.tscn"
@@ -118,7 +118,7 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", error_string(img.save_png(_pasta.path_join(nome))))
+	print("foto ", nome, ": ", error_string(img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)))
 
 
 ## Jogo sem HUD: o Explorador agachado a 7 m de uma criatura, de lado para ela (base dos conceitos gerados por IA).

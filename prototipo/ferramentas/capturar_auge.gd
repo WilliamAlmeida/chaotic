@@ -1,7 +1,7 @@
 extends Node
 ## Evidência da aura do auge (aura_auge.gd; tempo-e-clima.md, regra 10): no mundo de Teralume, põe uma criatura no
-## período e no clima favoritos dela e salva auge-perto.png (a ~9 m: coluna larga envolvendo a criatura, anel no
-## chão, faíscas e a dica do HUD na 1ª vez) e auge-longe.png (a ~75 m: só o feixe alto e fino para achá-la).
+## período e no clima favoritos dela e salva auge-perto.webp (a ~9 m: coluna larga envolvendo a criatura, anel no
+## chão, faíscas e a dica do HUD na 1ª vez) e auge-longe.webp (a ~75 m: só o feixe alto e fino para achá-la).
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_auge.tscn -- --saida=C:/caminho/production/qa/evidence
 
@@ -106,4 +106,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", error_string(img.save_png(_pasta.path_join(nome))))
+	print("foto ", nome, ": ", error_string(img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)))

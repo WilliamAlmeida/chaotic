@@ -176,7 +176,7 @@ Testes em `prototipo/tests/unit/equipamento/uso_equipamento_test.gd` e
 12. **IA**: lança a poça só no alcance; não usa atordoada; o Novato (assinaturas_max 0) não usa; usa o Selo para sair da lava.
 13. **Integração**: lutas IA x IA com os 8 equipamentos em rodízio terminam com vencedor, sem erro de script, com ativos usados, e a mesma semente dá as mesmas lutas.
 14. **Balanço**: com o rodízio de equipamentos (passivo e ativo), toda espécie fica entre 40% e 60% de vitória no simulador (Fumarel até 65%, aceito pelo usuário), e a luta do Marco A contra o Novato não muda de forma relevante. Registro em `production/qa/balanco/equipamento-multiuso-2026-12-12.md`.
-15. **Evidência visual**: capturas de 2–3 ativos na arena em `production/qa/evidence/equipamento-ativo-*.png`.
+15. **Evidência visual**: capturas de 2–3 ativos na arena em `production/qa/evidence/equipamento-ativo-*.webp`.
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 extends Node
 ## Luta IA x IA até o round 2, com o placar de rounds na HUD (evidência da story luta-com-carta/002).
-##   godot --path prototipo res://ferramentas/capturar_luta.tscn -- --saida=C:/pasta/luta-placar.png
+##   godot --path prototipo res://ferramentas/capturar_luta.tscn -- --saida=C:/pasta/luta-placar.webp
 
 
 func _ready() -> void:
@@ -23,5 +23,5 @@ func _ready() -> void:
 	await batalha.round_iniciado
 	for i in 30:
 		await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(saida)
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(saida), true, Captura.QUALIDADE)
 	get_tree().quit()

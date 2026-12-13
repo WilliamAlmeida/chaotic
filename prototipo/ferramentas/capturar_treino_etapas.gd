@@ -1,6 +1,6 @@
 extends Node
 ## Evidência da Sala de Treino em etapas (direção D, design/ux/acervo-treino-conceitos.md): o resumo (faixa da luta
-## e quatro cartões) e cada etapa (Lutadores, Deck, Cenário, Regras). Grava treino-v3-*.png. Rodar com janela:
+## e quatro cartões) e cada etapa (Lutadores, Deck, Cenário, Regras). Grava treino-v3-*.webp. Rodar com janela:
 ##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_treino_etapas.tscn -- --saida=C:/pasta
 
 var _pasta := ""
@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("foto ", nome)
 
 

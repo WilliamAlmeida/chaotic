@@ -55,7 +55,7 @@ na documentação do 4.7 e testar com Jolt).
   NOVA)
 - [x] Sair de cena da criatura ou recarregar a região zera o progresso (`TR-scan-002`); o mesmo scan não gera 2 cartas
 - [x] **Evidência visual**: captura da barra do scan em 3 momentos (vazia, ~0,67, concluída) e do aviso "fora da tela",
-  retida em `production/qa/evidence/scan-barra.png`
+  retida em `production/qa/evidence/scan-barra.webp`
 
 ---
 
@@ -94,7 +94,7 @@ na documentação do 4.7 e testar com Jolt).
 - `prototipo/scripts/mundo/regiao.gd` (alterado: injeção e ligação do sinal)
 - `prototipo/tests/unit/scan/regras_scan_test.gd`
 - `prototipo/tests/integration/scan/scan_conclusao_test.gd`
-- `production/qa/evidence/scan-barra.png`
+- `production/qa/evidence/scan-barra.webp`
 
 ---
 
@@ -114,7 +114,7 @@ acima.*
 
 **Status**: [x] Criada e passando (2026-11-16): `tests/unit/scan/regras_scan_test.gd` (12),
 `tests/integration/scan/scan_conclusao_test.gd` (13), suíte completa 220/220; captura retida em
-`production/qa/evidence/scan-barra.png` (vazia, 67%, "fora da tela", carta nova), gerada por
+`production/qa/evidence/scan-barra.webp` (vazia, 67%, "fora da tela", carta nova), gerada por
 `prototipo/ferramentas/capturar_scan.tscn`.
 
 **Notas de implementação**: novos ajustes em `AjustesScan` (`taxa_esvaziar` 0,5, `angulo_visor` 12°,

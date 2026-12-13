@@ -125,7 +125,7 @@ func _acender_efeitos(batalha: Batalha) -> void:
 
 func _salvar(nome: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_pasta.path_join(nome))
+	get_viewport().get_texture().get_image().save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)
 	print("Captura: ", _pasta.path_join(nome))
 
 

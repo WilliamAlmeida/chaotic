@@ -106,7 +106,7 @@ acima.*
 **Required evidence**:
 - Integration: `prototipo/tests/integration/combate/` existe e passa
 
-**Status**: [x] Criado e passando (tests/unit/combate/desempate_test.gd, tests/integration/combate/melhor_de_3_test.gd, luta_novato_resultado_test.gd; 195/195). Captura: production/qa/evidence/luta-placar-rounds.png
+**Status**: [x] Criado e passando (tests/unit/combate/desempate_test.gd, tests/integration/combate/melhor_de_3_test.gd, luta_novato_resultado_test.gd; 195/195). Captura: production/qa/evidence/luta-placar-rounds.webp
 
 ---
 

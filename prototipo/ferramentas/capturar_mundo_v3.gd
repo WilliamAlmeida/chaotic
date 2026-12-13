@@ -2,7 +2,7 @@ extends Node
 ## Evidência do mundo de Teralume (frente 3, etapa 1): a chegada na Clareira pela câmera do jogador, cada marco
 ## visto da Clareira, um panorama dentro de cada região (com o clima dela e uma criatura em cena), cada Nó de perto
 ## com o aviso, uma faixa de transição, o HUD com o nome da região e a bússola, e a vista de cima do mapa. Também
-## mede o tempo de carga e as chamadas de desenho na Clareira olhando para os 4 lados. Grava mundo-v3-*.png.
+## mede o tempo de carga e as chamadas de desenho na Clareira olhando para os 4 lados. Grava mundo-v3-*.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_mundo_v3.tscn -- --saida=C:/caminho/production/qa/evidence
 ## --so=chegada,marcos,regioes,nos,transicao,hud,mapa,desempenho limita as capturas.
@@ -125,7 +125,7 @@ func _rodar() -> void:
 
 
 ## Etapa 2: períodos, climas, noite em cada região, HUD com favoritos, escolha do Nó e criatura no auge
-## (mundo-v3-clima-*.png). Só com --so=clima. O estado do relógio é posto direto (sem esperar o ciclo).
+## (mundo-v3-clima-*.webp). Só com --so=clima. O estado do relógio é posto direto (sem esperar o ciclo).
 func _clima() -> void:
 	_mundo.agendador.set_process(false)
 	var est := Jogo.estado
@@ -263,4 +263,4 @@ func _fisica(n: int) -> void:
 func _foto(nome: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	print("foto ", nome, ": ", error_string(img.save_png(_pasta.path_join(nome))))
+	print("foto ", nome, ": ", error_string(img.save_webp(Captura.webp(_pasta.path_join(nome)), true, Captura.QUALIDADE)))

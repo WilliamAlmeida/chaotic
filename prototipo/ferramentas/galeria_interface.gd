@@ -1,6 +1,6 @@
 extends Control
 ## Galeria do guia de interface (design/ux/guia-de-interface.md): cada componente do tema global em cada estado,
-## para comparar com a referência (docs/gui-conceito/06-guia-de-interface.jpg). Grava galeria-interface.png e
+## para comparar com a referência (docs/gui-conceito/06-guia-de-interface.jpg). Grava galeria-interface.webp e
 ## fecha; com --ficar, fica aberta para mexer no mouse e no controle.
 ##   godot --path prototipo res://ferramentas/galeria_interface.tscn
 
@@ -261,5 +261,5 @@ func _capturar() -> void:
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	var img := get_viewport().get_texture().get_image()
-	print("galeria: ", img.save_png(_pasta.path_join("galeria-interface.png")))
+	print("galeria: ", img.save_webp(Captura.webp(_pasta.path_join("galeria-interface.png")), true, Captura.QUALIDADE))
 	get_tree().quit()

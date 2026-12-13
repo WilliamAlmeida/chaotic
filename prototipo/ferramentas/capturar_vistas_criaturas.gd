@@ -83,7 +83,7 @@ func _capturar(m: MonstroDados) -> void:
 		imagem.convert(Image.FORMAT_RGBA8)
 		tira.blit_rect(imagem, Rect2i(Vector2i.ZERO, TAMANHO), Vector2i(TAMANHO.x * i, 0))
 		i += 1
-	tira.save_png(_pasta.path_join("%s-vistas.png" % m.id))
+	tira.save_webp(Captura.webp(_pasta.path_join("%s-vistas.png" % m.id)), true, Captura.QUALIDADE)
 	_pivo.rotation_degrees.y = 0.0
 	modelo.queue_free()
 	await _quadros(1)
@@ -141,6 +141,6 @@ func _quadros(n: int) -> void:
 func _salvar(arquivo: String) -> Image:
 	var caminho := _pasta.path_join(arquivo)
 	var imagem := _vp.get_texture().get_image()
-	imagem.save_png(caminho)
+	imagem.save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 	print("[vistas] ", caminho)
 	return imagem
