@@ -153,15 +153,12 @@ func _abrir_pasta(scans: Array[ScanDados]) -> TelaPasta:
 func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
 	var tela := _abrir_pasta([_scan(0, 50)])
 	tela.estado.limpar()
-	tela.atualizar()
+	tela.abrir_etapa(&"deck")
 	await _layout()
 	var vazios := tela.espacos_vazios()
 	assert_bool(vazios.is_empty()).is_false()
 	var vazio := vazios[0]
 	assert_int(vazio.focus_mode).is_equal(Control.FOCUS_ALL)
-	# Do painel do monstro, para a direita, o foco entra na grade do deck (vazia: o 1º espaço).
-	var monstro: Control = tela.get_node("%Monstro")
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(vazio)
 	# Dentro da grade, os espaços seguem a ordem de duas colunas e a última linha desce para o filtro.
 	if vazios.size() > 1:
 		assert_object(vazio.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(vazios[1])
@@ -170,25 +167,28 @@ func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
 	vazio.grab_focus()
 	vazio._gui_input(_acao(&"ui_accept"))
 	assert_object(_foco()).is_same(tela.fichas_disponiveis()[0])
-	# B fecha a Pasta.
+	# B volta da etapa ao hub; no hub, B fecha a Pasta.
 	var fechou: Array[int] = []
 	tela.fechar_pedido.connect(func(_m: Montagem) -> void: fechou.append(1))
+	tela._unhandled_input(_acao(&"ui_cancel"))
+	assert_str(String(tela.etapa)).is_equal("")
+	assert_array(fechou).is_empty()
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(fechou).has_size(1)
 
 
 func test_pasta_tira_de_miniaturas_troca_a_carta_com_o_controle() -> void:
 	var tela := _abrir_pasta([_scan(0, 50), _scan(1, 55), _scan(2, 60)])
+	tela.abrir_etapa(&"criatura")
 	var monstro: DestaqueMonstro = tela.get_node("%Monstro")
 	var tira := monstro.tira()
 	assert_bool(tira.visible).is_true()
 	assert_int(tira.focus_mode).is_equal(Control.FOCUS_ALL)
-	# Monstro -> tira -> slot de equipamento, e de volta.
+	# Monstro -> tira -> Formação, e de volta; à direita do painel, a grade das cartas de criatura.
 	assert_object(monstro.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tira)
-	var slot: Control = tela.get_node("%SlotEquipamento")
-	assert_object(tira.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(slot)
-	assert_object(slot.find_valid_focus_neighbor(SIDE_TOP)).is_same(tira)
+	assert_object(tira.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%Pronto"))
 	assert_object(tira.find_valid_focus_neighbor(SIDE_TOP)).is_same(monstro)
+	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(tela.cartoes_opcao()[0])
 	tira.grab_focus()
 	var inicio := tela.estado.indice_monstro()
 	var alvo := 1 if inicio == 0 else inicio - 1
@@ -206,6 +206,30 @@ func test_pasta_tira_de_miniaturas_troca_a_carta_com_o_controle() -> void:
 	tira._gui_input(_acao(&"ui_left"))
 	assert_int(tela.estado.indice_monstro()).is_equal(0)
 	assert_object(_foco()).is_same(tira)
+
+
+func test_pasta_hub_abre_as_etapas_e_lb_rb_trocam() -> void:
+	var tela := _abrir_pasta([_scan(0, 50), _scan(1, 55)])
+	assert_str(String(tela.etapa)).is_equal("")
+	assert_object(_foco()).is_same(tela.cartao(&"criatura"))
+	tela.cartao(&"local").pressed.emit()
+	assert_str(String(tela.etapa)).is_equal("local")
+	# Escolher um Cenário pela grade troca o da Formação.
+	var opcoes := tela.cartoes_opcao()
+	assert_int(opcoes.size()).is_equal(tela.estado.colecao.locais.size())
+	tela._unhandled_input(_acao(&"interface_montagem_prox"))
+	assert_str(String(tela.etapa)).is_equal("deck")
+	tela._unhandled_input(_acao(&"interface_montagem_prox"))
+	assert_str(String(tela.etapa)).is_equal("")
+	tela._unhandled_input(_acao(&"interface_montagem_ant"))
+	assert_str(String(tela.etapa)).is_equal("deck")
+	# Na grade de criaturas, A escolhe a carta.
+	tela.abrir_etapa(&"criatura")
+	var cartas := tela.cartoes_opcao()
+	assert_int(cartas.size()).is_equal(2)
+	var outra := 1 - tela.estado.indice_monstro()
+	cartas[outra].pressed.emit()
+	assert_int(tela.estado.indice_monstro()).is_equal(outra)
 
 
 # --- Escolha do Nó, Escada da Rede, painel de carta nova -----------------------------------------------------

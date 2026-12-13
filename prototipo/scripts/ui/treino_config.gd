@@ -1,8 +1,10 @@
 class_name TreinoConfig
 extends Control
 ## Tela de configuração da Sala de Treino (cena treino_config.tscn; camada aberta pela estação Treino do Salão
-## ou por F2). Duas abas: "Luta de treino" (confronto Você × Oponente com os modelos 3D, deck em fichas, opções
-## da luta) e "Criatura no mundo" (bestiário). Ignora a coleção: qualquer monstro, poder e Local do catálogo.
+## ou por F2). Duas abas: "Luta de treino" e "Criatura no mundo" (bestiário). A luta de treino é em etapas
+## (design/ux/acervo-treino-conceitos.md, direção D): um resumo com a faixa da luta (Você, o Cenário e o
+## Oponente) e quatro cartões (Deck, Habilidades inatas, Oponente faz, Regras); cada um abre a sua etapa (Lutadores, Deck,
+## Cenário, Regras), com a barra de etapas no topo (LB/RB trocam; B volta ao resumo e, no resumo, fecha). Ignora a coleção: qualquer monstro, poder e Local do catálogo.
 ## A cena é feita de nós; este script só liga os dados e os sinais. Emite entrar_pedido (a raiz monta a partida)
 ## ou bestiario_pedido (Criatura no mundo). Operável com mouse, teclado ou controle (foco; B/Esc fecha).
 
@@ -18,6 +20,17 @@ const CENA_FICHA := preload("res://cenas/ui/treino/ficha_poder.tscn")
 const CENA_MINIATURA_LOCAL := preload("res://cenas/ui/treino/miniatura_local.tscn")
 const ABA_LUTA: StringName = &"luta"
 const ABA_MUNDO: StringName = &"mundo"
+## Etapas da luta de treino, na ordem da barra: [id, título].
+const ETAPAS := [[&"lutadores", "Lutadores"], [&"deck", "Deck"], [&"cenario", "Cenário"], [&"regras", "Regras"]]
+## Nós de ColunaOpcoes de cada etapa que usa o painel de opções.
+const OPCOES_CENARIO: Array[String] = ["GradeLocais", "NomeLocal", "InfoLocal"]
+const OPCOES_REGRAS: Array[String] = ["TituloAssinaturas", "Trocar", "LinhaE", "LinhaF", "EspacoOponente",
+	"TituloOponente", "Comportamentos", "EspacoModificadores", "TituloModificadores", "EnergiaInfinita",
+	"RecargasInstantaneas", "CameraLenta"]
+## Tamanho das miniaturas de Cenário na etapa Cenário (fotos grandes).
+const MINIATURA_GRANDE := Vector2(300.0, 172.0)
+const COR_VOCE := Color("#6fb6ff")
+const COR_OPONENTE := Color("#ff7a5c")
 ## Arquétipo de cada chip de filtro, na ordem dos botões ("" = todos).
 const FILTROS: Array[String] = ["", "projetil", "area", "investida", "salto"]
 const COR_ERRO := Color("#ff8a78")
@@ -35,6 +48,8 @@ var config: ConfigTreino
 var aba: StringName = ABA_LUTA
 ## Arquétipo do filtro do deck ("" = todos).
 var filtro := ""
+## Etapa aberta da luta de treino (&"" = o resumo).
+var etapa: StringName = &""
 
 var _aj: AjustesFluxo
 var _monstros: Array[MonstroDados] = []
@@ -66,6 +81,7 @@ func _ready() -> void:
 			_com_assinatura.append(m)
 	_montar_grades()
 	_ligar_sinais()
+	_montar_resumo()
 	_cache.pedir(_monstros)
 	if config == null:
 		abrir(ultima)
@@ -80,7 +96,30 @@ func _draw() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		fechar_pedido.emit()
+		# Numa etapa, B volta ao resumo; no resumo (e na aba do mundo), fecha.
+		if aba == ABA_LUTA and etapa != &"":
+			abrir_etapa(&"")
+		else:
+			fechar_pedido.emit()
+	elif aba == ABA_LUTA and (event.is_action_pressed(&"interface_montagem_ant")
+			or event.is_action_pressed(&"interface_montagem_prox")):
+		get_viewport().set_input_as_handled()
+		abrir_etapa(%EtapasTreino.vizinha(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1))
+
+
+## Abre a etapa `id` da luta de treino (&"" = o resumo) e põe o foco no primeiro item dela.
+func abrir_etapa(id: StringName) -> void:
+	var anterior := etapa
+	etapa = id
+	_aviso = ""
+	atualizar()
+	if is_inside_tree():
+		foco_inicial(anterior)
+
+
+## Cartão do resumo (para teste): &"voce", &"arena", &"oponente", &"deck", &"inatas", &"comportamento", &"regras".
+func cartao(id: StringName) -> CartaoArte:
+	return _cartoes_resumo().get(id)
 
 
 ## Mostra as escolhas de `anterior` (cópia, na aba de onde o jogador saiu) ou as padrão e dá o foco inicial.
@@ -180,8 +219,34 @@ func filtrar(arquetipo: String) -> void:
 	%RolagemDeck.scroll_vertical = 0
 
 
-## Foco no monstro escolhido da aba aberta (teclado e controle).
-func foco_inicial() -> void:
+## Foco ao abrir: no resumo, o cartão da etapa de onde veio (ou o Entrar, pronto); numa etapa, o primeiro item
+## dela; na aba do mundo, a criatura escolhida.
+func foco_inicial(veio_de: StringName = &"") -> void:
+	if aba == ABA_LUTA:
+		match etapa:
+			&"":
+				var cartoes := _cartoes_resumo()
+				var de_onde := {&"lutadores": &"voce", &"deck": &"deck", &"cenario": &"arena", &"regras": &"regras"}
+				if de_onde.has(veio_de):
+					cartoes[de_onde[veio_de]].grab_focus()
+				elif motivo() == "":
+					%Entrar.grab_focus()
+				else:
+					cartoes[&"deck"].grab_focus()
+				return
+			&"deck":
+				for f in _fichas:
+					if f.visible:
+						f.grab_focus()
+						return
+			&"cenario":
+				for mini in _miniaturas_local:
+					if mini.selecionado:
+						mini.grab_focus()
+						return
+			&"regras":
+				%Trocar.grab_focus()
+				return
 	var painel: PainelCombatenteTreino = _painel_voce if aba == ABA_LUTA else _painel_criatura
 	var mini := painel.miniatura_escolhida()
 	if mini == null and not painel.miniaturas().is_empty():
@@ -229,16 +294,155 @@ func texto_contador() -> String:
 func atualizar() -> void:
 	%AbaLuta.set_pressed_no_signal(aba == ABA_LUTA)
 	%AbaMundo.set_pressed_no_signal(aba == ABA_MUNDO)
-	%PaginaLuta.visible = aba == ABA_LUTA
+	var luta := aba == ABA_LUTA
+	%EtapasTreino.visible = luta
+	%EtapasTreino.marcar(etapa)
+	%PaginaResumo.visible = luta and etapa == &""
+	%PaginaLuta.visible = luta and etapa != &""
 	%PaginaMundo.visible = aba == ABA_MUNDO
-	_painel_voce.animar(aba == ABA_LUTA)
-	_painel_oponente.animar(aba == ABA_LUTA)
+	%Confronto.visible = etapa == &"lutadores"
+	%PainelDeck.visible = etapa == &"deck"
+	%PainelOpcoes.visible = etapa == &"cenario" or etapa == &"regras"
+	_mostrar_opcoes_da_etapa()
+	_painel_voce.animar(luta and etapa == &"lutadores")
+	_painel_oponente.animar(luta and etapa == &"lutadores")
 	_painel_criatura.animar(aba == ABA_MUNDO)
 	_atualizar_confronto()
 	_atualizar_deck()
 	_atualizar_opcoes()
 	_atualizar_mundo()
+	_atualizar_resumo()
 	_atualizar_rodape()
+
+
+# ---------------------------------------------------------------------
+# Resumo e etapas
+# ---------------------------------------------------------------------
+
+func _cartoes_resumo() -> Dictionary[StringName, CartaoArte]:
+	return {&"voce": %CartaoVoce, &"arena": %CartaoArena, &"oponente": %CartaoOponente, &"deck": %CartaoDeckTreino,
+		&"inatas": %CartaoInatas, &"comportamento": %CartaoComportamento, &"regras": %CartaoRegras}
+
+
+## Liga o resumo uma vez: títulos, cores e a etapa que cada cartão abre.
+func _montar_resumo() -> void:
+	%EtapasTreino.definir("Resumo", ETAPAS)
+	%EtapasTreino.escolhida.connect(abrir_etapa)
+	var c := _cartoes_resumo()
+	var destino := {&"voce": &"lutadores", &"arena": &"cenario", &"oponente": &"lutadores", &"deck": &"deck",
+		&"inatas": &"regras", &"comportamento": &"regras", &"regras": &"regras"}
+	var titulos := {&"voce": "VOCÊ", &"arena": "CENÁRIO", &"oponente": "OPONENTE", &"deck": "DECK",
+		&"inatas": "HABILIDADES INATAS", &"comportamento": "OPONENTE FAZ", &"regras": "REGRAS"}
+	for id: StringName in c:
+		c[id].titulo = titulos[id]
+		c[id].pressed.connect(abrir_etapa.bind(destino[id]))
+	c[&"voce"].cor = COR_VOCE
+	c[&"oponente"].cor = COR_OPONENTE
+	# Foco: a faixa em cima, os quatro cartões embaixo, o rodapé por último.
+	var faixa: Array[Control] = [c[&"voce"], c[&"arena"], c[&"oponente"]]
+	var baixo: Array[Control] = [c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
+	for i in faixa.size():
+		_vizinhos(faixa[i], faixa[i - 1] if i > 0 else null, %AbaLuta, faixa[i + 1] if i + 1 < faixa.size() else null,
+			baixo[mini(i * 2, baixo.size() - 1)] if i < 2 else baixo[3])
+	for i in baixo.size():
+		_vizinhos(baixo[i], baixo[i - 1] if i > 0 else null, faixa[mini(i, 2)],
+			baixo[i + 1] if i + 1 < baixo.size() else null, %Entrar if i >= 2 else %Fechar)
+
+
+func _vizinhos(controle: Control, esquerda: Control, cima: Control, direita: Control, baixo: Control) -> void:
+	controle.focus_neighbor_left = controle.get_path_to(esquerda if esquerda != null else controle)
+	controle.focus_neighbor_top = controle.get_path_to(cima if cima != null else controle)
+	controle.focus_neighbor_right = controle.get_path_to(direita if direita != null else controle)
+	controle.focus_neighbor_bottom = controle.get_path_to(baixo if baixo != null else controle)
+
+
+## Os cartões do resumo a partir de `config`.
+func _atualizar_resumo() -> void:
+	var c := _cartoes_resumo()
+	var m: MonstroDados = Dados.monstro(config.monstro_id)
+	var o: MonstroDados = Dados.monstro(config.oponente_id)
+	for par: Array in [[c[&"voce"], m], [c[&"oponente"], o]]:
+		var cartao_m: CartaoArte = par[0]
+		var especie: MonstroDados = par[1]
+		var caminho := RetratoMonstro.caminho_assado(especie.id, "corpo") if especie != null else ""
+		cartao_m.definir(especie.nome if especie != null else "—",
+			PackedStringArray([_texto_elementos(especie)]) if especie != null else PackedStringArray(),
+			load(caminho) as Texture2D if caminho != "" and ResourceLoader.exists(caminho) else null,
+			CartaoArte.Modo.CONTER)
+	var loc: LocalDados = Dados.local(config.local_id)
+	c[&"arena"].definir(loc.nome if loc != null else "Nenhum Cenário",
+		PackedStringArray([_texto_local(loc).replace("\n", "  ·  ")]) if loc != null else PackedStringArray(),
+		ArteLocal.textura(loc))
+	var inatas := config.assinaturas_efetivas()
+	var linhas_inatas := PackedStringArray()
+	for i in inatas.size():
+		linhas_inatas.append("%s   %s" % [["E", "F"][i] if i < 2 else "", inatas[i].nome])
+	var cartao_i: CartaoArte = c[&"inatas"]
+	cartao_i.leque.assign(inatas)
+	cartao_i.canto = "trocadas" if config.trocar_assinaturas else ""
+	cartao_i.definir("", linhas_inatas if not linhas_inatas.is_empty() else PackedStringArray(["Nenhuma"]), null,
+		CartaoArte.Modo.LEQUE)
+	var deck: Array[PoderDados] = []
+	for id in config.deck_ids:
+		var p := Dados.poder(id)
+		if p != null:
+			deck.append(p)
+	var cartao_d: CartaoArte = c[&"deck"]
+	cartao_d.leque.assign(deck.slice(0, 6))
+	cartao_d.canto = "%d de %d" % [deck.size(), _aj.deck_treino_max]
+	cartao_d.definir("%d habilidades" % deck.size(), PackedStringArray([]), null, CartaoArte.Modo.LEQUE)
+	cartao_d.alerta = "Mínimo %d habilidades" % _aj.deck_treino_min if deck.size() < _aj.deck_treino_min else ""
+	var nomes_comportamento: Array[Node] = %Comportamentos.get_children()
+	var comp := (nomes_comportamento[int(config.comportamento)] as Button).text
+	c[&"comportamento"].definir(comp, PackedStringArray(["O que o oponente faz na luta."]), _imagem(o, "rosto"),
+		CartaoArte.Modo.CONTER)
+	var regras := PackedStringArray()
+	if config.energia_infinita:
+		regras.append("Vida infinita")
+	if config.recargas_instantaneas:
+		regras.append("Recargas instantâneas")
+	if config.camera_lenta:
+		regras.append("Câmera lenta")
+	if config.trocar_assinaturas:
+		regras.append("Habilidades inatas trocadas")
+	c[&"regras"].definir("%d ativa%s" % [regras.size(), "" if regras.size() == 1 else "s"] if not regras.is_empty()
+		else "Nenhuma regra extra", regras.slice(0, 3) if not regras.is_empty()
+		else PackedStringArray(["Luta normal."]), null, CartaoArte.Modo.CONTER)
+
+
+func _imagem(m: MonstroDados, enq: String) -> Texture2D:
+	if m == null:
+		return null
+	var caminho := RetratoMonstro.caminho_assado(m.id, enq)
+	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
+
+
+func _texto_elementos(m: MonstroDados) -> String:
+	var nomes := PackedStringArray()
+	for el: String in m.elementos:
+		if Regras.ELEMENTOS.has(el):
+			nomes.append(str(Regras.ELEMENTOS[el]["nome"]))
+	return " · ".join(nomes)
+
+
+## Mostra no painel de opções só os itens da etapa (Cenário ou Regras); no Cenário, as fotos ficam grandes.
+func _mostrar_opcoes_da_etapa() -> void:
+	var coluna: Node = %PainelOpcoes.get_node("ColunaOpcoes")
+	var cenario := etapa == &"cenario"
+	for no: Node in coluna.get_children():
+		var nome := String(no.name)
+		if nome == "TituloOpcoes":
+			(no as Label).text = "ESCOLHA O CENÁRIO" if cenario else "REGRAS DA LUTA"
+		elif OPCOES_CENARIO.has(nome):
+			(no as Control).visible = cenario
+		elif OPCOES_REGRAS.has(nome):
+			(no as Control).visible = etapa == &"regras"
+		elif no is Control:
+			(no as Control).visible = false
+	%PainelOpcoes.size_flags_horizontal = Control.SIZE_EXPAND_FILL if cenario else Control.SIZE_SHRINK_CENTER
+	%PainelOpcoes.custom_minimum_size.x = 0.0 if cenario else 720.0
+	for mini in _miniaturas_local:
+		mini.custom_minimum_size = MINIATURA_GRANDE if cenario else Vector2(80, 54)
 
 
 # ---------------------------------------------------------------------
@@ -438,6 +642,9 @@ func _atualizar_opcoes() -> void:
 
 
 func _atualizar_local() -> void:
+	# O foco que sai de uma miniatura ao fechar a tela chega aqui com a cena já sendo solta.
+	if get_node_or_null(^"%NomeLocal") == null:
+		return
 	var escolhido: LocalDados = Dados.local(config.local_id)
 	for mini in _miniaturas_local:
 		mini.selecionado = mini.local == escolhido

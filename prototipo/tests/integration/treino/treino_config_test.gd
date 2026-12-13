@@ -4,7 +4,6 @@ extends GdUnitTestSuite
 ## aba "Criatura no mundo", rodapé e navegação por foco.
 
 const CENA := "res://cenas/ui/treino_config.tscn"
-const PAINEIS: Array[String] = ["PainelVoce", "PainelOponente", "PainelDeck", "PainelOpcoes"]
 
 var _tela: TreinoConfig
 
@@ -239,30 +238,37 @@ func test_reabrir_mostra_as_ultimas_escolhas() -> void:
 	assert_int(c.deck_ids.size()).is_equal(_tela.config.deck_ids.size() + 1)
 
 
-func test_foco_inicial_e_vizinhos_levam_ao_deck_as_opcoes_e_ao_rodape() -> void:
+func test_resumo_abre_as_etapas_e_b_volta_ao_cartao() -> void:
+	# Config padrão válida: o resumo abre com o foco no Entrar.
 	_tela.foco_inicial()
-	var inicio := _tela.get_viewport().gui_get_focus_owner()
-	assert_object(inicio).is_same(_painel("PainelVoce").miniatura_escolhida())
-	# Para a direita, a partir da grade de Você: passa pelo Oponente e chega às fichas do deck e às opções.
-	var vistos: Array[String] = []
-	var atual: Control = _painel("PainelVoce").miniaturas()[0]
-	for i in 40:
-		atual = atual.find_valid_focus_neighbor(SIDE_RIGHT)
-		if atual == null:
-			break
-		var dono: Node = atual
-		while dono != null and dono != _tela:
-			var nome := String(dono.name)
-			if PAINEIS.has(nome) and not vistos.has(nome):
-				vistos.append(nome)
-			dono = dono.get_parent()
-	assert_array(vistos).contains_exactly(PAINEIS)
-	# Para baixo, a partir da última linha da grade de Você: chega ao rodapé.
-	atual = _painel("PainelVoce").miniaturas()[_painel("PainelVoce").miniaturas().size() - 1]
-	var rodape: Control = atual.find_valid_focus_neighbor(SIDE_BOTTOM)
-	assert_object(rodape).is_not_null()
-	assert_bool(rodape == _tela.get_node("%Fechar") or rodape == _tela.get_node("%Entrar")).is_true()
-	# E do Entrar para cima volta para a página.
-	var acima: Control = (_tela.get_node("%Entrar") as Control).find_valid_focus_neighbor(SIDE_TOP)
-	assert_object(acima).is_not_null()
-	assert_bool(_tela.get_node("%PaginaLuta").is_ancestor_of(acima)).is_true()
+	assert_str(String(_tela.etapa)).is_equal("")
+	assert_object(_tela.get_viewport().gui_get_focus_owner()).is_same(_tela.get_node("%Entrar"))
+	assert_bool((_tela.get_node("%PaginaResumo") as Control).visible).is_true()
+	# Faixa em cima, cartões embaixo, rodapé por último.
+	var voce := _tela.cartao(&"voce")
+	assert_object(voce.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(_tela.cartao(&"arena"))
+	assert_object(voce.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(_tela.cartao(&"deck"))
+	assert_object(_tela.cartao(&"regras").find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(_tela.get_node("%Entrar"))
+	# O cartão Você abre os Lutadores, com o foco na criatura escolhida.
+	voce.pressed.emit()
+	assert_str(String(_tela.etapa)).is_equal("lutadores")
+	assert_bool((_tela.get_node("%Confronto") as Control).visible).is_true()
+	assert_bool((_tela.get_node("%PainelDeck") as Control).visible).is_false()
+	assert_object(_tela.get_viewport().gui_get_focus_owner()).is_same(_painel("PainelVoce").miniatura_escolhida())
+	# LB/RB andam pelas etapas; B volta ao resumo com o foco no cartão de onde veio.
+	var proximo := InputEventAction.new()
+	proximo.action = &"interface_montagem_prox"
+	proximo.pressed = true
+	_tela._unhandled_input(proximo)
+	assert_str(String(_tela.etapa)).is_equal("deck")
+	assert_bool((_tela.get_node("%PainelDeck") as Control).visible).is_true()
+	var cancelar := InputEventAction.new()
+	cancelar.action = &"ui_cancel"
+	cancelar.pressed = true
+	_tela._unhandled_input(cancelar)
+	assert_str(String(_tela.etapa)).is_equal("")
+	assert_object(_tela.get_viewport().gui_get_focus_owner()).is_same(_tela.cartao(&"deck"))
+	# Na etapa Cenário, as miniaturas viram fotos grandes.
+	_tela.cartao(&"arena").pressed.emit()
+	assert_str(String(_tela.etapa)).is_equal("cenario")
+	assert_float(_tela.miniaturas_local()[0].custom_minimum_size.x).is_equal(TreinoConfig.MINIATURA_GRANDE.x)

@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/treino/painel_combatente.tscn" id="7_painel"]
 [ext_resource type="PackedScene" path="res://cenas/ui/treino/detalhe_poder.tscn" id="8_detalhe"]
 [ext_resource type="PackedScene" path="res://cenas/ui/treino/interruptor.tscn" id="9_interruptor"]
+[ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="10_cartao"]
+[ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="11_etapas"]
 
 [sub_resource type="ButtonGroup" id="grupo_abas"]
 
@@ -97,18 +99,85 @@ toggle_mode = true
 button_group = SubResource("grupo_abas")
 text = "CRIATURA NO MUNDO"
 
+[node name="EtapasTreino" type="HBoxContainer" parent="Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("11_etapas")
+
 [node name="Paginas" type="MarginContainer" parent="Margem/Coluna"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PaginaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas"]
+[node name="PaginaResumo" type="VBoxContainer" parent="Margem/Coluna/Paginas"]
 unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="FaixaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaResumo"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="CartaoVoce" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+script = ExtResource("10_cartao")
+
+[node name="CartaoArena" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
+
+[node name="CartaoOponente" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+script = ExtResource("10_cartao")
+
+[node name="Cartoes" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaResumo"]
+custom_minimum_size = Vector2(0, 330)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 18
 
+[node name="CartaoDeckTreino" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
+
+[node name="CartaoInatas" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
+
+[node name="CartaoComportamento" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
+
+[node name="CartaoRegras" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
+
+[node name="PaginaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 18
+
 [node name="Confronto" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
@@ -138,6 +207,7 @@ titulo = "OPONENTE"
 cor_lado = Color(1, 0.47843137, 0.36078432, 1)
 
 [node name="PainelDeck" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PainelTreino"
@@ -245,6 +315,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="PainelOpcoes" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaLuta"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(384, 0)
 layout_mode = 2
 theme_type_variation = &"PainelTreino"

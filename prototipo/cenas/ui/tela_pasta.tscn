@@ -6,7 +6,6 @@
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
 [ext_resource type="PackedScene" path="res://cenas/ui/painel_detalhe.tscn" id="6_det"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/destaque_monstro.tscn" id="7_monstro"]
-[ext_resource type="PackedScene" path="res://cenas/ui/pasta/slot_pasta.tscn" id="8_slot"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/filtro_colecao.tscn" id="9_filtro"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/faixa_oponente.tscn" id="10_oponente"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/aviso_montagem.tscn" id="11_aviso"]
@@ -14,6 +13,9 @@
 [ext_resource type="Script" path="res://scripts/ui/pasta/barra_custo_deck.gd" id="13_custo"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/indicador_rolagem.gd" id="14_rolagem"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/colecao_vazia.tscn" id="15_vazia"]
+[ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="16_cartao"]
+[ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="17_etapas"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/hub_criatura.gd" id="18_hubcriatura"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_deck"]
 content_margin_left = 20.0
@@ -101,9 +103,10 @@ offset_right = 1888.0
 offset_bottom = 110.0
 
 [node name="Corpo" type="HBoxContainer" parent="Palco"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 32.0
-offset_top = 124.0
+offset_top = 176.0
 offset_right = 1888.0
 offset_bottom = 1058.0
 mouse_filter = 2
@@ -120,25 +123,32 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Slots" type="HBoxContainer" parent="Palco/Corpo/ColunaTime"]
+[node name="PaginaOpcoes" type="VBoxContainer" parent="Palco/Corpo"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="SlotEquipamento" parent="Palco/Corpo/ColunaTime/Slots" instance=ExtResource("8_slot")]
+[node name="TituloOpcoes" type="Label" parent="Palco/Corpo/PaginaOpcoes"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 30
 
-[node name="SlotCantico" parent="Palco/Corpo/ColunaTime/Slots" instance=ExtResource("8_slot")]
-unique_name_in_owner = true
-visible = false
+[node name="RolagemOpcoes" type="ScrollContainer" parent="Palco/Corpo/PaginaOpcoes"]
 layout_mode = 2
-tipo = "cantico"
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="SlotLocal" parent="Palco/Corpo/ColunaTime/Slots" instance=ExtResource("8_slot")]
+[node name="GradeOpcoes" type="GridContainer" parent="Palco/Corpo/PaginaOpcoes/RolagemOpcoes"]
 unique_name_in_owner = true
 layout_mode = 2
-tipo = "local"
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 18
+columns = 4
 
 [node name="PainelDeck" type="PanelContainer" parent="Palco/Corpo"]
 layout_mode = 2
@@ -265,10 +275,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Aviso" parent="Palco/Corpo/ColunaDireita" instance=ExtResource("11_aviso")]
-unique_name_in_owner = true
-layout_mode = 2
-
 [node name="Acoes" type="HBoxContainer" parent="Palco/Corpo/ColunaDireita"]
 layout_mode = 2
 theme_override_constants/separation = 10
@@ -289,20 +295,110 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "Limpar"
 
-[node name="Voltar" type="Button" parent="Palco/Corpo/ColunaDireita/Acoes"]
+[node name="Pronto" type="Button" parent="Palco/Corpo/ColunaDireita/Acoes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"BotaoSecundario"
 theme_override_font_sizes/font_size = 22
+text = "Formação"
+
+[node name="Etapas" type="HBoxContainer" parent="Palco"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 116.0
+offset_right = 1888.0
+offset_bottom = 162.0
+script = ExtResource("17_etapas")
+
+[node name="Hub" type="Control" parent="Palco"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 176.0
+offset_right = 1888.0
+offset_bottom = 1058.0
+mouse_filter = 2
+
+[node name="CartaoCriatura" type="Button" parent="Palco/Hub"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_right = 560.0
+offset_bottom = 400.0
+script = ExtResource("16_cartao")
+
+[node name="CartaoEquipamento" type="Button" parent="Palco/Hub"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 424.0
+offset_right = 560.0
+offset_bottom = 824.0
+script = ExtResource("16_cartao")
+
+[node name="CartaoLocal" type="Button" parent="Palco/Hub"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1296.0
+offset_right = 1816.0
+offset_bottom = 400.0
+script = ExtResource("16_cartao")
+
+[node name="CartaoDeck" type="Button" parent="Palco/Hub"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1296.0
+offset_top = 424.0
+offset_right = 1816.0
+offset_bottom = 824.0
+script = ExtResource("16_cartao")
+
+[node name="HubCriatura" type="Control" parent="Palco/Hub"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 590.0
+offset_right = 1266.0
+offset_bottom = 640.0
+mouse_filter = 2
+script = ExtResource("18_hubcriatura")
+
+[node name="ColunaHub" type="VBoxContainer" parent="Palco/Hub"]
+layout_mode = 0
+offset_left = 620.0
+offset_top = 652.0
+offset_right = 1236.0
+offset_bottom = 880.0
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="Aviso" parent="Palco/Hub/ColunaHub" instance=ExtResource("11_aviso")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AcoesHub" type="HBoxContainer" parent="Palco/Hub/ColunaHub"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Voltar" type="Button" parent="Palco/Hub/ColunaHub/AcoesHub"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BotaoSecundario"
+theme_override_font_sizes/font_size = 24
 text = "Voltar"
 
-[node name="Lutar" type="Button" parent="Palco/Corpo/ColunaDireita"]
+[node name="Lutar" type="Button" parent="Palco/Hub/ColunaHub/AcoesHub"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"BotaoLutar"
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 40
 text = "LUTAR"
 
 [node name="IndicadorDeck" type="Control" parent="Palco" node_paths=PackedStringArray("rolagem")]

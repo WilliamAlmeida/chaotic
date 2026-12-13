@@ -1,0 +1,179 @@
+class_name CartaoArte
+extends Button
+## Cartão grande com arte (design/ux/acervo-treino-conceitos.md, Acervo B e Treino D): título dourado, um número
+## de etapa opcional, a arte (foto do Cenário, imagem da criatura, ícone do equipamento ou um leque de cartas de
+## habilidade), o nome e até três linhas de resumo. Serve de cartão do hub (abre a etapa) e de opção numa grade
+## de escolha (`selecionado` acende a moldura e o visto). Desenhado em código sobre a arte pintada; o foco do
+## controle e o mouse acendem a borda.
+
+enum Modo { COBRIR, CONTER, LEQUE }
+
+## Título no topo ("CRIATURA", "CENÁRIO"...); vazio = sem cabeçalho (cartão de opção).
+var titulo := ""
+## Texto à direita do título ("5 de 8").
+var canto := ""
+## Número da etapa no selo do canto (0 = sem selo).
+var numero := 0
+## Arte principal; com Modo.LEQUE, `leque` tem as habilidades (a ilustração de cada uma, ou o ícone do tipo na
+## cor do elemento quando ainda não tem ilustração).
+var arte: Texture2D
+var modo: Modo = Modo.COBRIR
+var leque: Array[PoderDados] = []
+## Nome em destaque embaixo da arte.
+var nome := ""
+var linhas: PackedStringArray = []
+## Cor de destaque (moldura e brilho atrás da arte).
+var cor := Tema.OURO
+## Opção escolhida (grade de escolha).
+var selecionado := false:
+	set(v):
+		selecionado = v
+		queue_redraw()
+## Aviso em vermelho no rodapé ("Falta escolher").
+var alerta := ""
+
+var _mouse := false
+
+static var _usadas: Dictionary = {}
+
+
+## Parte com pixels visíveis da textura (corta a margem transparente das imagens geradas); em cache.
+static func regiao_usada(tex: Texture2D) -> Rect2:
+	if tex == null:
+		return Rect2()
+	if not _usadas.has(tex):
+		var img := tex.get_image()
+		var r := Rect2(Vector2.ZERO, tex.get_size())
+		if img != null and img.detect_alpha() != Image.ALPHA_NONE:
+			var usada := img.get_used_rect()
+			if usada.size.x > 0 and usada.size.y > 0:
+				r = Rect2(usada)
+		_usadas[tex] = r
+	return _usadas[tex]
+
+
+## Desenha `tex` (só a parte visível) contida em `area`, centrada; `chao` = encostada embaixo.
+static func conter(ci: CanvasItem, area: Rect2, tex: Texture2D, chao := false) -> void:
+	var fonte := regiao_usada(tex)
+	var k := minf(area.size.x / fonte.size.x, area.size.y / fonte.size.y)
+	var tam := fonte.size * k
+	var pos := Vector2(area.get_center().x - tam.x * 0.5,
+		area.end.y - tam.y if chao else area.get_center().y - tam.y * 0.5)
+	ci.draw_texture_rect_region(tex, Rect2(pos, tam), fonte)
+
+
+func _ready() -> void:
+	focus_mode = Control.FOCUS_ALL
+	flat = true
+	text = ""
+	clip_contents = true
+	mouse_entered.connect(func() -> void:
+		_mouse = true
+		queue_redraw())
+	mouse_exited.connect(func() -> void:
+		_mouse = false
+		queue_redraw())
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
+	# Sem as caixas do tema: o cartão desenha a própria moldura.
+	for estado: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
+		add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+
+
+## Preenche o cartão de uma vez e redesenha.
+func definir(p_nome: String, p_linhas: PackedStringArray, p_arte: Texture2D, p_modo := Modo.COBRIR) -> void:
+	nome = p_nome
+	linhas = p_linhas
+	arte = p_arte
+	modo = p_modo
+	queue_redraw()
+
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	var ativo := has_focus() or _mouse
+	var borda: Color = cor.lightened(0.35) if has_focus() else (cor if ativo or selecionado else Color(cor, 0.45))
+	var brilho := Color(cor, 0.45) if has_focus() else Color(0, 0, 0, 0)
+	draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16, brilho,
+		14 if has_focus() else 0), r)
+	var f_titulo := Tema.fonte("titulo")
+	var f_texto := Tema.fonte("texto")
+	var f_negrito := Tema.fonte("texto_negrito")
+	var topo := 14.0
+	if titulo != "":
+		var x := 22.0
+		if numero > 0:
+			var c := Vector2(36.0, 36.0)
+			draw_circle(c, 17.0, Color(cor, 0.9))
+			Tema.texto(self, Tema.fonte("numero"), c + Vector2(-6.0, 9.0), str(numero), 26, Tema.CARVAO)
+			x = 64.0
+		Tema.texto(self, f_titulo, Vector2(x, 46.0), titulo, 28, Tema.OURO_CLARO if ativo else Tema.OURO)
+		if canto != "":
+			Tema.texto(self, f_negrito, Vector2(0.0, 46.0), canto, 22, Tema.TEXTO_SUAVE, size.x - 22.0,
+				HORIZONTAL_ALIGNMENT_RIGHT)
+		topo = 64.0
+	# Área da arte: o que sobra acima do texto (nome + linhas).
+	var altura_texto := 46.0 + 28.0 * linhas.size() + (28.0 if alerta != "" else 0.0)
+	var area := Rect2(16.0, topo, size.x - 32.0, maxf(40.0, size.y - topo - altura_texto - 16.0))
+	_desenhar_arte(area)
+	var y := area.end.y + 38.0
+	if nome != "":
+		Tema.texto(self, f_negrito, Vector2(22.0, y), nome, 26, Tema.TEXTO, size.x - 44.0, HORIZONTAL_ALIGNMENT_LEFT,
+			0)
+	for l in linhas:
+		y += 28.0
+		Tema.texto(self, f_texto, Vector2(22.0, y), l, 20, Tema.TEXTO_SUAVE, size.x - 44.0)
+	if alerta != "":
+		y += 28.0
+		Tema.texto(self, f_negrito, Vector2(22.0, y), alerta, 20, Tema.VERMELHO.lightened(0.3), size.x - 44.0)
+	if selecionado:
+		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0)
+
+
+func _desenhar_arte(area: Rect2) -> void:
+	match modo:
+		Modo.COBRIR:
+			draw_style_box(Tema.caixa(Tema.CARVAO, Color(0, 0, 0, 0), 0, 10), area)
+			if arte != null:
+				ArteLocal.cobrir(self, area, arte)
+			draw_style_box(Tema.caixa(Color(0, 0, 0, 0), Color(cor, 0.5), 2, 10, Color(0, 0, 0, 0), 0, false), area)
+		Modo.CONTER:
+			if arte == null:
+				return
+			Tema.brilho_radial(self, area.get_center() + Vector2(0.0, area.size.y * 0.1), minf(area.size.x,
+				area.size.y) * 0.55, Color(cor, 0.35), 12)
+			if arte != null:
+				conter(self, area.grow(-10.0), arte)
+		Modo.LEQUE:
+			_desenhar_leque(area)
+
+
+## Leque de cartas pequenas (as habilidades do deck), sobrepostas e levemente giradas, dentro da área.
+func _desenhar_leque(area: Rect2) -> void:
+	var n := leque.size()
+	if n == 0:
+		Tema.texto(self, Tema.fonte("texto"), Vector2(area.position.x, area.get_center().y + 8.0), "Deck vazio", 22,
+			Tema.TEXTO_SUAVE, area.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	var passo := 0.5
+	var largura := area.size.x * 0.86
+	var h := minf(area.size.y * 0.84, largura / (1.0 + passo * (n - 1)) * 1.45)
+	var carta := Vector2(h / 1.45, h)
+	for i in n:
+		var k := float(i) - (n - 1) * 0.5
+		var centro := Vector2(area.get_center().x + k * carta.x * passo, area.get_center().y + absf(k) * 4.0)
+		draw_set_transform(centro, k * 0.07, Vector2.ONE)
+		var rc := Rect2(-carta * 0.5, carta)
+		var p: PoderDados = leque[i]
+		var el := p.elemento_principal() if p != null else ""
+		var cores: Dictionary = Regras.ELEMENTOS.get(el, {"cor": Tema.MEDIO, "escura": Tema.PAINEL,
+			"clara": Tema.TEXTO})
+		draw_style_box(Tema.caixa(Color(cores["escura"]), Tema.OURO, 2, 8, Color(0, 0, 0, 0.5), 6), rc)
+		var tex: Texture2D = ArteHud.poder(p) if p != null else null
+		if tex != null:
+			ArteLocal.cobrir(self, rc.grow(-5.0), tex)
+		elif p != null:
+			Tema.brilho_radial(self, Vector2.ZERO, carta.x * 0.5, Color(cores["cor"], 0.5), 8)
+			Icones.chip(self, Vector2.ZERO, carta.x * 0.26, cores["cor"])
+			Icones.arquetipo(self, p.arquetipo, Vector2.ZERO, carta.x * 0.14, cores["clara"])
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

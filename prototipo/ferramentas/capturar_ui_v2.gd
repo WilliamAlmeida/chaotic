@@ -1,11 +1,11 @@
 extends Node
-## Evidência da Pasta e da Pré-luta reorganizadas (v3: time à esquerda, deck em grade no centro, detalhe e
-## ações à direita). Gera as capturas com o prefixo "pasta-v3-". Rodar sem --headless, uma vez por resolução:
+## Evidência do Acervo e da Preparação em etapas (v4, design/ux/acervo-treino-conceitos.md: hub "Formação" com
+## quatro cartões e uma página por etapa). Gera as capturas com o prefixo "acervo-v4-". Rodar sem --headless, uma vez por resolução:
 ##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_ui_v2.tscn -- --pasta=C:/.../evidence --sufixo=1080
 ##   godot --path prototipo res://ferramentas/capturar_ui_v2.tscn -- --pasta=C:/.../evidence --sufixo=720
 ## A coleção de teste (três scans, poderes, equipamentos e Locais extras) é registrada só aqui, pela API do Jogo.
 
-const PREFIXO := "pasta-v3-"
+const PREFIXO := "acervo-v4-"
 
 var _pasta := ""
 var _sufixo := ""
@@ -81,7 +81,11 @@ func _ready() -> void:
 	tela.atualizar()
 	tela.foco_inicial()
 	await _quadros(50)
-	await _foto("pasta-deck-cheio")
+	await _foto("pasta-hub")
+	for id: StringName in [&"criatura", &"equipamento", &"local", &"deck"]:
+		tela.abrir_etapa(id)
+		await _quadros(30)
+		await _foto("pasta-etapa-%s" % id)
 	# Um poder do deck em foco: o texto completo vai para o detalhe.
 	var fichas := tela.fichas_deck()
 	if fichas.size() > 2:
@@ -100,7 +104,7 @@ func _ready() -> void:
 	tela.filtro().escolher("")
 	_estourar_custo(tela.estado)
 	tela.atualizar()
-	(tela.get_node("%Voltar") as Button).grab_focus()
+	(tela.get_node("%Sugerir") as Button).grab_focus()
 	await _quadros(30)
 	await _foto("pasta-custo-estourado")
 	get_tree().quit()
@@ -119,10 +123,12 @@ func _montar_colecao() -> void:
 			ids.append(StringName(id))
 	Jogo.registrar_poderes(ids.slice(0, 20))
 	var col := Jogo.estado.colecao
-	for id: StringName in [&"cutelo_brasal", &"lamina_basalto"]:
+	for id: StringName in [&"cutelo_brasal", &"lamina_basalto", &"broquel_cinza", &"selo_prismatico",
+			&"sabre_siroco", &"talisma_duna"]:
 		if Dados.equipamentos.has(String(id)) and not col.equipamentos.has(id):
 			col.equipamentos.append(id)
-	for id: StringName in [&"caldeira_rubra", &"pedreira_viva"]:
+	for id: StringName in [&"caldeira_rubra", &"pedreira_viva", &"dunas_vidro", &"bosque_sussurrante",
+			&"terraco_mares"]:
 		if Dados.locais.has(String(id)) and not col.locais.has(id):
 			col.locais.append(id)
 

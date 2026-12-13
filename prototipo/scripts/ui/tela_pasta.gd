@@ -1,13 +1,13 @@
 class_name TelaPasta
 extends Control
-## Tela da pasta (tela-da-pasta.md, Marco A), em três colunas:
-## - Seu time: o monstro em destaque (DestaqueMonstro) e, embaixo, os slots compactos de Equipamento e Local
-##   (o do Cântico só aparece com AjustesCombate.cantico_habilitado).
-## - Deck: marcadores de espaço, barra de custo, a grade do deck (com os espaços vazios) e a grade dos poderes
-##   disponíveis, com filtro por tipo. Clicar ou A/Enter move o poder entre as duas.
-## - Detalhe e ações: o texto completo da carta em foco (ou o resumo do time), o aviso do que falta e os botões.
+## Tela da pasta (tela-da-pasta.md), em etapas (design/ux/acervo-treino-conceitos.md, direção B + A):
+## - Hub "Formação": a criatura no centro (HubCriatura) e quatro cartões (Criatura, Equipamento, Cenário,
+##   Deck) com o resumo de cada escolha; o aviso do que falta, Voltar e Lutar embaixo. Cada cartão abre a etapa.
+## - Etapas (barra no topo; LB/RB trocam): Criatura (DestaqueMonstro com a tira das cartas), Equipamento e
+##   Cenário (grade de cartões para escolher) e Deck (marcadores, custo, a grade do deck com os espaços vazios e
+##   a dos disponíveis com filtro; clicar ou A move o poder). À direita, o detalhe da carta em foco.
 ## Camada aberta pelo Salão via Fluxo.abrir_camada (ADR-0004); operável só com o controle (foco, ADR-0006):
-## setas/D-pad movem o foco, A troca a carta do slot ou move o poder, B fecha.
+## setas/D-pad movem o foco, A abre a etapa, escolhe a carta ou move o poder; B volta ao hub e, no hub, fecha.
 ## Na Pré-luta (subclasse PreLuta, modo PRE_LUTA) mostra também a faixa do oponente e o Lutar.
 
 ## Fechar (Voltar ou ui_cancel); a montagem editada vai junto para o Salão gravar no Jogo.
@@ -25,18 +25,27 @@ const CENA_FICHA := preload("res://cenas/ui/pasta/ficha_deck.tscn")
 const CENA_VAZIO := preload("res://cenas/ui/pasta/espaco_vazio_deck.tscn")
 ## Largura mínima das células das grades: as duas colunas ficam sempre iguais.
 const LARGURA_CELULA := 300.0
+## Etapas da Formação, na ordem da barra: [id, título].
+const ETAPAS := [[&"criatura", "Criatura"], [&"equipamento", "Equipamento"], [&"local", "Cenário"],
+	[&"deck", "Deck"]]
+## Tamanho de um cartão de opção (Equipamento, Cenário).
+const CARTAO_OPCAO := Vector2(330.0, 340.0)
 
 ## Estado em edição (dado por abrir()).
 var estado: EstadoTelaPasta
 ## Gerador do sorteio do Local no Lutar (injetado pelo Salão; ADR-0005).
 var rng: RandomNumberGenerator
 
+## Etapa aberta (&"" = o hub).
+var etapa: StringName = &""
+
 var _vistas: Array[ScanDados] = []
 var _cantico := false
 
 @onready var _monstro: DestaqueMonstro = %Monstro
-@onready var _slots: Dictionary = {
-	&"equipamento": %SlotEquipamento, &"cantico": %SlotCantico, &"local": %SlotLocal,
+@onready var _etapas: BarraEtapas = %Etapas
+@onready var _cartoes: Dictionary[StringName, CartaoArte] = {
+	&"criatura": %CartaoCriatura, &"equipamento": %CartaoEquipamento, &"local": %CartaoLocal, &"deck": %CartaoDeck,
 }
 @onready var _detalhe: PainelDetalhe = %Detalhe
 @onready var _aviso: AvisoMontagem = %Aviso
@@ -45,19 +54,23 @@ var _cantico := false
 
 func _ready() -> void:
 	_cantico = CartaVisual.cantico_habilitado()
-	%SlotCantico.visible = _cantico
 	_monstro.mudou.connect(_trocar.bind(&"monstro"))
 	_monstro.escolhido.connect(_escolher_monstro)
 	_monstro.focado.connect(_detalhar_item.bind(_monstro))
 	_monstro.mouse_exited.connect(_detalhar_foco)
-	for tipo: StringName in [&"equipamento", &"local"]:
-		var slot: SlotPasta = _slots[tipo]
-		slot.mudou.connect(_trocar.bind(tipo))
-		slot.focado.connect(_detalhar_item.bind(slot))
-		slot.mouse_exited.connect(_detalhar_foco)
+	_etapas.definir("Formação", ETAPAS)
+	_etapas.escolhida.connect(abrir_etapa)
+	var numero := 0
+	for e: Array in ETAPAS:
+		numero += 1
+		var cartao: CartaoArte = _cartoes[e[0]]
+		cartao.titulo = String(e[1]).to_upper()
+		cartao.numero = numero
+		cartao.pressed.connect(abrir_etapa.bind(StringName(e[0])))
 	_filtro.mudou.connect(func(_arquetipo: String) -> void: atualizar())
 	%Sugerir.pressed.connect(_sugerir)
 	%Limpar.pressed.connect(_limpar)
+	%Pronto.pressed.connect(abrir_etapa.bind(&""))
 	%Voltar.pressed.connect(fechar)
 	%Lutar.pressed.connect(lutar)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
@@ -77,22 +90,76 @@ func _draw() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		fechar()
+		# Numa etapa, B volta ao hub; no hub, fecha a tela.
+		if etapa != &"":
+			abrir_etapa(&"")
+		else:
+			fechar()
+	elif event.is_action_pressed(&"interface_montagem_ant") or event.is_action_pressed(&"interface_montagem_prox"):
+		get_viewport().set_input_as_handled()
+		abrir_etapa(_etapas.vizinha(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1))
 
 
-## Mostra o estado e dá o foco inicial.
+## Mostra o estado (começa no hub) e dá o foco inicial.
 func abrir(p_estado: EstadoTelaPasta) -> void:
 	estado = p_estado
+	abrir_etapa(&"")
+
+
+## Abre a etapa `id` (&"" = o hub), refaz a tela e põe o foco no primeiro item dela.
+func abrir_etapa(id: StringName) -> void:
+	var anterior := etapa
+	etapa = id
+	_etapas.marcar(id)
+	%Hub.visible = id == &""
+	%Corpo.visible = id != &""
+	$Palco/Corpo/ColunaTime.visible = id == &"criatura"
+	%PaginaOpcoes.visible = id == &"criatura" or id == &"equipamento" or id == &"local"
+	(%GradeOpcoes as GridContainer).columns = 2 if id == &"criatura" else 4
+	$Palco/Corpo/PainelDeck.visible = id == &"deck"
+	%Sugerir.visible = id == &"deck"
+	%Limpar.visible = id == &"deck"
+	$Palco/IndicadorDeck.visible = id == &"deck"
+	$Palco/IndicadorColecao.visible = id == &"deck"
 	atualizar()
-	foco_inicial()
+	if is_inside_tree():
+		foco_inicial(anterior)
 
 
-## Foco no painel do monstro (ou no Voltar, sem nenhuma carta de monstro).
-func foco_inicial() -> void:
-	if estado != null and estado.sem_monstro():
-		%Voltar.grab_focus()
-	else:
-		_monstro.grab_focus()
+## Foco ao abrir uma página: no hub, o cartão da etapa de onde veio (ou o Lutar pronto na Preparação, ou o
+## cartão da Criatura); numa etapa, o primeiro item dela.
+func foco_inicial(veio_de: StringName = &"") -> void:
+	if estado == null:
+		return
+	match etapa:
+		&"":
+			if veio_de != &"" and _cartoes.has(veio_de):
+				_cartoes[veio_de].grab_focus()
+			elif estado.sem_monstro():
+				_cartoes[&"criatura"].grab_focus()
+			elif estado.modo == EstadoTelaPasta.Modo.PRE_LUTA and lutar_habilitado():
+				%Lutar.grab_focus()
+			else:
+				_cartoes[&"criatura"].grab_focus()
+		&"criatura", &"equipamento", &"local":
+			var opcoes := cartoes_opcao()
+			var escolhido: CartaoArte = null
+			for c in opcoes:
+				if c.selecionado:
+					escolhido = c
+			if escolhido != null:
+				escolhido.grab_focus()
+			elif not opcoes.is_empty():
+				opcoes[0].grab_focus()
+			else:
+				%Pronto.grab_focus()
+		&"deck":
+			var todas: Array[FichaDeck] = fichas_deck()
+			todas.append_array(fichas_disponiveis())
+			if not todas.is_empty():
+				todas[0].grab_focus()
+			else:
+				%Sugerir.grab_focus()
 
 
 func fechar() -> void:
@@ -162,10 +229,9 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Subtitulo.text = "Confira a Formação e entre na Rede." if pre \
 		else "Monte a sua Formação: criatura, equipamento, Cenário e o deck de habilidades."
 	_mostrar_monstro()
-	_mostrar_equipamento()
-	if _cantico:
-		(_slots[&"cantico"] as SlotPasta).bloquear("Em breve")
-	_mostrar_local()
+	_mostrar_hub()
+	if etapa == &"criatura" or etapa == &"equipamento" or etapa == &"local":
+		_montar_opcoes(etapa)
 	_mostrar_medidores()
 	_montar_grades(foco_id)
 	_mostrar_aviso(pre)
@@ -262,7 +328,7 @@ func _montar_grades(foco_id: StringName = &"") -> void:
 		if not resto.is_empty():
 			resto[0].grab_focus()
 		else:
-			%Voltar.grab_focus()
+			%Sugerir.grab_focus()
 
 
 ## Espaços vazios da grade do deck, na ordem da tela.
@@ -274,10 +340,30 @@ func espacos_vazios() -> Array[EspacoVazioDeck]:
 	return lista
 
 
-## Liga a ordem do foco (setas/D-pad) entre as três colunas, sem saltos: time à esquerda (monstro, a tira de
-## miniaturas quando há mais de uma carta, e os slots), grades no centro (deck com os espaços vazios, chips do
-## filtro, disponíveis) e ações à direita. Nas bordas o foco fica onde está.
+## Liga a ordem do foco (setas/D-pad) da página aberta, sem saltos. Hub: os cartões em duas colunas e as ações
+## embaixo. Criatura: o painel, a tira das cartas e o Formação. Deck: a grade do deck (com os espaços vazios), os
+## chips do filtro, os disponíveis e as ações à direita. Nas bordas o foco fica onde está.
 func _ligar_foco() -> void:
+	var c := _cartoes
+	var lutar: Control = %Lutar if %Lutar.visible else null
+	_vizinhos(c[&"criatura"], null, null, c[&"local"], c[&"equipamento"])
+	_vizinhos(c[&"equipamento"], null, c[&"criatura"], %Voltar, %Voltar)
+	_vizinhos(c[&"local"], c[&"criatura"], null, null, c[&"deck"])
+	_vizinhos(c[&"deck"], lutar if lutar != null else %Voltar, c[&"local"], null, lutar if lutar != null else %Voltar)
+	_vizinhos(%Voltar, c[&"equipamento"], c[&"equipamento"], lutar if lutar != null else c[&"deck"], null)
+	if lutar != null:
+		_vizinhos(lutar, %Voltar, c[&"deck"], c[&"deck"], null)
+	# Criatura.
+	var tira: TiraScans = _monstro.tira()
+	var opcoes := cartoes_opcao()
+	var lado: Control = opcoes[0] if etapa == &"criatura" and not opcoes.is_empty() else %Pronto
+	if tira.visible and _monstro.tem_carta():
+		# A tira troca a carta com esquerda/direita: os vizinhos dela são só em cima e embaixo.
+		_vizinhos(tira, null, _monstro, null, %Pronto)
+		_vizinhos(_monstro, null, null, lado, tira)
+	else:
+		_vizinhos(_monstro, null, null, lado, %Pronto)
+	# Deck: centro e ações.
 	var deck: Array[Control] = []
 	deck.append_array(fichas_deck())
 	deck.append_array(espacos_vazios())
@@ -285,45 +371,25 @@ func _ligar_foco() -> void:
 	livres.append_array(fichas_disponiveis())
 	var chips := _filtro.botoes()
 	var chip: Control = _filtro.botao_ativo()
-	var centro_alto: Control = chip
 	var centro_baixo: Control = chip
 	if not deck.is_empty():
-		centro_alto = deck[0]
 		centro_baixo = deck[deck.size() - 1]
 	if not livres.is_empty():
 		centro_baixo = livres[0]
-		if deck.is_empty():
-			centro_alto = livres[0]
-	var lutar: Control = %Lutar if %Lutar.visible else null
-	# Coluna do time.
-	var slots: Array[Control] = [_slots[&"equipamento"]]
-	if _cantico:
-		slots.append(_slots[&"cantico"])
-	slots.append(_slots[&"local"])
-	var tira: TiraScans = _monstro.tira()
-	var abaixo_monstro: Control = _monstro
-	if tira.visible and _monstro.tem_carta():
-		# A tira troca a carta com esquerda/direita: os vizinhos dela são só em cima e embaixo.
-		_vizinhos(tira, null, _monstro, null, slots[0])
-		abaixo_monstro = tira
-	_vizinhos(_monstro, null, null, centro_alto, abaixo_monstro if abaixo_monstro != _monstro else slots[0])
-	for i in slots.size():
-		_vizinhos(slots[i], slots[i - 1] if i > 0 else null, abaixo_monstro,
-			slots[i + 1] if i + 1 < slots.size() else centro_baixo, null)
-	# Centro: deck, chips do filtro e disponíveis.
-	_ligar_grade(deck, _monstro, null, chip, %Sugerir)
-	_ligar_grade(livres, slots[slots.size() - 1], chip, null, %Sugerir)
+	var acao_volta: Control = %Sugerir if etapa == &"deck" else _monstro if etapa == &"criatura" else null
+	_ligar_grade(deck, null, null, chip, %Sugerir)
+	_ligar_grade(livres, null, chip, null, %Sugerir)
 	for i in chips.size():
-		_vizinhos(chips[i], chips[i - 1] if i > 0 else slots[slots.size() - 1],
+		_vizinhos(chips[i], chips[i - 1] if i > 0 else null,
 			deck[deck.size() - 1] if not deck.is_empty() else null,
 			chips[i + 1] if i + 1 < chips.size() else %Sugerir,
 			livres[0] if not livres.is_empty() else null)
-	# Ações.
-	var acoes: Array[Control] = [%Sugerir, %Limpar, %Voltar]
+	var acoes: Array[Control] = [%Pronto]
+	if etapa == &"deck":
+		acoes = [%Sugerir, %Limpar, %Pronto]
 	for i in acoes.size():
-		_vizinhos(acoes[i], acoes[i - 1] if i > 0 else centro_baixo, null,
-			acoes[i + 1] if i + 1 < acoes.size() else null, lutar)
-	_vizinhos(%Lutar, centro_baixo, %Sugerir, null, null)
+		var esquerda: Control = acoes[i - 1] if i > 0 else (centro_baixo if etapa == &"deck" else acao_volta)
+		_vizinhos(acoes[i], esquerda, null, acoes[i + 1] if i + 1 < acoes.size() else null, null)
 
 
 ## Vizinhos de foco de uma grade de duas colunas; fora dela, `esquerda`, `cima`, `baixo` e `direita`.
@@ -420,22 +486,154 @@ func _mostrar_monstro() -> void:
 		estado.elementos_time(), estado.cat.monstros)
 
 
-func _mostrar_equipamento() -> void:
-	var slot: SlotPasta = _slots[&"equipamento"]
+## Os quatro cartões do hub e a criatura do centro, com o resumo de cada escolha.
+func _mostrar_hub() -> void:
+	var m := estado.monstro_dados()
+	var scan := estado.montagem.scan
+	var criatura: CartaoArte = _cartoes[&"criatura"]
+	var total := estado.opcoes_monstro().size()
+	criatura.canto = "%d de %d" % [estado.indice_monstro() + 1, total] if total > 1 and m != null else ""
+	if m != null and scan != null:
+		var estado_carta: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
+		criatura.definir(m.nome, PackedStringArray([str(estado_carta[0]).capitalize(), _elementos_texto(m)]),
+			_imagem_criatura(m, "rosto"), CartaoArte.Modo.CONTER)
+		criatura.alerta = ""
+		%HubCriatura.mostrar(m, "%s  ·  %s" % [str(estado_carta[0]).capitalize(), _elementos_texto(m)])
+	else:
+		criatura.definir("Nenhuma criatura", PackedStringArray(["Escaneie uma na Região."]), null,
+			CartaoArte.Modo.CONTER)
+		criatura.alerta = "Falta escolher" if not estado.sem_monstro() else ""
+		%HubCriatura.mostrar(null, "Sem carta de criatura")
 	var eq := estado.equipamento_dados()
-	if eq == null:
-		slot.bloquear("Sem equipamento")
+	var cartao_eq: CartaoArte = _cartoes[&"equipamento"]
+	cartao_eq.canto = "%d de %d" % [estado.posicao(&"equipamento") + 1, estado.total(&"equipamento")] \
+		if eq != null else ""
+	if eq != null:
+		cartao_eq.definir(eq.nome, PackedStringArray([SlotPasta.resumo_equipamento(eq)]), ArteHud.equipamento(eq.id),
+			CartaoArte.Modo.CONTER)
 	else:
-		slot.mostrar(eq, SlotPasta.resumo_equipamento(eq), estado.posicao(&"equipamento"), estado.total(&"equipamento"))
-
-
-func _mostrar_local() -> void:
-	var slot: SlotPasta = _slots[&"local"]
+		cartao_eq.definir("Sem equipamento", PackedStringArray([]), null, CartaoArte.Modo.CONTER)
 	var loc := estado.local_jogador()
-	if loc == null:
-		slot.bloquear("Sem Cenário")
+	var cartao_loc: CartaoArte = _cartoes[&"local"]
+	cartao_loc.canto = "%d de %d" % [estado.posicao(&"local") + 1, estado.total(&"local")] if loc != null else ""
+	if loc != null:
+		cartao_loc.definir(loc.nome, PackedStringArray([SlotPasta.resumo_local(loc)]), ArteLocal.textura(loc))
 	else:
-		slot.mostrar(loc, SlotPasta.resumo_local(loc), estado.posicao(&"local"), estado.total(&"local"))
+		cartao_loc.definir("Sem Cenário", PackedStringArray([]), null)
+	var no_deck := estado.poderes_no_deck()
+	var cartao_deck: CartaoArte = _cartoes[&"deck"]
+	cartao_deck.canto = "%d de %d" % [no_deck.size(), estado.deck_max()]
+	var leque: Array[PoderDados] = []
+	leque.assign(no_deck.slice(0, 6))
+	cartao_deck.leque = leque
+	cartao_deck.definir("%d habilidades" % no_deck.size(),
+		PackedStringArray(["Custo %d de %d" % [estado.custo(), estado.orcamento()]]), null, CartaoArte.Modo.LEQUE)
+	var fora := no_deck.size() < estado.deck_min() or no_deck.size() > estado.deck_max() \
+		or estado.custo() > estado.orcamento()
+	cartao_deck.alerta = "Mínimo %d habilidades" % estado.deck_min() if no_deck.size() < estado.deck_min() \
+		else ("Acima do orçamento" if fora else "")
+
+
+## Grade de escolha da etapa Equipamento ou Cenário: um cartão por carta da coleção; a escolhida acesa.
+func _montar_opcoes(tipo: StringName) -> void:
+	var grade: GridContainer = %GradeOpcoes
+	for filho in grade.get_children():
+		grade.remove_child(filho)
+		filho.queue_free()
+	if tipo == &"criatura":
+		_montar_criaturas(grade)
+		return
+	var eh_local := tipo == &"local"
+	%TituloOpcoes.text = "ESCOLHA O CENÁRIO" if eh_local else "ESCOLHA O EQUIPAMENTO"
+	var ids: Array[StringName] = estado.colecao.locais if eh_local else estado.colecao.equipamentos
+	var atual: StringName = estado.montagem.local_id if eh_local else estado.montagem.equipamento_id
+	for id: StringName in ids:
+		var cartao := CartaoArte.new()
+		cartao.custom_minimum_size = CARTAO_OPCAO
+		grade.add_child(cartao)
+		if eh_local:
+			var loc: LocalDados = estado.cat.locais.get(String(id))
+			if loc == null:
+				continue
+			cartao.definir(loc.nome, PackedStringArray([SlotPasta.resumo_local(loc)]), ArteLocal.textura(loc))
+		else:
+			var eq: EquipamentoDados = estado.cat.equipamentos.get(String(id))
+			if eq == null:
+				continue
+			cartao.cor = Tema.MOLDURA_EQUIPAMENTO[1]
+			cartao.definir(eq.nome, PackedStringArray([SlotPasta.resumo_equipamento(eq)]),
+				ArteHud.equipamento(eq.id), CartaoArte.Modo.CONTER)
+		cartao.selecionado = id == atual
+		cartao.set_meta(&"id", id)
+		cartao.pressed.connect(_escolher_opcao.bind(tipo, id))
+		cartao.focus_entered.connect(_detalhar_item.bind(cartao))
+		cartao.mouse_entered.connect(_detalhar_item.bind(cartao))
+		cartao.mouse_exited.connect(_detalhar_foco)
+
+
+## Grade das cartas de criatura da coleção (da mais forte para a mais fraca); a da Formação acesa.
+func _montar_criaturas(grade: GridContainer) -> void:
+	%TituloOpcoes.text = "SUAS CARTAS DE CRIATURA"
+	var atual := estado.indice_monstro()
+	var lista := estado.opcoes_monstro()
+	for i in lista.size():
+		var scan: ScanDados = lista[i]
+		var m: MonstroDados = estado.cat.monstros.get(String(scan.especie_id))
+		if m == null:
+			continue
+		var cartao := CartaoArte.new()
+		cartao.custom_minimum_size = CARTAO_OPCAO
+		grade.add_child(cartao)
+		var rotulo: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
+		cartao.cor = rotulo[1]
+		cartao.definir(m.nome, PackedStringArray(["%s  ·  %s" % [str(rotulo[0]).capitalize(), _elementos_texto(m)],
+			"Atributos somados: %d" % EstadoTelaPasta.forca_total(scan)]), _imagem_criatura(m, "rosto"),
+			CartaoArte.Modo.CONTER)
+		cartao.selecionado = i == atual
+		cartao.set_meta(&"indice", i)
+		cartao.pressed.connect(func() -> void:
+			_escolher_monstro(i)
+			for c in cartoes_opcao():
+				if c.get_meta(&"indice", -1) == i:
+					c.grab_focus())
+		cartao.focus_entered.connect(_detalhar_item.bind(cartao))
+		cartao.mouse_entered.connect(_detalhar_item.bind(cartao))
+		cartao.mouse_exited.connect(_detalhar_foco)
+
+
+## Cartões da grade de escolha (Criatura, Equipamento ou Cenário), na ordem da tela.
+func cartoes_opcao() -> Array[CartaoArte]:
+	var lista: Array[CartaoArte] = []
+	for filho in %GradeOpcoes.get_children():
+		if filho is CartaoArte and not filho.is_queued_for_deletion():
+			lista.append(filho)
+	return lista
+
+
+## Cartão do hub de uma etapa (para teste).
+func cartao(id: StringName) -> CartaoArte:
+	return _cartoes.get(id)
+
+
+func _escolher_opcao(tipo: StringName, id: StringName) -> void:
+	estado.escolher(tipo, id)
+	atualizar()
+	for c in cartoes_opcao():
+		if c.get_meta(&"id") == id:
+			c.grab_focus()
+
+
+func _imagem_criatura(m: MonstroDados, enq: String) -> Texture2D:
+	var caminho := RetratoMonstro.caminho_assado(m.id, enq)
+	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
+
+
+func _elementos_texto(m: MonstroDados) -> String:
+	var nomes := PackedStringArray()
+	for el: String in m.elementos:
+		if Regras.ELEMENTOS.has(el):
+			nomes.append(str(Regras.ELEMENTOS[el]["nome"]))
+	return " · ".join(nomes)
 
 
 ## Mostra no painel de detalhe a carta de `item` (ficha de poder, painel do monstro ou slot); sem carta, o resumo.
@@ -448,12 +646,23 @@ func _detalhar_item(item: Control) -> void:
 	elif (item == _monstro or item == _monstro.tira()) and _monstro.tem_carta():
 		_detalhe.mostrar_monstro(estado.monstro_dados(), estado.montagem.scan, estado.equipamento_dados(),
 			estado.elementos_time())
-	elif item == _slots[&"equipamento"] and estado.equipamento_dados() != null:
-		_detalhe.mostrar_equipamento(estado.equipamento_dados())
-	elif item == _slots[&"local"] and estado.local_jogador() != null:
+	elif item is CartaoArte and item.has_meta(&"indice"):
+		var lista := estado.opcoes_monstro()
+		var i: int = item.get_meta(&"indice")
+		if i < lista.size():
+			var scan: ScanDados = lista[i]
+			_detalhe.mostrar_monstro(estado.cat.monstros.get(String(scan.especie_id)), scan, estado.equipamento_dados(),
+				estado.elementos_time())
+	elif item is CartaoArte and item.has_meta(&"id") and etapa == &"equipamento":
+		var eq: EquipamentoDados = estado.cat.equipamentos.get(String(item.get_meta(&"id")))
+		if eq != null:
+			_detalhe.mostrar_equipamento(eq)
+	elif item is CartaoArte and item.has_meta(&"id") and etapa == &"local":
+		var loc: LocalDados = estado.cat.locais.get(String(item.get_meta(&"id")))
 		var pre := estado.modo == EstadoTelaPasta.Modo.PRE_LUTA
-		_detalhe.mostrar_local(estado.local_jogador(),
-			"Na Preparação, o Cenário da luta é sorteado entre o seu e o do oponente." if pre else "")
+		if loc != null:
+			_detalhe.mostrar_local(loc,
+				"Na Preparação, o Cenário da luta é sorteado entre o seu e o do oponente." if pre else "")
 	else:
 		_detalhe.mostrar_resumo(ResumoTime.linhas(estado))
 

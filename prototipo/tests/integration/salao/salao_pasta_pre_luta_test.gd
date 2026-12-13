@@ -200,16 +200,20 @@ func test_detalhe_segue_o_foco_e_resume_o_time_sem_carta_em_foco() -> void:
 	salao.fechar_camada()
 	var pre := salao.desafiar()
 	await get_tree().process_frame
-	# Pronta: o foco começa no Lutar e o detalhe mostra o resumo do time.
+	# Pronta: abre no hub com o foco no Lutar.
+	assert_str(String(pre.etapa)).is_equal("")
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(pre.get_node("%Lutar"))
-	assert_str(String(pre.detalhe().assunto)).is_equal("resumo")
+	# Cada etapa mostra no detalhe a carta em foco; o botão Formação, o resumo do time.
+	pre.abrir_etapa(&"criatura")
 	(pre.get_node("%Monstro") as Control).grab_focus()
 	assert_str(String(pre.detalhe().assunto)).is_equal("monstro")
-	(pre.get_node("%SlotEquipamento") as Control).grab_focus()
+	pre.abrir_etapa(&"equipamento")
+	pre.cartoes_opcao()[0].grab_focus()
 	assert_str(String(pre.detalhe().assunto)).is_equal("equipamento")
-	(pre.get_node("%SlotLocal") as Control).grab_focus()
+	pre.abrir_etapa(&"local")
+	pre.cartoes_opcao()[0].grab_focus()
 	assert_str(String(pre.detalhe().assunto)).is_equal("local")
-	(pre.get_node("%Voltar") as Control).grab_focus()
+	(pre.get_node("%Pronto") as Control).grab_focus()
 	assert_str(String(pre.detalhe().assunto)).is_equal("resumo")
 
 
@@ -222,21 +226,26 @@ func test_detalhe_nao_corta_texto_com_o_lutar_bloqueado() -> void:
 	var salao: Salao = await _ir_ao_salao()
 	salao.fechar_camada()
 	var pre := salao.desafiar()
-	# Montagem inválida: o aviso cresce e o LUTAR tira altura do painel de detalhe.
 	pre.estado.limpar()
-	pre.atualizar()
-	var itens: Array[Control] = [pre.get_node("%Monstro"), pre.get_node("%SlotEquipamento"), pre.get_node("%SlotLocal"),
-		pre.get_node("%Voltar")]
-	for ficha in pre.fichas_disponiveis():
-		itens.append(ficha)
-	assert_int(itens.size()).is_greater(10)
-	for item in itens:
-		item.grab_focus()
-		await get_tree().process_frame
-		await get_tree().process_frame
-		assert_bool(pre.detalhe().corpo_cabe()).override_failure_message(
-			"O detalhe corta o texto de: " + pre.detalhe().titulo()).is_true()
-		assert_int(pre.detalhe().tamanho_corpo()).is_greater_equal(PainelDetalhe.TAMANHOS[PainelDetalhe.TAMANHOS.size() - 1])
+	var vistos := 0
+	for etapa: StringName in [&"criatura", &"equipamento", &"local", &"deck"]:
+		pre.abrir_etapa(etapa)
+		var itens: Array[Control] = [pre.get_node("%Pronto")]
+		if etapa == &"criatura":
+			itens.append(pre.get_node("%Monstro"))
+		itens.append_array(pre.cartoes_opcao())
+		if etapa == &"deck":
+			itens.append_array(pre.fichas_disponiveis())
+		for item in itens:
+			item.grab_focus()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			vistos += 1
+			assert_bool(pre.detalhe().corpo_cabe()).override_failure_message(
+				"O detalhe corta o texto de: " + pre.detalhe().titulo()).is_true()
+			assert_int(pre.detalhe().tamanho_corpo()).is_greater_equal(
+				PainelDetalhe.TAMANHOS[PainelDetalhe.TAMANHOS.size() - 1])
+	assert_int(vistos).is_greater(10)
 
 
 func test_sem_disponiveis_mostra_o_bloco_de_como_conseguir_poderes() -> void:
@@ -261,55 +270,58 @@ func test_sem_disponiveis_mostra_o_bloco_de_como_conseguir_poderes() -> void:
 	assert_str(bloco.texto()).contains("filtro")
 
 
-func test_foco_anda_pelas_tres_colunas_sem_saltos() -> void:
+func test_foco_anda_pelo_hub_e_pelo_deck_sem_saltos() -> void:
 	Jogo.registrar_scan(_scan())
 	var salao: Salao = await _ir_ao_salao()
 	salao.fechar_camada()
 	var pre := salao.desafiar()
 	await get_tree().process_frame
-	var monstro := pre.get_node("%Monstro") as Control
-	var equipamento := pre.get_node("%SlotEquipamento") as Control
-	var local := pre.get_node("%SlotLocal") as Control
-	var sugerir := pre.get_node("%Sugerir") as Control
+	var criatura: Control = pre.cartao(&"criatura")
+	var equipamento: Control = pre.cartao(&"equipamento")
+	var local: Control = pre.cartao(&"local")
+	var deck_cartao: Control = pre.cartao(&"deck")
 	var voltar := pre.get_node("%Voltar") as Control
 	var lutar := pre.get_node("%Lutar") as Control
-	# Um poder sai do deck: as duas grades ficam com fichas.
+	# Hub: os cartões em duas colunas, as ações embaixo; nas bordas o foco não sai.
+	assert_object(criatura.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(equipamento)
+	assert_object(criatura.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(local)
+	assert_object(local.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(deck_cartao)
+	assert_object(criatura.find_valid_focus_neighbor(SIDE_LEFT)).is_same(criatura)
+	assert_object(equipamento.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(voltar)
+	assert_object(voltar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(lutar)
+	assert_object(lutar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck_cartao)
+	# A no cartão abre a etapa; B volta ao hub com o foco no cartão de onde veio.
+	(deck_cartao as Button).pressed.emit()
+	assert_str(String(pre.etapa)).is_equal("deck")
+	var sugerir := pre.get_node("%Sugerir") as Control
 	pre.mover(StringName(pre.fichas_deck()[2].poder.id))
 	var deck := pre.fichas_deck()
 	var livres := pre.fichas_disponiveis()
 	var chip := pre.filtro().botao_ativo()
 	assert_int(deck.size()).is_equal(2)
 	assert_int(livres.size()).is_equal(1)
-	# Time: o monstro em cima dos slots; nas bordas o foco não sai.
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(equipamento)
-	assert_object(equipamento.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(local)
-	assert_object(local.find_valid_focus_neighbor(SIDE_TOP)).is_same(monstro)
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_LEFT)).is_same(monstro)
-	# Time -> deck -> ações, e de volta.
-	assert_object(monstro.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck[0])
 	assert_object(deck[0].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck[1])
 	assert_object(deck[1].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(sugerir)
 	assert_object(deck[1].find_valid_focus_neighbor(SIDE_LEFT)).is_same(deck[0])
-	assert_object(deck[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(monstro)
-	# Deck (fichas e os espaços vazios, focáveis pelo controle) -> filtro -> disponíveis, e de volta.
+	assert_object(deck[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(deck[0])
 	var grade: Array[Control] = []
 	grade.append_array(deck)
 	grade.append_array(pre.espacos_vazios())
-	if grade.size() > 2:
-		assert_object(deck[0].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(grade[2])
 	var ultima := grade[grade.size() - 1]
 	assert_object(ultima.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(chip)
 	assert_object(chip.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(livres[0])
 	assert_object(livres[0].find_valid_focus_neighbor(SIDE_TOP)).is_same(chip)
-	assert_object(chip.find_valid_focus_neighbor(SIDE_TOP)).is_same(ultima)
-	assert_object(local.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(livres[0])
-	assert_object(livres[0].find_valid_focus_neighbor(SIDE_LEFT)).is_same(local)
-	# Ações: Sugerir, Limpar e Voltar em linha, o Lutar embaixo; para cima o foco não pula para outra coluna.
-	assert_object(sugerir.find_valid_focus_neighbor(SIDE_TOP)).is_same(sugerir)
-	assert_object(sugerir.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(lutar)
-	assert_object(voltar.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(lutar)
-	assert_object(lutar.find_valid_focus_neighbor(SIDE_TOP)).is_same(sugerir)
 	assert_object(sugerir.find_valid_focus_neighbor(SIDE_LEFT)).is_same(livres[0])
+	pre._unhandled_input(_acao(&"ui_cancel"))
+	assert_str(String(pre.etapa)).is_equal("")
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(deck_cartao)
+
+
+func _acao(nome: StringName) -> InputEventAction:
+	var ev := InputEventAction.new()
+	ev.action = nome
+	ev.pressed = true
+	return ev
 
 
 func test_telas_sem_texto_de_desenvolvedor() -> void:
@@ -318,6 +330,7 @@ func test_telas_sem_texto_de_desenvolvedor() -> void:
 	salao.fechar_camada()
 	var pre := salao.desafiar()
 	await get_tree().process_frame
+	pre.abrir_etapa(&"criatura")
 	(pre.get_node("%Monstro") as Control).grab_focus()
 	var codigo := RegEx.create_from_string("\\([RA][0-9]+\\)")
 	var id_interno := RegEx.create_from_string("[a-z]+_[a-z_]+")

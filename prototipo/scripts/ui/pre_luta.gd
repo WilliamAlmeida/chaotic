@@ -4,10 +4,4 @@ extends TelaPasta
 ## oponente no topo (retrato, nome, formato e os dois candidatos a Local) e o Lutar, bloqueado com o motivo no
 ## aviso ao lado dele quando a montagem é inválida (A6).
 
-
-## Foco no Lutar quando a montagem está pronta; senão, no painel do monstro.
-func foco_inicial() -> void:
-	if lutar_habilitado():
-		%Lutar.grab_focus()
-	else:
-		super()
+## O foco inicial no Lutar (montagem pronta) fica em TelaPasta.foco_inicial, no hub.
