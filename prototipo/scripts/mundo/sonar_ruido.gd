@@ -2,12 +2,16 @@ class_name SonarRuido
 extends MeshInstance3D
 ## Anéis do ruído no chão em volta do Explorador (filho dele em explorador.tscn). Saiu da HUD 2D para o mundo 3D
 ## para respeitar a profundidade: a metade de trás do anel passa atrás das pernas (playtest 2026-12-12).
-## Ciano normal, verde quando o Explorador está escondido no capim.
+## Ciano normal, verde quando o Explorador está escondido no capim. Só faz sentido no mapa, onde há criaturas
+## ouvindo: o Salão desliga (`ligado = false`, playtest de 2026-12-19).
 
 const CIANO := ConstrutorTema.CIANO
 const VERDE := Color("#1ee891")
 ## Metade do lado do plano (m); o maior anel (2,8 m) cabe dentro.
 const MEIO_LADO := 2.9
+
+## false = nunca aparece (Salão da Rede: ninguém está ouvindo os passos).
+var ligado := true
 
 var _material: ShaderMaterial
 var _tempo := 0.0
@@ -35,7 +39,7 @@ func nivel() -> float:
 
 func _process(delta: float) -> void:
 	_tempo += delta
-	var n: float = nivel()
+	var n: float = nivel() if ligado else 0.0
 	visible = n > 0.0
 	if not visible:
 		return

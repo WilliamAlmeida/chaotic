@@ -107,16 +107,27 @@ func test_scan_painel_pasta_desafiar_lutar() -> void:
 	assert_bool(Pasta.validar(Jogo.montagem_atual(), Jogo.estado.colecao, Dados.para_pasta()).ok()).is_true()
 
 
-func test_desafiar_sem_monstro_nao_abre_e_avisa() -> void:
+func test_jogo_novo_acervo_desafiar_e_treino_ficam_travados_e_avisam() -> void:
+	# Playtest de 2026-12-19: antes do primeiro scan só a Saída funciona.
 	var salao: Salao = await _ir_ao_salao()
 	assert_object(salao.camada_aberta()).is_null()
-	assert_object(salao.interagir(Salao.ESTACAO_DESAFIAR)).is_null()
-	assert_str(salao.mensagem_visivel()).is_equal("Escaneie uma criatura primeiro")
-	assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)
-	# A estação Pasta abre mesmo sem carta de monstro e pede o scan.
-	var tela := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
-	assert_str(tela.dica_texto()).contains("Escaneie uma criatura")
-	assert_bool(tela.estado.validacao().tem(ResultadoValidacao.Motivo.INCOMPLETA)).is_false()
+	for estacao: StringName in [Salao.ESTACAO_PASTA, Salao.ESTACAO_DESAFIAR, Salao.ESTACAO_TREINO]:
+		assert_object(salao.interagir(estacao)).is_null()
+		assert_str(salao.mensagem_visivel()).is_equal(Salao.AVISO_TRAVADA)
+		assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)
+		assert_bool((salao.get_node("Estacoes/" + String(estacao).capitalize()) as EstacaoSalao).travada).is_true()
+	assert_bool((salao.get_node("Estacoes/Saida") as EstacaoSalao).travada).is_false()
+	assert_bool((salao.get_node("Estacoes/Desafiar/Holograma") as Node3D).visible).is_false()
+
+
+func test_depois_do_primeiro_scan_as_estacoes_destravam() -> void:
+	Jogo.registrar_scan(_scan())
+	var salao: Salao = await _ir_ao_salao()
+	salao.fechar_camada()
+	assert_bool((salao.get_node("Estacoes/Pasta") as EstacaoSalao).travada).is_false()
+	assert_bool((salao.get_node("Estacoes/Treino") as EstacaoSalao).travada).is_false()
+	assert_bool((salao.get_node("Estacoes/Desafiar/Holograma") as Node3D).visible).is_true()
+	assert_object(salao.interagir(Salao.ESTACAO_PASTA)).is_instanceof(TelaPasta)
 
 
 func test_pre_luta_bloqueada_mostra_o_motivo() -> void:
@@ -205,7 +216,7 @@ func test_detalhe_segue_o_foco_e_resume_o_time_sem_carta_em_foco() -> void:
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(pre.get_node("%Lutar"))
 	# Cada etapa mostra no detalhe a carta em foco; o botão Formação, o resumo do time.
 	pre.abrir_etapa(&"criatura")
-	(pre.get_node("%Monstro") as Control).grab_focus()
+	pre.cartoes_opcao()[0].grab_focus()
 	assert_str(String(pre.detalhe().assunto)).is_equal("monstro")
 	pre.abrir_etapa(&"equipamento")
 	pre.cartoes_opcao()[0].grab_focus()
@@ -231,8 +242,6 @@ func test_detalhe_nao_corta_texto_com_o_lutar_bloqueado() -> void:
 	for etapa: StringName in [&"criatura", &"equipamento", &"local", &"deck"]:
 		pre.abrir_etapa(etapa)
 		var itens: Array[Control] = [pre.get_node("%Pronto")]
-		if etapa == &"criatura":
-			itens.append(pre.get_node("%Monstro"))
 		itens.append_array(pre.cartoes_opcao())
 		if etapa == &"deck":
 			itens.append_array(pre.fichas_disponiveis())
@@ -245,6 +254,10 @@ func test_detalhe_nao_corta_texto_com_o_lutar_bloqueado() -> void:
 				"O detalhe corta o texto de: " + pre.detalhe().titulo()).is_true()
 			assert_int(pre.detalhe().tamanho_corpo()).is_greater_equal(
 				PainelDetalhe.TAMANHOS[PainelDetalhe.TAMANHOS.size() - 1])
+			# O detalhe tem a altura do conteúdo: nunca passa por cima do botão de baixo nem sai da tela.
+			assert_float(pre.detalhe().get_global_rect().end.y).override_failure_message(
+				"O detalhe passou do botão: " + pre.detalhe().titulo()).is_less_equal(
+				(pre.get_node("%Pronto") as Control).get_global_rect().position.y)
 	assert_int(vistos).is_greater(10)
 
 
@@ -331,7 +344,7 @@ func test_telas_sem_texto_de_desenvolvedor() -> void:
 	var pre := salao.desafiar()
 	await get_tree().process_frame
 	pre.abrir_etapa(&"criatura")
-	(pre.get_node("%Monstro") as Control).grab_focus()
+	pre.cartoes_opcao()[0].grab_focus()
 	var codigo := RegEx.create_from_string("\\([RA][0-9]+\\)")
 	var id_interno := RegEx.create_from_string("[a-z]+_[a-z_]+")
 	var textos := _textos(pre)

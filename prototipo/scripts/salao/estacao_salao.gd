@@ -3,7 +3,8 @@ extends Node3D
 ## Estação do Salão da Rede (Pasta, Desafiar, Treino, Saída). O nome do nó é o id da estação (salao.gd).
 ## Quando o Explorador entra no alcance, o anel do chão acende. O rótulo é uma placa do mundo, não texto de
 ## HUD: some suave quando a câmera chega perto dele ou quando a estação está ativa (o aviso "[E]" já diz o
-## que ela é) e nunca passa de um tamanho máximo na tela.
+## que ela é) e nunca passa de um tamanho máximo na tela. Travada (jogo novo, antes do primeiro scan): a placa fica
+## cinza e fraca e o anel não acende.
 
 ## Cor da estação (anel e tom do rótulo).
 @export var cor: Color = Color.WHITE
@@ -28,6 +29,10 @@ extends Node3D
 
 ## O Explorador está no alcance desta estação.
 var ativa: bool = false
+## Ainda não abre (Salao.TRAVADAS_SEM_SCAN): apagada.
+var travada: bool = false
+## Opacidade máxima da placa de uma estação travada.
+const OPACIDADE_TRAVADA := 0.35
 
 var _opacidade: float = 1.0
 var _escala_rotulo: Vector3 = Vector3.ONE
@@ -56,6 +61,16 @@ func definir_ativa(valor: bool) -> void:
 		_anel.definir_ativa(ativa)
 
 
+## Trava (apaga) ou destrava a estação.
+func definir_travada(valor: bool) -> void:
+	travada = valor
+	if travada:
+		definir_ativa(false)
+	if _rotulo:
+		var tom: Color = Color(0.55, 0.57, 0.62) if travada else Color.WHITE.lerp(cor, tom_rotulo)
+		_rotulo.modulate = Color(tom.r, tom.g, tom.b, _rotulo.modulate.a)
+
+
 ## Opacidade atual do rótulo (0 = sumiu, 1 = inteiro).
 func opacidade_rotulo() -> float:
 	return _opacidade
@@ -65,7 +80,8 @@ func opacidade_rotulo() -> float:
 func opacidade_alvo(distancia: float) -> float:
 	if ativa:
 		return 0.0
-	return smoothstep(distancia_sumir, distancia_aparecer, distancia)
+	var a := smoothstep(distancia_sumir, distancia_aparecer, distancia)
+	return a * OPACIDADE_TRAVADA if travada else a
 
 
 ## Fração do tamanho de mundo do rótulo com a câmera a `distancia` metros dele. `alinhamento` é o cosseno

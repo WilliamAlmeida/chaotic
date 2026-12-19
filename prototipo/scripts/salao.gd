@@ -6,6 +6,9 @@ extends Node3D
 ## escada da Rede (EscadaRede) para escolher contra quem lutar (ia-de-duelista.md, regra 12). Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
 ## contexto a Interface; fechar volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
 ## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
+## Jogo novo (playtest de 2026-12-19): Acervo, Desafiar e Treino ficam apagados e travados até o primeiro scan; só a
+## Saída funciona, e chegar perto de uma estação travada diz o que falta. (O atalho F2 da Sala de Treino não passa
+## pela estação e continua abrindo.)
 
 const ESTACAO_PASTA: StringName = &"pasta"
 const ESTACAO_DESAFIAR: StringName = &"desafiar"
@@ -21,6 +24,10 @@ const CENA_MAPA := "res://cenas/ui/mapa_destinos.tscn"
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
 	&"treino": "Sala de Treino"}
+## Estações que só abrem depois do primeiro scan.
+const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
+## Aviso perto de uma estação travada e ao tentar usá-la.
+const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro (saia pelo Portal)"
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
 @export var raio_interacao := 2.6
@@ -69,7 +76,12 @@ func _ready() -> void:
 		_estacoes.append(filho as Node3D)
 	_montar_holograma()
 	_montar_assentos()
+	_travar_estacoes()
 	($Explorador/Controle as ControleExplorador).camera = camera
+	# Sem os anéis de ruído no Salão: eles mostram o que as criaturas ouvem, e aqui não há criaturas.
+	var sonar := explorador.get_node_or_null(^"Sonar") as SonarRuido
+	if sonar != null:
+		sonar.ligado = false
 	var inicio := $Spawns/Inicio as Marker3D
 	explorador.teleportar(inicio.global_transform)
 	camera.iniciar_exploracao(explorador, inicio.global_rotation.y)
@@ -212,7 +224,21 @@ func _montar_assentos() -> void:
 
 
 ## Usa uma estação; devolve a camada aberta (TelaPasta, PreLuta) ou null.
+## A estação abre com esta coleção? Acervo, Desafiar e Treino precisam de ao menos uma carta escaneada.
+static func estacao_liberada(estacao: StringName, colecao: Colecao) -> bool:
+	if not TRAVADAS_SEM_SCAN.has(estacao):
+		return true
+	return colecao != null and not colecao.scans.is_empty()
+
+
+func _liberada(estacao: StringName) -> bool:
+	return Jogo.estado == null or estacao_liberada(estacao, Jogo.estado.colecao)
+
+
 func interagir(estacao: StringName) -> Node:
+	if not _liberada(estacao):
+		mostrar_mensagem(AVISO_TRAVADA)
+		return null
 	match estacao:
 		ESTACAO_PASTA:
 			return abrir_pasta()
@@ -456,6 +482,8 @@ func _atualizar_aviso() -> void:
 	_aviso.visible = estacao_proxima != &"" or assento_proximo >= 0 or sentado
 	if sentado:
 		_aviso.text = "[%s]  Levantar" % botao
+	elif estacao_proxima != &"" and not _liberada(estacao_proxima):
+		_aviso.text = "%s  •  %s" % [String(NOMES.get(estacao_proxima, "")), AVISO_TRAVADA]
 	elif estacao_proxima != &"":
 		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
 	elif assento_proximo >= 0:
@@ -465,12 +493,25 @@ func _atualizar_aviso() -> void:
 ## Acende o anel e a linha de energia da estação ao alcance e apaga os das outras.
 func _destacar_estacao() -> void:
 	for e in _estacoes:
-		var ativa: bool = estacao_proxima != &"" and StringName(String(e.name).to_lower()) == estacao_proxima
+		var id := StringName(String(e.name).to_lower())
+		var ativa: bool = estacao_proxima != &"" and id == estacao_proxima and _liberada(id)
 		if e.has_method(&"definir_ativa"):
 			e.call(&"definir_ativa", ativa)
 		var linha := get_node_or_null("Linhas/" + String(e.name)) as BrilhoAtivavel
 		if linha:
 			linha.definir_ativa(ativa)
+
+
+## Apaga as estações que ainda não abrem (jogo novo, sem scan): placa cinza e fraca, anel e linha desligados, e o
+## pedestal do Desafiar sem o holograma do oponente.
+func _travar_estacoes() -> void:
+	for e in _estacoes:
+		var travada := not _liberada(StringName(String(e.name).to_lower()))
+		if e.has_method(&"definir_travada"):
+			e.call(&"definir_travada", travada)
+	var holograma := get_node_or_null(^"Estacoes/Desafiar/Holograma") as Node3D
+	if holograma != null:
+		holograma.visible = _liberada(ESTACAO_DESAFIAR)
 
 
 ## Põe o monstro do oponente atual no pedestal do Desafiar (sem oponente, o pedestal fica com o marcador vazio).

@@ -106,9 +106,12 @@ func test_config_treino_gera_a_partida_certa() -> void:
 
 
 func test_estacao_treino_abre_a_tela_e_entrar_pede_a_luta() -> void:
+	# A estação só abre depois do primeiro scan (playtest de 2026-12-19).
+	Jogo.registrar_scan(ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel")))
 	Fluxo.ir_para_salao()
 	await _esperar_ocioso()
 	var salao := Fluxo.cena() as Salao
+	salao.fechar_camada()
 	var pedidas: Array[ConfigPartida] = []
 	salao.iniciar_luta = func(cfg: ConfigPartida) -> void: pedidas.append(cfg)
 	var tela := salao.interagir(Salao.ESTACAO_TREINO) as TreinoConfig
