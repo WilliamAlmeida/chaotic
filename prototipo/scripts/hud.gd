@@ -35,6 +35,8 @@ var _combo_mostrado := 0
 var _combo_t := 0.0
 ## Relógio dos brilhos pulsantes.
 var _t := 0.0
+## Batida do coração com Energia baixa (0 a 1; JuiceLuta escreve). -1 = sem coração: o aviso pulsa num seno.
+var batida_perigo := -1.0
 ## Último estado desenhado de cada ornamento (Control -> chave): só redesenha quando muda.
 var _desenhado: Dictionary = {}
 var _golpe_t := 0.0
@@ -528,7 +530,7 @@ func _desenhar_vida_mundo(ci: Control) -> void:
 func _desenhar_perigo(ci: Control) -> void:
 	if jogador == null or not jogador.vivo() or jogador.energia / jogador.energia_max >= 0.3:
 		return
-	var a: float = 0.18 + 0.12 * sin(_t * 5.0)
+	var a: float = 0.12 + 0.24 * batida_perigo if batida_perigo >= 0.0 else 0.18 + 0.12 * sin(_t * 5.0)
 	var w := ci.size.x
 	var h := ci.size.y
 	var nada := Color(ConstrutorTema.ALERTA, 0.0)

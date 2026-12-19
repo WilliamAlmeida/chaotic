@@ -18,6 +18,7 @@ func test_soco_de_fov_volta_a_zero_no_tempo_ajustado() -> void:
 	var j: JuiceScan = auto_free(JuiceScan.new())
 	j.ajustes = AjustesJuice.new()
 	j.ajustes.fov_soco_volta = 0.5
+	j.usar_relogio_real = false
 	j._ready()
 	j.socar(4.0)
 	j._process(0.25)

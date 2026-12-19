@@ -2,8 +2,8 @@ class_name AjustesJuice
 extends Resource
 ## Game feel ("juice"): números só de apresentação (tremor, pausa de impacto, FOV, flash, tweens). Nada daqui entra
 ## na lógica do jogo (ADR-0005). Carregado pelo caminho, como o AjustesPercepcao: AjustesJuice.padrao().
-## Etapa 1: scan e carta obtida (production/qa/evidence/juice-scan-*). As próximas etapas (combate, mundo, interface)
-## ganham grupos próprios aqui.
+## Etapa 1: scan e carta obtida (production/qa/evidence/juice-scan-*). Etapa 2: combate (juice-luta-*). As próximas
+## etapas (mundo, interface) ganham grupos próprios aqui.
 
 const CAMINHO := "res://dados/ajustes/juice.tres"
 
@@ -68,3 +68,44 @@ static func padrao() -> AjustesJuice:
 @export var revelar_contar := 0.7
 ## Escala inicial da carta ao entrar (cresce até 1 com overshoot).
 @export_range(0.1, 1.0) var revelar_escala_inicial := 0.4
+
+@export_group("Luta: tremor e FOV")
+## Quanto do tremor vai na direção do golpe (0 = tremor igual para todo lado; 1 = só na direção do golpe).
+@export_range(0.0, 1.0) var tremor_direcional := 0.7
+## Soco de FOV no acerto crítico e no golpe normal (graus; abre e volta em fov_soco_volta_luta).
+@export var fov_soco_critico := 4.0
+@export var fov_soco_normal := 0.0
+@export var fov_soco_volta_luta := 0.3
+
+@export_group("Luta: squash & stretch")
+## Golpe: estica na preparação (antecipação) e achata ao soltar. Frações da altura (0,1 = 10%); a largura compensa
+## para manter o volume.
+@export_range(0.0, 0.4) var esticar_preparo := 0.1
+@export_range(0.0, 0.4) var achatar_golpe := 0.14
+## Segundos do achatamento depois da preparação, e a preparação mínima quando o golpe não tem uma (s).
+@export var achatar_golpe_duracao := 0.18
+@export var preparo_minimo := 0.08
+## Pouso: achata conforme a velocidade de queda, de pouso_vel_min (nada) até pouso_vel_max (achatar_pouso inteiro).
+@export_range(0.0, 0.5) var achatar_pouso := 0.24
+@export var pouso_duracao := 0.22
+@export var pouso_vel_min := 4.0
+@export var pouso_vel_max := 14.0
+
+@export_group("Luta: Energia baixa")
+## Abaixo desta fração da Energia do jogador o coração bate (o mesmo limite do aviso vermelho do HUD).
+@export_range(0.0, 1.0) var coracao_limiar := 0.3
+## Intervalo entre batidas (s) no limiar e com a Energia quase zerada: o coração acelera.
+@export var coracao_intervalo_max := 1.0
+@export var coracao_intervalo_min := 0.55
+## Volume da batida (dB).
+@export var coracao_volume_db := -6.0
+
+@export_group("Luta: fim de round")
+## Congelamento no KO ou na queda, antes da câmera lenta (s reais e a escala do tempo durante ele).
+@export var congelar_fim_round := 0.12
+@export var congelar_escala := 0.01
+## Flash da tela quando o round termina (qualquer motivo): opacidade, quanto fica inteiro (s) e quanto leva para
+## sumir (s).
+@export_range(0.0, 1.0) var flash_fim_round := 0.6
+@export var flash_fim_round_segura := 0.08
+@export var flash_fim_round_duracao := 0.4

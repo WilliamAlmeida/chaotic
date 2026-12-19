@@ -22,6 +22,9 @@ void fragment() {
 }"
 
 var ajustes: AjustesJuice
+## Mede o tempo pelo relógio do sistema (RelogioReal), imune à pausa de impacto; false = pelo delta (testes).
+var usar_relogio_real := true
+var _relogio := RelogioReal.new()
 var scan: Scan
 var camera: CameraOrbita
 
@@ -84,7 +87,7 @@ func cartas_voando() -> Array[CartaVisual]:
 
 
 func _process(delta: float) -> void:
-	var real := delta / maxf(Engine.time_scale, 0.01)
+	var real := _relogio.passo() if usar_relogio_real else delta
 	var alvo_fechar := 0.0
 	var alvo_vinheta := 0.0
 	if scan != null and scan.ajustes != null:

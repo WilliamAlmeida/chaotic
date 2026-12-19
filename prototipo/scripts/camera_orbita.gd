@@ -34,7 +34,8 @@ const MAX_FINOS_POR_RAIO: int = 4
 ## Valores de câmera (Dados.ajustes(&"exploracao")).
 var ajustes: AjustesExploracao
 var modo: Modo = Modo.LUTA
-## Graus somados ao FOV de Explorar/Mirar (só apresentação: o JuiceScan fecha a lente ao marcar e dá socos). 0 = nada.
+## Graus somados ao FOV (só apresentação): em Explorar/Mirar o JuiceScan fecha a lente ao marcar e dá socos; na Luta
+## a Batalha dá o soco do crítico. 0 = nada.
 var fov_extra := 0.0
 ## Quem a câmera segue (Lutador ou Explorador; lê `escala` se existir).
 var alvo: Node3D
@@ -164,6 +165,7 @@ func _process(delta: float) -> void:
 	if modo != Modo.LUTA:
 		_enquadrar(delta)
 	else:
+		camera.fov = fov_luta + fov_extra
 		_atualizar_obstrucoes_luta()
 
 

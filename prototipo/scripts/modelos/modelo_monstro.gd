@@ -33,6 +33,11 @@ var escala_base := 1.0:
 var _materiais: Array[ShaderMaterial] = []
 var _flash_t := 0.0
 var _t := 0.0
+## Escala relativa da animação procedural (esquiva); a deformação do juice multiplica por cima (deformar()).
+var _escala_proc := Vector3.ONE
+## Pouso (juice): segundos restantes do achatamento e a intensidade dele (0 a 1).
+var _pouso_t := 0.0
+var _pouso_forca := 0.0
 
 
 func _ready() -> void:
@@ -97,12 +102,9 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 		alvo_y = absf(sin(_t * 12.0)) * 0.12
 	position.y = lerpf(position.y, alvo_y, 1.0 - exp(-15.0 * delta))
 
-	var escala_alvo := Vector3.ONE * escala_base
-	if l.acao_atual() != "" and l.tempo_acao() < 0.2:
-		escala_alvo = Vector3(1.12, 0.88, 1.12) * escala_base
-	elif l.esquivando():
-		escala_alvo = Vector3(0.85, 1.1, 0.85) * escala_base
-	scale = scale.lerp(escala_alvo, 1.0 - exp(-14.0 * delta))
+	# O achatamento do golpe agora vem de deformar() (juice), que vale também para os modelos GLB.
+	var escala_alvo := Vector3(0.85, 1.1, 0.85) if l.esquivando() else Vector3.ONE
+	_escala_proc = _escala_proc.lerp(escala_alvo, 1.0 - exp(-14.0 * delta))
 
 	if l.atordoado():
 		rotation.z = sin(_t * 25.0) * 0.12
@@ -112,6 +114,56 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 		rotation.y = sin(_t * 5.0) * 0.5
 	else:
 		rotation.y = lerpf(rotation.y, 0.0, 1.0 - exp(-10.0 * delta))
+
+
+## Squash & stretch (juice, AjustesJuice): o Lutador chama depois de animar(), a cada quadro de física. Aplica a
+## escala final = escala_base × animação procedural × golpe (estica na preparação, achata ao soltar) × pouso.
+func deformar(delta: float, l: Lutador) -> void:
+	var aj := AjustesJuice.padrao()
+	var f := _escala_proc
+	if l.vivo() and l.acao_atual() != "":
+		var poder := l.poder_atual()
+		var preparo := l.tempo_preparo(poder) if poder != null else 0.0
+		f *= fator_golpe(l.tempo_acao(), preparo, aj)
+	_pouso_t = maxf(0.0, _pouso_t - delta)
+	if _pouso_t > 0.0:
+		f *= fator_pouso(_pouso_t / maxf(aj.pouso_duracao, 0.01), _pouso_forca, aj)
+	scale = Vector3.ONE * escala_base * f
+
+
+## Pousou caindo a `vel_queda` m/s: achata conforme AjustesJuice (pouso_vel_min a pouso_vel_max).
+func pousar(vel_queda: float) -> void:
+	var aj := AjustesJuice.padrao()
+	var forca := clampf((vel_queda - aj.pouso_vel_min) / maxf(aj.pouso_vel_max - aj.pouso_vel_min, 0.01), 0.0, 1.0)
+	if forca <= 0.0:
+		return
+	_pouso_forca = forca
+	_pouso_t = aj.pouso_duracao
+
+
+## Escala que estica a altura em `a` (fração; negativo achata) mantendo o volume: a largura vira 1/√(1 + a).
+static func esticar(a: float) -> Vector3:
+	var lado := 1.0 / sqrt(maxf(1.0 + a, 0.1))
+	return Vector3(lado, 1.0 + a, lado)
+
+
+## Deformação do golpe no instante `t` da ação: estica subindo até o fim da preparação e achata logo depois,
+## voltando ao normal em achatar_golpe_duracao.
+static func fator_golpe(t: float, preparo: float, aj: AjustesJuice) -> Vector3:
+	var prep := maxf(preparo, aj.preparo_minimo)
+	if t < prep:
+		return esticar(aj.esticar_preparo * sin(t / prep * PI * 0.5))
+	var depois := t - prep
+	if depois >= aj.achatar_golpe_duracao:
+		return Vector3.ONE
+	return esticar(-aj.achatar_golpe * (1.0 - depois / aj.achatar_golpe_duracao))
+
+
+## Deformação do pouso: `resto` vai de 1 (acabou de pousar) a 0; achata e volta com um leve repique.
+static func fator_pouso(resto: float, forca: float, aj: AjustesJuice) -> Vector3:
+	var r := clampf(resto, 0.0, 1.0)
+	var curva := sin(r * PI * 0.5) - 0.25 * sin((1.0 - r) * PI) * r
+	return esticar(-aj.achatar_pouso * forca * curva)
 
 
 func derrotar() -> void:

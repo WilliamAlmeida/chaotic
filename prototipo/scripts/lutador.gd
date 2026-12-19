@@ -367,6 +367,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y -= GRAVIDADE * delta
 		move_and_slide()
 		_modelo.animar(delta, self, Vector3.ZERO)
+		_modelo.deformar(delta, self)
 		return
 
 	_atualizar_timers(delta)
@@ -380,9 +381,15 @@ func _physics_process(delta: float) -> void:
 		velocity.x = horizontal.x + _empurrao.x
 		velocity.z = horizontal.z + _empurrao.z
 		_aplicar_vertical(delta)
+		# Pouso (só apresentação: o modelo achata pela velocidade de queda; AjustesJuice).
+		var no_ar := not is_on_floor()
+		var queda := -velocity.y
 		move_and_slide()
+		if no_ar and is_on_floor() and not dados.voa:
+			_modelo.pousar(queda)
 	_limitar_arena()
 	_modelo.animar(delta, self, horizontal)
+	_modelo.deformar(delta, self)
 
 
 func _atualizar_timers(delta: float) -> void:

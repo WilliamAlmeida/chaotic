@@ -52,6 +52,15 @@ var _rng_arena: RandomNumberGenerator
 ## Apresentação (não entra na lógica): tremor de câmera, relógio do tremor e a pausa de impacto em curso.
 var _tremor := 0.0
 var _tremor_t := 0.0
+## Direção do último golpe na tela (x à direita, y para cima; zero = tremor sem direção) e o soco de FOV (graus).
+var _tremor_dir := Vector2.ZERO
+var _soco_fov := 0.0
+var _soco_fov_taxa := 0.0
+## Números de game feel (AjustesJuice; só apresentação).
+var juice: AjustesJuice
+## Tremor e soco medem o tempo pelo relógio do sistema (RelogioReal); false = pelo delta (testes).
+var usar_relogio_real := true
+var _relogio := RelogioReal.new()
 var _pausa_impacto := 0
 ## Sem pausa de impacto em simulação e em headless (os testes aceleram o relógio com Engine.time_scale).
 var _com_pausa_impacto := false
@@ -75,6 +84,8 @@ func _ready() -> void:
 
 	if ajustes == null:
 		ajustes = Dados.ajustes(&"combate") as AjustesCombate
+	if juice == null:
+		juice = AjustesJuice.padrao()
 	_rng_combate = Sorteio.gerador(config.semente, &"combate")
 	_rng_arena = Sorteio.gerador(config.semente, &"arena")
 	# O lado A é instanciado antes do B (ordem de física estável).
@@ -122,6 +133,11 @@ func _ready() -> void:
 		som_luta.name = "SomLuta"
 		som_luta.batalha = self
 		add_child(som_luta)
+		# Game feel (coração com Energia baixa, flash no fim do round): também só lê a luta.
+		var juice_luta := JuiceLuta.new()
+		juice_luta.name = "JuiceLuta"
+		juice_luta.batalha = self
+		add_child(juice_luta)
 	_comecar_round(true)
 
 
@@ -143,15 +159,21 @@ func _exit_tree() -> void:
 
 ## Só apresentação (ADR-0005): o tremor desloca a lente pelos offsets da Camera3D e decai sozinho.
 ## Usa senos em vez de sorteio para não tocar em gerador nenhum.
+## O tremor vai sobretudo na direção do golpe (AjustesJuice.tremor_direcional); o soco de FOV do crítico abre a lente
+## e volta.
 func _process(delta: float) -> void:
+	# Tremor e soco decaem em tempo real, mesmo durante a pausa de impacto.
+	var real: float = _relogio.passo() if usar_relogio_real else delta
+	if _soco_fov > 0.0 or camera.fov_extra != 0.0:
+		_soco_fov = move_toward(_soco_fov, 0.0, _soco_fov_taxa * real)
+		camera.fov_extra = _soco_fov
 	if _tremor <= 0.0:
 		return
-	# O tremor decai em tempo real, mesmo durante a pausa de impacto.
-	var real: float = delta / maxf(Engine.time_scale, 0.01)
 	_tremor_t += real
 	_tremor = maxf(0.0, _tremor - ajustes.tremor_decaimento * ajustes.tremor_max * real)
-	camera.camera.h_offset = sin(_tremor_t * 83.0) * _tremor
-	camera.camera.v_offset = sin(_tremor_t * 61.0 + 1.3) * _tremor
+	var o := RegrasTremor.deslocamento(_tremor_t, _tremor, _tremor_dir, juice.tremor_direcional)
+	camera.camera.h_offset = o.x
+	camera.camera.v_offset = o.y
 
 
 func _physics_process(delta: float) -> void:
@@ -344,9 +366,23 @@ func _on_derrotado(derrotado: Lutador) -> void:
 
 
 ## Acerto: pausa de impacto (maior no crítico) e tremor proporcional ao dano.
-func _on_atingido(_lutador_atingido: Lutador, dano: float, critico: bool) -> void:
-	tremer(dano * ajustes.tremor_por_dano * (1.5 if critico else 1.0))
+## O tremor vai na direção do golpe (de quem bateu para quem levou) e o crítico dá um soco de FOV.
+func _on_atingido(lutador_atingido: Lutador, dano: float, critico: bool) -> void:
+	var atacante := lutador_atingido.alvo
+	var dir := Vector3.ZERO
+	if is_instance_valid(atacante):
+		dir = lutador_atingido.global_position - atacante.global_position
+	tremer(dano * ajustes.tremor_por_dano * (1.5 if critico else 1.0), dir)
+	socar_fov(juice.fov_soco_critico if critico else juice.fov_soco_normal)
 	pausar_impacto(ajustes.hitstop_critico if critico else ajustes.hitstop_normal, ajustes.hitstop_escala)
+
+
+## Soco de FOV (graus): abre a lente e volta em AjustesJuice.fov_soco_volta_luta. Um soco menor não corta um maior.
+func socar_fov(graus: float) -> void:
+	if graus <= 0.0:
+		return
+	_soco_fov = maxf(_soco_fov, graus)
+	_soco_fov_taxa = _soco_fov / maxf(juice.fov_soco_volta_luta, 0.01)
 
 
 ## O jogador desviou de um golpe: um instante de câmera lenta para ele sentir a esquiva.
@@ -354,9 +390,11 @@ func _on_desviou(_quem: Lutador) -> void:
 	pausar_impacto(ajustes.hitstop_critico, ajustes.lento_ko_escala)
 
 
-## Soma tremor de câmera (metros de deslocamento), até AjustesCombate.tremor_max.
-func tremer(intensidade: float) -> void:
+## Soma tremor de câmera (metros de deslocamento), até AjustesCombate.tremor_max. `direcao` (mundo) é a do golpe;
+## zero = tremor sem direção (KO, queda, vento).
+func tremer(intensidade: float, direcao := Vector3.ZERO) -> void:
 	_tremor = minf(ajustes.tremor_max, maxf(_tremor, 0.0) + intensidade)
+	_tremor_dir = RegrasTremor.direcao_na_tela(direcao, camera.camera.global_basis) if camera != null else Vector2.ZERO
 
 
 ## Pausa de impacto ("hit-stop"): o jogo roda em `escala` por `segundos` reais. Não muda quantos ticks de
@@ -389,6 +427,17 @@ func _efeito_final(pos: Vector3, cor: Color) -> void:
 	Efeitos.faiscas(self, pos, cor, 48, 14.0, 0.9)
 	Efeitos.faiscas(self, pos, Color(1, 0.95, 0.8), 24, 9.0, 0.7)
 	tremer(ajustes.tremor_max)
+	_congelar_e_lento()
+
+
+## Fim de round por KO ou queda (juice): o jogo congela um instante (AjustesJuice.congelar_fim_round) e então entra a
+## câmera lenta de sempre. Sem pausa de impacto (simulação, headless), não espera nada.
+func _congelar_e_lento() -> void:
+	if _com_pausa_impacto and juice.congelar_fim_round > 0.0:
+		pausar_impacto(juice.congelar_fim_round, juice.congelar_escala)
+		await get_tree().create_timer(juice.congelar_fim_round, true, false, true).timeout
+		if not is_inside_tree():
+			return
 	pausar_impacto(ajustes.lento_ko_duracao, ajustes.lento_ko_escala)
 
 
