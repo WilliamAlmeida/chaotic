@@ -3,7 +3,7 @@ extends Resource
 ## Game feel ("juice"): números só de apresentação (tremor, pausa de impacto, FOV, flash, tweens). Nada daqui entra
 ## na lógica do jogo (ADR-0005). Carregado pelo caminho, como o AjustesPercepcao: AjustesJuice.padrao().
 ## Etapa 1: scan e carta obtida (production/qa/evidence/juice-scan-*). Etapa 2: combate (juice-luta-*). Etapa 3: mundo
-## e furtividade (juice-mundo-*). A etapa 4 (interface) ganha um grupo próprio aqui.
+## e furtividade (juice-mundo-*). Etapa 4: interface e cartas (juice-interface-*).
 
 const CAMINHO := "res://dados/ajustes/juice.tres"
 
@@ -139,3 +139,23 @@ static func padrao() -> AjustesJuice:
 @export var respiracao_intervalo_max := 2.2
 @export var respiracao_intervalo_min := 1.2
 @export var respiracao_volume_db := -12.0
+
+@export_group("Interface: cartas")
+## Carta interativa em destaque (mouse em cima ou foco do controle): sobe (px), inclina (graus) e cresce (fração).
+@export var carta_subir := 14.0
+@export var carta_inclinar := 2.5
+@export_range(0.0, 0.2) var carta_crescer := 0.05
+## Velocidade com que a carta entra e sai do destaque (1/s).
+@export var carta_k := 14.0
+## Clique: a carta afunda (fração da escala) e volta em clique_duracao segundos.
+@export_range(0.0, 0.3) var clique_afundar := 0.08
+@export var clique_duracao := 0.16
+
+@export_group("Interface: barras")
+## Rastro de dano da barra de Energia: espera (s) antes de descer, velocidade (fração da barra por segundo) e quanto
+## tempo (s) a parte perdida fica branca logo depois do golpe.
+@export var rastro_espera := 0.45
+@export var rastro_velocidade := 0.6
+@export var rastro_flash := 0.25
+## Os números da Energia contam até o valor real em vez de saltar (1/s; maior = mais rápido).
+@export var numero_k := 10.0

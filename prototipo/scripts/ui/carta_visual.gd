@@ -59,6 +59,9 @@ var base := BASE_RETRATO
 var arte: Texture2D
 
 var _hover := false
+## Juice (AjustesJuice, Interface): quanto a carta está em destaque (0 a 1; mouse ou foco) e o clique (1 → 0).
+var _destaque := 0.0
+var _clique := 0.0
 var _pulso := 0.0
 ## Brilho de "carta pronta" (1 → 0), aceso por pulsar().
 var _brilho_pronta := 0.0
@@ -119,10 +122,12 @@ func _aplicar_interativa() -> void:
 func _gui_input(event: InputEvent) -> void:
 	var botao := event as InputEventMouseButton
 	if interativa and botao and botao.pressed and botao.button_index == MOUSE_BUTTON_LEFT:
+		_clique = 1.0
 		clicada.emit(self)
 		accept_event()
 	elif interativa and has_focus() and event.is_action_pressed(&"ui_accept"):
 		# Controle/teclado (ADR-0006): A/Enter na carta focada vale o clique.
+		_clique = 1.0
 		clicada.emit(self)
 		accept_event()
 
@@ -130,12 +135,37 @@ func _gui_input(event: InputEvent) -> void:
 ## Só a carta selecionada anima (brilho pulsante). O retrato 3D é uma ViewportTexture:
 ## ela se atualiza sozinha, sem redesenhar a carta.
 func _process(delta: float) -> void:
+	var aj := AjustesJuice.padrao()
+	var alvo := 1.0 if interativa and not desabilitada and (_hover or has_focus()) else 0.0
+	if not is_equal_approx(_destaque, alvo):
+		_destaque = aproximar(_destaque, alvo, aj.carta_k, delta)
+		queue_redraw()
+	if _clique > 0.0:
+		_clique = maxf(0.0, _clique - delta / maxf(aj.clique_duracao, 0.01))
+		queue_redraw()
 	if selecionada:
 		_pulso += delta * 3.0
 		queue_redraw()
 	if _brilho_pronta > 0.0:
 		_brilho_pronta = maxf(0.0, _brilho_pronta - delta * 1.8)
 		queue_redraw()
+
+
+## Quanto a carta está em destaque agora (0 a 1; testes e capturas).
+func destaque() -> float:
+	return _destaque
+
+
+## Aproxima `de` de `ate` com velocidade `k` (1/s), e encosta quando falta menos de 0,001.
+static func aproximar(de: float, ate: float, k: float, delta: float) -> float:
+	var v := lerpf(de, ate, 1.0 - exp(-k * delta))
+	return ate if absf(v - ate) < 0.001 else v
+
+
+## Escala (fator), inclinação (rad) e subida (px, negativa = para cima) da carta para um destaque e um clique.
+static func pose(destaque_: float, clique: float, aj: AjustesJuice) -> Vector3:
+	var escala := 1.0 + aj.carta_crescer * destaque_ - aj.clique_afundar * sin(clampf(clique, 0.0, 1.0) * PI)
+	return Vector3(escala, -deg_to_rad(aj.carta_inclinar) * destaque_, -aj.carta_subir * destaque_)
 
 
 ## Pulso de "carta pronta": a carta salta um pouco e acende um contorno dourado que some.
@@ -146,10 +176,11 @@ func pulsar() -> void:
 
 func _draw() -> void:
 	var s := minf(size.x / base.x, size.y / base.y)
-	if _hover and interativa and not desabilitada:
-		s *= 1.03
-	s *= 1.0 + 0.08 * _brilho_pronta
-	draw_set_transform((size - base * s) / 2.0, 0.0, Vector2(s, s))
+	# Destaque e clique (juice): a carta sobe, inclina e cresce em volta do centro; o clique a afunda um instante.
+	var p := pose(_destaque, _clique, AjustesJuice.padrao())
+	s *= p.x * (1.0 + 0.08 * _brilho_pronta)
+	var centro := size / 2.0 + Vector2(0.0, p.z)
+	draw_set_transform(centro - (base * s / 2.0).rotated(p.y), p.y, Vector2(s, s))
 	if miniatura:
 		if recurso is EquipamentoDados:
 			DesenhoCartaEquipamento.miniatura(self)

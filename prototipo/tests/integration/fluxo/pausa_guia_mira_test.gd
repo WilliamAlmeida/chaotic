@@ -44,6 +44,33 @@ func test_ombro_da_mira_alterna_e_fica_gravado() -> void:
 	assert_float(Preferencias.lado_mira()).is_equal(Preferencias.LADO_DIREITO)
 
 
+func test_tremor_e_flash_alterna_normal_reduzido_desligado_e_fica_gravado() -> void:
+	assert_str(_menu.texto_efeitos_tela()).is_equal("Normal")
+	_menu.alternar_efeitos_tela()
+	assert_str(_menu.texto_efeitos_tela()).is_equal("Reduzido")
+	Preferencias.recarregar()
+	assert_float(Preferencias.intensidade_efeitos()).is_equal(0.5)
+	_menu.alternar_efeitos_tela()
+	assert_str(_menu.texto_efeitos_tela()).is_equal("Desligado")
+	assert_float(Preferencias.intensidade_efeitos()).is_equal(0.0)
+	_menu.alternar_efeitos_tela()
+	assert_str(_menu.texto_efeitos_tela()).is_equal("Normal")
+	assert_float(Preferencias.intensidade_efeitos()).is_equal(1.0)
+
+
+func test_tremor_desligado_nao_desloca_a_lente() -> void:
+	# A Batalha multiplica o tremor e o soco de FOV pela preferência; com 0 nada acontece.
+	Preferencias.definir_intensidade_efeitos(0.0)
+	var b: Batalha = auto_free(Batalha.new())
+	b.ajustes = AjustesCombate.new()
+	b.juice = AjustesJuice.new()
+	b.tremer(0.3)
+	b.socar_fov(5.0)
+	assert_float(b._tremor).is_equal(0.0)
+	assert_float(b._soco_fov).is_equal(0.0)
+	Preferencias.definir_intensidade_efeitos(1.0)
+
+
 func test_camera_vai_para_o_outro_ombro() -> void:
 	var camera := (load("res://cenas/camera_orbita.tscn") as PackedScene).instantiate() as CameraOrbita
 	var alvo := Node3D.new()

@@ -4,7 +4,7 @@ extends Control
 ## retoma o jogo, como o Continuar. Uma janela aberta por cima (ex.: o guia de controles) trata o ui_cancel antes e
 ## o marca como tratado: aí B fecha só ela.
 ## Visual pelo guia de interface (design/ux/guia-de-interface.md): título e menu à esquerda num painel de ouro,
-## ajustes (som e câmera) num painel ao lado, glifos de Confirmar/Voltar na barra de baixo.
+## ajustes (som, câmera e a intensidade de tremor e flash) num painel ao lado, glifos de Confirmar/Voltar na barra de baixo.
 
 signal continuar_pedido
 signal voltar_salao_pedido
@@ -20,6 +20,7 @@ signal log_treino_pedido
 @onready var _continuar: Button = %Continuar
 @onready var _guia: Button = %Guia
 @onready var _lado_mira: Button = %LadoMira
+@onready var _efeitos_tela: Button = %EfeitosTela
 @onready var _caixa: Control = %Conteudo
 @onready var _barra: Control = %Barra
 @onready var _local: Label = %Local
@@ -58,6 +59,8 @@ func _ready() -> void:
 	_guia.pressed.connect(abrir_guia)
 	_lado_mira.pressed.connect(alternar_lado_mira)
 	_mostrar_lado_mira()
+	_efeitos_tela.pressed.connect(alternar_efeitos_tela)
+	_mostrar_efeitos_tela()
 	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
 	_ligar_foco()
 	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
@@ -117,6 +120,23 @@ func alternar_lado_mira() -> void:
 ## Texto do botão do ombro da câmera (para teste).
 func texto_lado_mira() -> String:
 	return _lado_mira.text
+
+
+## Acessibilidade: Tremor e flash normal → reduzido → desligado (Preferencias.intensidade_efeitos).
+func alternar_efeitos_tela() -> void:
+	Preferencias.definir_intensidade_efeitos(
+			Preferencias.proxima_intensidade_efeitos(Preferencias.intensidade_efeitos()))
+	_mostrar_efeitos_tela()
+
+
+## Texto do botão de Tremor e flash (testes).
+func texto_efeitos_tela() -> String:
+	return _efeitos_tela.text
+
+
+func _mostrar_efeitos_tela() -> void:
+	var v := Preferencias.intensidade_efeitos()
+	_efeitos_tela.text = "Normal" if v > 0.75 else ("Reduzido" if v > 0.25 else "Desligado")
 
 
 func _mostrar_lado_mira() -> void:
@@ -194,7 +214,10 @@ func _ligar_foco() -> void:
 		b.focus_neighbor_right = b.get_path_to(musica)
 	musica.focus_neighbor_top = musica.get_path_to(_continuar)
 	_lado_mira.focus_neighbor_left = _lado_mira.get_path_to(_continuar)
-	_lado_mira.focus_neighbor_bottom = _lado_mira.get_path_to(_lado_mira)
+	_lado_mira.focus_neighbor_bottom = _lado_mira.get_path_to(_efeitos_tela)
+	_efeitos_tela.focus_neighbor_top = _efeitos_tela.get_path_to(_lado_mira)
+	_efeitos_tela.focus_neighbor_left = _efeitos_tela.get_path_to(_continuar)
+	_efeitos_tela.focus_neighbor_bottom = _efeitos_tela.get_path_to(_efeitos_tela)
 
 
 ## Glifo de Confirmar à direita do botão com o foco (padrão do menu, como na tela inicial).

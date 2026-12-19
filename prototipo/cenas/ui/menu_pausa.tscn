@@ -271,6 +271,22 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Ombro direito"
 
+[node name="LinhaTremor" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaTremor"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Tremor e flash"
+
+[node name="EfeitosTela" type="Button" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaTremor"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Normal"
+
 [node name="Barra" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

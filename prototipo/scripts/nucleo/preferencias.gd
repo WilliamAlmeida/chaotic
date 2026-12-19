@@ -45,6 +45,27 @@ static func marcar_guia_visto(cena: StringName) -> void:
 	_gravar()
 
 
+## Intensidade do tremor de câmera, dos socos de FOV e dos flashes de tela (acessibilidade; juice, etapa 4):
+## 1 = normal, 0,5 = reduzido, 0 = desligado.
+static func intensidade_efeitos() -> float:
+	return clampf(float(_arquivo().get_value("acessibilidade", "efeitos_tela", 1.0)), 0.0, 1.0)
+
+
+## Grava a intensidade dos efeitos de tela (0 a 1).
+static func definir_intensidade_efeitos(valor: float) -> void:
+	_arquivo().set_value("acessibilidade", "efeitos_tela", clampf(valor, 0.0, 1.0))
+	_gravar()
+
+
+## Próximo nível da opção "Tremor e flash" no menu: normal → reduzido → desligado → normal.
+static func proxima_intensidade_efeitos(atual: float) -> float:
+	if atual > 0.75:
+		return 0.5
+	if atual > 0.25:
+		return 0.0
+	return 1.0
+
+
 ## Lições do tutorial já aprendidas (TutorLicoes).
 static func licoes_aprendidas() -> Array[StringName]:
 	var r: Array[StringName] = []

@@ -379,6 +379,7 @@ func _on_atingido(lutador_atingido: Lutador, dano: float, critico: bool) -> void
 
 ## Soco de FOV (graus): abre a lente e volta em AjustesJuice.fov_soco_volta_luta. Um soco menor não corta um maior.
 func socar_fov(graus: float) -> void:
+	graus *= Preferencias.intensidade_efeitos()
 	if graus <= 0.0:
 		return
 	_soco_fov = maxf(_soco_fov, graus)
@@ -393,6 +394,8 @@ func _on_desviou(_quem: Lutador) -> void:
 ## Soma tremor de câmera (metros de deslocamento), até AjustesCombate.tremor_max. `direcao` (mundo) é a do golpe;
 ## zero = tremor sem direção (KO, queda, vento).
 func tremer(intensidade: float, direcao := Vector3.ZERO) -> void:
+	# Acessibilidade (Pausa > Tremor e flash): reduz ou desliga o tremor.
+	intensidade *= Preferencias.intensidade_efeitos()
 	_tremor = minf(ajustes.tremor_max, maxf(_tremor, 0.0) + intensidade)
 	_tremor_dir = RegrasTremor.direcao_na_tela(direcao, camera.camera.global_basis) if camera != null else Vector2.ZERO
 

@@ -76,6 +76,7 @@ func _ao_fim_round(_numero: int, _vencedor: int, _motivo: StringName) -> void:
 
 ## Flash branco da tela: fica inteiro por `segura` s e some em `duracao` (tempo real, mesmo durante o congelamento).
 func piscar(opacidade: float, duracao: float, segura := 0.0) -> void:
+	opacidade *= Preferencias.intensidade_efeitos()
 	if opacidade <= 0.0:
 		return
 	_flash.color = Color(1, 1, 1, opacidade)

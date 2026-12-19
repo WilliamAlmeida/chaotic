@@ -109,12 +109,16 @@ func _process(delta: float) -> void:
 
 ## Abre o FOV em `graus` e volta em AjustesJuice.fov_soco_volta.
 func socar(graus: float) -> void:
+	graus *= Preferencias.intensidade_efeitos()
+	if graus <= 0.0:
+		return
 	_soco = maxf(_soco, graus)
 	_soco_taxa = _soco / maxf(ajustes.fov_soco_volta, 0.01)
 
 
 ## Flash da tela inteira, que some em AjustesJuice.flash_duracao (em tempo real).
 func piscar(cor: Color, opacidade: float) -> void:
+	opacidade *= Preferencias.intensidade_efeitos()
 	if opacidade <= 0.0:
 		return
 	_flash.color = Color(cor, opacidade)

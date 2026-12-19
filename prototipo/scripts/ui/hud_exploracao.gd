@@ -611,7 +611,7 @@ func _criatura_do_scan() -> Criatura:
 
 
 func _piscar(cor: Color) -> void:
-	_flash.color = Color(cor, 0.2)
+	_flash.color = Color(cor, 0.2 * Preferencias.intensidade_efeitos())
 	var tw: Tween = _flash.create_tween()
 	tw.tween_property(_flash, "color:a", 0.0, 0.3)
 

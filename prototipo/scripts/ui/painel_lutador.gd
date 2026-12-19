@@ -13,6 +13,12 @@ const RAIO_RETRATO := 58.0
 var lutador: Lutador
 
 var _energia_rastro := 1.0
+## Juice (AjustesJuice, Interface): segundos até o rastro começar a descer, o flash branco da parte perdida (1 → 0) e
+## a Energia mostrada nos números (conta até a real).
+var _rastro_espera := 0.0
+var _flash_dano := 0.0
+var _energia_mostrada := -1.0
+var _energia_antes := -1.0
 ## Estado do último desenho: só redesenha quando algo visível muda.
 var _desenhado: Array = []
 
@@ -27,16 +33,44 @@ func configurar(l: Lutador) -> void:
 func _process(delta: float) -> void:
 	if lutador == null:
 		return
+	var aj := AjustesJuice.padrao()
 	var fracao := lutador.energia / lutador.energia_max
-	# O rastro claro desce devagar até a Energia real (efeito clássico de jogo de luta).
-	_energia_rastro = maxf(fracao, move_toward(_energia_rastro, fracao, delta * 0.35))
+	if _energia_mostrada < 0.0:
+		_energia_mostrada = lutador.energia
+		_energia_antes = lutador.energia
+	# Levou dano: o rastro espera um instante parado e a parte perdida pisca em branco (efeito de jogo de luta).
+	if lutador.energia < _energia_antes - 0.001:
+		_rastro_espera = aj.rastro_espera
+		_flash_dano = 1.0
+	_energia_antes = lutador.energia
+	var r := avancar_rastro(_energia_rastro, fracao, _rastro_espera, delta, aj.rastro_velocidade)
+	_energia_rastro = r.x
+	_rastro_espera = r.y
+	_flash_dano = maxf(0.0, _flash_dano - delta / maxf(aj.rastro_flash, 0.01))
+	_energia_mostrada = contar(_energia_mostrada, lutador.energia, aj.numero_k, delta)
 	var l := lutador
-	var estado := [l.energia, _energia_rastro, l.escudo, l.cantico.cargas, l.vivo(), l.atordoado(),
-		l.cantando(), l.no_alto(), l.escondido, l.equipamento_revelado]
+	var estado := [ceili(_energia_mostrada), _energia_rastro, snappedf(_flash_dano, 0.05), l.escudo,
+		l.cantico.cargas, l.vivo(), l.atordoado(), l.cantando(), l.no_alto(), l.escondido, l.equipamento_revelado]
 	# Energia baixa pisca: aí o painel anima a cada quadro.
 	if estado != _desenhado or fracao < 0.3:
 		_desenhado = estado
 		queue_redraw()
+
+
+## Rastro de dano: parado enquanto `espera` > 0; depois desce até `fracao` a `velocidade` por segundo. Nunca fica
+## abaixo da Energia (cura sobe junto). Devolve (rastro, espera).
+static func avancar_rastro(rastro: float, fracao: float, espera: float, delta: float, velocidade: float) -> Vector2:
+	if rastro <= fracao:
+		return Vector2(fracao, 0.0)
+	if espera > 0.0:
+		return Vector2(rastro, maxf(0.0, espera - delta))
+	return Vector2(maxf(fracao, rastro - velocidade * delta), 0.0)
+
+
+## Número que conta até `real` (velocidade `k`, 1/s) em vez de saltar; encosta quando falta menos de 0,5.
+static func contar(mostrado: float, real: float, k: float, delta: float) -> float:
+	var v := lerpf(mostrado, real, 1.0 - exp(-k * delta))
+	return real if absf(v - real) < 0.5 else v
 
 
 func _x(x: float) -> float:
@@ -83,7 +117,8 @@ func _draw() -> void:
 	var fn := Tema.fonte("texto")
 	var pos_nome := Vector2(_x(fim) if espelhado else _x(inicio), 40.0)
 	Tema.texto(self, fn, pos_nome, lutador.nome, 30, Tema.TEXTO, fim - inicio, alinhamento, 5)
-	var numeros := "%d / %d" % [ceili(lutador.energia), int(lutador.energia_max)]
+	var numeros := "%d / %d" % [ceili(_energia_mostrada if _energia_mostrada >= 0.0 else lutador.energia),
+			int(lutador.energia_max)]
 	var fnum := Tema.fonte("numero")
 	var pos_num := Vector2(_x(fim) - 160.0 if not espelhado else _x(fim), 68.0)
 	Tema.texto(self, fnum, pos_num, numeros, 26, Tema.TEXTO, 160.0,
@@ -103,7 +138,8 @@ func _draw() -> void:
 		_barra(inicio, fim, y0, y1, 1.0, Color(ConstrutorTema.CONTORNO, 0.6))
 	var i0 := y0 + 3.0
 	var i1 := y1 - 3.0
-	_barra(inicio + 4.0, fim - 4.0, i0, i1, _energia_rastro, Color(Tema.OURO_CLARO, 0.75))
+	_barra(inicio + 4.0, fim - 4.0, i0, i1, _energia_rastro,
+			Color(Tema.OURO_CLARO, 0.75).lerp(Color(1, 1, 1, 0.95), _flash_dano))
 	var cor_barra: Color = ConstrutorTema.CIANO
 	if perigo:
 		cor_barra = ConstrutorTema.ALERTA.lerp(Color("#ff8a8a"), pulso * 0.5)
