@@ -18,7 +18,9 @@ AREIA_CLARA = (0.91, 0.81, 0.55)
 PLACA = (0.78, 0.62, 0.36)
 PLACA_ESCURA = (0.56, 0.42, 0.22)
 VENTO = (0.70, 0.90, 0.95)
+VENTO_FORTE = (0.45, 0.85, 0.95)
 PRETO = (0.05, 0.04, 0.02)
+OCO = (0.24, 0.15, 0.06)
 
 # Passo arrastado: tronco balança devagar.
 ANIM = {"ondulacao": 0.6}
@@ -29,8 +31,8 @@ NOS = [
     ("peito", (0, -0.04, 1.48), 0.44, "lombo"),
     ("cernelha", (0, -0.02, 1.72), 0.34, "peito"),
     ("pescoco", (0, -0.10, 1.84), 0.22, "cernelha"),
-    ("cabeca", (0, -0.18, 1.94), 0.22, "pescoco"),
-    ("focinho", (0, -0.34, 1.90), 0.13, "cabeca"),
+    ("cabeca", (0, -0.18, 1.94), 0.25, "pescoco"),
+    ("focinho", (0, -0.34, 1.90), 0.15, "cabeca"),
     ("nariz", (0, -0.42, 1.86), 0.07, "focinho"),
 ]
 for lado, s in (("L", 1.0), ("R", -1.0)):
@@ -61,7 +63,14 @@ def pintar(osso, p, n, P):
     cor = mistura(AREIA, AREIA_CLARA, 0.35) if onda > 0.55 else (AREIA_ESCURA if onda < -0.75 else AREIA)
     cor = mistura(cor, AREIA_ESCURA, (0.45 - p.z) / 0.45)
     if osso == "Head":
-        cor = AREIA_ESCURA
+        # Máscara clara na frente do rosto (lê os olhos e a boca de longe); o alto da cabeça fica escuro.
+        return mistura(AREIA_ESCURA, AREIA_CLARA, (-n.y - 0.15) / 0.5) if n.z < 0.6 else AREIA_ESCURA
+    if osso in ("Spine", "Hips", "Chest") and n.y < -0.55 and p.z > 0.7:
+        cor = mistura(cor, AREIA_CLARA, 0.45)  # barriga mais clara: frente e costas se distinguem
+    if osso.startswith("Forearm") or osso.startswith("Hand"):
+        # Areia escorrendo pelos braços: filetes escuros verticais.
+        if math.sin(math.atan2(p.y, p.x - math.copysign(0.76, p.x)) * 5.0) > 0.7:
+            cor = mistura(cor, AREIA_ESCURA, 0.6)
     return cor
 
 
@@ -76,13 +85,30 @@ def pecas(cone, esfera, P, caixa):
     for lado, s in (("L", 1.0), ("R", -1.0)):
         # Ombreira arredondada, rente ao ombro.
         esfera(f"Ombro.{lado}", f"UpperArm.{lado}", (s * 0.56, -0.02, 1.74), 0.28, PLACA, (1.0, 1.1, 0.5), (0, -30 * s, 0))
-        # Olhos de vento, pálidos, sob a aba de arenito.
-        esfera(f"Olho.{lado}", "Head", (s * 0.08, -0.36, 1.95), 0.035, VENTO, (1.5, 0.6, 0.6), brilho=0.8)
+        # Rosto: órbitas fundas com olhos de vento acesos e sobrancelhas de arenito caídas para dentro (cara de
+        # bravo: é territorial).
+        esfera(f"Orbita.{lado}", "Head", (s * 0.11, -0.41, 1.96), 0.08, OCO, (1.25, 0.55, 0.85))
+        esfera(f"Olho.{lado}", "Head", (s * 0.11, -0.45, 1.96), 0.05, VENTO_FORTE, (1.2, 0.6, 0.8), brilho=0.7)
+        esfera(f"Sobrancelha.{lado}", "Head", (s * 0.12, -0.42, 2.06), 0.10, PLACA_ESCURA, (1.35, 0.8, 0.32),
+            (-20, s * 22, 0))
+        # Bracelete de arenito no pulso, onde o braço engrossa.
+        esfera(f"Bracelete.{lado}", f"Forearm.{lado}", (s * 0.75, -0.11, 0.90), 0.29, PLACA_ESCURA, (1.06, 1.06, 0.45))
+        # Crista lateral de duna, varrida pelo vento para trás do ombro.
+        cone(f"CristaLado.{lado}", "Chest", (s * 0.30, 0.18, 1.66), (s * 0.58, 0.66, 2.04), 0.20, PLACA, AREIA_CLARA,
+            0.30, lamina=(0, -1, 0.4))
         # Dedos grossos de areia compactada.
         for i, dx in enumerate((-0.12, 0.0, 0.12)):
             esfera(f"Dedo{i}.{lado}", f"Hand.{lado}", (s * 0.78 + dx, -0.28, 0.50), 0.09, AREIA_ESCURA, (1.0, 1.3, 1.0))
     # Aba de arenito sobre os olhos, encostada na testa.
-    esfera("Aba", "Head", (0, -0.28, 2.02), 0.18, PLACA, (1.2, 1.0, 0.35), (-25, 0, 0))
+    esfera("Aba", "Head", (0, -0.26, 2.06), 0.18, PLACA, (1.2, 1.0, 0.35), (-25, 0, 0))
+    # Boca: um rasgo escuro largo.
+    esfera("Boca", "Head", (0, -0.42, 1.85), 0.065, OCO, (2.0, 0.6, 0.35))
+    # Crista de duna nas costas: a silhueta de uma duna com a crista varrida pelo vento, que nenhum outro tem.
+    esfera("Crista", "Chest", (0, 0.36, 1.92), 0.30, PLACA, (0.40, 1.25, 0.80), (-32, 0, 0))
+    cone("CristaPonta", "Chest", (0, 0.50, 2.08), (0, 0.86, 2.26), 0.13, PLACA, AREIA_CLARA, 0.35, lamina=(1, 0, 0))
+    # Pedra de vento no peito (o elemento Tempestade), num engaste de arenito.
+    esfera("Engaste", "Chest", (0, -0.40, 1.50), 0.13, PLACA_ESCURA, (1.0, 0.45, 1.0))
+    esfera("PedraVento", "Chest", (0, -0.45, 1.50), 0.08, VENTO_FORTE, (1.0, 0.6, 1.0), brilho=0.6)
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
 def _agachar_b(a, k):

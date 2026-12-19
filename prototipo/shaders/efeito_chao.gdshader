@@ -11,7 +11,7 @@ uniform vec4 cor_escura : source_color = vec4(0.07, 0.05, 0.09, 1.0);
 uniform float preenchimento : hint_range(0.0, 1.0) = 1.0;
 uniform float alfa : hint_range(0.0, 1.0) = 1.0;
 // 0 padrao, 1 ondas, 2 rachaduras, 3 chamas, 4 espiral, 5 runa, 6 alvo, 7 pauta, 8 placas, 9 fumaca,
-// 10 sol, 11 setas, 12 queimado, 13 molhado.
+// 10 sol, 11 setas, 12 queimado, 13 molhado, 14 eletrico (marca da Tempestade).
 uniform int estilo = 0;
 uniform int forma = 0;
 // Marca: sem borda e sem preenchimento progressivo (só o desenho, que esmaece).
@@ -85,6 +85,14 @@ float desenho(vec2 p, float r, float ang) {
 	} else if (estilo == 13) {
 		float n = ruido(p * 2.5);
 		return smoothstep(0.3, 0.5, n) * 0.8;
+	} else if (estilo == 14) {
+		// Elétrico: seis riscos em zigue-zague saindo do centro, com um ponto chamuscado no meio.
+		float n = 6.0;
+		float zig = 0.07 * sin(r * 31.0 + semente * 3.0) + 0.05 * sign(sin(r * 17.0 + semente));
+		float a = ang / 6.2831853 * n + zig;
+		float risco = linha(fract(a) - 0.5, 0.05 * (1.0 - r * 0.6)) * step(0.1, r) * (1.0 - smoothstep(0.7, 0.95, r));
+		float miolo = 1.0 - smoothstep(0.12, 0.28, r);
+		return max(risco, miolo * 0.7);
 	}
 	return 0.0;
 }
@@ -123,6 +131,10 @@ void fragment() {
 			// Queimado: miolo escuro e borda que ainda brilha.
 			c = mix(c, cor_borda.rgb * 1.6, smoothstep(0.6, 0.8, r) * (1.0 - smoothstep(0.85, 1.0, r)));
 			a = max(a, 0.6 * (1.0 - smoothstep(0.7, 1.0, r)));
+		}
+		if (estilo == 14) {
+			// Elétrico: chamuscado escuro com o risco ainda aceso na cor de detalhe.
+			c = mix(cor_escura.rgb, cor_borda.rgb * 1.4, smoothstep(0.75, 1.0, d));
 		}
 	} else {
 		// Fundo leve em toda a área, para ela ser lida desde o primeiro quadro.

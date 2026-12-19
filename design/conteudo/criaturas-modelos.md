@@ -1,6 +1,7 @@
 # Criaturas: modelos atuais e o que melhorar
 
-*Criado: 2026-11-23. Status: levantamento, base para o trabalho de arte e animação. as 15 criaturas têm o modelo novo
+*Criado: 2026-11-23. Atualizado: 2026-12-19 (frente G4: clipes de vida para todos os corpos; mais detalhe no Dunamonte,
+no Miralume e no Craguil). Status: levantamento, base para o trabalho de arte e animação. as 15 criaturas têm o modelo novo
 (GLB com esqueleto, 2026-11-23): quatro quadrúpedes (Fumarel, Cindravil, Craguil e Abissarca), cinco bípedes
 (Talhuno, Sirocal, Braseonte, Dunamonte e Velamar), quatro místicos (Miralume, Nacarim, Pirocanto e Prismolito), uma
 ave (Aerisca) e uma serpente alada (Cinzalar). As imagens abaixo são as do modelo atual.*
@@ -22,10 +23,16 @@ ave (Aerisca) e uma serpente alada (Cinzalar). As imagens abaixo são as do mode
 
 ## Elenco na mesma escala
 
-![Elenco de frente, na mesma escala](criaturas/elenco-frente.png)
+![Elenco de frente, na mesma escala](criaturas/elenco-frente.webp)
+
+![Elenco em silhueta preta](criaturas/elenco-silhueta.webp)
 
 Ordem da esquerda para a direita: Abissarca, Aerisca, Braseonte, Cindravil, Cinzalar, Craguil, Dunamonte, Fumarel,
-Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar.
+Miralume, Nacarim, Pirocanto, Prismolito, Sirocal, Talhuno e Velamar. A segunda imagem é o mesmo elenco em preto
+chapado (`capturar_vistas_criaturas.tscn -- --silhueta`): cada espécie tem de ser reconhecível só pelo contorno.
+
+> **Imagens (2026-12-19, frente G4).** A ferramenta salva em `.webp`; os `.png` antigos desta pasta são de antes da
+> G4 e ficaram obsoletos. Com `--id=<id>` ela captura só uma espécie (sem o elenco).
 
 ## Como os modelos são feitos hoje
 
@@ -199,14 +206,13 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 78 / 68 / 52 / 64 / 275 |
 | Habilidades inatas | **Lasca Veloz** (projétil, 8) · **Abalo de Placas** (área, 9) |
 | Passiva | **Impulso de Lasca**: depois de acertar uma investida, ganha velocidade por 2 s. |
-| Modelo hoje | **GLB com esqueleto (feito).** Quadrúpede atarracado (cão de briga/rinoceronte) cor de arenito, peito mais alto que a bacia e patas grossas e retas. Sete placas escuras sobrepostas como telhas no dorso e placas alongadas nos ombros e nas ancas, todas com brilho âmbar por baixo; rachaduras âmbar nas laterais. Dois chifres de pedra para a frente e um no focinho, olhos âmbar fundos, garras curtas e cauda curta com clava de pedra e dois espinhos. Cerca de 4.300 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/craguil.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Quadrúpede atarracado (cão de briga/rinoceronte) cor de arenito, peito mais alto que a bacia e patas grossas e retas. Sete placas escuras sobrepostas como telhas no dorso e placas alongadas nos ombros e nas ancas, todas com brilho âmbar por baixo; rachaduras âmbar nas laterais. Dois chifres de pedra para a frente e um no focinho, olhos âmbar fundos, garras curtas e cauda curta com clava de pedra e dois espinhos. **Desde 2026-12-19 (G4):** crista de cinco placas em pé ao longo da espinha, alternadas e com a ponta âmbar acesa (a silhueta de lado e de frente passa a ser a de um "predador de placas"), arco de placa sobre os olhos, chifres da testa maiores e espinhos de bochecha para os lados. Cerca de 5.300 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/craguil.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de cão de briga: tronco quase sem ondular, cauda curta e baixa, senta no Cântico. Folhas de poses em `production/qa/evidence/craguil-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** as placas serem ossos próprios, para se mexerem. (O brilho âmbar entre as placas, as
   rachaduras e os olhos já acendem.)
-- **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Lasca Veloz* e o *Abalo de Placas* usam o
-  rugido genérico (conjurar); o ideal é arrancar uma placa do dorso e arremessar, e eriçar as placas e bater no chão.
-  Placas que se mexem dariam uma boa reação a dano.
+- **Animações:** os clipes próprios existem desde 2026-11-23 (`clipe_013` e `clipe_014`); as placas que se mexem
+  ficam para quando tiverem ossos.
 
 ### Dunamonte · Areia · Pedra + Tempestade
 
@@ -219,11 +225,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 40 / 82 / 60 / 76 / 310 |
 | Habilidades inatas | **Duna Rolante** (investida, 16) · **Areia Movediça** (área, 12) |
 | Passiva | **Corpo de Duna**: ao resistir a um empurrão, reduz parte da recarga de uma carta de investida. |
-| Modelo hoje | **GLB com esqueleto (feito).** Monte de areia de pé: base larga, ombros caídos, corpo arredondado sem arestas e pernas curtas quase escondidas. Areia com ondulações de duna, placas curvas de arenito sobrepostas como escamas nas costas e no peito, ombreiras arredondadas, aba de arenito sobre os olhos pálidos (brilham um pouco) e dedos grossos. Cerca de 3.500 vértices. Arquivo: `prototipo/ferramentas/criaturas/dunamonte.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Monte de areia de pé: base larga, ombros caídos, corpo arredondado sem arestas e pernas curtas quase escondidas. Areia com ondulações de duna, placas curvas de arenito sobrepostas como escamas nas costas e no peito, ombreiras arredondadas, aba de arenito sobre os olhos pálidos (brilham um pouco) e dedos grossos. **Desde 2026-12-19 (G4):** rosto legível (máscara clara na frente da cabeça, órbitas fundas com olhos de vento acesos, sobrancelhas de arenito caídas para dentro e boca larga; a cabeça cresceu um pouco), crista de duna arredondada atrás da cabeça com a ponta varrida pelo vento, cristas menores atrás dos ombros, pedra de vento acesa num engaste no peito, braceletes de arenito nos pulsos, barriga mais clara e filetes de areia escorrendo nos braços. Antes era o modelo mais simples do elenco: de frente, um bloco com dois pontinhos no lugar do rosto. Cerca de 4.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/dunamonte.py`. |
 | Animações | As 12 do esqueleto de bípede, com passo arrastado. Folhas em `production/qa/evidence/dunamonte-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** areia escorrendo como partículas e uma silhueta mais "duna" (é o mais simples dos três
-  novos: lembra um boneco arredondado). Tentei pingos de areia nos braços e um véu de vento na cintura, mas viravam
+- **Ainda falta no modelo:** areia escorrendo como partículas. A silhueta "duna" (crista varrida pelo vento) e o rosto
+  entraram em 2026-12-19. Tentei pingos de areia nos braços e um véu de vento na cintura, mas viravam
   peças soltas; ficam para partículas.
 - **Animações das habilidades:** *Duna Rolante*: se enrola numa bola de areia e rola. *Areia Movediça*: afunda até a
   cintura e o chão gira. A passiva pede uma deformação (o corpo "absorve" o empurrão).
@@ -262,11 +268,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 72 / 38 / 90 / 70 / 250 |
 | Habilidades inatas | **Miragem Cortante** (salto, 12) · **Reflexo Solar** (projétil, 10) |
 | Passiva | **Duplo Horizonte**: depois de um salto, deixa uma imagem residual que confunde a direção. |
-| Modelo hoje | **GLB com esqueleto (feito).** Gênio dourado e esguio: armadura em faixas douradas, rosto claro, o corpo afinando para baixo numa ponta que flutua e esquenta até o laranja. Três barbatanas de calor em leque de cada lado das costas, ombreiras em lâmina, coroa de lâminas na cabeça (o lugar da auréola) e nós turquesa acesos no peito, na testa e nos braços, além dos olhos. Cerca de 2.900 vértices. Arquivo: `prototipo/ferramentas/criaturas/miralume.py`. |
+| Modelo hoje | **GLB com esqueleto (feito).** Gênio dourado e esguio: armadura em faixas douradas, rosto claro, o corpo afinando para baixo numa ponta que flutua e esquenta até o laranja. Três barbatanas de calor em leque de cada lado das costas, ombreiras em lâmina, coroa de lâminas na cabeça (o lugar da auréola) e nós turquesa acesos no peito, na testa e nos braços, além dos olhos. **Desde 2026-12-19 (G4):** rosto com expressão (órbitas amendoadas, íris turquesa com pupila, sobrancelhas finas erguidas de curiosa, boca pequena); as barbatanas de calor ficaram largas e viradas de frente, um leque translúcido de cada lado em vez de espinhos; lâminas de miragem nos antebraços (as dos clipes 017 e 018); faixas de seda de calor saindo da cintura; nós turquesa com brilho moderado e engastados (com brilho 1 estouravam em branco e pareciam bolinhas soltas). Cerca de 3.700 vértices. Arquivo: `prototipo/ferramentas/criaturas/miralume.py`. |
 | Animações | As 12 do esqueleto de místico: flutua subindo e descendo, desliza inclinado com o corpo de baixo arrastando atrás, corta com o braço, junta energia e empurra com as duas mãos, ergue os braços no Cântico e, na derrota, perde a força e tomba. Folhas em `production/qa/evidence/miralume-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** corpo parcialmente translúcido, com ondulação de calor (shader), e as barbatanas mais
-  largas e translúcidas (hoje parecem espinhos vistos de lado). A imagem residual da passiva pode ser uma cópia do
+- **Ainda falta no modelo:** corpo parcialmente translúcido, com ondulação de calor (shader). As barbatanas largas
+  entraram em 2026-12-19; a translucidez fica para o shader. A imagem residual da passiva pode ser uma cópia do
   modelo com o shader de miragem. Não pus ornamentos soltos em órbita, para não parecerem peças descoladas.
 - **Animações das habilidades:** *Miragem Cortante*: some e reaparece no alvo com corte das lâminas. *Reflexo Solar*:
   gira as lâminas para refletir um feixe.
@@ -400,6 +406,32 @@ como pede o `game-concept.md`:
 | Voador (ave) | Aerisca |
 | Serpente alada | Cinzalar |
 | Místico / construto flutuante | Miralume, Nacarim, Pirocanto, Prismolito |
+
+## Clipes de vida (2026-12-19, frente G4)
+
+Além dos 12 clipes base e dos clipes de habilidade, toda criatura tem quatro clipes de "vida", e três clipes base foram
+revistos. Saem do gerador compartilhado (`prototipo/ferramentas/criaturas/animacoes_vida.py`, chamado por
+`gerar_criatura.py`), um jeito por tipo de corpo, somados às poses que já existiam: nomes de ossos, encaixes e escala
+não mudam. Quem os liga no jogo é o `ModeloGlb` (`prototipo/scripts/modelos/modelo_glb.gd`).
+
+| Clipe | Quando toca | O que faz (por tipo de corpo) |
+|---|---|---|
+| `recuo` (novo, 0,47 s) | Golpe recebido, alternando com `dano` | Impulso em 2 quadros e volta com repique. Quadrúpede: a frente é jogada para cima e para trás, as patas da frente saem do chão. Bípede e místico: tronco e cabeça para trás, braços lançados para a frente, joelhos cedem. Raptor e gorila: o mesmo com a cabeça virando. Ave e serpente: jogados para trás e para cima, asas abertas freando, sem sair do voo. |
+| `vitoria` (novo, loop de 1,6 s) | O oponente caiu (fim do round) | Quadrúpede: empina nas patas de trás remando com as da frente, cauda abanando. Bípede: soca o ar com os dois braços alternados, joelho marcando o ritmo. Gorila: de pé, punhos no alto sacudindo, rugindo. Raptor: grito para o alto com os braços abertos e saltinhos. Místico: sobe e rodopia uma volta com os braços abertos. Ave: paira empinada, cabeça para o céu. Serpente: enrola a cauda, ergue a cabeça e bate as asas. |
+| `espera_olhar` (novo, 4 s) | Parado por 6 a 12 s (sorteado), no mundo, na tela inicial e na luta | Olha para um lado, para o outro e fareja o chão. Bípede e místico põem a mão na testa para enxergar longe; quadrúpede abana a cauda. |
+| `espera_sacudir` (novo, 4 s) | Idem, sorteado com o anterior | Quadrúpede: reverência de cachorro e sacode o corpo. Bípede: espreguiça e sacode a cabeça. Gorila: coça a cabeça. Raptor: arrepia e chicoteia a cauda. Místico: rodopia devagar. Ave: ajeita as penas e estica as asas. Serpente: enrola a cauda e sacode a cabeça. |
+| `dano` (revisto) | Golpe recebido, alternando com `recuo` | O mesmo gesto, agora com impulso (pico rápido, volta lenta, repique). Nos voadores, somado ao pairar: antes o corpo voltava à pose deitada de montagem no fim do clipe. |
+| `derrota` (revista, 1,8 s) | Energia zerada | Cambaleia, desaba acelerando (gravidade em vez de cair "flutuando"), quica no chão e assenta com um último fôlego. A pose final é a mesma de antes. |
+| `andar` (revisto) | Andando | Peso: a bacia rola sobre a perna de apoio (as coxas compensam, os pés não escorregam), cabeça estável, cauda e manto atrasados, antebraços com balanço. |
+
+Dormindo no mundo (`dormindo()` da criatura), não há variação de espera. Folhas de poses: `production/qa/evidence/
+v1-g4-depois/<id>-animacoes-3.webp` (recuo, vitória e as duas esperas); antes e depois lado a lado em
+`production/qa/evidence/v1-g4-comparar/`. O teste `tests/unit/modelos/clipes_vida_test.gd` confere que as 15 espécies
+têm os quatro clipes no modelo e na árvore, que a vitória repete e as esperas não, e a duração da derrota.
+
+Para regenerar: `python gerar_criatura.py <id> <saida.glb>` (Blender como módulo, venv `~/.venvs/bpy` no WSL), depois
+`python ferramentas/criaturas/criar_cena_glb.py <id> --so-arvore` (refaz só a AnimationTree e marca o loop da vitória,
+mantendo nós, escala e encaixes) e `godot --headless --path prototipo --import`.
 
 ## Clipes de habilidade
 

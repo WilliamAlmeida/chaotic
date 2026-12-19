@@ -21,6 +21,8 @@ PELE = (0.93, 0.78, 0.58)
 TURQUESA = (0.49, 0.91, 0.88)
 CALOR = (1.00, 0.62, 0.30)
 PRETO = (0.05, 0.04, 0.03)
+TURQUESA_ESCURA = (0.10, 0.42, 0.45)
+OCO = (0.22, 0.12, 0.06)
 
 NOS = [
     ("bacia", (0, 0.02, 1.00), 0.19, None),
@@ -76,20 +78,36 @@ def pintar(osso, p, n, P):
 
 def pecas(cone, esfera, P, caixa=None):
     # Nó turquesa no peito e na testa.
-    esfera("NoPeito", "Chest", (0, -0.21, 1.44), 0.06, TURQUESA, brilho=1.0)
-    esfera("NoTesta", "Head", (0, -0.20, 1.97), 0.035, TURQUESA, brilho=1.0)
+    # Brilho moderado: com brilho 1 o turquesa estourava em branco e os nós pareciam bolinhas soltas.
+    esfera("AroPeito", "Chest", (0, -0.19, 1.44), 0.085, OURO_ESCURO, (1.0, 0.5, 1.0))
+    esfera("NoPeito", "Chest", (0, -0.22, 1.44), 0.055, TURQUESA, brilho=0.5)
+    esfera("NoTesta", "Head", (0, -0.165, 1.945), 0.028, TURQUESA, brilho=0.5)
+    # Boca pequena, de canto erguido (curiosa).
+    esfera("Boca", "Head", (0, -0.215, 1.795), 0.022, OCO, (1.8, 0.6, 0.6), (0, 0, 0))
     for lado, s in (("L", 1.0), ("R", -1.0)):
-        # Olhos turquesa acesos.
-        esfera(f"Olho.{lado}", "Head", (s * 0.07, -0.19, 1.88), 0.032, TURQUESA, (1.3, 0.7, 0.9), brilho=1.0)
+        # Olhos amendoados: órbita escura, íris turquesa acesa e pupila; sobrancelha fina erguida (curiosa).
+        esfera(f"Orbita.{lado}", "Head", (s * 0.07, -0.18, 1.88), 0.04, OCO, (1.45, 0.6, 0.95), (0, 0, s * -12))
+        esfera(f"Olho.{lado}", "Head", (s * 0.07, -0.20, 1.88), 0.03, TURQUESA, (1.2, 0.6, 1.0), brilho=0.5)
+        esfera(f"Pupila.{lado}", "Head", (s * 0.065, -0.222, 1.88), 0.014, PRETO)
+        cone(f"Sobrancelha.{lado}", "Head", (s * 0.035, -0.19, 1.935), (s * 0.12, -0.17, 1.965), 0.014, OURO_ESCURO,
+            OURO_ESCURO, 1.0, afinar=0.5, ancorado=False)
         # Barbatanas de calor em camadas, saindo das costas para os lados (três por lado, em leque).
         for i, (dz, comprimento, raio) in enumerate(((0.18, 0.62, 0.12), (0.02, 0.70, 0.13), (-0.16, 0.54, 0.11))):
             base = (s * 0.10, 0.12, 1.42 + dz)
             ponta = (s * (0.10 + comprimento), 0.30, 1.50 + dz * 1.6)
-            cone(f"Barbatana{i}.{lado}", "Chest", base, ponta, raio, CALOR, TURQUESA, 0.15, brilho=0.35)
+            # Largas e deitadas de frente para a câmera (lamina): de frente viram um leque, não espinhos.
+            cone(f"Barbatana{i}.{lado}", "Chest", base, ponta, raio * 1.8, CALOR, TURQUESA, 0.14, brilho=0.3,
+                lamina=(0, 1, 0.25))
         # Ombreiras douradas em lâmina.
         cone(f"Ombreira.{lado}", "Chest", (s * 0.20, 0.0, 1.58), (s * 0.40, 0.04, 1.72), 0.09, OURO, OURO_CLARO, 0.4)
-        # Braçadeira com nó turquesa.
-        esfera(f"NoBraco.{lado}", f"Forearm.{lado}", (s * 0.40, -0.06, 1.18), 0.03, TURQUESA, brilho=1.0)
+        # Braçadeira com nó turquesa e a lâmina de miragem do antebraço (as "lâminas" dos clipes 017 e 018).
+        esfera(f"Bracadeira.{lado}", f"Forearm.{lado}", (s * 0.395, -0.03, 1.17), 0.058, OURO_ESCURO, (1.0, 1.0, 0.7))
+        esfera(f"NoBraco.{lado}", f"Forearm.{lado}", (s * 0.40, -0.08, 1.18), 0.03, TURQUESA, brilho=0.5)
+        cone(f"Lamina.{lado}", f"Forearm.{lado}", (s * 0.42, 0.02, 1.24), (s * 0.60, 0.16, 0.98), 0.085, OURO_CLARO,
+            TURQUESA, 0.22, brilho=0.2, lamina=(0, 1, 0))
+        # Faixa de seda de calor que sai da cintura e flutua para trás.
+        cone(f"Faixa.{lado}", "Tail1", (s * 0.13, 0.08, 0.92), (s * 0.34, 0.50, 0.50), 0.075, CALOR, OURO_CLARO, 0.18,
+            brilho=0.25, ancorado=False, lamina=(1, 0, 0))
     # Coroa de lâminas na cabeça (o lugar da auréola do Miralume de primitivas).
     for i, (x, dy, altura) in enumerate(((0.0, 0.0, 0.26), (0.08, 0.02, 0.20), (-0.08, 0.02, 0.20), (0.14, 0.06, 0.14),
             (-0.14, 0.06, 0.14))):

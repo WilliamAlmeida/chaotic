@@ -22,3 +22,4 @@ efeito_corpo = &"agua"
 mult_tremor = 1.5
 mult_pausa = 1.3
 tremor_impacto = 0.18
+elemento = &"mare"

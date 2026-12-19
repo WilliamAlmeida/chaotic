@@ -39,6 +39,18 @@ animation = &"atordoado"
 [sub_resource type="AnimationNodeAnimation" id="Anim_derrota"]
 animation = &"derrota"
 
+[sub_resource type="AnimationNodeAnimation" id="Anim_recuo"]
+animation = &"recuo"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_vitoria"]
+animation = &"vitoria"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_espera_olhar"]
+animation = &"espera_olhar"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_espera_sacudir"]
+animation = &"espera_sacudir"
+
 [sub_resource type="AnimationNodeAnimation" id="Anim_clipe_029"]
 animation = &"clipe_029"
 
@@ -96,14 +108,30 @@ input_11/name = "derrota"
 input_11/auto_advance = false
 input_11/break_loop_at_end = false
 input_11/reset = true
-input_12/name = "clipe_029"
+input_12/name = "recuo"
 input_12/auto_advance = false
 input_12/break_loop_at_end = false
 input_12/reset = true
-input_13/name = "clipe_030"
+input_13/name = "vitoria"
 input_13/auto_advance = false
 input_13/break_loop_at_end = false
 input_13/reset = true
+input_14/name = "espera_olhar"
+input_14/auto_advance = false
+input_14/break_loop_at_end = false
+input_14/reset = true
+input_15/name = "espera_sacudir"
+input_15/auto_advance = false
+input_15/break_loop_at_end = false
+input_15/reset = true
+input_16/name = "clipe_029"
+input_16/auto_advance = false
+input_16/break_loop_at_end = false
+input_16/reset = true
+input_17/name = "clipe_030"
+input_17/auto_advance = false
+input_17/break_loop_at_end = false
+input_17/reset = true
 
 [sub_resource type="AnimationNodeTimeScale" id="Escala_velocidade"]
 
@@ -132,15 +160,23 @@ nodes/atordoado/node = SubResource("Anim_atordoado")
 nodes/atordoado/position = Vector2(0, 1200)
 nodes/derrota/node = SubResource("Anim_derrota")
 nodes/derrota/position = Vector2(0, 1320)
+nodes/recuo/node = SubResource("Anim_recuo")
+nodes/recuo/position = Vector2(0, 1440)
+nodes/vitoria/node = SubResource("Anim_vitoria")
+nodes/vitoria/position = Vector2(0, 1560)
+nodes/espera_olhar/node = SubResource("Anim_espera_olhar")
+nodes/espera_olhar/position = Vector2(0, 1680)
+nodes/espera_sacudir/node = SubResource("Anim_espera_sacudir")
+nodes/espera_sacudir/position = Vector2(0, 1800)
 nodes/clipe_029/node = SubResource("Anim_clipe_029")
-nodes/clipe_029/position = Vector2(0, 1440)
+nodes/clipe_029/position = Vector2(0, 1920)
 nodes/clipe_030/node = SubResource("Anim_clipe_030")
-nodes/clipe_030/position = Vector2(0, 1560)
+nodes/clipe_030/position = Vector2(0, 2040)
 nodes/estado/node = SubResource("Transicao_estado")
 nodes/estado/position = Vector2(400, 300)
 nodes/velocidade/node = SubResource("Escala_velocidade")
 nodes/velocidade/position = Vector2(650, 300)
-node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"estado", 12, &"clipe_029", &"estado", 13, &"clipe_030", &"velocidade", 0, &"estado"]
+node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"estado", 12, &"recuo", &"estado", 13, &"vitoria", &"estado", 14, &"espera_olhar", &"estado", 15, &"espera_sacudir", &"estado", 16, &"clipe_029", &"estado", 17, &"clipe_030", &"velocidade", 0, &"estado"]
 
 [node name="Velamar" type="Node3D" node_paths=PackedStringArray("arvore", "animacoes", "encaixe_mao_dir", "encaixe_mao_esq", "encaixe_peito")]
 script = ExtResource("1_glb")

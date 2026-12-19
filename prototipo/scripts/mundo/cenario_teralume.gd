@@ -40,6 +40,8 @@ func _ready() -> void:
 		limite.montar_anel()
 	else:
 		limite.montar_quadrado(geo.meio_util())
+	# Frente G5: miudezas do chão e o resto do ambiente vivo (scripts/mundo/ambiente/).
+	AmbienteCenario.montar(_ctx)
 
 
 ## Altura do chão (a mesma da malha).

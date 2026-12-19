@@ -22,3 +22,4 @@ efeito_corpo = &"cristal"
 mult_tremor = 1.1
 mult_pausa = 1.2
 tremor_impacto = 0.05
+elemento = &"pedra"

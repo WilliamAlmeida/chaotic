@@ -97,7 +97,8 @@ func montar(vis: VisualPoder, c1: Color, c2: Color, raio: float) -> void:
 		&"lamina":
 			P.malha_em(_forma, P.malha(&"lamina"), P.mat_energia(c2, c1, 0.95, 1.5), Vector3.ZERO, Vector3.ONE * k * 2.6,
 				Basis(Vector3.RIGHT, -PI / 2.0))
-			rolagem = 0.0
+			# Gira em torno do rumo: a lâmina deitada some de lado; girando, lê de qualquer ângulo.
+			rolagem = 9.0
 			giro_pivo = 0.0
 		&"brasa":
 			P.malha_em(_forma, P.malha(&"cometa"), P.mat_energia(c1, c2, 1.0, 1.7, 0.0, 0.5), Vector3(0, 0, k * 0.6),

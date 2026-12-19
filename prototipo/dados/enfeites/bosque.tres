@@ -79,7 +79,7 @@ cor_a = Color(0.3, 0.3, 0.2, 1)
 cor_b = Color(0.24, 0.48, 0.22, 1)
 cor_c = Color(0.42, 0.66, 0.3, 1)
 contorno = false
-alcance = 110.0
+alcance = 90.0
 
 [sub_resource type="Resource" id="Resource_0o7gt"]
 script = ExtResource("1_efay6")
@@ -97,7 +97,7 @@ cor_b = Color(0.22, 0.6, 0.62, 1)
 cor_c = Color(0.55, 1, 0.9, 1)
 contorno = false
 emissao = 2.5
-alcance = 90.0
+alcance = 70.0
 
 [sub_resource type="Resource" id="Resource_i65xw"]
 script = ExtResource("1_efay6")
@@ -112,7 +112,7 @@ escala_max = 1.6
 cor_b = Color(0.24, 0.45, 0.2, 1)
 cor_c = Color(0.52, 0.76, 0.3, 1)
 contorno = false
-alcance = 70.0
+alcance = 55.0
 
 [sub_resource type="Resource" id="Resource_fvjcj"]
 script = ExtResource("1_efay6")
@@ -127,7 +127,7 @@ escala_max = 1.6
 afundar = -0.2
 cor_a = Color(0.36, 0.25, 0.17, 1)
 cor_b = Color(0.3, 0.5, 0.24, 1)
-alcance = 100.0
+alcance = 80.0
 
 [sub_resource type="Resource" id="Resource_g0ut6"]
 script = ExtResource("1_efay6")
@@ -142,7 +142,7 @@ escala_min = 0.8
 escala_max = 1.2
 cor_a = Color(0.4, 0.29, 0.19, 1)
 cor_b = Color(0.72, 0.6, 0.42, 1)
-alcance = 100.0
+alcance = 80.0
 raio_col = 0.7
 alto_col = 1.0
 
@@ -159,7 +159,7 @@ escala_min = 0.6
 escala_max = 1.5
 afundar = -0.15
 cor_a = Color(0.42, 0.45, 0.38, 1)
-alcance = 110.0
+alcance = 90.0
 raio_col = 0.9
 alto_col = 1.2
 

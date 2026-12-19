@@ -11,7 +11,10 @@ const SHADER_CHAO := preload("res://shaders/efeito_chao.gdshader")
 const ESTILOS_CHAO: Dictionary = {
 	&"padrao": 0, &"ondas": 1, &"rachaduras": 2, &"chamas": 3, &"espiral": 4, &"runa": 5, &"alvo": 6,
 	&"pauta": 7, &"placas": 8, &"fumaca": 9, &"sol": 10, &"setas": 11, &"queimado": 12, &"molhado": 13,
+	&"eletrico": 14,
 }
+## Ordem de desenho da marca no chão: antes do aviso (prioridade 0), que nunca fica escondido por ela.
+const PRIORIDADE_MARCA := -1
 ## Giro que leva o eixo +Y das malhas de revolução para a frente (-Z) do projétil.
 const DEITAR := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
 
@@ -110,16 +113,18 @@ static func esmaecer(no: Node, mat: ShaderMaterial, duracao: float, atraso := 0.
 
 
 ## Desenho no chão (círculo de raio `raio`) com a vida dada; esmaece no último terço. `chao_y`: altura do chão
-## (0 na arena; no mundo, a do terreno no ponto).
+## (0 na arena; no mundo, a do terreno no ponto). `alfa`: opacidade máxima (a marca leve do elemento usa menos).
 static func marca(pai: Node, pos: Vector3, raio: float, estilo: StringName, cor: Color, borda: Color,
-		vida: float, chao_y := 0.0) -> void:
+		vida: float, chao_y := 0.0, alfa := 1.0) -> void:
 	if estilo == &"nenhuma" or estilo == &"" or vida <= 0.0:
 		return
 	var r := raiz(pai, Vector3(pos.x, chao_y + 0.035, pos.z), vida, "Marca")
 	var mat := mat_chao(cor, borda, estilo, 0, true)
+	mat.render_priority = PRIORIDADE_MARCA
 	mat.set_shader_parameter("semente", fmod(absf(pos.x * 3.1 + pos.z * 1.7), 10.0))
+	mat.set_shader_parameter("alfa", alfa)
 	malha_em(r, malha(&"plano"), mat, Vector3.ZERO, Vector3(raio, 1.0, raio))
-	esmaecer(r, mat, vida * 0.4, vida * 0.6)
+	esmaecer(r, mat, vida * 0.4, vida * 0.6, alfa)
 
 
 # =====================================================================
@@ -128,7 +133,7 @@ static func marca(pai: Node, pos: Vector3, raio: float, estilo: StringName, cor:
 
 ## Estouro ou fluxo de partículas (CPUParticles3D: o renderer é GL Compatibility). Opções:
 ## quantidade, cor, cor_fim, malha (esfera, fagulha, lasca, pena, gota, fumaca, seixo, bolha, cristal, brasa,
-## nota, areia), tamanho, vida, vel_min, vel_max, direcao, abertura (graus), gravidade, forma ("ponto",
+## nota, areia, chama), tamanho, vida, vel_min, vel_max, direcao, abertura (graus), gravidade, forma ("ponto",
 ## "esfera", "anel", "disco"), raio_forma, continuo, amortecer, radial, tangencial, crescer, girar, alinhar.
 static func particulas(pai: Node, pos: Vector3, o: Dictionary) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
@@ -216,6 +221,10 @@ static func malha_particula(tipo: StringName, tam: float) -> Mesh:
 			var b := BoxMesh.new()
 			b.size = Vector3(tam * 0.35, tam * 3.2, tam * 0.35)
 			m = b
+		&"chama":
+			# Língua de fogo (base larga, ponta fina, eixo +Y): com "alinhar", aponta para onde a partícula vai.
+			m = _copiar_escalado(torno([Vector2(0, -0.4), Vector2(0.22, -0.3), Vector2(0.2, 0.05), Vector2(0.1, 0.42),
+				Vector2(0, 0.8)], 6), tam * 2.0)
 		&"lasca", &"seixo", &"cristal", &"pena", &"nota", &"brasa":
 			var base_nome: StringName = {&"lasca": &"lasca", &"seixo": &"seixo", &"cristal": &"cristal",
 				&"pena": &"pena", &"nota": &"nota", &"brasa": &"cristal"}[tipo]

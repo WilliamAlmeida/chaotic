@@ -22,3 +22,4 @@ efeito_corpo = &"miragem"
 mult_tremor = 1.0
 mult_pausa = 1.0
 tremor_impacto = 0.0
+elemento = &"tempestade"

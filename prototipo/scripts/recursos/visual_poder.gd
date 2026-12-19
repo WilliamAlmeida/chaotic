@@ -53,6 +53,16 @@ const MAX_PARTICULAS := 150
 @export var marca_chao: StringName = &"nenhuma"
 @export var duracao_marca := 0.0
 
+@export_group("Elemento")
+## Elemento que dá a camada comum do golpe (AssinaturaElemento): brasa, mare, pedra, tempestade; vazio = o elemento
+## principal do poder (VisualPoder.de preenche). Brasa: labareda, faíscas e fumaça; Maré: respingo, anel de água e
+## gotas; Pedra: lascas, poeira e rachadura; Tempestade: arco elétrico, estalo e anel de vento.
+@export var elemento: StringName = &""
+## Força da camada do elemento no impacto e no disparo (0 = desligada, 1 = normal).
+@export_range(0.0, 1.5) var assinatura := 1.0
+## Sem `marca_chao` própria, deixa no chão a marca curta do elemento (queimado, molhado, rachaduras, elétrico).
+@export var marca_elemento := true
+
 @export_group("Corpo do lutador")
 ## Durante investida e salto: fantasma, chamas, fumaca, agua, vento, vendaval, pedra, areia, raio, miragem,
 ## brasas, espuma, cristal, nenhum.
@@ -87,6 +97,8 @@ static func de(poder: PoderDados) -> VisualPoder:
 		v = load(caminho(id)) as VisualPoder
 	if v == null:
 		v = padrao(poder.arquetipo, poder.elemento_principal())
+	if v.elemento == &"":
+		v.elemento = StringName(poder.elemento_principal())
 	_cache[chave] = v
 	return v
 
@@ -104,6 +116,7 @@ static func limpar_cache() -> void:
 ## Padrão por arquétipo e elemento: o que um poder sem arquivo próprio mostra.
 static func padrao(arquetipo: String, elemento: String) -> VisualPoder:
 	var v := VisualPoder.new()
+	v.elemento = StringName(elemento)
 	if Regras.ELEMENTOS.has(elemento):
 		v.cor_primaria = Regras.ELEMENTOS[elemento]["cor"]
 		v.cor_secundaria = Regras.ELEMENTOS[elemento]["clara"]

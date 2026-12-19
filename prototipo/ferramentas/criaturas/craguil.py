@@ -106,7 +106,19 @@ def pecas(cone, esfera, P, caixa=None):
         # Brilho âmbar saindo por baixo de cada placa (o calor entre as placas).
         esfera(f"BrilhoDorso{i}", osso, (0, y + 0.03, z - 0.05), raio * 1.04, AMBAR, (1.18, 1.0, 0.18), (-22, 0, 0),
             brilho=1.0)
+    # Crista de placas em pé ao longo da espinha, alternadas, com a ponta acesa: de frente e de lado é a silhueta do
+    # "predador de placas" (antes, só as telhas deitadas, e de frente ele era um bloco liso).
+    for i, (y, z, altura, raio) in enumerate(((-0.62, 1.44, 0.30, 0.17), (-0.36, 1.44, 0.40, 0.21),
+            (-0.10, 1.34, 0.38, 0.20), (0.16, 1.30, 0.32, 0.18), (0.40, 1.26, 0.24, 0.15))):
+        osso = _osso_do_dorso(y)
+        dx = 0.05 * (1 if i % 2 else -1)
+        cone(f"CristaPlaca{i}", osso, (dx, y, z - 0.04), (dx * 2.2, y + 0.10, z + altura), raio, PLACA_CLARA, AMBAR,
+            0.22, brilho=0.5, lamina=(1, 0, 0))
+    # Testa: arco de placa grossa sobre os olhos (cara fechada de predador).
+    esfera("Testa", "Head", (0, -1.16, 1.27), 0.17, PLACA, (1.55, 0.9, 0.42), (-25, 0, 0))
     for lado, s in (("L", 1.0), ("R", -1.0)):
+        # Espinhos de bochecha para os lados: alargam a silhueta da cabeça de frente.
+        cone(f"Bochecha.{lado}", "Head", (s * 0.18, -1.08, 1.04), (s * 0.44, -1.00, 1.08), 0.07, PLACA, CHIFRE, 0.6)
         # Placas laterais nos ombros e nas ancas: alongadas, deitadas para fora e para trás, com brilho por baixo.
         for nome, osso, centro, raio in (("PlacaOmbro", "Chest", (s * 0.36, -0.46, 1.10), 0.21),
                 ("PlacaAnca", "Hips", (s * 0.31, 0.38, 1.04), 0.18)):
@@ -114,7 +126,7 @@ def pecas(cone, esfera, P, caixa=None):
             esfera(f"Brilho{nome}.{lado}", osso, (centro[0] - s * 0.02, centro[1] + 0.03, centro[2] - 0.03), raio * 1.03,
                 AMBAR, (0.16, 1.38, 0.58), (-18, -48 * s, 0), brilho=1.0)
         # Chifres de pedra apontados para a frente, saindo da testa.
-        cone(f"Chifre.{lado}", "Head", (s * 0.12, -1.10, 1.28), (s * 0.20, -1.50, 1.36), 0.075, CHIFRE, AMBAR_CLARO)
+        cone(f"Chifre.{lado}", "Head", (s * 0.13, -1.10, 1.28), (s * 0.26, -1.62, 1.44), 0.09, CHIFRE, AMBAR_CLARO)
         # Olhos âmbar, fundos sob a testa.
         esfera(f"Olho.{lado}", "Head", (s * 0.15, -1.22, 1.16), 0.052, AMBAR, brilho=1.0)
         esfera(f"Pupila.{lado}", "Head", (s * 0.165, -1.262, 1.162), 0.026, PRETO, (0.7, 0.6, 1.0))

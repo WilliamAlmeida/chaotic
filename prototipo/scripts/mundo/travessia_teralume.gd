@@ -83,20 +83,24 @@ static func ponto_boca(angulo_graus: float, distancia: float) -> Vector2:
 func _ready() -> void:
 	var terreno := get_node_or_null(^"../Cenario/Terreno") as TerrenoTeralume
 	_grade = terreno.grade if terreno != null and terreno.grade != null else TerrenoTeralume.carregar_grade()
+	_montar()
+	super._ready()
+	# Frente G5: as pedras viram uma malha por trecho e os bloqueios fechados, uma malha única (só o desenho muda).
+	FusaoTravessia.new(self).fundir()
+
+
+func _montar() -> void:
 	if modo == &"cinzas":
 		# Cena própria das Encostas de Cinza (plano de regiões, E2): só a fenda da fumaça, sem a Grota do Bosque.
 		pontos_segredos = SegredosTeralume.new(self).montar_fenda(GeografiaCinzas.FENDA)
-		super._ready()
 		return
 	if modo == &"mares":
 		# Cena própria da Costa das Marés (E4): só a ilhota da anciã com o píer.
 		pontos_segredos = SegredosTeralume.new(self).montar_ilhota(GeografiaMares.ILHOTA, GeografiaMares.PIER)
-		super._ready()
 		return
 	if modo == &"dunas":
 		# Cena própria do Mar de Dunas (E4): só a ruína do vento com o marco do Pátio.
 		pontos_segredos = SegredosTeralume.new(self).montar_ruina(GeografiaDunas.RUINA)
-		super._ready()
 		return
 	_montar_muros()
 	_montar_mesa()
@@ -107,7 +111,6 @@ func _ready() -> void:
 	_borda_da_mesa()
 	_marco_mirante()
 	pontos_segredos = SegredosTeralume.new(self).montar()
-	super._ready()
 
 
 func altura(x: float, z: float) -> float:

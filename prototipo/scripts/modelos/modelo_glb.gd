@@ -12,6 +12,12 @@ const PARAM_VELOCIDADE := &"parameters/velocidade/scale"
 ## Força do brilho das partes marcadas no alfa da cor de vértice (gerar_criatura.py).
 const FORCA_BRILHO := 1.8
 const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "conjurar", "investida": "investida", "salto": "salto"}
+## Reações a golpe, alternadas a cada dano recebido (ferramentas/criaturas/animacoes_vida.py).
+const REACOES_DANO: Array[String] = ["dano", "recuo"]
+## Variações do parado, sorteadas de vez em quando para quem fica parado (mundo, tela inicial, luta).
+const ESPERAS: Array[String] = ["espera_olhar", "espera_sacudir"]
+## Intervalo (s) parado até a próxima variação de espera, sorteado entre x e y.
+const INTERVALO_ESPERA := Vector2(6.0, 12.0)
 
 @export var arvore: AnimationTree
 @export var animacoes: AnimationPlayer
@@ -23,6 +29,13 @@ var _dano_t := 0.0
 var _proprio_t := 0.0
 var _proprio_preparo := 0.0
 var _proprio_golpe := 0.0
+var _reacao := 0
+## Variação de espera em curso ("" = nenhuma), quanto dela já passou (s) e quanto falta para a próxima.
+var _espera := ""
+var _espera_t := 0.0
+var _espera_falta := 0.0
+## Quem pode estar dormindo (criatura do mundo com dormindo()); dormindo não há variação de espera.
+var _dono_sono: Node
 
 
 func _ready() -> void:
@@ -34,18 +47,26 @@ func _ready() -> void:
 			# O alfa da cor de vértice marca o que brilha (fissuras, núcleos, olhos); ver toon.gdshader.
 			material.set_shader_parameter(&"forca_brilho_vertice", FORCA_BRILHO)
 			malha.material_override = material
+	_espera_falta = randf_range(INTERVALO_ESPERA.x, INTERVALO_ESPERA.y)
+	var no := get_parent()
+	while no != null and not no.has_method(&"dormindo"):
+		no = no.get_parent()
+	_dono_sono = no
 	super()
 
 
 func reagir_dano() -> void:
 	_dano_t = 0.35
+	_reacao = (_reacao + 1) % REACOES_DANO.size()
 
 
 func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 	_dano_t = maxf(0.0, _dano_t - delta)
 	if not l.vivo():
 		return
-	if l.atordoado():
+	if is_instance_valid(l.alvo) and not l.alvo.vivo() and animacoes.has_animation(&"vitoria"):
+		_tocar("vitoria")
+	elif l.atordoado():
 		_tocar("atordoado")
 	elif l.cantando():
 		_tocar("cantar")
@@ -77,7 +98,10 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 	elif l.esquivando():
 		_tocar("esquiva", _atual != "esquiva", 1.5)
 	elif _dano_t > 0.0:
-		_tocar("dano", _atual != "dano")
+		var reacao := REACOES_DANO[_reacao]
+		if not animacoes.has_animation(reacao):
+			reacao = "dano"
+		_tocar(reacao, _atual != reacao)
 	else:
 		var v := Vector2(horizontal.x, horizontal.z).length()
 		if v > 5.5:
@@ -85,7 +109,7 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 		elif v > 0.5:
 			_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
 		else:
-			_tocar("parado")
+			_parado(delta)
 	_acao_t_anterior = 0.0
 
 
@@ -98,8 +122,29 @@ func animar_mundo(horizontal: Vector3, acao: String) -> void:
 	var v := Vector2(horizontal.x, horizontal.z).length()
 	if v > 0.5:
 		_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
-	else:
+	elif _dono_sono != null and _dono_sono.call(&"dormindo"):
 		_tocar("parado")
+	else:
+		_parado(get_physics_process_delta_time())
+
+
+## Parado: de tempos em tempos toca uma variação de espera inteira (olhar em volta, sacudir...) e volta ao parado.
+func _parado(delta: float) -> void:
+	if _espera != "" and _atual == _espera:
+		_espera_t += delta
+		if _espera_t < animacoes.get_animation(_espera).length:
+			return
+	_espera = ""
+	_espera_falta -= delta
+	if _espera_falta <= 0.0:
+		_espera_falta = randf_range(INTERVALO_ESPERA.x, INTERVALO_ESPERA.y)
+		var opcoes := ESPERAS.filter(func(n: String) -> bool: return animacoes.has_animation(n))
+		if not opcoes.is_empty():
+			_espera = opcoes.pick_random()
+			_espera_t = 0.0
+			_tocar(_espera, true)
+			return
+	_tocar("parado")
 
 
 ## Tempo de jogo (s) da segunda metade de um clipe próprio: do fim do aviso até a ação acabar (EstadoAcao).

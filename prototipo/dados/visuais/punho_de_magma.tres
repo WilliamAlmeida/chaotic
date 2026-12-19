@@ -22,3 +22,4 @@ efeito_corpo = &"chamas"
 mult_tremor = 1.6
 mult_pausa = 1.4
 tremor_impacto = 0.08
+elemento = &"brasa"

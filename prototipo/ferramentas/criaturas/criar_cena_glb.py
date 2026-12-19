@@ -3,6 +3,7 @@ Escreve a cena de uma criatura com modelo GLB (raiz ModeloGlb) e marca os clipes
 
 Uso (Python do Windows ou do WSL, sem Blender), a partir de prototipo/:
     python ferramentas/criaturas/criar_cena_glb.py <id> [--corpo bipede] [--escala 0.88] [--distancia 1.0] [--altura 1.0]
+    python ferramentas/criaturas/criar_cena_glb.py <id> --so-arvore   (GLB regerado com clipes novos; cena já existe)
 
 Gera cenas/monstros/<id>.tscn com:
   - a malha modelos/<id>/<id>.glb girada 180° (a frente do GLB é +Z; a do jogo é -Z) e na escala pedida;
@@ -21,7 +22,9 @@ import struct
 
 CLIPES_BASE = ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
     "atordoado", "derrota"]
-LOOPS = ["parado", "andar", "correr", "cantar", "atordoado", "investida"]
+# Clipes de vida (animacoes_vida.py): entram na árvore logo depois dos base, quando o GLB os tem.
+CLIPES_VIDA = ["recuo", "vitoria", "espera_olhar", "espera_sacudir"]
+LOOPS = ["parado", "andar", "correr", "cantar", "atordoado", "investida", "vitoria"]
 # Os quadrúpedes não têm mãos: o equipamento de mão vai nos ombros. Nos bípedes, vai nas mãos.
 ENCAIXES = {
     "quadrupede": [("OssoMaoDir", "EncaixeMaoDir", "UpperArm.R"), ("OssoMaoEsq", "EncaixeMaoEsq", "UpperArm.L"),
@@ -51,8 +54,10 @@ def clipes_do_glb(caminho):
 
 
 def cena(id_, escala, distancia, altura, corpo="quadrupede"):
-    extras = sorted(n for n in clipes_do_glb(f"modelos/{id_}/{id_}.glb") if n not in CLIPES_BASE)
-    CLIPES = CLIPES_BASE + extras
+    do_glb = clipes_do_glb(f"modelos/{id_}/{id_}.glb")
+    vida = [n for n in CLIPES_VIDA if n in do_glb]
+    extras = sorted(n for n in do_glb if n not in CLIPES_BASE and n not in CLIPES_VIDA)
+    CLIPES = CLIPES_BASE + vida + extras
     nome = id_.capitalize()
     t = ('[gd_scene format=3]\n\n'
         '[ext_resource type="Script" path="res://scripts/modelos/modelo_glb.gd" id="1_glb"]\n'
@@ -93,10 +98,26 @@ def cena(id_, escala, distancia, altura, corpo="quadrupede"):
     return t
 
 
+def atualizar_arvore(id_, destino):
+    """Reescreve só a AnimationTree de uma cena que já existe (clipes novos do GLB), mantendo os nós como estão:
+    escala da malha, retrato e as posições dos encaixes afinadas com ajustar_encaixes.tscn."""
+    antiga = io.open(destino, encoding="utf-8").read()
+    corte = antiga.index("[node name=")
+    nova = cena(id_, 1.0, 1.0, 1.0)
+    io.open(destino, "w", encoding="utf-8", newline="\n").write(nova[:nova.index("[node name=")] + antiga[corte:])
+
+
 def marcar_loops(caminho):
     s = io.open(caminho, encoding="utf-8").read()
     if '"animations"' in s:
-        return False
+        # Já marcado: acrescenta só os loops que faltam (clipes novos).
+        faltam = [n for n in LOOPS if f'"{n}": {{' not in s]
+        if not faltam:
+            return False
+        bloco = "".join(f'"{n}": {{\n"settings/loop_mode": 1\n}},\n' for n in faltam)
+        s = s.replace('"animations": {\n', '"animations": {\n' + bloco, 1)
+        io.open(caminho, "w", encoding="utf-8", newline="\n").write(s)
+        return True
     bloco = ('_subresources={\n"animations": {\n'
         + ",\n".join(f'"{n}": {{\n"settings/loop_mode": 1\n}}' for n in LOOPS) + "\n}\n}")
     if "_subresources={}" not in s:
@@ -112,9 +133,14 @@ if __name__ == "__main__":
     ap.add_argument("--escala", type=float, default=0.88)
     ap.add_argument("--distancia", type=float, default=1.0)
     ap.add_argument("--altura", type=float, default=1.0)
+    ap.add_argument("--so-arvore", action="store_true",
+        help="cena já existe: refaz só a AnimationTree (clipes novos) e mantém nós, escala e encaixes")
     a = ap.parse_args()
     destino = f"cenas/monstros/{a.id}.tscn"
-    io.open(destino, "w", encoding="utf-8", newline="\n").write(cena(a.id, a.escala, a.distancia, a.altura, a.corpo))
+    if a.so_arvore:
+        atualizar_arvore(a.id, destino)
+    else:
+        io.open(destino, "w", encoding="utf-8", newline="\n").write(cena(a.id, a.escala, a.distancia, a.altura, a.corpo))
     print("cena:", destino)
     importar = f"modelos/{a.id}/{a.id}.glb.import"
     if os.path.exists(importar):

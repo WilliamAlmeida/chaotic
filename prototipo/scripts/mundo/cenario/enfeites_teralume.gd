@@ -44,7 +44,9 @@ func montar_camada(regiao: StringName, c: CamadaEnfeite) -> void:
 	if not _ctx.e_teralume() and (no_canion or geo.pesos(0.0, 0.0)[ir] <= 0.0):
 		return
 	var por_pedaco := _sortear(ir, c)
-	var malha := FormasCenario.malha(c.forma, c.cor_a, c.cor_b, c.cor_c, c.semente_forma)
+	# Formas de porte médio da frente G5 (capim de duna, pedra de vento...) vêm de FormasMiudezas.
+	var malha := FormasMiudezas.malha(c.forma, c.cor_a, c.cor_b, c.cor_c) if FormasMiudezas.FORMAS_MEDIAS.has(c.forma) \
+			else FormasCenario.malha(c.forma, c.cor_a, c.cor_b, c.cor_c, c.semente_forma)
 	var mat: Material
 	if c.nevoa:
 		mat = FormasCenario.material_nevoa(c.cor_a, c.opacidade)

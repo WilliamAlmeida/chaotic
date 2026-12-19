@@ -25,9 +25,9 @@ ambiente_energia = 0.5
 nevoa_cor = Color(0.8, 0.8, 0.78, 1)
 nevoa_densidade = 0.0016
 clima_fixo = &"limpo"
-particulas = PackedStringArray("poeira")
-quantidades = PackedInt32Array(60)
-cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas = PackedStringArray("poeira", "poeira")
+quantidades = PackedInt32Array(50, 30)
+cores_particulas = PackedColorArray(0, 0, 0, 0, 0.86, 0.72, 1, 0.85)
 particulas_clima = {
 &"vento": PackedStringArray("poeira")
 }

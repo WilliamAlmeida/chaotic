@@ -52,6 +52,8 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import animacoes_vida  # noqa: E402 (depende do sys.path acima)
+
 ESPECIE, SAIDA = sys.argv[-2], sys.argv[-1]
 especie = importlib.import_module(ESPECIE)
 FPS = 30
@@ -1644,6 +1646,8 @@ else:
 # primeira metade (t de 0 a 0,5) é o preparo, que o jogo encaixa no tempo do aviso: em t = 0,5 a investida ou o salto
 # arranca e o golpe de área acerta. A segunda metade é o golpe (investida, voo do salto) e a volta à pose de repouso.
 AJUDA = types.SimpleNamespace(**{nome: valor for nome, valor in list(globals().items()) if not nome.startswith("_")})
+# Clipes de vida (recuo, vitória, esperas) e as revisões de andar, dano e derrota: animacoes_vida.py.
+ANIMACOES = animacoes_vida.aplicar(ANIMACOES, AJUDA, CORPO)
 for nome_clipe, (quadros_clipe, funcao_clipe) in getattr(especie, "CLIPES", {}).items():
     ANIMACOES.append((nome_clipe, quadros_clipe, lambda t, f=funcao_clipe: f(t, AJUDA)))
 cena.render.fps = FPS

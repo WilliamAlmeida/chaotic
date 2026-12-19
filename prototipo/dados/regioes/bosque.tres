@@ -25,9 +25,9 @@ nevoa_densidade = 0.0013
 nevoa_altura_densidade = 0.05
 nevoa_altura = 1.5
 clima_fixo = &"nevoa"
-particulas = PackedStringArray("folhas")
-quantidades = PackedInt32Array(55)
-cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas = PackedStringArray("folhas", "poeira")
+quantidades = PackedInt32Array(55, 40)
+cores_particulas = PackedColorArray(0, 0, 0, 0, 1, 0.94, 0.6, 0.75)
 particulas_clima = {
 &"chuva": PackedStringArray("chuva"),
 &"vento": PackedStringArray("folhas")

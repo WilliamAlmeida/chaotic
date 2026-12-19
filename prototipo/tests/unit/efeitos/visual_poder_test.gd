@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const ARQUIVOS_EFEITO: Array[String] = [
 	"res://scripts/efeitos/efeito_poder.gd",
+	"res://scripts/efeitos/assinatura_elemento.gd",
 	"res://scripts/efeitos/pecas_efeito.gd",
 	"res://scripts/efeitos/rastro_fita.gd",
 	"res://scripts/efeitos/seguidor_efeito.gd",

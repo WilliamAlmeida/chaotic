@@ -25,9 +25,9 @@ ambiente_energia = 0.6
 nevoa_cor = Color(0.56, 0.24, 0.15, 1)
 nevoa_densidade = 0.0026
 clima_fixo = &"calor"
-particulas = PackedStringArray("brasas")
-quantidades = PackedInt32Array(90)
-cores_particulas = PackedColorArray(0, 0, 0, 0)
+particulas = PackedStringArray("brasas", "cinzas")
+quantidades = PackedInt32Array(90, 40)
+cores_particulas = PackedColorArray(0, 0, 0, 0, 0.62, 0.57, 0.56, 0.7)
 particulas_clima = {
 &"calor": PackedStringArray("brasas"),
 &"vento": PackedStringArray("cinzas"),

@@ -101,7 +101,7 @@ func _montar() -> void:
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override(&"separation", 8)
 	margem.add_child(coluna)
-	var rotulo := _rotulo("PORTAL DA REDE", 15, Tema.OURO)
+	var rotulo := _rotulo("PORTAL DA REDE", 18, Tema.OURO)
 	coluna.add_child(rotulo)
 	_titulo = _rotulo("", 34, Tema.TEXTO)
 	var f := Tema.fonte("titulo")
