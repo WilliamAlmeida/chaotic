@@ -245,8 +245,8 @@ func atualizar(foco_id: StringName = &"") -> void:
 			foco_id = StringName(focada.poder.id)
 	var pre := estado.modo == EstadoTelaPasta.Modo.PRE_LUTA
 	%Titulo.text = "PREPARAÇÃO" if pre else "ACERVO"
-	%Subtitulo.text = "Confira a Formação e entre na Rede." if pre \
-		else "Monte a sua Formação: criatura, equipamento, Cenário e o deck de habilidades."
+	%Subtitulo.text = "Confira a Formação e entre na Rede." if pre else ""
+	%Subtitulo.visible = pre
 	_mostrar_monstro()
 	_mostrar_hub()
 	if etapa == &"criatura" or etapa == &"equipamento" or etapa == &"local":
@@ -258,7 +258,8 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Lutar.visible = pre
 	%Lutar.disabled = not lutar_habilitado()
 	%Oponente.visible = pre
-	%ResumoColecao.visible = not pre
+	# Sem o resumo "SEU ACERVO · ..." no topo (playtest de 2026-12-19): os cartões já dizem o que há.
+	%ResumoColecao.visible = false
 	if pre:
 		_mostrar_oponente()
 	else:
@@ -372,16 +373,8 @@ func _ligar_foco() -> void:
 	_vizinhos(%Voltar, c[&"equipamento"], c[&"equipamento"], lutar if lutar != null else c[&"deck"], null)
 	if lutar != null:
 		_vizinhos(lutar, %Voltar, c[&"deck"], c[&"deck"], null)
-	# Criatura.
-	var tira: TiraScans = _monstro.tira()
+	# Criatura: o quadro da esquerda só mostra (sem foco); a escolha é nos cartões de "Suas cartas".
 	var opcoes := cartoes_opcao()
-	var lado: Control = opcoes[0] if not opcoes.is_empty() and %PaginaOpcoes.visible else %Pronto
-	if tira.visible and _monstro.tem_carta():
-		# A tira troca a carta com esquerda/direita: os vizinhos dela são só em cima e embaixo.
-		_vizinhos(tira, null, _monstro, null, %Pronto)
-		_vizinhos(_monstro, null, null, lado, tira)
-	else:
-		_vizinhos(_monstro, null, null, lado, %Pronto)
 	# Deck: centro e ações.
 	var deck: Array[Control] = []
 	deck.append_array(fichas_deck())
@@ -397,7 +390,7 @@ func _ligar_foco() -> void:
 		centro_baixo = livres[0]
 	# Equipamento e Cenário: o Pronto volta para a última opção da grade (antes, os vizinhos dele eram ele mesmo).
 	var ultima_opcao: Control = opcoes[opcoes.size() - 1] if not opcoes.is_empty() else null
-	var acao_volta: Control = %Sugerir if etapa == &"deck" else _monstro if etapa == &"criatura" else ultima_opcao
+	var acao_volta: Control = %Sugerir if etapa == &"deck" else ultima_opcao
 	_ligar_grade(deck, null, null, chip, %Sugerir)
 	_ligar_grade(livres, null, chip, null, %Sugerir)
 	for i in chips.size():
@@ -408,7 +401,7 @@ func _ligar_foco() -> void:
 	var acoes: Array[Control] = [%Pronto]
 	if etapa == &"deck":
 		acoes = [%Sugerir, %Limpar, %Pronto]
-	var acima: Control = ultima_opcao if etapa == &"equipamento" or etapa == &"local" else null
+	var acima: Control = ultima_opcao if etapa in [&"criatura", &"equipamento", &"local"] else null
 	for i in acoes.size():
 		var esquerda: Control = acoes[i - 1] if i > 0 else (centro_baixo if etapa == &"deck" else acao_volta)
 		_vizinhos(acoes[i], esquerda, acima, acoes[i + 1] if i + 1 < acoes.size() else null, null)
@@ -519,6 +512,7 @@ func _mostrar_hub() -> void:
 		var estado_carta: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
 		criatura.definir(m.nome, PackedStringArray([str(estado_carta[0]).capitalize(), _elementos_texto(m)]),
 			_imagem_criatura(m, "rosto"), CartaoArte.Modo.CONTER)
+		criatura.escala_arte = 0.7
 		criatura.alerta = ""
 		%HubCriatura.mostrar(m, "%s  ·  %s" % [str(estado_carta[0]).capitalize(), _elementos_texto(m)])
 	else:
@@ -531,9 +525,11 @@ func _mostrar_hub() -> void:
 	cartao_eq.canto = "%d de %d" % [estado.posicao(&"equipamento") + 1, estado.total(&"equipamento")] \
 		if eq != null else ""
 	if eq != null:
-		cartao_eq.definir(eq.nome, PackedStringArray([SlotPasta.resumo_equipamento(eq)]), ArteHud.equipamento(eq.id),
+		cartao_eq.icones = SlotPasta.icones_equipamento(eq)
+		cartao_eq.definir(eq.nome, PackedStringArray(), ArteHud.equipamento(eq.id),
 			CartaoArte.Modo.CONTER)
 	else:
+		cartao_eq.icones = []
 		cartao_eq.definir("Sem equipamento", PackedStringArray([]), null, CartaoArte.Modo.CONTER)
 	var loc := estado.local_jogador()
 	var cartao_loc: CartaoArte = _cartoes[&"local"]
@@ -577,14 +573,14 @@ func _montar_opcoes(tipo: StringName) -> void:
 			var loc: LocalDados = estado.cat.locais.get(String(id))
 			if loc == null:
 				continue
-			cartao.definir(loc.nome, PackedStringArray([SlotPasta.resumo_local(loc)]), ArteLocal.textura(loc))
+			cartao.definir(loc.nome, PackedStringArray(), ArteLocal.textura(loc))
 		else:
 			var eq: EquipamentoDados = estado.cat.equipamentos.get(String(id))
 			if eq == null:
 				continue
 			cartao.cor = Tema.MOLDURA_EQUIPAMENTO[1]
-			cartao.definir(eq.nome, PackedStringArray([SlotPasta.resumo_equipamento(eq)]),
-				ArteHud.equipamento(eq.id), CartaoArte.Modo.CONTER)
+			cartao.icones = SlotPasta.icones_equipamento(eq)
+			cartao.definir(eq.nome, PackedStringArray(), ArteHud.equipamento(eq.id), CartaoArte.Modo.CONTER)
 		cartao.selecionado = id == atual
 		cartao.set_meta(&"id", id)
 		cartao.pressed.connect(_escolher_opcao.bind(tipo, id))

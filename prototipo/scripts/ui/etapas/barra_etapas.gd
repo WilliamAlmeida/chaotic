@@ -24,14 +24,21 @@ func definir(hub: String, etapas: Array) -> void:
 		filho.queue_free()
 	_botoes.clear()
 	_ordem.clear()
-	add_child(GlifoBotao.criar(&"interface_montagem_ant", 30.0))
+	add_child(_glifo(&"interface_montagem_ant"))
 	_adicionar(&"", "◆  " + hub)
 	var n := 0
 	for e: Array in etapas:
 		n += 1
 		_adicionar(StringName(e[0]), "%d   %s" % [n, e[1]])
-	add_child(GlifoBotao.criar(&"interface_montagem_prox", 30.0))
+	add_child(_glifo(&"interface_montagem_prox"))
 	marcar(_ativa)
+
+
+## Glifo de LB/RB (Q/E no teclado) nas pontas, um pouco mais largo que o padrão (playtest de 2026-12-19).
+func _glifo(acao: StringName) -> GlifoBotao:
+	var g := GlifoBotao.criar(acao, 34.0)
+	g.largura_minima = 48.0
+	return g
 
 
 ## Acende a etapa `id` (&"" = hub).

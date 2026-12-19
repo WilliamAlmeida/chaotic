@@ -39,6 +39,11 @@ var alerta := ""
 ## interface). 0 e false = só o que tem.
 var linhas_reservadas := 0
 var reservar_alerta := false
+## Linha de ícones logo embaixo do nome, antes das `linhas` (bônus do equipamento): [{tipo: &"atributo" ou
+## &"elemento", chave, texto}]. Vazio = sem a linha.
+var icones: Array[Dictionary] = []
+## Fração da área que a arte ocupa no modo CONTER (1 = toda; o cartão da Criatura usa menos, sem "zoom" demais).
+var escala_arte := 1.0
 
 var _mouse := false
 
@@ -111,9 +116,12 @@ func _draw() -> void:
 	if titulo != "":
 		var x := 22.0
 		if numero > 0:
+			# Selo redondo com borda suave (antialiasing) e o número centrado pela largura do círculo.
 			var c := Vector2(36.0, 36.0)
-			draw_circle(c, 17.0, Color(cor, 0.9))
-			Tema.texto(self, Tema.fonte("numero"), c + Vector2(-6.0, 9.0), str(numero), 26, Tema.CARVAO)
+			draw_circle(c, 17.0, Color(cor, 0.95), true, -1.0, true)
+			draw_circle(c, 17.0, Color(cor.lightened(0.35), 0.9), false, 1.5, true)
+			Tema.texto(self, Tema.fonte("numero"), Vector2(c.x - 17.0, c.y + 8.0), str(numero), 24, Tema.CARVAO,
+				34.0, HORIZONTAL_ALIGNMENT_CENTER)
 			x = 64.0
 		Tema.texto(self, f_titulo, Vector2(x, 46.0), titulo, 28, Tema.OURO_CLARO if ativo else Tema.OURO)
 		if canto != "":
@@ -121,7 +129,7 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_RIGHT)
 		topo = 64.0
 	# Área da arte: o que sobra acima do texto (nome + linhas).
-	var n_linhas := maxi(linhas.size(), linhas_reservadas)
+	var n_linhas := maxi(linhas.size() + (1 if not icones.is_empty() else 0), linhas_reservadas)
 	var altura_texto := 46.0 + 28.0 * n_linhas + (28.0 if alerta != "" or reservar_alerta else 0.0)
 	var area := Rect2(16.0, topo, size.x - 32.0, maxf(40.0, size.y - topo - altura_texto - 16.0))
 	_desenhar_arte(area)
@@ -129,6 +137,9 @@ func _draw() -> void:
 	if nome != "":
 		Tema.texto(self, f_negrito, Vector2(22.0, y), nome, 26, Tema.TEXTO, size.x - 44.0, HORIZONTAL_ALIGNMENT_LEFT,
 			0)
+	if not icones.is_empty():
+		y += 30.0
+		_desenhar_icones(Vector2(22.0, y))
 	for l in linhas:
 		y += 28.0
 		Tema.texto(self, f_texto, Vector2(22.0, y), l, 20, Tema.TEXTO_SUAVE, size.x - 44.0)
@@ -137,6 +148,25 @@ func _draw() -> void:
 		Tema.texto(self, f_negrito, Vector2(22.0, y), alerta, 20, Tema.VERMELHO.lightened(0.3), size.x - 44.0)
 	if selecionado:
 		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0, VERDE_ESCOLHIDO.darkened(0.15))
+
+
+## A linha de ícones com a base do texto em `base`: ícone (chip redondo) e, se houver, o valor ao lado.
+func _desenhar_icones(base: Vector2) -> void:
+	var raio := 13.0
+	var x := base.x
+	var f := Tema.fonte("texto_negrito")
+	for item: Dictionary in icones:
+		var c := Vector2(x + raio, base.y - 7.0)
+		if item.get("tipo") == &"elemento":
+			Icones.elemento(self, String(item["chave"]), c, raio)
+		else:
+			Icones.atributo(self, String(item["chave"]), c, raio)
+		x += raio * 2.0 + 6.0
+		var texto: String = item.get("texto", "")
+		if texto != "":
+			Tema.texto(self, f, Vector2(x, base.y), texto, 20, Tema.TEXTO_SUAVE)
+			x += f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		x += 16.0
 
 
 func _desenhar_arte(area: Rect2) -> void:
@@ -152,7 +182,11 @@ func _desenhar_arte(area: Rect2) -> void:
 			Tema.brilho_radial(self, area.get_center() + Vector2(0.0, area.size.y * 0.1), minf(area.size.x,
 				area.size.y) * 0.55, Color(cor, 0.35), 12)
 			if arte != null:
-				conter(self, area.grow(-10.0), arte)
+				var a := area.grow(-10.0)
+				if escala_arte < 1.0:
+					var tam := a.size * escala_arte
+					a = Rect2(a.get_center() - tam * 0.5, tam)
+				conter(self, a, arte)
 		Modo.LEQUE:
 			_desenhar_leque(area)
 

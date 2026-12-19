@@ -65,7 +65,6 @@ color = Color(0.9098039, 0.7176471, 0.3529412, 0.35)
 
 [node name="Area" type="HBoxContainer" parent="Conteudo"]
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 4
 
@@ -81,6 +80,7 @@ theme_override_font_sizes/normal_font_size = 22
 theme_override_font_sizes/bold_font_size = 22
 theme_override_constants/paragraph_separation = 8
 bbcode_enabled = true
+fit_content = true
 
 [node name="Rolagem" type="Control" parent="Conteudo/Area" node_paths=PackedStringArray("rolagem")]
 custom_minimum_size = Vector2(6, 0)

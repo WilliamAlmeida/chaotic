@@ -88,10 +88,8 @@ func mostrar_monstro(m: MonstroDados, scan: ScanDados, equipamento: EquipamentoD
 	var linhas := PackedStringArray()
 	if m.faccao != null:
 		linhas.append(_linha("Facção", m.faccao.nome))
-	# Elementos, Energia e atributos já estão no painel do monstro: aqui fica o que lá não cabe por extenso.
-	if scan != null:
-		var estados := {&"auge": "no auge (atributos acima do normal)", &"ferida": "ferida (atributos abaixo do normal)"}
-		linhas.append(_linha("Carta", str(estados.get(scan.estado, "normal"))))
+	# Elementos, Energia, atributos e o estado da carta (Normal, Auge, Ferida) já estão no painel do monstro: aqui
+	# fica só o que lá não cabe por extenso (playtest de 2026-12-19).
 	if equipamento != null and not equipamento.bonus_atributos.is_empty():
 		var partes := PackedStringArray()
 		for chave: String in equipamento.bonus_atributos:
@@ -103,8 +101,6 @@ func mostrar_monstro(m: MonstroDados, scan: ScanDados, equipamento: EquipamentoD
 		linhas.append(_linha("Habilidade inata", "%s. %s, dano %d. %s" % [p.nome,
 			str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), FichaDeck.dano_total(p, elementos),
 			FichaDeck.texto_efeito(p, false)]))
-	linhas.append("")
-	linhas.append("Setas ou Enter/A para trocar de carta de criatura.")
 	_corpo(linhas)
 
 
@@ -121,23 +117,24 @@ func mostrar_equipamento(e: EquipamentoDados) -> void:
 		linhas.append(_linha("Elemento", "%s (acende os bônus de %s das habilidades)" % [EstiloPasta.bb_elemento(e.elemento),
 			EstiloPasta.bb_elemento(e.elemento)]))
 	linhas.append(e.descricao)
-	linhas.append("[color=%s]O oponente só vê o equipamento no início da luta.[/color]" % COR_SUAVE)
 	_corpo(linhas)
 
 
 ## Local: iniciativa, bônus de elemento, perigos da arena e a descrição. `legenda` fecha o texto (Pré-luta).
 func mostrar_local(loc: LocalDados, legenda: String) -> void:
 	_cabecalho(&"local", loc, "LOCAL", loc.nome)
+	# Playtest de 2026-12-19: a descrição abre (o que é o lugar) e as regras vêm em linhas curtas embaixo.
 	var linhas := PackedStringArray()
-	linhas.append(_linha("Iniciativa", "quem tiver mais %s age primeiro" % str(Regras.ATRIBUTOS.get(loc.iniciativa, loc.iniciativa))))
+	if loc.descricao != "":
+		linhas.append("[color=%s]%s[/color]" % [COR_SUAVE, loc.descricao])
+	linhas.append(_linha("Começa", "quem tiver mais %s" % str(Regras.ATRIBUTOS.get(loc.iniciativa, loc.iniciativa))))
 	var mods := PackedStringArray()
 	for el: String in loc.modificadores:
 		mods.append("+%d de dano em %s" % [loc.modificadores[el], EstiloPasta.bb_elemento(el)])
-	linhas.append(_linha("Bônus", ", ".join(mods) if not mods.is_empty() else "nenhum"))
+	linhas.append(_linha("Bônus", ", ".join(mods) if not mods.is_empty() else "nenhum (neutro)"))
 	var perigos := PainelDetalhe.perigos_do_local(loc)
 	if not perigos.is_empty():
 		linhas.append(_linha("Perigos", ", ".join(perigos)))
-	linhas.append(loc.descricao)
 	if legenda != "":
 		linhas.append("[color=%s]%s[/color]" % [COR_SUAVE, legenda])
 	_corpo(linhas)

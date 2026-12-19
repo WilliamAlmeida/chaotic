@@ -37,15 +37,17 @@ var _elementos: Array = []
 
 
 func _ready() -> void:
-	focus_mode = Control.FOCUS_ALL
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Só mostra (playtest de 2026-12-19): sem foco, sem clique e sem realce ao passar o mouse. Quem troca a carta
+	# são os cartões de "Suas cartas" e as setas (com mais de uma carta).
+	focus_mode = Control.FOCUS_NONE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Imagem.texture = %Retrato3D.get_texture()
 	%Palco.draw.connect(_desenhar_palco)
 	%Emblema.draw.connect(_desenhar_emblema)
 	%Energia.draw.connect(_desenhar_energia)
 	%Energia.tooltip_text = str(Regras.AJUDA_ATRIBUTOS["energia"])
-	# Com foco, o controle chega até a Vida e a DicaFoco mostra a ajuda (melhorias P3).
-	%Energia.focus_mode = Control.FOCUS_ALL
+	# A Vida não recebe foco (o painel é só de leitura); a ajuda dela continua no tooltip do mouse.
+	%Energia.focus_mode = Control.FOCUS_NONE
 	%Energia.focus_entered.connect(%Energia.queue_redraw)
 	%Energia.focus_exited.connect(%Energia.queue_redraw)
 	for i in _linhas_assinatura.size():
@@ -154,9 +156,8 @@ func energia() -> int:
 	return monstro.energia if monstro != null else 0
 
 
-## Seta clicada: o painel fica com o foco (o detalhe acompanha a carta nova) e pede a troca.
+## Seta clicada: pede a troca de carta.
 func _pedir(passo: int) -> void:
-	grab_focus()
 	mudou.emit(passo)
 
 

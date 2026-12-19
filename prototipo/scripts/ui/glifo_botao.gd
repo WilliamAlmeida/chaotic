@@ -27,6 +27,12 @@ const TEXTO := Color("#f4efe6")
 		altura = v
 		_atualizar()
 
+## Largura mínima do chip (px; 0 = só a do texto). A barra de etapas usa para Q/E não ficarem estreitos.
+@export var largura_minima := 0.0:
+	set(v):
+		largura_minima = v
+		_atualizar()
+
 var _nome := ""
 var _fonte: Font
 
@@ -85,7 +91,7 @@ func _atualizar() -> void:
 	elif not CORES_FACE.has(_nome):
 		largura = maxf(altura, _fonte.get_string_size(_rotulo(), HORIZONTAL_ALIGNMENT_LEFT, -1, _tamanho()).x
 				+ altura * 0.6)
-	custom_minimum_size = Vector2(largura, altura)
+	custom_minimum_size = Vector2(maxf(largura, largura_minima), altura)
 	update_minimum_size()
 	queue_redraw()
 

@@ -274,7 +274,11 @@ theme_override_constants/separation = 10
 [node name="Detalhe" parent="Palco/Corpo/ColunaDireita" instance=ExtResource("6_det")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="EspacoDetalhe" type="Control" parent="Palco/Corpo/ColunaDireita"]
+layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 
 [node name="Acoes" type="HBoxContainer" parent="Palco/Corpo/ColunaDireita"]
 layout_mode = 2
@@ -384,14 +388,14 @@ layout_mode = 2
 [node name="AcoesHub" type="HBoxContainer" parent="Palco/Hub/ColunaHub"]
 layout_mode = 2
 theme_override_constants/separation = 14
+alignment = 2
 
 [node name="Voltar" type="Button" parent="Palco/Hub/ColunaHub/AcoesHub"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 72)
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"BotaoSecundario"
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Voltar"
 
 [node name="Lutar" type="Button" parent="Palco/Hub/ColunaHub/AcoesHub"]

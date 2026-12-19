@@ -75,6 +75,17 @@ static func resumo_equipamento(e: EquipamentoDados) -> String:
 	return " · ".join(partes) if not partes.is_empty() else "Sem bônus"
 
 
+## Bônus do equipamento como ícones (playtest de 2026-12-19): cada atributo vira o ícone dele com o valor ("+10"),
+## e o elemento vira o ícone do elemento, sem as palavras. Para CartaoArte.icones.
+static func icones_equipamento(e: EquipamentoDados) -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	for chave: String in e.bonus_atributos:
+		r.append({"tipo": &"atributo", "chave": chave, "texto": "%+d" % e.bonus_atributos[chave]})
+	if e.elemento != "" and Regras.ELEMENTOS.has(e.elemento):
+		r.append({"tipo": &"elemento", "chave": e.elemento, "texto": ""})
+	return r
+
+
 ## Efeito do Local em uma linha: "Iniciativa: Ânimo · +5 Brasa".
 static func resumo_local(loc: LocalDados) -> String:
 	var partes := PackedStringArray()
