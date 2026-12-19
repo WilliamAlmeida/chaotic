@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ferramentas/gerar_retratos_rivais.gd" id="1_gr"]
+
+[node name="GerarRetratosRivais" type="Node"]
+script = ExtResource("1_gr")

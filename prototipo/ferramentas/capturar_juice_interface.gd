@@ -103,7 +103,7 @@ func _pausa() -> void:
 	_camada.add_child(m)
 	m.abrir(&"luta")
 	await _quadros(5)
-	print("tremor e flash: ", m.texto_efeitos_tela())
+	print("tremor e flash: ", m.abrir_opcoes().texto_efeitos_tela())
 	await _foto("juice-interface-pausa.png")
 
 

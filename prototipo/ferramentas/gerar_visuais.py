@@ -1,6 +1,7 @@
 # Gera os VisualPoder das skills: prototipo/dados/visuais/<id_do_poder>.tres, um por poder, a partir da tabela T.
 # ATENÇÃO: regrava os 54 arquivos (ou só os ids passados) e sobrescreve qualquer edição feita à mão nos .tres;
-# mude a tabela aqui e rode de novo. Os nomes aceitos em cada campo estão em scripts/recursos/visual_poder.gd e
+# mude a tabela aqui e rode de novo. O `elemento` (camada comum do AssinaturaElemento) sai do próprio poder
+# (primeira chave de bonus_elemento em dados/poderes); EXTRA aceita assinatura (0 a 1,5) e marca_elemento (False). Os nomes aceitos em cada campo estão em scripts/recursos/visual_poder.gd e
 # scripts/efeitos/efeito_poder.gd.
 # Rodar (na raiz do repositório):
 #   python prototipo/ferramentas/gerar_visuais.py              -> regrava os 54
@@ -28,7 +29,7 @@ T = {
  "corte_de_corrente":  ("lamina_agua","#1fb0e0","#e8fbff","chao",1.2,0.5,"ondas","corte_agua",0,"gota",False,"molhado",1.5,"agua",1.0,1.0,1.0,0.0),
  "borrifo_em_leque":   ("nenhum","#6fd8ff","#2f7fe0","nenhum",0.3,0.3,"ondas","leque",0,"gota",False,"molhado",1.5,"agua",1.0,1.0,1.0,0.0),
  # Rocha
- "lasca_veloz":        ("lasca","#a0582a","#3a2414","poeira",0.25,0.3,"setas","estilhacos",0,"lasca",False,"rachaduras",1.0,"pedra",1.3,1.0,1.0,0.0),
+ "lasca_veloz":        ("lasca","#a0582a","#3a2414","poeira",0.32,0.3,"setas","lasca_cravada",0,"lasca",False,"rachaduras",1.0,"pedra",1.3,1.0,1.0,0.0),
  "abalo_de_placas":    ("nenhum","#9a6030","#4a2c14","nenhum",0.3,0.3,"placas","placas",0,"seixo",True,"rachaduras",2.0,"pedra",1.0,1.3,1.1,0.14),
  "feixe_refratado":    ("feixe","#ffffff","#3fc8f0","prisma",0.18,0.25,"setas","refracao",0,"cristal",False,"nenhuma",0.0,"cristal",1.0,1.0,1.0,0.0),
  "prisma_fincado":     ("nenhum","#b8f0ff","#a060ff","nenhum",0.3,0.3,"runa","prisma",0,"cristal",True,"runa",1.5,"cristal",1.0,1.1,1.2,0.05),
@@ -41,17 +42,17 @@ T = {
  "areia_movedica":     ("nenhum","#b86a20","#4a2a10","nenhum",0.3,0.3,"espiral","redemoinho",0,"areia",False,"espiral",1.6,"areia",1.0,1.0,1.2,0.0),
  "miragem_cortante":   ("nenhum","#7ff0ff","#ff70d0","espiral",0.5,0.4,"alvo","corte_cruzado",0,"cristal",False,"nenhuma",0.0,"miragem",1.0,1.0,1.1,0.0),
  "reflexo_solar":      ("sol","#ffd23a","#ff7a1a","brilhos",0.35,0.35,"setas","clarao_solar",0,"cristal",False,"nenhuma",0.0,"fantasma",1.0,1.0,1.0,0.0),
- "dardo_de_siroco":    ("dardo","#9fe8ff","#a06020","redemoinho",0.15,0.3,"espiral","dardo",0,"areia",False,"nenhuma",0.0,"vento",1.5,1.0,1.0,0.0),
+ "dardo_de_siroco":    ("dardo","#9fe8ff","#a06020","redemoinho",0.24,0.35,"espiral","dardo",0,"areia",False,"nenhuma",0.0,"vento",1.5,1.0,1.0,0.0),
  "passo_de_vendaval":  ("nenhum","#e8f4ff","#8a5020","vendaval",0.5,0.45,"espiral","vendaval",0,"areia",False,"nenhuma",0.0,"vendaval",1.0,1.1,1.0,0.0),
  # Cartas comuns
- "cinza_agulha":       ("agulha","#ff5a2a","#4a4048","fumaca",0.18,0.35,"setas","agulha",0,"brasa",False,"nenhuma",0.0,"fantasma",1.2,1.0,1.0,0.0),
+ "cinza_agulha":       ("agulha","#ff5a2a","#4a4048","fumaca",0.28,0.4,"setas","agulha",0,"brasa",False,"nenhuma",0.0,"fantasma",1.2,1.0,1.0,0.0),
  "gota_ressonante":    ("gota","#2f7fe0","#bfe6ff","nenhum",0.3,0.3,"ondas","gota",0,"gota",False,"molhado",1.5,"agua",1.0,1.0,1.0,0.0),
  "seixo_retorno":      ("rocha_orbital","#c07a30","#4a2c14","chao",1.0,0.4,"placas","talho",0,"seixo",False,"nenhuma",0.0,"pedra",1.0,1.0,1.0,0.0),
- "agulha_siroco":      ("lamina","#3fc8f0","#e8fbff","vento",0.25,0.3,"espiral","corte_vento",0,"fagulha",False,"nenhuma",0.0,"vento",1.4,1.0,1.0,0.0),
- "centelha_lance":     ("centelha","#ff5a2a","#ffd060","fagulhas",0.2,0.2,"setas","centelha",0,"fagulha",False,"nenhuma",0.0,"chamas",1.2,1.0,1.0,0.0),
+ "agulha_siroco":      ("lamina","#3fc8f0","#e8fbff","vento",0.34,0.35,"espiral","corte_vento",0,"fagulha",False,"nenhuma",0.0,"vento",1.4,1.0,1.0,0.0),
+ "centelha_lance":     ("centelha","#ff5a2a","#ffd060","fagulhas",0.3,0.25,"setas","centelha",0,"fagulha",False,"nenhuma",0.0,"chamas",1.2,1.0,1.0,0.0),
  "estilhaco_basaltico":("estilhaco","#4a4048","#d08a3c","poeira",0.25,0.3,"placas","estilhacos",0,"lasca",False,"nenhuma",0.0,"pedra",1.0,1.0,1.0,0.0),
  "jato_laminar":       ("jato","#2f7fe0","#e8fbff","gotas",0.3,0.3,"ondas","respingo",0,"gota",False,"nenhuma",0.0,"agua",1.4,1.0,1.0,0.0),
- "lanca_vidro":        ("lanca","#c8f4ff","#d08a3c","brilhos",0.2,0.3,"setas","vidro",0,"cristal",False,"nenhuma",0.0,"cristal",1.0,1.0,1.1,0.0),
+ "lanca_vidro":        ("lanca","#c8f4ff","#d08a3c","brilhos",0.28,0.35,"setas","vidro",0,"cristal",False,"nenhuma",0.0,"cristal",1.0,1.0,1.1,0.0),
  "passo_duna":         ("nenhum","#c08030","#5a3410","chao",1.0,0.4,"fumaca","poeira",8,"areia",False,"nenhuma",0.0,"areia",1.0,1.0,1.0,0.0),
  "anel_prismatico":    ("nenhum","#b8f0ff","#d08a3c","nenhum",0.3,0.3,"runa","anel_cristais",12,"cristal",False,"nenhuma",0.0,"cristal",1.0,1.0,1.0,0.0),
  "arco_cinereo":       ("nenhum","#ff5a2a","#5c5560","nenhum",0.3,0.3,"chamas","arco_cinereo",0,"brasa",False,"queimado",1.2,"chamas",1.0,1.0,1.0,0.0),
@@ -79,6 +80,18 @@ EXTRA = {
 }
 
 
+PODERES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dados", "poderes")
+
+
+def elemento(id_):
+    """Elemento principal do poder (a primeira chave de bonus_elemento em dados/poderes/<id>.tres)."""
+    linhas = open(os.path.join(PODERES, id_ + '.tres'), encoding='utf-8').read().split('\n')
+    for i, l in enumerate(linhas):
+        if l.startswith('bonus_elemento') and i + 1 < len(linhas) and '"' in linhas[i + 1]:
+            return linhas[i + 1].split('"')[1]
+    return ''
+
+
 def cor(h):
     h = h.lstrip('#')
     r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
@@ -99,6 +112,11 @@ for id_ in ids:
               'duracao_marca = %s' % dm, 'efeito_corpo = &"%s"' % cl, 'mult_tremor = %s' % mt,
               'mult_pausa = %s' % mp, 'tremor_impacto = %s' % ti]
     extra = EXTRA.get(id_, {})
+    linhas.append('elemento = &"%s"' % elemento(id_))
+    if 'assinatura' in extra:
+        linhas.append('assinatura = %s' % extra['assinatura'])
+    if extra.get('marca_elemento') is False:
+        linhas.append('marca_elemento = false')
     if 'cor_contorno' in extra:
         linhas.append('cor_contorno = ' + cor(extra['cor_contorno']))
     if extra.get('sombra_rastro'):

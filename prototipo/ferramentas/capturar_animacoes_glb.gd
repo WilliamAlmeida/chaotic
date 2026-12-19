@@ -1,7 +1,8 @@
 extends Node
 ## Folha de poses das animações de uma criatura com modelo GLB (ModeloGlb): para cada clipe, quadros poses
 ## igualmente espaçadas, vistas de três quartos, numa grade (uma linha por clipe). Sai em duas folhas de
-## 6 clipes: <id>-animacoes-1.webp e <id>-animacoes-2.webp. Rodar sem --headless:
+## 6 clipes: <id>-animacoes-1.webp, -2 e -3 (a terceira com os clipes de vida: recuo, vitória e esperas). Rodar sem
+## --headless:
 ##   godot --path prototipo res://ferramentas/capturar_animacoes_glb.tscn -- --id=fumarel --pasta=C:/.../evidence
 ## Com --proprios, a folha é só dos clipes próprios de habilidade (clipe_NNN), em 8 poses: <id>-clipes-1.webp.
 
@@ -10,7 +11,7 @@ const QUADROS_PROPRIOS := 8
 const CLIPES_POR_FOLHA := 6
 const FUNDO := Color("#2b3442")
 const ORDEM := ["parado", "andar", "correr", "atacar", "conjurar", "investida", "salto", "esquiva", "cantar", "dano",
-	"atordoado", "derrota"]
+	"atordoado", "derrota", "recuo", "vitoria", "espera_olhar", "espera_sacudir"]
 
 var _pasta := ""
 var _id := "fumarel"

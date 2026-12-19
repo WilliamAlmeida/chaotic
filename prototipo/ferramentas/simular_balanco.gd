@@ -24,8 +24,10 @@ extends Node
 ##                      cada NPC, como o jogador encontra a luta (Pasta.montar_config: Local sorteado entre o do
 ##                      jogador e o do NPC, IA do NPC com o perfil dele). `--sementes` = lutas por NPC.
 ##   --jogador=especie  espécie do jogador no modo escada (padrão fumarel, a do Marco A)
-##   --kit=rede|sugerido  pasta do jogador no modo escada: "rede" = kit inicial da Rede (poderes e 1º equipamento,
-##                      como --simular-novato do Fluxo); "sugerido" = deck sugerido da espécie e o mesmo equipamento
+##   --kit=rede|sugerido|escada  pasta do jogador no modo escada: "rede" = kit inicial da Rede (poderes e 1º
+##                      equipamento, como --simular-novato do Fluxo); "sugerido" = deck sugerido da espécie (catálogo
+##                      inteiro) e o mesmo equipamento; "escada" = o que o jogador tem ao chegar a cada degrau (kit da
+##                      Rede + assinaturas das espécies já escaneadas, ESPECIES_POR_DEGRAU; deck pelo botão Sugerir)
 ## Saída: <rotulo>.md (taxa de vitória por espécie, matriz de confrontos, tabela dos poderes),
 ## <rotulo>_confrontos.csv e <rotulo>_poderes.csv.
 
@@ -40,6 +42,11 @@ const CAMPOS_LUTA: PackedStringArray = ["a", "b", "semente", "vencedor", "tempo"
 const VENCEDOR_JOGADOR := "jogador"
 const CAMPOS_PODER: PackedStringArray = ["poder", "usuario", "assinatura", "slot", "usos", "acertos", "dano",
 	"condicao", "recarga_soma"]
+## Kit "escada" (hipótese de medição, não regra do jogo): quantas espécies o jogador já escaneou ao chegar a cada
+## degrau (índice = posicao_escada). Primeiro as da região da própria espécie (ele a escaneou lá), depois as das
+## outras regiões na ordem do mapa (RegrasViagem.REGIOES e ESPECIES). O degrau 1 é o kit da Rede puro; o 6, o Acervo
+## cheio.
+const ESPECIES_POR_DEGRAU: Array[int] = [0, 0, 3, 6, 9, 12, 15]
 
 var _cena: PackedScene
 ## Linhas de luta: {"a", "b", "semente", "vencedor", "tempo", "rounds", "motivo"}.
@@ -53,6 +60,9 @@ var _kit := "rede"
 ## --equipamento ("" = sem equipamento) e --sem-ativo.
 var _modo_equipamento := ""
 var _sem_ativo := false
+## Modo escada: rótulo de cada lutador nas linhas de poder ("jogador:<espécie>" e "npc:<id>"), para o mesmo id de
+## espécie nos dois lados não se misturar.
+var _rotulos: Dictionary = {}
 
 
 func _ready() -> void:
@@ -146,6 +156,13 @@ static func config_contra_npc(npc: NpcDados, jogador: StringName, kit: String, s
 	if kit == "sugerido":
 		for p in Dados.deck_sugerido(especie):
 			montagem.poderes.append(StringName(p.id))
+	elif kit == "escada" and npc.posicao_escada > 1:
+		for id in especies_escaneadas_no_degrau(npc.posicao_escada, jogador):
+			for p: PoderDados in Dados.monstro(id).poderes_assinatura:
+				if not colecao.poderes_registrados.has(StringName(p.id)):
+					colecao.poderes_registrados.append(StringName(p.id))
+		for p in Pasta.sugerir(colecao, jogador, especie.elementos, cat):
+			montagem.poderes.append(StringName(p.id))
 	else:
 		montagem.poderes.assign(colecao.poderes_registrados)
 	if not colecao.equipamentos.is_empty():
@@ -154,6 +171,25 @@ static func config_contra_npc(npc: NpcDados, jogador: StringName, kit: String, s
 	var cfg := Pasta.montar_config(montagem, npc, Sorteio.gerador(semente, &"partidas"), cat)
 	cfg.simulacao = true
 	return cfg
+
+
+## Espécies escaneadas ao chegar ao degrau `posicao` (kit "escada"): as primeiras ESPECIES_POR_DEGRAU[posicao],
+## começando pela região de `jogador` (a 1ª do mapa que a tem) e seguindo as regiões na ordem do mapa, sem repetir.
+## Pura e determinística.
+static func especies_escaneadas_no_degrau(posicao: int, jogador: StringName = &"") -> Array[StringName]:
+	var regioes: Array[StringName] = RegrasViagem.REGIOES.duplicate()
+	for r: StringName in RegrasViagem.REGIOES:
+		if (RegrasViagem.ESPECIES.get(r, []) as Array).has(jogador):
+			regioes.erase(r)
+			regioes.push_front(r)
+			break
+	var ordem: Array[StringName] = []
+	for r: StringName in regioes:
+		for e: StringName in RegrasViagem.ESPECIES.get(r, []):
+			if not ordem.has(e):
+				ordem.append(e)
+	var n: int = ESPECIES_POR_DEGRAU[clampi(posicao, 0, ESPECIES_POR_DEGRAU.size() - 1)]
+	return ordem.slice(0, mini(n, ordem.size()))
 
 
 ## Lutador da simulação: atributos da espécie, deck sugerido, sem Cântico; sem equipamento salvo com --equipamento.
@@ -232,6 +268,10 @@ func _rodar_luta_npc(npc: NpcDados, semente: int) -> void:
 	var fim: Array = []
 	batalha.terminou.connect(func(vitoria: bool, detalhes: Dictionary) -> void: fim.append([vitoria, detalhes]))
 	add_child(batalha)
+	_rotulos = {batalha.jogador: "jogador:" + String(_jogador_id), batalha.inimigo: "npc:" + npc.id}
+	for l: Lutador in [batalha.jogador, batalha.inimigo]:
+		l.poder_usado.connect(_ao_usar.bind(l))
+		l.golpe_calculado.connect(_ao_golpe.bind(l))
 	while fim.is_empty() and batalha.tempo_luta < LIMITE_LUTA:
 		await get_tree().physics_frame
 	var linha := {"a": String(_jogador_id), "b": npc.id, "semente": semente, "vencedor": "", "tempo": batalha.tempo_luta,
@@ -244,6 +284,7 @@ func _rodar_luta_npc(npc: NpcDados, semente: int) -> void:
 	_lutas.append(linha)
 	print("Luta: %s x %s (semente %d, %s): vencedor %s em %.1fs, rounds %s, %s" % [_jogador_id, npc.id, semente,
 		cfg.local.id, linha["vencedor"], float(linha["tempo"]), linha["rounds"], linha["motivo"]])
+	_rotulos.clear()
 	remove_child(batalha)
 	batalha.queue_free()
 	await get_tree().process_frame
@@ -259,13 +300,19 @@ func _registro_ativo(e: EquipamentoDados) -> Dictionary:
 
 func _registro(poder: PoderDados, l: Lutador) -> Dictionary:
 	var id_poder: String = poder.id if poder.id != "" else "basico"
-	var chave := "%s|%s" % [id_poder, l.id_monstro]
+	var usuario := _usuario(l)
+	var chave := "%s|%s" % [id_poder, usuario]
 	if not _poderes.has(chave):
 		var assinatura := l.assinaturas.has(poder)
-		_poderes[chave] = {"poder": id_poder, "usuario": l.id_monstro, "assinatura": 1 if assinatura else 0,
+		_poderes[chave] = {"poder": id_poder, "usuario": usuario, "assinatura": 1 if assinatura else 0,
 			"slot": l.assinaturas.find(poder) + 1 if assinatura else 0, "usos": 0, "acertos": 0, "dano": 0.0,
 			"condicao": 0, "recarga_soma": 0.0}
 	return _poderes[chave]
+
+
+## Nome do lutador nas linhas de poder: o rótulo do modo escada ou o id da espécie.
+func _usuario(l: Lutador) -> String:
+	return String(_rotulos.get(l, l.id_monstro))
 
 
 func _ao_usar(poder: PoderDados, assinatura: bool, l: Lutador) -> void:
@@ -285,9 +332,9 @@ func _ao_golpe(alvo: Lutador, poder: PoderDados, _ctx: ContextoDano, _res: Resul
 		r["usos"] = int(r["usos"]) + 1
 	r["dano"] = float(r["dano"]) + final
 	# Dano recebido pelo alvo, guardado numa linha à parte ("__recebido") que se soma como as outras.
-	var chave_rec := "__recebido|%s" % alvo.id_monstro
+	var chave_rec := "__recebido|%s" % _usuario(alvo)
 	if not _poderes.has(chave_rec):
-		_poderes[chave_rec] = {"poder": "__recebido", "usuario": alvo.id_monstro, "assinatura": 0, "slot": 0, "usos": 0,
+		_poderes[chave_rec] = {"poder": "__recebido", "usuario": _usuario(alvo), "assinatura": 0, "slot": 0, "usos": 0,
 			"acertos": 0, "dano": 0.0, "condicao": 0, "recarga_soma": 0.0}
 	_poderes[chave_rec]["dano"] = float(_poderes[chave_rec]["dano"]) + final
 	var cond := poder.condicao
@@ -426,6 +473,16 @@ func _gravar_relatorio_escada(saida: String, rotulo: String) -> void:
 		var txt_placar := ", ".join(placares.keys().map(func(k: Variant) -> String: return "%s: %d" % [k, int(placares[k])]))
 		md.append("| %s | %d | %d | %.0f%% | %s | %.1f | %d |" % [id, n, v, 100.0 * v / maxf(1.0, n), txt_placar,
 			t / maxf(1.0, n), sem])
+	md.append("")
+	md.append("## Pasta do jogador contra cada NPC")
+	md.append("")
+	md.append("| NPC | Equipamento | Deck (custo) |")
+	md.append("|---|---|---|")
+	for id in ids:
+		var cfg_ex := config_contra_npc(Dados.npc(StringName(id)), _jogador_id, _kit, 0)
+		var nomes: Array = cfg_ex.jogador.deck.map(func(p: PoderDados) -> String: return p.id)
+		md.append("| %s | %s | %s (%d) |" % [id, cfg_ex.jogador.equipamento.id if cfg_ex.jogador.equipamento else "—",
+			", ".join(nomes), cfg_ex.jogador.custo_deck()])
 	md.append("")
 	md.append("## Por Local sorteado")
 	md.append("")

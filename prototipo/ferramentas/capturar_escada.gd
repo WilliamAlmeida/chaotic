@@ -32,8 +32,10 @@ func _ready() -> void:
 	await _foto("escada-02-mestre-bloqueado.png")
 	salao.fechar_camada()
 
-	# 2. Depois do Duelista: o Mestre destravado; escolhê-lo abre a Pré-luta contra ele.
-	Jogo.registrar_vitoria(Dados.npc(&"duelista"))
+	# 2. Depois do Duelista, da Andarilha e do Vigia (escada de 6, v1.0: cada degrau pede todos os anteriores): o
+	# Mestre destravado; escolhê-lo abre a Pré-luta contra ele.
+	for id: StringName in [&"duelista", &"andarilha", &"vigia"]:
+		Jogo.registrar_vitoria(Dados.npc(id))
 	escada = salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
 	escada.botao(Dados.npc(&"mestre")).grab_focus()
 	await _quadros(20)

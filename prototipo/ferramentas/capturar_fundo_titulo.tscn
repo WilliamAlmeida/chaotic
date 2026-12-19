@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ferramentas/capturar_fundo_titulo.gd" id="1_cartas"]
+
+[node name="CapturarFundoTitulo" type="Node"]
+script = ExtResource("1_cartas")

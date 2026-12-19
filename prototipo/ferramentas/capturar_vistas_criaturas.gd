@@ -4,7 +4,8 @@ extends Node
 ## foto do elenco inteiro lado a lado na mesma escala. Usada por design/conteudo/criaturas-modelos.md.
 ## Rodar sem --headless (o renderer GL Compatibility precisa de janela):
 ##   godot --path prototipo res://ferramentas/capturar_vistas_criaturas.tscn -- --pasta=C:/.../criaturas
-## Sem --pasta, salva em res://capturas/criaturas.
+## Sem --pasta, salva em res://capturas/criaturas. Com --id=<id>, só aquela espécie (sem o elenco). Com --silhueta,
+## tudo em preto chapado (confere se cada silhueta se reconhece sozinha); use outra --pasta, os nomes são os mesmos.
 
 const TAMANHO := Vector2i(720, 720)
 const FUNDO := Color("#2b3442")
@@ -14,6 +15,8 @@ const VISTAS := {"frente": 0.0, "lado": 90.0, "costas": 180.0}
 const MARGEM := 1.18
 
 var _pasta := ""
+var _so_id := ""
+var _silhueta := false
 var _vp: SubViewport
 var _camera: Camera3D
 var _pivo: Node3D
@@ -24,13 +27,20 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--pasta="):
 			_pasta = arg.get_slice("=", 1)
+		elif arg.begins_with("--id="):
+			_so_id = arg.get_slice("=", 1)
+		elif arg == "--silhueta":
+			_silhueta = true
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	_montar_estudio()
 	var lista: Array = Dados.catalogo.monstros.duplicate()
 	lista.sort_custom(func(a: MonstroDados, b: MonstroDados) -> bool: return a.id < b.id)
+	if _so_id != "":
+		lista = lista.filter(func(m: MonstroDados) -> bool: return String(m.id) == _so_id)
 	for m: MonstroDados in lista:
 		await _capturar(m)
-	await _capturar_elenco(lista)
+	if _so_id == "":
+		await _capturar_elenco(lista)
 	print("[vistas] %d criaturas salvas em %s" % [lista.size(), _pasta])
 	get_tree().quit()
 
@@ -68,6 +78,7 @@ func _capturar(m: MonstroDados) -> void:
 	var modelo: ModeloMonstro = m.cena.instantiate()
 	modelo.escala_base = m.escala
 	_pivo.add_child(modelo)
+	_pintar_silhueta(modelo)
 	modelo.set_process(false)  # pose parada: sem órbita nem bater de asas entre as vistas
 	await _quadros(3)
 	var caixa := _caixa(modelo)
@@ -99,6 +110,7 @@ func _capturar_elenco(lista: Array) -> void:
 		var modelo: ModeloMonstro = m.cena.instantiate()
 		modelo.escala_base = m.escala
 		_pivo.add_child(modelo)
+		_pintar_silhueta(modelo)
 		modelo.set_process(false)
 		await _quadros(1)
 		var caixa := _caixa(modelo)
@@ -110,6 +122,17 @@ func _capturar_elenco(lista: Array) -> void:
 	_enquadrar(total.get_center(), altura, 40.0)
 	await _quadros(4)
 	_salvar("elenco-frente.png")
+
+
+## Com --silhueta: todas as malhas em preto chapado (depois do _ready do modelo, que põe o material toon).
+func _pintar_silhueta(modelo: Node) -> void:
+	if not _silhueta:
+		return
+	var preto := StandardMaterial3D.new()
+	preto.albedo_color = Color.BLACK
+	preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		(no as MeshInstance3D).material_override = preto
 
 
 func _enquadrar(centro: Vector3, tamanho: float, distancia: float) -> void:

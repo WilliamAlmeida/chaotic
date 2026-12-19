@@ -1,10 +1,9 @@
 extends Node
-## Salva capturas do loadout e de uma luta (para conferir o visual e atualizar o README).
+## Salva a captura de uma luta (para conferir o visual e atualizar o README).
 ##   godot --path prototipo res://ferramentas/capturar_telas.tscn -- --saida=C:/pasta
 ## Sem --saida, salva em res://capturas. --jogador=<id> e --inimigo=<id> trocam as criaturas da luta (padrão:
 ## Fumarel x Aerisca).
 
-const CENA_LOADOUT := preload("res://cenas/loadout.tscn")
 const CENA_BATALHA := preload("res://cenas/batalha.tscn")
 
 
@@ -19,12 +18,6 @@ func _ready() -> void:
 			id_jogador = arg.get_slice("=", 1)
 		elif arg.begins_with("--inimigo="):
 			id_inimigo = arg.get_slice("=", 1)
-
-	var loadout: Loadout = CENA_LOADOUT.instantiate()
-	add_child(loadout)
-	await _quadros(20)
-	_salvar(saida.path_join("loadout.png"))
-	loadout.queue_free()
 
 	var partida := ConfigPartida.new()
 	partida.jogador = Dados.gerar_loadout_ia(null)

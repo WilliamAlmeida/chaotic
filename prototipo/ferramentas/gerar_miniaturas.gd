@@ -5,7 +5,8 @@ extends Node
 ##   res://ui/locais/<id>.webp: a arena de cada Local vista pela câmera da luta no início do round, sem lutadores
 ##   nem HUD, reduzida para LADO_LOCAL.
 ## Rodar sem --headless (o GL Compatibility precisa de janela), e depois --import:
-##   godot --path prototipo res://ferramentas/gerar_miniaturas.tscn [-- --so=criaturas|locais]
+##   godot --path prototipo res://ferramentas/gerar_miniaturas.tscn [-- --so=criaturas|locais] [--ids=fumarel,velamar]
+## (--ids: só as criaturas da lista, quando só elas mudaram de aparência.)
 ## Rodar de novo quando um modelo ou uma arena mudar.
 
 const CENA_RETRATO := preload("res://cenas/ui/retrato_monstro.tscn")
@@ -14,11 +15,16 @@ const TAMANHO_LOCAL := Vector2i(640, 360)
 const QUALIDADE := 0.86
 
 
+var _ids: PackedStringArray = []
+
+
 func _ready() -> void:
 	var so := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--so="):
 			so = arg.get_slice("=", 1)
+		elif arg.begins_with("--ids="):
+			_ids = arg.get_slice("=", 1).split(",")
 	if so != "locais":
 		await _criaturas()
 	if so != "criaturas":
@@ -29,6 +35,8 @@ func _ready() -> void:
 func _criaturas() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RetratoMonstro.PASTA_ASSADOS))
 	for m: MonstroDados in Dados.catalogo.monstros:
+		if not _ids.is_empty() and not _ids.has(String(m.id)):
+			continue
 		for enq: String in ["corpo", "rosto"]:
 			var r: RetratoMonstro = CENA_RETRATO.instantiate()
 			r.forcar_modelo = true
