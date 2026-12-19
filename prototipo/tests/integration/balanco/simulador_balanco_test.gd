@@ -32,6 +32,35 @@ func test_amostra_termina_com_vencedor_e_e_deterministica() -> void:
 	assert_array(_rodar()).is_equal(a)
 
 
+func test_kit_escada_cresce_com_o_degrau() -> void:
+	# Degrau 1 = kit da Rede puro; cada degrau seguinte escaneou mais espécies; o 6º tem as 15.
+	assert_int(Simulador.especies_escaneadas_no_degrau(1).size()).is_equal(0)
+	assert_array(Simulador.especies_escaneadas_no_degrau(2, &"fumarel")).contains_exactly([&"fumarel", &"craguil", &"velamar"])
+	# A região da espécie do jogador vem primeiro (ele a escaneou lá).
+	assert_array(Simulador.especies_escaneadas_no_degrau(2, &"talhuno")).contains_exactly([&"craguil", &"talhuno", &"prismolito"])
+	var anterior := 0
+	for degrau in range(1, 7):
+		var n := Simulador.especies_escaneadas_no_degrau(degrau, &"sirocal").size()
+		assert_int(n).override_failure_message("degrau %d" % degrau).is_greater_equal(anterior)
+		anterior = n
+	assert_int(anterior).is_equal(Dados.catalogo.monstros.size())
+
+
+func test_kit_escada_monta_deck_valido_em_cada_degrau() -> void:
+	var mao := Dados.ajustes(&"mao") as AjustesMao
+	var rede := Simulador.config_contra_npc(Dados.npc(&"novato"), &"fumarel", "rede", 5)
+	var primeiro := Simulador.config_contra_npc(Dados.npc(&"novato"), &"fumarel", "escada", 5)
+	assert_array(primeiro.jogador.deck).is_equal(rede.jogador.deck)
+	for npc in Dados.npcs_em_ordem():
+		for especie: StringName in [&"fumarel", &"sirocal", &"talhuno"]:
+			var cfg := Simulador.config_contra_npc(npc, especie, "escada", 5)
+			assert_int(cfg.jogador.deck.size()).override_failure_message("%s/%s" % [npc.id, especie]) \
+				.is_between(mao.deck_min, mao.deck_max)
+			assert_int(cfg.jogador.custo_deck()).is_less_equal(mao.orcamento_deck)
+			for p in cfg.jogador.deck:
+				assert_bool(cfg.jogador.monstro.poderes_assinatura.has(p)).is_false()
+
+
 func test_lista_de_lutas_cobre_os_dois_lados_e_e_estavel() -> void:
 	var especies: Array[MonstroDados] = [Dados.monstro(&"fumarel"), Dados.monstro(&"craguil"), Dados.monstro(&"talhuno")]
 	var lista: Array[Dictionary] = Simulador.lista_de_lutas(especies, 2, 1)

@@ -3,8 +3,11 @@ extends Control
 ## Menu da Pausa (CamadaPausa). Navegável só com controle: o primeiro botão recebe o foco ao abrir; B (ui_cancel)
 ## retoma o jogo, como o Continuar. Uma janela aberta por cima (ex.: o guia de controles) trata o ui_cancel antes e
 ## o marca como tratado: aí B fecha só ela.
-## Visual pelo guia de interface (design/ux/guia-de-interface.md): título e menu à esquerda num painel de ouro,
-## ajustes (som, câmera e a intensidade de tremor e flash) num painel ao lado, glifos de Confirmar/Voltar na barra de baixo.
+## Visual pelo guia de interface (design/ux/guia-de-interface.md): título e menu à esquerda num painel de ouro, a tag
+## do A dentro do botão com o foco e a do B no Continuar (sem barra de dicas). Os ajustes (som, câmera, tela e efeitos)
+## ficam no painel Opções (PainelOpcoes), o mesmo da tela inicial. Para um botão novo no menu (ex.: Bestiário),
+## basta um Button filho de Botoes na cena: a tag do A entra sozinha; o ícone vem de ICONES_BOTOES (um botão sem
+## entrada ali cai no ícone padrão e avisa); ligue o `pressed` aqui.
 
 signal continuar_pedido
 signal voltar_salao_pedido
@@ -19,10 +22,10 @@ signal log_treino_pedido
 
 @onready var _continuar: Button = %Continuar
 @onready var _guia: Button = %Guia
-@onready var _lado_mira: Button = %LadoMira
-@onready var _efeitos_tela: Button = %EfeitosTela
+@onready var _opcoes_botao: Button = %Opcoes
+@onready var _bestiario: Button = %Bestiario
+@onready var _opcoes: PainelOpcoes = %PainelOpcoes
 @onready var _caixa: Control = %Conteudo
-@onready var _barra: Control = %Barra
 @onready var _local: Label = %Local
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
@@ -31,16 +34,20 @@ signal log_treino_pedido
 @onready var _log_treino: Button = %LogTreino
 @onready var _salvar_sair: Button = %SalvarSair
 @onready var _aviso: Label = %AvisoSalvar
-@onready var _sliders: Dictionary = {
-	Som.BUS_MUSICA: %SliderMusica, Som.BUS_EFEITOS: %SliderEfeitos, Som.BUS_INTERFACE: %SliderInterface,
-}
-@onready var _valores: Dictionary = {
-	Som.BUS_MUSICA: %ValorMusica, Som.BUS_EFEITOS: %ValorEfeitos, Som.BUS_INTERFACE: %ValorInterface,
+
+## Ícone permanente de cada botão (regra de posição em Icone). "Voltar ao Salão" e "Sair para o Salão" são a mesma
+## função (ir ao Salão), então o mesmo ícone.
+const ICONES_BOTOES := {
+	&"Continuar": &"continuar", &"ReiniciarTreino": &"reiniciar", &"LogTreino": &"registro", &"Opcoes": &"opcoes",
+	&"Bestiario": &"bestiario", &"Guia": &"guia", &"VoltarTreino": &"voltar", &"VoltarSalao": &"salao",
+	&"SalvarSair": &"salvar", &"Sair": &"sair",
 }
 
-var _arrastando := false
+const CENA_BESTIARIO: PackedScene = preload("res://cenas/ui/bestiario/bestiario.tscn")
+
 var _tipo_cena: StringName = &"salao"
 var _guia_aberto: GuiaControles
+var _bestiario_aberto: TelaBestiario
 
 const NOMES_LOCAL := {&"salao": "Salão da Rede", &"regiao": "Região", &"luta": "Luta"}
 
@@ -55,26 +62,20 @@ func _ready() -> void:
 	_log_treino.pressed.connect(log_treino_pedido.emit)
 	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
 	_guia.pressed.connect(abrir_guia)
-	_lado_mira.pressed.connect(alternar_lado_mira)
-	# Tag do A no botão com o foco (padrão do GlifoBotao), em todos os botões do menu.
+	_bestiario.pressed.connect(abrir_bestiario)
+	_opcoes_botao.pressed.connect(abrir_opcoes)
+	_opcoes.fechado.connect(_fechar_opcoes)
+	# B retoma o jogo: a tag do B fica no Continuar. O A aparece no botão com o foco, em todos os botões do menu
+	# (os dentro do painel Opções têm as próprias tags).
+	GlifoBotao.no_botao(_continuar, &"voltar")
 	for b: Node in find_children("*", "Button", true, false):
-		GlifoBotao.no_foco(b as Button)
-	_mostrar_lado_mira()
-	_efeitos_tela.pressed.connect(alternar_efeitos_tela)
-	_mostrar_efeitos_tela()
-	_ligar_foco()
-	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
-	for barramento: StringName in _sliders:
-		var slider: HSlider = _sliders[barramento]
-		slider.set_value_no_signal(Som.volume(barramento))
-		_mostrar_valor(barramento, slider.value)
-		slider.value_changed.connect(_ao_volume_mudou.bind(barramento))
-		slider.drag_started.connect(func() -> void: _arrastando = true)
-		slider.drag_ended.connect(_ao_soltou_slider.bind(barramento))
+		if not _opcoes.is_ancestor_of(b):
+			Icone.no_botao(b as Button, ICONES_BOTOES.get(b.name, &""))
+			GlifoBotao.no_foco(b as Button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+	if is_visible_in_tree() and not _opcoes.aberto() and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		continuar_pedido.emit()
 
@@ -87,6 +88,8 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 	_voltar_salao.visible = tipo_cena != &"salao"
 	_voltar_treino.visible = treino
 	_reiniciar_treino.visible = treino and _tipo_cena == &"luta"
+	# O Bestiário é consulta de exploração: fora da luta e do treino.
+	_bestiario.visible = not treino and _tipo_cena != &"luta"
 	_log_treino.visible = treino and _tipo_cena == &"luta"
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_local.text = "Sala de Treino" if treino else NOMES_LOCAL.get(_tipo_cena, "")
@@ -101,9 +104,25 @@ func abrir_guia() -> GuiaControles:
 	_guia_aberto.na_pausa = true
 	_guia_aberto.fechado.connect(_fechar_guia)
 	_caixa.visible = false
-	_barra.visible = false
 	add_child(_guia_aberto)
 	return _guia_aberto
+
+
+## Abre o Bestiário por cima do menu (B ou o botão Voltar dele devolvem ao menu).
+func abrir_bestiario() -> TelaBestiario:
+	if is_instance_valid(_bestiario_aberto):
+		return _bestiario_aberto
+	_bestiario_aberto = CENA_BESTIARIO.instantiate() as TelaBestiario
+	_bestiario_aberto.fechado.connect(_fechar_bestiario)
+	_caixa.visible = false
+	add_child(_bestiario_aberto)
+	_bestiario_aberto.abrir()
+	return _bestiario_aberto
+
+
+## Bestiário aberto sobre a Pausa (ou null).
+func bestiario_aberto() -> TelaBestiario:
+	return _bestiario_aberto if is_instance_valid(_bestiario_aberto) else null
 
 
 ## Guia de controles aberto sobre a Pausa (ou null).
@@ -111,37 +130,32 @@ func guia_aberto() -> GuiaControles:
 	return _guia_aberto if is_instance_valid(_guia_aberto) else null
 
 
-## Troca o ombro da câmera (direito <-> esquerdo) e grava a preferência; a câmera desliza para o outro lado.
-func alternar_lado_mira() -> void:
-	Preferencias.definir_lado_mira(-Preferencias.lado_mira())
-	_mostrar_lado_mira()
+## Abre o painel Opções por cima do menu (B ou o botão Voltar do painel devolvem ao menu).
+func abrir_opcoes() -> PainelOpcoes:
+	if _opcoes.aberto():
+		return _opcoes
+	_caixa.visible = false
+	_opcoes.abrir()
+	return _opcoes
 
 
-## Texto do botão do ombro da câmera (para teste).
-func texto_lado_mira() -> String:
-	return _lado_mira.text
+## O painel Opções (aberto ou não; testes).
+func painel_opcoes() -> PainelOpcoes:
+	return _opcoes
 
 
-## Acessibilidade: Tremor e flash normal → reduzido → desligado (Preferencias.intensidade_efeitos).
-func alternar_efeitos_tela() -> void:
-	Preferencias.definir_intensidade_efeitos(
-			Preferencias.proxima_intensidade_efeitos(Preferencias.intensidade_efeitos()))
-	_mostrar_efeitos_tela()
+func _fechar_opcoes() -> void:
+	_caixa.visible = true
+	_opcoes_botao.grab_focus()
 
 
-## Texto do botão de Tremor e flash (testes).
-func texto_efeitos_tela() -> String:
-	return _efeitos_tela.text
-
-
-func _mostrar_efeitos_tela() -> void:
-	var v := Preferencias.intensidade_efeitos()
-	_efeitos_tela.text = "Normal" if v > 0.75 else ("Reduzido" if v > 0.25 else "Desligado")
-
-
-func _mostrar_lado_mira() -> void:
-	var direito := Preferencias.lado_mira() > 0.0
-	_lado_mira.text = "Ombro %s" % ("direito" if direito else "esquerdo")
+func _fechar_bestiario() -> void:
+	if is_instance_valid(_bestiario_aberto):
+		remove_child(_bestiario_aberto)
+		_bestiario_aberto.queue_free()
+	_bestiario_aberto = null
+	_caixa.visible = true
+	_bestiario.grab_focus()
 
 
 func _fechar_guia() -> void:
@@ -150,7 +164,6 @@ func _fechar_guia() -> void:
 		_guia_aberto.queue_free()
 	_guia_aberto = null
 	_caixa.visible = true
-	_barra.visible = true
 	_guia.grab_focus()
 
 
@@ -166,7 +179,7 @@ func mostrar_aviso(texto: String) -> void:
 	_aviso.visible = texto != ""
 
 
-## O menu (título, botões e ajustes) está à vista; some enquanto o guia de controles está aberto.
+## O menu (título e botões) está à vista; some enquanto o guia de controles ou as Opções estão abertos.
 func menu_visivel() -> bool:
 	return _caixa.visible
 
@@ -182,45 +195,13 @@ func botao_focado() -> Control:
 	return get_viewport().gui_get_focus_owner()
 
 
-## Slider do barramento (para teste).
-func slider_volume(barramento: StringName) -> HSlider:
-	return _sliders.get(barramento)
-
-
-func _mostrar_valor(barramento: StringName, valor: float) -> void:
-	(_valores[barramento] as Label).text = "%d%%" % roundi(valor * 100.0)
-
-
-func _ao_volume_mudou(valor: float, barramento: StringName) -> void:
-	# Arrastando: só aplica; grava ao soltar. Teclado e controle: aplica e grava a cada passo.
-	Som.definir_volume(barramento, valor, not _arrastando)
-	_mostrar_valor(barramento, valor)
-	if barramento == Som.BUS_EFEITOS:
-		Som.tocar(&"impacto_leve")
-	elif barramento == Som.BUS_INTERFACE:
-		Som.tocar(&"ui_clique")
-
-
-func _ao_soltou_slider(_mudou: bool, _barramento: StringName) -> void:
-	_arrastando = false
-	Som.salvar_volumes()
-
-
-## Foco entre as duas colunas: os deslizantes usam esquerda/direita para o volume, então do painel de ajustes se
-## volta ao menu por cima (Música) ou pela esquerda do botão de mira; de qualquer botão do menu, direita vai a Música.
-func _ligar_foco() -> void:
-	var musica: HSlider = _sliders[Som.BUS_MUSICA]
-	for b: Button in [_continuar, _reiniciar_treino, _log_treino, _guia, _voltar_treino, _voltar_salao, _salvar_sair,
-			_sair]:
-		b.focus_neighbor_right = b.get_path_to(musica)
-	musica.focus_neighbor_top = musica.get_path_to(_continuar)
-	_lado_mira.focus_neighbor_left = _lado_mira.get_path_to(_continuar)
-	_lado_mira.focus_neighbor_bottom = _lado_mira.get_path_to(_efeitos_tela)
-	_efeitos_tela.focus_neighbor_top = _efeitos_tela.get_path_to(_lado_mira)
-	_efeitos_tela.focus_neighbor_left = _efeitos_tela.get_path_to(_continuar)
-	_efeitos_tela.focus_neighbor_bottom = _efeitos_tela.get_path_to(_efeitos_tela)
-
-
-## Foco no Continuar (Fluxo.GRUPO_FOCO).
+## Foco no Continuar, ou no painel aberto por cima (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
-	_continuar.grab_focus()
+	if _opcoes.aberto():
+		_opcoes.foco_inicial()
+	elif is_instance_valid(_guia_aberto):
+		_guia_aberto.foco_inicial()
+	elif is_instance_valid(_bestiario_aberto):
+		_bestiario_aberto.foco_inicial()
+	else:
+		_continuar.grab_focus()

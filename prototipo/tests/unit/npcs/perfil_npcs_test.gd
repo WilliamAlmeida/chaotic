@@ -15,7 +15,6 @@ func test_cada_npc_carrega_perfil_e_formacao() -> void:
 		assert_object(npc.perfil).override_failure_message(npc.id + " sem perfil").is_not_null()
 		assert_object(npc.monstro.especie()).override_failure_message(npc.id + " sem espécie").is_not_null()
 		assert_object(npc.equipamento).override_failure_message(npc.id + " sem equipamento").is_not_null()
-		assert_object(npc.local).override_failure_message(npc.id + " sem Local").is_not_null()
 		assert_int(npc.deck.size()).is_between(mao.deck_min, mao.deck_max)
 		var custo := 0
 		var vistos: Dictionary = {}
@@ -30,8 +29,66 @@ func test_cada_npc_carrega_perfil_e_formacao() -> void:
 
 func test_niveis_e_posicoes_da_escada() -> void:
 	var ordem := Dados.npcs_em_ordem()
-	assert_array(ordem.map(func(n: NpcDados) -> String: return n.nivel)).contains_exactly(["novato", "duelista", "mestre"])
-	assert_array(ordem.map(func(n: NpcDados) -> int: return n.posicao_escada)).contains_exactly([1, 2, 3])
+	assert_array(ordem.map(func(n: NpcDados) -> String: return n.nivel)).contains_exactly(
+			["novato", "duelista", "duelista", "duelista", "mestre", "campeao"])
+	assert_array(ordem.map(func(n: NpcDados) -> int: return n.posicao_escada)).contains_exactly([1, 2, 3, 4, 5, 6])
+
+
+func test_dificuldade_cresce_ao_longo_da_escada() -> void:
+	# Plano de finalização v1 (F1): cada degrau pensa tão rápido ou mais que o anterior, erra tanto ou menos e usa
+	# tantas assinaturas ou mais; só o último degrau encurta o aviso dos golpes.
+	var ordem := Dados.npcs_em_ordem()
+	for i in range(1, ordem.size()):
+		var a := ordem[i - 1]
+		var b := ordem[i]
+		assert_float(b.pensar_max).override_failure_message(b.id + " pensa mais devagar").is_less_equal(a.pensar_max)
+		assert_float(b.pensar_min).override_failure_message(b.id + " pensa mais devagar").is_less_equal(a.pensar_min)
+		assert_float(b.taxa_erro).override_failure_message(b.id + " erra mais").is_less_equal(a.taxa_erro)
+		assert_int(b.assinaturas_max).override_failure_message(b.id + " usa menos assinaturas") \
+				.is_greater_equal(a.assinaturas_max)
+	assert_float(ordem[ordem.size() - 1].mult_preparo).is_less(1.0)
+	for i in range(1, ordem.size() - 1):
+		assert_float(ordem[i].mult_preparo).override_failure_message(ordem[i].id).is_greater_equal(1.0)
+
+
+func test_estilos_de_ia_sao_diferentes() -> void:
+	# Nenhum par de rivais com o mesmo perfil de IA e os mesmos tempos.
+	var vistos: Dictionary = {}
+	for npc in Dados.npcs_em_ordem():
+		var p := npc.perfil
+		var chave := "%s|%s|%.2f|%.2f|%.2f|%.2f|%.2f" % [p.le_aviso, p.contra_ataca, p.teto_esquiva, p.peso_condicao,
+			p.chance_terreno, npc.mult_esquiva, npc.pensar_min]
+		assert_bool(vistos.has(chave)).override_failure_message(npc.id + " repete o estilo de " + str(vistos.get(chave))) \
+				.is_false()
+		vistos[chave] = npc.id
+
+
+func test_falas_e_estilo_com_conselho_em_todos() -> void:
+	for npc in Dados.npcs_em_ordem():
+		for campo: String in ["fala_apresentacao", "fala_vitoria", "fala_derrota", "aparencia"]:
+			assert_str(String(npc.get(campo))).override_failure_message(npc.id + " sem " + campo).is_not_empty()
+		# "Como luta: ... O que ajuda." (DicaRevanche mostra na derrota.)
+		assert_str(npc.estilo).override_failure_message(npc.id).contains(":")
+		assert_int(npc.estilo.split(".", false).size()).override_failure_message(npc.id + " sem conselho") \
+				.is_greater_equal(2)
+
+
+func test_especies_dos_novos_rivais_sao_de_outra_faccao_que_o_degrau_anterior() -> void:
+	var ordem := Dados.npcs_em_ordem()
+	for i in range(1, ordem.size()):
+		var fa := ordem[i - 1].monstro.especie().faccao
+		var fb := ordem[i].monstro.especie().faccao
+		assert_object(fb).override_failure_message(ordem[i].id + " repete a facção do anterior").is_not_same(fa)
+
+
+func test_o_campeao_e_o_ultimo_e_luta_no_santuario() -> void:
+	var ordem := Dados.npcs_em_ordem()
+	var campea := ordem[ordem.size() - 1]
+	assert_str(campea.id).is_equal("campeao")
+	assert_str(campea.nivel).is_equal("campeao")
+	assert_object(campea.local).is_null()
+	assert_str(String(campea.monstro.estado)).is_equal("auge")
+	assert_bool(campea.perfil.contra_ataca).is_true()
 
 
 func test_estado_da_carta_por_nivel_r9() -> void:
@@ -46,11 +103,29 @@ func test_estado_da_carta_por_nivel_r9() -> void:
 
 
 func test_locais_da_escada_sao_diferentes_e_existem() -> void:
+	# Cenário próprio é exclusivo; sem Cenário (null) o rival luta no Santuário e a vitória não dá carta de Cenário.
 	var vistos: Dictionary = {}
 	for npc in Dados.npcs_em_ordem():
+		if npc.local == null:
+			continue
 		assert_bool(vistos.has(npc.local.id)).override_failure_message("Local repetido: " + npc.local.id).is_false()
 		vistos[npc.local.id] = true
 		assert_bool(ResourceLoader.exists(npc.local.cena_arena)).is_true()
+
+
+func test_com_a_escada_e_o_kit_todo_cenario_fora_dos_segredos_fica_alcancavel() -> void:
+	# Cartas de Cenário: o kit dá o Santuário; os segredos do mundo dão Bosque, Jardim e Pátio (MarcoCenario); a
+	# escada dá as outras, sem repetir as dos segredos.
+	var segredos: Array[String] = ["bosque_sussurrante", "jardim_condutores", "patio_primeiro_eco"]
+	var alcancaveis: Dictionary = {"central_da_rede": true}
+	for id in segredos:
+		alcancaveis[id] = true
+	for npc in Dados.npcs_em_ordem():
+		if npc.local != null:
+			assert_bool(segredos.has(npc.local.id)).override_failure_message(npc.local.id).is_false()
+			alcancaveis[npc.local.id] = true
+	for id: String in Dados.locais:
+		assert_bool(alcancaveis.has(id)).override_failure_message("Cenário sem caminho: " + id).is_true()
 
 
 func test_tabela_de_niveis_do_gdd_no_duelista_e_no_mestre() -> void:

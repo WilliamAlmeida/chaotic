@@ -7,8 +7,6 @@ extends Node3D
 ## vai para o desempate único (PlacarLutador / Combate.desempatar).
 
 signal terminou(vitoria_jogador: bool, detalhes: Dictionary)
-signal pediu_revanche
-signal pediu_menu
 ## Um round (ou round refeito) começou; os lutadores já têm controle.
 signal round_iniciado(numero: int, refeito: bool)
 ## Um round terminou. vencedor: LADO_A, LADO_B ou EMPATE (round refeito).
@@ -123,8 +121,6 @@ func _ready() -> void:
 	hud.configurar(jogador, inimigo, config.local)
 	hud.tempo_restante = ajustes.duracao_round
 	hud.atualizar_placar(0, 0, round_atual, ajustes.rounds_para_vencer)
-	hud.revanche.connect(pediu_revanche.emit)
-	hud.menu.connect(pediu_menu.emit)
 	if config.modo_treino:
 		_preparar_treino()
 	if not config.simulacao:

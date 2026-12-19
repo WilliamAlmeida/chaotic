@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/personagens/figura_duelista.gd" id="1_fig"]
+
+[node name="FiguraDuelista" type="Node3D"]
+script = ExtResource("1_fig")
+
+[node name="Esqueleto" type="Skeleton3D" parent="."]
+
+[node name="Corpo" type="MeshInstance3D" parent="Esqueleto"]
+skeleton = NodePath("..")
+
+[node name="Detalhes" type="MeshInstance3D" parent="Esqueleto"]
+skeleton = NodePath("..")
+cast_shadow = 0

@@ -22,6 +22,12 @@ var _tela: TelaInicial
 func _ready() -> void:
 	Fluxo.registrar_moldura(_cena_atual, _interface, _pausa, _transicao)
 	var principal := get_tree().current_scene == self
+	if principal:
+		# Opções gravadas que dependem da janela (tela cheia); o volume o Som já aplicou e a câmera lê na hora.
+		AplicarOpcoes.aplicar_ao_abrir()
+		# O nome do projeto (e a pasta do save em user://) continua "Ecos de Aetheris (prototipo)" para o save antigo
+		# seguir valendo; a janela mostra o nome do jogo.
+		DisplayServer.window_set_title("Ecos de Aetheris")
 	if Fluxo.em_simulacao() or not (principal or forcar_tela_inicial):
 		Fluxo.iniciar()
 		return

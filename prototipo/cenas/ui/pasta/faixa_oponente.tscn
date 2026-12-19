@@ -5,7 +5,7 @@
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="5_elementos"]
-[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="6_retrato"]
+[ext_resource type="Script" path="res://scripts/personagens/miniatura_rival.gd" id="7_miniatura"]
 
 [node name="FaixaOponente" type="PanelContainer"]
 mouse_filter = 2
@@ -14,37 +14,18 @@ script = ExtResource("1_script")
 [node name="Conteudo" type="HBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
-[node name="Moldura" type="Control" parent="Conteudo"]
+[node name="Rival" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(84, 80)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-
-[node name="Imagem" type="TextureRect" parent="Conteudo/Moldura"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = -3.0
-offset_bottom = -3.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Retrato3D" parent="Conteudo/Moldura" instance=ExtResource("6_retrato")]
-unique_name_in_owner = true
-size = Vector2i(224, 224)
-enquadramento = "rosto"
+script = ExtResource("7_miniatura")
 
 [node name="Quem" type="VBoxContainer" parent="Conteudo"]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -2
@@ -60,28 +41,57 @@ text = "OPONENTE"
 
 [node name="Nome" type="Label" parent="Conteudo/Quem"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 text_overrun_behavior = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 27
 
 [node name="Sep1" type="VSeparator" parent="Conteudo"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Bicho" type="VBoxContainer" parent="Conteudo"]
-custom_minimum_size = Vector2(240, 0)
+[node name="Bicho" type="HBoxContainer" parent="Conteudo"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Moldura" type="Control" parent="Conteudo/Bicho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Imagem" type="TextureRect" parent="Conteudo/Bicho/Moldura"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Textos" type="VBoxContainer" parent="Conteudo/Bicho"]
+custom_minimum_size = Vector2(224, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="NomeMonstro" type="Label" parent="Conteudo/Bicho"]
+[node name="NomeMonstro" type="Label" parent="Conteudo/Bicho/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(224, 0)
 layout_mode = 2
 text_overrun_behavior = 3
 mouse_filter = 2
@@ -89,14 +99,14 @@ theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
 theme_override_fonts/font = ExtResource("4_exob")
 theme_override_font_sizes/font_size = 24
 
-[node name="Elementos" type="Control" parent="Conteudo/Bicho"]
+[node name="Elementos" type="Control" parent="Conteudo/Bicho/Textos"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("5_elementos")
-tamanho_fonte = 21
-raio_icone = 13.0
+tamanho_fonte = 20
+raio_icone = 12.0
 
 [node name="Sep2" type="VSeparator" parent="Conteudo"]
 layout_mode = 2
@@ -142,7 +152,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
 theme_override_fonts/font = ExtResource("4_exob")
 theme_override_font_sizes/font_size = 20
-text = "CENÁRIO: SORTEADO AO ENTRAR NA REDE"
+text = "CENÁRIO SORTEADO"
 text_overrun_behavior = 3
 
 [node name="Candidatos" type="Label" parent="Conteudo/Local"]

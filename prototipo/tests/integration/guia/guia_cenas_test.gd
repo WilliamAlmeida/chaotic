@@ -67,12 +67,12 @@ func test_guia_avanca_na_regiao_de_encontrar_ate_voltar_ao_no() -> void:
 	var p: Vector3 = (r["origem"] as Vector3) + (r["direcao"] as Vector3) * 11.0
 	c.global_position = p - Vector3.UP * (Dados.ajustes(&"scan") as AjustesScan).altura_mira
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Mire (botão direito) e segure o botão esquerdo para MARCAR")
+	assert_str(guia.texto_objetivo()).is_equal("Mire com botão direito e segure botão esquerdo para MARCAR")
 
 	for i in 90:
 		regiao.scan.passo(PASSO, true, true)
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Jogue a pedra (F) para provocar")
+	assert_str(guia.texto_objetivo()).is_equal("Jogue a pedra com F para provocar")
 
 	assert_bool(regiao.provocacao.arremessar_para(c.global_position)).is_true()
 	guia.atualizar()
@@ -112,3 +112,27 @@ func test_guia_no_salao_vai_da_saida_a_pasta_e_ao_desafio() -> void:
 	GuiaObjetivos.pasta_vista_cartas = 1
 	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Desafie o %s" % salao.oponente().nome)
+
+
+func test_guia_no_salao_segue_a_escada_ate_o_jogo_livre() -> void:
+	# Plano de finalização v1 (F1): depois do Novato, o guia aponta o próximo rival; com os seis vencidos, jogo livre.
+	var salao := (load(CENA_SALAO) as PackedScene).instantiate() as Salao
+	_cena = salao
+	add_child(salao)
+	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
+	Jogo.registrar_scan(_carta())
+	GuiaObjetivos.pasta_vista_cartas = 1
+	var ordem := Dados.npcs_em_ordem()
+	Jogo.registrar_vitoria(ordem[0])
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Desafie a %s" % ordem[1].nome)
+	for i in range(1, ordem.size() - 1):
+		Jogo.registrar_vitoria(ordem[i])
+	guia.atualizar()
+	assert_str(guia.texto_objetivo()).is_equal("Desafie %s %s" % [ordem[ordem.size() - 1].artigo,
+		ordem[ordem.size() - 1].nome])
+	Jogo.registrar_vitoria(ordem[ordem.size() - 1])
+	guia.atualizar()
+	assert_str(String(guia.objetivo)).is_equal(String(RegrasGuia.LIVRE))
+	assert_str(guia.texto_objetivo()).is_equal("Jogo livre: espécies 1/%d" % Dados.monstros.size())
+	assert_object(salao.ponto_objetivo()).is_same(salao.get_node(^"Estacoes/Saida"))

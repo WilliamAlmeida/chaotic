@@ -193,7 +193,7 @@ static func _textos(t: Theme, titulo: Font, numero: Font, texto: Font) -> void:
 	t.set_color(&"font_color", &"TituloPainel", OURO)
 	_variacao(t, &"TextoSuave", &"Label")
 	t.set_font(&"font", &"TextoSuave", texto)
-	t.set_font_size(&"font_size", &"TextoSuave", 17)
+	t.set_font_size(&"font_size", &"TextoSuave", 18)
 	t.set_color(&"font_color", &"TextoSuave", TEXTO_SUAVE)
 	_variacao(t, &"Numero", &"Label")
 	t.set_font(&"font", &"Numero", numero)

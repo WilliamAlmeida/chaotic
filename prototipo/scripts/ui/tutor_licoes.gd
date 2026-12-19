@@ -30,7 +30,7 @@ var _mostrando := 0.0
 var _feito := -1.0
 var _pausa := 0.0
 var _painel: PanelContainer
-var _texto: RichTextLabel
+var _texto: TextoComGlifos
 var _mouse := 0.0
 
 
@@ -74,9 +74,9 @@ func notificar(evento: StringName) -> void:
 		_aprender(id)
 
 
-## Texto da lição na tela, sem BBCode ("" se nenhuma).
+## Texto da lição na tela, com o nome das teclas no lugar das tags ("" se nenhuma).
 func texto_atual() -> String:
-	return _texto.get_parsed_text() if atual != null and _painel.visible else ""
+	return _texto.texto() if atual != null and _painel.visible else ""
 
 
 ## Avança o tutor `delta` segundos (o _process chama; os testes também).
@@ -145,7 +145,7 @@ func _aprender(id: StringName) -> void:
 	aprendida.emit(id)
 	if atual != null and atual.id == id:
 		_feito = 0.0
-		_texto.text = "[center][color=#7fe08a]✓[/color]  %s[/center]" % _formatado(atual)
+		_texto.prefixo = "✓"
 		_painel.modulate.a = 1.0
 
 
@@ -154,6 +154,7 @@ func _mostrar(l: LicaoDados) -> void:
 	_mostrando = 0.0
 	_painel.visible = true
 	_painel.modulate.a = 0.0
+	_texto.prefixo = ""
 	_atualizar_texto()
 
 
@@ -164,15 +165,9 @@ func _esconder() -> void:
 	_painel.visible = false
 
 
+## A tecla aparece como a tag do botão no meio da frase (TextoComGlifos; auditoria de interface de 2026-12-19).
 func _atualizar_texto() -> void:
-	var t := "[center]%s[/center]" % _formatado(atual)
-	if _texto.text != t:
-		_texto.text = t
-
-
-func _formatado(l: LicaoDados) -> String:
-	return NomesBotoes.formatar(l.texto, Entrada.dispositivo,
-			"[color=#ffe3a0][b]%s[/b][/color]")
+	_texto.molde = atual.texto
 
 
 func _montar() -> void:
@@ -193,13 +188,6 @@ func _montar() -> void:
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_painel.visible = false
 	add_child(_painel)
-	_texto = RichTextLabel.new()
-	_texto.bbcode_enabled = true
-	_texto.fit_content = true
-	_texto.scroll_active = false
-	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_texto.add_theme_font_size_override(&"normal_font_size", 22)
-	_texto.add_theme_font_size_override(&"bold_font_size", 22)
-	_texto.add_theme_color_override(&"default_color", Tema.TEXTO)
+	_texto = TextoComGlifos.criar(22, Tema.fonte("texto"), Tema.TEXTO, 0, true)
+	_texto.cor_prefixo = Color("#7fe08a")
 	_painel.add_child(_texto)

@@ -1,13 +1,13 @@
 class_name FaixaOponente
 extends PanelContainer
-## Faixa do oponente no topo da Pré-luta (cena faixa_oponente.tscn): retrato do monstro dele, nome do
-## duelista, o formato da luta e os dois Locais candidatos ao sorteio. O equipamento dele segue oculto.
+## Faixa do oponente no topo da Pré-luta (cena faixa_oponente.tscn): o retrato do rival (MiniaturaRival; plano de
+## finalização v1, G1) e o nome dele, a criatura (retrato já gerado, sem 3D) com os elementos, o formato da luta e os
+## dois Locais candidatos ao sorteio. O equipamento dele segue oculto.
 
 var _monstro: MonstroDados
 
 
 func _ready() -> void:
-	%Imagem.texture = %Retrato3D.get_texture()
 	%Moldura.draw.connect(_desenhar_moldura)
 	add_theme_stylebox_override(&"panel", EstiloPasta.painel(Color(0.16, 0.07, 0.06, 0.88), Color(Tema.OURO, 0.7), 2, 14, 16, 8))
 
@@ -17,8 +17,9 @@ func _ready() -> void:
 func mostrar(npc: NpcDados, monstro: MonstroDados, candidatos: Array[LocalDados], rounds_para_vencer: int) -> void:
 	_monstro = monstro
 	%Nome.text = npc.nome if npc != null and npc.nome != "" else "Oponente"
+	(%Rival as MiniaturaRival).definir(npc, MiniaturaRival.Estado.DISPONIVEL)
+	%Imagem.texture = RetratoDuelista.criatura(monstro)
 	if monstro != null:
-		%Retrato3D.definir(monstro)
 		%NomeMonstro.text = monstro.nome
 		%Elementos.definir(monstro.elementos)
 	else:
@@ -32,6 +33,11 @@ func mostrar(npc: NpcDados, monstro: MonstroDados, candidatos: Array[LocalDados]
 	else:
 		%Candidatos.text = "%s (seu)  ou  %s (dele)" % [seu, dele]
 	%Moldura.queue_redraw()
+
+
+## Retrato do rival (testes).
+func retrato() -> MiniaturaRival:
+	return %Rival as MiniaturaRival
 
 
 ## Texto dos Locais candidatos (testes e capturas).

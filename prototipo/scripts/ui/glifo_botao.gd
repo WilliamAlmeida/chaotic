@@ -46,7 +46,8 @@ static func criar(p_acao: StringName, p_altura := 30.0) -> GlifoBotao:
 
 
 ## Padrão das tags nos botões (playtest de 2026-12-19), o mesmo em todas as telas:
-## - a tag fica dentro do botão, colada à esquerda do texto; o texto fica sempre centralizado;
+## - a tag fica dentro do botão, colada à esquerda do texto; o texto fica sempre centralizado; o ícone permanente do
+##   botão (Icone.no_botao) fica numa coluna fixa na borda esquerda, e a tag nunca passa por cima dele;
 ## - o botão ganha só a largura mínima para a tag caber ao lado do texto: nada de margem reservada, então uma tag
 ##   que some (ação sem tecla no teclado) não deixa buraco, e nada se desloca ao trocar de dispositivo ou de foco;
 ## - por ser filha do botão, a tag é desenhada com ele (uma janela aberta por cima não a esconde).
@@ -108,12 +109,22 @@ static func posicionar_no_texto(botao: Button, glifo: Control) -> void:
 	var caixa := botao.get_theme_stylebox(&"normal")
 	var ml := maxf(caixa.content_margin_left, 0.0) if caixa != null else 0.0
 	var mr := maxf(caixa.content_margin_right, 0.0) if caixa != null else 0.0
-	var w := glifo.get_combined_minimum_size().x
+	# A tag não está num contêiner: quando o nome encolhe (de "Esc" para "B" ao trocar de dispositivo), o tamanho
+	# antigo ficaria, e o desenho, centrado nele, sairia do lugar. O tamanho acompanha o mínimo.
+	var minimo_glifo := glifo.get_combined_minimum_size()
+	if not glifo.size.is_equal_approx(minimo_glifo):
+		glifo.size = minimo_glifo
+	var w := minimo_glifo.x
+	# Com ícone permanente no botão (Icone.no_botao), a coluna dele fica à esquerda e a tag nunca invade: a largura
+	# mínima conta a coluna do ícone dos dois lados (o texto segue centralizado) e a tag para depois dela.
+	var reserva := Icone.reserva(botao)
 	var minimo := ceilf(texto + 2.0 * (w + GAP_TEXTO) + ml + mr)
+	if reserva > 0.0:
+		minimo = maxf(minimo, ceilf(texto + 2.0 * (reserva + w + GAP_TEXTO)))
 	if botao.custom_minimum_size.x < minimo:
 		botao.custom_minimum_size.x = minimo
 	var x_texto := ml + maxf(0.0, (botao.size.x - ml - mr - texto) * 0.5)
-	var pos := Vector2(maxf(ml * 0.5, x_texto - GAP_TEXTO - w), (botao.size.y - glifo.get_combined_minimum_size().y) * 0.5)
+	var pos := Vector2(maxf(maxf(ml * 0.5, reserva), x_texto - GAP_TEXTO - w), (botao.size.y - minimo_glifo.y) * 0.5)
 	if not glifo.position.is_equal_approx(pos):
 		glifo.position = pos
 

@@ -17,7 +17,10 @@ const CAMINHO_PADRAO := "user://salvamento.json"
 const FORMATO := "ecos-de-aetheris/salvamento"
 ## Versão atual do formato. Suba quando uma mudança no EstadoJogo não for coberta pela tolerância do codec
 ## (campo renomeado, unidade trocada) e registre a migração em `migracoes`.
-const VERSAO := 1
+## v2 (plano de finalização v1, F1): o estado ganhou `final_visto` e `tempo_jogo`. A tolerância do codec já carregaria
+## um save v1, mas a versão sobe para um jogo mais antigo recusar o save v2 ("versão mais nova") em vez de descartar
+## esses campos em silêncio e regravar o save sem eles (o final voltaria a aparecer e o tempo zeraria).
+const VERSAO := 2
 
 ## Arquivo do slot.
 var caminho: String
@@ -41,6 +44,19 @@ var avisos: Array[String] = []
 
 func _init(p_caminho: String = CAMINHO_PADRAO) -> void:
 	caminho = p_caminho
+	migracoes[1] = migrar_1_para_2
+
+
+## v1 -> v2: grava no estado os campos novos com o valor de quem nunca viu o final nem contou o tempo. Campos que o
+## arquivo já traz (save editado à mão) ficam como estão.
+static func migrar_1_para_2(dados: Dictionary) -> Dictionary:
+	var estado: Variant = dados.get("estado")
+	if estado is Dictionary:
+		if not (estado as Dictionary).has("final_visto"):
+			estado["final_visto"] = false
+		if not (estado as Dictionary).has("tempo_jogo"):
+			estado["tempo_jogo"] = 0.0
+	return dados
 
 
 ## Existe um arquivo no slot (válido ou não).

@@ -1,7 +1,7 @@
 class_name TelaInicial
 extends Control
 ## Tela inicial (salvar-e-carregar.md, "Tela inicial"): Continuar (só com save legível), Novo jogo (pede
-## confirmação se já existe save) e Sair. Só apresentação: emite pedidos e a raiz (main.gd) decide.
+## confirmação se já existe save), Opções (painel PainelOpcoes, o mesmo da Pausa) e Sair. Só apresentação: emite pedidos e a raiz (main.gd) decide.
 ## Visual pelo guia de interface (design/ux/guia-de-interface.md): arena do jogo ao fundo (FundoTitulo), título e
 ## botões à esquerda sobre um véu escuro (Continuar dourado, com uma luz passando), a tag do
 ## A/B dentro de cada botão (sem barra de dicas no canto) e a confirmação como janela de ouro.
@@ -14,10 +14,13 @@ signal sair_pedido
 
 @onready var _continuar: Button = %Continuar
 @onready var _novo_jogo: Button = %NovoJogo
+@onready var _opcoes_botao: Button = %Opcoes
+@onready var _opcoes: PainelOpcoes = %PainelOpcoes
 @onready var _sair: Button = %Sair
 @onready var _info_save: Label = %InfoSave
 @onready var _aviso: Label = %Aviso
 @onready var _moldura: Control = %Moldura
+@onready var _coluna: Control = %Coluna
 @onready var _confirmacao: Control = %Confirmacao
 @onready var _confirmar: Button = %Confirmar
 @onready var _voltar: Button = %Voltar
@@ -25,6 +28,12 @@ signal sair_pedido
 ## Tempo (ms) em que o A/Enter fica sem efeito logo depois de abrir a confirmação: o foco abre no "Começar jogo
 ## novo", e um A apertado duas vezes sem querer (o do "Novo jogo" e mais um) não pode apagar o progresso.
 const CARENCIA_CONFIRMAR_MS := 400
+
+## Ícone permanente de cada botão (regra de posição em Icone): mesmo ícone, mesma função em todas as telas.
+const ICONES_BOTOES := {
+	&"Continuar": &"continuar", &"NovoJogo": &"novo_jogo", &"Opcoes": &"opcoes", &"Sair": &"sair",
+	&"Confirmar": &"novo_jogo", &"Voltar": &"voltar",
+}
 
 var _tem_save := false
 var _aberta_em := -100000
@@ -35,17 +44,42 @@ func _ready() -> void:
 	_continuar.pressed.connect(continuar_pedido.emit)
 	_novo_jogo.pressed.connect(_ao_novo_jogo)
 	_sair.pressed.connect(sair_pedido.emit)
+	_opcoes_botao.pressed.connect(abrir_opcoes)
+	_opcoes.fechado.connect(_fechar_opcoes)
 	_confirmar.pressed.connect(novo_jogo_pedido.emit)
 	_voltar.pressed.connect(_fechar_confirmacao)
 	# Tags (padrão do GlifoBotao): B fixo no Voltar da confirmação; o A aparece no botão com o foco. Cada botão
 	# mostra a própria tag, então a tela não tem barra de dicas no canto.
 	GlifoBotao.no_botao(_voltar, &"voltar")
-	for b: Button in [_continuar, _novo_jogo, _sair, _confirmar, _voltar]:
+	for b: Button in [_continuar, _novo_jogo, _opcoes_botao, _sair, _confirmar, _voltar]:
+		Icone.no_botao(b, ICONES_BOTOES[b.name])
 		GlifoBotao.no_foco(b)
+	# Versão do jogo (project.godot, application/config/version), só os dois primeiros números.
+	var versao := str(ProjectSettings.get_setting("application/config/version", "1.0")).split(".")
+	($Coluna/Versao as Label).text = "VERSÃO %s" % ".".join(versao.slice(0, 2))
 	_confirmacao.visible = false
 	# Luz passando no Continuar: o shader precisa do tamanho do botão.
 	var brilho := _continuar.material as ShaderMaterial
 	_continuar.resized.connect(func() -> void: brilho.set_shader_parameter(&"tamanho", _continuar.size))
+
+
+## Abre o painel Opções por cima do menu (B ou Voltar fecham e devolvem o foco ao botão Opções).
+func abrir_opcoes() -> PainelOpcoes:
+	if _opcoes.aberto():
+		return _opcoes
+	_coluna.visible = false # título e menu saem de baixo: o painel ocupa a tela sozinho
+	_opcoes.abrir()
+	return _opcoes
+
+
+## O painel Opções (aberto ou não; testes).
+func painel_opcoes() -> PainelOpcoes:
+	return _opcoes
+
+
+func _fechar_opcoes() -> void:
+	_coluna.visible = true
+	_opcoes_botao.grab_focus()
 
 
 ## Item do menu com o foco (para teste).
@@ -117,7 +151,9 @@ func _fechar_confirmacao() -> void:
 ## Foco no botão certo do momento: Começar jogo novo na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
 ## (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
-	if _confirmacao.visible:
+	if _opcoes.aberto():
+		_opcoes.foco_inicial()
+	elif _confirmacao.visible:
 		_confirmar.grab_focus()
 	elif _continuar.visible:
 		_continuar.grab_focus()

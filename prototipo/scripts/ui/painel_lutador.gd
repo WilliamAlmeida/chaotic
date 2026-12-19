@@ -173,8 +173,8 @@ func _draw() -> void:
 		linha = (lutador.equipamento.nome + ("   " + linha if linha != "" else ""))
 	if linha != "":
 		var pos_linha := Vector2(_x(fim) if espelhado else _x(inicio), 132.0)
-		Tema.texto(self, Tema.fonte("texto_negrito"), pos_linha, linha, 16,
-				Color("#ffd166") if not estados.is_empty() else Color(Tema.TEXTO_SUAVE, 0.8), fim - inicio, alinhamento, 3)
+		Tema.texto(self, Tema.fonte("texto_negrito"), pos_linha, linha, 18,
+				Color("#ffd166") if not estados.is_empty() else Tema.TEXTO, fim - inicio, alinhamento, 5)
 
 
 func _crescer(pts: PackedVector2Array, c: Vector2, d: float) -> PackedVector2Array:

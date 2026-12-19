@@ -15,6 +15,9 @@ var locais: Dictionary[String, LocalDados] = {}
 var npcs: Dictionary[String, NpcDados] = {}
 var regioes: Dictionary[String, BiomaDados] = {}
 var _ajustes: Dictionary[String, Resource] = {}
+## Cache de `npcs_em_ordem` e a assinatura dos NPCs com que foi montado (-1 = ainda não montado).
+var _npcs_ordenados: Array[NpcDados] = []
+var _npcs_assinatura := -1
 
 
 func _ready() -> void:
@@ -66,11 +69,25 @@ func ajustes(tipo: StringName) -> Resource:
 	return _ajustes.get(String(tipo)) as Resource
 
 
-## NPCs do catálogo ordenados pela posição na escada.
+## NPCs do catálogo ordenados pela posição na escada. A lista fica em cache (a escada é consultada a cada quadro
+## pelo guia de objetivos) e só é refeita quando os NPCs do catálogo (quantidade, ordem ou `posicao_escada`)
+## mudam. SOMENTE LEITURA, como os demais Resources daqui: quem precisar alterar a lista faz `duplicate()`.
 func npcs_em_ordem() -> Array[NpcDados]:
-	var lista: Array[NpcDados] = catalogo.npcs.duplicate()
-	lista.sort_custom(func(a: NpcDados, b: NpcDados) -> bool: return a.posicao_escada < b.posicao_escada)
-	return lista
+	var assinatura: int = _assinatura_npcs()
+	if assinatura != _npcs_assinatura:
+		_npcs_ordenados = catalogo.npcs.duplicate()
+		_npcs_ordenados.sort_custom(func(a: NpcDados, b: NpcDados) -> bool: return a.posicao_escada < b.posicao_escada)
+		_npcs_assinatura = assinatura
+	return _npcs_ordenados
+
+
+## Resumo barato dos NPCs do catálogo (quantos, quais e em que degrau) para invalidar o cache de `npcs_em_ordem`.
+func _assinatura_npcs() -> int:
+	var h: int = catalogo.npcs.size()
+	for n: NpcDados in catalogo.npcs:
+		h = h * 1000003 + n.get_instance_id()
+		h = h * 1000003 + n.posicao_escada
+	return h
 
 
 ## Sugere um deck que combine com os elementos do monstro, respeitando o orçamento.

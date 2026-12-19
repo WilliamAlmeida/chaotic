@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://dados/canticos/mare_ascendente.tres" id="6_ct"]
 [ext_resource type="Resource" path="res://dados/npcs/perfis/perfil_mestre.tres" id="7_pf"]
 [ext_resource type="Resource" path="res://dados/poderes/mergulho_abissal.tres" id="8_a"]
-[ext_resource type="Resource" path="res://dados/poderes/circulo_nacar.tres" id="9_b"]
+[ext_resource type="Resource" path="res://dados/poderes/frente_arenosa.tres" id="9_b"]
 [ext_resource type="Resource" path="res://dados/poderes/onda_reversa.tres" id="10_c"]
 [ext_resource type="Resource" path="res://dados/poderes/ariete_espuma.tres" id="11_d"]
 [ext_resource type="Resource" path="res://dados/poderes/feixe_refratado.tres" id="12_e"]
@@ -24,7 +24,7 @@ agilidade = 84
 forca = 56
 mente = 64
 animo = 70
-energia = 235
+energia = 230
 tracos = Array[StringName]([&"noite", &"chuva"])
 nova = false
 
@@ -33,8 +33,8 @@ script = ExtResource("1_np")
 nome = "Mestre das Marés"
 aparencia = "Casaco longo cor de nácar, olhos sempre no chão do oponente; ninguém lembra a última derrota dele."
 nivel = "mestre"
-estilo = "Ardiloso: lê cada aviso, contra-ataca na hora e empurra você para a água."
-posicao_escada = 3
+estilo = "Ardiloso: lê cada aviso, contra-ataca na hora e empurra você para a água. Lute longe da água e não desperdice golpes."
+posicao_escada = 5
 monstro = SubResource("Resource_scan")
 equipamento = ExtResource("4_eq")
 deck = Array[ExtResource("3_pd")]([ExtResource("8_a"), ExtResource("9_b"), ExtResource("10_c"), ExtResource("11_d"), ExtResource("12_e"), ExtResource("13_f"), ExtResource("14_g"), ExtResource("15_h")])
@@ -42,7 +42,7 @@ local = ExtResource("5_lc")
 cantico = ExtResource("6_ct")
 fala_apresentacao = "A maré sobe na hora certa. Mostre que você também sabe esperar."
 fala_vitoria = "A água sempre volta. Você também vai voltar."
-fala_derrota = "Hoje a maré foi sua. A Rede inteira vai saber o seu nome."
+fala_derrota = "Hoje a maré foi sua. Só a Campeã da Rede está acima de você agora."
 assinaturas_max = 2
 taxa_erro = 0.0
 pensar_min = 0.4

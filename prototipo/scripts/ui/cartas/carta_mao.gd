@@ -8,8 +8,8 @@ extends Control
 
 const BASE := Vector2(150, 232)
 ## Tamanhos de fonte na base 1920x1080.
+## O nome nunca fica abaixo disso: o que não cabe numa linha quebra em duas.
 const FONTE_NOME := 18
-const FONTE_MINIMA := 14
 const FONTE_DANO := 30
 const FONTE_CHIP := 15
 const FONTE_RECARGA := 20
@@ -47,7 +47,21 @@ var _usada := 0.0
 var _subida := 0.0
 ## 0 = cor normal, 1 = tons de cinza (shader cinza.gdshader).
 var _cinza := 0.0
-var _desenhado: Array = []
+## Último desenho: só redesenha quando algo visível muda (ver `atualizar`).
+var _vista_poder: PoderDados
+var _vista_estado := -1
+var _vista_restante := -1.0
+var _vista_progresso := -1.0
+var _vista_motivo := ""
+var _vista_tecla := ""
+var _vista_condicao := -2
+var _vista_dano := -1
+## Dano mostrado em cache e a chave com que foi calculado.
+var _dano_poder: PoderDados
+var _dano_dono: Lutador
+var _dano_hash_elementos := 0
+var _dano_local: LocalDados
+var _dano_valor := 0
 var _glifo: GlifoBotao
 
 
@@ -67,11 +81,38 @@ func atualizar(p: PoderDados, novo_estado: int, p_restante := 0.0, p_progresso :
 	restante = p_restante
 	progresso = p_progresso
 	motivo_bloqueio = motivo
-	var chave := [p, novo_estado, snappedf(p_restante, 0.1), snappedf(p_progresso, 0.01), motivo, tecla,
-		LeituraCarta.condicao_ativa(p, dono, alvo, cantico), LeituraCarta.dano_total(p, _elementos(), _local())]
-	if chave != _desenhado:
-		_desenhado = chave
+	# Compara campo a campo (sem montar um Array por carta por quadro). O dano mostrado só é recalculado quando muda
+	# a carta, o dono, os elementos dele ou o Local; a condição (que depende do estado da luta) é lida todo quadro.
+	var restante_arredondado := snappedf(p_restante, 0.1)
+	var progresso_arredondado := snappedf(p_progresso, 0.01)
+	var condicao_agora := LeituraCarta.condicao_ativa(p, dono, alvo, cantico)
+	var dano_agora := _dano_em_cache(p)
+	if p != _vista_poder or novo_estado != _vista_estado or restante_arredondado != _vista_restante \
+			or progresso_arredondado != _vista_progresso or motivo != _vista_motivo or tecla != _vista_tecla \
+			or condicao_agora != _vista_condicao or dano_agora != _vista_dano:
+		_vista_poder = p
+		_vista_estado = novo_estado
+		_vista_restante = restante_arredondado
+		_vista_progresso = progresso_arredondado
+		_vista_motivo = motivo
+		_vista_tecla = tecla
+		_vista_condicao = condicao_agora
+		_vista_dano = dano_agora
 		queue_redraw()
+
+
+## Dano mostrado de `p`, em cache enquanto a carta, o dono, os elementos e o Local não mudam.
+func _dano_em_cache(p: PoderDados) -> int:
+	var elementos := _elementos()
+	var hash_elementos: int = elementos.hash()
+	var local := _local()
+	if p != _dano_poder or dono != _dano_dono or hash_elementos != _dano_hash_elementos or local != _dano_local:
+		_dano_poder = p
+		_dano_dono = dono
+		_dano_hash_elementos = hash_elementos
+		_dano_local = local
+		_dano_valor = LeituraCarta.dano_total(p, elementos, local)
+	return _dano_valor
 
 
 ## A carta chegou à mão: salta e acende um contorno dourado que some.
@@ -185,9 +226,12 @@ func _desenhar_carta() -> void:
 	# Nome na placa de baixo (os chips de efeito ficam fora da carta da luta: só poluíam).
 	var nome := poder.nome if poder != null else "Embaralhando"
 	var fn := Tema.fonte("texto_negrito")
-	var tn := DesenhoPoder.ajustar(nome, fn, BASE.x - 20, FONTE_NOME, FONTE_MINIMA)
-	Tema.texto(self, fn, Vector2(10, BASE.y * 0.865), nome, tn, clara.lightened(0.5) if not recarregando else Tema.TEXTO_SUAVE,
-			BASE.x - 20, HORIZONTAL_ALIGNMENT_CENTER, 4)
+	var cor_nome: Color = clara.lightened(0.5) if not recarregando else Tema.TEXTO_SUAVE
+	var linhas := linhas_do_nome(nome, fn, BASE.x - 16.0)
+	var y0 := BASE.y * 0.865 if linhas.size() == 1 else BASE.y * 0.805
+	for k: int in linhas.size():
+		Tema.texto(self, fn, Vector2(8, y0 + 21.0 * k), linhas[k], FONTE_NOME, cor_nome, BASE.x - 16.0,
+				HORIZONTAL_ALIGNMENT_CENTER, 4)
 	if bloqueada:
 		draw_rect(arte, Color(0.04, 0.05, 0.08, 0.6))
 		Tema.texto(self, Tema.fonte("titulo"), Vector2(0, arte.get_center().y + 8), motivo_bloqueio if motivo_bloqueio != "" else "BLOQUEADA",
@@ -210,3 +254,23 @@ func _sobreposicao_recarga(arte: Rect2) -> void:
 	var texto := LeituraCarta.segundos(restante)
 	Tema.texto(self, f, Vector2(arte.position.x, arte.get_center().y + 14), texto, FONTE_SEGUNDOS, DesenhoPoder.COR_RECARGA,
 			arte.size.x, HORIZONTAL_ALIGNMENT_CENTER, 6)
+
+
+## Nome em 1 ou 2 linhas (tamanho FONTE_NOME fixo): uma linha se cabe; senão quebra entre palavras no ponto que
+## deixa a linha mais larga menor. Palavra que ainda não cabe termina em "…" (Tema.texto).
+static func linhas_do_nome(nome: String, f: Font, largura: float) -> Array[String]:
+	var um: Array[String] = [nome]
+	if f.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE_NOME).x <= largura:
+		return um
+	var palavras := nome.split(" ", false)
+	var melhor: Array[String] = um
+	var pior := INF
+	for k: int in range(1, palavras.size()):
+		var l1 := " ".join(palavras.slice(0, k))
+		var l2 := " ".join(palavras.slice(k))
+		var w := maxf(f.get_string_size(l1, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE_NOME).x,
+				f.get_string_size(l2, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE_NOME).x)
+		if w < pior:
+			pior = w
+			melhor = [l1, l2]
+	return melhor

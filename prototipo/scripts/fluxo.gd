@@ -400,8 +400,6 @@ func _transitar(tipo: StringName, caminho: String, contexto: Dictionary) -> void
 func _preparar_batalha(batalha: Batalha, partida: ConfigPartida) -> void:
 	batalha.config = partida
 	batalha.terminou.connect(_on_batalha_terminou.bind(partida))
-	batalha.pediu_revanche.connect(revanche)
-	batalha.pediu_menu.connect(ir_para_salao)
 
 
 func _aplicar_contexto_e_relogio(tipo: StringName) -> void:

@@ -7,9 +7,6 @@ extends CanvasLayer
 ## deck com a próxima carta; banners em faixa de vidro; Vida baixa acende a vinheta vermelha. Painel e ritmo do Cântico
 ## (Vertical Slice), combo e resultado. Base de 1920x1080. Os ornamentos vetoriais são Controls desenhados aqui.
 
-signal revanche
-signal menu
-
 const LETRAS_CANTICO := {"mover_frente": "W", "mover_esq": "A", "mover_tras": "S", "mover_dir": "D"}
 ## Rótulo das assinaturas e da esquiva por dispositivo (ADR-0006: os ícones seguem Entrada.dispositivo_mudou).
 const TECLAS_ASSINATURA := {&"teclado_mouse": ["E", "F"], &"controle": ["LT", "L3"]}
@@ -22,8 +19,6 @@ const TECLA_EQUIPAMENTO := {&"teclado_mouse": "G", &"controle": "RT"}
 const BASE_EQUIPAMENTO := Vector2(300, 64)
 ## Quanto tempo o nome do golpe usado fica na tela (s).
 const DURACAO_GOLPE_USADO := 1.1
-## Quanto tempo as dicas de controle ficam na tela no começo do 1º round (s); depois só com F1.
-const DURACAO_DICAS_INICIO := 8.0
 
 var jogador: Lutador
 var inimigo: Lutador
@@ -42,8 +37,6 @@ var _desenhado: Dictionary = {}
 var _golpe_t := 0.0
 ## Carta de cada espaço no quadro anterior (detecta a carta que chegou e a que foi usada).
 var _carta_anterior: Array[PoderDados] = [null, null, null]
-## As dicas do começo da luta já foram mostradas.
-var _dicas_mostradas := false
 ## Placar desenhado no relógio: vitórias de cada lado, rodada atual e rodadas para vencer.
 var _placar := [0, 0, 1, 2]
 ## Ações do Input Map das cartas e das inatas (glifos).
@@ -54,10 +47,6 @@ var _glifo_esquiva: GlifoBotao
 
 @onready var _cartas: Array[CartaMao] = [%Carta1, %Carta2, %Carta3]
 @onready var _banner: Label = %Banner
-@onready var _ajuda: Label = %Ajuda
-@onready var _resultado: Control = %Resultado
-@onready var _resultado_titulo: Label = %TituloResultado
-@onready var _resultado_sub: Label = %SubtituloResultado
 @onready var _golpe_usado: Label = %GolpeUsado
 @onready var _assinaturas: Array[ChipAssinatura] = [%Assinatura1, %Assinatura2]
 
@@ -94,15 +83,7 @@ func _ready() -> void:
 	Entrada.dispositivo_mudou.connect(_on_dispositivo_mudou)
 	_aplicar_teclas()
 	_golpe_usado.modulate.a = 0.0
-	%Revanche.pressed.connect(revanche.emit)
-	%Menu.pressed.connect(menu.emit)
 	_banner.modulate.a = 0.0
-	_ajuda.visible = false
-	# Sem dicas de controle na tela da luta: o guia aparece uma vez na primeira luta e fica na Pausa.
-	(%DicasControle as Control).visible = false
-	(%DicasControle as Control).set_process_input(false)
-	($Raiz/DicaControles as Control).visible = false
-	_resultado.visible = false
 
 
 func configurar(j: Lutador, i: Lutador, loc: LocalDados) -> void:
@@ -145,14 +126,6 @@ func atualizar_placar(vitorias_a: int, vitorias_b: int, numero_round: int, para_
 func _bolinhas(vitorias: int, total: int) -> String:
 	var v := clampi(vitorias, 0, total)
 	return "●".repeat(v) + "○".repeat(total - v)
-
-
-func mostrar_resultado(vitoria: bool, detalhes: Dictionary) -> void:
-	_resultado_titulo.text = "VITÓRIA!" if vitoria else "DERROTA"
-	_resultado_titulo.add_theme_color_override("font_color", Tema.OURO_CLARO if vitoria else Color("#ff6b5a"))
-	var motivo := "Tempo esgotado: vence quem tiver mais Vida (%)." if detalhes.get("motivo") == "tempo" else ""
-	_resultado_sub.text = "%s\nDuração: %ds\n\n[R] Lutar de novo    [M] Voltar ao loadout" % [motivo, int(detalhes.get("tempo", 0))]
-	_resultado.visible = true
 
 
 # ---------------------------------------------------------------------

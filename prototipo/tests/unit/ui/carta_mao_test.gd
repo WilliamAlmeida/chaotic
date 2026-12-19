@@ -172,3 +172,18 @@ func test_carta_que_volta_e_desconhecida_com_o_monte_vazio() -> void:
 	mao.slots = [null, _poder("X"), _poder("Y")]
 	mao.recarga = [RECARGA_CURTA, 0.0, 0.0]
 	assert_object(LeituraCarta.cartas_que_voltam(mao)[0]).is_null()
+
+
+func test_nome_longo_quebra_em_duas_linhas_sem_reduzir_a_fonte() -> void:
+	var f := Tema.fonte("texto_negrito")
+	var largura := CartaMao.BASE.x - 16.0
+	var linhas := CartaMao.linhas_do_nome("Investida da Fornalha", f, largura)
+	assert_int(linhas.size()).is_equal(2)
+	for l: String in linhas:
+		assert_float(f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, CartaMao.FONTE_NOME).x).is_less_equal(largura)
+	assert_int(CartaMao.FONTE_NOME).is_greater_equal(18)
+
+
+func test_nome_curto_fica_numa_linha() -> void:
+	var linhas := CartaMao.linhas_do_nome("Brasa", Tema.fonte("texto_negrito"), CartaMao.BASE.x - 16.0)
+	assert_int(linhas.size()).is_equal(1)

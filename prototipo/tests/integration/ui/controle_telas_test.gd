@@ -64,6 +64,10 @@ func test_tela_inicial_d_pad_anda_entre_os_botoes() -> void:
 	var continuar: Control = tela.get_node("%Continuar")
 	assert_object(_foco()).is_same(continuar)
 	assert_object(continuar.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%NovoJogo"))
+	# Opções entra entre Novo jogo e Sair.
+	var novo: Control = tela.get_node("%NovoJogo")
+	assert_object(novo.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%Opcoes"))
+	assert_object((tela.get_node("%Opcoes") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.get_node("%Sair"))
 
 
 # --- Menu da pausa ------------------------------------------------------------------------------------------
@@ -77,12 +81,15 @@ func test_menu_pausa_b_retoma_o_jogo() -> void:
 	menu._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(pedidos).has_size(1)
 	await _layout()
-	# Para baixo, o Continuar leva ao Guia de controles e ele a Voltar ao Salão; à direita ficam os volumes
-	# (esquerda/direita mexem no slider).
-	var abaixo: Control = (menu.get_node("%Continuar") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)
-	assert_object(abaixo).is_same(menu.get_node("%Guia"))
-	assert_object(abaixo.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(menu.get_node("%VoltarSalao"))
-	assert_object(abaixo.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(menu.slider_volume(Som.BUS_MUSICA))
+	# Para baixo, o Continuar leva a Opções, Opções ao Bestiário (na Região e no Salão), ele ao Guia de controles e
+	# o Guia a Voltar ao Salão (o ajuste de som, câmera, tela e efeitos fica no painel Opções).
+	var opcoes: Control = (menu.get_node("%Continuar") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(opcoes).is_same(menu.get_node("%Opcoes"))
+	var bestiario: Control = opcoes.find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(bestiario).is_same(menu.get_node("%Bestiario"))
+	var guia: Control = bestiario.find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(guia).is_same(menu.get_node("%Guia"))
+	assert_object(guia.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(menu.get_node("%VoltarSalao"))
 
 
 func test_menu_pausa_b_pelo_viewport_e_janela_por_cima_trata_antes() -> void:

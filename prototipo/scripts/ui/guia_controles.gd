@@ -8,31 +8,31 @@ extends Control
 ## Emitido ao fechar.
 signal fechado
 
-## Linhas [teclas, ação] por cena, na ordem de importância para quem chega. As teclas são marcadores {acao} do
+## Linhas [teclas, ação, ícone] por cena, na ordem de importância para quem chega. As teclas são marcadores {acao} do
 ## Input Map (NomesBotoes): trocar um botão no project.godot troca o guia sozinho.
 const LINHAS := {
 	&"salao": [
-		["{mover}", "Mover"], ["{camera}", "Girar a câmera"], ["{expl_correr}", "Liga e desliga a corrida"],
-		["{expl_pular}", "Pular"], ["{expl_agachar}", "Agachar e levantar"],
-		["{expl_interagir}", "Interagir"],
-		["{pausa}", "Pausa (o guia de controles fica lá)"],
+		["{mover}", "Mover", &"mover"], ["{camera}", "Girar a câmera", &"olho"], ["{expl_correr}", "Liga e desliga a corrida", &"correr"],
+		["{expl_pular}", "Pular", &"pular"], ["{expl_agachar}", "Agachar e levantar", &"agachar"],
+		["{expl_interagir}", "Interagir", &"interagir"],
+		["{pausa}", "Pausa (o guia de controles fica lá)", &"pausa"],
 	],
 	&"regiao": [
-		["{mover}", "Mover"], ["{camera}", "Girar a câmera"], ["{expl_correr}", "Liga e desliga a corrida"],
-		["{expl_pular}", "Pular"], ["{expl_agachar}", "Agachar (no capim alto, você fica escondido)"],
-		["{expl_mirar}", "Mirar o scanner"], ["+ {expl_escanear}", "Escanear a criatura até MARCADA"],
-		["{expl_provocar} (segure e solte)", "Jogar a pedra para provocar; {expl_interagir} cancela"],
-		["{expl_eco}", "Usar o eco (segure: escolher entre todos)"],
-		["{expl_eco_trocar}", "Trocar de eco (segure: escolher entre todos)"],
-		["{expl_interagir}", "Interagir"], ["{pausa}", "Pausa (o guia de controles fica lá)"],
+		["{mover}", "Mover", &"mover"], ["{camera}", "Girar a câmera", &"olho"], ["{expl_correr}", "Liga e desliga a corrida", &"correr"],
+		["{expl_pular}", "Pular", &"pular"], ["{expl_agachar}", "Agachar (no capim alto, você fica escondido)", &"agachar"],
+		["{expl_mirar}", "Mirar o scanner", &"mira"], ["+ {expl_escanear}", "Escanear a criatura até MARCADA", &"escanear"],
+		["{expl_provocar} (segure e solte)", "Jogar a pedra para provocar; {expl_interagir} cancela", &"pedra"],
+		["{expl_eco}", "Usar o eco (segure: escolher entre todos)", &"eco"],
+		["{expl_eco_trocar}", "Trocar de eco (segure: escolher entre todos)", &"trocar"],
+		["{expl_interagir}", "Interagir", &"interagir"], ["{pausa}", "Pausa (o guia de controles fica lá)", &"pausa"],
 	],
 	&"luta": [
-		["{mover}", "Mover"], ["{rede_basico}", "Ataque básico"],
-		["{rede_carta_1} {rede_carta_2} {rede_carta_3}", "Cartas da mão"],
-		["{rede_assinatura_1}  /  {rede_assinatura_2}", "Habilidades do monstro"], ["{rede_cantico}", "Cântico"],
-		["{rede_usar_equipamento}", "Usar o equipamento"], ["{rede_esquivar}", "Esquivar"],
-		["{rede_pular}", "Pular"], ["{travar_camera}", "Travar a câmera no oponente"],
-		["{pausa}", "Pausa"],
+		["{mover}", "Mover", &"mover"], ["{rede_basico}", "Ataque básico", &"ataque"],
+		["{rede_carta_1} {rede_carta_2} {rede_carta_3}", "Cartas da mão", &"cartas"],
+		["{rede_assinatura_1}  /  {rede_assinatura_2}", "Habilidades do monstro", &"raio"], ["{rede_cantico}", "Cântico", &"cantico"],
+		["{rede_usar_equipamento}", "Usar o equipamento", &"escudo"], ["{rede_esquivar}", "Esquivar", &"esquivar"],
+		["{rede_pular}", "Pular", &"pular"], ["{travar_camera}", "Travar a câmera no oponente", &"travar"],
+		["{pausa}", "Pausa", &"pausa"],
 	],
 }
 
@@ -47,6 +47,7 @@ var na_pausa := false
 var _titulo: Label
 var _grade: GridContainer
 var _entendi: Button
+var _icone_entendi: Icone
 var _rodape: Label
 var _teclas := PackedStringArray()
 
@@ -87,6 +88,7 @@ func mostrar(p_cena: StringName) -> void:
 		return
 	_titulo.text = TITULOS.get(cena, "Controles")
 	_entendi.text = "Voltar" if na_pausa else "Entendi"
+	_icone_entendi.id = &"voltar" if na_pausa else &"ok"
 	_preencher()
 	_entendi.grab_focus()
 
@@ -103,7 +105,7 @@ func teclas_mostradas() -> PackedStringArray:
 ## Textos das ações mostradas (para teste).
 func acoes_mostradas() -> PackedStringArray:
 	var r := PackedStringArray()
-	for i in range(1, _grade.get_child_count(), 2):
+	for i in range(2, _grade.get_child_count(), 3):
 		r.append((_grade.get_child(i) as Label).text)
 	return r
 
@@ -132,6 +134,9 @@ func _preencher() -> void:
 		if celula == null:
 			continue
 		_grade.add_child(celula)
+		var ic := Icone.criar(StringName(spec[2]), 30)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_grade.add_child(ic)
 		var acao := Label.new()
 		acao.text = NomesBotoes.formatar(String(spec[1]), disp)
 		acao.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -204,17 +209,23 @@ func _montar() -> void:
 	coluna.add_theme_constant_override(&"separation", 12)
 	coluna.custom_minimum_size = Vector2(760, 0)
 	margem.add_child(coluna)
+	var cabecalho := HBoxContainer.new()
+	cabecalho.add_theme_constant_override(&"separation", 14)
+	coluna.add_child(cabecalho)
+	var icone_titulo := Icone.criar(&"guia", 40)
+	icone_titulo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cabecalho.add_child(icone_titulo)
 	_titulo = Label.new()
 	_titulo.theme_type_variation = &"TituloPainel"
 	_titulo.add_theme_font_size_override(&"font_size", 32)
-	coluna.add_child(_titulo)
+	cabecalho.add_child(_titulo)
 	var linha := ColorRect.new()
 	linha.custom_minimum_size = Vector2(0, 2)
 	linha.color = Tema.OURO_ESCURO
 	coluna.add_child(linha)
 	_grade = GridContainer.new()
-	_grade.columns = 2
-	_grade.add_theme_constant_override(&"h_separation", 22)
+	_grade.columns = 3 # teclas, ícone da ação, ação
+	_grade.add_theme_constant_override(&"h_separation", 16)
 	_grade.add_theme_constant_override(&"v_separation", 6)
 	coluna.add_child(_grade)
 	var linha2 := ColorRect.new()
@@ -243,6 +254,7 @@ func _montar() -> void:
 	base.add_child(_entendi)
 	# Glifo de Confirmar dentro do botão, à esquerda (padrão do jogo).
 	GlifoBotao.no_botao(_entendi, &"confirmar", 26.0)
+	_icone_entendi = Icone.no_botao(_entendi, &"ok")
 
 
 ## Foco no Entendi/Voltar (Fluxo.GRUPO_FOCO).

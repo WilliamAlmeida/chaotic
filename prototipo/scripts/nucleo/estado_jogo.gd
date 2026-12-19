@@ -29,6 +29,15 @@ extends Resource
 ## Adversário escolhido no Desafiar (id do NpcDados; &"" = o próximo da escada). O progresso da escada em si
 ## é npcs_vencidos (ia-de-duelista.md, regra 12: vencer um NPC destrava o seguinte).
 @export var adversario_escolhido: StringName = &""
+## A tela "Campeão da Rede" já apareceu (ela aparece uma vez só, depois da 1ª vitória sobre o último degrau;
+## RegrasFinal.deve_mostrar). Save v1 não tem o campo: carrega como false (Salvamento, migração 1 -> 2).
+@export var final_visto: bool = false
+
+
+@export_group("Estatísticas")
+## Tempo de jogo (s) somado pela autoload Jogo a cada quadro fora da Pausa (a tela inicial não conta: o estado dela é
+## trocado no Novo jogo e no Continuar). Save v1 não tem o campo: começa em 0.
+@export var tempo_jogo: float = 0.0
 
 
 @export_group("Viagem")

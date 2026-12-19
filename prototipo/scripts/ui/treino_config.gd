@@ -533,6 +533,8 @@ func _ligar_sinais() -> void:
 	%Fechar.pressed.connect(fechar_pedido.emit)
 	# Na aba do mundo e no resumo, o B fecha a tela: o glifo dele fica dentro do Fechar.
 	GlifoBotao.no_botao(%Fechar, &"voltar")
+	Icone.no_botao(%Fechar, &"voltar")
+	Icone.no_botao(%Entrar, &"continuar")
 	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), a barra de etapas diz "Selecionar".
 	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
 		GlifoBotao.no_foco(b)

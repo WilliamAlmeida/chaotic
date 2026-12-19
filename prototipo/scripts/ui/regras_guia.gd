@@ -24,8 +24,12 @@ const ACOES := {
 
 
 ## Objetivo atual. Chaves do estado: cena (SALAO/REGIAO), cartas (int), pasta_vista_cartas (int: quantas cartas o
-## jogador tinha na última vez que abriu a Pasta), oponente_vencido (bool), marcada (bool), marcando (bool),
-## criatura_perto (bool), provocou (bool: jogou pedra desde que marcou), registrados (int) e total (int).
+## jogador tinha na última vez que abriu a Pasta), escada_completa (bool: todos os rivais da escada vencidos),
+## marcada (bool), marcando (bool), criatura_perto (bool), provocou (bool: jogou pedra desde que marcou),
+## registrados (int) e total (int). Nos textos: oponente e oponente_artigo (o próximo da escada), vencidos (int),
+## especies e especies_total (int, jogo livre).
+## No Salão, depois da carta vista, o guia aponta o próximo rival da escada até o último (plano de finalização v1,
+## F1); com a escada completa, vira jogo livre (completar as espécies).
 static func objetivo(e: Dictionary) -> StringName:
 	var cartas: int = int(e.get("cartas", 0))
 	var carta_por_ver: bool = cartas > int(e.get("pasta_vista_cartas", 0))
@@ -34,7 +38,7 @@ static func objetivo(e: Dictionary) -> StringName:
 			return IR_SAIDA
 		if carta_por_ver:
 			return ABRIR_PASTA
-		if not bool(e.get("oponente_vencido", false)):
+		if not bool(e.get("escada_completa", false)):
 			return DESAFIAR
 		return LIVRE
 	if bool(e.get("marcada", false)):
@@ -55,18 +59,32 @@ static func tecla(acao: StringName, dispositivo: StringName) -> String:
 	return NomesBotoes.nome(ACOES.get(acao, acao), dispositivo)
 
 
-## Texto grande do objetivo.
+## Texto grande do objetivo, com os nomes das teclas (testes e leitura): o molde formatado.
 static func texto(obj: StringName, dispositivo: StringName, e: Dictionary) -> String:
+	return NomesBotoes.formatar(molde_texto(obj, e), dispositivo)
+
+
+## Linha de apoio, com os nomes das teclas: o molde formatado.
+static func dica(obj: StringName, dispositivo: StringName, e: Dictionary) -> String:
+	return NomesBotoes.formatar(molde_dica(obj, e), dispositivo)
+
+
+## Ação do Input Map como tag no molde ("{expl_mirar}"): a tela mostra o GlifoBotao no lugar (TextoComGlifos).
+static func tag(acao: StringName) -> String:
+	return "{%s}" % ACOES.get(acao, acao)
+
+
+## Molde do texto grande do objetivo ({acao} = tag do botão; auditoria de interface de 2026-12-19).
+static func molde_texto(obj: StringName, e: Dictionary) -> String:
 	match obj:
 		IR_SAIDA:
 			return "Vá até a Saída"
 		ENCONTRAR:
 			return "Encontre uma criatura"
 		MARCAR:
-			return "Mire (%s) e segure o %s para MARCAR" % [tecla(&"mirar", dispositivo),
-					tecla(&"escanear", dispositivo)]
+			return "Mire com %s e segure %s para MARCAR" % [tag(&"mirar"), tag(&"escanear")]
 		PROVOCAR:
-			return "Jogue a pedra (%s) para provocar" % tecla(&"provocar", dispositivo)
+			return "Jogue a pedra com %s para provocar" % tag(&"provocar")
 		ACOMPANHAR:
 			return "Mantenha na tela: habilidades %d/%d" % [int(e.get("registrados", 0)), int(e.get("total", 2))]
 		VOLTAR_NO:
@@ -74,33 +92,35 @@ static func texto(obj: StringName, dispositivo: StringName, e: Dictionary) -> St
 		ABRIR_PASTA:
 			return "Abra o Acervo"
 		DESAFIAR:
-			return "Desafie o %s" % String(e.get("oponente", "Novato"))
+			return "Desafie %s %s" % [String(e.get("oponente_artigo", "o")), String(e.get("oponente", "Novato"))]
 		LIVRE:
-			return "Escaneie mais criaturas"
+			return "Jogo livre: espécies %d/%d" % [int(e.get("especies", 0)), int(e.get("especies_total", 15))]
 	return ""
 
 
-## Linha de apoio, menor, embaixo do objetivo.
-static func dica(obj: StringName, dispositivo: StringName, _e: Dictionary) -> String:
-	var interagir: String = tecla(&"interagir", dispositivo)
-	var provocar: String = tecla(&"provocar", dispositivo)
+## Molde da linha de apoio, menor, embaixo do objetivo.
+static func molde_dica(obj: StringName, e: Dictionary) -> String:
+	var interagir := tag(&"interagir")
+	var provocar := tag(&"provocar")
 	match obj:
 		IR_SAIDA:
 			return "Siga as setas de luz até o portal e aperte %s: ele leva à Região." % interagir
 		ENCONTRAR:
-			return "Explore a Região. %s liga e desliga a corrida." % tecla(&"correr", dispositivo)
+			return "Explore a Região. %s liga e desliga a corrida." % tag(&"correr")
 		MARCAR:
 			return "O visor [ ] fica verde quando a criatura está enquadrada. Encha a barra."
 		PROVOCAR:
 			return "Segure %s para ver o arco e solte: nela ou bem perto. A pedra não fere." % provocar
 		ACOMPANHAR:
-			return "Não precisa mirar. Jogue outra pedra (%s) para ela usar a próxima habilidade." % provocar
+			return "Não precisa mirar. Jogue outra pedra com %s para ela usar a próxima habilidade." % provocar
 		VOLTAR_NO:
 			return "Siga as setas de luz até o portal e aperte %s. Ou escaneie a outra criatura: as habilidades dela viram cartas do seu deck." % interagir
 		ABRIR_PASTA:
 			return "Carta nova! Siga as setas de luz até o Acervo e aperte %s para montar o deck." % interagir
 		DESAFIAR:
-			return "Siga as setas de luz até a estação Desafiar e aperte %s." % interagir
+			if int(e.get("vencidos", 0)) <= 0:
+				return "Siga as setas de luz até a estação Desafiar e aperte %s." % interagir
+			return "Estação Desafiar e %s. Perdeu? Criaturas novas na Região reforçam o deck." % interagir
 		LIVRE:
-			return "Saia pela Saída: habilidades de outras espécies viram cartas do seu deck."
+			return "Título conquistado! Revanches no Desafiar; a Saída leva às espécies que faltam."
 	return ""

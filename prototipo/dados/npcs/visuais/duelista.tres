@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisualDuelista" format=3]
+
+[ext_resource type="Script" path="res://scripts/personagens/visual_duelista.gd" id="1_vd"]
+
+[resource]
+script = ExtResource("1_vd")
+altura = 1.02
+largura = 1.15
+pele = Color(0.76, 0.53, 0.38, 1)
+cor_olhos = Color(0.15, 0.1, 0.08, 1)
+expressao = "bravo"
+cabelo = "curto"
+cor_cabelo = Color(0.13, 0.1, 0.1, 1)
+cobertura = "faixa"
+cor_cobertura = Color(0.93, 0.87, 0.72, 1)
+tronco = "tunica"
+cor_roupa = Color(0.38, 0.27, 0.2, 1)
+cor_roupa_detalhe = Color(0.26, 0.18, 0.14, 1)
+cor_calca = Color(0.32, 0.26, 0.22, 1)
+cor_botas = Color(0.26, 0.18, 0.13, 1)
+cor_maos = Color(0.45, 0.32, 0.22, 1)
+manto = "capa"
+cor_manto = Color(0.8, 0.54, 0.22, 1)
+bracadeiras_pedra = true
+cor_destaque = Color(0.42, 0.55, 0.6, 1)
+usar_cor_faccao = false
+espera = "bracos_cruzados"
+gesto = "soco_na_palma"
+intervalo_tique = 6.0

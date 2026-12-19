@@ -144,12 +144,19 @@ func frente_plana() -> Vector3:
 func _unhandled_input(event: InputEvent) -> void:
 	var movimento := event as InputEventMouseMotion
 	if movimento and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		pitch = RegrasCamera.limitar_inclinacao(pitch - movimento.relative.y * ajustes.sensibilidade_mouse,
-				ajustes.inclinacao_min, ajustes.inclinacao_max)
-		if not travada:
-			yaw -= movimento.relative.x * ajustes.sensibilidade_mouse
+		girar_por_mouse(movimento.relative)
 	if modo == Modo.LUTA and event.is_action_pressed(&"travar_camera"):
 		travada = not travada
+
+
+## Gira a câmera pelo movimento do mouse (pixels). A sensibilidade e o eixo Y são preferências do jogador (Opções);
+## o valor dos ajustes é a base.
+func girar_por_mouse(relativo: Vector2) -> void:
+	var sens := ajustes.sensibilidade_mouse * Preferencias.sensibilidade_mouse()
+	pitch = RegrasCamera.limitar_inclinacao(pitch - relativo.y * sens * Preferencias.sinal_eixo_y(),
+			ajustes.inclinacao_min, ajustes.inclinacao_max)
+	if not travada:
+		yaw -= relativo.x * sens
 
 
 func _process(delta: float) -> void:
@@ -187,9 +194,10 @@ func _girar_por_analogico(delta: float) -> void:
 	if not Entrada.em(Entrada.Contexto.EXPLORACAO):
 		return
 	var eixo := Input.get_vector(&"camera_esq", &"camera_dir", &"camera_cima", &"camera_baixo", 0.0)
-	yaw -= RegrasCamera.giro_analogico(eixo.x, ajustes.giro_analogico_max, _zona_morta) * delta
+	var giro_max := ajustes.giro_analogico_max * Preferencias.sensibilidade_analogico()
+	yaw -= RegrasCamera.giro_analogico(eixo.x, giro_max, _zona_morta) * delta
 	pitch = RegrasCamera.limitar_inclinacao(
-			pitch - RegrasCamera.giro_analogico(eixo.y, ajustes.giro_analogico_max, _zona_morta) * delta,
+			pitch - RegrasCamera.giro_analogico(eixo.y, giro_max, _zona_morta) * delta * Preferencias.sinal_eixo_y(),
 			ajustes.inclinacao_min, ajustes.inclinacao_max)
 
 

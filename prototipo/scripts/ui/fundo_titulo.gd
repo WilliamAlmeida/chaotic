@@ -31,6 +31,14 @@ const CICLO := 4.6
 const ANDA := 3.2
 ## Rapidez (1/s) com que o corpo vira para a nova direção.
 const VIRAR := 5.0
+## Cobertura: o que fica entre a câmera e as criaturas (ou o centro da roda) esmaece até sumir, e volta quando a
+## câmera passa. Folga (m) em volta da caixa de cada peça, altura (m) do peito das criaturas, maior lado (m) de uma
+## peça que ainda esmaece (chão e céu ficam de fora), intervalo (s) da checagem e rapidez (1/s) do esmaecer.
+const FOLGA_CAIXA := 0.35
+const ALTURA_PEITO := 1.1
+const LADO_MAXIMO := 22.0
+const INTERVALO_COBERTURA := 0.1
+const RAPIDEZ_ESMAECER := 3.0
 
 ## Semente do sorteio (-1 = aleatório; as capturas fixam).
 var semente := -1
@@ -46,6 +54,10 @@ var _angulo := 0.0
 var _roda := PI
 ## Tempo (s) desde o início, para o ciclo anda/para.
 var _relogio := 0.0
+## Peças da arena que podem tampar a cena e o quanto cada uma deve estar transparente (0 a 1).
+var _pecas: Array[GeometryInstance3D] = []
+var _alvo_transparencia: Dictionary = {}
+var _tempo_cobertura := 0.0
 
 
 ## true se o fundo 3D é montado (há tela).
@@ -74,6 +86,7 @@ func _ready() -> void:
 	if arena != null:
 		var no := arena.instantiate()
 		vp.add_child(no)
+		_pecas = pecas_da_arena(no)
 		if no.has_method(&"resumo"):
 			var c := FundoTitulo.circulo_da_roda(no.call(&"resumo"))
 			_centro = c["centro"]
@@ -105,6 +118,7 @@ func _process(delta: float) -> void:
 	_angulo += GIRO * delta
 	_posicionar()
 	_rodear(delta)
+	_esmaecer_cobertura(delta)
 
 
 ## Anda as criaturas pelo círculo, uma do lado oposto da outra, como quem estuda o rival: andam viradas para onde
@@ -170,6 +184,58 @@ static func _caminho_livre(centro: Vector2, r: float, outros: Array[Dictionary])
 		if d < float(o["raio"]) + CORPO:
 			return false
 	return true
+
+
+## As peças visíveis da arena que podem entrar na frente da câmera (tudo menos partículas).
+static func pecas_da_arena(raiz: Node) -> Array[GeometryInstance3D]:
+	var lista: Array[GeometryInstance3D] = []
+	for filho: Node in raiz.get_children():
+		var g := filho as GeometryInstance3D
+		if g != null and not (g is GPUParticles3D) and not (g is CPUParticles3D):
+			lista.append(g)
+		lista.append_array(pecas_da_arena(filho))
+	return lista
+
+
+## Esmaece as peças que cruzam a linha da câmera até alguma criatura ou o centro; devolve ao normal as outras.
+func _esmaecer_cobertura(delta: float) -> void:
+	_tempo_cobertura += delta
+	if _tempo_cobertura >= INTERVALO_COBERTURA and _camera != null:
+		_tempo_cobertura = 0.0
+		var alvos: Array[Vector3] = [Vector3(_centro.x, ALTURA_PEITO, _centro.y)]
+		for m: Node3D in _modelos:
+			alvos.append(m.position + Vector3(0.0, ALTURA_PEITO, 0.0))
+		for g: GeometryInstance3D in _pecas:
+			var caixa := g.global_transform * g.get_aabb()
+			var tampa := caixa.size.length() > 0.0 and maxf(caixa.size.x, caixa.size.z) <= LADO_MAXIMO \
+					and FundoTitulo.tampa_a_vista(_camera.position, alvos, caixa, FOLGA_CAIXA)
+			_alvo_transparencia[g] = 1.0 if tampa else 0.0
+	for g: GeometryInstance3D in _alvo_transparencia:
+		var alvo: float = _alvo_transparencia[g]
+		if is_equal_approx(g.transparency, alvo):
+			continue
+		g.transparency = move_toward(g.transparency, alvo, RAPIDEZ_ESMAECER * delta)
+		g.visible = g.transparency < 0.99
+
+
+## true se a caixa (com `folga`) envolve a câmera ou cruza o segmento dela até algum dos alvos. Alvo dentro da caixa não conta
+## (é o chão ou a própria criatura).
+static func tampa_a_vista(camera: Vector3, alvos: Array[Vector3], caixa: AABB, folga: float) -> bool:
+	var larga := caixa.grow(folga)
+	if larga.has_point(camera):
+		return true
+	for alvo: Vector3 in alvos:
+		if larga.has_point(alvo):
+			continue
+		if larga.intersects_segment(camera, alvo):
+			return true
+	return false
+
+
+## Põe a câmera num ângulo (rad) da volta; as capturas usam para varrer os 360°.
+func definir_angulo(a: float) -> void:
+	_angulo = a
+	_posicionar()
 
 
 func _posicionar() -> void:

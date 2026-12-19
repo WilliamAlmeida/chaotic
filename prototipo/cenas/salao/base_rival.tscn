@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/salao/base_rival.gd" id="1_base"]
+[ext_resource type="Shader" path="res://shaders/salao_feixe.gdshader" id="2_feixe"]
+[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="3_enfeite"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="4_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="5_exo"]
+
+[sub_resource type="CylinderMesh" id="m_disco"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.02
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_feixe"]
+top_radius = 0.62
+bottom_radius = 0.5
+height = 2.5
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="mat_feixe"]
+render_priority = 0
+shader = ExtResource("2_feixe")
+shader_parameter/cor = Color(1, 0.78, 0.3, 1)
+shader_parameter/altura = 2.5
+shader_parameter/intensidade = 0.22
+shader_parameter/queda = 1.3
+
+[sub_resource type="CylinderShape3D" id="forma"]
+height = 0.4
+radius = 0.8
+
+[node name="BaseRival" type="Node3D"]
+script = ExtResource("1_base")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+
+[node name="Disco" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_disco")
+cast_shadow = 0
+
+[node name="Feixe" type="MeshInstance3D" parent="."]
+mesh = SubResource("m_feixe")
+material_override = SubResource("mat_feixe")
+cast_shadow = 0
+
+[node name="Luz" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 0.45
+omni_range = 3.2
+
+[node name="Selo" type="Node3D" parent="."]
+
+[node name="Giro" type="Node3D" parent="Selo"]
+script = ExtResource("3_enfeite")
+giro_graus_s = Vector3(0, 70, 0)
+amplitude = 0.05
+periodo = 2.4
+fase_pela_posicao = true
+
+[node name="Malha" type="MeshInstance3D" parent="Selo/Giro"]
+cast_shadow = 0
+
+[node name="Placa" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.81915, -0.57358, 0, 0.57358, 0.81915, 0, 0.6, -1)
+
+[node name="Numero" type="Label3D" parent="Placa"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.43, 0, -0.04)
+pixel_size = 0.0035
+modulate = Color(0.97, 0.76, 0.33, 1)
+outline_modulate = Color(0.05, 0.04, 0.12, 1)
+text = "1"
+font = ExtResource("4_cinzel")
+font_size = 96
+outline_size = 12
+
+[node name="Nome" type="Label3D" parent="Placa"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.13, 0, -0.04)
+pixel_size = 0.0028
+outline_modulate = Color(0.05, 0.04, 0.12, 1)
+text = "Rival"
+font = ExtResource("5_exo")
+font_size = 44
+outline_size = 10
+autowrap_mode = 3
+width = 270.0
+line_spacing = -6.0
+
+[node name="Corpo" type="StaticBody3D" parent="."]
+
+[node name="Forma" type="CollisionShape3D" parent="Corpo"]
+shape = SubResource("forma")

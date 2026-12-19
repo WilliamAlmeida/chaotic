@@ -55,6 +55,8 @@ var guia: GuiaObjetivos
 var rastro: RastroPassos
 ## Lições "faça para aprender" (TutorLicoes).
 var tutor: TutorLicoes
+## Bases dos seis rivais atrás do portão do Desafiar (plano de finalização v1, G1).
+var bases_rivais: BasesRivais
 
 var _camada: Control
 var _sentado_ant := false
@@ -95,6 +97,8 @@ func _ready() -> void:
 	add_child(rastro)
 	tutor = TutorLicoes.criar(RegrasGuia.SALAO, self)
 	$HUD.add_child(tutor)
+	bases_rivais = BasesRivais.criar(self)
+	bases_rivais.desafio_pedido.connect(_ao_desafiar_base)
 
 
 ## Estado para as lições (TutorLicoes): perto de algo para interagir e andando.
@@ -410,10 +414,27 @@ func _ao_chegar(tipo: StringName) -> void:
 		return
 	if contexto.get("abrir_treino", false):
 		abrir_treino()
+	elif RegrasFinal.deve_mostrar_estado(Jogo.estado, Dados.npcs_em_ordem()):
+		abrir_final()
 	elif Preferencias.mostrar_guia_automatico(RegrasGuia.SALAO):
 		abrir_guia_controles()
 	else:
 		abrir_painel_carta_nova()
+
+
+## Tela "Campeão da Rede" (uma vez, depois da 1ª vitória sobre o último degrau): ao fechar, marca como vista, grava
+## e segue para o painel de carta nova (se houver).
+func abrir_final() -> TelaFinal:
+	var tela := _abrir(TelaFinal.CENA) as TelaFinal
+	if tela == null:
+		return null
+	tela.mostrar(RegrasFinal.estatisticas(Jogo.estado, Dados.npcs_em_ordem(), Dados.monstros.size()))
+	tela.fechado.connect(func() -> void:
+		Jogo.marcar_final_visto()
+		Fluxo.autosalvar(&"final")
+		fechar_camada()
+		abrir_painel_carta_nova())
+	return tela
 
 
 ## Guia de controles do Salão como camada; ao fechar, segue para o painel de carta nova (se houver).
@@ -450,6 +471,16 @@ func _ao_escolher_adversario(npc: NpcDados) -> void:
 	fechar_camada()
 	_montar_holograma()
 	desafiar(npc)
+
+
+## Base de um rival no Salão (BasesRivais): escolhe o adversário e abre a Pré-luta contra ele (fechar volta ao Salão).
+func _ao_desafiar_base(npc: NpcDados) -> void:
+	if not _liberada(ESTACAO_DESAFIAR):
+		mostrar_mensagem(AVISO_TRAVADA)
+		return
+	Jogo.escolher_adversario(StringName(npc.id))
+	_montar_holograma()
+	desafiar()
 
 
 func _ao_fechar_pasta(montagem: Montagem) -> void:

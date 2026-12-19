@@ -29,7 +29,32 @@ func test_sequencia_do_laco_avanca_um_objetivo_por_vez() -> void:
 	assert_str(String(RegrasGuia.objetivo(_salao({"cartas": 1})))).is_equal("abrir_pasta")
 	assert_str(String(RegrasGuia.objetivo(_salao({"cartas": 1, "pasta_vista_cartas": 1})))).is_equal("desafiar")
 	assert_str(String(RegrasGuia.objetivo(_salao({"cartas": 1, "pasta_vista_cartas": 1,
-			"oponente_vencido": true})))).is_equal("livre")
+			"escada_completa": true})))).is_equal("livre")
+
+
+func test_salao_aponta_o_proximo_rival_ate_o_ultimo() -> void:
+	# Plano de finalização v1 (F1): com rivais vencidos mas a escada incompleta, o objetivo continua sendo desafiar.
+	var e := _salao({"cartas": 3, "pasta_vista_cartas": 3, "vencidos": 4, "oponente": "Mestre das Marés"})
+	assert_str(String(RegrasGuia.objetivo(e))).is_equal("desafiar")
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.DESAFIAR, e)).is_equal("Desafie o Mestre das Marés")
+	e["oponente"] = "Andarilha das Dunas"
+	e["oponente_artigo"] = "a"
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.DESAFIAR, e)).is_equal("Desafie a Andarilha das Dunas")
+	# Depois do 1º rival, a dica lembra que criaturas novas reforçam o deck; no 1º, só o caminho.
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.DESAFIAR, e)).contains("Região")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.DESAFIAR, {"vencidos": 0})).contains("setas de luz")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.DESAFIAR, e)).contains("{expl_interagir}")
+
+
+func test_carta_nova_tem_prioridade_mesmo_no_jogo_livre() -> void:
+	assert_str(String(RegrasGuia.objetivo(_salao({"cartas": 4, "pasta_vista_cartas": 3,
+			"escada_completa": true})))).is_equal("abrir_pasta")
+
+
+func test_jogo_livre_mostra_o_progresso_das_especies() -> void:
+	var e := {"especies": 9, "especies_total": 15}
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.LIVRE, e)).is_equal("Jogo livre: espécies 9/15")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.LIVRE, e)).contains("Desafiar")
 
 
 func test_de_volta_a_regiao_com_a_carta_ja_vista_manda_encontrar_outra() -> void:
@@ -45,8 +70,8 @@ func test_textos_dos_oito_objetivos_no_teclado() -> void:
 	assert_str(RegrasGuia.texto(RegrasGuia.IR_SAIDA, TECLADO, e)).is_equal("Vá até a Saída")
 	assert_str(RegrasGuia.texto(RegrasGuia.ENCONTRAR, TECLADO, e)).is_equal("Encontre uma criatura")
 	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, TECLADO, e)).is_equal(
-			"Mire (botão direito) e segure o botão esquerdo para MARCAR")
-	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, TECLADO, e)).is_equal("Jogue a pedra (F) para provocar")
+			"Mire com botão direito e segure botão esquerdo para MARCAR")
+	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, TECLADO, e)).is_equal("Jogue a pedra com F para provocar")
 	assert_str(RegrasGuia.texto(RegrasGuia.ACOMPANHAR, TECLADO, e)).is_equal("Mantenha na tela: habilidades 1/2")
 	assert_str(RegrasGuia.texto(RegrasGuia.VOLTAR_NO, TECLADO, e)).is_equal("Volte ao Portal azul")
 	assert_str(RegrasGuia.texto(RegrasGuia.ABRIR_PASTA, TECLADO, e)).is_equal("Abra o Acervo")
@@ -54,8 +79,8 @@ func test_textos_dos_oito_objetivos_no_teclado() -> void:
 
 
 func test_textos_trocam_as_teclas_no_controle() -> void:
-	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, CONTROLE, {})).is_equal("Mire (LT) e segure o RT para MARCAR")
-	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, CONTROLE, {})).is_equal("Jogue a pedra (Y) para provocar")
+	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, CONTROLE, {})).is_equal("Mire com LT e segure RT para MARCAR")
+	assert_str(RegrasGuia.texto(RegrasGuia.PROVOCAR, CONTROLE, {})).is_equal("Jogue a pedra com Y para provocar")
 	assert_str(RegrasGuia.dica(RegrasGuia.ENCONTRAR, CONTROLE, {})).contains("L3")
 	assert_str(RegrasGuia.dica(RegrasGuia.ENCONTRAR, TECLADO, {})).contains("Shift")
 	assert_str(RegrasGuia.tecla(&"interagir", &"desconhecido")).is_equal("E")
@@ -67,3 +92,12 @@ func test_todo_objetivo_tem_texto_e_dica() -> void:
 		for disp: StringName in [TECLADO, CONTROLE]:
 			assert_str(RegrasGuia.texto(obj, disp, {})).is_not_empty()
 			assert_str(RegrasGuia.dica(obj, disp, {})).is_not_empty()
+
+
+func test_moldes_trazem_a_tag_do_botao_e_nao_o_nome_da_tecla() -> void:
+	# Auditoria de interface de 2026-12-19: a tecla aparece como a tag (GlifoBotao) no meio da frase.
+	var e := {"registrados": 1, "total": 2, "oponente": "Novato"}
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.MARCAR, e)).is_equal(
+			"Mire com {expl_mirar} e segure {expl_escanear} para MARCAR")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.ENCONTRAR, e)).contains("{expl_correr}")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.ENCONTRAR, e)).not_contains("Shift")

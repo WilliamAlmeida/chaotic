@@ -16,6 +16,8 @@ const PASTA_ASSADOS := "res://ui/criaturas/"
 var monstro: MonstroDados
 
 var _t := 0.0
+## `definir` pediu uma única renderização (imagem parada); trocar para o modelo desfaz.
+var _pediu_uma_vez := false
 
 @onready var _pivo: Node3D = $Pivo
 @onready var _camera: Camera3D = $Camera
@@ -44,7 +46,15 @@ func definir(novo: MonstroDados) -> void:
 		img.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(img)
 		balancar = false
+		# Imagem parada: uma passada de renderização basta (a textura do viewport guarda o resultado). Os retratos
+		# com o modelo 3D e o balanço continuam atualizando todo quadro (modo da cena).
+		render_target_update_mode = SubViewport.UPDATE_ONCE
+		_pediu_uma_vez = true
 		return
+	if _pediu_uma_vez:
+		# Trocou de imagem parada para o modelo: volta a atualizar todo quadro.
+		_pediu_uma_vez = false
+		render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var modelo: ModeloMonstro = monstro.cena.instantiate()
 	modelo.escala_base = monstro.escala
 	_pivo.add_child(modelo)

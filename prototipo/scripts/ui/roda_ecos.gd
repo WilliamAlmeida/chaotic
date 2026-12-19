@@ -390,7 +390,7 @@ func _desenhar_fatia(centro: Vector2, i: int) -> void:
 	var nome: String = RegrasTravessia.NOMES.get(efeito, String(efeito))
 	var cor_nome := Tema.OURO_CLARO if escolhida else (Color(Tema.TEXTO, 0.9) if not vazia else Color(Tema.TEXTO_SUAVE,
 			0.4))
-	_texto(p + Vector2(0, 26), nome, 16 if escolhida else 15, cor_nome, 118.0)
+	_texto(p + Vector2(0, 26), nome, 19 if escolhida else 18, cor_nome, 118.0)
 	if not vazia:
 		# Quantos ecos fazem o uso, e um ponto dourado se o ativo está aqui.
 		var selo := c + dir * (RAIO_FORA - 16.0)
@@ -409,28 +409,28 @@ func _desenhar_miolo(centro: Vector2) -> void:
 	var largura := (RAIO_DENTRO - 24.0) * 2.0
 	if opcoes.is_empty():
 		_texto(centro + Vector2(0, -12), "Nenhum eco ainda", 20, Tema.TEXTO)
-		_texto(centro + Vector2(0, 16), "Escaneie uma criatura", 16, Tema.TEXTO_SUAVE)
+		_texto(centro + Vector2(0, 16), "Escaneie uma criatura", 18, Tema.TEXTO_SUAVE)
 		return
 	var id := id_destacado()
 	if id == &"":
 		var nome_uso: String = RegrasTravessia.NOMES.get(USOS[uso], "") if uso >= 0 else ""
 		_texto(centro + Vector2(0, -14), nome_uso, 22, Color(Tema.TEXTO_SUAVE, 0.8), largura)
-		_texto(centro + Vector2(0, 16), texto_efeito(), 15, Tema.TEXTO_SUAVE, largura)
+		_texto(centro + Vector2(0, 16), texto_efeito(), 18, Tema.TEXTO_SUAVE, largura)
 		return
 	var p := Dados.poder(id)
 	_texto(centro + Vector2(0, -40), p.nome, 22, Tema.OURO_CLARO, largura)
 	var usos: PackedStringArray = []
 	for e: StringName in RegrasTravessia.efeitos_do_poder(p):
 		usos.append(RegrasTravessia.NOMES.get(e, String(e)))
-	_texto(centro + Vector2(0, -10), " · ".join(usos), 17, Tema.TEXTO, largura)
+	_texto(centro + Vector2(0, -10), " · ".join(usos), 18, Tema.TEXTO, largura)
 	# O efeito em até duas linhas: "Entra no lugar de" / nome do que sai.
 	var efeito := texto_efeito()
 	var corte := efeito.find(" de ")
 	if efeito.begins_with("Entra no lugar de ") and corte > 0:
-		_texto(centro + Vector2(0, 22), efeito.substr(0, corte + 3), 15, Tema.TEXTO_SUAVE, largura)
-		_texto(centro + Vector2(0, 42), efeito.substr(corte + 4), 15, Tema.TEXTO, largura)
+		_texto(centro + Vector2(0, 22), efeito.substr(0, corte + 3), 18, Tema.TEXTO_SUAVE, largura)
+		_texto(centro + Vector2(0, 42), efeito.substr(corte + 4), 18, Tema.TEXTO, largura)
 	else:
-		_texto(centro + Vector2(0, 26), efeito, 15, Tema.TEXTO_SUAVE, largura)
+		_texto(centro + Vector2(0, 26), efeito, 18, Tema.TEXTO_SUAVE, largura)
 
 
 ## Fileira de cartas do uso apontado (até MAX_CARTAS à vista, rolando com a escolhida).
@@ -470,9 +470,9 @@ func _desenhar_carta(r: Rect2, p: PoderDados, escolhida: bool) -> void:
 	elif not efeitos.is_empty():
 		IconesTravessia.desenhar(self, c, 24.0, efeitos[0], cor)
 	# Nome em até duas linhas, com reticências.
-	var linhas := _duas_linhas(p.nome, 15, r.size.x - 14.0)
+	var linhas := _duas_linhas(p.nome, 18, r.size.x - 14.0)
 	for i: int in linhas.size():
-		_texto(r.position + Vector2(r.size.x * 0.5, 108 + i * 19), linhas[i], 15,
+		_texto(r.position + Vector2(r.size.x * 0.5, 106 + i * 21), linhas[i], 18,
 				Tema.OURO_CLARO if escolhida else Color(Tema.TEXTO, 0.88))
 	var lugar := equipados.find(p.id)
 	if lugar >= 0:

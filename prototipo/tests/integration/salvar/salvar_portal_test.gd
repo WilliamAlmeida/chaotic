@@ -86,6 +86,9 @@ func test_voltar_pelo_no_salva_e_carregar_devolve_pasta_no_e_periodo(timeout := 
 	Jogo.novo_jogo(1)
 	assert_int(Jogo.estado.colecao.scans.size()).is_not_equal(antes.colecao.scans.size())
 	assert_bool(Jogo.carregar_jogo()).is_true()
+	# O tempo de jogo segue contando entre o save (na chegada) e a cópia `antes` (alguns quadros depois).
+	assert_float(Jogo.estado.tempo_jogo).is_greater(0.0).is_less_equal(antes.tempo_jogo)
+	antes.tempo_jogo = Jogo.estado.tempo_jogo
 	assert_array(Fabrica.diferencas(antes, Jogo.estado)).is_empty()
 	assert_str(String(Jogo.estado.ultimo_no)).is_equal("rocha")
 	assert_str(String(Jogo.relogio.periodo())).is_equal(String(antes.periodo))

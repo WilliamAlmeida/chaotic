@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Pausa (playtest de 2026-12-12): botão "Guia de controles" e o ombro da câmera ao mirar.
+## Pausa (playtest de 2026-12-12): botão "Guia de controles", Opções (ombro da câmera, tremor e flash; o painel em si
+## é testado em tests/integration/opcoes) e o foco do menu.
 
 const CAMINHO := "user://teste_preferencias_pausa.cfg"
 
@@ -35,26 +36,28 @@ func test_guia_abre_com_os_controles_da_cena_e_volta_ao_menu() -> void:
 
 
 func test_ombro_da_mira_alterna_e_fica_gravado() -> void:
-	assert_str(_menu.texto_lado_mira()).contains("direito")
-	_menu.alternar_lado_mira()
-	assert_str(_menu.texto_lado_mira()).contains("esquerdo")
+	var opcoes := _menu.abrir_opcoes()
+	assert_str(opcoes.texto_lado_mira()).contains("direito")
+	opcoes.alternar_lado_mira()
+	assert_str(opcoes.texto_lado_mira()).contains("esquerdo")
 	Preferencias.recarregar()
 	assert_float(Preferencias.lado_mira()).is_equal(Preferencias.LADO_ESQUERDO)
-	_menu.alternar_lado_mira()
+	opcoes.alternar_lado_mira()
 	assert_float(Preferencias.lado_mira()).is_equal(Preferencias.LADO_DIREITO)
 
 
 func test_tremor_e_flash_alterna_normal_reduzido_desligado_e_fica_gravado() -> void:
-	assert_str(_menu.texto_efeitos_tela()).is_equal("Normal")
-	_menu.alternar_efeitos_tela()
-	assert_str(_menu.texto_efeitos_tela()).is_equal("Reduzido")
+	var opcoes := _menu.abrir_opcoes()
+	assert_str(opcoes.texto_efeitos_tela()).is_equal("Normal")
+	opcoes.alternar_efeitos_tela()
+	assert_str(opcoes.texto_efeitos_tela()).is_equal("Reduzido")
 	Preferencias.recarregar()
 	assert_float(Preferencias.intensidade_efeitos()).is_equal(0.5)
-	_menu.alternar_efeitos_tela()
-	assert_str(_menu.texto_efeitos_tela()).is_equal("Desligado")
+	opcoes.alternar_efeitos_tela()
+	assert_str(opcoes.texto_efeitos_tela()).is_equal("Desligado")
 	assert_float(Preferencias.intensidade_efeitos()).is_equal(0.0)
-	_menu.alternar_efeitos_tela()
-	assert_str(_menu.texto_efeitos_tela()).is_equal("Normal")
+	opcoes.alternar_efeitos_tela()
+	assert_str(opcoes.texto_efeitos_tela()).is_equal("Normal")
 	assert_float(Preferencias.intensidade_efeitos()).is_equal(1.0)
 
 
@@ -106,11 +109,30 @@ func test_b_com_o_guia_aberto_fecha_so_o_guia_e_depois_retoma() -> void:
 	assert_int(retomou[0]).is_equal(1)
 
 
-func test_direita_no_menu_leva_aos_ajustes_e_cima_volta() -> void:
-	var musica := _menu.slider_volume(Som.BUS_MUSICA)
-	var continuar := _menu.botao_focado()
-	assert_object(continuar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(musica)
-	assert_object(musica.find_valid_focus_neighbor(SIDE_TOP)).is_same(continuar)
+func test_opcoes_abrem_por_cima_do_menu_e_b_fecha_so_elas() -> void:
+	var retomou := [0]
+	_menu.continuar_pedido.connect(func() -> void: retomou[0] += 1)
+	var opcoes := _menu.abrir_opcoes()
+	await get_tree().process_frame
+	assert_bool(opcoes.aberto()).is_true()
+	assert_bool(_menu.menu_visivel()).is_false()
+	get_viewport().push_input(_b())
+	await get_tree().process_frame
+	assert_bool(opcoes.aberto()).is_false()
+	assert_bool(_menu.menu_visivel()).is_true()
+	assert_int(retomou[0]).is_equal(0)
+	# O foco volta ao botão Opções; com o menu à vista de novo, B retoma o jogo.
+	assert_object(_menu.botao_focado()).is_same(_menu.get_node(^"%Opcoes"))
+	get_viewport().push_input(_b())
+	await get_tree().process_frame
+	assert_int(retomou[0]).is_equal(1)
+
+
+func test_foco_inicial_com_as_opcoes_abertas_vai_para_elas() -> void:
+	var opcoes := _menu.abrir_opcoes()
+	_menu.botao_focado().release_focus()
+	_menu.foco_inicial()
+	assert_object(_menu.botao_focado()).is_same(opcoes.slider(&"geral"))
 
 
 func test_glifo_de_confirmar_segue_o_botao_em_foco() -> void:

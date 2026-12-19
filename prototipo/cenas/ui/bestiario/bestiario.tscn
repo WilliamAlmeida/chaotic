@@ -1,0 +1,215 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bestiario/tela_bestiario.gd" id="1_tela"]
+[ext_resource type="PackedScene" path="res://cenas/ui/bestiario/painel_especie.tscn" id="2_painel"]
+[ext_resource type="Script" path="res://scripts/ui/bestiario/progresso_regioes.gd" id="3_regioes"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
+[ext_resource type="FontFile" path="res://fontes/Rajdhani-Bold.woff2" id="5_raj"]
+[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="6_icone"]
+
+[node name="Bestiario" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tela")
+
+[node name="Veu" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05882353, 0.08627451, 0.1254902, 0.97)
+
+[node name="Margem" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 28
+
+[node name="Coluna" type="VBoxContainer" parent="Margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Cabecalho" type="HBoxContainer" parent="Margem/Coluna"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="IconeTitulo" type="Control" parent="Margem/Coluna/Cabecalho"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("6_icone")
+id = &"bestiario"
+lado = 52
+
+[node name="Titulo" type="Label" parent="Margem/Coluna/Cabecalho"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"TituloTela"
+text = "BESTIÁRIO"
+vertical_alignment = 1
+
+[node name="Folga" type="Control" parent="Margem/Coluna/Cabecalho"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Contador" type="VBoxContainer" parent="Margem/Coluna/Cabecalho"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LinhaContador" type="HBoxContainer" parent="Margem/Coluna/Cabecalho/Contador"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="IconeEspecie" type="Control" parent="Margem/Coluna/Cabecalho/Contador/LinhaContador"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("6_icone")
+id = &"especie"
+lado = 36
+
+[node name="ContadorTexto" type="Label" parent="Margem/Coluna/Cabecalho/Contador/LinhaContador"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_raj")
+theme_override_font_sizes/font_size = 30
+text = "0 de 15 espécies"
+horizontal_alignment = 2
+
+[node name="Barra" type="ProgressBar" parent="Margem/Coluna/Cabecalho/Contador"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 15.0
+show_percentage = false
+
+[node name="Ancias" type="HBoxContainer" parent="Margem/Coluna/Cabecalho"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="IconeAncia" type="Control" parent="Margem/Coluna/Cabecalho/Ancias"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("6_icone")
+id = &"ancia"
+lado = 36
+
+[node name="AnciasTexto" type="Label" parent="Margem/Coluna/Cabecalho/Ancias"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 22
+text = "Anciãs 0 de 2"
+
+[node name="Voltar" type="Button" parent="Margem/Coluna/Cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BotaoSecundario"
+text = "Voltar"
+
+[node name="Corpo" type="HBoxContainer" parent="Margem/Coluna"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="PainelGrade" type="PanelContainer" parent="Margem/Coluna/Corpo"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+theme_type_variation = &"PainelOuro"
+
+[node name="ConteudoGrade" type="VBoxContainer" parent="Margem/Coluna/Corpo/PainelGrade"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="CabecalhoGrade" type="HBoxContainer" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="IconeGrade" type="Control" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade/CabecalhoGrade"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("6_icone")
+id = &"especie"
+lado = 32
+
+[node name="TituloGrade" type="Label" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade/CabecalhoGrade"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "ESPÉCIES DE TERALUME"
+
+[node name="Grade" type="GridContainer" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="CabecalhoRegioes" type="HBoxContainer" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="IconeRegioes" type="Control" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade/CabecalhoRegioes"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("6_icone")
+id = &"regiao"
+lado = 32
+
+[node name="TituloRegioes" type="Label" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade/CabecalhoRegioes"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "ESCANEADAS POR REGIÃO"
+
+[node name="Regioes" type="Control" parent="Margem/Coluna/Corpo/PainelGrade/ConteudoGrade"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+script = ExtResource("3_regioes")
+
+[node name="Painel" parent="Margem/Coluna/Corpo" instance=ExtResource("2_painel")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3

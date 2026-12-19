@@ -15,8 +15,10 @@ const BUS_EFEITOS: StringName = &"Efeitos"
 const BUS_INTERFACE: StringName = &"Interface"
 ## Ambiente do mundo (clima, noite, mar): filho de Efeitos, segue o volume dele.
 const BUS_AMBIENTE: StringName = &"Ambiente"
-## Barramentos que o jogador regula na Pausa.
+## Barramentos que o jogador regula em Opções (além do geral).
 const BARRAMENTOS_AJUSTAVEIS: Array[StringName] = [BUS_MUSICA, BUS_EFEITOS, BUS_INTERFACE]
+## Barramentos que ficam gravados em som.cfg: o volume geral (Master) e os ajustáveis.
+const BARRAMENTOS_GRAVADOS: Array[StringName] = [BUS_MASTER, BUS_MUSICA, BUS_EFEITOS, BUS_INTERFACE]
 const ELEMENTOS_SOM: Array[String] = ["brasa", "mare", "pedra", "tempestade"]
 const ARQUETIPOS_SOM: Array[String] = ["projetil", "area", "investida", "salto"]
 ## Botões que acabaram de entrar não fazem som de foco por este tempo (ms): evita o "tic" ao abrir cada tela.
@@ -483,11 +485,21 @@ func definir_volume(barramento: StringName, linear: float, salvar := true) -> vo
 		salvar_volumes()
 
 
-## Grava os volumes dos barramentos ajustáveis em user://som.cfg.
+## Volume geral (barramento Master), 0 a 1: vale sobre música, efeitos e interface.
+func volume_geral() -> float:
+	return volume(BUS_MASTER)
+
+
+## Define o volume geral (0 a 1); salvar grava user://som.cfg.
+func definir_volume_geral(linear: float, salvar := true) -> void:
+	definir_volume(BUS_MASTER, linear, salvar)
+
+
+## Grava o volume geral e os dos barramentos ajustáveis em user://som.cfg.
 func salvar_volumes() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(caminho_cfg)
-	for b in BARRAMENTOS_AJUSTAVEIS:
+	for b in BARRAMENTOS_GRAVADOS:
 		cfg.set_value("volumes", String(b).to_lower(), volume(b))
 	var erro := cfg.save(caminho_cfg)
 	if erro != OK:
@@ -498,7 +510,7 @@ func _carregar_volumes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(caminho_cfg) != OK:
 		return
-	for b in BARRAMENTOS_AJUSTAVEIS:
+	for b in BARRAMENTOS_GRAVADOS:
 		var v: float = float(cfg.get_value("volumes", String(b).to_lower(), 1.0))
 		definir_volume(b, v, false)
 

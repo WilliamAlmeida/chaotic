@@ -27,6 +27,8 @@ const ICONE_CORRER: Texture2D = preload("res://ui/icones/correr.png")
 const AMARELO := Color("#ffd24d")
 const CINZA := Color(0.86, 0.88, 0.92)
 const VERMELHO := Color("#ff6a7a")
+## Quanto (px) a reação da criatura ao te ver nasce acima do ícone "!" da percepção, para não ficar por baixo dele.
+const ACIMA_DO_ICONE := 46.0
 ## Dica mostrada uma vez por sessão quando a primeira criatura no auge aparece na tela.
 const DICA_AUGE := "Brilho dourado = criatura no auge: o scan sai mais forte"
 
@@ -428,14 +430,15 @@ func avisando_poder(c: Criatura) -> bool:
 
 
 ## Texto flutuante sobre uma criatura (sobe e some). Os textos anteriores da mesma criatura sobem para dar lugar.
-func mostrar_texto(texto: String, cor: Color, tamanho: int, c: Criatura) -> void:
+## `acima` (px) faz o texto nascer mais alto (ex.: acima do ícone "!" da percepção).
+func mostrar_texto(texto: String, cor: Color, tamanho: int, c: Criatura, acima := 0.0) -> void:
 	# Os anteriores sobem deslizando até o lugar novo (desvio_alvo), não de uma vez.
 	for e: Dictionary in _textos:
 		if not bool(e["fixo"]) and e["criatura"] == c:
 			e["desvio_alvo"] = float(e.get("desvio_alvo", e["desvio"])) + float(tamanho) + 10.0
 	var pos: Vector3 = c.global_position if is_instance_valid(c) and c.is_inside_tree() else Vector3.ZERO
 	_textos.append({"texto": texto, "cor": cor, "tam": tamanho, "criatura": c, "pos": pos, "fixo": false,
-			"tela": Vector2.ZERO, "t": 0.0, "dur": duracao_texto, "desvio": 0.0})
+			"tela": Vector2.ZERO, "t": 0.0, "dur": duracao_texto, "desvio": acima})
 
 
 ## Aviso preso num ponto da tela (fração da largura e da altura), para o momento da carta nova.
@@ -549,23 +552,23 @@ func _avisar_conclusao(s: ScanDados) -> void:
 func _ao_mudar_percepcao(c: Criatura, estado: StringName) -> void:
 	match estado:
 		RegrasPercepcao.ALERTA:
-			mostrar_texto("te viu!", VERMELHO, 40, c)
-			mostrar_aviso(_dica_alerta(c), VERMELHO, 30, Vector2(0.5, 0.16), 2.4)
+			# Reação curta em cima da criatura, só a intenção (playtest de 2026-12-19: a frase longa no topo, no meio
+			# da reação, ninguém lia). O "!" sobre a cabeça já diz que ela te viu.
+			mostrar_texto(_intencao_alerta(c), VERMELHO, 40, c, ACIMA_DO_ICONE)
 			_bip(0.7)
 		RegrasPercepcao.PROCURANDO:
 			mostrar_texto("perdeu você de vista...", AMARELO, 30, c)
 
 
-## Dica de contexto ao ser notado (hud-exploracao.md, regra 1: "Ela te viu! ..."), pelo temperamento.
-func _dica_alerta(c: Criatura) -> String:
+## O que a criatura vai fazer ao te ver, em poucas palavras, pelo temperamento.
+func _intencao_alerta(c: Criatura) -> String:
 	var t := RegrasCriatura.temperamento_efetivo(c.especie.temperamento if c.especie else &"", c.ferida)
 	match t:
 		RegrasCriatura.ARISCA:
-			return "Ela te viu! Vai fugir: o que já registrou dela se perde se ela sumir"
+			return "vai fugir!"
 		RegrasCriatura.TERRITORIAL:
-			return NomesBotoes.formatar("Ela te viu! Vai atacar: corra ({expl_correr}) ou saia de vista por 4 s",
-					Entrada.dispositivo)
-	return "Ela te viu! Vai te seguir de longe: não chegue a menos de 3 m"
+			return "vai atacar!"
+	return "vai te seguir"
 
 
 func _ao_sair_de_cena(c: Criatura) -> void:

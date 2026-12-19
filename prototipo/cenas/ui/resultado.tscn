@@ -6,7 +6,6 @@
 [ext_resource type="FontFile" path="res://fontes/Rajdhani-Bold.woff2" id="4_rajdhani"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="5_exo"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="6_exob"]
-[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="7_retrato"]
 [ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="8_carta"]
 
 [node name="Resultado" type="Control"]
@@ -148,7 +147,7 @@ theme_override_constants/separation = 26
 
 [node name="MolduraRetrato" type="Control" parent="Centro/Painel/Margem/Conteudo/Fala"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 108)
+custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -169,10 +168,23 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Retrato3D" parent="Centro/Painel/Margem/Conteudo/Fala/MolduraRetrato" instance=ExtResource("7_retrato")]
+[node name="Criatura" type="TextureRect" parent="Centro/Painel/Margem/Conteudo/Fala/MolduraRetrato"]
 unique_name_in_owner = true
-size = Vector2i(224, 224)
-enquadramento = "rosto"
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Balao" type="PanelContainer" parent="Centro/Painel/Margem/Conteudo/Fala"]
 unique_name_in_owner = true
@@ -258,7 +270,7 @@ text = "Cenário"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
 theme_override_fonts/font = ExtResource("5_exo")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 text = "Já está no seu Acervo"
 
 [node name="NovoAdversario" type="PanelContainer" parent="Centro/Painel/Margem/Conteudo/Recompensas"]

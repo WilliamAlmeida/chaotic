@@ -1,9 +1,9 @@
 class_name TelaResultado
 extends Control
 ## Camada de Resultado (fluxo-de-cenas R6, R9; ADR-0004): vitória ou derrota, placar de rounds (uma estrela por
-## rodada vencida), a duração, a fala do NPC num balão com o retrato do monstro dele (fora do treino), a carta de
-## Local ganha na 1ª vitória sobre o NPC, o próximo adversário destravado na escada (ia-de-duelista.md, regra 12),
-## Revanche e Voltar ao Salão. Funciona só com o controle: A = Revanche e B = Voltar ao Salão direto (o A também é
+## rodada vencida), a duração, a fala do NPC num balão com o retrato do rival e o selo da criatura dele (fora do
+## treino), a carta de Local ganha na 1ª vitória sobre o NPC, o próximo adversário destravado na escada
+## (ia-de-duelista.md, regra 12), Revanche e Voltar ao Salão. Funciona só com o controle: A = Revanche e B = Voltar ao Salão direto (o A também é
 ## o pulo da luta e era consumido antes de chegar ao botão; playtest 2026-12-13), com os glifos nos botões.
 
 signal revanche_pedida
@@ -26,6 +26,8 @@ var _cor_borda := Tema.OURO
 var _rounds_jogador := 0
 var _rounds_oponente := 0
 var _monstro_npc: MonstroDados
+## Rival que fala no balão (cor da moldura do retrato).
+var _npc_fala: NpcDados
 var _t := 0.0
 ## Dica para a revanche (derrota), no lugar da carta ganha (melhorias P5).
 var _dica: Label
@@ -50,18 +52,19 @@ func _ready() -> void:
 	%MolduraRetrato.draw.connect(_desenhar_moldura_retrato)
 	%Balao.draw.connect(_desenhar_rabicho)
 	%Balao.add_theme_stylebox_override(&"panel", _caixa_com_margem(Tema.PERGAMINHO, Tema.OURO_ESCURO, 2, 14, 22, 12))
-	%Imagem.texture = %Retrato3D.get_texture()
 	_titulo.resized.connect(func() -> void: _titulo.pivot_offset = _titulo.size / 2.0)
 	_aplicar_cores()
 	_montar_dica()
 	_reservar(%Recompensas, false)
 	_reservar(%Fala, false)
-	%Retrato3D.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	%Placar.visible = false
 	_entrar()
 	_revanche.grab_focus.call_deferred()
 	# B fixo no Voltar (o B sempre volta); o A aperta o botão com o foco, e a dica dele vai junto.
 	GlifoBotao.no_botao(_voltar, &"voltar")
+	# Ícone de botão (padrão do guia de interface): mesma função, mesmo ícone em toda tela.
+	Icone.no_botao(_revanche, &"reiniciar")
+	Icone.no_botao(_voltar, &"salao")
 	for b: Button in [_revanche, _voltar]:
 		GlifoBotao.no_foco(b)
 
@@ -210,22 +213,27 @@ func _mostrar_placar(rounds: String) -> void:
 	%EstrelasOponente.queue_redraw()
 
 
-## Balão com a fala do NPC (derrota dele quando o jogador vence) e o retrato do monstro dele.
+## Balão com a fala do NPC (derrota dele quando o jogador vence): quem fala é o rival (retrato dele, RetratoDuelista;
+## plano de finalização v1, G1), com a criatura dele num selo no canto do retrato.
 func _mostrar_fala(npc: NpcDados) -> void:
 	var fala := ""
 	if npc != null:
 		fala = npc.fala_derrota if _vitoria else npc.fala_vitoria
 	_reservar(%Fala, fala != "")
 	if fala == "":
-		%Retrato3D.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	%NomeNpc.text = npc.nome
 	%TextoFala.text = "“%s”" % fala
+	_npc_fala = npc
 	_monstro_npc = Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
-	_reservar(%MolduraRetrato, _monstro_npc != null)
-	if _monstro_npc != null:
-		%Retrato3D.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		%Retrato3D.definir(_monstro_npc)
+	var rosto := RetratoDuelista.textura(npc, "rosto")
+	%Imagem.texture = rosto
+	%Criatura.texture = RetratoDuelista.criatura(_monstro_npc)
+	_reservar(%MolduraRetrato, rosto != null or _monstro_npc != null)
+	if rosto == null:
+		# Sem o retrato do rival (não gerado), a criatura ocupa a moldura inteira, como antes.
+		%Imagem.texture = %Criatura.texture
+		%Criatura.texture = null
 	%MolduraRetrato.queue_redraw()
 
 
@@ -244,8 +252,15 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caixa.add_child(linha)
 
+	var mini := MiniaturaRival.new()
+	mini.custom_minimum_size = Vector2(64, 64)
+	mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mini.definir(npc, MiniaturaRival.Estado.DISPONIVEL)
+	linha.add_child(mini)
+
 	var degrau := _rotulo(str(npc.posicao_escada), "titulo", 40, Tema.OURO, HORIZONTAL_ALIGNMENT_CENTER)
-	degrau.custom_minimum_size = Vector2(44, 0)
+	degrau.custom_minimum_size = Vector2(36, 0)
 	linha.add_child(degrau)
 
 	var textos := VBoxContainer.new()
@@ -265,7 +280,7 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(estado)
 	estado.add_child(_rotulo("NOVO ADVERSÁRIO", "texto_negrito", 22, Tema.OURO, HORIZONTAL_ALIGNMENT_RIGHT))
-	estado.add_child(_rotulo("Destravado na escada da Rede", "texto", 17, Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_RIGHT))
+	estado.add_child(_rotulo("Destravado na escada da Rede", "texto", 18, Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_RIGHT))
 
 
 func _desenhar_cabecalho() -> void:
@@ -314,8 +329,16 @@ func _desenhar_moldura_retrato() -> void:
 	if _monstro_npc != null and _monstro_npc.faccao != null:
 		cor = _monstro_npc.faccao.cor
 		escura = _monstro_npc.faccao.cor_escura
+	if _npc_fala != null:
+		cor = VisualDuelista.cor_do_npc(_npc_fala, VisualDuelista.do_npc(_npc_fala))
+		escura = cor.darkened(0.75)
 	ci.draw_style_box(Tema.caixa(escura, Tema.OURO, 2, 12, Color(0, 0, 0, 0.5), 6), r)
 	Tema.gradiente(ci, r.grow(-3), Color(cor.darkened(0.2), 0.9), Color(escura.darkened(0.3), 0.95))
+	if %Criatura.texture != null:
+		# Selo redondo da criatura no canto de baixo, por cima da moldura.
+		var c := Vector2(ci.size.x - 16.0, ci.size.y - 16.0)
+		ci.draw_circle(c, 27.0, Tema.OURO, true, -1.0, true)
+		ci.draw_circle(c, 25.0, escura.lerp(Tema.CARVAO, 0.3), true, -1.0, true)
 
 
 ## Rabicho do balão apontando para o retrato (fora do retângulo, à esquerda).

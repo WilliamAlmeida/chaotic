@@ -26,16 +26,22 @@ var objetivo: StringName = &""
 ## Margem do canto (px) e largura do texto do cartão (px).
 const MARGEM := 24.0
 const LARGURA := 470.0
+## Contorno (px) das letras do objetivo, que ficam soltas sobre o cenário.
+const CONTORNO_TEXTO := 7
 
 var _coluna: VBoxContainer
 var _painel: PanelContainer
-var _titulo: Label
-var _dica: Label
+var _titulo: TextoComGlifos
+var _dica: TextoComGlifos
 var _encontrou := false
 var _marcada_ant: Criatura
 var _arremessos_na_marca := 0
 var _pulso := 0.0
 var _aberto_t := 0.0
+## Resumo do último estado lido (Dictionary.hash) e se há algo a reaplicar (texto, cartão, visibilidade). O guia só
+## reescreve os textos e redesenha quando o estado muda ou enquanto anima (pulso, abrir e recolher o cartão).
+var _estado_hash := 0
+var _sujo := true
 
 
 ## Cria o guia por código (o Salão usa: uma linha no _ready).
@@ -51,16 +57,21 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_montar()
+	# O losango e a faixa seguem o retângulo do cartão: redesenha só quando ele muda de tamanho ou de lugar.
+	_painel.item_rect_changed.connect(queue_redraw)
 	atualizar()
 
 
 func _process(delta: float) -> void:
 	atualizar()
+	if not _sujo and not _animando():
+		return
+	_sujo = false
 	_aberto_t = maxf(0.0, _aberto_t - delta)
 	# Layout estável: com o guia aberto, a dica guarda o lugar (2 linhas) e só aparece quando tem texto; o cartão não
 	# encolhe e a linha dourada não pula.
 	_dica.visible = aberto()
-	_dica.modulate.a = 1.0 if _dica.text != "" else 0.0
+	_dica.modulate.a = 1.0 if _dica.molde != "" else 0.0
 	var alfa: float = 1.0 if aberto() else alfa_recolhido
 	_pulso = maxf(0.0, _pulso - delta * 1.6)
 	var cor := Color.WHITE.lerp(Color(1.7, 1.55, 0.9), _pulso)
@@ -73,20 +84,27 @@ func aberto() -> bool:
 	return _aberto_t > 0.0
 
 
+## Há animação em curso: pulso do objetivo novo, contagem para recolher o cartão ou o fade até a opacidade-alvo.
+func _animando() -> bool:
+	var alvo: float = 1.0 if aberto() else alfa_recolhido
+	return _pulso > 0.0 or _aberto_t > 0.0 or not is_equal_approx(_painel.modulate.a, alvo)
+
+
 ## Desce o cartão para abrir espaço no topo (o período e o clima do mundo de Teralume ficam acima dele).
 func definir_margem_topo(px: float) -> void:
 	if _coluna != null:
 		_coluna.position.y = px
+		queue_redraw()
 
 
 ## Texto grande do objetivo atual.
 func texto_objetivo() -> String:
-	return _titulo.text
+	return _titulo.texto()
 
 
 ## Texto da linha de apoio.
 func texto_dica() -> String:
-	return _dica.text
+	return _dica.texto()
 
 
 ## Estado lido da cena e do Jogo, no formato de RegrasGuia.objetivo.
@@ -98,8 +116,15 @@ func estado() -> Dictionary:
 		pasta_vista_cartas = 0
 	var npcs: Array[NpcDados] = Dados.npcs_em_ordem()
 	if not npcs.is_empty() and est != null:
-		e["oponente"] = npcs[0].nome if npcs[0].nome != "" else "Novato"
-		e["oponente_vencido"] = est.npcs_vencidos.has(StringName(npcs[0].id))
+		# O próximo rival da escada até o último; depois, jogo livre (plano de finalização v1, F1).
+		var proximo := EscadaNpcs.proximo(npcs, est.npcs_vencidos)
+		e["oponente"] = proximo.nome if proximo.nome != "" else "Novato"
+		e["oponente_artigo"] = proximo.artigo
+		e["vencidos"] = EscadaNpcs.quantos_vencidos(npcs, est.npcs_vencidos)
+		e["escada_completa"] = EscadaNpcs.completa(npcs, est.npcs_vencidos)
+		if e["escada_completa"]:
+			e["especies"] = RegrasFinal.especies_escaneadas(est.colecao)
+			e["especies_total"] = Dados.monstros.size()
 	var salao: Salao = fonte as Salao
 	if salao != null and salao.camada_aberta() is TelaPasta:
 		pasta_vista_cartas = cartas
@@ -121,20 +146,30 @@ func estado() -> Dictionary:
 	return e
 
 
-## Recalcula o objetivo e reescreve os textos (chamado todo quadro; barato).
+## Lê o estado e, se ele mudou desde a última leitura, recalcula o objetivo e reescreve os textos. Barato quando nada
+## mudou: o `_process` chama todo quadro; os testes chamam direto.
 func atualizar() -> void:
 	if _titulo == null:
 		return
 	var e: Dictionary = estado()
-	var novo: StringName = RegrasGuia.objetivo(e)
-	if novo != objetivo:
-		objetivo = novo
-		_pulso = 1.0
-		_aberto_t = tempo_aberto
-	_titulo.text = RegrasGuia.texto(objetivo, Entrada.dispositivo, e)
-	_dica.text = RegrasGuia.dica(objetivo, Entrada.dispositivo, e)
+	var hash_novo: int = e.hash()
+	if hash_novo != _estado_hash or _sujo:
+		_estado_hash = hash_novo
+		_sujo = true
+		var novo: StringName = RegrasGuia.objetivo(e)
+		if novo != objetivo:
+			objetivo = novo
+			_pulso = 1.0
+			_aberto_t = tempo_aberto
+		# As teclas aparecem como a tag do botão no meio da frase (TextoComGlifos), não como nome escrito.
+		_titulo.molde = RegrasGuia.molde_texto(objetivo, e)
+		_dica.molde = RegrasGuia.molde_dica(objetivo, e)
 	var salao: Salao = fonte as Salao
-	_painel.visible = salao == null or salao.camada_aberta() == null
+	var visivel: bool = salao == null or salao.camada_aberta() == null
+	if visivel != _painel.visible:
+		_painel.visible = visivel
+		_sujo = true
+		queue_redraw()
 
 
 ## Uma criatura conta como encontrada quando está perto e na tela; deixa de contar quando todas ficam longe.
@@ -173,16 +208,13 @@ func _montar() -> void:
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coluna.add_theme_constant_override(&"separation", 0)
 	_painel.add_child(coluna)
-	_titulo = _rotulo("", 27, Tema.TEXTO)
-	_titulo.add_theme_font_override(&"font", Tema.fonte("texto_negrito"))
-	_titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Texto solto sobre o cenário (auditoria de interface de 2026-12-19: sumia no céu claro): contorno forte,
+	# sombra e a faixa escura do _draw atrás.
+	_titulo = TextoComGlifos.criar(27, Tema.fonte("texto_negrito"), Tema.TEXTO, CONTORNO_TEXTO).com_sombra()
 	_titulo.custom_minimum_size = Vector2(LARGURA, 0)
 	coluna.add_child(_titulo)
-	_dica = _rotulo("", 19, Tema.TEXTO_SUAVE)
-	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dica.custom_minimum_size = Vector2(LARGURA, 50)
-	_dica.max_lines_visible = 2
-	_dica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_dica = TextoComGlifos.criar(21, Tema.fonte("texto"), Tema.TEXTO_SUAVE.lightened(0.15), CONTORNO_TEXTO).com_sombra()
+	_dica.custom_minimum_size = Vector2(LARGURA, 54)
 	coluna.add_child(_dica)
 
 
@@ -192,6 +224,7 @@ func _draw() -> void:
 		return
 	var a: float = _painel.modulate.a
 	var r := Rect2(_coluna.position + _painel.position, _painel.size)
+	_desenhar_faixa(r, a)
 	var c := Vector2(r.position.x - 18.0, r.position.y + 19.0)
 	var l := 8.0
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -l), c + Vector2(l, 0), c + Vector2(0, l), c + Vector2(-l, 0)]),
@@ -208,12 +241,16 @@ func _draw() -> void:
 				Color(ConstrutorTema.OURO, 0.7 * a * (1.0 - k0)), 1.5, true)
 
 
-func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override(&"font_size", tamanho)
-	l.add_theme_color_override(&"font_color", cor)
-	l.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.75))
-	l.add_theme_constant_override(&"outline_size", 5)
-	return l
+## Faixa escura e suave atrás do objetivo, que some para a direita e para baixo: separa o texto do céu e das árvores
+## sem virar uma caixa.
+func _desenhar_faixa(r: Rect2, a: float) -> void:
+	var faixa := Rect2(r.position - Vector2(46.0, 10.0), r.size + Vector2(46.0 + 120.0, 22.0))
+	var cor := Color(ConstrutorTema.CARVAO, 0.5 * a)
+	var transparente := Color(ConstrutorTema.CARVAO, 0.0)
+	var meio := faixa.position.x + faixa.size.x * 0.55
+	draw_polygon(PackedVector2Array([faixa.position, Vector2(meio, faixa.position.y), Vector2(meio, faixa.end.y),
+			Vector2(faixa.position.x, faixa.end.y)]), PackedColorArray([cor, cor, cor, cor]))
+	draw_polygon(PackedVector2Array([Vector2(meio, faixa.position.y), Vector2(faixa.end.x, faixa.position.y),
+			Vector2(faixa.end.x, faixa.end.y), Vector2(meio, faixa.end.y)]),
+			PackedColorArray([cor, transparente, transparente, cor]))
+

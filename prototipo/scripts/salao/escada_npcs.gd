@@ -1,7 +1,9 @@
 class_name EscadaNpcs
 extends RefCounted
-## Escada de NPCs da Rede (ia-de-duelista.md, regra 12; fluxo-de-cenas.md R9): Novato -> Duelista -> Mestre.
-## O 1º da escada está sempre destravado; cada um dos outros destrava quando o anterior foi vencido.
+## Escada de NPCs da Rede (ia-de-duelista.md, regra 12; fluxo-de-cenas.md R9): seis degraus, do Novato à Campeã
+## (plano de finalização v1, F1). O 1º da escada está sempre destravado; cada um dos outros destrava quando **todos**
+## os anteriores foram vencidos (um save de quando a escada tinha 3 degraus, com o Mestre vencido, não pula os
+## degraus novos que vieram antes dele).
 ## Lógica pura: recebe a lista em ordem (Dados.npcs_em_ordem) e os ids vencidos (EstadoJogo.npcs_vencidos).
 
 enum Situacao { BLOQUEADO, DISPONIVEL, VENCIDO }
@@ -14,10 +16,42 @@ static func situacao(npc: NpcDados, ordem: Array[NpcDados], vencidos: Array[Stri
 	return Situacao.DISPONIVEL if destravado(npc, ordem, vencidos) else Situacao.BLOQUEADO
 
 
-## true = o jogador pode desafiar o NPC (o 1º sempre; os outros depois de vencer o anterior).
+## true = o jogador pode desafiar o NPC (o 1º sempre; os outros depois de vencer todos os anteriores).
 static func destravado(npc: NpcDados, ordem: Array[NpcDados], vencidos: Array[StringName]) -> bool:
-	var anterior := npc_anterior(npc, ordem)
-	return anterior == null or vencidos.has(StringName(anterior.id))
+	return pendente_antes(npc, ordem, vencidos) == null
+
+
+## 1º NPC antes deste na escada que ainda não foi vencido (null = nenhum: o NPC está destravado).
+static func pendente_antes(npc: NpcDados, ordem: Array[NpcDados], vencidos: Array[StringName]) -> NpcDados:
+	var i := ordem.find(npc)
+	for k in maxi(i, 0):
+		if not vencidos.has(StringName(ordem[k].id)):
+			return ordem[k]
+	return null
+
+
+## Último degrau da escada (o campeão; null com a escada vazia).
+static func ultimo(ordem: Array[NpcDados]) -> NpcDados:
+	return ordem[ordem.size() - 1] if not ordem.is_empty() else null
+
+
+## true = todos os NPCs da escada foram vencidos (escada vazia não conta como completa).
+static func completa(ordem: Array[NpcDados], vencidos: Array[StringName]) -> bool:
+	if ordem.is_empty():
+		return false
+	for npc in ordem:
+		if not vencidos.has(StringName(npc.id)):
+			return false
+	return true
+
+
+## Quantos NPCs da escada foram vencidos (ids fora da escada não contam).
+static func quantos_vencidos(ordem: Array[NpcDados], vencidos: Array[StringName]) -> int:
+	var n := 0
+	for npc in ordem:
+		if vencidos.has(StringName(npc.id)):
+			n += 1
+	return n
 
 
 ## NPC antes deste na escada (null para o 1º ou para quem não está na lista).
@@ -57,11 +91,14 @@ static func adversario(ordem: Array[NpcDados], vencidos: Array[StringName], esco
 	return proximo(ordem, vencidos)
 
 
-## Texto do requisito de um NPC bloqueado ("Vença o Novato da Rede"); "" se já está destravado.
+## Texto do requisito de um NPC bloqueado ("Vença o Novato da Rede"); "" se já está destravado. Cita o degrau
+## imediatamente anterior; se ele já foi vencido (save de quando a escada era menor), cita o 1º que falta.
 static func requisito(npc: NpcDados, ordem: Array[NpcDados], vencidos: Array[StringName]) -> String:
 	if destravado(npc, ordem, vencidos):
 		return ""
 	var anterior := npc_anterior(npc, ordem)
+	if anterior == null or vencidos.has(StringName(anterior.id)):
+		anterior = pendente_antes(npc, ordem, vencidos)
 	return "Vença %s" % nome_com_artigo(anterior)
 
 

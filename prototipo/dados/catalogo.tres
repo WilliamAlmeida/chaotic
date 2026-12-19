@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://dados/npcs/novato.tres" id="np_nv"]
 [ext_resource type="Resource" path="res://dados/npcs/duelista.tres" id="np_du"]
 [ext_resource type="Resource" path="res://dados/npcs/mestre.tres" id="np_me"]
+[ext_resource type="Resource" path="res://dados/npcs/andarilha.tres" id="np_an"]
+[ext_resource type="Resource" path="res://dados/npcs/vigia.tres" id="np_vi"]
+[ext_resource type="Resource" path="res://dados/npcs/campeao.tres" id="np_ca"]
 [ext_resource type="Script" path="res://scripts/recursos/npc_dados.gd" id="np_sc"]
 [ext_resource type="Resource" path="res://dados/ajustes/combate.tres" id="aj_combate"]
 [ext_resource type="Resource" path="res://dados/ajustes/mao.tres" id="aj_mao"]
@@ -132,6 +135,6 @@ poderes = Array[ExtResource("1_goidx")]([ExtResource("2_hb660"), ExtResource("3_
 equipamentos = Array[ExtResource("3_wrv35")]([ExtResource("34_2o1f3"), ExtResource("35_2ten4"), ExtResource("36_nhfct"), ExtResource("37_pyita"), ExtResource("38_7qlyb"), ExtResource("39_mjj2g"), ExtResource("40_auh42"), ExtResource("41_ryt3h")])
 canticos = Array[ExtResource("2_xanqy")]([ExtResource("27_5vknr"), ExtResource("28_xmqgx"), ExtResource("29_obtgh"), ExtResource("30_oc8l6"), ExtResource("31_vmxv4"), ExtResource("32_nnumd")])
 locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl"), ExtResource("lc_cr")])
-npcs = Array[ExtResource("np_sc")]([ExtResource("np_nv"), ExtResource("np_du"), ExtResource("np_me")])
+npcs = Array[ExtResource("np_sc")]([ExtResource("np_nv"), ExtResource("np_du"), ExtResource("np_an"), ExtResource("np_vi"), ExtResource("np_me"), ExtResource("np_ca")])
 ajustes = Array[Resource]([ExtResource("aj_combate"), ExtResource("aj_mao"), ExtResource("aj_scan"), ExtResource("aj_fluxo"), ExtResource("aj_entrada"), ExtResource("aj_poderes"), ExtResource("aj_criatura"), ExtResource("aj_exploracao"), ExtResource("aj_tempo")])
 regioes = Array[ExtResource("rg_sc")]([ExtResource("rg_bosque"), ExtResource("rg_cinzas"), ExtResource("rg_mares"), ExtResource("rg_rocha"), ExtResource("rg_dunas")])

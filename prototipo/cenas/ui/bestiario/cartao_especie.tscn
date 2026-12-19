@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bestiario/cartao_especie.gd" id="1_cartao"]
+
+[node name="CartaoEspecie" type="Control"]
+custom_minimum_size = Vector2(160, 200)
+layout_mode = 3
+anchors_preset = 0
+focus_mode = 2
+script = ExtResource("1_cartao")

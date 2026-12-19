@@ -66,7 +66,8 @@ func test_novato_vencido_abre_a_escada_com_mestre_bloqueado() -> void:
 	assert_int(escada.situacao(Dados.npc(&"novato"))).is_equal(EscadaNpcs.Situacao.VENCIDO)
 	assert_int(escada.situacao(Dados.npc(&"duelista"))).is_equal(EscadaNpcs.Situacao.DISPONIVEL)
 	assert_int(escada.situacao(Dados.npc(&"mestre"))).is_equal(EscadaNpcs.Situacao.BLOQUEADO)
-	assert_str(escada.texto_linha(Dados.npc(&"mestre"))).contains(Dados.npc(&"duelista").nome)
+	# O bloqueado cita o degrau imediatamente anterior a ele (o Vigia, antes do Mestre).
+	assert_str(escada.texto_linha(Dados.npc(&"mestre"))).contains(Dados.npc(&"vigia").nome)
 	await get_tree().process_frame
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(escada.botao(Dados.npc(&"duelista")))
 	# Escolher o bloqueado não faz nada.

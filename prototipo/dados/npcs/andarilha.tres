@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="NpcDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/npc_dados.gd" id="1_np"]
+[ext_resource type="Script" path="res://scripts/recursos/scan_dados.gd" id="2_sc"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="3_pd"]
+[ext_resource type="Resource" path="res://dados/equipamentos/sabre_siroco.tres" id="4_eq"]
+[ext_resource type="Resource" path="res://dados/locais/dunas_vidro.tres" id="5_lc"]
+[ext_resource type="Resource" path="res://dados/canticos/hino_horizonte.tres" id="6_ct"]
+[ext_resource type="Resource" path="res://dados/npcs/perfis/perfil_andarilha.tres" id="7_pf"]
+[ext_resource type="Resource" path="res://dados/poderes/agulha_siroco.tres" id="8_a"]
+[ext_resource type="Resource" path="res://dados/poderes/passo_duna.tres" id="9_b"]
+[ext_resource type="Resource" path="res://dados/poderes/salto_miragem.tres" id="10_c"]
+[ext_resource type="Resource" path="res://dados/poderes/frente_arenosa.tres" id="11_d"]
+[ext_resource type="Resource" path="res://dados/poderes/poco_seco.tres" id="12_e"]
+[ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="13_f"]
+
+[sub_resource type="Resource" id="Resource_scan"]
+script = ExtResource("2_sc")
+especie_id = &"sirocal"
+estado = &"normal"
+agilidade = 86
+forca = 42
+mente = 56
+animo = 64
+energia = 244
+tracos = Array[StringName]([&"vento"])
+nova = false
+
+[resource]
+script = ExtResource("1_np")
+nome = "Andarilha das Dunas"
+artigo = "a"
+aparencia = "Lenço de areia sobre o rosto e botas de vidro fosco; nunca luta duas vezes no mesmo lugar."
+nivel = "duelista"
+estilo = "Arisca: não para quieta e esquiva muito. Use golpes de área e ataque quando ela pousar."
+posicao_escada = 3
+monstro = SubResource("Resource_scan")
+equipamento = ExtResource("4_eq")
+deck = Array[ExtResource("3_pd")]([ExtResource("8_a"), ExtResource("9_b"), ExtResource("10_c"), ExtResource("11_d"), ExtResource("12_e"), ExtResource("13_f")])
+local = ExtResource("5_lc")
+cantico = ExtResource("6_ct")
+fala_apresentacao = "Areia não fica parada, e eu também não. Tente me acertar."
+fala_vitoria = "Você bateu no vento a luta inteira. Volte quando souber prever."
+fala_derrota = "Me pegou parada... O Vigia do Santuário não vai deixar você chegar perto."
+assinaturas_max = 1
+taxa_erro = 0.0
+pensar_min = 0.6
+pensar_max = 1.2
+mult_preparo = 1.1
+mult_esquiva = 1.3
+perfil = ExtResource("7_pf")

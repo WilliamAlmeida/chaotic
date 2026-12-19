@@ -82,6 +82,9 @@ func _ready() -> void:
 	# O B faz o que estes botões fazem: o glifo dele fica dentro deles (auditoria de controle de 2026-12-13).
 	GlifoBotao.no_botao(%Pronto, &"voltar")
 	GlifoBotao.no_botao(%Voltar, &"voltar")
+	# Ícone de botão (padrão do guia de interface).
+	Icone.no_botao(%Voltar, &"voltar")
+	Icone.no_botao(%Lutar, &"ataque")
 	# No controle, Y sugere e X limpa o deck (playtest de 2026-12-19); no teclado e mouse, sem tecla: clica.
 	GlifoBotao.no_botao(%Sugerir, &"interface_sugerir", 28.0, true)
 	GlifoBotao.no_botao(%Limpar, &"interface_limpar", 28.0, true)

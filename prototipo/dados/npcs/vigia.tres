@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="NpcDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/npc_dados.gd" id="1_np"]
+[ext_resource type="Script" path="res://scripts/recursos/scan_dados.gd" id="2_sc"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="3_pd"]
+[ext_resource type="Resource" path="res://dados/equipamentos/selo_prismatico.tres" id="4_eq"]
+[ext_resource type="Resource" path="res://dados/canticos/acorde_monolito.tres" id="6_ct"]
+[ext_resource type="Resource" path="res://dados/npcs/perfis/perfil_vigia.tres" id="7_pf"]
+[ext_resource type="Resource" path="res://dados/poderes/anel_prismatico.tres" id="8_a"]
+[ext_resource type="Resource" path="res://dados/poderes/lanca_vidro.tres" id="9_b"]
+[ext_resource type="Resource" path="res://dados/poderes/pulso_carvao.tres" id="10_c"]
+[ext_resource type="Resource" path="res://dados/poderes/onda_reversa.tres" id="11_d"]
+[ext_resource type="Resource" path="res://dados/poderes/perola_guia.tres" id="12_e"]
+[ext_resource type="Resource" path="res://dados/poderes/gota_ressonante.tres" id="13_f"]
+[ext_resource type="Resource" path="res://dados/poderes/seixo_retorno.tres" id="14_g"]
+
+[sub_resource type="Resource" id="Resource_scan"]
+script = ExtResource("2_sc")
+especie_id = &"prismolito"
+estado = &"normal"
+agilidade = 46
+forca = 42
+mente = 93
+animo = 72
+energia = 274
+tracos = Array[StringName]([&"amanhecer", &"limpo"])
+nova = false
+
+[resource]
+script = ExtResource("1_np")
+nome = "Vigia do Santuário"
+aparencia = "Capa de lona com fios de cobre costurados; guarda a arena da Rede e escolhe quem sobe para enfrentar o Mestre."
+nivel = "duelista"
+estilo = "Artilheiro: martela de longe com golpes de Mente em área. Feche a distância e saia dos avisos."
+posicao_escada = 4
+monstro = SubResource("Resource_scan")
+equipamento = ExtResource("4_eq")
+deck = Array[ExtResource("3_pd")]([ExtResource("8_a"), ExtResource("9_b"), ExtResource("10_c"), ExtResource("11_d"), ExtResource("12_e"), ExtResource("13_f"), ExtResource("14_g")])
+cantico = ExtResource("6_ct")
+fala_apresentacao = "Daqui de longe eu vejo cada passo seu. Chegue perto, se conseguir."
+fala_vitoria = "Longe demais, devagar demais. Ninguém passa do Santuário assim."
+fala_derrota = "Você atravessou a chuva de prismas. O Mestre das Marés já está à sua espera."
+assinaturas_max = 2
+taxa_erro = 0.0
+pensar_min = 0.5
+pensar_max = 1.05
+mult_preparo = 1.0
+mult_esquiva = 1.0
+perfil = ExtResource("7_pf")

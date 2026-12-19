@@ -1,0 +1,149 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/opcoes/painel_opcoes.gd" id="1"]
+[ext_resource type="PackedScene" path="res://cenas/ui/opcoes/linha_slider.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://cenas/ui/opcoes/linha_botao.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://cenas/ui/opcoes/cabecalho_secao.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="5"]
+
+[node name="PainelOpcoes" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Escurecer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.05, 0.09, 0.78)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Janela" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+theme_type_variation = &"PainelOuro"
+
+[node name="Caixa" type="VBoxContainer" parent="Centro/Janela"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabecalhoTitulo" type="HBoxContainer" parent="Centro/Janela/Caixa"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="IconeTitulo" type="Control" parent="Centro/Janela/Caixa/CabecalhoTitulo"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5")
+id = &"opcoes"
+lado = 36
+
+[node name="Titulo" type="Label" parent="Centro/Janela/Caixa/CabecalhoTitulo"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+text = "Opções"
+
+[node name="Linha" type="ColorRect" parent="Centro/Janela/Caixa"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.47843137, 0.3529412, 0.13333334, 1)
+
+[node name="SecaoSom" parent="Centro/Janela/Caixa" instance=ExtResource("4")]
+layout_mode = 2
+icone = &"som"
+texto = "SOM"
+
+[node name="Geral" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"volume"
+rotulo = "Geral"
+
+[node name="Musica" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"musica"
+rotulo = "Música"
+
+[node name="Efeitos" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"efeitos"
+rotulo = "Efeitos"
+
+[node name="Interface" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"interface"
+rotulo = "Interface"
+
+[node name="SecaoCamera" parent="Centro/Janela/Caixa" instance=ExtResource("4")]
+layout_mode = 2
+icone = &"camera"
+texto = "CÂMERA"
+
+[node name="SensAnalogico" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"analogico"
+rotulo = "Sensibilidade do analógico"
+minimo = 0.5
+maximo = 2.0
+passo = 0.1
+
+[node name="SensMouse" parent="Centro/Janela/Caixa" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"mouse"
+rotulo = "Sensibilidade do mouse"
+minimo = 0.5
+maximo = 2.0
+passo = 0.1
+
+[node name="InverterY" parent="Centro/Janela/Caixa" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"eixo_y"
+rotulo = "Eixo Y da câmera"
+
+[node name="LadoMira" parent="Centro/Janela/Caixa" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"mira"
+rotulo = "Mira"
+
+[node name="SecaoTela" parent="Centro/Janela/Caixa" instance=ExtResource("4")]
+layout_mode = 2
+icone = &"monitor"
+texto = "TELA E EFEITOS"
+
+[node name="TelaCheia" parent="Centro/Janela/Caixa" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"tela_cheia"
+rotulo = "Tela"
+
+[node name="EfeitosTela" parent="Centro/Janela/Caixa" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+icone = &"tremor_flash"
+rotulo = "Tremor e flash"
+
+[node name="Voltar" type="Button" parent="Centro/Janela/Caixa"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BotaoSecundario"
+text = "Voltar"

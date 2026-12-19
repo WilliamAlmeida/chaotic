@@ -36,6 +36,22 @@ func _ready() -> void:
 	comecar_jogo_novo()
 
 
+## Conta o tempo de jogo (EstadoJogo.tempo_jogo). A autoload pausa com a árvore, então a Pausa não conta.
+func _process(delta: float) -> void:
+	contar_tempo(delta)
+
+
+## Soma `delta` segundos ao tempo de jogo (valores inválidos ou negativos são ignorados).
+func contar_tempo(delta: float) -> void:
+	if estado != null and is_finite(delta) and delta > 0.0:
+		estado.tempo_jogo += delta
+
+
+## A tela "Campeão da Rede" apareceu e foi fechada: não aparece de novo (RegrasFinal.deve_mostrar).
+func marcar_final_visto() -> void:
+	estado.final_visto = true
+
+
 ## Jogo novo com a semente do relógio do sistema (única leitura do relógio para a semente; exceção da ADR-0005).
 func comecar_jogo_novo() -> void:
 	novo_jogo(int(Time.get_unix_time_from_system()))
@@ -203,6 +219,8 @@ func _sanear(e: EstadoJogo) -> void:
 		e.tempo_no_periodo = 0.0
 	if e.viradas < 0:
 		e.viradas = 0
+	if not is_finite(e.tempo_jogo) or e.tempo_jogo < 0.0:
+		e.tempo_jogo = 0.0
 	# A fenda da fumaça foi para a cena das Cinzas (plano de regiões, E2): o id aberto muda junto.
 	var antigo := e.bloqueios_abertos.find(SegredosTeralume.ID_FENDA_ANTIGO)
 	if antigo >= 0:

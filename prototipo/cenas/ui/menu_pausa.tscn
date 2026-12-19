@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/veu_titulo.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ui/glifo_botao.gd" id="3"]
+[ext_resource type="PackedScene" path="res://cenas/ui/opcoes/painel_opcoes.tscn" id="3"]
 
 [node name="MenuPausa" type="Control"]
 layout_mode = 3
@@ -72,7 +72,7 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_type_variation = &"BotaoLutar"
+theme_type_variation = &"BotaoOuro"
 theme_override_font_sizes/font_size = 22
 text = "Continuar"
 
@@ -89,6 +89,18 @@ visible = false
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "Mostrar/ocultar log"
+
+[node name="Opcoes" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Opções"
+
+[node name="Bestiario" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Bestiário"
 
 [node name="Guia" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
 unique_name_in_owner = true
@@ -131,205 +143,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
 autowrap_mode = 3
 
-[node name="Ajustes" type="PanelContainer" parent="Conteudo/Paineis"]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="Margem" type="MarginContainer" parent="Conteudo/Paineis/Ajustes"]
-layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 20
-
-[node name="Caixa" type="VBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="TituloAjustes" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_type_variation = &"TituloPainel"
-text = "Ajustes"
-
-[node name="Linha" type="ColorRect" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-color = Color(0.47843137, 0.3529412, 0.13333334, 1)
-
-[node name="SecaoSom" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_type_variation = &"TextoSuave"
-text = "SOM"
-
-[node name="LinhaMusica" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Música"
-
-[node name="SliderMusica" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_mode = 2
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="ValorMusica" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMusica"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-theme_type_variation = &"Numero"
-text = "100%"
-horizontal_alignment = 2
-
-[node name="LinhaEfeitos" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Efeitos"
-
-[node name="SliderEfeitos" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_mode = 2
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="ValorEfeitos" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaEfeitos"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-theme_type_variation = &"Numero"
-text = "100%"
-horizontal_alignment = 2
-
-[node name="LinhaInterface" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Interface"
-
-[node name="SliderInterface" type="HSlider" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_mode = 2
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="ValorInterface" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaInterface"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-theme_type_variation = &"Numero"
-text = "100%"
-horizontal_alignment = 2
-
-[node name="Espaco" type="Control" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-custom_minimum_size = Vector2(0, 6)
-layout_mode = 2
-
-[node name="SecaoCamera" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_type_variation = &"TextoSuave"
-text = "CÂMERA"
-
-[node name="LinhaMira" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMira"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Mira"
-
-[node name="LadoMira" type="Button" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaMira"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Ombro direito"
-
-[node name="LinhaTremor" type="HBoxContainer" parent="Conteudo/Paineis/Ajustes/Margem/Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Rotulo" type="Label" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaTremor"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Tremor e flash"
-
-[node name="EfeitosTela" type="Button" parent="Conteudo/Paineis/Ajustes/Margem/Caixa/LinhaTremor"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Normal"
-
-[node name="Barra" type="PanelContainer" parent="."]
+[node name="PainelOpcoes" parent="." instance=ExtResource("3")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -48.0
-offset_top = -104.0
-offset_right = -48.0
-offset_bottom = -40.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_type_variation = &"PainelHUD"
-
-[node name="Linha" type="HBoxContainer" parent="Barra"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="GlifoEscolher" type="Control" parent="Barra/Linha"]
-layout_mode = 2
-script = ExtResource("3")
-acao = &"confirmar"
-
-[node name="Escolher" type="Label" parent="Barra/Linha"]
-layout_mode = 2
-text = "Confirmar"
-
-[node name="Espaco" type="Control" parent="Barra/Linha"]
-custom_minimum_size = Vector2(22, 0)
-layout_mode = 2
-
-[node name="GlifoVoltar" type="Control" parent="Barra/Linha"]
-layout_mode = 2
-script = ExtResource("3")
-acao = &"voltar"
-
-[node name="Voltar" type="Label" parent="Barra/Linha"]
-layout_mode = 2
-text = "Voltar ao jogo"
-
-[node name="Margem" type="Control" parent="Barra/Linha"]
-custom_minimum_size = Vector2(8, 0)
-layout_mode = 2

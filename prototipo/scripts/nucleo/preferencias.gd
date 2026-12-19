@@ -1,11 +1,16 @@
 class_name Preferencias
 extends RefCounted
-## Preferências do jogador que valem para qualquer jogo salvo (playtest de 2026-12-12): o lado da câmera ao mirar
-## e quais guias de controles já foram vistos. Ficam em user://preferencias.cfg, à parte do jogo salvo e dos
-## volumes (Som, user://som.cfg). Tudo estático: lido uma vez e mantido em memória; os testes trocam o `caminho`.
+## Preferências do jogador que valem para qualquer jogo salvo (playtest de 2026-12-12): câmera (lado da mira,
+## sensibilidade, eixo Y), tela cheia, intensidade dos efeitos de tela e quais guias de controles já foram vistos.
+## Ficam em user://preferencias.cfg, à parte do jogo salvo e dos volumes (Som, user://som.cfg). Tudo estático: lido
+## uma vez e mantido em memória; os testes trocam o `caminho`. O painel Opções (scripts/ui/opcoes/) é quem edita.
 
 const LADO_DIREITO := 1.0
 const LADO_ESQUERDO := -1.0
+## Limites e passo das sensibilidades: multiplicador sobre o valor dos dados (AjustesExploracao); 1 = o padrão.
+const SENSIBILIDADE_MIN := 0.5
+const SENSIBILIDADE_MAX := 2.0
+const SENSIBILIDADE_PASSO := 0.1
 
 ## Arquivo das preferências. Vazio = o padrão: user://preferencias.cfg com tela e user://preferencias_headless.cfg
 ## sem tela (testes e ferramentas não leem nem mudam o que o jogador escolheu). Os testes podem apontar para outro.
@@ -25,6 +30,58 @@ static func lado_mira() -> float:
 static func definir_lado_mira(lado: float) -> void:
 	_arquivo().set_value("camera", "lado_mira", LADO_ESQUERDO if lado < 0.0 else LADO_DIREITO)
 	_gravar()
+
+
+## Multiplicador da sensibilidade do analógico direito (0,5 a 2; 1 = padrão dos dados).
+static func sensibilidade_analogico() -> float:
+	return _sensibilidade("analogico")
+
+
+## Grava a sensibilidade do analógico (limitada a SENSIBILIDADE_MIN..SENSIBILIDADE_MAX).
+static func definir_sensibilidade_analogico(valor: float) -> void:
+	_arquivo().set_value("camera", "sens_analogico", limitar_sensibilidade(valor))
+	_gravar()
+
+
+## Multiplicador da sensibilidade do mouse (0,5 a 2; 1 = padrão dos dados).
+static func sensibilidade_mouse() -> float:
+	return _sensibilidade("mouse")
+
+
+## Grava a sensibilidade do mouse (limitada a SENSIBILIDADE_MIN..SENSIBILIDADE_MAX).
+static func definir_sensibilidade_mouse(valor: float) -> void:
+	_arquivo().set_value("camera", "sens_mouse", limitar_sensibilidade(valor))
+	_gravar()
+
+
+## Eixo Y da câmera invertido (mouse e analógico, na exploração e na luta).
+static func inverter_y() -> bool:
+	return bool(_arquivo().get_value("camera", "inverter_y", false))
+
+
+static func definir_inverter_y(invertido: bool) -> void:
+	_arquivo().set_value("camera", "inverter_y", invertido)
+	_gravar()
+
+
+## Sinal que multiplica o giro vertical da câmera: 1 normal, -1 invertido.
+static func sinal_eixo_y() -> float:
+	return -1.0 if inverter_y() else 1.0
+
+
+## Jogo em tela cheia (aplicado ao abrir o jogo e ao mudar a opção).
+static func tela_cheia() -> bool:
+	return bool(_arquivo().get_value("tela", "cheia", false))
+
+
+static func definir_tela_cheia(ligada: bool) -> void:
+	_arquivo().set_value("tela", "cheia", ligada)
+	_gravar()
+
+
+## `valor` dentro dos limites da sensibilidade, arredondado ao passo (evita 1,0000001 na tela).
+static func limitar_sensibilidade(valor: float) -> float:
+	return snappedf(clampf(valor, SENSIBILIDADE_MIN, SENSIBILIDADE_MAX), 0.01)
 
 
 ## true depois que o guia de controles da cena (&"salao", &"regiao", &"luta") foi mostrado uma vez.
@@ -92,6 +149,10 @@ static func esquecer_licoes() -> void:
 ## Esquece o que foi lido (testes; o próximo acesso lê `caminho` de novo).
 static func recarregar() -> void:
 	_cfg = null
+
+
+static func _sensibilidade(chave: String) -> float:
+	return limitar_sensibilidade(float(_arquivo().get_value("camera", "sens_" + chave, 1.0)))
 
 
 static func _arquivo() -> ConfigFile:
