@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="CatalogoFalas" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/fala_dados.gd" id="1_fala"]
+[ext_resource type="Script" path="res://scripts/recursos/catalogo_falas.gd" id="2_catalogo"]
+
+[sub_resource type="Resource" id="F_chegada"]
+script = ExtResource("1_fala")
+gatilho = &"chegada"
+textos = PackedStringArray("Teralume. A Rede quase não lembra daqui. Vamos ler o que der.", "Chegamos. Cada Eco que você registrar volta a existir na Rede.")
+urgente = false
+intervalo = 0.0
+uma_vez = true
+
+[sub_resource type="Resource" id="F_regiao"]
+script = ExtResource("1_fala")
+gatilho = &"regiao"
+textos = PackedStringArray("{regiao}. Nenhum registro inteiro daqui na Rede.", "{regiao}. Os Ecos daqui estão quase apagados. Bom lugar para ler.")
+urgente = false
+intervalo = 20.0
+uma_vez = true
+
+[sub_resource type="Resource" id="F_especie_nova"]
+script = ExtResource("1_fala")
+gatilho = &"especie_nova"
+textos = PackedStringArray("Essa a Rede esqueceu de vez. Observe antes de marcar.", "Nunca vi esse Eco na Rede. Veja o que ela faz primeiro.", "Uma espécie sem registro! Calma, deixa ela mostrar as habilidades.")
+urgente = false
+intervalo = 12.0
+uma_vez = true
+
+[sub_resource type="Resource" id="F_auge"]
+script = ExtResource("1_fala")
+gatilho = &"auge"
+textos = PackedStringArray("Olha o brilho: ela está no auge. A carta sai forte... e ela também.", "No auge! Se marcar agora, o Eco sai no melhor momento. Cuidado com ela.")
+urgente = false
+intervalo = 45.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_ferida"]
+script = ExtResource("1_fala")
+gatilho = &"ferida"
+textos = PackedStringArray("Está ferida. A carta sairia fraca; vale esperar ela se recuperar.", "Ferida desse jeito, o Eco sai apagado. Dá para voltar depois.")
+urgente = false
+intervalo = 60.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_carta"]
+script = ExtResource("1_fala")
+gatilho = &"carta"
+textos = PackedStringArray("Registro restaurado: {especie}. A Rede lembra dela de novo.", "{especie} de volta na Rede. Mais um Eco salvo.", "Pronto, {especie} registrada. Ela já pode lutar por você.")
+urgente = false
+intervalo = 0.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_carta_auge"]
+script = ExtResource("1_fala")
+gatilho = &"carta_auge"
+textos = PackedStringArray("{especie} no auge! Esse Eco vai brilhar na Rede.", "Registro perfeito: {especie} no melhor momento dela.")
+urgente = false
+intervalo = 0.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_alerta"]
+script = ExtResource("1_fala")
+gatilho = &"alerta"
+textos = PackedStringArray("Ela te viu! Abaixe e se afaste.", "Alerta! Sai do campo de visão dela.")
+urgente = true
+intervalo = 20.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_golpeado"]
+script = ExtResource("1_fala")
+gatilho = &"golpeado"
+textos = PackedStringArray("Ai! Sai daí, o Fôlego não aguenta muito.", "Essa doeu. Recua e respira.")
+urgente = true
+intervalo = 15.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_noite"]
+script = ExtResource("1_fala")
+gatilho = &"noite"
+textos = PackedStringArray("Anoiteceu. Tem espécie que só acorda agora.", "Noite. Os Ecos noturnos ficam mais fortes.")
+urgente = false
+intervalo = 60.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_amanhecer"]
+script = ExtResource("1_fala")
+gatilho = &"amanhecer"
+textos = PackedStringArray("Amanheceu. Quem caçou de noite vai dormir.", "O dia está chegando. Outras espécies vão acordar.")
+urgente = false
+intervalo = 60.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_clima"]
+script = ExtResource("1_fala")
+gatilho = &"clima"
+textos = PackedStringArray("{clima}. Tem criatura que gosta disso.", "Mudou o tempo: {clima}. Vale ver quem aparece.")
+urgente = false
+intervalo = 90.0
+uma_vez = false
+
+[resource]
+script = ExtResource("2_catalogo")
+falas = Array[ExtResource("1_fala")]([SubResource("F_chegada"), SubResource("F_regiao"), SubResource("F_especie_nova"), SubResource("F_auge"), SubResource("F_ferida"), SubResource("F_carta"), SubResource("F_carta_auge"), SubResource("F_alerta"), SubResource("F_golpeado"), SubResource("F_noite"), SubResource("F_amanhecer"), SubResource("F_clima")])

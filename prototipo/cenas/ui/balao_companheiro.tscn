@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/balao_companheiro.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="2_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="3_exob"]
+
+[node name="BalaoCompanheiro" type="PanelContainer"]
+anchors_preset = 4
+anchor_top = 0.58
+anchor_bottom = 0.58
+offset_left = 32.0
+offset_right = 532.0
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Linha" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Retrato" type="Control" parent="Linha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Textos" type="VBoxContainer" parent="Linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Nome" type="Label" parent="Linha/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.49803922, 0.9098039, 1, 1)
+theme_override_fonts/font = ExtResource("3_exob")
+theme_override_font_sizes/font_size = 18
+text = "LUME"
+
+[node name="Texto" type="Label" parent="Linha/Textos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exo")
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3

@@ -55,6 +55,8 @@ var regiao_atual: StringName = &""
 var _ultimo_no_usado: StringName = &"central"
 ## Relógio do mundo (o do Jogo; os testes podem trocar antes de entrar na árvore).
 var relogio: RelogioMundo
+## Companheiro Lume (null em headless).
+var ouvinte_lume: OuvinteCompanheiro
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -225,6 +227,11 @@ func configurar(ctx: Dictionary) -> void:
 	_ultimo_no_usado = no if nos.has(no) else _no_padrao()
 	clima.ajustar_agora()
 	_atualizar_regiao(true)
+	# Companheiro (protótipo de narrativa-exploracao.md): depois da região inicial, para a 1ª fala ser a de chegada.
+	if ouvinte_lume == null:
+		ouvinte_lume = OuvinteCompanheiro.criar(self, $HUD)
+	else:
+		ouvinte_lume.ligar(self)
 
 
 ## Nó de volta quando o contexto não traz um Nó desta cena (chegada por passagem): o central ou o único da cena.
