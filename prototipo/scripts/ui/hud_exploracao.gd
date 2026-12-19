@@ -531,7 +531,9 @@ func _avisar_conclusao(s: ScanDados) -> void:
 			Tema.TEXTO_SUAVE, 30, Vector2(0.5, 0.43), 4.0)
 		_bip(1.0)
 		return
-	mostrar_aviso("CARTA NOVA: %s" % nome, Tema.OURO_CLARO, 60, Vector2(0.5, 0.36), 4.0)
+	var melhor: bool = Jogo.estado != null and Pasta.versao_melhor(Jogo.estado.colecao, s)
+	mostrar_aviso(("VERSÃO MELHOR: %s" if melhor else "CARTA NOVA: %s") % nome, Tema.OURO_CLARO, 60,
+		Vector2(0.5, 0.36), 4.0)
 	if especie != null and not especie.poderes_assinatura.is_empty():
 		var nomes := PackedStringArray()
 		for p: PoderDados in especie.poderes_assinatura:

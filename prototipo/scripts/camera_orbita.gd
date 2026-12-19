@@ -34,6 +34,8 @@ const MAX_FINOS_POR_RAIO: int = 4
 ## Valores de câmera (Dados.ajustes(&"exploracao")).
 var ajustes: AjustesExploracao
 var modo: Modo = Modo.LUTA
+## Graus somados ao FOV de Explorar/Mirar (só apresentação: o JuiceScan fecha a lente ao marcar e dá socos). 0 = nada.
+var fov_extra := 0.0
 ## Quem a câmera segue (Lutador ou Explorador; lê `escala` se existir).
 var alvo: Node3D
 ## Oponente enquadrado pela trava da luta.
@@ -198,7 +200,8 @@ func _enquadrar(delta: float) -> void:
 	# O lado (ombro direito ou esquerdo) é preferência do jogador (Pausa); trocar desliza a lente.
 	var lateral_alvo: float = (ajustes.lateral_mirar if mirar else ajustes.lateral_explorar) * Preferencias.lado_mira()
 	_lateral = RegrasCamera.suavizar(_lateral, lateral_alvo, k, delta)
-	camera.fov = RegrasCamera.suavizar(camera.fov, ajustes.fov_mirar if mirar else ajustes.fov_explorar, k, delta)
+	camera.fov = RegrasCamera.suavizar(camera.fov,
+			(ajustes.fov_mirar if mirar else ajustes.fov_explorar) + fov_extra, k, delta)
 
 	_distancia_livre = _medir_distancia_livre()
 	var efetiva := RegrasCamera.distancia_efetiva(_distancia_livre, ajustes.margem_colisao,

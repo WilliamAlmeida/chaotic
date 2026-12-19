@@ -30,6 +30,26 @@ static func colecao_tem_igual(colecao: Colecao, scan: ScanDados) -> bool:
 	return false
 
 
+## Soma dos números da carta (Agilidade, Força, Mente, Coragem e Vida): a medida de "versão melhor".
+static func soma_atributos(s: ScanDados) -> int:
+	return s.agilidade + s.forca + s.mente + s.animo + s.energia
+
+
+## `scan` é uma versão melhor da espécie: a coleção já tinha outra carta dela escaneada antes (data_scan menor ou
+## igual; fora a própria `scan` e a cópia dela) e a soma dos números de `scan` passa a maior soma dessas. A primeira
+## carta de uma espécie não é "melhor": é nova. Cartas escaneadas depois não contam (o painel do Salão mostra cada
+## carta como ela era ao sair).
+static func versao_melhor(colecao: Colecao, scan: ScanDados) -> bool:
+	if colecao == null or scan == null:
+		return false
+	var maior := -1
+	for s in colecao.scans:
+		if s == scan or mesma_carta(s, scan) or s.especie_id != scan.especie_id or s.data_scan > scan.data_scan:
+			continue
+		maior = maxi(maior, soma_atributos(s))
+	return maior >= 0 and soma_atributos(scan) > maior
+
+
 ## Tira as cartas repetidas da coleção (fica a primeira de cada). Devolve quantas saíram.
 static func remover_repetidas(colecao: Colecao) -> int:
 	var ficam: Array[ScanDados] = []

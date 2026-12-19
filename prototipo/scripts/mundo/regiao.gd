@@ -68,6 +68,8 @@ var rastro: RastroPassos
 var tutor: TutorLicoes
 ## Luz do scanner no mundo (feixe do scan, anel holográfico, partículas de registro).
 var efeito_scanner: EfeitoScanner
+## Game feel do scan (vinheta, FOV, pausa de impacto e a carta voando), sobre o HUD.
+var juice_scan: JuiceScan
 
 
 func _ready() -> void:
@@ -309,6 +311,11 @@ func _configurar_scan() -> void:
 		efeito_scanner.name = "EfeitoScanner"
 		add_child(efeito_scanner)
 	efeito_scanner.ligar(scan, explorador)
+	if juice_scan == null:
+		juice_scan = JuiceScan.new()
+		juice_scan.name = "JuiceScan"
+		$HUD.add_child(juice_scan)
+	juice_scan.ligar(scan, camera)
 	_configurar_percepcao(lista)
 
 
