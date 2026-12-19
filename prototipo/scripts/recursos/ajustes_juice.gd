@@ -63,9 +63,8 @@ static func padrao() -> AjustesJuice:
 @export var carta_destino := Vector2(0.06, 0.92)
 
 @export_group("Revelação da carta (painel)")
-## Segundos para a carta entrar girando e para os números contarem de 0 até o valor.
+## Segundos para a carta entrar girando.
 @export var revelar_entrar := 0.5
-@export var revelar_contar := 0.7
 ## Escala inicial da carta ao entrar (cresce até 1 com overshoot).
 @export_range(0.1, 1.0) var revelar_escala_inicial := 0.4
 

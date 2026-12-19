@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/ui/painel_carta_nova.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_cinzel"]
-[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
 [ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="4_carta"]
 
 [node name="PainelCartaNova" type="Control"]
@@ -31,9 +30,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -420.0
-offset_top = -470.0
+offset_top = -390.0
 offset_right = 420.0
-offset_bottom = 470.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -43,6 +42,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Titulo" type="Label" parent="Caixa/Lista"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_cinzel")
 theme_override_font_sizes/font_size = 34
@@ -56,42 +56,21 @@ custom_minimum_size = Vector2(320, 480)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="Especie" type="Label" parent="Caixa/Lista"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-
-[node name="Estado" type="Label" parent="Caixa/Lista"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
-horizontal_alignment = 1
-
-[node name="Atributos" type="Label" parent="Caixa/Lista"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(620, 0)
-layout_mode = 2
-text_overrun_behavior = 3
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 19
-horizontal_alignment = 1
-
-[node name="Contador" type="Label" parent="Caixa/Lista"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
-horizontal_alignment = 1
-
-[node name="Fechar" type="Button" parent="Caixa/Lista"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 60)
+[node name="Botoes" type="HBoxContainer" parent="Caixa/Lista"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 18
+
+[node name="Fechar" type="Button" parent="Caixa/Lista/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 60)
+layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Fechar"
+
+[node name="FecharTudo" type="Button" parent="Caixa/Lista/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Fechar tudo"
