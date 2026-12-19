@@ -2,8 +2,8 @@ class_name AjustesJuice
 extends Resource
 ## Game feel ("juice"): números só de apresentação (tremor, pausa de impacto, FOV, flash, tweens). Nada daqui entra
 ## na lógica do jogo (ADR-0005). Carregado pelo caminho, como o AjustesPercepcao: AjustesJuice.padrao().
-## Etapa 1: scan e carta obtida (production/qa/evidence/juice-scan-*). Etapa 2: combate (juice-luta-*). As próximas
-## etapas (mundo, interface) ganham grupos próprios aqui.
+## Etapa 1: scan e carta obtida (production/qa/evidence/juice-scan-*). Etapa 2: combate (juice-luta-*). Etapa 3: mundo
+## e furtividade (juice-mundo-*). A etapa 4 (interface) ganha um grupo próprio aqui.
 
 const CAMINHO := "res://dados/ajustes/juice.tres"
 
@@ -109,3 +109,33 @@ static func padrao() -> AjustesJuice:
 @export_range(0.0, 1.0) var flash_fim_round := 0.6
 @export var flash_fim_round_segura := 0.08
 @export var flash_fim_round_duracao := 0.4
+
+@export_group("Mundo: ícones de percepção")
+## O "?" e o "!" sobre a criatura surgem com um pop: começam em pop_icone_inicial do tamanho e crescem passando um
+## pouco do fim, em pop_icone_duracao segundos.
+@export var pop_icone_duracao := 0.28
+@export_range(0.0, 1.0) var pop_icone_inicial := 0.2
+
+@export_group("Mundo: passos e pouso")
+## Partículas de poeira a cada passo (andando) e o multiplicador correndo.
+@export var poeira_passo := 6
+@export var poeira_correndo := 1.6
+## Pouso: partículas por metro/segundo de queda (acima da queda mínima do som) e o teto.
+@export var poeira_pouso_por_queda := 3.0
+@export var poeira_pouso_max := 30
+
+@export_group("Mundo: pedra")
+## Quique da pedra: o "tic" é o som do impacto mais agudo (semitons) e mais baixo (dB).
+@export var tic_tom := 7.0
+@export var tic_volume_db := -9.0
+
+@export_group("Mundo: Fôlego baixo")
+## Abaixo desta fração do Fôlego, a tela perde cor e escurece nas bordas, e o explorador respira ofegante.
+@export_range(0.0, 1.0) var folego_limiar := 0.35
+## Com o Fôlego em zero: quanto da cor some (0 a 1) e quanto as bordas escurecem.
+@export_range(0.0, 1.0) var folego_dessaturar := 0.85
+@export_range(0.0, 1.0) var folego_escurecer := 0.4
+## Intervalo entre respirações (s) no limiar e com o Fôlego quase zerado, e o volume (dB).
+@export var respiracao_intervalo_max := 2.2
+@export var respiracao_intervalo_min := 1.2
+@export var respiracao_volume_db := -12.0

@@ -70,6 +70,8 @@ var tutor: TutorLicoes
 var efeito_scanner: EfeitoScanner
 ## Game feel do scan (vinheta, FOV, pausa de impacto e a carta voando), sobre o HUD.
 var juice_scan: JuiceScan
+## Game feel do mundo (poeira dos passos, tic da pedra, Fôlego baixo).
+var juice_mundo: JuiceMundo
 
 
 func _ready() -> void:
@@ -316,6 +318,11 @@ func _configurar_scan() -> void:
 		juice_scan.name = "JuiceScan"
 		$HUD.add_child(juice_scan)
 	juice_scan.ligar(scan, camera)
+	if juice_mundo == null:
+		juice_mundo = JuiceMundo.new()
+		juice_mundo.name = "JuiceMundo"
+		add_child(juice_mundo)
+	juice_mundo.ligar(explorador, provocacao)
 	_configurar_percepcao(lista)
 
 

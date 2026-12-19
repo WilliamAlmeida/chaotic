@@ -12,6 +12,8 @@ signal mira_mudou(ativa: bool)
 signal pedra_arremessada(alvo: Vector3)
 ## A pedra tocou o chão, um objeto ou uma criatura (`atingida` é null se não acertou nenhuma).
 signal pedra_caiu(ponto: Vector3, atingida: Criatura)
+## A pedra quicou depois do primeiro impacto (só apresentação: o "tic" e as lasquinhas). Não é estímulo.
+signal pedra_quicou(ponto: Vector3)
 
 enum Fase { PRONTO, MIRANDO, ARREMESSANDO, RECARREGANDO }
 
@@ -204,6 +206,8 @@ func avancar_pedras(delta: float) -> void:
 			var criatura := hit["collider"] as Criatura
 			if quiques == 0:
 				_impacto(ponto, criatura, p["origem"])
+			else:
+				pedra_quicou.emit(ponto)
 			var chao: bool = criatura == null and normal.y >= LIMIAR_CHAO
 			if chao or quiques >= MAX_QUIQUES:
 				_pedras.remove_at(i)

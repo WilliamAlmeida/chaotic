@@ -6,6 +6,11 @@ extends Node
 ## posicional em cada um), ambiente por região, clima e período, e as viradas (período, clima, descanso no Nó).
 ## Não altera nenhum nó da cena; só lê e toca.
 
+## Tocou um passo (juice: o JuiceMundo levanta a poeira da superfície). superficie: grama, pedra, areia ou agua.
+signal passo_tocado(posicao: Vector3, superficie: String, correndo: bool)
+## O explorador pousou de uma queda de pelo menos QUEDA_MINIMA m/s (juice: poeira do pouso).
+signal aterrissou(posicao: Vector3, queda: float, superficie: String)
+
 const PASSO_ANDANDO := 1.6
 const PASSO_CORRENDO := 2.3
 const VELOCIDADE_CORRIDA := 4.2
@@ -57,6 +62,7 @@ func iniciar(p_raiz: Node, tipo: StringName) -> void:
 	if prov != null:
 		prov.pedra_arremessada.connect(_ao_arremesso)
 		prov.pedra_caiu.connect(_ao_pedra_caiu)
+		prov.pedra_quicou.connect(_ao_pedra_quicou)
 	for no in raiz.find_children("*", "Node3D", true, false):
 		var c := no as Criatura
 		if c != null:
@@ -97,6 +103,7 @@ func _passos(delta: float) -> void:
 	elif not _no_chao:
 		if _queda_max >= QUEDA_MINIMA:
 			Som.tocar(&"aterrissagem", explorador.global_position, 0.0, clampf((_queda_max - 6.0) * 0.5, -3.0, 3.0))
+			aterrissou.emit(explorador.global_position, _queda_max, superficie())
 		_queda_max = 0.0
 	_no_chao = no_chao
 	if not no_chao:
@@ -109,8 +116,10 @@ func _passos(delta: float) -> void:
 	var passo := PASSO_CORRENDO if v >= VELOCIDADE_CORRIDA else PASSO_ANDANDO
 	if _dist >= passo:
 		_dist = 0.0
-		Som.tocar(StringName("passo_%s" % superficie()), explorador.global_position,
+		var sup := superficie()
+		Som.tocar(StringName("passo_%s" % sup), explorador.global_position,
 				0.0, 1.5 if v >= VELOCIDADE_CORRIDA else 0.0)
+		passo_tocado.emit(explorador.global_position, sup, v >= VELOCIDADE_CORRIDA)
 
 
 ## Superfície sob o explorador: "grama", "pedra", "areia" ou "agua". No MundoTeralume vem de superficie_em;
@@ -314,6 +323,12 @@ func _ao_arremesso(_alvo: Vector3) -> void:
 
 func _ao_pedra_caiu(ponto: Vector3, _atingida: Criatura) -> void:
 	Som.tocar(&"pedra_impacto", ponto)
+
+
+## Quique (juice): o "tic", o mesmo impacto mais agudo e mais baixo.
+func _ao_pedra_quicou(ponto: Vector3) -> void:
+	var aj := AjustesJuice.padrao()
+	Som.tocar(&"pedra_impacto", ponto, aj.tic_tom, aj.tic_volume_db)
 
 
 func _ao_comportamento(novo: StringName, c: Criatura) -> void:

@@ -66,6 +66,8 @@ var _fonte_titulo: Font
 var _relogio := 0.0
 var _criaturas: Array[Criatura] = []
 var _dica_auge_t := 0.0
+## Pop dos ícones ?/! (juice): criatura -> [ícone atual, segundos desde que ele apareceu].
+var _icones: Dictionary = {}
 ## Bússola: [{"id", "nome", "no": Node3D}] (vazio = sem bússola).
 var _alvos_bussola: Array[Dictionary] = []
 ## Faixa da região: texto, subtítulo, cor e tempo desde o anúncio.
@@ -448,6 +450,7 @@ func _process(delta: float) -> void:
 	_dano_t += delta
 	_certo_t = maxf(0.0, _certo_t - delta)
 	_dica_auge_t -= delta
+	_atualizar_icones(delta)
 	if not _dica_auge_dada and _dica_auge_t <= 0.0:
 		_dica_auge_t = intervalo_dica_auge
 		conferir_dica_auge()
@@ -933,6 +936,33 @@ func _desenhar_aviso_poder(c: Criatura) -> void:
 	_texto_centro("!", pos + Vector2(0, 13), int(36.0 * pulso), AMARELO, 8)
 
 
+## Pop dos ícones (juice, AjustesJuice): quando o ícone de uma criatura muda para ? ou !, o relógio dele volta a
+## zero; o "?" ganha um bip suave (o "!" já tem o seu, com o aviso "te viu!").
+func _atualizar_icones(delta: float) -> void:
+	for c: Variant in _icones.keys():
+		if not is_instance_valid(c):
+			_icones.erase(c)
+	for c: Criatura in _sentidos:
+		if not is_instance_valid(c):
+			continue
+		var icone := icone_de(c)
+		var antes: Array = _icones.get(c, [&"", 99.0])
+		if icone != antes[0]:
+			_icones[c] = [icone, 0.0]
+			if icone == &"?" and antes[0] == &"":
+				_bip(1.45)
+		else:
+			_icones[c] = [icone, float(antes[1]) + delta]
+
+
+## Escala do ícone da criatura agora (1 = parado; menor e passando de 1 logo que aparece).
+func escala_icone(c: Criatura) -> float:
+	var aj := AjustesJuice.padrao()
+	var t: float = float((_icones.get(c, [&"", 99.0]) as Array)[1])
+	var k := clampf(t / maxf(aj.pop_icone_duracao, 0.01), 0.0, 1.0)
+	return lerpf(aj.pop_icone_inicial, 1.0, JuiceScan.ease_back(k))
+
+
 ## Percepção (direção F + H): sobre cada criatura Desconfiada um "?" dourado com o anel do medidor; em Alerta um "!"
 ## vermelho com traços; fora da tela, um pulso na borda do lado dela (vermelho no Alerta), até max_setas.
 func _desenhar_percepcao() -> void:
@@ -950,16 +980,18 @@ func _desenhar_percepcao() -> void:
 			fora.append({"dir": pr["dir"], "cor": cor, "d": d})
 			continue
 		var pos: Vector2 = pr["pos"]
+		var e := escala_icone(c)
 		if alerta:
 			for i: int in 3:
 				var ang: float = -PI * 0.5 + (float(i) - 1.0) * 0.55
-				draw_line(pos + Vector2(cos(ang), sin(ang)) * 24.0, pos + Vector2(cos(ang), sin(ang)) * 34.0, cor, 3.5, true)
-			_texto_centro("!", pos + Vector2(0, 14), 40, cor, 8)
+				draw_line(pos + Vector2(cos(ang), sin(ang)) * 24.0 * e, pos + Vector2(cos(ang), sin(ang)) * 34.0 * e,
+						cor, 3.5, true)
+			_texto_centro("!", pos + Vector2(0, 14) * e, maxi(1, int(40 * e)), cor, 8)
 		else:
 			var f: float = c.percepcao.medidor.fracao()
-			draw_arc(pos, 22.0, PI, TAU, 24, Color(cor, 0.25), 4.0, true)
-			draw_arc(pos, 22.0, PI, PI + PI * f, 24, cor, 4.0, true)
-			_texto_centro("?", pos + Vector2(0, 12), 34, cor, 8)
+			draw_arc(pos, 22.0 * e, PI, TAU, 24, Color(cor, 0.25), 4.0, true)
+			draw_arc(pos, 22.0 * e, PI, PI + PI * f, 24, cor, 4.0, true)
+			_texto_centro("?", pos + Vector2(0, 12) * e, maxi(1, int(34 * e)), cor, 8)
 	fora.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
 	var n_setas: int = _aj_percepcao.max_setas if _aj_percepcao else 4
 	var centro: Vector2 = size * 0.5
