@@ -3,7 +3,8 @@ extends Control
 ## Tela inicial (salvar-e-carregar.md, "Tela inicial"): Continuar (só com save legível), Novo jogo (pede
 ## confirmação se já existe save) e Sair. Só apresentação: emite pedidos e a raiz (main.gd) decide.
 ## Visual pelo guia de interface (design/ux/guia-de-interface.md): arena do jogo ao fundo (FundoTitulo), título e
-## botões à esquerda sobre um véu escuro, glifos de Escolher/Voltar embaixo e a confirmação como janela de ouro.
+## botões à esquerda sobre um véu escuro (Continuar dourado, com uma luz passando), a tag do
+## A/B dentro de cada botão (sem barra de dicas no canto) e a confirmação como janela de ouro.
 
 ## Carregar o save e seguir para o Salão.
 signal continuar_pedido
@@ -16,14 +17,17 @@ signal sair_pedido
 @onready var _sair: Button = %Sair
 @onready var _info_save: Label = %InfoSave
 @onready var _aviso: Label = %Aviso
-@onready var _botoes: Control = %Botoes
+@onready var _moldura: Control = %Moldura
 @onready var _confirmacao: Control = %Confirmacao
 @onready var _confirmar: Button = %Confirmar
 @onready var _voltar: Button = %Voltar
-@onready var _glifo_foco: GlifoBotao = %GlifoFoco
+
+## Tempo (ms) em que o A/Enter fica sem efeito logo depois de abrir a confirmação: o foco abre no "Começar jogo
+## novo", e um A apertado duas vezes sem querer (o do "Novo jogo" e mais um) não pode apagar o progresso.
+const CARENCIA_CONFIRMAR_MS := 400
 
 var _tem_save := false
-var _alvo_foco: Control
+var _aberta_em := -100000
 
 
 func _ready() -> void:
@@ -33,33 +37,30 @@ func _ready() -> void:
 	_sair.pressed.connect(sair_pedido.emit)
 	_confirmar.pressed.connect(novo_jogo_pedido.emit)
 	_voltar.pressed.connect(_fechar_confirmacao)
+	# Tags (padrão do GlifoBotao): B fixo no Voltar da confirmação; o A aparece no botão com o foco. Cada botão
+	# mostra a própria tag, então a tela não tem barra de dicas no canto.
+	GlifoBotao.no_botao(_voltar, &"voltar")
+	for b: Button in [_continuar, _novo_jogo, _sair, _confirmar, _voltar]:
+		GlifoBotao.no_foco(b)
 	_confirmacao.visible = false
-	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
+	# Luz passando no Continuar: o shader precisa do tamanho do botão.
+	var brilho := _continuar.material as ShaderMaterial
+	_continuar.resized.connect(func() -> void: brilho.set_shader_parameter(&"tamanho", _continuar.size))
 
 
 ## Item do menu com o foco (para teste).
 func item_em_foco() -> Control:
-	return _alvo_foco
-
-
-## Glifo de Confirmar à direita do botão com o foco (padrão do menu).
-func _ao_mudar_foco(c: Control) -> void:
-	_alvo_foco = c if c is Button and is_ancestor_of(c) else null
-	_glifo_foco.visible = _alvo_foco != null
-
-
-## O glifo segue o botão (o layout pode mudar depois do foco: janela, primeiro quadro).
-func _process(_delta: float) -> void:
-	if _alvo_foco == null or not is_instance_valid(_alvo_foco) or not _alvo_foco.is_visible_in_tree():
-		_glifo_foco.visible = false
-		return
-	var r := _alvo_foco.get_global_rect()
-	var inv := get_global_transform().affine_inverse()
-	var p := inv * r.position
-	_glifo_foco.position = p + Vector2(r.size.x - _glifo_foco.size.x - 14.0, r.size.y * 0.5 - 14.0)
+	var c := get_viewport().gui_get_focus_owner()
+	return c if c is Button and is_ancestor_of(c) else null
 
 
 ## B/Esc (ui_cancel) com a confirmação de "Novo jogo" aberta vale o Voltar. Sem ela, a tela não tem para onde voltar.
+func _input(event: InputEvent) -> void:
+	if _confirmacao.visible and event.is_action_pressed(&"ui_accept") \
+			and Time.get_ticks_msec() - _aberta_em < CARENCIA_CONFIRMAR_MS:
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _confirmacao.visible and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -97,26 +98,27 @@ func _ao_novo_jogo() -> void:
 	if not _tem_save:
 		novo_jogo_pedido.emit()
 		return
-	# Os botões de trás somem para o foco do controle não escapar da janela.
-	_botoes.visible = false
+	# O painel do menu some junto (não sobra moldura vazia) e o foco do controle não escapa da janela.
+	_moldura.visible = false
 	_confirmacao.visible = true
-	_voltar.grab_focus()
+	_aberta_em = Time.get_ticks_msec()
+	_confirmar.grab_focus()
 
 
 func _fechar_confirmacao() -> void:
 	_confirmacao.visible = false
-	_botoes.visible = true
+	_moldura.visible = true
 	if _continuar.visible:
 		_continuar.grab_focus()
 	else:
 		_novo_jogo.grab_focus()
 
 
-## Foco no botão certo do momento: Voltar na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
+## Foco no botão certo do momento: Começar jogo novo na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
 ## (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
 	if _confirmacao.visible:
-		_voltar.grab_focus()
+		_confirmar.grab_focus()
 	elif _continuar.visible:
 		_continuar.grab_focus()
 	else:

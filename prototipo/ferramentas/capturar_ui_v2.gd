@@ -31,11 +31,13 @@ func _ready() -> void:
 	await _quadros(10)
 
 	# Jogador novo, ainda sem carta de monstro: a tela pede o scan.
+	# (Desde o commit def576b a estação fica travada até o primeiro scan: sem tela, sem essa foto.)
 	var vazia := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta
-	await _quadros(30)
-	await _foto("pasta-sem-monstro")
-	vazia.fechar()
-	await _quadros(5)
+	if vazia != null:
+		await _quadros(30)
+		await _foto("pasta-sem-monstro")
+		vazia.fechar()
+		await _quadros(5)
 	# Primeira carta escaneada, só com o kit inicial da Rede (3 poderes, 2 equipamentos, 1 Local).
 	_scan(&"cindravil", &"auge", [62, 71, 48, 55], 265, 1)
 	var inicial := salao.interagir(Salao.ESTACAO_PASTA) as TelaPasta

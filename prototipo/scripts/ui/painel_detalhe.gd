@@ -53,7 +53,8 @@ func corpo() -> String:
 
 ## Poder: tipo, custo, dano, bônus, recarga, o efeito inteiro e onde ele está.
 func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: float, cantico: bool) -> void:
-	_cabecalho(&"poder", p, "HABILIDADE  ·  NO DECK" if no_deck else "HABILIDADE  ·  DISPONÍVEL", p.nome)
+	# Onde a ficha está (deck ou disponíveis) já se vê na tela (playtest de 2026-12-19): o rótulo fica só o tipo.
+	_cabecalho(&"poder", p, "HABILIDADE", p.nome)
 	var linhas := PackedStringArray()
 	linhas.append(_linha("Tipo", "%s. %s" % [str(PoderDados.ARQUETIPOS.get(p.arquetipo, "")), PainelDetalhe.como_funciona(p)]))
 	linhas.append(_linha("Custo", "%d %s do orçamento" % [p.custo, "ponto" if p.custo == 1 else "pontos"]))
@@ -74,11 +75,6 @@ func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: floa
 	if p.origem != &"rede":
 		var especie := Dados.monstro(p.origem)
 		linhas.append(_linha("Origem", "aprendido ao escanear %s" % (especie.nome if especie != null else "uma criatura")))
-	linhas.append("")
-	if no_deck:
-		linhas.append("[color=%s]No deck.[/color] Enter, A ou clique para tirar." % COR_DECK)
-	else:
-		linhas.append("Enter, A ou clique para pôr no deck.")
 	_corpo(linhas)
 
 

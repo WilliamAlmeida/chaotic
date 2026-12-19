@@ -45,6 +45,21 @@ func ligar_botoes_de_interface() -> void:
 			InputMap.action_add_event(acao, b)
 
 
+## Liga `f` a dispositivo_mudou só enquanto `dono` está na árvore: desliga quando ele sai (e religa se voltar).
+## Para funções anônimas, que ficariam ligadas depois de a tela ser liberada e quebrariam na próxima troca.
+func ligar_enquanto(dono: Node, f: Callable) -> void:
+	var ligar := func() -> void:
+		if not dispositivo_mudou.is_connected(f):
+			dispositivo_mudou.connect(f)
+	var desligar := func() -> void:
+		if dispositivo_mudou.is_connected(f):
+			dispositivo_mudou.disconnect(f)
+	dono.tree_entered.connect(ligar)
+	dono.tree_exiting.connect(desligar)
+	if dono.is_inside_tree():
+		ligar.call()
+
+
 func _input(event: InputEvent) -> void:
 	# Nunca marca o evento como tratado: só observa.
 	var tipo := _classificar(event)

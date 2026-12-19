@@ -30,7 +30,7 @@ var _ativo_t := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	painel.theme_type_variation = &"PainelHUD"
-	Entrada.dispositivo_mudou.connect(func(_t: StringName) -> void:
+	Entrada.ligar_enquanto(self, func(_t: StringName) -> void:
 		if barra.value <= 0.0 and _segmentos[0].text == "Marca":
 			_mostrar_livre())
 	status.add_theme_font_size_override(&"font_size", tamanho_fonte)

@@ -23,6 +23,7 @@ signal carta_saiu(poder: PoderDados)
 
 const CENA_FICHA := preload("res://cenas/ui/pasta/ficha_deck.tscn")
 const CENA_VAZIO := preload("res://cenas/ui/pasta/espaco_vazio_deck.tscn")
+const CENA_BALAO := preload("res://cenas/ui/pasta/balao_aviso.tscn")
 ## Largura mínima das células das grades: as duas colunas ficam sempre iguais.
 const LARGURA_CELULA := 300.0
 ## Etapas da Formação, na ordem da barra: [id, título].
@@ -41,6 +42,8 @@ var etapa: StringName = &""
 
 var _vistas: Array[ScanDados] = []
 var _cantico := false
+## Topo e base originais (offset) da barra de etapas, do corpo e do hub, para o ajuste do cabeçalho.
+var _topos: Dictionary[Control, Vector2] = {}
 
 @onready var _monstro: DestaqueMonstro = %Monstro
 @onready var _etapas: BarraEtapas = %Etapas
@@ -49,6 +52,7 @@ var _cantico := false
 }
 @onready var _detalhe: PainelDetalhe = %Detalhe
 @onready var _aviso: AvisoMontagem = %Aviso
+var _balao: BalaoAviso
 @onready var _filtro: FiltroColecao = %Filtro
 
 
@@ -78,6 +82,12 @@ func _ready() -> void:
 	# O B faz o que estes botões fazem: o glifo dele fica dentro deles (auditoria de controle de 2026-12-13).
 	GlifoBotao.no_botao(%Pronto, &"voltar")
 	GlifoBotao.no_botao(%Voltar, &"voltar")
+	# No controle, Y sugere e X limpa o deck (playtest de 2026-12-19); no teclado e mouse, sem tecla: clica.
+	GlifoBotao.no_botao(%Sugerir, &"interface_sugerir", 28.0, true)
+	GlifoBotao.no_botao(%Limpar, &"interface_limpar", 28.0, true)
+	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), a barra de etapas diz "Selecionar".
+	for b: Button in [%Lutar, %Voltar, %Pronto, %Sugerir, %Limpar]:
+		GlifoBotao.no_foco(b)
 	%Lutar.pressed.connect(lutar)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
 	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
@@ -101,6 +111,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			abrir_etapa(&"")
 		else:
 			fechar()
+	elif etapa == &"deck" and event.is_action_pressed(&"interface_sugerir"):
+		get_viewport().set_input_as_handled()
+		if not %Sugerir.disabled:
+			_sugerir()
+	elif etapa == &"deck" and event.is_action_pressed(&"interface_limpar"):
+		get_viewport().set_input_as_handled()
+		_limpar()
 	elif event.is_action_pressed(&"interface_montagem_ant") or event.is_action_pressed(&"interface_montagem_prox"):
 		get_viewport().set_input_as_handled()
 		abrir_etapa(_etapas.vizinha(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1))
@@ -247,6 +264,7 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Titulo.text = "PREPARAÇÃO" if pre else "ACERVO"
 	%Subtitulo.text = "Confira a Formação e entre na Rede." if pre else ""
 	%Subtitulo.visible = pre
+	_ajustar_cabecalho(pre)
 	_mostrar_monstro()
 	_mostrar_hub()
 	if etapa == &"criatura" or etapa == &"equipamento" or etapa == &"local":
@@ -267,14 +285,40 @@ func atualizar(foco_id: StringName = &"") -> void:
 	_detalhar_foco()
 
 
-## Move o poder entre o deck e a coleção e mantém o foco nele.
+## Move o poder entre o deck e a coleção e mantém o foco nele. A habilidade inata da criatura escolhida não
+## entra: um balão sobre a ficha diz por quê.
 func mover(id: StringName) -> void:
 	var estava := estado.no_deck(id)
-	estado.mover_poder(id)
 	var p := Dados.poder(id)
+	if not estado.mover_poder(id):
+		_avisar_inata(p)
+		return
 	if p != null and estado.no_deck(id) != estava:
 		(carta_saiu if estava else carta_entrou).emit(p)
 	atualizar(id)
+
+
+## Balão sobre a ficha da habilidade inata que o jogador tentou pôr no deck.
+func _avisar_inata(p: PoderDados) -> void:
+	if p == null:
+		return
+	var alvo: Control = null
+	for f in fichas_disponiveis():
+		if f.poder == p:
+			alvo = f
+	if alvo == null:
+		return
+	var m := estado.monstro_dados()
+	balao().mostrar("HABILIDADE INATA",
+		"%s já vem com %s na luta. Ela não entra no deck." % [p.nome, m.nome if m != null else "a criatura"], alvo)
+
+
+## Balão de aviso da tela (criado na primeira vez).
+func balao() -> BalaoAviso:
+	if _balao == null:
+		_balao = CENA_BALAO.instantiate()
+		add_child(_balao)
+	return _balao
 
 
 func _recarga(p: PoderDados) -> float:
@@ -294,7 +338,25 @@ func _mostrar_medidores() -> void:
 	%Contagem.add_theme_color_override(&"font_color", EstiloPasta.COR_ERRO if fora else EstiloPasta.COR_DECK)
 
 
-## Refaz as duas grades. O deck mostra todos os espaços (os vazios tracejados); "Disponíveis" passa pelo filtro.
+## Sem subtítulo (Acervo), a barra de etapas e o conteúdo sobem o espaço dele, e o conteúdo ganha essa altura
+## (playtest de 2026-12-19: o subtítulo saiu e ficou um buraco). Na Preparação, tudo volta ao lugar.
+func _ajustar_cabecalho(com_subtitulo: bool) -> void:
+	var etapas := %Etapas as Control
+	var blocos: Array[Control] = [%Corpo as Control, %Hub as Control]
+	if _topos.is_empty():
+		for no: Control in [etapas] + blocos:
+			_topos[no] = Vector2(no.offset_top, no.offset_bottom)
+	var subir := 0.0
+	if not com_subtitulo:
+		subir = (%Subtitulo as Control).offset_bottom - (%Titulo as Control).offset_bottom
+	etapas.offset_top = _topos[etapas].x - subir
+	etapas.offset_bottom = _topos[etapas].y - subir
+	for no: Control in blocos:
+		no.offset_top = _topos[no].x - subir
+
+
+## Refaz as duas grades. O filtro de tipo (na linha do custo) vale para as duas (playtest de 2026-12-19): com
+## "Todos", o deck mostra também os espaços vazios tracejados; com um tipo escolhido, só as fichas desse tipo.
 func _montar_grades(foco_id: StringName = &"") -> void:
 	for grade: Control in [%BlocoDeck, %BlocoDisponiveis]:
 		for filho in grade.get_children():
@@ -304,18 +366,26 @@ func _montar_grades(foco_id: StringName = &"") -> void:
 	var foco: FichaDeck = null
 	var no_deck := estado.poderes_no_deck()
 	for p: PoderDados in no_deck:
+		if not _filtro.aceita(p):
+			continue
 		var ficha := _criar_ficha(p, true, elementos, %BlocoDeck)
 		if StringName(p.id) == foco_id:
 			foco = ficha
-	for i in maxi(0, estado.deck_max() - no_deck.size()):
+	var vazios := maxi(0, estado.deck_max() - no_deck.size()) if _filtro.atual == "" else 0
+	for i in vazios:
 		var vazio: EspacoVazioDeck = CENA_VAZIO.instantiate()
 		vazio.custom_minimum_size.x = LARGURA_CELULA
 		vazio.obrigatorio = no_deck.size() + i < estado.deck_min()
-		vazio.clicado.connect(_ao_clicar_vazio)
 		%BlocoDeck.add_child(vazio)
 	var livres := estado.poderes_livres()
-	var mostrados := 0
+	# As inatas da criatura escolhida (cinza, não entram) vão para o fim dos disponíveis.
+	var livres_ordem: Array[PoderDados] = []
+	var inatas: Array[PoderDados] = []
 	for p: PoderDados in livres:
+		(inatas if estado.inata(p) else livres_ordem).append(p)
+	livres_ordem.append_array(inatas)
+	var mostrados := 0
+	for p: PoderDados in livres_ordem:
 		if not _filtro.aceita(p):
 			continue
 		mostrados += 1
@@ -361,7 +431,7 @@ func espacos_vazios() -> Array[EspacoVazioDeck]:
 
 
 ## Liga a ordem do foco (setas/D-pad) da página aberta, sem saltos. Hub: os cartões em duas colunas e as ações
-## embaixo. Criatura: o painel, a tira das cartas e o Formação. Deck: a grade do deck (com os espaços vazios), os
+## embaixo. Criatura: o painel, a tira das cartas e o Formação. Deck: as fichas do deck (os espaços vazios não têm foco), os
 ## chips do filtro, os disponíveis e as ações à direita. Nas bordas o foco fica onde está.
 func _ligar_foco() -> void:
 	var c := _cartoes
@@ -378,7 +448,6 @@ func _ligar_foco() -> void:
 	# Deck: centro e ações.
 	var deck: Array[Control] = []
 	deck.append_array(fichas_deck())
-	deck.append_array(espacos_vazios())
 	var livres: Array[Control] = []
 	livres.append_array(fichas_disponiveis())
 	var chips := _filtro.botoes()
@@ -391,20 +460,22 @@ func _ligar_foco() -> void:
 	# Equipamento e Cenário: o Pronto volta para a última opção da grade (antes, os vizinhos dele eram ele mesmo).
 	var ultima_opcao: Control = opcoes[opcoes.size() - 1] if not opcoes.is_empty() else null
 	var acao_volta: Control = %Sugerir if etapa == &"deck" else ultima_opcao
-	_ligar_grade(deck, null, null, chip, %Sugerir)
-	_ligar_grade(livres, null, chip, null, %Sugerir)
+	# Os chips ficam na linha do custo, acima das duas grades: deck embaixo deles, disponíveis embaixo do deck.
+	var abaixo_dos_chips: Control = deck[0] if not deck.is_empty() else (livres[0] if not livres.is_empty() else null)
+	var fim_deck: Control = deck[deck.size() - 1] if not deck.is_empty() else chip
+	_ligar_grade(deck, null, chip, livres[0] if not livres.is_empty() else null, %Sugerir)
+	_ligar_grade(livres, null, fim_deck, null, %Sugerir)
 	for i in chips.size():
-		_vizinhos(chips[i], chips[i - 1] if i > 0 else null,
-			deck[deck.size() - 1] if not deck.is_empty() else null,
-			chips[i + 1] if i + 1 < chips.size() else %Sugerir,
-			livres[0] if not livres.is_empty() else null)
-	var acoes: Array[Control] = [%Pronto]
+		_vizinhos(chips[i], chips[i - 1] if i > 0 else null, null,
+			chips[i + 1] if i + 1 < chips.size() else %Sugerir, abaixo_dos_chips)
+	# Ações: Sugerir e Limpar numa linha (só no Deck) e o Formação embaixo, na largura toda.
 	if etapa == &"deck":
-		acoes = [%Sugerir, %Limpar, %Pronto]
-	var acima: Control = ultima_opcao if etapa in [&"criatura", &"equipamento", &"local"] else null
-	for i in acoes.size():
-		var esquerda: Control = acoes[i - 1] if i > 0 else (centro_baixo if etapa == &"deck" else acao_volta)
-		_vizinhos(acoes[i], esquerda, acima, acoes[i + 1] if i + 1 < acoes.size() else null, null)
+		_vizinhos(%Sugerir, centro_baixo, null, %Limpar, %Pronto)
+		_vizinhos(%Limpar, %Sugerir, null, null, %Pronto)
+		_vizinhos(%Pronto, centro_baixo, %Sugerir, null, null)
+	else:
+		var acima: Control = ultima_opcao if etapa in [&"criatura", &"equipamento", &"local"] else null
+		_vizinhos(%Pronto, acao_volta, acima, null, null)
 
 
 ## Vizinhos de foco de uma grade de duas colunas; fora dela, `esquerda`, `cima`, `baixo` e `direita`.
@@ -432,6 +503,7 @@ func _criar_ficha(p: PoderDados, no_deck: bool, elementos: Array, grade: Control
 	ficha.custom_minimum_size.x = LARGURA_CELULA
 	grade.add_child(ficha)
 	ficha.definir(p, no_deck, elementos, _recarga(p), _cantico)
+	ficha.bloqueada = estado.inata(p)
 	ficha.ativada.connect(func(f: FichaDeck) -> void: mover(StringName(f.poder.id)))
 	ficha.focada.connect(_detalhar_item)
 	ficha.mouse_exited.connect(_detalhar_foco)
@@ -704,12 +776,6 @@ func _trocar(passo: int, tipo: StringName) -> void:
 
 func _escolher_monstro(indice: int) -> void:
 	_trocar(indice - estado.indice_monstro(), &"monstro")
-
-
-func _ao_clicar_vazio() -> void:
-	var livres := fichas_disponiveis()
-	if not livres.is_empty():
-		livres[0].grab_focus()
 
 
 func _sugerir() -> void:

@@ -45,24 +45,77 @@ static func criar(p_acao: StringName, p_altura := 30.0) -> GlifoBotao:
 	return g
 
 
-## Põe o glifo de `p_acao` dentro de `botao`, à esquerda do texto, e abre espaço para ele (o texto não fica por
-## baixo). Padrão das telas para "o que o A/B faz aqui" (Resultado, Acervo, Treino). Devolve o glifo.
-static func no_botao(botao: Button, p_acao: StringName, p_altura := 28.0) -> GlifoBotao:
+## Padrão das tags nos botões (playtest de 2026-12-19), o mesmo em todas as telas:
+## - a tag fica dentro do botão, colada à esquerda do texto; o texto fica sempre centralizado;
+## - o botão ganha só a largura mínima para a tag caber ao lado do texto: nada de margem reservada, então uma tag
+##   que some (ação sem tecla no teclado) não deixa buraco, e nada se desloca ao trocar de dispositivo ou de foco;
+## - por ser filha do botão, a tag é desenhada com ele (uma janela aberta por cima não a esconde).
+## Distância (px) da tag ao texto.
+const GAP_TEXTO := 10.0
+
+
+## Tag fixa de `p_acao` no botão: "o que este botão faz com o controle" (B no Voltar, Y no Sugerir...). Com
+## `so_controle`, só aparece com o controle (ação sem tecla: no teclado e mouse o jogador clica). Devolve a tag.
+static func no_botao(botao: Button, p_acao: StringName, p_altura := 28.0, so_controle := false) -> GlifoBotao:
 	var glifo := GlifoBotao.criar(p_acao, p_altura)
 	glifo.name = "Glifo"
 	botao.add_child(glifo)
-	# Espaço para o glifo à esquerda (cabe "Enter"; no controle, "A"/"B").
-	for estado: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled", &"hover_pressed"]:
-		var caixa := botao.get_theme_stylebox(estado)
-		if caixa == null:
-			continue
-		caixa = caixa.duplicate()
-		caixa.content_margin_left = maxf(caixa.content_margin_left, 0.0) + 64.0
-		botao.add_theme_stylebox_override(estado, caixa)
-	var posicionar := func() -> void: glifo.position = Vector2(14.0, (botao.size.y - p_altura) * 0.5)
-	posicionar.call()
-	botao.resized.connect(posicionar)
+	if so_controle:
+		var aplicar := func(tipo: StringName) -> void: glifo.visible = tipo == Entrada.CONTROLE
+		aplicar.call(Entrada.dispositivo)
+		Entrada.ligar_enquanto(botao, aplicar)
+	_acompanhar_texto(botao, glifo)
 	return glifo
+
+
+## Tag de Confirmar (A / Enter) que aparece só quando `botao` tem o foco: o A aperta o botão com o foco. Para
+## botões de ação soltos (Lutar, Entrar, botões de janela e de menu); grades de itens (cartões, fichas) não usam:
+## a tela mostra uma dica só ("Selecionar") perto do título. Se o botão já tem a tag própria visível (B, Y, X),
+## mostra só a dele. Devolve a tag.
+static func no_foco(botao: Button, p_altura := 28.0) -> GlifoBotao:
+	var glifo := GlifoBotao.criar(&"confirmar", p_altura)
+	glifo.name = "GlifoFoco"
+	botao.add_child(glifo)
+	var mostrar := func(_x: Variant = null) -> void:
+		var proprio := botao.get_node_or_null(^"Glifo") as GlifoBotao
+		glifo.visible = botao.has_focus() and (proprio == null or not proprio.visible)
+	botao.focus_entered.connect(mostrar)
+	botao.focus_exited.connect(mostrar)
+	Entrada.ligar_enquanto(botao, func(_t: StringName) -> void: mostrar.call_deferred())
+	mostrar.call()
+	_acompanhar_texto(botao, glifo)
+	return glifo
+
+
+## Mantém `glifo` colado à esquerda do texto de `botao` (texto mudou, botão mudou de tamanho, glifo trocou de
+## largura ao mudar de dispositivo) e garante a largura mínima do botão para a tag caber.
+static func _acompanhar_texto(botao: Button, glifo: GlifoBotao) -> void:
+	var ajustar := func() -> void: GlifoBotao.posicionar_no_texto(botao, glifo)
+	botao.resized.connect(ajustar)
+	botao.draw.connect(ajustar)
+	glifo.minimum_size_changed.connect(ajustar)
+	ajustar.call_deferred()
+
+
+## Põe `glifo` à esquerda do texto de `botao` e, se preciso, aumenta a largura mínima do botão para caber a tag
+## sem empurrar o texto (só aumenta, nunca diminui: o layout não oscila).
+static func posicionar_no_texto(botao: Button, glifo: Control) -> void:
+	if not is_instance_valid(botao) or not is_instance_valid(glifo):
+		return
+	var fonte := botao.get_theme_font(&"font")
+	var tam := botao.get_theme_font_size(&"font_size")
+	var texto := fonte.get_string_size(botao.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var caixa := botao.get_theme_stylebox(&"normal")
+	var ml := maxf(caixa.content_margin_left, 0.0) if caixa != null else 0.0
+	var mr := maxf(caixa.content_margin_right, 0.0) if caixa != null else 0.0
+	var w := glifo.get_combined_minimum_size().x
+	var minimo := ceilf(texto + 2.0 * (w + GAP_TEXTO) + ml + mr)
+	if botao.custom_minimum_size.x < minimo:
+		botao.custom_minimum_size.x = minimo
+	var x_texto := ml + maxf(0.0, (botao.size.x - ml - mr - texto) * 0.5)
+	var pos := Vector2(maxf(ml * 0.5, x_texto - GAP_TEXTO - w), (botao.size.y - glifo.get_combined_minimum_size().y) * 0.5)
+	if not glifo.position.is_equal_approx(pos):
+		glifo.position = pos
 
 
 ## Nome mostrado agora (para testes).

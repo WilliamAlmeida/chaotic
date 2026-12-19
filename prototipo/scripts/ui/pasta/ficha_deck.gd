@@ -1,7 +1,9 @@
 class_name FichaDeck
 extends PanelContainer
-## Ficha de um poder na grade do deck ou da coleção (cena ficha_deck.tscn): ícone do tipo, nome, dano com o
-## bônus de elemento, recarga, custo e o efeito em uma linha curta. A do deck ganha borda e visto verdes.
+## Ficha de um poder na grade do deck ou da coleção (cena ficha_deck.tscn), numa faixa só: ícone do tipo, nome,
+## dano com o bônus de elemento, recarga e custo. O efeito não aparece na ficha (playtest de 2026-12-19): fica por
+## extenso no painel de detalhe. A do deck ganha borda e fundo verdes. A habilidade inata da criatura escolhida fica
+## cinza (`bloqueada`): não entra no deck, e a Tela explica por quê quando o jogador tenta.
 ## Clique ou A/Enter emite `ativada` (a Tela da pasta move o poder entre o deck e a coleção); foco ou mouse
 ## emite `focada` (a Tela mostra o texto completo no painel de detalhe).
 
@@ -12,8 +14,6 @@ signal focada(ficha: FichaDeck)
 
 const TAMANHO_NOME := 24
 const TAMANHO_NOME_MINIMO := 19
-## Letras que cabem na linha de efeito da ficha.
-const LIMITE_EFEITO := 34
 ## Folga entre os trechos da linha de números e o espaço do relógio da recarga.
 const FOLGA_NUMEROS := 10.0
 const LARGURA_RELOGIO := 26.0
@@ -23,6 +23,15 @@ var poder: PoderDados
 var no_deck := false
 ## Elementos do time (monstro e equipamento): acendem o bônus elemental.
 var elementos_dono: Array = []
+## Habilidade inata da criatura escolhida: aparece em cinza e não entra no deck.
+var bloqueada := false:
+	set(v):
+		bloqueada = v
+		_estilo()
+		if is_node_ready():
+			%Icone.queue_redraw()
+			%Custo.queue_redraw()
+			%Numeros.queue_redraw()
 
 var _recarga := 0.0
 var _hover := false
@@ -56,9 +65,6 @@ func definir(p: PoderDados, p_no_deck: bool, elementos: Array, recarga: float, c
 	elementos_dono = elementos
 	_recarga = recarga
 	%Nome.text = p.nome
-	%Efeito.text = FichaDeck.texto_efeito_curto(p, cantico, LIMITE_EFEITO)
-	%Efeito.add_theme_color_override(&"font_color",
-		Color(EstiloPasta.COR_SECUNDARIA, 0.6) if _sem_efeito(p, cantico) else EstiloPasta.COR_SECUNDARIA)
 	_ajustar_nome()
 	_estilo()
 	%Icone.queue_redraw()
@@ -135,11 +141,6 @@ static func _efeito_curto(c: CondicaoDados) -> String:
 	return c.descrever_efeito()
 
 
-static func _sem_efeito(p: PoderDados, cantico: bool) -> bool:
-	var condicao := p.condicao != null and (cantico or not p.condicao.depende_de_cantico())
-	return not condicao and p.atordoamento <= 0.0 and p.empurrao <= 0.0 and p.teleguiado <= 0.0
-
-
 func _gui_input(event: InputEvent) -> void:
 	var botao := event as InputEventMouseButton
 	if botao != null and botao.pressed and botao.button_index == MOUSE_BUTTON_LEFT:
@@ -163,8 +164,15 @@ func _ajustar_nome() -> void:
 
 
 func _estilo() -> void:
+	if not is_node_ready():
+		return
+	# Cinza sem shader: o conteúdo perde a cor e o brilho; a borda de foco continua dourada.
+	$Conteudo.modulate = Color(1, 1, 1, 0.55) if bloqueada else Color.WHITE
 	var borda := Color(EstiloPasta.COR_DECK, 0.85) if no_deck else Color(Tema.MEDIO, 0.95)
 	var fundo := Color("#15241c") if no_deck else EstiloPasta.FUNDO_FICHA
+	if bloqueada:
+		borda = Color(Tema.TEXTO_SUAVE, 0.35)
+		fundo = Color(0.08, 0.09, 0.11)
 	var largura := 2
 	if has_focus():
 		borda = Tema.OURO_CLARO
@@ -178,7 +186,7 @@ func _estilo() -> void:
 
 ## Cor do elemento principal do poder ("cor" ou "clara"); neutra sem elemento.
 func _cor(tom: String) -> Color:
-	var el := poder.elemento_principal()
+	var el := "" if bloqueada else poder.elemento_principal()
 	if el != "" and Regras.ELEMENTOS.has(el):
 		var cor: Color = Regras.ELEMENTOS[el][tom]
 		return cor
@@ -193,13 +201,6 @@ func _desenhar_icone() -> void:
 	var c := ci.size / 2.0
 	Icones.chip(ci, c, 26, _cor("cor"))
 	Icones.arquetipo(ci, poder.arquetipo, c, 14, _cor("clara"))
-	if no_deck:
-		# Visto verde de "no deck" no canto do ícone.
-		var s := Vector2(ci.size.x - 9, 9)
-		ci.draw_circle(s, 10, Icones.CONTORNO)
-		ci.draw_circle(s, 8, EstiloPasta.COR_DECK)
-		ci.draw_polyline(PackedVector2Array([s + Vector2(-4.5, 0), s + Vector2(-1, 3.5), s + Vector2(4.5, -3.5)]),
-			Color.WHITE, 2.5, true)
 
 
 func _desenhar_custo() -> void:
@@ -207,8 +208,9 @@ func _desenhar_custo() -> void:
 	if poder == null:
 		return
 	var c := ci.size / 2.0
-	Icones.chip(ci, c, 21, Tema.OURO)
-	Tema.texto(ci, Tema.fonte("numero"), c + Vector2(-22, 10), str(poder.custo), 30, Tema.OURO_CLARO, 44,
+	Icones.chip(ci, c, 21, Tema.MOLDURA_NEUTRA[1] if bloqueada else Tema.OURO)
+	Tema.texto(ci, Tema.fonte("numero"), c + Vector2(-22, 10), str(poder.custo), 30,
+		Tema.TEXTO_SUAVE if bloqueada else Tema.OURO_CLARO, 44,
 		HORIZONTAL_ALIGNMENT_CENTER, 3)
 
 
@@ -262,7 +264,7 @@ func _desenhar_numeros() -> void:
 	Tema.texto(ci, negrito, Vector2(x, base), dano, 21, Tema.TEXTO)
 	x += negrito.get_string_size(dano, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + FOLGA_NUMEROS + 2.0
 	for item: Dictionary in FichaDeck.bonus_na_ficha(poder, elementos_dono, aperto):
-		var aceso: bool = item["aceso"]
+		var aceso: bool = item["aceso"] and not bloqueada
 		var cor := Color(Tema.TEXTO_SUAVE, 0.7)
 		for el: String in item["elementos"]:
 			Icones.elemento(ci, el, Vector2(x + 12, meio), 12, aceso)
@@ -274,12 +276,13 @@ func _desenhar_numeros() -> void:
 		Tema.texto(ci, negrito, Vector2(x, base), bonus, 21, cor)
 		x += negrito.get_string_size(bonus, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + FOLGA_NUMEROS
 	var inicio := maxf(x + LARGURA_RELOGIO, ci.size.x - largura_recarga)
-	Tema.texto(ci, negrito, Vector2(inicio, base), recarga, 21, EstiloPasta.COR_SECUNDARIA)
+	var cor_recarga := Tema.TEXTO_SUAVE if bloqueada else EstiloPasta.COR_SECUNDARIA
+	Tema.texto(ci, negrito, Vector2(inicio, base), recarga, 21, cor_recarga)
 	# Relógio da recarga.
 	var r := Vector2(inicio - 15, meio)
-	ci.draw_arc(r, 8.5, 0, TAU, 20, EstiloPasta.COR_SECUNDARIA, 2.0, true)
-	ci.draw_line(r, r + Vector2(0, -5.5), EstiloPasta.COR_SECUNDARIA, 2.0, true)
-	ci.draw_line(r, r + Vector2(4, 2), EstiloPasta.COR_SECUNDARIA, 2.0, true)
+	ci.draw_arc(r, 8.5, 0, TAU, 20, cor_recarga, 2.0, true)
+	ci.draw_line(r, r + Vector2(0, -5.5), cor_recarga, 2.0, true)
+	ci.draw_line(r, r + Vector2(4, 2), cor_recarga, 2.0, true)
 
 
 ## Largura da linha de números no degrau de aperto dado (ver _desenhar_numeros), com o relógio e a recarga.

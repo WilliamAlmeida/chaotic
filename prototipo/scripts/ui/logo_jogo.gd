@@ -2,7 +2,8 @@ class_name LogoJogo
 extends VBoxContainer
 ## Logo do jogo (tela inicial; guia de interface): "ECOS DE" e "AETHERIS" em Cinzel com degradê dourado
 ## (shaders/logo_ouro.gdshader), contorno grosso e sombra; enfeite com losango embaixo e o subtítulo numa faixa;
-## brilhos piscando nos cantos. Feito em código: troca de texto ou cor não precisa de arte nova.
+## brilhos piscando nos cantos e uma luz que atravessa as letras de tempos em tempos (a de "AETHERIS" logo depois
+## da de "ECOS DE"). Feito em código: troca de texto ou cor não precisa de arte nova.
 
 const SUBTITULO := "ESCANEIE · MONTE · DUELE"
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 	add_theme_constant_override(&"separation", -10)
 	var fonte := Tema.fonte("titulo")
 	var shader := load("res://shaders/logo_ouro.gdshader") as Shader
+	var atraso := 0.0
 	for par: Array in [["ECOS DE", 66], ["AETHERIS", 112]]:
 		var l := Label.new()
 		l.text = par[0]
@@ -29,12 +31,19 @@ func _ready() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = shader
 		m.set_shader_parameter(&"altura", float(par[1]) * 1.25)
+		m.set_shader_parameter(&"atraso", atraso)
+		atraso += 0.25
 		l.material = m
+		l.resized.connect(func() -> void: m.set_shader_parameter(&"largura", l.size.x))
 		add_child(l)
 	_enfeite = Control.new()
 	_enfeite.custom_minimum_size = Vector2(0, 34)
 	_enfeite.draw.connect(_desenhar_enfeite)
 	add_child(_enfeite)
+	# Respiro entre a linha do enfeite e a faixa do subtítulo (a separação do contêiner é negativa).
+	var respiro := Control.new()
+	respiro.custom_minimum_size = Vector2(0, 26)
+	add_child(respiro)
 	var faixa := PanelContainer.new()
 	faixa.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	faixa.add_theme_stylebox_override(&"panel", ConstrutorTema.caixa(Color(Tema.CARVAO, 0.85), Tema.OURO_ESCURO,

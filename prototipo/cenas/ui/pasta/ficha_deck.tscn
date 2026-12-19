@@ -5,7 +5,7 @@
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
 
 [node name="FichaDeck" type="PanelContainer"]
-custom_minimum_size = Vector2(0, 98)
+custom_minimum_size = Vector2(0, 76)
 size_flags_horizontal = 3
 focus_mode = 2
 script = ExtResource("1_script")
@@ -56,12 +56,3 @@ custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-
-[node name="Efeito" type="Label" parent="Conteudo"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 21
-text_overrun_behavior = 3

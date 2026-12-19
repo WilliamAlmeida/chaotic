@@ -70,7 +70,7 @@ func _ready() -> void:
 		_estilo()
 		focado.emit())
 	focus_exited.connect(_estilo)
-	Entrada.dispositivo_mudou.connect(func(_tipo: StringName) -> void:
+	Entrada.ligar_enquanto(self, func(_tipo: StringName) -> void:
 		for linha in _linhas_assinatura:
 			linha.queue_redraw())
 	_estilo()

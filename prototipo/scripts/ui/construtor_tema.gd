@@ -109,12 +109,24 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	_variacao(t, &"BotaoPerigo", &"Button")
 	var per := caixa(Color("#4a1420"), ALERTA.darkened(0.2), 2)
 	per.border_width_bottom = 4
-	# Hover sem borda própria: o foco (vermelho claro) já faz o contorno, e só ele aparece, com ou sem mouse.
-	var per_h := caixa(Color("#6a1c2c"), ALERTA.darkened(0.2), 2)
+	# Hover igual ao das outras famílias: borda e texto dourados (playtest 2026-12-19: o vermelho não reagia ao mouse).
+	var per_h := caixa(Color("#6a1c2c"), OURO, 2)
 	per_h.border_width_bottom = 4
-	_estilos(t, &"BotaoPerigo", per, per_h, caixa(Color("#320d16"), ALERTA.darkened(0.2), 2), disabled,
+	_estilos(t, &"BotaoPerigo", per, per_h, caixa(Color("#320d16"), OURO, 2), disabled,
 			foco(CANTO_BOTAO, ALERTA.lightened(0.25)))
-	t.set_color(&"font_hover_color", &"BotaoPerigo", Color.WHITE)
+	t.set_color(&"font_hover_color", &"BotaoPerigo", OURO_CLARO)
+	# Principal dourado (Continuar na tela inicial): fundo de ouro, texto marrom-escuro; hover clareia e acende.
+	_variacao(t, &"BotaoOuro", &"Button")
+	var ouro_n := caixa(Color("#c9922e"), OURO_CLARO, 3, 10, Color(OURO, 0.4), 12)
+	var ouro_h := caixa(Color("#e2ad45"), Color.WHITE, 3, 10, Color(OURO_CLARO, 0.6), 20)
+	var ouro_p := caixa(Color("#a4741f"), OURO_CLARO, 3, 10)
+	var ouro_d := caixa(Color(Color("#c9922e"), 0.4), Color(OURO_CLARO, 0.4), 3, 10)
+	_estilos(t, &"BotaoOuro", ouro_n, ouro_h, ouro_p, ouro_d, foco(10))
+	t.set_font(&"font", &"BotaoOuro", load("res://fontes/Cinzel-Bold.woff2") as Font)
+	for cor: StringName in [&"font_color", &"font_focus_color", &"font_pressed_color"]:
+		t.set_color(cor, &"BotaoOuro", Color("#2a1606"))
+	t.set_color(&"font_hover_color", &"BotaoOuro", Color("#1a0d02"))
+	t.set_color(&"font_hover_pressed_color", &"BotaoOuro", Color("#1a0d02"))
 	# Aba (filtros feitos com botões): ativa = pressionada (toggle).
 	_variacao(t, &"Aba", &"Button")
 	var aba := caixa(CARVAO, BORDA, 2, CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 6))

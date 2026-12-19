@@ -533,7 +533,41 @@ func _ligar_sinais() -> void:
 	%Fechar.pressed.connect(fechar_pedido.emit)
 	# Na aba do mundo e no resumo, o B fecha a tela: o glifo dele fica dentro do Fechar.
 	GlifoBotao.no_botao(%Fechar, &"voltar")
+	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), a barra de etapas diz "Selecionar".
+	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
+		GlifoBotao.no_foco(b)
+	_montar_dicas_mundo()
 	%Entrar.pressed.connect(_ao_apertar_entrar)
+
+
+## Aba Mundo: as dicas usam glifos do Input Map em vez de teclas escritas à mão. A pausa vira glifo; o menu da sala
+## (forçar habilidades e registro, com glifo próprio) aparece sempre; os atalhos 1, 2 e L, que só existem no teclado,
+## somem no controle.
+func _montar_dicas_mundo() -> void:
+	var coluna := get_node("Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo") as Control
+	var tecla_esc := coluna.get_node("Dica3/TeclaEsc") as Control
+	var glifo_pausa := GlifoBotao.criar(&"pausa", 30.0)
+	glifo_pausa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tecla_esc.add_sibling(glifo_pausa)
+	tecla_esc.visible = false
+	var dica_menu := (coluna.get_node("Dica3") as Control).duplicate() as HBoxContainer
+	dica_menu.name = "DicaMenu"
+	for filho: Node in dica_menu.get_children():
+		if not filho is Label or filho.name != "Texto":
+			filho.queue_free()
+	var glifo_menu := GlifoBotao.criar(&"treino_menu", 30.0)
+	glifo_menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dica_menu.add_child(glifo_menu)
+	dica_menu.move_child(glifo_menu, 0)
+	(dica_menu.get_node("Texto") as Label).text = "abre o menu da sala: forçar habilidades e mostrar o registro."
+	coluna.add_child(dica_menu)
+	coluna.move_child(dica_menu, coluna.get_node("Dica1").get_index())
+	var atalhos := [coluna.get_node("Dica1"), coluna.get_node("Dica2")]
+	var trocar := func(_t: StringName) -> void:
+		for d: CanvasItem in atalhos:
+			d.visible = Entrada.dispositivo == Entrada.TECLADO_MOUSE
+	trocar.call(&"")
+	Entrada.ligar_enquanto(self, trocar)
 
 
 # ---------------------------------------------------------------------

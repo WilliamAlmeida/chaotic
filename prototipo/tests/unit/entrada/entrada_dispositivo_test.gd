@@ -109,7 +109,7 @@ func test_acoes_da_adr_0006_existem_no_input_map() -> void:
 		&"rede_assinatura_1", &"rede_assinatura_2", &"rede_cantico",
 		&"expl_correr", &"expl_pular", &"expl_agachar", &"expl_interagir", &"expl_provocar",
 		&"expl_mirar", &"expl_escanear", &"expl_eco", &"expl_ecodex",
-		&"interface_montagem_ant", &"interface_montagem_prox",
+		&"interface_montagem_ant", &"interface_montagem_prox", &"interface_sugerir", &"interface_limpar",
 	]
 	for acao in acoes:
 		assert_bool(InputMap.has_action(acao)).override_failure_message("falta a ação %s" % acao).is_true()

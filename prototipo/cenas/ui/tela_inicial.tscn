@@ -1,10 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tela_inicial.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/fundo_titulo.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/veu_titulo.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/glifo_botao.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/logo_jogo.gd" id="5"]
+[ext_resource type="Shader" path="res://shaders/brilho_varredura.gdshader" id="6"]
+
+[sub_resource type="ShaderMaterial" id="BrilhoContinuar"]
+shader = ExtResource("6")
 
 [node name="TelaInicial" type="Control"]
 layout_mode = 3
@@ -63,6 +67,7 @@ custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 
 [node name="Moldura" type="PanelContainer" parent="Coluna"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -78,7 +83,8 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_type_variation = &"BotaoLutar"
+material = SubResource("BrilhoContinuar")
+theme_type_variation = &"BotaoOuro"
 theme_override_font_sizes/font_size = 34
 text = "Continuar"
 
@@ -111,62 +117,6 @@ custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
 autowrap_mode = 3
-
-[node name="Barra" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -48.0
-offset_top = -104.0
-offset_right = -48.0
-offset_bottom = -40.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_type_variation = &"PainelHUD"
-
-[node name="Linha" type="HBoxContainer" parent="Barra"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="GlifoEscolher" type="Control" parent="Barra/Linha"]
-layout_mode = 2
-script = ExtResource("4")
-acao = &"confirmar"
-
-[node name="Escolher" type="Label" parent="Barra/Linha"]
-layout_mode = 2
-text = "Confirmar"
-
-[node name="Espaco" type="Control" parent="Barra/Linha"]
-custom_minimum_size = Vector2(22, 0)
-layout_mode = 2
-
-[node name="GlifoVoltar" type="Control" parent="Barra/Linha"]
-layout_mode = 2
-script = ExtResource("4")
-acao = &"voltar"
-
-[node name="Voltar" type="Label" parent="Barra/Linha"]
-layout_mode = 2
-text = "Voltar"
-
-[node name="Margem" type="Control" parent="Barra/Linha"]
-custom_minimum_size = Vector2(8, 0)
-layout_mode = 2
-
-[node name="GlifoFoco" type="Control" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 3
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("4")
-acao = &"confirmar"
-altura = 28.0
 
 [node name="Confirmacao" type="Control" parent="."]
 unique_name_in_owner = true
@@ -217,14 +167,14 @@ alignment = 2
 
 [node name="Voltar" type="Button" parent="Confirmacao/Centro/Janela/Caixa/Acoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 52)
+custom_minimum_size = Vector2(250, 52)
 layout_mode = 2
 theme_type_variation = &"BotaoSecundario"
 text = "Voltar"
 
 [node name="Confirmar" type="Button" parent="Confirmacao/Centro/Janela/Caixa/Acoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 theme_type_variation = &"BotaoPerigo"
 text = "Começar jogo novo"

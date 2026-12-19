@@ -333,13 +333,3 @@ text = "Voltar ao jogo"
 [node name="Margem" type="Control" parent="Barra/Linha"]
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
-
-[node name="GlifoFoco" type="Control" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 3
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("3")
-acao = &"confirmar"
-altura = 28.0

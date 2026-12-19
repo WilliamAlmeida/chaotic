@@ -22,8 +22,10 @@ func _ready() -> void:
 	add_to_group(Fluxo.GRUPO_FOCO)
 	%Fechar.pressed.connect(avancar)
 	%FecharTudo.pressed.connect(fechado.emit)
-	GlifoBotao.no_botao(%Fechar, &"confirmar")
+	# B fixo no Fechar tudo (o B sempre fecha tudo); o A aperta o botão com o foco, e a dica dele vai junto.
 	GlifoBotao.no_botao(%FecharTudo, &"voltar")
+	for b: Button in [%Fechar, %FecharTudo]:
+		GlifoBotao.no_foco(b)
 	%Fechar.focus_neighbor_right = %Fechar.get_path_to(%FecharTudo)
 	%FecharTudo.focus_neighbor_left = %FecharTudo.get_path_to(%Fechar)
 

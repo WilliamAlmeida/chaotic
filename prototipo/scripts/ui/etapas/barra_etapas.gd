@@ -1,7 +1,8 @@
 class_name BarraEtapas
 extends HBoxContainer
 ## Barra de etapas no topo de uma tela em etapas (Acervo, Treino): o botão do hub ("◆ Formação") e as etapas
-## numeradas como abas. LB/RB (interface_montagem_ant/prox) trocam de etapa; os glifos ficam nas pontas.
+## numeradas como abas. LB/RB (interface_montagem_ant/prox) trocam de etapa; os glifos ficam nas pontas. Depois
+## deles, a dica única "Selecionar" do A: os itens das grades (cartões, fichas) não têm tag cada um.
 ## Só apresentação: quem troca a página é a tela, ouvindo `escolhida`.
 
 ## Pediu a etapa `id` (&"" = o hub).
@@ -31,6 +32,14 @@ func definir(hub: String, etapas: Array) -> void:
 		n += 1
 		_adicionar(StringName(e[0]), "%d   %s" % [n, e[1]])
 	add_child(_glifo(&"interface_montagem_prox"))
+	var espaco := Control.new()
+	espaco.custom_minimum_size = Vector2(18.0, 0.0)
+	espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(espaco)
+	var dica := BarraGlifos.criar([[&"confirmar", "Selecionar"]], 30.0)
+	dica.name = "DicaSelecionar"
+	dica.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(dica)
 	marcar(_ativa)
 
 

@@ -60,8 +60,10 @@ func _ready() -> void:
 	%Placar.visible = false
 	_entrar()
 	_revanche.grab_focus.call_deferred()
-	GlifoBotao.no_botao(_revanche, &"confirmar")
+	# B fixo no Voltar (o B sempre volta); o A aperta o botão com o foco, e a dica dele vai junto.
 	GlifoBotao.no_botao(_voltar, &"voltar")
+	for b: Button in [_revanche, _voltar]:
+		GlifoBotao.no_foco(b)
 
 
 ## A do controle aperta o botão com o foco (ele começa na Revanche) e B volta ao Salão, antes de qualquer outro nó

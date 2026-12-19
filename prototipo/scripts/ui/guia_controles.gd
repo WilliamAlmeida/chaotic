@@ -236,15 +236,13 @@ func _montar() -> void:
 	_entendi.add_theme_font_size_override(&"font_size", 22)
 	_entendi.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_entendi.pressed.connect(fechar)
+	# O B também fecha: a dica dele fica ao lado do botão.
+	var dica_b := BarraGlifos.criar([[&"voltar", "Fechar"]])
+	dica_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	base.add_child(dica_b)
 	base.add_child(_entendi)
-	# Glifo de Confirmar dentro do botão (padrão do foco do menu).
-	var glifo := GlifoBotao.criar(&"confirmar", 26.0)
-	glifo.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	glifo.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	glifo.grow_vertical = Control.GROW_DIRECTION_BOTH
-	glifo.offset_right = -12.0
-	glifo.offset_left = -12.0
-	_entendi.add_child(glifo)
+	# Glifo de Confirmar dentro do botão, à esquerda (padrão do jogo).
+	GlifoBotao.no_botao(_entendi, &"confirmar", 26.0)
 
 
 ## Foco no Entendi/Voltar (Fluxo.GRUPO_FOCO).

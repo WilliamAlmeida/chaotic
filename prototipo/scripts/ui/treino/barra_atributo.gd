@@ -15,8 +15,8 @@ var _animacao: Tween
 func _ready() -> void:
 	%Icone.draw.connect(_desenhar_icone)
 	%Barra.draw.connect(_desenhar_barra)
-	# Com foco, o controle chega até o atributo e a DicaFoco mostra a ajuda (melhorias P3).
-	focus_mode = Control.FOCUS_ALL
+	# Sem foco (playtest de 2026-12-19): só recebe foco o que faz algo com o A. A ajuda fica no mouse (tooltip).
+	focus_mode = Control.FOCUS_NONE
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 

@@ -24,7 +24,6 @@ signal log_treino_pedido
 @onready var _caixa: Control = %Conteudo
 @onready var _barra: Control = %Barra
 @onready var _local: Label = %Local
-@onready var _glifo_foco: GlifoBotao = %GlifoFoco
 @onready var _voltar_salao: Button = %VoltarSalao
 @onready var _sair: Button = %Sair
 @onready var _voltar_treino: Button = %VoltarTreino
@@ -42,7 +41,6 @@ signal log_treino_pedido
 var _arrastando := false
 var _tipo_cena: StringName = &"salao"
 var _guia_aberto: GuiaControles
-var _alvo_foco: Control
 
 const NOMES_LOCAL := {&"salao": "Salão da Rede", &"regiao": "Região", &"luta": "Luta"}
 
@@ -58,10 +56,12 @@ func _ready() -> void:
 	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
 	_guia.pressed.connect(abrir_guia)
 	_lado_mira.pressed.connect(alternar_lado_mira)
+	# Tag do A no botão com o foco (padrão do GlifoBotao), em todos os botões do menu.
+	for b: Node in find_children("*", "Button", true, false):
+		GlifoBotao.no_foco(b as Button)
 	_mostrar_lado_mira()
 	_efeitos_tela.pressed.connect(alternar_efeitos_tela)
 	_mostrar_efeitos_tela()
-	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
 	_ligar_foco()
 	# Volumes (Som): movem o barramento na hora e ficam em user://som.cfg. Teclado e controle: esquerda/direita.
 	for barramento: StringName in _sliders:
@@ -173,7 +173,8 @@ func menu_visivel() -> bool:
 
 ## Item com o foco que recebe o glifo de Confirmar (para teste).
 func item_em_foco() -> Control:
-	return _alvo_foco
+	var c := get_viewport().gui_get_focus_owner()
+	return c if c is Button and is_ancestor_of(c) else null
 
 
 ## Botão que tem o foco (para teste).
@@ -218,22 +219,6 @@ func _ligar_foco() -> void:
 	_efeitos_tela.focus_neighbor_top = _efeitos_tela.get_path_to(_lado_mira)
 	_efeitos_tela.focus_neighbor_left = _efeitos_tela.get_path_to(_continuar)
 	_efeitos_tela.focus_neighbor_bottom = _efeitos_tela.get_path_to(_efeitos_tela)
-
-
-## Glifo de Confirmar à direita do botão com o foco (padrão do menu, como na tela inicial).
-func _ao_mudar_foco(c: Control) -> void:
-	_alvo_foco = c if c is Button and is_ancestor_of(c) else null
-	_glifo_foco.visible = _alvo_foco != null
-
-
-func _process(_delta: float) -> void:
-	if _alvo_foco == null or not is_instance_valid(_alvo_foco) or not _alvo_foco.is_visible_in_tree():
-		_glifo_foco.visible = false
-		return
-	_glifo_foco.visible = true
-	var r := _alvo_foco.get_global_rect()
-	var p := get_global_transform().affine_inverse() * r.position
-	_glifo_foco.position = p + Vector2(r.size.x - _glifo_foco.size.x - 14.0, r.size.y * 0.5 - 14.0)
 
 
 ## Foco no Continuar (Fluxo.GRUPO_FOCO).

@@ -46,7 +46,7 @@ func test_tela_inicial_b_fecha_a_confirmacao_de_novo_jogo() -> void:
 	tela.novo_jogo_pedido.connect(func() -> void: pedidos.append(1))
 	(tela.get_node("%NovoJogo") as Button).pressed.emit()
 	assert_bool(tela.confirmacao_aberta()).is_true()
-	assert_object(_foco()).is_same(tela.get_node("%Voltar"))
+	assert_object(_foco()).is_same(tela.get_node("%Confirmar"))
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_bool(tela.confirmacao_aberta()).is_false()
 	assert_object(_foco()).is_same(tela.get_node("%Continuar"))
@@ -150,23 +150,24 @@ func _abrir_pasta(scans: Array[ScanDados]) -> TelaPasta:
 	return tela
 
 
-func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
+func test_pasta_espaco_vazio_nao_tem_foco_nem_clique_e_b_volta() -> void:
+	# Playtest de 2026-12-19: o espaço livre só mostra o lugar; o foco passa do deck direto para os disponíveis.
 	var tela := _abrir_pasta([_scan(0, 50)])
-	tela.estado.limpar()
 	tela.abrir_etapa(&"deck")
 	await _layout()
 	var vazios := tela.espacos_vazios()
 	assert_bool(vazios.is_empty()).is_false()
-	var vazio := vazios[0]
-	assert_int(vazio.focus_mode).is_equal(Control.FOCUS_ALL)
-	# Dentro da grade, os espaços seguem a ordem de duas colunas e a última linha desce para o filtro.
-	if vazios.size() > 1:
-		assert_object(vazio.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(vazios[1])
-	var ultimo := vazios[vazios.size() - 1]
-	assert_bool(tela.filtro().botoes().has(ultimo.find_valid_focus_neighbor(SIDE_BOTTOM))).is_true()
-	vazio.grab_focus()
-	vazio._gui_input(_acao(&"ui_accept"))
-	assert_object(_foco()).is_same(tela.fichas_disponiveis()[0])
+	for vazio in vazios:
+		assert_int(vazio.focus_mode).is_equal(Control.FOCUS_NONE)
+		assert_int(vazio.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	# Uma ficha sai do deck para haver disponíveis embaixo.
+	tela.mover(StringName(tela.fichas_deck()[0].poder.id))
+	await _layout()
+	var deck := tela.fichas_deck()
+	assert_bool(deck.is_empty()).is_false()
+	assert_bool(tela.fichas_disponiveis().is_empty()).is_false()
+	var ultima := deck[deck.size() - 1]
+	assert_object(ultima.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(tela.fichas_disponiveis()[0])
 	# B volta da etapa ao hub; no hub, B fecha a Pasta.
 	var fechou: Array[int] = []
 	tela.fechar_pedido.connect(func(_m: Montagem) -> void: fechou.append(1))
@@ -175,6 +176,76 @@ func test_pasta_espaco_vazio_tem_foco_vizinhos_e_a_leva_a_colecao() -> void:
 	assert_array(fechou).is_empty()
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(fechou).has_size(1)
+
+
+func test_pasta_y_sugere_e_x_limpa_so_na_etapa_deck() -> void:
+	var tela := _abrir_pasta([_scan(0, 50)])
+	await _layout()
+	var antes := tela.estado.montagem.poderes.size()
+	assert_int(antes).is_greater(0)
+	# No hub, X não mexe no deck.
+	tela._unhandled_input(_acao(&"interface_limpar"))
+	assert_int(tela.estado.montagem.poderes.size()).is_equal(antes)
+	tela.abrir_etapa(&"deck")
+	tela._unhandled_input(_acao(&"interface_limpar"))
+	assert_int(tela.estado.montagem.poderes.size()).is_equal(0)
+	assert_int(tela.fichas_deck().size()).is_equal(0)
+	tela._unhandled_input(_acao(&"interface_sugerir"))
+	assert_int(tela.estado.montagem.poderes.size()).is_greater(0)
+
+
+func test_pasta_glifos_de_sugerir_e_limpar_so_aparecem_no_controle() -> void:
+	var tela := _abrir_pasta([_scan(0, 50)])
+	tela.abrir_etapa(&"deck")
+	var glifo_sugerir := tela.get_node("%Sugerir/Glifo") as GlifoBotao
+	var glifo_limpar := tela.get_node("%Limpar/Glifo") as GlifoBotao
+	var anterior := Entrada.dispositivo
+	Entrada.dispositivo = Entrada.TECLADO_MOUSE
+	Entrada.dispositivo_mudou.emit(Entrada.TECLADO_MOUSE)
+	assert_bool(glifo_sugerir.visible).is_false()
+	assert_bool(glifo_limpar.visible).is_false()
+	Entrada.dispositivo = Entrada.CONTROLE
+	Entrada.dispositivo_mudou.emit(Entrada.CONTROLE)
+	assert_bool(glifo_sugerir.visible).is_true()
+	assert_bool(glifo_limpar.visible).is_true()
+	assert_str(glifo_sugerir.nome()).is_equal("Y")
+	assert_str(glifo_limpar.nome()).is_equal("X")
+	Entrada.dispositivo = anterior
+	Entrada.dispositivo_mudou.emit(anterior)
+
+
+func test_pasta_habilidade_inata_fica_cinza_no_fim_e_nao_entra_no_deck() -> void:
+	# Playtest de 2026-12-19: a inata da criatura escolhida aparece cinza e, ao tentar pô-la no deck, um balão
+	# explica por que não entra.
+	var scan := _scan(0, 50)
+	var col := Colecao.new()
+	Pasta.aplicar_kit_inicial(col, Dados.para_pasta())
+	col.scans.append(scan)
+	var inata: PoderDados = null
+	for id: String in Dados.poderes:
+		var p: PoderDados = Dados.poderes[id]
+		if p.origem == scan.especie_id:
+			inata = p
+			if not col.poderes_registrados.has(StringName(id)):
+				col.poderes_registrados.append(StringName(id))
+	assert_object(inata).is_not_null()
+	var tela := _abrir("res://cenas/ui/tela_pasta.tscn") as TelaPasta
+	tela.abrir(EstadoTelaPasta.new(col, Dados.para_pasta()))
+	tela.abrir_etapa(&"deck")
+	await _layout()
+	var livres := tela.fichas_disponiveis()
+	var ultima := livres[livres.size() - 1]
+	assert_bool(ultima.bloqueada).is_true()
+	assert_str(ultima.poder.origem).is_equal(String(scan.especie_id))
+	for f in livres:
+		if f.poder.origem != scan.especie_id:
+			assert_bool(f.bloqueada).is_false()
+	var id := StringName(ultima.poder.id)
+	ultima.grab_focus()
+	ultima._gui_input(_acao(&"ui_accept"))
+	assert_bool(tela.estado.no_deck(id)).is_false()
+	assert_bool(tela.balao().visible).is_true()
+	assert_str(tela.balao().texto()).contains(ultima.poder.nome)
 
 
 func test_pasta_hub_abre_as_etapas_e_lb_rb_trocam() -> void:
@@ -355,3 +426,86 @@ func test_pasta_criatura_equipamento_e_cenario_tem_o_mesmo_layout() -> void:
 				(tela.get_node(^"%Pronto") as Control).global_position.x))
 	assert_vector(posicoes[1]).is_equal_approx(posicoes[0], Vector2(1, 1))
 	assert_vector(posicoes[2]).is_equal_approx(posicoes[0], Vector2(1, 1))
+
+
+func test_pasta_filtro_vale_para_o_deck_e_para_os_disponiveis() -> void:
+	# Playtest de 2026-12-19: com um tipo escolhido, as duas grades só mostram fichas daquele tipo (e o deck some
+	# com os espaços vazios); "Todos" traz tudo de volta.
+	var tela := _abrir_pasta([_scan(0, 50)])
+	tela.abrir_etapa(&"deck")
+	await _layout()
+	var total_deck := tela.fichas_deck().size()
+	var tipo := tela.fichas_deck()[0].poder.arquetipo if total_deck > 0 else "projetil"
+	tela.filtro().escolher(tipo)
+	await _layout()
+	for f: FichaDeck in tela.fichas_deck():
+		assert_str(f.poder.arquetipo).is_equal(tipo)
+	for f: FichaDeck in tela.fichas_disponiveis():
+		assert_str(f.poder.arquetipo).is_equal(tipo)
+	assert_array(tela.espacos_vazios()).is_empty()
+	tela.filtro().escolher("")
+	await _layout()
+	assert_int(tela.fichas_deck().size()).is_equal(total_deck)
+
+
+func test_tag_do_foco_fica_colada_a_esquerda_do_texto_e_cede_a_tag_propria() -> void:
+	# Padrão do jogo (playtest de 2026-12-19): a tag fica dentro do botão, logo à esquerda do texto centralizado;
+	# um botão com tag própria visível (Y no Sugerir, com o controle) mostra só a dele.
+	var tela := _abrir_pasta([_scan(0, 50)])
+	tela.abrir_etapa(&"deck")
+	var sugerir := tela.get_node("%Sugerir") as Button
+	var tag_foco := sugerir.get_node("GlifoFoco") as GlifoBotao
+	var anterior := Entrada.dispositivo
+	Entrada.dispositivo = Entrada.TECLADO_MOUSE
+	Entrada.dispositivo_mudou.emit(Entrada.TECLADO_MOUSE)
+	sugerir.grab_focus()
+	await _layout()
+	assert_bool(tag_foco.visible).is_true()
+	var fonte := sugerir.get_theme_font(&"font")
+	var texto := fonte.get_string_size(sugerir.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			sugerir.get_theme_font_size(&"font_size")).x
+	var inicio_texto := (sugerir.size.x - texto) * 0.5
+	assert_float(tag_foco.position.x + tag_foco.size.x).is_less_equal(inicio_texto)
+	assert_float(inicio_texto - (tag_foco.position.x + tag_foco.size.x)).is_less_equal(GlifoBotao.GAP_TEXTO + 1.0)
+	# No controle, o Sugerir mostra o Y dele, e a tag do A some.
+	Entrada.dispositivo = Entrada.CONTROLE
+	Entrada.dispositivo_mudou.emit(Entrada.CONTROLE)
+	await _layout()
+	assert_bool(tag_foco.visible).is_false()
+	assert_bool((sugerir.get_node("Glifo") as GlifoBotao).visible).is_true()
+	Entrada.dispositivo = anterior
+	Entrada.dispositivo_mudou.emit(anterior)
+
+
+func test_tag_que_some_nao_desloca_o_texto() -> void:
+	# Playtest de 2026-12-19: no teclado o Sugerir não tem tecla; sem tag, o texto fica no centro (sem buraco).
+	var tela := _abrir_pasta([_scan(0, 50)])
+	tela.abrir_etapa(&"deck")
+	var sugerir := tela.get_node("%Sugerir") as Button
+	var anterior := Entrada.dispositivo
+	Entrada.dispositivo = Entrada.TECLADO_MOUSE
+	Entrada.dispositivo_mudou.emit(Entrada.TECLADO_MOUSE)
+	await _layout()
+	var caixa := sugerir.get_theme_stylebox(&"normal")
+	assert_float(caixa.content_margin_left).is_equal_approx(caixa.content_margin_right, 0.5)
+	Entrada.dispositivo = anterior
+	Entrada.dispositivo_mudou.emit(anterior)
+
+
+func test_tela_inicial_a_logo_ao_abrir_a_confirmacao_nao_comeca_jogo_novo() -> void:
+	# Playtest de 2026-12-19: o foco abre no "Começar jogo novo"; um A apertado logo em seguida (repetido sem querer)
+	# não pode apagar o progresso.
+	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
+	tela.configurar(true, "Save de teste")
+	var pedidos: Array[int] = []
+	tela.novo_jogo_pedido.connect(func() -> void: pedidos.append(1))
+	(tela.get_node("%NovoJogo") as Button).pressed.emit()
+	# O botão dispara ao soltar: aperta e solta, como o jogador.
+	var solta := _acao(&"ui_accept")
+	solta.pressed = false
+	Input.parse_input_event(_acao(&"ui_accept"))
+	await get_tree().process_frame
+	Input.parse_input_event(solta)
+	await get_tree().process_frame
+	assert_array(pedidos).is_empty()
+	assert_bool(tela.confirmacao_aberta()).is_true()
