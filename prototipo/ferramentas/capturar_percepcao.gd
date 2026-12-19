@@ -8,7 +8,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_percepcao.tscn -- --saida=C:/caminho/production/qa/evidence
 
 const CENA := "res://cenas/mundo/teralume.tscn"
-## Territorial do Bosque e a moita de capim alto ao lado (CenarioTeralume.MOITAS[0] = (9, -9), raio 2,8).
+## Territorial do Bosque e a moita de capim alto ao lado (MoitasTeralume.MOITAS[0] = (9, -9), raio 2,8).
 const CRIATURA := "Bosque_Fumarel"
 const CAPIM := Vector2(9, -9)
 

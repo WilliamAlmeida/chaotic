@@ -1,0 +1,188 @@
+[gd_resource type="Resource" script_class="TabelaEnfeites" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/camada_enfeite.gd" id="1_efay6"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_enfeites.gd" id="2_bwd8c"]
+
+[sub_resource type="Resource" id="Resource_y1c13"]
+script = ExtResource("1_efay6")
+forma = "arvore"
+n = 120
+semente = 11
+r_min = 25.0
+r_max = 66.0
+peso = 0.55
+inclinacao = 0.8
+trilha = true
+vista = true
+escala_min = 1.3
+escala_max = 2.0
+alto_max = 1.3
+cor_a = Color(0.36, 0.25, 0.17, 1)
+cor_b = Color(0.2, 0.46, 0.22, 1)
+cor_c = Color(0.45, 0.68, 0.28, 1)
+raio_col = 0.5
+alto_col = 6.0
+
+[sub_resource type="Resource" id="Resource_c046l"]
+script = ExtResource("1_efay6")
+forma = "arvore"
+n = 40
+semente = 12
+r_min = 28.0
+r_max = 64.0
+peso = 0.55
+inclinacao = 0.8
+trilha = true
+vista = true
+escala_min = 1.5
+escala_max = 2.2
+alto_min = 1.1
+alto_max = 1.4
+cor_a = Color(0.32, 0.22, 0.16, 1)
+cor_b = Color(0.16, 0.4, 0.3, 1)
+cor_c = Color(0.35, 0.66, 0.5, 1)
+raio_col = 0.5
+alto_col = 6.0
+
+[sub_resource type="Resource" id="Resource_2f1mi"]
+script = ExtResource("1_efay6")
+forma = "pinheiro"
+n = 34
+semente = 13
+r_min = 36.0
+r_max = 66.0
+peso = 0.4
+inclinacao = 0.8
+trilha = true
+vista = true
+escala_min = 1.2
+escala_max = 1.8
+alto_max = 1.4
+cor_a = Color(0.34, 0.24, 0.16, 1)
+cor_b = Color(0.14, 0.34, 0.2, 1)
+cor_c = Color(0.3, 0.52, 0.3, 1)
+raio_col = 0.45
+alto_col = 5.0
+
+[sub_resource type="Resource" id="Resource_irenl"]
+script = ExtResource("1_efay6")
+forma = "arbusto"
+n = 110
+semente = 14
+r_min = 12.0
+r_max = 64.0
+peso = 0.5
+trilha = true
+escala_min = 0.7
+escala_max = 1.4
+cor_a = Color(0.3, 0.3, 0.2, 1)
+cor_b = Color(0.24, 0.48, 0.22, 1)
+cor_c = Color(0.42, 0.66, 0.3, 1)
+contorno = false
+alcance = 110.0
+
+[sub_resource type="Resource" id="Resource_0o7gt"]
+script = ExtResource("1_efay6")
+forma = "cogumelo"
+n = 46
+semente = 15
+r_min = 14.0
+r_max = 60.0
+peso = 0.6
+trilha = true
+escala_min = 0.45
+escala_max = 1.1
+cor_a = Color(0.86, 0.83, 0.72, 1)
+cor_b = Color(0.22, 0.6, 0.62, 1)
+cor_c = Color(0.55, 1, 0.9, 1)
+contorno = false
+emissao = 2.5
+alcance = 90.0
+
+[sub_resource type="Resource" id="Resource_i65xw"]
+script = ExtResource("1_efay6")
+forma = "tufo"
+n = 520
+semente = 16
+r_min = 6.0
+r_max = 66.0
+peso = 0.35
+escala_min = 0.8
+escala_max = 1.6
+cor_b = Color(0.24, 0.45, 0.2, 1)
+cor_c = Color(0.52, 0.76, 0.3, 1)
+contorno = false
+alcance = 70.0
+
+[sub_resource type="Resource" id="Resource_fvjcj"]
+script = ExtResource("1_efay6")
+forma = "raiz"
+n = 22
+semente = 17
+r_min = 18.0
+r_max = 60.0
+peso = 0.6
+trilha = true
+escala_max = 1.6
+afundar = -0.2
+cor_a = Color(0.36, 0.25, 0.17, 1)
+cor_b = Color(0.3, 0.5, 0.24, 1)
+alcance = 100.0
+
+[sub_resource type="Resource" id="Resource_g0ut6"]
+script = ExtResource("1_efay6")
+forma = "toco"
+n = 14
+semente = 18
+r_min = 16.0
+r_max = 58.0
+peso = 0.6
+trilha = true
+escala_min = 0.8
+escala_max = 1.2
+cor_a = Color(0.4, 0.29, 0.19, 1)
+cor_b = Color(0.72, 0.6, 0.42, 1)
+alcance = 100.0
+raio_col = 0.7
+alto_col = 1.0
+
+[sub_resource type="Resource" id="Resource_tc15x"]
+script = ExtResource("1_efay6")
+forma = "rocha"
+n = 26
+semente = 19
+r_min = 16.0
+r_max = 62.0
+peso = 0.6
+trilha = true
+escala_min = 0.6
+escala_max = 1.5
+afundar = -0.15
+cor_a = Color(0.42, 0.45, 0.38, 1)
+alcance = 110.0
+raio_col = 0.9
+alto_col = 1.2
+
+[sub_resource type="Resource" id="Resource_faxdk"]
+script = ExtResource("1_efay6")
+forma = "nuvem"
+n = 26
+semente = 20
+r_min = 20.0
+r_max = 62.0
+peso = 0.6
+escala_min = 0.7
+escala_max = 1.2
+alto_min = 0.5
+alto_max = 0.7
+afundar = -0.4
+cor_a = Color(0.86, 0.95, 0.9, 1)
+cor_b = Color(0.75, 0.88, 0.82, 1)
+nevoa = true
+opacidade = 0.22
+alcance = 120.0
+
+[resource]
+script = ExtResource("2_bwd8c")
+regiao = &"bosque"
+camadas = Array[ExtResource("1_efay6")]([SubResource("Resource_y1c13"), SubResource("Resource_c046l"), SubResource("Resource_2f1mi"), SubResource("Resource_irenl"), SubResource("Resource_0o7gt"), SubResource("Resource_i65xw"), SubResource("Resource_fvjcj"), SubResource("Resource_g0ut6"), SubResource("Resource_tc15x"), SubResource("Resource_faxdk")])

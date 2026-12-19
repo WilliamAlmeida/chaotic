@@ -1,7 +1,7 @@
 extends Node
 ## Evidência do capim alto novo (shaders/capim.gdshader: lâmina que afina, gradiente, cor por lâmina, vento e
 ## afastamento do Explorador) e do Explorador transparente quando agachado e escondido no capim. De dia, céu limpo,
-## na moita ao lado do Bosque (CenarioTeralume.MOITAS[0] = (9, -9), raio 2,8). Grava capim-novo.webp e
+## na moita ao lado do Bosque (MoitasTeralume.MOITAS[0] = (9, -9), raio 2,8). Grava capim-novo.webp e
 ## escondido-no-capim.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_capim.tscn -- --saida=C:/caminho/production/qa/evidence

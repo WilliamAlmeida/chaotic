@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="TabelaEnfeites" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/camada_enfeite.gd" id="1_mmc4n"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_enfeites.gd" id="2_xtals"]
+
+[sub_resource type="Resource" id="Resource_q5lym"]
+script = ExtResource("1_mmc4n")
+forma = "coluna_coral"
+n = 14
+semente = 41
+r_min = 68.0
+r_max = 138.0
+inclinacao = 0.85
+escala_min = 0.8
+escala_max = 1.2
+cor_a = Color(0.6, 0.62, 0.6, 1)
+cor_b = Color(0.95, 0.5, 0.5, 1)
+cor_c = Color(1, 0.75, 0.4, 1)
+raio_col = 0.85
+alto_col = 6.0
+
+[sub_resource type="Resource" id="Resource_ie4ik"]
+script = ExtResource("1_mmc4n")
+forma = "coral"
+n = 46
+semente = 42
+r_min = 72.0
+r_max = 146.0
+escala_min = 0.7
+escala_max = 1.4
+cor_a = Color(0.5, 0.5, 0.48, 1)
+cor_b = Color(0.95, 0.45, 0.5, 1)
+cor_c = Color(1, 0.8, 0.5, 1)
+contorno = false
+alcance = 110.0
+
+[sub_resource type="Resource" id="Resource_85bv0"]
+script = ExtResource("1_mmc4n")
+forma = "coral"
+n = 40
+semente = 43
+r_min = 72.0
+r_max = 146.0
+escala_min = 0.7
+escala_max = 1.3
+cor_a = Color(0.5, 0.5, 0.48, 1)
+cor_b = Color(0.6, 0.4, 0.9, 1)
+cor_c = Color(0.5, 0.95, 0.9, 1)
+contorno = false
+alcance = 110.0
+
+[sub_resource type="Resource" id="Resource_wsofy"]
+script = ExtResource("1_mmc4n")
+forma = "rochedo"
+n = 10
+semente = 44
+r_min = 84.0
+r_max = 138.0
+peso = 0.75
+escala_min = 0.4
+escala_max = 0.7
+afundar = -0.6
+cor_a = Color(0.56, 0.57, 0.58, 1)
+cor_b = Color(0.38, 0.62, 0.38, 1)
+raio_col = 2.6
+alto_col = 8.0
+
+[sub_resource type="Resource" id="Resource_l23s6"]
+script = ExtResource("1_mmc4n")
+forma = "rocha"
+n = 40
+semente = 45
+r_min = 64.0
+r_max = 150.0
+peso = 0.6
+escala_min = 0.5
+escala_max = 1.2
+afundar = -0.2
+cor_a = Color(0.5, 0.52, 0.5, 1)
+contorno = false
+alcance = 100.0
+col_grande_raio = 0.9
+col_grande_alto = 1.3
+col_grande_escala_min = 0.75
+
+[sub_resource type="Resource" id="Resource_m6hqu"]
+script = ExtResource("1_mmc4n")
+forma = "tufo"
+n = 160
+semente = 46
+r_min = 58.0
+r_max = 105.0
+peso = 0.5
+escala_min = 0.6
+escala_max = 1.2
+cor_b = Color(0.45, 0.6, 0.35, 1)
+cor_c = Color(0.75, 0.82, 0.5, 1)
+contorno = false
+alcance = 70.0
+
+[resource]
+script = ExtResource("2_xtals")
+regiao = &"mares"
+camadas = Array[ExtResource("1_mmc4n")]([SubResource("Resource_q5lym"), SubResource("Resource_ie4ik"), SubResource("Resource_85bv0"), SubResource("Resource_wsofy"), SubResource("Resource_l23s6"), SubResource("Resource_m6hqu")])

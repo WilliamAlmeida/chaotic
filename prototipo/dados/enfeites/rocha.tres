@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="TabelaEnfeites" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/camada_enfeite.gd" id="1_12r2q"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_enfeites.gd" id="2_b0q2u"]
+
+[sub_resource type="Resource" id="Resource_nsbaw"]
+script = ExtResource("1_12r2q")
+forma = "bloco"
+n = 50
+semente = 51
+r_min = 64.0
+r_max = 158.0
+inclinacao = 0.8
+canion = "fora"
+escala_min = 0.8
+escala_max = 1.6
+cor_a = Color(0.62, 0.58, 0.5, 1)
+raio_col = 1.1
+alto_col = 2.0
+
+[sub_resource type="Resource" id="Resource_e75e1"]
+script = ExtResource("1_12r2q")
+forma = "cristal"
+n = 42
+semente = 52
+r_min = 66.0
+r_max = 158.0
+escala_min = 0.8
+escala_max = 1.8
+tombo = 12.0
+cor_a = Color(0.42, 0.28, 0.66, 1)
+cor_b = Color(0.72, 0.52, 0.95, 1)
+cor_c = Color(1, 0.86, 1, 1)
+emissao = 2.2
+raio_col = 0.6
+
+[sub_resource type="Resource" id="Resource_h7dvs"]
+script = ExtResource("1_12r2q")
+forma = "coluna"
+n = 14
+semente = 53
+r_min = 70.0
+r_max = 150.0
+peso = 0.75
+inclinacao = 0.9
+canion = "fora"
+escala_min = 0.8
+escala_max = 1.1
+alto_min = 0.8
+alto_max = 1.3
+cor_a = Color(0.72, 0.68, 0.6, 1)
+raio_col = 0.55
+alto_col = 7.0
+fino = true
+
+[sub_resource type="Resource" id="Resource_h4m8m"]
+script = ExtResource("1_12r2q")
+forma = "andaime"
+n = 9
+semente = 54
+r_min = 76.0
+r_max = 150.0
+peso = 0.8
+inclinacao = 0.9
+canion = "fora"
+escala_min = 0.9
+escala_max = 1.2
+cor_a = Color(0.45, 0.33, 0.2, 1)
+cor_b = Color(0.7, 0.55, 0.35, 1)
+
+[sub_resource type="Resource" id="Resource_xgvqw"]
+script = ExtResource("1_12r2q")
+forma = "rocha"
+n = 50
+semente = 55
+r_min = 60.0
+r_max = 160.0
+peso = 0.6
+escala_min = 0.4
+escala_max = 1.1
+afundar = -0.15
+cor_a = Color(0.6, 0.56, 0.5, 1)
+contorno = false
+alcance = 90.0
+col_grande_raio = 0.9
+col_grande_alto = 1.3
+col_grande_escala_min = 0.75
+
+[sub_resource type="Resource" id="Resource_aslmf"]
+script = ExtResource("1_12r2q")
+forma = "cristal"
+n = 16
+semente = 56
+r_min = 80.0
+r_max = 160.0
+canion = "dentro"
+escala_min = 0.5
+cor_a = Color(0.42, 0.28, 0.66, 1)
+cor_b = Color(0.72, 0.52, 0.95, 1)
+cor_c = Color(1, 0.86, 1, 1)
+contorno = false
+emissao = 2.5
+alcance = 100.0
+
+[resource]
+script = ExtResource("2_b0q2u")
+regiao = &"rocha"
+camadas = Array[ExtResource("1_12r2q")]([SubResource("Resource_nsbaw"), SubResource("Resource_e75e1"), SubResource("Resource_h7dvs"), SubResource("Resource_h4m8m"), SubResource("Resource_xgvqw"), SubResource("Resource_aslmf")])

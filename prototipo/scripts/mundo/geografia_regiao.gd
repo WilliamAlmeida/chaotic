@@ -135,7 +135,7 @@ func aceita_enfeite(_forma: String, _x: float, _z: float) -> bool:
 	return true
 
 
-## Fator de quantidade dos enfeites (CenarioTeralume.CAMADAS foram calibradas para um setor de Teralume).
+## Fator de quantidade dos enfeites (as camadas de dados/enfeites foram calibradas para um setor de Teralume).
 func densidade() -> float:
 	return 1.0
 

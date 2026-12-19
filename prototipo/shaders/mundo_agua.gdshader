@@ -1,4 +1,4 @@
-// Água do mundo de Teralume (lagoa e mar da Costa, lago do Bosque, poças de maré). A malha (CenarioTeralume) grava
+// Água do mundo de Teralume (lagoa e mar da Costa, lago do Bosque, poças de maré). A malha (MalhaAgua) grava
 // em UV.x a profundidade da água em cada vértice (nível da água − altura do chão) e em UV.y a distância até a margem
 // seca (m): a água rasa fica transparente e
 // clara, deixando a areia aparecer (água na canela), e escurece e fecha com a profundidade. A espuma fica só numa

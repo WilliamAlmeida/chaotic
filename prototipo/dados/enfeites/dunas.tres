@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="TabelaEnfeites" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/camada_enfeite.gd" id="1_ctmge"]
+[ext_resource type="Script" path="res://scripts/recursos/tabela_enfeites.gd" id="2_ekuft"]
+
+[sub_resource type="Resource" id="Resource_4s1c0"]
+script = ExtResource("1_ctmge")
+forma = "cristal"
+n = 26
+semente = 61
+semente_forma = 3
+r_min = 66.0
+r_max = 158.0
+escala_min = 0.9
+escala_max = 2.0
+tombo = 20.0
+cor_a = Color(0.25, 0.6, 0.68, 1)
+cor_b = Color(0.55, 0.88, 0.92, 1)
+cor_c = Color(0.9, 1, 1, 1)
+emissao = 1.8
+raio_col = 0.6
+
+[sub_resource type="Resource" id="Resource_y1fhx"]
+script = ExtResource("1_ctmge")
+forma = "caco"
+n = 60
+semente = 62
+r_min = 62.0
+r_max = 158.0
+peso = 0.6
+escala_min = 0.7
+escala_max = 1.4
+cor_a = Color(0.4, 0.75, 0.8, 1)
+cor_b = Color(0.8, 1, 1, 1)
+contorno = false
+alcance = 100.0
+
+[sub_resource type="Resource" id="Resource_pcdns"]
+script = ExtResource("1_ctmge")
+forma = "coluna_quebrada"
+n = 18
+semente = 63
+r_min = 70.0
+r_max = 156.0
+peso = 0.75
+escala_min = 0.9
+escala_max = 1.4
+afundar = -0.8
+tombo = 8.0
+cor_a = Color(0.78, 0.66, 0.48, 1)
+raio_col = 0.75
+alto_col = 4.0
+
+[sub_resource type="Resource" id="Resource_c8rkq"]
+script = ExtResource("1_ctmge")
+forma = "arco_ruina"
+n = 5
+semente = 64
+r_min = 90.0
+r_max = 150.0
+peso = 0.8
+inclinacao = 0.9
+escala_min = 0.9
+escala_max = 1.2
+afundar = -1.2
+cor_a = Color(0.78, 0.66, 0.48, 1)
+
+[sub_resource type="Resource" id="Resource_at3s0"]
+script = ExtResource("1_ctmge")
+forma = "muro_ruina"
+n = 7
+semente = 65
+r_min = 84.0
+r_max = 150.0
+peso = 0.8
+inclinacao = 0.9
+escala_min = 0.8
+escala_max = 1.1
+afundar = -0.7
+cor_a = Color(0.74, 0.62, 0.45, 1)
+
+[sub_resource type="Resource" id="Resource_cm8ft"]
+script = ExtResource("1_ctmge")
+forma = "ossada"
+n = 9
+semente = 66
+r_min = 70.0
+r_max = 156.0
+peso = 0.75
+escala_min = 0.8
+escala_max = 1.3
+afundar = -0.4
+cor_a = Color(0.9, 0.87, 0.76, 1)
+alcance = 140.0
+
+[sub_resource type="Resource" id="Resource_bmw2c"]
+script = ExtResource("1_ctmge")
+forma = "rocha"
+n = 30
+semente = 67
+r_min = 60.0
+r_max = 160.0
+peso = 0.6
+escala_min = 0.5
+escala_max = 1.3
+afundar = -0.3
+cor_a = Color(0.7, 0.55, 0.36, 1)
+contorno = false
+alcance = 100.0
+col_grande_raio = 0.9
+col_grande_alto = 1.3
+col_grande_escala_min = 0.75
+
+[resource]
+script = ExtResource("2_ekuft")
+regiao = &"dunas"
+camadas = Array[ExtResource("1_ctmge")]([SubResource("Resource_4s1c0"), SubResource("Resource_y1fhx"), SubResource("Resource_pcdns"), SubResource("Resource_c8rkq"), SubResource("Resource_at3s0"), SubResource("Resource_cm8ft"), SubResource("Resource_bmw2c")])

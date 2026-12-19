@@ -207,9 +207,9 @@ static func cor_do_chao(x: float, z: float, h: float, nm: Vector3, w: PackedFloa
 	# Clareira da Rede: grama mais clara e dourada em volta do Nó central.
 	cor = cor.lerp(Color(0.5, 0.58, 0.32), (1.0 - smoothstep(MapaTeralume.RAIO_CLAREIRA - 3.0, MapaTeralume.RAIO_CLAREIRA + 2.0, r)) * 0.55)
 	# Trilhas de terra da Clareira até os Nós, só no Bosque.
-	var dt := CenarioTeralume.distancia_trilha(x, z)
-	if dt < CenarioTeralume.LARGURA_TRILHA and r > MapaTeralume.RAIO_CLAREIRA - 4.0:
-		var trilha := 1.0 - smoothstep(CenarioTeralume.LARGURA_TRILHA * 0.35, CenarioTeralume.LARGURA_TRILHA, dt)
+	var dt := TrilhasTeralume.distancia_trilha(x, z)
+	if dt < TrilhasTeralume.LARGURA_TRILHA and r > MapaTeralume.RAIO_CLAREIRA - 4.0:
+		var trilha := 1.0 - smoothstep(TrilhasTeralume.LARGURA_TRILHA * 0.35, TrilhasTeralume.LARGURA_TRILHA, dt)
 		cor = cor.lerp(Color(0.45, 0.37, 0.25), trilha * 0.75 * w[0])
 	if r > 141.0:
 		cor = cor.lerp(Color(0.44, 0.46, 0.44), smoothstep(141.0, 148.0, r) * w[2])
