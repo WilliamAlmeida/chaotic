@@ -73,17 +73,17 @@ novo. Os demais são design do zero.
 | 20 | HUD de luta | UI | MVP | Designed | design/gdd/hud-luta.md | Combate na Rede, Cartas de Ataque e mão |
 | 21 | Tela do Acervo | UI | MVP | Designed | design/gdd/tela-da-pasta.md | Acervo e Formação (loadout) |
 | 22 | Equipamento multiuso | Gameplay | Vertical Slice | Designed | design/gdd/equipamento-multiuso.md | Dados de cartas e catálogo, Combate na Rede |
-| 23 | Cântico | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Combate na Rede |
+| 23 | Cântico | Gameplay | Vertical Slice | Implemented (sem GDD próprio; nas lutas desde o VS) | — | Dados de cartas e catálogo, Combate na Rede |
 | 24 | Ressonância | Gameplay | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Acervo e Formação (loadout) |
-| 25 | Bestiário | Progression | Vertical Slice | Not Started | — | Dados de cartas e catálogo, Scan por observação |
-| 26 | Circuitos da Rede e chefes | Progression | Vertical Slice | Not Started | — | Fluxo de cenas mundo-Portal-Rede, Combate na Rede, Arenas e cenários vivos, IA de duelista na Rede |
+| 25 | Bestiário | Progression | Vertical Slice | Implemented (v1.0: tela de consulta na Pausa, 15 espécies) | — | Dados de cartas e catálogo, Scan por observação |
+| 26 | Circuitos da Rede e chefes | Progression | Vertical Slice | Parcial (v1.0: escada de 6 rivais e final; sem circuitos) | — | Fluxo de cenas mundo-Portal-Rede, Combate na Rede, Arenas e cenários vivos, IA de duelista na Rede |
 | 27 | Salvar e carregar (inferred) | Persistence | Vertical Slice | Designed | design/gdd/salvar-e-carregar.md | Dados de cartas e catálogo, Fluxo de cenas mundo-Portal-Rede, Tempo e clima do mundo, Scan por observação, Acervo e Formação (loadout), Bestiário |
-| 28 | Áudio: SFX, música e Cântico (inferred) | Audio | Vertical Slice | Not Started | — | Combate na Rede, Cântico |
+| 28 | Áudio: SFX, música e Cântico (inferred) | Audio | Vertical Slice | Implemented (som sintetizado, provisório) | — | Combate na Rede, Cântico |
 | 29 | Onboarding / primeiros 10 min (inferred) | Meta | Vertical Slice | In Progress (lições "faça para aprender" no protótipo: dados/licoes/licoes.tres) | — | Combate na Rede, Scan por observação, Travessia e bloqueios |
 | 30 | Progressão de regiões | Progression | Alpha | Not Started | — | Travessia e bloqueios, Circuitos da Rede e chefes |
-| 31 | Menus e configurações (inferred) | UI | Alpha | Not Started | — | Entrada e controle, Salvar e carregar |
+| 31 | Menus e configurações (inferred) | UI | Alpha | Implemented (v1.0: Opções na tela inicial e na Pausa) | — | Entrada e controle, Salvar e carregar |
 | 32 | Lore e rivais da Rede | Narrative | Alpha | Not Started | — | Circuitos da Rede e chefes |
-| 33 | Acessibilidade (inferred) | Meta | Alpha | Not Started | — | Entrada e controle, Menus e configurações |
+| 33 | Acessibilidade (inferred) | Meta | Alpha | Parcial (v1.0: texto ≥ 18 px, tremor e flash, sensibilidade, eixo Y) | — | Entrada e controle, Menus e configurações |
 
 ---
 

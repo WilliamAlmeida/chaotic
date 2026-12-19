@@ -25,7 +25,15 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 3. **Foco de controle sempre visível.** Todo item que recebe foco mostra a borda ciano com brilho. O jogo é jogado
    no controle do Xbox; foco invisível é defeito.
 4. **Botão do controle por glifo.** Tecla ou botão aparece no componente `GlifoBotao` (lê o Input Map pelo
-   `NomesBotoes`), nunca como texto solto "[E]".
+   `NomesBotoes`), nunca como texto solto "[E]" nem como nome escrito numa frase ("Agache com C"). Frase com tecla
+   usa o `TextoComGlifos` com o molde "Agache com {expl_agachar}": a tag do botão entra no meio da frase.
+   - Tag de botão: dentro dele, colada à esquerda do texto centralizado (`GlifoBotao.no_botao`); tag que some não
+     deixa buraco. O A aparece só no botão de ação com foco (`GlifoBotao.no_foco`); grades de itens usam uma dica
+     única "Selecionar". Só recebe foco o que faz algo com o A. Sem barra de dicas repetindo as tags.
+   - Ícone de botão: permanente, numa coluna fixa na borda esquerda (`Icone.no_botao(botao, &"id")`, 12 px da
+     borda, lado = 66% da altura do botão, 24 a 40 px); o texto fica centralizado e a tag do controle fica colada
+     ao texto, nunca por cima do ícone. Mesmo ícone = mesma função em toda tela; id novo entra na biblioteca
+     (`scripts/ui/icones/`), nunca só numa tela.
 5. **Contorno escuro em tudo.** Todo painel, botão e barra tem contorno `Contorno` de 2 a 3 px. É o que liga a
    interface ao 3D toon do jogo.
 6. **Cantos chanfrados.** Cantos cortados em diagonal (`corner_detail = 1`), não arredondados. Botão: 7 px; painel:
@@ -47,6 +55,11 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
    trocam etapas e abas; nada só no mouse. A tela entra no grupo `Fluxo.GRUPO_FOCO` com um `foco_inicial()`: se o
    foco se perder (uma camada fechou), a primeira entrada do controle o devolve. O glifo do B fica dentro do botão
    que ele aciona (`GlifoBotao.no_botao`); dicas de vários botões usam `BarraGlifos`.
+9. **Texto legível de longe.** Nada abaixo de 18 px (em 1920×1080) no que o jogador lê; números dentro de selos
+   pequenos são a exceção. Texto solto sobre o cenário (objetivo da região) leva contorno forte, sombra e uma faixa
+   escura suave atrás (auditoria de interface de 2026-12-19, skill "Game UI UX").
+10. **Aviso no calor da ação é curto.** Reação de criatura ou alerta durante o jogo: duas ou três palavras, em cima de
+   quem reage ("vai atacar!"), nunca uma frase no topo da tela. Explicação longa vai para as lições.
 
 ## Cores
 
@@ -73,7 +86,7 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 |---|---|---|
 | Título de tela | Cinzel Bold, caixa alta | 44 |
 | Título de painel | Cinzel Bold | 26 |
-| Texto | Exo 2 Medium | 18 (o tamanho atual; subir para 20 junto com a revisão de cada tela) |
+| Texto | Exo 2 Medium | 18 a 22 (mínimo 18; texto de apoio `TextoSuave` 18) |
 | Botão e rótulo | Exo 2 Bold | 18 |
 | Número | Rajdhani Bold | 24 |
 
@@ -98,14 +111,25 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 | Nome | Base | Uso |
 |---|---|---|
 | `BotaoLutar` | Button | ação principal da tela (Lutar, Entrar) |
+| `BotaoOuro` | Button | "Continuar" da tela inicial e da Pausa (dourado, texto escuro) |
 | `BotaoSecundario` | Button | Voltar, Cancelar |
-| `BotaoPerigo` | Button | Sair do jogo, Novo jogo sobre um salvo |
+| `BotaoPerigo` | Button | Sair do jogo, Novo jogo sobre um salvo (hover dourado como os outros) |
 | `Aba` | Button | abas feitas com botões (filtros do deck) |
 | `PainelOuro` | PanelContainer | painel principal de uma tela |
 | `PainelHUD` | PanelContainer | caixas do HUD sobre o jogo (mais transparente) |
 | `PainelResultado` | PanelContainer | tela de resultado (já existia) |
 | `TituloTela`, `TituloPainel`, `TextoSuave`, `Numero` | Label | textos |
 | `Banner`, `Seta` | Label, Button | já existiam |
+
+## Menus do jogo (v1.0)
+
+- **Tela inicial:** Continuar (`BotaoOuro`), Novo jogo, Opções, Sair. Sem barra de dicas.
+- **Pausa:** Continuar (`BotaoOuro`, com a tag do B: o B retoma o jogo), Opções, Bestiário (só no Salão e na
+  Região), Guia de controles e os botões de fluxo da cena. Sem coluna de ajustes e sem barra de rodapé.
+- **Opções** (`PainelOpcoes`, o mesmo nos dois lugares): Som (Geral, Música, Efeitos, Interface), Câmera
+  (sensibilidade do analógico e do mouse, eixo Y, lado da mira), Tela (janela ou tela cheia), Tremor e flash.
+- Todo botão de menu tem ícone; seções e linhas das Opções e o cabeçalho do Bestiário também.
+- **Bestiário** (`TelaBestiario`): grade das 15 espécies navegada pelo foco, detalhe ao lado, progresso por região.
 
 ## Ordem de migração das telas
 

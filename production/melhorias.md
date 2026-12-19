@@ -7,6 +7,21 @@
 Ordem combinada: **1. Pendências pequenas → 2. Áudio → 3. Conteúdo do Vertical Slice.**
 As demais frentes (scan, luta, técnico) entram depois ou quando surgirem no meio.
 
+## Finalização v1.0 (2026-12-19)
+
+Feita de uma vez, a pedido do William ("melhorar e finalizar o jogo"), por frentes com subagentes. Plano e escopo:
+`production/planos/finalizacao-v1.md`.
+
+- [x] Escada da Rede com 6 rivais, final "Campeão da Rede" (estatísticas e créditos), jogo livre, tempo de jogo.
+- [x] Bestiário (15 espécies, progresso por região), aberto pela Pausa.
+- [x] Opções (som com volume geral, sensibilidade, eixo Y, tela cheia, tremor e flash) na tela inicial e na Pausa.
+- [x] Acabamento: nome das cartas da mão em 18 px, câmera da tela inicial sem obstáculo, código morto removido.
+- [x] Desempenho medido em 13 cenas (`production/qa/desempenho-2026-12-19.md`), dentro do orçamento do ADR-0008.
+- [x] Equilíbrio dos 6 rivais por simulação (`production/qa/balanco/v1-depois.md`).
+- [ ] Executável do Windows: falta baixar os modelos de exportação do Godot 4.7.2 (só há os de Web na máquina).
+- Fora da v1.0: Rocha e Bosque em cenas próprias (E4/E5), Ressonância, circuitos com chefes, remapear botões,
+  som definitivo, Git LFS.
+
 ## 1. Pendências pequenas (em andamento)
 
 - [x] **P1. A roda de ecos abre no uso certo.** (`b3a0bee`) *(Decidido: abre no principal; se nenhum eco faz o principal, no alternativo. Fatias que servem ganham faixa verde.)* Mirando num bloqueio, segurar Eco abre a roda já apontando o uso
@@ -59,16 +74,15 @@ Plano por etapas (E1 base comum → E2 piloto Cinzas → E3 mapa → E4 outras r
 
 ## 2. Áudio (próxima frente)
 
-- [ ] Música por região e para a luta (hoje não há música).
-- [ ] Efeitos sonoros melhores (hoje são gerados no código).
-- [ ] Sistema "Áudio: SFX, música e Cântico" está *Not Started* no `design/gdd/systems-index.md`.
+- [x] Música por região e para a luta: 6 faixas sintetizadas em `prototipo/audio/musica` (provisórias).
+- [ ] Efeitos sonoros e músicas definitivos (os 110 efeitos e as faixas de hoje são sintetizados por código).
 
 ## 3. Conteúdo do Vertical Slice
 
-- [ ] Cântico
+- [x] Cântico (nas lutas; sem GDD próprio)
 - [ ] Ressonância
-- [ ] Bestiário
-- [ ] Circuitos da Rede e chefes
+- [x] Bestiário (v1.0)
+- [ ] Circuitos da Rede e chefes (v1.0 entregou a escada de 6 rivais e o final; circuitos ficam para depois)
 
 ## Outras frentes (depois)
 

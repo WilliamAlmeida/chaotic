@@ -1,0 +1,338 @@
+cena,grupo,nos_ou_malhas,custo_ms,custo_draw_calls,custo_primitivas,custo_objetos,custo_processo_ms
+salao,"ocultar Estacoes",66,0.781,98,15384,98,-30.253
+salao,"ocultar Explorador/Malha/Quadril",50,0.100,121,16403,121,0.000
+salao,"ocultar Explorador/Malha",50,0.064,96,12558,96,0.000
+salao,"ocultar HUD",32,0.767,24,326,267,15.106
+salao,"sombras das luzes (shadow_enabled=false)",1,0.279,69,21564,69,0.000
+salao,"ocultar Explorador",51,-0.107,98,12895,98,0.000
+salao,"ocultar Estrutura",21,0.402,47,37010,47,0.000
+salao,"ocultar Estacoes/Pasta",16,0.376,34,3589,34,-0.003
+salao,"WorldEnvironment sem Environment",1,0.293,37,5224,37,0.000
+salao,"script desligado (process/physics): guia_objetivos.gd",1,0.457,7,534,7,0.000
+salao,"ocultar TODAS as CanvasLayer (HUDs)",1,0.235,20,121,263,0.000
+salao,"ocultar Linhas",5,0.371,6,573,6,0.006
+salao,"ocultar Estacoes/Treino",19,0.062,32,4499,32,0.000
+salao,"script desligado (process/physics): estacao_salao.gd",4,0.338,-2,-235,-2,0.000
+salao,"ocultar Cenario",1,0.272,0,231,0,0.000
+salao,"ocultar Chegada",1,0.197,-0,-167,-0,0.000
+salao,"AnimationPlayer/AnimationTree (parados)",2,0.157,0,-437,0,0.000
+salao,"ocultar Longe",14,-0.061,20,11497,20,0.000
+salao,"ocultar Nucleo",12,-0.015,11,1785,11,0.000
+salao,"física 3D (PhysicsServer3D.set_active(false))",1,0.066,0,18,0,0.000
+salao,"ocultar Estacoes/Saida",12,0.161,-14,-1032,-14,0.000
+salao,"script desligado (process/physics): holograma_monstro.gd",1,-0.001,0,226,0,0.000
+salao,"script desligado (process/physics): modelo_glb.gd",1,-0.034,2,522,2,0.000
+salao,"ocultar Estacoes/Desafiar",19,-0.435,42,3432,42,0.000
+salao,"luzes omni/spot (ocultas)",4,0.077,-12,-3836,-12,0.000
+salao,"script desligado (process/physics): rastro_passos.gd",1,-0.094,4,1577,4,0.000
+salao,"script desligado (process/physics): enfeite_animado.gd",12,-0.030,-3,-1089,-3,0.000
+salao,"script desligado (process/physics): modelo_explorador.gd",1,-0.049,-4,-252,-4,0.000
+salao,"script desligado (process/physics): tutor_licoes.gd",1,-0.221,-1,-123,-1,0.024
+salao,"partículas (emitting=false)",2,-0.233,0,0,0,6.242
+salao,"script desligado (process/physics): sonar_ruido.gd",1,-0.168,-22,-3426,-22,0.000
+salao,"ocultar RastroPassos",1,-0.445,1,-406,1,-0.022
+teralume,"ocultar Travessia",244,1.257,289,-1171,289,-3.267
+teralume,"ocultar Cenario",254,1.233,223,338945,230,0.000
+teralume,"ocultar HUD",60,1.501,132,-2284,1784,0.000
+teralume,"ocultar Travessia/EspinheiroGrota/Visual",109,1.135,110,3107,110,0.010
+teralume,"ocultar TODAS as CanvasLayer (HUDs)",2,0.955,87,4369,1448,0.000
+teralume,"ocultar Explorador/Malha/Quadril",50,0.542,115,16173,116,0.000
+teralume,"ocultar Travessia/EspinheiroGrota",111,0.411,111,2948,111,0.000
+teralume,"ocultar Explorador/Malha",50,0.239,117,16773,117,7.983
+teralume,"ocultar Explorador",51,-0.045,124,18955,124,-12.547
+teralume,"ocultar Cenario/Enfeites/Marcos",19,0.640,22,29743,24,0.000
+teralume,"ocultar HUD/GuiaObjetivos",29,0.165,67,-5194,475,0.000
+teralume,"ocultar Criaturas",30,0.007,75,66750,110,0.000
+teralume,"sombras das luzes (shadow_enabled=false)",1,0.328,20,10620,20,0.274
+teralume,"física 3D (PhysicsServer3D.set_active(false))",1,0.507,-1,-1528,-1,0.328
+teralume,"AnimationPlayer/AnimationTree (parados)",16,0.450,-0,2833,-0,0.000
+teralume,"ocultar Cenario/Enfeites",227,-1.460,181,221844,156,-4.050
+teralume,"ocultar Cenario/Nos",26,0.124,20,6375,20,0.000
+teralume,"ocultar Travessia/RochaAtalho",10,0.336,-1,-427,-1,0.000
+teralume,"script desligado (process/physics): bloqueio.gd",5,0.220,0,203,0,0.000
+teralume,"ocultar Clima",13,0.196,1,974,7,-0.370
+teralume,"ocultar HUD/TutorLicoes",11,0.074,6,1601,41,-0.004
+teralume,"script desligado (process/physics): estacao_salao.gd",2,0.102,0,1865,0,0.041
+teralume,"script desligado (process/physics): executor_poder.gd",8,0.090,1,377,1,0.631
+teralume,"partículas (emitting=false)",21,0.086,-2,-10949,-2,0.000
+teralume,"script desligado (process/physics): modelo_glb.gd",8,0.046,1,1481,1,0.000
+teralume,"WorldEnvironment sem Environment",1,0.028,2,1878,2,0.000
+teralume,"ocultar EfeitoScanner",21,-0.084,8,14622,8,0.133
+teralume,"script desligado (process/physics): moita_capim.gd",12,-0.083,1,3684,1,0.000
+teralume,"script desligado (process/physics): criatura.gd",3,-0.121,2,7774,2,0.000
+teralume,"ocultar Cenario/Enfeites/cinzas_rocha_pontuda_32",10,-0.316,3,-1664,2,0.000
+teralume,"script desligado (process/physics): enfeite_animado.gd",2,-0.308,2,-5820,2,0.000
+teralume,"ocultar Cenario/Enfeites/cinzas_rocha_34",9,-0.198,-15,-5688,-13,0.010
+teralume,"ocultar Cenario/Enfeites/Capim",12,-0.664,7,3012,3,0.000
+teralume,"luzes omni/spot (ocultas)",2,-0.619,1,2196,1,0.000
+cinzas,"ocultar Travessia",179,0.929,270,4528,270,0.000
+cinzas,"ocultar TODAS as CanvasLayer (HUDs)",2,1.237,159,4432,1702,0.000
+cinzas,"ocultar HUD",49,1.358,67,4930,1381,0.175
+cinzas,"ocultar Travessia/Camara0",30,0.933,59,2936,57,0.000
+cinzas,"ocultar Explorador/Malha/Quadril",50,0.358,115,14549,115,4.706
+cinzas,"ocultar Explorador/Malha",50,0.322,116,16922,116,0.000
+cinzas,"ocultar Explorador",51,0.237,117,16601,117,0.000
+cinzas,"ocultar Cenario",93,0.609,37,53820,37,5.849
+cinzas,"sombras das luzes (shadow_enabled=false)",1,0.421,28,5280,28,0.192
+cinzas,"ocultar Cenario/Nos",13,0.426,19,4706,19,0.000
+cinzas,"ocultar Cenario/Enfeites",79,0.250,36,22281,36,0.000
+cinzas,"ocultar Cenario/Enfeites/cinzas_rocha_pontuda_32",15,0.457,13,6687,13,0.000
+cinzas,"WorldEnvironment sem Environment",1,0.544,2,472,2,-1.176
+cinzas,"script desligado (process/physics): modelo_glb.gd",5,0.333,2,652,2,-0.312
+cinzas,"ocultar HUD/TutorLicoes",11,0.297,5,204,40,0.000
+cinzas,"física 3D (PhysicsServer3D.set_active(false))",1,0.463,-14,494,-43,0.000
+cinzas,"ocultar HUD/GuiaObjetivos",18,0.062,20,331,298,-8.022
+cinzas,"ocultar Criaturas",17,0.241,1,110,1,0.000
+cinzas,"ocultar Cenario/Enfeites/cinzas_rocha_34",16,0.138,5,3022,5,-21.125
+cinzas,"script desligado (process/physics): juice_mundo.gd",1,0.185,-1,-751,-1,0.000
+cinzas,"partículas (emitting=false)",17,0.208,-4,-442,-17,0.000
+cinzas,"ocultar Cenario/Enfeites/cinzas_basalto_31",16,0.022,13,13218,7,0.000
+cinzas,"script desligado (process/physics): tutor_licoes.gd",1,0.148,-2,-2854,-2,0.000
+cinzas,"script desligado (process/physics): rastro_passos.gd",1,0.047,0,2,0,-0.469
+cinzas,"ocultar Clima",13,0.037,0,7291,6,0.000
+cinzas,"AnimationPlayer/AnimationTree (parados)",10,0.029,1,227,1,0.000
+cinzas,"script desligado (process/physics): criatura.gd",3,0.022,0,-302,0,0.000
+cinzas,"ocultar Cenario/Enfeites/cinzas_fumarola_33",14,-0.128,14,2417,14,0.639
+cinzas,"script desligado (process/physics): juice_scan.gd",1,-0.018,0,-120,0,0.078
+cinzas,"ocultar EfeitoScanner",21,-0.023,-0,-41,-0,0.000
+cinzas,"ocultar Travessia/FendaMuro1_2",9,-0.067,2,528,2,-0.091
+cinzas,"ocultar Cenario/Enfeites/cinzas_nuvem_35",13,-0.203,7,9665,7,0.069
+cinzas,"script desligado (process/physics): efeito_scanner.gd",1,-0.148,1,99,1,0.000
+cinzas,"script desligado (process/physics): executor_poder.gd",5,-0.610,-6,-2731,-6,0.000
+mares,"ocultar TODAS as CanvasLayer (HUDs)",2,1.325,64,2268,1388,0.027
+mares,"ocultar Explorador/Malha/Quadril",50,0.771,115,16573,115,0.000
+mares,"ocultar HUD",40,0.913,53,1312,1365,0.000
+mares,"ocultar Explorador/Malha",50,0.139,114,16568,114,0.000
+mares,"ocultar Explorador",51,-0.110,116,16600,116,0.166
+mares,"sombras das luzes (shadow_enabled=false)",1,0.454,38,8816,38,0.000
+mares,"ocultar Travessia",26,0.572,10,1258,14,3.653
+mares,"script desligado (process/physics): efeito_scanner.gd",1,0.600,-0,-562,-0,0.000
+mares,"ocultar Cenario",80,0.366,17,45154,17,0.000
+mares,"ocultar Cenario/Nos",13,0.328,19,4741,19,-5.290
+mares,"ocultar HUD/GuiaObjetivos",18,0.203,21,462,299,0.000
+mares,"ocultar Criaturas",10,0.210,12,7464,12,0.000
+mares,"WorldEnvironment sem Environment",1,0.262,0,0,0,0.000
+mares,"script desligado (process/physics): criatura.gd",4,0.202,0,21,0,0.000
+mares,"ocultar Cenario/Enfeites",66,0.026,16,16016,16,0.000
+mares,"ocultar Cenario/Enfeites/mares_coluna_coral_41",9,-0.018,15,13540,15,0.000
+mares,"script desligado (process/physics): rastro_passos.gd",1,0.111,-0,-134,-0,1.624
+mares,"ocultar EfeitoScanner",21,-0.019,2,291,2,0.000
+mares,"ocultar Cenario/Enfeites/mares_rochedo_44",6,-0.106,8,3212,8,0.000
+mares,"física 3D (PhysicsServer3D.set_active(false))",1,-0.069,-0,-269,-0,0.000
+mares,"ocultar Cenario/Enfeites/mares_coral_42",11,-0.137,6,20254,6,2.887
+mares,"ocultar Cenario/Enfeites/mares_tufo_46",8,-0.153,2,2928,2,0.000
+mares,"script desligado (process/physics): juice_mundo.gd",1,-0.145,-0,-428,0,0.000
+mares,"script desligado (process/physics): juice_scan.gd",1,-0.155,0,3466,0,-0.008
+mares,"ocultar Cenario/Enfeites/Liquidos",7,-0.214,2,9134,2,0.000
+mares,"ocultar Clima",13,-0.222,-1,-1074,6,0.000
+mares,"ocultar Cenario/Enfeites/mares_coral_43",11,-0.297,6,14136,6,0.000
+mares,"script desligado (process/physics): executor_poder.gd",6,-0.260,0,708,1,0.000
+mares,"script desligado (process/physics): tutor_licoes.gd",1,-0.308,0,400,0,0.000
+mares,"partículas (emitting=false)",15,-0.307,-1,-545,-1,0.000
+mares,"ocultar HUD/BarraScan",8,-0.421,0,-202,0,-0.004
+mares,"ocultar Cenario/Enfeites/mares_rocha_45",12,-0.476,4,914,4,0.000
+mares,"AnimationPlayer/AnimationTree (parados)",12,-0.488,0,638,0,1.535
+mares,"script desligado (process/physics): modelo_glb.gd",6,-0.490,0,0,0,0.028
+dunas,"ocultar TODAS as CanvasLayer (HUDs)",2,1.588,107,2812,1545,0.000
+dunas,"ocultar HUD",60,1.099,108,2602,1550,6.471
+dunas,"ocultar Explorador/Malha",50,0.629,98,12932,98,0.000
+dunas,"ocultar Explorador/Malha/Quadril",50,0.467,98,12950,98,6.953
+dunas,"ocultar Explorador",51,0.414,99,12934,99,0.000
+dunas,"ocultar HUD/GuiaObjetivos",29,0.639,56,840,454,0.000
+dunas,"WorldEnvironment sem Environment",1,0.683,0,0,0,0.000
+dunas,"ocultar Cenario/Nos",13,0.376,19,4736,19,0.000
+dunas,"física 3D (PhysicsServer3D.set_active(false))",1,0.563,-0,-14,-0,0.000
+dunas,"luzes omni/spot (ocultas)",1,0.480,1,-813,3,0.000
+dunas,"script desligado (process/physics): rastro_passos.gd",1,0.379,-1,-432,-1,0.000
+dunas,"script desligado (process/physics): executor_poder.gd",6,0.392,-2,-79,-2,-0.718
+dunas,"AnimationPlayer/AnimationTree (parados)",12,0.371,0,0,0,0.000
+dunas,"script desligado (process/physics): juice_scan.gd",1,0.367,-0,-752,-0,0.000
+dunas,"ocultar Cenario/Enfeites/dunas_cristal_61",8,0.344,2,900,2,0.000
+dunas,"ocultar Cenario",73,-0.116,45,58108,45,0.000
+dunas,"script desligado (process/physics): criatura.gd",2,0.294,1,911,1,0.000
+dunas,"script desligado (process/physics): efeito_scanner.gd",1,0.267,3,1040,3,0.000
+dunas,"ocultar Travessia",73,0.262,0,0,0,0.000
+dunas,"ocultar Clima",13,0.210,-2,2496,3,0.000
+dunas,"ocultar Cenario/Enfeites",59,-0.047,22,20898,22,0.000
+dunas,"partículas (emitting=false)",18,0.128,4,993,5,0.000
+dunas,"ocultar Travessia/RuinaMeioS",8,0.151,1,315,1,0.286
+dunas,"ocultar EfeitoScanner",21,0.135,0,0,0,0.000
+dunas,"ocultar HUD/BarraScan",8,0.104,1,167,1,0.000
+dunas,"ocultar Criaturas",26,0.105,0,0,0,-0.003
+dunas,"ocultar Cenario/Enfeites/dunas_caco_62",8,0.071,0,-110,0,0.000
+dunas,"ocultar Cenario/Enfeites/dunas_rocha_67",16,0.024,5,1574,5,-0.003
+dunas,"script desligado (process/physics): juice_mundo.gd",1,0.008,2,117,2,-0.862
+dunas,"ocultar Travessia/Ruina0",9,-0.009,0,0,0,0.000
+dunas,"sombras das luzes (shadow_enabled=false)",1,-0.326,24,5896,24,0.000
+dunas,"ocultar Cenario/Enfeites/dunas_coluna_quebrada_63",8,-0.116,1,527,-1,-0.448
+dunas,"ocultar HUD/TutorLicoes",11,-0.167,0,0,0,0.058
+dunas,"script desligado (process/physics): modelo_glb.gd",6,-0.225,0,171,0,0.000
+luta_caldeira_rubra,"ocultar TODAS as CanvasLayer (HUDs)",1,1.011,167,6543,1163,0.000
+luta_caldeira_rubra,"ocultar Hud",32,0.675,180,-1776,1181,1.189
+luta_caldeira_rubra,"ocultar CaldeiraRubra",19,0.428,50,83631,64,0.000
+luta_caldeira_rubra,"script desligado (process/physics): hud.gd",1,0.503,2,-854,-3,0.000
+luta_caldeira_rubra,"script desligado (process/physics): carta_mao.gd",3,0.463,5,5107,6,0.000
+luta_caldeira_rubra,"SubViewports (atualização desligada)",2,0.438,-2,-22832,-3,0.000
+luta_caldeira_rubra,"sombras das luzes (shadow_enabled=false)",1,0.170,18,45059,19,-0.234
+luta_caldeira_rubra,"script desligado (process/physics): painel_lutador.gd",2,0.346,-1,-1007,0,-1.581
+luta_caldeira_rubra,"AnimationPlayer/AnimationTree (parados)",4,0.287,1,1268,-0,0.000
+luta_caldeira_rubra,"script desligado (process/physics): seguidor_efeito.gd",2,0.166,7,3532,7,0.000
+luta_caldeira_rubra,"script desligado (process/physics): chip_assinatura.gd",2,0.159,4,1890,3,0.000
+luta_caldeira_rubra,"script desligado (process/physics): rastro_fita.gd",1,0.013,12,851,24,0.014
+luta_caldeira_rubra,"ocultar Inimigo",2,-0.017,5,14358,-8,0.000
+luta_caldeira_rubra,"script desligado (process/physics): retrato_monstro.gd",2,0.014,-3,-1335,-7,0.000
+luta_caldeira_rubra,"WorldEnvironment sem Environment",3,-0.067,-5,-325,-12,0.690
+luta_caldeira_rubra,"luzes omni/spot (ocultas)",1,-0.052,-8,-10009,-6,0.000
+luta_caldeira_rubra,"ocultar Impacto",8,-0.194,4,2830,4,0.000
+luta_caldeira_rubra,"ocultar Jogador",2,-0.158,-1,25953,5,1.950
+luta_caldeira_rubra,"física 3D (PhysicsServer3D.set_active(false))",1,-0.146,-7,-9127,-4,0.000
+luta_caldeira_rubra,"script desligado (process/physics): controle_ia.gd",2,-0.364,-1,-5338,-1,0.000
+luta_caldeira_rubra,"script desligado (process/physics): modelo_glb.gd",2,-0.245,-15,-5303,-4,1.742
+luta_caldeira_rubra,"partículas (emitting=false)",9,-0.632,-13,9368,-22,0.224
+luta_bosque_sussurrante,"ocultar TODAS as CanvasLayer (HUDs)",1,0.873,181,-1667,1177,0.000
+luta_bosque_sussurrante,"ocultar Hud",32,0.585,179,12862,1207,-2.986
+luta_bosque_sussurrante,"ocultar BosqueSussurrante",31,0.342,68,141977,62,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): chip_assinatura.gd",2,0.436,6,1139,10,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): carta_mao.gd",3,0.529,-7,-492,-4,0.000
+luta_bosque_sussurrante,"AnimationPlayer/AnimationTree (parados)",4,0.385,2,240,-16,0.000
+luta_bosque_sussurrante,"SubViewports (atualização desligada)",2,0.352,5,689,3,1.498
+luta_bosque_sussurrante,"ocultar Inimigo",2,0.274,6,28751,6,2.676
+luta_bosque_sussurrante,"script desligado (process/physics): retrato_monstro.gd",2,0.301,0,297,-0,0.341
+luta_bosque_sussurrante,"sombras das luzes (shadow_enabled=false)",1,0.125,14,32130,16,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): hud.gd",1,0.258,-1,170,-4,-0.324
+luta_bosque_sussurrante,"script desligado (process/physics): modelo_glb.gd",2,0.239,-0,719,6,0.000
+luta_bosque_sussurrante,"partículas (emitting=false)",29,0.137,2,5044,2,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): painel_lutador.gd",2,0.083,4,571,4,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): seguidor_efeito.gd",2,0.223,-10,-11288,-17,0.000
+luta_bosque_sussurrante,"ocultar Jogador",2,0.054,6,30296,5,0.000
+luta_bosque_sussurrante,"física 3D (PhysicsServer3D.set_active(false))",1,0.020,1,2539,-1,0.000
+luta_bosque_sussurrante,"WorldEnvironment sem Environment",3,-0.116,5,2655,18,-1.153
+luta_bosque_sussurrante,"script desligado (process/physics): controle_ia.gd",2,-0.061,-3,-214,-2,-0.042
+luta_bosque_sussurrante,"script desligado (process/physics): rastro_fita.gd",2,-0.184,9,2200,-4,0.000
+luta_bosque_sussurrante,"script desligado (process/physics): flutuador.gd",1,0.025,-12,-14613,-40,0.000
+luta_dunas_vidro,"ocultar TODAS as CanvasLayer (HUDs)",1,1.058,165,6778,1189,0.000
+luta_dunas_vidro,"ocultar Hud",32,0.954,171,6846,1223,0.000
+luta_dunas_vidro,"ocultar DunasVidro",34,0.792,64,88290,64,-3.727
+luta_dunas_vidro,"script desligado (process/physics): chip_assinatura.gd",2,0.515,15,9384,31,0.157
+luta_dunas_vidro,"sombras das luzes (shadow_enabled=false)",1,0.314,16,32420,46,0.000
+luta_dunas_vidro,"script desligado (process/physics): hud.gd",1,0.428,1,-10314,1,0.000
+luta_dunas_vidro,"SubViewports (atualização desligada)",2,0.421,1,-4654,1,0.000
+luta_dunas_vidro,"WorldEnvironment sem Environment",3,0.417,-0,2281,-11,-25.506
+luta_dunas_vidro,"script desligado (process/physics): retrato_monstro.gd",2,0.223,8,4928,8,0.000
+luta_dunas_vidro,"script desligado (process/physics): carta_mao.gd",3,0.274,-0,4792,-0,3.314
+luta_dunas_vidro,"ocultar Inimigo",2,0.102,6,14916,6,-3.605
+luta_dunas_vidro,"script desligado (process/physics): painel_lutador.gd",2,0.061,7,1909,27,0.000
+luta_dunas_vidro,"ocultar Jogador",2,0.049,3,27914,-11,0.000
+luta_dunas_vidro,"física 3D (PhysicsServer3D.set_active(false))",1,0.038,4,13951,9,0.000
+luta_dunas_vidro,"script desligado (process/physics): flutuador.gd",1,-0.040,1,5039,3,0.000
+luta_dunas_vidro,"script desligado (process/physics): modelo_glb.gd",2,-0.078,4,4672,17,0.000
+luta_dunas_vidro,"AnimationPlayer/AnimationTree (parados)",4,-0.382,3,-5022,4,0.000
+luta_dunas_vidro,"script desligado (process/physics): controle_ia.gd",2,-0.368,-1,-9344,-0,0.416
+luta_dunas_vidro,"partículas (emitting=false)",2,-3.030,2,-3630,10,-0.012
+luta_jardim_condutores,"ocultar Hud",32,1.065,174,2434,1153,-0.793
+luta_jardim_condutores,"ocultar TODAS as CanvasLayer (HUDs)",1,0.743,171,6659,1175,0.000
+luta_jardim_condutores,"script desligado (process/physics): painel_lutador.gd",2,1.199,-5,-12268,-9,0.000
+luta_jardim_condutores,"ocultar JardimCondutores",30,0.487,63,108473,63,0.000
+luta_jardim_condutores,"SubViewports (atualização desligada)",2,0.778,5,1505,5,-2.037
+luta_jardim_condutores,"sombras das luzes (shadow_enabled=false)",1,0.210,27,39096,27,0.000
+luta_jardim_condutores,"ocultar Impacto",8,0.134,15,1809,26,0.000
+luta_jardim_condutores,"partículas (emitting=false)",18,0.197,6,-7307,6,0.000
+luta_jardim_condutores,"ocultar Jogador",2,0.169,8,32910,8,-3.727
+luta_jardim_condutores,"script desligado (process/physics): retrato_monstro.gd",2,0.269,-3,8071,-3,0.000
+luta_jardim_condutores,"WorldEnvironment sem Environment",3,0.213,1,-5040,1,0.000
+luta_jardim_condutores,"ocultar Inimigo",2,0.148,5,13619,5,0.000
+luta_jardim_condutores,"física 3D (PhysicsServer3D.set_active(false))",1,0.120,-3,-1176,-25,0.000
+luta_jardim_condutores,"AnimationPlayer/AnimationTree (parados)",4,0.060,3,6335,8,-0.678
+luta_jardim_condutores,"script desligado (process/physics): chip_assinatura.gd",2,0.044,0,297,5,-0.084
+luta_jardim_condutores,"script desligado (process/physics): carta_mao.gd",3,-0.033,4,-2455,5,0.000
+luta_jardim_condutores,"script desligado (process/physics): controle_ia.gd",2,-0.061,1,3413,3,0.000
+luta_jardim_condutores,"script desligado (process/physics): flutuador.gd",2,-0.159,-2,-4274,-5,0.021
+luta_jardim_condutores,"script desligado (process/physics): tempestade.gd",1,-0.151,-4,-431,-9,0.283
+luta_jardim_condutores,"script desligado (process/physics): hud.gd",1,-0.212,2,-2770,1,0.000
+luta_jardim_condutores,"script desligado (process/physics): modelo_glb.gd",2,-0.247,5,1219,7,0.000
+luta_jardim_condutores,"script desligado (process/physics): arco_eletrico.gd",4,-0.187,-3,-10954,-2,0.721
+luta_jardim_condutores,"script desligado (process/physics): rastro_fita.gd",1,-0.363,-3,-13066,-2,0.000
+luta_patio_primeiro_eco,"ocultar TODAS as CanvasLayer (HUDs)",1,2.298,183,3949,1196,0.000
+luta_patio_primeiro_eco,"ocultar Hud",32,1.088,168,7883,1143,-1.168
+luta_patio_primeiro_eco,"script desligado (process/physics): painel_lutador.gd",2,1.095,-3,-933,-5,0.000
+luta_patio_primeiro_eco,"SubViewports (atualização desligada)",2,1.123,-8,2489,-7,0.000
+luta_patio_primeiro_eco,"física 3D (PhysicsServer3D.set_active(false))",1,1.017,2,168,3,0.406
+luta_patio_primeiro_eco,"ocultar PatioPrimeiroEco",21,0.136,70,96186,60,0.000
+luta_patio_primeiro_eco,"ocultar Inimigo",2,0.645,12,13925,29,-0.273
+luta_patio_primeiro_eco,"script desligado (process/physics): rastro_fita.gd",3,0.695,-2,-13058,-4,0.000
+luta_patio_primeiro_eco,"script desligado (process/physics): chip_assinatura.gd",2,0.403,11,2667,16,-0.283
+luta_patio_primeiro_eco,"ocultar ImpactoProjetil",7,0.378,11,-18369,14,0.000
+luta_patio_primeiro_eco,"WorldEnvironment sem Environment",3,0.078,5,2360,-9,0.000
+luta_patio_primeiro_eco,"script desligado (process/physics): modelo_glb.gd",2,0.054,-0,-15350,-3,-0.932
+luta_patio_primeiro_eco,"sombras das luzes (shadow_enabled=false)",1,-0.243,20,37928,14,2.443
+luta_patio_primeiro_eco,"script desligado (process/physics): controle_ia.gd",2,-0.094,-2,845,-10,0.000
+luta_patio_primeiro_eco,"script desligado (process/physics): carta_mao.gd",3,-0.173,2,454,2,0.000
+luta_patio_primeiro_eco,"script desligado (process/physics): hud.gd",1,-0.473,10,-6416,10,0.429
+luta_patio_primeiro_eco,"script desligado (process/physics): retrato_monstro.gd",2,-0.292,-12,-2952,-25,0.000
+luta_patio_primeiro_eco,"AnimationPlayer/AnimationTree (parados)",4,-0.485,4,586,1,-0.425
+luta_patio_primeiro_eco,"script desligado (process/physics): flutuador.gd",1,-0.436,-2,-462,-5,0.166
+luta_patio_primeiro_eco,"ocultar Jogador",2,-0.461,-0,34886,-16,-0.005
+luta_patio_primeiro_eco,"ocultar Impacto",10,-0.819,1,1811,-0,0.683
+luta_patio_primeiro_eco,"partículas (emitting=false)",6,-0.956,2,18197,5,1.227
+luta_pedreira_viva,"ocultar Hud",32,2.929,164,-6304,1161,-2.216
+luta_pedreira_viva,"ocultar TODAS as CanvasLayer (HUDs)",1,1.432,175,-9040,1174,-0.605
+luta_pedreira_viva,"SubViewports (atualização desligada)",2,1.240,9,831,21,-0.118
+luta_pedreira_viva,"ocultar PedreiraViva",21,0.753,45,92457,59,0.139
+luta_pedreira_viva,"script desligado (process/physics): hud.gd",1,1.004,-15,-6138,-3,-3.078
+luta_pedreira_viva,"script desligado (process/physics): painel_lutador.gd",2,0.588,-4,-12522,-4,-0.006
+luta_pedreira_viva,"WorldEnvironment sem Environment",3,0.392,14,2412,13,0.000
+luta_pedreira_viva,"partículas (emitting=false)",24,0.550,-2,2935,-2,0.000
+luta_pedreira_viva,"AnimationPlayer/AnimationTree (parados)",4,0.359,13,5868,25,-0.010
+luta_pedreira_viva,"sombras das luzes (shadow_enabled=false)",1,0.147,31,56146,31,0.000
+luta_pedreira_viva,"script desligado (process/physics): modelo_glb.gd",2,0.273,7,7772,7,0.000
+luta_pedreira_viva,"ocultar Inimigo",2,0.140,-5,-1510,-13,-0.308
+luta_pedreira_viva,"script desligado (process/physics): controle_ia.gd",2,-0.009,2,-12070,2,0.151
+luta_pedreira_viva,"física 3D (PhysicsServer3D.set_active(false))",1,-0.204,13,-2570,22,0.000
+luta_pedreira_viva,"script desligado (process/physics): flutuador.gd",1,-0.089,-7,8604,-6,-0.928
+luta_pedreira_viva,"script desligado (process/physics): rastro_fita.gd",2,-0.188,-1,7304,12,0.000
+luta_pedreira_viva,"script desligado (process/physics): carta_mao.gd",3,-0.338,10,-10027,3,-1.134
+luta_pedreira_viva,"ocultar Jogador",2,-0.421,14,28950,17,0.000
+luta_pedreira_viva,"script desligado (process/physics): retrato_monstro.gd",2,-0.336,3,5301,-3,0.000
+luta_pedreira_viva,"script desligado (process/physics): chip_assinatura.gd",2,-0.355,-9,-4104,-9,-2.058
+luta_pedreira_viva,"script desligado (process/physics): seguidor_efeito.gd",1,-0.779,1,3763,-2,1.189
+luta_terraco_mares,"ocultar TODAS as CanvasLayer (HUDs)",1,2.411,166,9858,1192,0.228
+luta_terraco_mares,"ocultar Hud",32,2.368,167,7215,1166,0.000
+luta_terraco_mares,"ocultar TerracoMares",35,0.863,52,104154,52,0.000
+luta_terraco_mares,"SubViewports (atualização desligada)",2,0.884,-4,346,-8,0.000
+luta_terraco_mares,"ocultar Jogador",2,0.496,6,30111,5,-0.455
+luta_terraco_mares,"script desligado (process/physics): chip_assinatura.gd",2,0.564,-2,7766,-4,-0.367
+luta_terraco_mares,"sombras das luzes (shadow_enabled=false)",1,0.270,25,57501,30,0.000
+luta_terraco_mares,"script desligado (process/physics): hud.gd",1,0.485,1,2374,-0,0.000
+luta_terraco_mares,"script desligado (process/physics): carta_mao.gd",3,0.274,15,-4426,18,2.458
+luta_terraco_mares,"script desligado (process/physics): painel_lutador.gd",2,0.268,8,784,18,0.000
+luta_terraco_mares,"física 3D (PhysicsServer3D.set_active(false))",1,0.349,-2,-1182,-3,-0.814
+luta_terraco_mares,"AnimationPlayer/AnimationTree (parados)",4,0.313,-6,-6662,-15,0.000
+luta_terraco_mares,"ocultar Inimigo",2,0.168,7,31883,-3,0.000
+luta_terraco_mares,"script desligado (process/physics): controle_ia.gd",2,-0.055,4,565,-3,0.000
+luta_terraco_mares,"script desligado (process/physics): retrato_monstro.gd",2,-0.038,-1,-2193,-0,0.041
+luta_terraco_mares,"partículas (emitting=false)",2,-0.158,9,5466,5,-1.097
+luta_terraco_mares,"script desligado (process/physics): flutuador.gd",1,-0.253,-8,-530,-15,0.000
+luta_terraco_mares,"script desligado (process/physics): modelo_glb.gd",2,-0.573,-9,-8707,4,0.000
+luta_terraco_mares,"WorldEnvironment sem Environment",3,-1.114,-5,9779,-16,-0.194
+luta_central_da_rede,"ocultar Hud",32,2.321,182,6436,1166,0.000
+luta_central_da_rede,"ocultar TODAS as CanvasLayer (HUDs)",1,2.272,176,20,1185,0.000
+luta_central_da_rede,"script desligado (process/physics): hud.gd",1,1.272,2,1065,2,0.586
+luta_central_da_rede,"física 3D (PhysicsServer3D.set_active(false))",1,0.988,5,3305,5,0.000
+luta_central_da_rede,"WorldEnvironment sem Environment",3,0.675,7,12256,12,-0.064
+luta_central_da_rede,"ocultar CentralDaRede",16,0.339,35,59174,35,3.496
+luta_central_da_rede,"ocultar ImpactoProjetil",7,0.270,17,17715,26,3.339
+luta_central_da_rede,"ocultar Inimigo",2,0.342,1,18140,10,0.127
+luta_central_da_rede,"AnimationPlayer/AnimationTree (parados)",4,0.326,2,-3513,-11,0.000
+luta_central_da_rede,"script desligado (process/physics): painel_lutador.gd",2,0.405,-11,-4192,-24,0.000
+luta_central_da_rede,"script desligado (process/physics): retrato_monstro.gd",2,0.182,10,-6031,16,-0.018
+luta_central_da_rede,"script desligado (process/physics): carta_mao.gd",3,0.170,1,221,1,-1.467
+luta_central_da_rede,"ocultar Jogador",2,0.112,3,27464,3,0.000
+luta_central_da_rede,"script desligado (process/physics): modelo_glb.gd",2,0.229,-10,-2594,-15,0.000
+luta_central_da_rede,"script desligado (process/physics): flutuador.gd",2,0.160,-3,-1181,-6,2.881
+luta_central_da_rede,"script desligado (process/physics): rastro_fita.gd",3,0.115,-2,-6546,-5,0.000
+luta_central_da_rede,"SubViewports (atualização desligada)",2,0.199,-18,-5208,-18,0.576
+luta_central_da_rede,"ocultar Impacto",10,-0.196,9,7455,6,0.000
+luta_central_da_rede,"script desligado (process/physics): controle_ia.gd",2,-0.083,-3,-260,-0,0.509
+luta_central_da_rede,"sombras das luzes (shadow_enabled=false)",1,-0.500,26,44676,20,-2.154
+luta_central_da_rede,"partículas (emitting=false)",5,-0.327,-2,8532,-3,0.000
+luta_central_da_rede,"script desligado (process/physics): chip_assinatura.gd",2,-0.790,-3,-4612,-17,-1.979

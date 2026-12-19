@@ -76,6 +76,11 @@ pôs na luta: a habilidade inata no LT, as armadilhas e os penhascos. A IA usa *
     NPC sem Cenário usa o Santuário.
     - **Escada do MVP** (R9): **3 NPCs fixos** no Salão, em ordem: Novato → Duelista → Mestre. Vencer um NPC pela 1ª
       vez registra a carta de Cenário dele na coleção do jogador e libera o próximo da escada (`fluxo-de-cenas.md`).
+    - **Escada da v1.0** (2026-12-19): **6 rivais**, em ordem: Novato da Rede → Duelista da Pedreira → Andarilha das
+      Dunas → Vigia do Santuário → Mestre das Marés → Campeã da Rede. Um degrau só abre com **todos os anteriores
+      vencidos** (um save antigo com o Mestre vencido não pula os novos). Só a Andarilha traz Cenário novo (Dunas de
+      Vidro); o Vigia e a Campeã lutam no Santuário. A 1ª vitória sobre a Campeã mostra o final ("Campeão da Rede",
+      uma vez) e o jogo segue livre. Equilíbrio: `production/qa/balanco/v1-depois.md`.
     - **Estado da carta da criatura do NPC** (R9), fixo por nível: Novato = **normal**; Duelista = **normal com
       traço**; Mestre = **auge**. A 1ª luta (Novato) pode ser vencida com uma carta ferida.
 13. **Nível** (por NPC) muda os números da base tática:

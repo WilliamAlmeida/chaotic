@@ -84,7 +84,8 @@ com o mesmo clima, e ele sai do Salão pelo mesmo Nó por onde voltou. Nunca pre
 10. **Tolerância de campos.** Campo que falta no arquivo fica com o valor padrão do script. Campo que o script não
     tem é ignorado. Campo com valor de tipo errado fica com o padrão e o resto carrega. Tudo isso vira aviso no
     log (`push_warning`), não erro.
-11. **Versão e migração.** O arquivo tem `versao` (hoje **1**, `Salvamento.VERSAO`). Ao carregar:
+11. **Versão e migração.** O arquivo tem `versao` (hoje **2**, `Salvamento.VERSAO`; a 2 entrou na v1.0, em
+    2026-12-19, com `final_visto` e `tempo_jogo`, e a migração 1→2 preenche os dois). Ao carregar:
     - versão menor que a atual: aplica, em ordem, as migrações registradas (`migracoes[N]` leva da N para a N+1;
       versão sem migração passa direto, porque a tolerância já cobre campo novo e removido). A versão só sobe
       quando a tolerância não basta: campo renomeado, unidade trocada, dado reorganizado;
@@ -126,7 +127,7 @@ Não há fórmula de jogo. Os únicos números são de formato:
 
 | Variável | Valor | Por quê |
 |---|---|---|
-| `VERSAO` | 1 | primeira versão do arquivo |
+| `VERSAO` | 2 | 1 = primeira versão; 2 = v1.0, com `final_visto` e `tempo_jogo` (migração 1→2) |
 | `INT_SEGURO` | 2^53 = 9 007 199 254 740 992 | maior inteiro que o double do JSON guarda sem perda; acima disso o inteiro vai como texto |
 
 ## Edge Cases
@@ -170,7 +171,7 @@ Não há fórmula de jogo. Os únicos números são de formato:
 | Knob | Onde | Padrão |
 |---|---|---|
 | Caminho do slot | `Salvamento.CAMINHO_PADRAO` | `user://salvamento.json` |
-| Versão do formato | `Salvamento.VERSAO` | 1 |
+| Versão do formato | `Salvamento.VERSAO` | 2 |
 | Migrações | `Salvamento.migracoes` | nenhuma |
 
 ## Acceptance Criteria
