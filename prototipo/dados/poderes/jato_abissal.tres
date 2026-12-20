@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Jato Abissal"
+custo = 3
+arquetipo = "projetil"
+dano_base = 9.0
+bonus_elemento = Dictionary[String, int]({
+"mare": 5
+})
+velocidade = 26.0
+tamanho = 0.4
+origem = &"abissarca"
+exclusiva = true
+clipe = &"clipe_033"
+recarga_base = 7.0
+uso_terreno = &"encharcar"

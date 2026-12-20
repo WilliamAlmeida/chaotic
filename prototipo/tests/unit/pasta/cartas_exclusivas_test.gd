@@ -63,7 +63,9 @@ func test_sugerir_so_usa_a_exclusiva_na_propria_especie() -> void:
 	var dona := Pasta.sugerir(_colecao(_scan(&"dunamonte")), &"dunamonte", ["pedra"] as Array[String], _cat)
 	var outra := Pasta.sugerir(_colecao(_scan(&"talhuno")), &"talhuno", ["pedra"] as Array[String], _cat)
 	for p in outra:
-		assert_bool(p.exclusiva).override_failure_message("%s no deck do talhuno" % p.id).is_false()
+		# O Talhuno também tem exclusivas: no deck dele só podem entrar as dele, nunca as do Dunamonte.
+		var alheia: bool = p.exclusiva and p.origem != &"talhuno"
+		assert_bool(alheia).override_failure_message("%s no deck do talhuno" % p.id).is_false()
 	assert_bool(Pasta.cabe_no_deck(Dados.poder(EXCLUSIVA), &"dunamonte")).is_true()
 	assert_bool(Pasta.cabe_no_deck(Dados.poder(EXCLUSIVA), &"talhuno")).is_false()
 	assert_int(dona.size()).is_greater(0)

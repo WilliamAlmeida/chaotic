@@ -183,40 +183,123 @@ def pecas(cone, esfera, P, caixa):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Modelo do jogo (v2): anel de cristal grosso e inclinado em volta da cintura (osso Spine, raio externo ~0,31, de z 1,17
+# a 1,37). Regra de todos os clipes: braço abaixo do anel fica sempre aberto para fora (UpperArm.R com Y >= 0,
+# UpperArm.L com Y <= 0); braço que cruza a frente do corpo passa acima do anel, na altura dos ombros.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _bracos(a, x_dir, y_dir, ante_dir, x_esq=None, y_esq=None, ante_esq=None):
+    """Os dois braços: X (frente < 0), abertura para fora (> 0 nos dois lados) e dobra do antebraço."""
+    x_esq = x_dir if x_esq is None else x_esq
+    y_esq = y_dir if y_esq is None else y_esq
+    ante_esq = ante_dir if ante_esq is None else ante_esq
+    return {"UpperArm.R": [(a.Y, y_dir), (a.X, x_dir)], "UpperArm.L": [(a.Y, -y_esq), (a.X, x_esq)],
+        "Forearm.R": [(a.X, ante_dir)], "Forearm.L": [(a.X, ante_esq)]}
+
+
 def clipe_023(t, a):
-    # Feixe Refratado (projétil): gira meia volta e volta, recolhendo os braços, até as faces se alinharem (0-0,5),
-    # e junta os dois braços apontados para o alvo, recuando com o disparo (0,5-0,66).
-    if t < 0.5:
-        k = a.suave(t / 0.45)
-        return a.mescla({
-            "Hips": [(a.Z, 360 * a.suave(t / 0.5))], "Chest": [(a.X, 8 * k)],
-            "UpperArm.L": [(a.X, -20 * k), (a.Y, 20 * k)], "UpperArm.R": [(a.X, -20 * k), (a.Y, -20 * k)],
-            "Forearm.L": [(a.X, -70 * k)], "Forearm.R": [(a.X, -70 * k)], "Hips_loc": (0, 0, 0.05 * k),
-        }, a.manto(0, 0, 0))
-    u = a.suave((t - 0.5) / 0.14)
-    disparo = {
-        "Chest": [(a.X, 8 - 14 * u)], "UpperArm.L": [(a.X, -20 - 70 * u), (a.Y, 20 - 12 * u)],
-        "UpperArm.R": [(a.X, -20 - 70 * u), (a.Y, -20 + 12 * u)],
-        "Forearm.L": [(a.X, -70 * (1 - u))], "Forearm.R": [(a.X, -70 * (1 - u))],
-        "Hips_loc": (0, 0.10 * u, 0.05),
-    }
-    return a.pesar(disparo, 1 - a.suave((t - 0.68) / 0.32))
+    # Feixe Refratado (projétil): sobe abrindo os braços bem para os lados e para o alto, o tronco para trás,
+    # captando a luz (0-0,4); fecha os dois braços para a frente na altura dos ombros, as mãos quase juntas como as
+    # faces de um prisma (0,4-0,5); em 0,5 dispara e o corpo recua com o tranco, e volta.
+    abrir = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.42, 1.0), (0.5, 0.0)])
+    mirar = _curva(t, [(0.40, 0.0), (0.5, 1.0), (0.70, 1.0), (1.0, 0.0)])
+    tranco = _curva(t, [(0.48, 0.0), (0.54, 1.0), (0.66, 0.3), (1.0, 0.0)])
+    tremor = 2.5 * math.sin(t * 80) * abrir if 0.2 < t < 0.45 else 0.0
+    return a.mescla(_bracos(a, -55 * abrir - 88 * mirar, 75 * abrir + 6 * mirar, -50 * abrir - 6 * mirar), {
+        "Spine": [(a.X, -4 * abrir + 4 * mirar)], "Chest": [(a.X, -12 * abrir + 6 * mirar - 10 * tranco + tremor)],
+        "Head": [(a.X, -10 * abrir - 4 * mirar)],
+        "Hips_loc": (0, 0.14 * tranco, 0.10 * abrir + 0.04 * mirar),
+    }, a.manto(t * math.tau, 4, 20 * abrir - 30 * tranco))
 
 
 def clipe_024(t, a):
-    # Prisma Fincado (área): sobe com os braços juntos acima da cabeça, formando a ponta do cristal (0-0,42), desce
-    # de uma vez cravando os braços no chão à frente (0,42-0,5), fica fincado e se ergue.
-    alto = {"Chest": [(a.X, -10)], "UpperArm.L": [(a.X, -170), (a.Y, 10)], "UpperArm.R": [(a.X, -170), (a.Y, -10)],
-        "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)], "Hips_loc": (0, 0, 0.26)}
-    fincado = {"Spine": [(a.X, 20)], "Chest": [(a.X, 34)], "Head": [(a.X, 10)],
-        "UpperArm.L": [(a.X, -50), (a.Y, 8)], "UpperArm.R": [(a.X, -50), (a.Y, -8)],
-        "Hips_loc": (0, 0, -0.14)}
-    if t < 0.42:
-        return a.pesar(alto, a.suave(t / 0.36))
-    if t < 0.5:
-        k = (t - 0.42) / 0.08
-        return a.transicao(alto, fincado, k * k)
-    return a.pesar(fincado, 1 - a.suave((t - 0.66) / 0.34))
+    # Prisma Fincado (área): sobe com os dois braços erguidos e as mãos acima da cabeça (o braço sobe só até 104°, senão os estilhaços do ombro descem no anel), o
+    # corpo esticado (0-0,42); despenca em 0,5 abrindo os braços em leque para os lados e para baixo, como estilhaços
+    # cravando no chão em volta (longe do anel), o tronco curvado; treme, fica fincado e se ergue.
+    alto = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.43, 1.0), (0.5, 0.0)])
+    finca = _curva(t, [(0.43, 0.0), (0.5, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    tremor = 3.0 * math.sin(t * 110) * (1 - abs(t - 0.6) / 0.1) if 0.5 < t < 0.7 else 0.0
+    return a.mescla(_bracos(a, -104 * alto - 20 * finca, 8 * alto + 80 * finca, -65 * alto + 10 * finca), {
+        "Spine": [(a.X, -4 * alto + 14 * finca)], "Chest": [(a.X, -8 * alto + 18 * finca + tremor)],
+        "Head": [(a.X, -14 * alto - 8 * finca)],
+        "Hips_loc": (0, 0, 0.28 * alto - 0.16 * finca),
+    }, a.manto(t * math.tau, 4, -20 * alto + 30 * finca))
 
 
-CLIPES = {"clipe_023": (24, clipe_023), "clipe_024": (30, clipe_024)}
+def clipe_053(t, a):
+    # Rodopio Prismático (investida): torce o tronco para trás abrindo os braços, como uma mola de cristal, e recua
+    # o corpo (0-0,42); fecha os braços para trás rentes ao corpo e deita para a frente (0,42-0,5); avança girando no
+    # próprio eixo como uma broca de prisma, duas voltas (0,5-0,86), e freia se endireitando.
+    torcer = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.44, 1.0), (0.5, 0.0)])
+    lanca = _curva(t, [(0.42, 0.0), (0.5, 1.0), (0.84, 1.0), (1.0, 0.0)])
+    giro = 720 * _curva(t, [(0.5, 0.0), (0.86, 1.0)]) - 40 * torcer
+    pose = a.mescla(_bracos(a, -30 * torcer + 55 * lanca, 70 * torcer + 12 * lanca, -40 * torcer - 10 * lanca), {
+        "Chest": [(a.X, -8 * torcer + 6 * lanca)], "Head": [(a.X, -6 * torcer - 22 * lanca)],
+        "Hips_loc": (0, 0.12 * torcer - 0.05 * lanca, 0.06 * torcer),
+    }, a.manto(t * math.tau * 2, 3, 60 * lanca))
+    pose["Hips"] = [(a.Z, giro), (a.X, 34 * lanca)]
+    return pose
+
+
+def clipe_054(t, a):
+    # Estilhaço Cadente (salto): afunda e ergue os braços em V acima da cabeça, como as pontas de um cristal (0-0,5); sobe
+    # esticado girando uma volta (0,5-0,78); cai em 0,8 abrindo os braços em leque para os lados, o corpo dando um
+    # tranco para baixo como cristal que estilhaça, e se recompõe.
+    afundar = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.5, 0.0)])
+    ponta = _curva(t, [(0.05, 0.0), (0.42, 1.0), (0.74, 1.0), (0.8, 0.0)])
+    estilhaca = _curva(t, [(0.74, 0.0), (0.8, 1.0), (0.88, 1.0), (1.0, 0.0)])
+    giro = 360 * _curva(t, [(0.5, 0.0), (0.78, 1.0)])
+    onda = 4.0 * math.sin(t * 120) * (1 - (t - 0.8) / 0.12) if 0.8 < t < 0.92 else 0.0
+    pose = a.mescla(_bracos(a, -104 * ponta - 25 * estilhaca, 8 * ponta + 85 * estilhaca, -65 * ponta + 10 * estilhaca),
+        {
+        "Spine": [(a.X, 8 * afundar + 10 * estilhaca)], "Chest": [(a.X, 10 * afundar - 6 * ponta + 14 * estilhaca + onda)],
+        "Head": [(a.X, -10 * ponta - 6 * estilhaca)],
+        "Hips_loc": (0, 0, -0.14 * afundar + 0.10 * ponta * (1 - afundar) - 0.16 * estilhaca),
+    }, a.manto(t * math.tau, 4, -15 * ponta + 35 * estilhaca))
+    pose["Hips"] = [(a.Z, giro)]
+    return pose
+
+
+def atacar(t, a):
+    # Golpe básico: estocada de estilhaço. Leva o braço direito à frente na altura do ombro, a mão de cristal
+    # dobrada para cima, e torce o tronco para a direita, puxando o braço para trás (0-0,4); em 0,5 estoca para a
+    # frente, o tronco girando para a esquerda e o corpo avançando um pouco; recolhe. O braço nunca desce ao anel.
+    armar = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.42, 1.0), (0.5, 0.0)])
+    estocar = _curva(t, [(0.42, 0.0), (0.5, 1.0), (0.64, 1.0), (1.0, 0.0)])
+    return a.mescla({
+        "UpperArm.R": [(a.Y, 20 * armar + 4 * estocar), (a.X, -75 * armar - 92 * estocar)],
+        "Forearm.R": [(a.X, -70 * armar - 4 * estocar)], "Hand.R": [(a.X, 20 * armar)],
+        "UpperArm.L": [(a.Y, -62 * armar - 22 * estocar), (a.X, 15 * armar + 20 * estocar)],
+        "Forearm.L": [(a.X, -20 * armar)],
+        "Spine": [(a.Z, -14 * armar + 10 * estocar)],
+        "Chest": [(a.Z, -36 * armar + 24 * estocar), (a.X, -6 * armar + 10 * estocar)],
+        "Head": [(a.Z, 18 * armar - 16 * estocar)],
+        "Hips_loc": (0, 0.05 * armar - 0.10 * estocar, 0),
+    }, a.manto(t * math.tau, 4, 20 * estocar))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): a luz apaga, os
+    # braços caem para a frente do peito (acima do anel) e ele tomba de lado no chão, os braços deitados.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    # Os dois braços vão para a frente do peito (acima do anel): deitado, ficam paralelos ao chão.
+    return a.mescla(_bracos(a, -80 * k, -15 * k, -10 * k, x_esq=-70 * k, y_esq=-25 * k, ante_esq=-20 * k), {
+        "Hips": [(a.Y, 82 * k)], "Spine": [(a.X, 8 * k)], "Chest": [(a.X, 14 * k)], "Head": [(a.X, 22 * k)],
+        "Hips_loc": (0, 0, -0.62 * k),
+    }, a.manto(0, 0, 45 * k))
+
+
+CLIPES = {"clipe_023": (24, clipe_023), "clipe_024": (30, clipe_024), "clipe_053": (30, clipe_053),
+    "clipe_054": (36, clipe_054)}
+# Substitui clipes do corpo "mistico" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

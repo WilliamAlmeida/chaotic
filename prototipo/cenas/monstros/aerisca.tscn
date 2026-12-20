@@ -57,6 +57,12 @@ animation = &"clipe_005"
 [sub_resource type="AnimationNodeAnimation" id="Anim_clipe_006"]
 animation = &"clipe_006"
 
+[sub_resource type="AnimationNodeAnimation" id="Anim_clipe_035"]
+animation = &"clipe_035"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_clipe_036"]
+animation = &"clipe_036"
+
 [sub_resource type="AnimationNodeTransition" id="Transicao_estado"]
 xfade_time = 0.12
 allow_transition_to_self = true
@@ -132,6 +138,14 @@ input_17/name = "clipe_006"
 input_17/auto_advance = false
 input_17/break_loop_at_end = false
 input_17/reset = true
+input_18/name = "clipe_035"
+input_18/auto_advance = false
+input_18/break_loop_at_end = false
+input_18/reset = true
+input_19/name = "clipe_036"
+input_19/auto_advance = false
+input_19/break_loop_at_end = false
+input_19/reset = true
 
 [sub_resource type="AnimationNodeTimeScale" id="Escala_velocidade"]
 
@@ -172,11 +186,15 @@ nodes/clipe_005/node = SubResource("Anim_clipe_005")
 nodes/clipe_005/position = Vector2(0, 1920)
 nodes/clipe_006/node = SubResource("Anim_clipe_006")
 nodes/clipe_006/position = Vector2(0, 2040)
+nodes/clipe_035/node = SubResource("Anim_clipe_035")
+nodes/clipe_035/position = Vector2(0, 2160)
+nodes/clipe_036/node = SubResource("Anim_clipe_036")
+nodes/clipe_036/position = Vector2(0, 2280)
 nodes/estado/node = SubResource("Transicao_estado")
 nodes/estado/position = Vector2(400, 300)
 nodes/velocidade/node = SubResource("Escala_velocidade")
 nodes/velocidade/position = Vector2(650, 300)
-node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"estado", 12, &"recuo", &"estado", 13, &"vitoria", &"estado", 14, &"espera_olhar", &"estado", 15, &"espera_sacudir", &"estado", 16, &"clipe_005", &"estado", 17, &"clipe_006", &"velocidade", 0, &"estado"]
+node_connections = [&"output", 0, &"velocidade", &"estado", 0, &"parado", &"estado", 1, &"andar", &"estado", 2, &"correr", &"estado", 3, &"atacar", &"estado", 4, &"conjurar", &"estado", 5, &"investida", &"estado", 6, &"salto", &"estado", 7, &"esquiva", &"estado", 8, &"cantar", &"estado", 9, &"dano", &"estado", 10, &"atordoado", &"estado", 11, &"derrota", &"estado", 12, &"recuo", &"estado", 13, &"vitoria", &"estado", 14, &"espera_olhar", &"estado", 15, &"espera_sacudir", &"estado", 16, &"clipe_005", &"estado", 17, &"clipe_006", &"estado", 18, &"clipe_035", &"estado", 19, &"clipe_036", &"velocidade", 0, &"estado"]
 
 [node name="Aerisca" type="Node3D" node_paths=PackedStringArray("arvore", "animacoes", "encaixe_mao_dir", "encaixe_mao_esq", "encaixe_peito")]
 script = ExtResource("1_glb")

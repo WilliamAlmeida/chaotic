@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Salto de Labareda"
+custo = 3
+arquetipo = "salto"
+dano_base = 7.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+tamanho = 1.5
+origem = &"cindravil"
+exclusiva = true
+clipe = &"clipe_040"
+recarga_base = 11.0
+atordoamento = 0.3
+efeito_movimento = &"saltar_alto"
+uso_terreno = &"incendiar"

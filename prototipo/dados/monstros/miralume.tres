@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_275t8"]
 [ext_resource type="Resource" path="res://dados/poderes/miragem_cortante.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/reflexo_solar.tres" id="pa_2"]
+[ext_resource type="Resource" path="res://dados/poderes/coroa_ardente.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/lampejo_de_miragem.tres" id="pe_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
@@ -29,6 +31,7 @@ passiva = "duplo_horizonte"
 passiva_nome = "Duplo Horizonte"
 passiva_descricao = "Após executar um salto, deixa brevemente uma imagem residual que dificulta a leitura de sua direção real."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"dia"])
 climas_favoritos = Array[StringName]([&"calor", &"limpo"])
 temperamento = &"curiosa"

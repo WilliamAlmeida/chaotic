@@ -188,49 +188,136 @@ def pecas(cone, esfera, P, caixa, folha):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Refeitos em 2026-12-20 (processo em assets/criaturas/_comum/processo_animacoes.md). Regra comum a todos: quando o
+# corpo empina (Hips X negativo), a cauda sobe o mesmo tanto (`_cauda_alinhada`), para o leque e as duas flâmulas
+# seguirem atrás do corpo em vez de penderem retos; as pernas só descem quando o gesto pede (garras).
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _cauda_alinhada(a, inclinacao, extra=0.0, fase=0.0, amp=0.0):
+    """Cauda que compensa a inclinação do corpo (Hips X): com o corpo empinado ela sobe, mergulhando ela desce."""
+    return a.cauda(fase, amp, -1.1 * inclinacao + extra)
+
+
 def clipe_005(t, a):
-    # Sobe com as asas no alto (0-0,32), fecha as asas e vira o bico para baixo (0,32-0,5), mergulha em flecha quase
-    # até o chão (0,5-0,72), abre as garras no fim do mergulho e arremete para cima de asas abertas (0,72-1).
-    alto = a.mescla(a.bater(0, 0, 58), a.garras(0.6), {
-        "Hips": [(a.X, -38)], "Neck": [(a.X, 18)], "Head": [(a.X, 14)], "Hips_loc": (0, 0, 0.30),
-    }, a.cauda(0, 0, -26))
-    flecha = a.mescla(a.bater(0, 0, 8, 22, 52), a.garras(0.0), {
-        "Hips": [(a.X, 46)], "Neck": [(a.X, -16)], "Head": [(a.X, -14)],
-    }, a.cauda(0, 0, 8))
-    if t < 0.32:
-        return a.pesar(alto, a.suave(t / 0.32))
-    if t < 0.5:
-        return a.transicao(alto, a.mescla(flecha, {"Hips_loc": (0, 0, 0.22)}), a.suave((t - 0.32) / 0.18))
-    if t < 0.72:
-        k = (t - 0.5) / 0.22
-        return a.mescla(flecha, a.garras(0.0, a.suave((k - 0.5) / 0.5)), {"Hips_loc": (0, 0, 0.22 - 0.72 * k)})
-    arremete = a.mescla(a.bater(0, 0, 34, 0, -14), a.garras(0.2, 1.0), {
-        "Hips": [(a.X, -34)], "Neck": [(a.X, 16)], "Head": [(a.X, 12)], "Hips_loc": (0, 0, -0.50),
-    }, a.cauda(0, 0, -30))
-    if t < 0.84:
-        return a.transicao(a.mescla(flecha, a.garras(0.0, 1.0), {"Hips_loc": (0, 0, -0.50)}), arremete,
-            a.suave((t - 0.72) / 0.12))
-    return a.pesar(arremete, 1 - a.suave((t - 0.84) / 0.16))
+    # Rasante (investida): sobe com as asas no alto e o corpo empinado, mirando (0-0,42); recolhe as asas para trás
+    # e arranca em flecha baixa em t = 0,5; no fim do rasante dispara as garras para a frente (0,62-0,76) e arremete
+    # para cima abrindo as asas para frear (0,74-1).
+    arma = _curva(t, [(0.0, 0.0), (0.30, 1.0), (0.42, 1.0), (0.50, 0.0)])
+    flecha = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.74, 1.0), (0.90, 0.0)])
+    garra = _curva(t, [(0.60, 0.0), (0.68, 1.0), (0.76, 1.0), (0.90, 0.0)])
+    freia = _curva(t, [(0.72, 0.0), (0.86, 1.0), (1.0, 0.0)])
+    inclina = -32 * arma + 22 * flecha - 24 * garra - 26 * freia
+    return a.mescla(
+        a.bater(0, 0, 52 * arma + 6 * flecha + 34 * freia, 22 * flecha, -8 * arma + 48 * flecha - 12 * freia),
+        a.garras(0.25 * arma + 0.3 * freia, garra), {
+            "Hips": [(a.X, inclina)], "Neck": [(a.X, 16 * arma - 14 * flecha + 14 * garra + 12 * freia)],
+            "Head": [(a.X, 12 * arma - 10 * flecha + 8 * garra + 10 * freia)],
+            "Hips_loc": (0, 0.06 * arma - 0.06 * flecha, 0.20 * arma - 0.08 * flecha + 0.06 * freia),
+        }, _cauda_alinhada(a, inclina, 0, t * math.tau * 2, 3 * flecha))
 
 
 def clipe_006(t, a):
-    # Paira em pé e dá três batidas de asa para a frente, cada uma mais forte (0-0,5): a terceira fecha em t = 0,5 e
-    # derruba os seixos. Depois abre as asas e volta a pairar.
-    if t < 0.5:
-        entra = a.suave(t / 0.08)
-        f = t / 0.5 * 3 * math.tau - math.pi / 2  # três batidas terminando embaixo
-        batida = int(t / 0.5 * 3)
-        forca = (0.6, 0.8, 1.0)[min(batida, 2)]
-        frente = max(0.0, -math.sin(f)) * forca  # 1 quando a asa está embaixo e à frente
-        return a.pesar(a.mescla(a.bater(f + math.pi, 44 * forca, 14, 0, -18 - 34 * frente), a.garras(0.9), {
-            "Hips": [(a.X, -46 + 12 * frente)], "Neck": [(a.X, 20 - 14 * frente)], "Head": [(a.X, 16 - 16 * frente)],
-            "Hips_loc": (0, 0, 0.10 - 0.08 * frente),
-        }, a.cauda(0, 0, -30 + 14 * frente)), entra)
-    k = 1 - a.suave((t - 0.56) / 0.34)
-    fim = a.mescla(a.bater(0, 0, -18, 0, -34), a.garras(0.9), {
-        "Hips": [(a.X, -34)], "Neck": [(a.X, 6)], "Head": [(a.X, 0)], "Hips_loc": (0, 0, 0.02),
-    }, a.cauda(0, 0, -16))
-    return a.pesar(fim, k)
+    # Chuva de Seixos (área): paira em pé subindo, com as asas bem no alto e as garras fechadas segurando os seixos
+    # à frente (0-0,44); em t = 0,5 dá uma batida violenta para baixo e para a frente, curvando o peito, e abre as
+    # garras soltando os seixos; o resto das batidas vai amortecendo até voltar a planar.
+    sobe = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    bate = _curva(t, [(0.42, 0.0), (0.50, 1.0), (0.62, 1.0), (1.0, 0.0)])
+    u = max(0.0, (t - 0.56) / 0.44)
+    eco = 12 * math.sin(u * math.tau * 2) * (1 - u) if t > 0.56 else 0.0  # batidas que amortecem
+    tremor = 3 * math.sin(t * 70) * sobe  # asas vibrando no alto, segurando o peso
+    inclina = -42 * sobe - 16 * bate
+    return a.mescla(
+        a.bater(0, 0, 62 * sobe - 26 * bate + eco + tremor, 0, 14 * sobe - 44 * bate),
+        a.garras(0.15 * sobe + 0.75 * bate, 0.35 * sobe), {
+            "Hips": [(a.X, inclina)], "Chest": [(a.X, 14 * bate)],
+            "Neck": [(a.X, 18 * sobe - 4 * bate)], "Head": [(a.X, 14 * sobe - 16 * bate)],
+            "Hips_loc": (0, 0, 0.18 * sobe + 0.06 * bate),
+        }, _cauda_alinhada(a, inclina, 6 * bate))
 
 
-CLIPES = {"clipe_005": (30, clipe_005), "clipe_006": (36, clipe_006)}
+def clipe_035(t, a):
+    # Pena de Vendaval (projétil): empina e leva as asas bem para trás e para cima, tremendo de tensão (0-0,44);
+    # em t = 0,5 chicoteia as duas asas para a frente, soltando a rajada de penas-lâmina, com o peito para a frente;
+    # e volta a planar.
+    arma = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    lanca = _curva(t, [(0.44, 0.0), (0.52, 1.0), (0.62, 1.0), (1.0, 0.0)])
+    tremor = 3 * math.sin(t * 80) * _curva(t, [(0.26, 0.0), (0.34, 1.0), (0.44, 1.0), (0.48, 0.0)])
+    inclina = -34 * arma - 6 * lanca
+    return a.mescla(
+        a.bater(0, 0, 40 * arma - 8 * lanca + tremor, 18 * arma, 46 * arma - 52 * lanca),
+        a.garras(0.2 * arma, 0), {
+            "Hips": [(a.X, inclina)], "Chest": [(a.X, -6 * arma + 14 * lanca)],
+            "Neck": [(a.X, 18 * arma - 14 * lanca)], "Head": [(a.X, 14 * arma - 10 * lanca)],
+            "Hips_loc": (0, 0.08 * arma - 0.05 * lanca, 0.10 * arma),
+        }, _cauda_alinhada(a, inclina, 4 * lanca))
+
+
+def clipe_036(t, a):
+    # Queda de Rapina (salto): baixa o corpo com as asas erguidas atrás das costas (0-0,44); em t = 0,5 dá uma
+    # batida enorme para baixo e sobe; no alto vira o bico para baixo com as asas em V e as garras à frente
+    # (0,58-0,8); crava as garras abrindo as asas para frear (0,86) e volta a planar.
+    arma = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.44, 1.0), (0.54, 0.0)])
+    impulso = _curva(t, [(0.44, 0.0), (0.54, 1.0), (0.64, 0.0)])
+    mergulho = _curva(t, [(0.58, 0.0), (0.70, 1.0), (0.80, 1.0), (0.88, 0.0)])
+    impacto = _curva(t, [(0.78, 0.0), (0.86, 1.0), (0.90, 1.0), (1.0, 0.0)])
+    inclina = -24 * arma - 10 * impulso + 34 * mergulho - 38 * impacto
+    return a.mescla(
+        a.bater(0, 0, 58 * arma - 30 * impulso + 18 * mergulho + 40 * impacto, 30 * mergulho,
+            16 * arma - 16 * impulso + 44 * mergulho - 16 * impacto),
+        a.garras(0.1 * arma + 0.2 * impacto, 0.6 * mergulho + impacto), {
+            "Hips": [(a.X, inclina)],
+            "Neck": [(a.X, 14 * arma - 12 * mergulho + 18 * impacto)],
+            "Head": [(a.X, 10 * arma - 10 * mergulho + 10 * impacto)],
+            "Hips_loc": (0, 0, -0.08 * arma + 0.16 * impulso + 0.10 * mergulho - 0.04 * impacto),
+        }, _cauda_alinhada(a, inclina))
+
+
+def atacar(t, a):
+    # Golpe básico de garras: recua e empina com as asas abertas freando e as pernas encolhidas sob o corpo
+    # (0-0,44); em t = 0,5 dispara as duas garras para a frente, com o corpo avançando e as asas varrendo para trás
+    # como contrapeso; e recolhe.
+    arma = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.54, 0.0)])
+    golpe = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.64, 1.0), (1.0, 0.0)])
+    inclina = -36 * arma - 26 * golpe
+    return a.mescla(
+        a.bater(0, 0, 44 * arma + 10 * golpe, 0, -12 * arma + 26 * golpe),
+        a.garras(0.1 * arma, -0.45 * arma + 1.05 * golpe), {
+            "Hips": [(a.X, inclina)], "Neck": [(a.X, 20 * arma)], "Head": [(a.X, 16 * arma - 8 * golpe)],
+            "Hips_loc": (0, 0.10 * arma - 0.16 * golpe, 0.08 * arma - 0.04 * golpe),
+        }, _cauda_alinhada(a, inclina))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique). Perde o voo: bate
+    # as asas para o alto tentando se segurar, despenca de bico com as asas fechando em V e as pernas soltas, e se
+    # estatela de bruços no chão com as asas abertas caídas sobre a areia, a cabeça tombada de lado, as pernas
+    # para trás e a cauda rente ao chão (nada apontando para cima).
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3  # o mesmo k que animacoes_vida.pose_derrota espera
+    debate = _curva(k, [(0.0, 0.0), (0.18, 1.0), (0.40, 0.0)])
+    despenca = _curva(k, [(0.15, 0.0), (0.45, 1.0), (0.75, 1.0), (0.95, 0.0)])
+    chao = _curva(k, [(0.55, 0.0), (1.0, 1.0)])
+    inclina = -22 * debate + 40 * despenca + 28 * chao
+    pernas = {f"Thigh.{lado}": [(a.X, 30 * chao)] for lado in ("L", "R")}
+    return a.mescla(
+        a.bater(0, 0, 40 * debate + 14 * despenca - 30 * chao, 40 * despenca + 8 * chao, 34 * despenca + 10 * chao),
+        a.garras(0.3 * debate + 0.7 * despenca), pernas, {
+            "Hips": [(a.X, inclina)], "Neck": [(a.X, 10 * debate - 6 * despenca + 22 * chao)],
+            "Head": [(a.X, -14 * debate + 6 * despenca + 10 * chao), (a.Z, 35 * chao)],
+            "Hips_loc": (0, 0, 0.06 * debate - 0.14 * despenca - 0.40 * chao),
+        }, _cauda_alinhada(a, inclina, 8 * chao))
+
+
+CLIPES = {"clipe_005": (30, clipe_005), "clipe_006": (36, clipe_006), "clipe_035": (27, clipe_035),
+    "clipe_036": (36, clipe_036)}
+# Substitui clipes do corpo "ave" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

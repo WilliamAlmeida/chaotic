@@ -246,13 +246,11 @@ decisão.
 | Habilidades inatas | **Garra Cinzenta** (investida, 12) · **Bote na Fumaça** (salto, 13) |
 | Passiva | **Instinto de Caça**: depois de esquivar, o próximo golpe básico ou investida causa +8 de dano. |
 | Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a, com segunda passada no corpo).** Gato grande de peito largo e cintura fina, ombros e ancas marcados e patas grossas com dedos. Gola de nuvens de fumaça no pescoço e tufos nas bochechas, orelhas pontudas com o miolo em brasa, chifres curtos de obsidiana varridos para trás, espinhos baixos de obsidiana no dorso, tufos de fumaça nos pulsos e na cauda e chama na ponta da cauda. Corpo cinza com listras de carvão (algumas com uma fresta de brasa acesa), barriga clara, máscara clara no focinho, marcas de lágrima escuras sob os olhos e "meias" de carvão; garras e presas em brasa. Arquivo: `prototipo/ferramentas/criaturas/fumarel.py`. |
-| Animações | As 12 do jogo: parado, andar (trote), correr (galope), atacar (garra direita), conjurar (rugido), investida (arrancada baixa), salto (bote), esquiva, cantar (senta e uiva), dano, atordoado e derrota (tomba de lado). Folhas de poses em `production/qa/evidence/fumarel-glb-2026-11-23/`. |
+| Animações | As 12 do jogo: parado, andar (trote), correr (galope), atacar (garra direita), conjurar (rugido), investida (arrancada baixa), salto (bote), esquiva, cantar (senta e uiva), dano, atordoado e derrota (tomba de lado). Folhas de poses em `production/qa/evidence/fumarel-glb-2026-11-23/`. Em 2026-12-20: atacar virou uma patada (senta o peso atrás, ergue a pata direita bem alta e risca na diagonal), a derrota desaba com as patas dobrando antes e deita de lado enrolada, sem nada afundando; Garra Cinzenta e Bote na Fumaça foram refeitas com as patas apoiadas no chão (antes afundavam no agachamento), e entraram Sopro de Fuligem (`clipe_045`) e Patada de Cinzas (`clipe_046`), as cartas exclusivas. O `correr` continua o corrigido à mão da v3. Folha: `production/qa/evidence/fumarel-anim-novas.webp`. |
 | Equipamento | Preso nos ombros (direito e esquerdo) e no peito, em vez das mãos. |
 
 - **Ainda falta no modelo:** a fumaça em partículas (hoje a gola e os tufos são malha) e o brilho dos olhos e das garras ficar mais forte à noite, o período favorito dela. (Olhos, garras, cristas e a chama da cauda já brilham.)
-- **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Garra Cinzenta* usa o clipe genérico de
-  investida e o *Bote na Fumaça* usa o de salto; o ideal é a Garra terminar num arranhão e o Bote sumir numa nuvem,
-  aparecer no alto e cair. Faltam também os clipes do mundo (farejar, alerta, dormir). Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
+- **Ainda falta nas animações:** o Bote sumir numa nuvem, aparecer no alto e cair (efeito, não clipe). Faltam também os clipes do mundo (farejar, alerta, dormir). Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
   conjunto completo.
 
 ### Miralume · Areia · Tempestade + Brasa
@@ -287,7 +285,7 @@ decisão.
 | Habilidades inatas | **Pérola Guia** (projétil, 6) · **Concha Ecoante** (área, 9) |
 | Passiva | **Memória das Ondas**: sempre que recupera Vida, reduz um pouco a recarga da carta parada há mais tempo. |
 | Modelo hoje | **GLB com esqueleto, versão 2, refeito em 2026-12-19 (H2b).** Oráculo-água-viva: sino de nácar sobre a cabeça com a borda recortada e pintas acesas, rosto claro de olhos grandes, concha em leque no peito com a pérola guia no meio, ombreiras de concha, barbatanas de membrana nos antebraços e nas têmporas, saia de pétalas de nácar na cintura e, por baixo, oito véus finos que acompanham os ossos do manto (ondulam com ele) e terminam numa pérola acesa. Arquivo: `prototipo/ferramentas/criaturas/nacarim.py`. |
-| Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/nacarim-glb-2026-11-23/`. |
+| Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/nacarim-glb-2026-11-23/`. Em 2026-12-20: atacar virou uma ferroada de tentáculos (empina e chicoteia os tentáculos à frente), a derrota tomba de costas deitada sobre a concha, Concha Ecoante e Pérola Guia foram refeitas com a pérola e os tentáculos, e entraram Jato de Medusa (`clipe_049`) e Medusa Cadente (`clipe_050`), as cartas exclusivas. Folha: `production/qa/evidence/nacarim-anim-novas.webp`. |
 
 - **Ainda falta no modelo:** pérolas em órbita (as da *Pérola Guia*) feitas como efeito do jogo, e não como peças soltas no modelo. (Os véus já seguem os ossos do manto.)
 - **Animações das habilidades:** *Pérola Guia*: uma pérola sai da órbita e vai ao alvo. *Concha Ecoante*: fecha os
@@ -359,7 +357,7 @@ decisão.
 | Habilidades inatas | **Avanço do Monólito** (investida, 16) · **Pilar Erguido** (área, 14) |
 | Passiva | **Núcleo Pesado**: no chão e sem saltar, recebe 15% menos dano de investidas. |
 | Modelo hoje | **GLB com esqueleto, versão 3, refeito em 2026-12-19 (H2b)** sobre a versão 2 escolhida pelo usuário em 2026-11-23. Pedra talhada em vez de caixas iguais: blocos de tamanhos e inclinações diferentes com chanfro largo e um tom por face, lascas quebradas nas quinas, rachaduras âmbar acesas atravessando os blocos e musgo nas faces de cima e nas frestas. Rosto com presença: testa pesada saliente, viseira acesa larga, queixo projetado com duas presas. Ombros assimétricos que se leem de longe (o esquerdo com um aglomerado de cristais âmbar, o direito coberto de musgo), antebraços que engrossam até punhos maciços com nós de pedra e polegar, peito em duas placas com o núcleo âmbar facetado na fenda do meio, cinto de pedras, carapaça nas costas e pés largos com dedos. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
-| Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. |
+| Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. Em 2026-12-20: atacar virou um direto pesado (gira o tronco, recolhe o punho direito na cintura com o esquerdo na guarda, dá o passo e solta o soco reto na altura do ombro), a derrota cai de joelhos com o tronco desabando à frente e os punhos no chão, como uma estátua que se desligou; Avanço do Monólito e Pilar Erguido foram refeitos sem os braços passarem acima das ombreiras, e entraram Fragmento do Núcleo (`clipe_057`) e Desabamento (`clipe_058`), as cartas exclusivas. Folha: `production/qa/evidence/talhuno-anim-novas.webp`. |
 
 - **Ainda falta no modelo:** o núcleo brilhar só quando a passiva vale (no chão). O núcleo, as rachaduras e os olhos já brilham.
 - **Primeira versão:** mais simples (cerca de 2.100 vértices, blocos de tom único). Fica no histórico do git.
@@ -440,42 +438,70 @@ metade do clipe é o preparo, que o jogo estica ou encolhe para caber no tempo d
 arranca e o golpe de área acerta; a segunda metade é o golpe e a volta.
 
 **Piloto (2026-11-23):** Fumarel, Braseonte e Aerisca (001 a 006). **Depois, as outras 12** (007 a 030), no mesmo
-dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `clipe_033`.
+dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `clipe_061`.
 
 | Id | Habilidade | Criatura | O que o clipe faz |
 |---|---|---|---|
-| `clipe_001` | Garra Cinzenta | Fumarel | Encolhe para o bote com a garra recolhida, dispara rente ao chão e risca com a pata direita no fim. |
-| `clipe_002` | Bote na Fumaça | Fumarel | Rebola encolhido como um gato, salta com as quatro patas abertas, mergulha de focinho e amortece. |
-| `clipe_003` | Punho de Magma | Braseonte | Levanta, recua o punho direito torcendo o tronco, avança em passadas e solta o soco reto. |
-| `clipe_004` | Erupção Contida | Braseonte | Fica de pé com os dois punhos tremendo no alto e os crava no chão; fica cravado e se levanta. |
+| `clipe_001` | Garra Cinzenta | Fumarel | Espreita rente ao chão com as patas apoiadas e a pata direita erguida junto ao peito, a ponta da cauda estalando; dispara rente ao chão e, no meio da corrida, ergue a pata direita e risca na diagonal sem frear. |
+| `clipe_002` | Bote na Fumaça | Fumarel | Rebola encolhido como um gato (patas no chão), salta com as quatro garras abertas, nivela no alto, mergulha de focinho com as patas da frente esticadas para prender a presa e amortece. |
+| `clipe_003` | Punho de Magma | Braseonte | Finca o punho esquerdo, torce o tronco e guarda o punho direito na cintura, tremendo; arranca num galope baixo em três apoios e solta o soco reto com o corpo todo. |
+| `clipe_004` | Erupção Contida | Braseonte | Fica de pé com os dois punhos tremendo à frente da cabeça (cotovelos abertos, longe das ombreiras) e os crava no chão; o chão treme e ele se levanta. |
 | `clipe_005` | Rasante | Aerisca | Sobe com as asas no alto, fecha as asas, mergulha em flecha quase até o chão e arremete com as garras à frente. |
 | `clipe_006` | Chuva de Seixos | Aerisca | Paira em pé e dá três batidas de asa para a frente, cada uma mais forte; a terceira derruba os seixos. |
-| `clipe_007` | Âncora Viva | Abissarca | Crava as quatro patas abertas e encolhe a cabeça, salta pesado com as patas recolhidas como uma tartaruga e cai de barriga. |
-| `clipe_008` | Maré Baixa | Abissarca | Recolhe-se no casco, tremendo, e se abre de uma vez com as patas esticadas para os lados e a cabeça para o alto. |
+| `clipe_007` | Âncora Viva | Abissarca | Afunda nas quatro patas com a cabeça recolhida, salta de nariz para cima com as patas da frente à frente e cai de barriga como uma âncora, patas abertas (refeito em 2026-12-20). |
+| `clipe_008` | Maré Baixa | Abissarca | Empina a frente sobre as patas de trás, desaba cravando as patas abertas e afunda o casco, tremendo enquanto a onda sai (refeito em 2026-12-20). |
 | `clipe_009` | Rajada de Fagulhas | Cindravil | Puxa o ar com o pescoço para trás e cospe três vezes seguidas, recuando a cada uma. |
 | `clipe_010` | Risco Incandescente | Cindravil | Enrola o corpo em S rente ao chão, dispara serpenteando como um lagarto e termina girando a cauda. |
-| `clipe_011` | Mergulho em Brasa | Cinzalar | Sobe com as asas no alto e a cauda enrolada, cai de bico em espiral com as asas fechadas e as abre no impacto. |
-| `clipe_012` | Pena Cadente | Cinzalar | Ergue as asas e as sacode, soltando brasas, e dá uma batida forte para a frente que lança a pena. |
-| `clipe_013` | Abalo de Placas | Craguil | Empina nas patas de trás com as da frente no alto e desaba as duas no chão, tremendo. |
-| `clipe_014` | Lasca Veloz | Craguil | Gira o tronco e leva a pata direita para trás; varre a pata para a frente arremessando a lasca. |
+| `clipe_011` | Mergulho em Brasa | Cinzalar | Se encolhe com as quatro asas no alto, sobe numa batida forte, vira de bico para baixo e cai girando como broca com as asas varridas e niveladas, e as abre no impacto. |
+| `clipe_012` | Pena Cadente | Cinzalar | Empina armando as asas para cima e para trás, sacudindo as penas, e chicoteia as duas para a frente, na horizontal, lançando a pena com o corpo junto. |
+| `clipe_013` | Abalo de Placas | Craguil | Empina nas patas de trás com as da frente dobradas e a clava erguida; desaba a frente e bate a clava no chão juntos, as placas tremendo (refeito em 2026-12-20). |
+| `clipe_014` | Lasca Veloz | Craguil | Torce o pescoço para o lado com os chifres baixos e o peso atrás; varre a cabeça de lado para a frente num tranco, soltando a lasca dos chifres (refeito em 2026-12-20). |
 | `clipe_015` | Areia Movediça | Dunamonte | Agacha erguendo os dois punhos acima da cabeça e afunda os punhos no chão à frente com o corpo todo; treme enquanto a areia afunda. |
 | `clipe_016` | Duna Rolante | Dunamonte | Ginga para trás, se enrola no casco, rola duas voltas e meia quicando e se desenrola com um tranco. |
-| `clipe_017` | Miragem Cortante | Miralume | Cruza as lâminas no peito girando como quem some, atravessa o ar rodopiando e reaparece num corte duplo. |
-| `clipe_018` | Reflexo Solar | Miralume | Vira de lado girando as lâminas no alto para juntar a luz e se volta apontando as duas para o alvo. |
-| `clipe_019` | Concha Ecoante | Nacarim | Fecha os véus e os braços como uma concha, encolhido, e se abre de uma vez soltando a onda. |
-| `clipe_020` | Pérola Guia | Nacarim | Junta as mãos em concha diante do peito e estende a mão direita para o alvo, soltando a pérola. |
+| `clipe_017` | Miragem Cortante | Miralume | Afunda no ar tremulando como miragem, braços baixos e a cauda enrolando à frente, dispara para cima dando uma volta inteira com os braços abertos no alto e, na descida, cruza as mãos num corte em X à frente do corpo. |
+| `clipe_018` | Reflexo Solar | Miralume | Ergue as mãos abertas em V à frente da testa, juntando a luz com o tronco para trás e as mãos tremendo de calor, e empurra as duas palmas para o alvo com o coice levando o corpo para trás. |
+| `clipe_019` | Concha Ecoante | Nacarim | Sobe se contraindo como uma água-viva, as mãos em concha em volta da pérola e os tentáculos puxados à frente, tremendo; dá um pulso para baixo abrindo os braços para os lados e chicoteando os tentáculos para trás (refeito em 2026-12-20). |
+| `clipe_020` | Pérola Guia | Nacarim | Gira o peito para a direita com as mãos em concha em volta da pérola e desgira inclinando o peito para a frente, empurrando a pérola, com o braço direito apontando o alvo e os tentáculos no coice (refeito em 2026-12-20). |
 | `clipe_021` | Coro de Brasas | Pirocanto | Abre e ergue os braços num crescendo trêmulo e corta o coro baixando os dois braços à frente. |
 | `clipe_022` | Estrofe Ardente | Pirocanto | Ergue a batuta e marca dois tempos no alto; o terceiro desce apontando o alvo e solta a nota. |
-| `clipe_023` | Feixe Refratado | Prismolito | Dá uma volta recolhendo os braços até as faces se alinharem e dispara com os dois braços juntos. |
-| `clipe_024` | Prisma Fincado | Prismolito | Sobe com os braços juntos acima da cabeça, como a ponta do cristal, e desce cravando-os no chão. |
-| `clipe_025` | Dardo de Siroco | Sirocal | Torce pescoço e peito para o lado com os braços abertos e chicoteia a cabeça para a frente. |
-| `clipe_026` | Passo de Vendaval | Sirocal | Agacha como um velocista, dispara em passadas enormes e salta chutando com a garra do pé. |
-| `clipe_027` | Avanço do Monólito | Talhuno | Baixa o ombro com os braços à frente como um paredão, avança em passadas pesadas e dá um tranco de ombro. |
-| `clipe_028` | Pilar Erguido | Talhuno | Agacha com as mãos no chão e arranca o pilar puxando os dois braços para o alto. |
-| `clipe_029` | Borrifo em Leque | Velamar | Torce o corpo com os braços abertos e gira uma volta inteira espalhando a água. |
-| `clipe_030` | Corte de Corrente | Velamar | Agacha de lado como quem surfa, desliza sem passos numa onda e corta com a nadadeira do braço direito. |
+| `clipe_023` | Feixe Refratado | Prismolito | Sobe abrindo os braços para os lados e para o alto, captando a luz, fecha os dois braços à frente na altura dos ombros como as faces de um prisma e dispara, o corpo recuando com o tranco. |
+| `clipe_024` | Prisma Fincado | Prismolito | Sobe com as mãos acima da cabeça, como a ponta do cristal, e despenca abrindo os braços em leque para os lados e para baixo, como estilhaços cravando no chão em volta, longe do anel. |
+| `clipe_025` | Dardo de Siroco | Sirocal | Empina torcendo o peito com as asinhas abertas para trás e a cauda erguida, e dá o bote de cabeça para a frente abanando as asinhas à frente, com um tranco para trás. |
+| `clipe_026` | Passo de Vendaval | Sirocal | Agacha como um velocista e raspa o chão duas vezes com o pé, dispara em passadas enormes e termina num chute voador com a garra em foice erguida. |
+| `clipe_027` | Avanço do Monólito | Talhuno | Gira o ombro esquerdo à frente e fecha a guarda de paredão com os antebraços cruzados diante do rosto, raspa o pé duas vezes como um touro, avança em passadas pesadas e dá um tranco de ombro que treme o corpo (refeito em 2026-12-20). |
+| `clipe_028` | Pilar Erguido | Talhuno | Agacha fundo cravando os dois punhos no chão, tremendo de esforço, e se levanta num tranco puxando os punhos até a altura do peito como quem arranca o pilar, sem erguer os braços acima dos ombros (refeito em 2026-12-20). |
+| `clipe_029` | Borrifo em Leque | Velamar | Agacha torcendo o corpo para a direita com os braços varridos baixos e a cauda enrolada, tremendo, e solta a mola numa volta inteira com os braços abertos na altura dos ombros, espalhando a água (refeito em 2026-12-20). |
+| `clipe_030` | Corte de Corrente | Velamar | Baixa de lado como quem surfa, braço esquerdo apontando o alvo e a nadadeira direita armada atrás; desliza sem passos na onda e corta na horizontal, na altura do peito (refeito em 2026-12-20). |
 | `clipe_031` | Pedra de Carapaça (proposta, sem carta) | Dunamonte | Leva a mão por cima do ombro até o casco, arranca uma placa e arremessa por cima da cabeça com um passo à frente. |
 | `clipe_032` | Queda de Duna (proposta, sem carta) | Dunamonte | Agacha fundo, sobe enrolado no casco e cai sentado com os punhos abertos. |
+| `clipe_033` | Jato Abissal (carta exclusiva) | Abissarca | Firma as patas da frente, ergue a cabeça puxando a água com o corpo para trás, abaixa o focinho de uma vez e solta o jato com o coice no corpo. |
+| `clipe_034` | Casco Aríete (carta exclusiva) | Abissarca | Baixa o elmo da cabeça, joga o peso para trás e cava o chão com a pata da frente, arranca baixo galopando curto e freia com o tranco do choque. |
+| `clipe_035` | Pena de Vendaval (carta exclusiva) | Aerisca | Empina e leva as asas para trás e para o alto, tremendo de tensão, e chicoteia as duas para a frente soltando a rajada de penas. |
+| `clipe_036` | Queda de Rapina (carta exclusiva) | Aerisca | Baixa o corpo com as asas erguidas, sobe numa batida enorme, vira o bico para baixo com as asas em V e crava as garras abrindo as asas para frear. |
+| `clipe_037` | Morteiro Vulcânico (carta exclusiva) | Braseonte | Finca os punhos abertos, abaixa a cabeça e corcova as costas até os três vulcões apontarem para a frente, tremendo; os vulcões disparam e o coice joga o tronco para cima e o corpo para trás. |
+| `clipe_038` | Meteoro de Basalto (carta exclusiva) | Braseonte | Agacha fundo com os braços para trás, salta erguendo os punhos à frente da cabeça com as pernas encolhidas e cai de punhos no chão com o tranco do impacto. |
+| `clipe_039` | Açoite de Tridente (carta exclusiva) | Cindravil | Agacha torcendo o corpo com a cauda enrolada do mesmo lado, solta a mola e dá uma volta inteira no lugar com um pulinho, o tridente da cauda varrendo um círculo rente ao chão. |
+| `clipe_040` | Salto de Labareda (carta exclusiva) | Cindravil | Abaixa a frente como um gato com a ponta da cauda tremendo, salta esticado com as garras da frente abertas e cai cravando as patas, a cauda batendo atrás no impacto. |
+| `clipe_041` | Rajada de Cinzas (carta exclusiva) | Cinzalar | Sobe batendo as asas cada vez mais forte, ergue as quatro asas no alto empinada e desce todas numa batida só, enorme, a cabeça olhando o chão, espalhando cinza em brasa em volta. |
+| `clipe_042` | Cometa de Brasa (carta exclusiva) | Cinzalar | Recua enrolando o S com as asas armadas para trás, dispara deitada como um cometa com as asas varridas e niveladas e a cauda atrás, e empina abrindo as asas para frear. |
+| `clipe_043` | Arremetida de Chifres (carta exclusiva) | Craguil | Baixa a cabeça com os chifres apontados e raspa a pata no chão duas vezes, arranca num galope baixo com a clava esticada atrás e freia. |
+| `clipe_044` | Clava Sísmica (carta exclusiva) | Craguil | Agacha fundo enrolando a clava da cauda para o alto, sobe dando uma volta inteira no ar com a clava esticada como um mangual e cai batendo a clava no chão, as placas tremendo. |
+| `clipe_045` | Sopro de Fuligem (carta exclusiva) | Fumarel | Recua o peso, ergue a cabeça e puxa o ar com o peito tremendo; estica o pescoço e cospe a bola de brasa com um tranco do corpo inteiro, as patas da frente firmes no chão. |
+| `clipe_046` | Patada de Cinzas (carta exclusiva) | Fumarel | Empina nas patas de trás com as da frente erguidas e as garras curvadas, a cauda erguida; desaba cravando as duas patas da frente no chão e ruge de cabeça erguida enquanto o corpo treme. |
+| `clipe_051` | Glissando Ígneo (carta exclusiva) | Pirocanto | Recolhe o corpo para trás levando a batuta para trás como uma lança, dispara deitado com a batuta apontada e o manto esticado como a cauda de um cometa, vibrando a nota, e freia erguendo o tronco. |
+| `clipe_052` | Fortíssimo Solar (carta exclusiva) | Pirocanto | Encolhe juntando as mãos diante do núcleo do peito, sobe abrindo os braços em V com a cabeça para trás e, no fim da queda, bate os braços para baixo num leque aberto com o tranco no corpo. |
+| `clipe_053` | Rodopio Prismático (carta exclusiva) | Prismolito | Torce o tronco para trás abrindo os braços como uma mola de cristal, fecha os braços para trás rentes ao corpo, deita para a frente e avança girando duas voltas no próprio eixo como uma broca de prisma; freia se endireitando. |
+| `clipe_054` | Estilhaço Cadente (carta exclusiva) | Prismolito | Afunda e ergue as mãos acima da cabeça como as pontas de um cristal, sobe girando uma volta e cai abrindo os braços em leque para os lados, o corpo dando um tranco como cristal que estilhaça. |
+| `clipe_055` | Ciclone de Cauda (carta exclusiva) | Sirocal | Agacha torcendo o corpo para trás com a cauda enrolada do outro lado como uma mola e as asinhas fechadas, solta o giro numa volta inteira com um saltinho, a cauda esticada varrendo o chão em volta com o leque e as asinhas abertas, e pousa. |
+| `clipe_056` | Bote de Foice (carta exclusiva) | Sirocal | Abaixa rente ao chão com a cauda erguida de contrapeso e as asinhas abertas, rebolando a bacia como um gato; salta, traz os dois pés à frente com as garras em foice erguidas e cai cravando as garras com uma bicada. |
+| `clipe_059` | Arpão de Maré (carta exclusiva) | Velamar | Vira de lado apontando o alvo com o braço esquerdo e puxa o direito para trás na altura do ombro, como quem arma um arpão, tremendo; dá o passo à frente e arremessa o braço reto para o alvo, torcendo o tronco, com a cauda chicoteando. |
+| `clipe_060` | Tromba-d'Água (carta exclusiva) | Velamar | Agacha fundo como uma rã com os braços para trás, tremendo; salta girando uma volta inteira no ar, pernas encolhidas e braços cruzados diante do peito, e cai agachado batendo as duas mãos no chão à frente. |
+| `clipe_057` | Fragmento do Núcleo (carta exclusiva) | Talhuno | Finca os pés, arqueia o peito para trás e puxa os dois braços para trás de cotovelos dobrados, o núcleo tremendo enquanto carrega; empurra o peito para a frente com os punhos abrindo para baixo, como num rugido, e o coice joga o corpo para trás. |
+| `clipe_058` | Desabamento (carta exclusiva) | Talhuno | Agacha fundo com os braços jogados para trás, salta encolhendo os joelhos com os punhos juntos à frente do peito e cai como uma rocha, pernas abertas dobradas e os dois punhos afundando no chão à frente, com o tranco passando pelo corpo. |
+| `clipe_047` | Coroa Ardente (carta exclusiva) | Miralume | Sobe se fechando com os braços recolhidos diante do peito, a cabeça baixa e a auréola inclinada sobre a testa, tremendo, e se abre de uma vez com os braços escancarados no alto, peito e rosto para o céu e a cauda jogada para trás, a onda de calor saindo da auréola. |
+| `clipe_048` | Lampejo de Miragem (carta exclusiva) | Miralume | Recua tremulando como miragem com as mãos recolhidas à frente e a cauda enrolada, dispara deitada para a frente com os dois braços esticados como uma lança e a cauda esticada atrás, e freia se endireitando de braços abertos. |
+| `clipe_049` | Jato de Medusa (carta exclusiva) | Nacarim | Se contrai como o sino de uma água-viva, inclinado para trás, com os tentáculos puxados à frente e as mãos guardando a pérola; solta o jato e dispara deitado, de sino à frente, braços esticados dos dois lados da pérola e tentáculos pulsando atrás, e freia empinando com os tentáculos chicoteando à frente. |
+| `clipe_050` | Medusa Cadente (carta exclusiva) | Nacarim | Afunda encolhida com as mãos na pérola, sobe num pulso erguendo os braços à frente com os tentáculos esticados embaixo e cai sobre o alvo batendo os braços para baixo, os tentáculos chicoteando à frente como uma rede. |
 
 Folhas de poses: `production/qa/evidence/clipes-habilidade-2026-11-23/`. Um teste automático
 (`tests/unit/dados/clipes_habilidade_test.gd`) confere que todo id gravado numa habilidade existe no modelo da

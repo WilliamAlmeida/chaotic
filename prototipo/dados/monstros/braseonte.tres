@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_kwjv6"]
 [ext_resource type="Resource" path="res://dados/poderes/punho_de_magma.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/erupcao_contida.tres" id="pa_2"]
+[ext_resource type="Resource" path="res://dados/poderes/morteiro_vulcanico.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/meteoro_de_basalto.tres" id="pe_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
@@ -30,6 +32,7 @@ passiva = "crosta_termica"
 passiva_nome = "Crosta Térmica"
 passiva_descricao = "O primeiro dano recebido após quatro segundos sem sofrer ataques é reduzido em 35%."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"dia", &"entardecer"])
 climas_favoritos = Array[StringName]([&"calor"])
 temperamento = &"territorial"

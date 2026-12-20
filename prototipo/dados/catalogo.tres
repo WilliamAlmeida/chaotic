@@ -117,6 +117,24 @@
 [ext_resource type="Resource" path="res://dados/poderes/areia_movedica.tres" id="pa_areia_movedica"]
 [ext_resource type="Resource" path="res://dados/poderes/pedra_de_carapaca.tres" id="pe_pedra_de_carapaca"]
 [ext_resource type="Resource" path="res://dados/poderes/queda_de_duna.tres" id="pe_queda_de_duna"]
+[ext_resource type="Resource" path="res://dados/poderes/jato_abissal.tres" id="pe_jato_abissal"]
+[ext_resource type="Resource" path="res://dados/poderes/casco_ariete.tres" id="pe_casco_ariete"]
+[ext_resource type="Resource" path="res://dados/poderes/morteiro_vulcanico.tres" id="pe_morteiro_vulcanico"]
+[ext_resource type="Resource" path="res://dados/poderes/meteoro_de_basalto.tres" id="pe_meteoro_de_basalto"]
+[ext_resource type="Resource" path="res://dados/poderes/acoite_de_tridente.tres" id="pe_acoite_de_tridente"]
+[ext_resource type="Resource" path="res://dados/poderes/salto_de_labareda.tres" id="pe_salto_de_labareda"]
+[ext_resource type="Resource" path="res://dados/poderes/pena_de_vendaval.tres" id="pe_pena_de_vendaval"]
+[ext_resource type="Resource" path="res://dados/poderes/queda_de_rapina.tres" id="pe_queda_de_rapina"]
+[ext_resource type="Resource" path="res://dados/poderes/rajada_de_cinzas.tres" id="pe_rajada_de_cinzas"]
+[ext_resource type="Resource" path="res://dados/poderes/cometa_de_brasa.tres" id="pe_cometa_de_brasa"]
+[ext_resource type="Resource" path="res://dados/poderes/arremetida_de_chifres.tres" id="pe_arremetida_de_chifres"]
+[ext_resource type="Resource" path="res://dados/poderes/clava_sismica.tres" id="pe_clava_sismica"]
+[ext_resource type="Resource" path="res://dados/poderes/glissando_igneo.tres" id="pe_glissando_igneo"]
+[ext_resource type="Resource" path="res://dados/poderes/fortissimo_solar.tres" id="pe_fortissimo_solar"]
+[ext_resource type="Resource" path="res://dados/poderes/jato_de_medusa.tres" id="pe_jato_de_medusa"]
+[ext_resource type="Resource" path="res://dados/poderes/medusa_cadente.tres" id="pe_medusa_cadente"]
+[ext_resource type="Resource" path="res://dados/poderes/coroa_ardente.tres" id="pe_coroa_ardente"]
+[ext_resource type="Resource" path="res://dados/poderes/lampejo_de_miragem.tres" id="pe_lampejo_de_miragem"]
 [ext_resource type="Resource" path="res://dados/poderes/miragem_cortante.tres" id="pa_miragem_cortante"]
 [ext_resource type="Resource" path="res://dados/poderes/reflexo_solar.tres" id="pa_reflexo_solar"]
 [ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="pa_rasante"]
@@ -128,12 +146,22 @@
 [ext_resource type="Resource" path="res://dados/regioes/mares.tres" id="rg_mares"]
 [ext_resource type="Resource" path="res://dados/regioes/rocha.tres" id="rg_rocha"]
 [ext_resource type="Resource" path="res://dados/regioes/dunas.tres" id="rg_dunas"]
+[ext_resource type="Resource" path="res://dados/poderes/sopro_de_fuligem.tres" id="pe_sopro_de_fuligem"]
+[ext_resource type="Resource" path="res://dados/poderes/patada_de_cinzas.tres" id="pe_patada_de_cinzas"]
+[ext_resource type="Resource" path="res://dados/poderes/rodopio_prismatico.tres" id="pe_rodopio_prismatico"]
+[ext_resource type="Resource" path="res://dados/poderes/estilhaco_cadente.tres" id="pe_estilhaco_cadente"]
+[ext_resource type="Resource" path="res://dados/poderes/ciclone_de_cauda.tres" id="pe_ciclone_de_cauda"]
+[ext_resource type="Resource" path="res://dados/poderes/bote_de_foice.tres" id="pe_bote_de_foice"]
+[ext_resource type="Resource" path="res://dados/poderes/arpao_de_mare.tres" id="pe_arpao_de_mare"]
+[ext_resource type="Resource" path="res://dados/poderes/tromba_dagua.tres" id="pe_tromba_dagua"]
+[ext_resource type="Resource" path="res://dados/poderes/fragmento_do_nucleo.tres" id="pe_fragmento_do_nucleo"]
+[ext_resource type="Resource" path="res://dados/poderes/desabamento.tres" id="pe_desabamento"]
 
 [resource]
 script = ExtResource("1")
 faccoes = Array[ExtResource("4_sm1xl")]([ExtResource("43_5hwo2"), ExtResource("44_6yhd1"), ExtResource("45_swtu8"), ExtResource("46_04rqe")])
 monstros = Array[ExtResource("6_7lp2t")]([ExtResource("56_1pmsd"), ExtResource("57_lpp8w"), ExtResource("58_ya45y"), ExtResource("59_2fgby"), ExtResource("60_hmk7s"), ExtResource("61_78p25"), ExtResource("62_xu7nf"), ExtResource("63_5kbg6"), ExtResource("64_7dqi4"), ExtResource("65_4dsgq"), ExtResource("66_fouyx"), ExtResource("67_sgn34"), ExtResource("68_chmvr"), ExtResource("69_5sq3m"), ExtResource("70_1mbu3")])
-poderes = Array[ExtResource("1_goidx")]([ExtResource("2_hb660"), ExtResource("3_praje"), ExtResource("4_04nai"), ExtResource("5_ct0ak"), ExtResource("6_tyaly"), ExtResource("7_3j1v7"), ExtResource("8_si677"), ExtResource("9_q4oi4"), ExtResource("10_fxukl"), ExtResource("11_lstd4"), ExtResource("12_wwql2"), ExtResource("13_dv0mo"), ExtResource("14_7lbla"), ExtResource("15_ai8cd"), ExtResource("16_8kwao"), ExtResource("17_g473c"), ExtResource("18_h0gc5"), ExtResource("19_n3b3j"), ExtResource("20_cbqh0"), ExtResource("21_jcir4"), ExtResource("22_ta4fi"), ExtResource("23_fksam"), ExtResource("24_3waib"), ExtResource("25_t5iqp"), ExtResource("pd_gc"), ExtResource("pd_bf"), ExtResource("pd_lv"), ExtResource("pd_ap"), ExtResource("pa_rajada_de_fagulhas"), ExtResource("pa_risco_incandescente"), ExtResource("pa_punho_de_magma"), ExtResource("pa_erupcao_contida"), ExtResource("pa_estrofe_ardente"), ExtResource("pa_coro_de_brasas"), ExtResource("pa_mergulho_em_brasa"), ExtResource("pa_pena_cadente"), ExtResource("pa_corte_de_corrente"), ExtResource("pa_borrifo_em_leque"), ExtResource("pa_ancora_viva"), ExtResource("pa_mare_baixa"), ExtResource("pa_perola_guia"), ExtResource("pa_concha_ecoante"), ExtResource("pa_avanco_do_monolito"), ExtResource("pa_pilar_erguido"), ExtResource("pa_feixe_refratado"), ExtResource("pa_prisma_fincado"), ExtResource("pa_dardo_de_siroco"), ExtResource("pa_passo_de_vendaval"), ExtResource("pa_duna_rolante"), ExtResource("pa_areia_movedica"), ExtResource("pa_miragem_cortante"), ExtResource("pa_reflexo_solar"), ExtResource("pa_rasante"), ExtResource("pa_chuva_de_seixos"), ExtResource("pe_pedra_de_carapaca"), ExtResource("pe_queda_de_duna")])
+poderes = Array[ExtResource("1_goidx")]([ExtResource("2_hb660"), ExtResource("3_praje"), ExtResource("4_04nai"), ExtResource("5_ct0ak"), ExtResource("6_tyaly"), ExtResource("7_3j1v7"), ExtResource("8_si677"), ExtResource("9_q4oi4"), ExtResource("10_fxukl"), ExtResource("11_lstd4"), ExtResource("12_wwql2"), ExtResource("13_dv0mo"), ExtResource("14_7lbla"), ExtResource("15_ai8cd"), ExtResource("16_8kwao"), ExtResource("17_g473c"), ExtResource("18_h0gc5"), ExtResource("19_n3b3j"), ExtResource("20_cbqh0"), ExtResource("21_jcir4"), ExtResource("22_ta4fi"), ExtResource("23_fksam"), ExtResource("24_3waib"), ExtResource("25_t5iqp"), ExtResource("pd_gc"), ExtResource("pd_bf"), ExtResource("pd_lv"), ExtResource("pd_ap"), ExtResource("pa_rajada_de_fagulhas"), ExtResource("pa_risco_incandescente"), ExtResource("pa_punho_de_magma"), ExtResource("pa_erupcao_contida"), ExtResource("pa_estrofe_ardente"), ExtResource("pa_coro_de_brasas"), ExtResource("pa_mergulho_em_brasa"), ExtResource("pa_pena_cadente"), ExtResource("pa_corte_de_corrente"), ExtResource("pa_borrifo_em_leque"), ExtResource("pa_ancora_viva"), ExtResource("pa_mare_baixa"), ExtResource("pa_perola_guia"), ExtResource("pa_concha_ecoante"), ExtResource("pa_avanco_do_monolito"), ExtResource("pa_pilar_erguido"), ExtResource("pa_feixe_refratado"), ExtResource("pa_prisma_fincado"), ExtResource("pa_dardo_de_siroco"), ExtResource("pa_passo_de_vendaval"), ExtResource("pa_duna_rolante"), ExtResource("pa_areia_movedica"), ExtResource("pa_miragem_cortante"), ExtResource("pa_reflexo_solar"), ExtResource("pa_rasante"), ExtResource("pa_chuva_de_seixos"), ExtResource("pe_pedra_de_carapaca"), ExtResource("pe_queda_de_duna"), ExtResource("pe_jato_abissal"), ExtResource("pe_casco_ariete"), ExtResource("pe_morteiro_vulcanico"), ExtResource("pe_meteoro_de_basalto"), ExtResource("pe_acoite_de_tridente"), ExtResource("pe_salto_de_labareda"), ExtResource("pe_pena_de_vendaval"), ExtResource("pe_queda_de_rapina"), ExtResource("pe_rajada_de_cinzas"), ExtResource("pe_cometa_de_brasa"), ExtResource("pe_arremetida_de_chifres"), ExtResource("pe_clava_sismica"), ExtResource("pe_glissando_igneo"), ExtResource("pe_fortissimo_solar"), ExtResource("pe_jato_de_medusa"), ExtResource("pe_medusa_cadente"), ExtResource("pe_coroa_ardente"), ExtResource("pe_lampejo_de_miragem"), ExtResource("pe_sopro_de_fuligem"), ExtResource("pe_patada_de_cinzas"), ExtResource("pe_rodopio_prismatico"), ExtResource("pe_estilhaco_cadente"), ExtResource("pe_ciclone_de_cauda"), ExtResource("pe_bote_de_foice"), ExtResource("pe_arpao_de_mare"), ExtResource("pe_tromba_dagua"), ExtResource("pe_fragmento_do_nucleo"), ExtResource("pe_desabamento")])
 equipamentos = Array[ExtResource("3_wrv35")]([ExtResource("34_2o1f3"), ExtResource("35_2ten4"), ExtResource("36_nhfct"), ExtResource("37_pyita"), ExtResource("38_7qlyb"), ExtResource("39_mjj2g"), ExtResource("40_auh42"), ExtResource("41_ryt3h")])
 canticos = Array[ExtResource("2_xanqy")]([ExtResource("27_5vknr"), ExtResource("28_xmqgx"), ExtResource("29_obtgh"), ExtResource("30_oc8l6"), ExtResource("31_vmxv4"), ExtResource("32_nnumd")])
 locais = Array[ExtResource("5_ggiuv")]([ExtResource("48_i4c18"), ExtResource("49_fib5f"), ExtResource("50_at4e4"), ExtResource("51_x2xu5"), ExtResource("52_mo42n"), ExtResource("53_hj3wt"), ExtResource("54_lfytl"), ExtResource("lc_cr")])

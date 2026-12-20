@@ -16,10 +16,16 @@ PORTADOR=$C/$ID/clipes/${ID}_clipes.glb
 mkdir -p $C/$ID/clipes
 cd $RAIZ/prototipo/ferramentas/criaturas
 ~/.venvs/bpy/bin/python gerar_criatura.py $ID $PORTADOR 2>&1 | grep -E "exportado|Error|Traceback|line [0-9]"
+# Base fixa: o GLB do jogo como estava no último commit (git HEAD), guardado uma vez em clipes/base.glb. Cada passada
+# pela importação/exportação do Blender divide alguns vértices; partir sempre da base evita acumular entre rodadas.
+BASE=$C/$ID/clipes/base.glb
+if [ ! -f $BASE ]; then
+  (cd $RAIZ && git show HEAD:prototipo/modelos/$ID/$ID.glb > $BASE) || cp $JOGO $BASE
+fi
 TMP=$C/$ID/clipes/_novo.glb
-bash $C/_comum/rodar.sh $C/_comum/trocar_clipes.py $JOGO $PORTADOR $TMP $SO | grep -E "clipes trocados|exportado|Error|Traceback"
+bash $C/_comum/rodar.sh $C/_comum/trocar_clipes.py $BASE $PORTADOR $TMP $SO | grep -E "clipes trocados|exportado|Error|Traceback"
 # Contra o jogo: mesma malha, ossos e bind; só os clipes trocados podem diferir (aparecem como ERRO, esperado).
-~/.venvs/bpy/bin/python $C/_comum/glb_comparar.py $JOGO $TMP > $C/$ID/clipes/comparacao.txt || true
+~/.venvs/bpy/bin/python $C/_comum/glb_comparar.py $BASE $TMP > $C/$ID/clipes/comparacao.txt || true
 grep -E "^malhas|bind|ERRO|RESULTADO|ausente|novo " $C/$ID/clipes/comparacao.txt
 mv $TMP $SAIDA
 echo "saída: $SAIDA"

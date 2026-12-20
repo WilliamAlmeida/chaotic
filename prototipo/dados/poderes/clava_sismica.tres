@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Clava Sísmica"
+custo = 3
+arquetipo = "salto"
+dano_base = 13.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+tamanho = 1.6
+origem = &"craguil"
+exclusiva = true
+clipe = &"clipe_044"
+recarga_base = 9.0
+atordoamento = 0.8
+efeito_movimento = &"saltar_alto"
+uso_terreno = &"quebrar"

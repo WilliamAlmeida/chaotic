@@ -196,3 +196,4 @@ assets/**/review/trabalho/
 # Portador de clipes do gerador antigo (malha velha + clipes): refeito por assets/criaturas/_comum/reanimar.sh
 assets/criaturas/*/clipes/*.glb
 assets/criaturas/*/v2/clipes/*.glb
+assets/criaturas/*/clipes/

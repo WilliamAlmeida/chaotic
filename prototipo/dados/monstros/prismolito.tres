@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/feixe_refratado.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/prisma_fincado.tres" id="pa_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
+[ext_resource type="Resource" path="res://dados/poderes/rodopio_prismatico.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/estilhaco_cadente.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_uqnj1")
@@ -29,6 +31,7 @@ passiva = "refracao_tatica"
 passiva_nome = "Refração Tática"
 passiva_descricao = "O primeiro ataque elemental após cada Cântico tem sua condição facilitada."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"amanhecer", &"entardecer"])
 climas_favoritos = Array[StringName]([&"limpo"])
 temperamento = &"curiosa"

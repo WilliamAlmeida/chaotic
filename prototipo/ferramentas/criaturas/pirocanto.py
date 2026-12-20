@@ -195,50 +195,131 @@ def pecas(cone, esfera, P, caixa, folha):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Refeitos em 2026-12-20 (assets/criaturas/_comum/processo_animacoes.md): preparo até 0,5, golpe em t = 0,5. O
+# Pirocanto é um regente: os golpes saem da batuta (mão direita) e dos braços do coro, sem dobrar o tronco a ponto de
+# os tubos das costas cobrirem a cabeça.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
 def clipe_021(t, a):
-    # Coro de Brasas (área): abre os braços e os ergue devagar, num crescendo trêmulo com a cabeça para trás (0-0,5),
-    # e corta o coro baixando os dois braços à frente com o corpo curvado (0,5-0,6); volta devagar.
-    if t < 0.5:
-        k = a.suave(t / 0.46)
-        tremor = 6 * math.sin(t * math.tau * 10) * k
-        return a.mescla({
-            "Chest": [(a.X, -14 * k)], "Head": [(a.X, -20 * k)],
-            "UpperArm.L": [(a.Y, -100 * k), (a.X, -40 * k + tremor)], "UpperArm.R": [(a.Y, 100 * k), (a.X, -40 * k - tremor)],
-            "Forearm.L": [(a.X, -20 * k)], "Forearm.R": [(a.X, -20 * k)], "Hips_loc": (0, 0, 0.14 * k),
-        }, a.manto(t * math.tau * 2, 6 + 6 * k))
-    corte = a.mescla({
-        "Spine": [(a.X, 14)], "Chest": [(a.X, 26)], "Head": [(a.X, 18)],
-        "UpperArm.L": [(a.X, -50), (a.Y, -20)], "UpperArm.R": [(a.X, -50), (a.Y, 20)],
-        "Forearm.L": [(a.X, -10)], "Forearm.R": [(a.X, -10)], "Hips_loc": (0, 0, -0.04),
-    }, a.manto(0, 0, 30))
-    alto = a.mescla({
-        "Chest": [(a.X, -14)], "Head": [(a.X, -20)], "UpperArm.L": [(a.Y, -100), (a.X, -40)],
-        "UpperArm.R": [(a.Y, 100), (a.X, -40)], "Forearm.L": [(a.X, -20)], "Forearm.R": [(a.X, -20)],
-        "Hips_loc": (0, 0, 0.14),
-    })
-    if t < 0.6:
-        return a.transicao(alto, corte, a.suave((t - 0.5) / 0.1))
-    return a.pesar(corte, 1 - a.suave((t - 0.66) / 0.34))
+    # Coro de Brasas (área): crescendo trêmulo, abrindo e erguendo os braços com a cabeça para trás e o corpo subindo
+    # (0-0,46); em 0,5 corta o coro: os braços descem num leque baixo à frente, o corpo cai e o peito projeta o canto
+    # (o tranco da onda passa pelo peito); segura e volta devagar.
+    subir = _curva(t, [(0.0, 0.0), (0.42, 1.0), (0.46, 1.0), (0.52, 0.0)])
+    corte = _curva(t, [(0.45, 0.0), (0.52, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    tremor = 6 * math.sin(t * math.tau * 10) * subir
+    eco = 4 * math.sin((t - 0.52) * 70) * (1 - (t - 0.52) / 0.2) if 0.52 < t < 0.72 else 0.0
+    return a.mescla({
+        "Spine": [(a.X, -4 * subir + 6 * corte)], "Chest": [(a.X, -14 * subir + 10 * corte + eco)],
+        "Head": [(a.X, -20 * subir - 6 * corte)],
+        "UpperArm.L": [(a.Y, -100 * subir - 45 * corte), (a.X, -40 * subir + tremor - 55 * corte)],
+        "UpperArm.R": [(a.Y, 100 * subir + 45 * corte), (a.X, -40 * subir - tremor - 55 * corte)],
+        "Forearm.L": [(a.X, -20 * subir - 5 * corte)], "Forearm.R": [(a.X, -20 * subir - 5 * corte)],
+        "Hips_loc": (0, 0, 0.14 * subir - 0.06 * corte),
+    }, a.manto(t * math.tau * 2, 5 + 6 * subir + 3 * corte, -12 * corte))
 
 
 def clipe_022(t, a):
-    # Estrofe Ardente (projétil): ergue a batuta (braço direito) e marca dois tempos no alto, com a mão esquerda
-    # aberta (0-0,5); o terceiro tempo desce apontando o alvo e solta a nota (0,5-0,65).
-    if t < 0.5:
-        k = a.suave(t / 0.3)
-        compasso = 14 * math.sin(t / 0.5 * 2 * math.tau)
-        return a.mescla({
-            "Chest": [(a.X, -6 * k), (a.Z, 8 * k)], "Head": [(a.X, -8 * k)],
-            "UpperArm.R": [(a.X, -140 * k + compasso * k), (a.Y, 14 * k)], "Forearm.R": [(a.X, -30 * k)],
-            "UpperArm.L": [(a.Y, -50 * k), (a.X, -30 * k)], "Forearm.L": [(a.X, -20 * k)],
-        }, a.manto(t * math.tau, 6))
-    u = a.suave((t - 0.5) / 0.15)
-    tempo = a.mescla({
-        "Chest": [(a.X, -6 + 16 * u), (a.Z, 8 - 14 * u)], "Head": [(a.X, -8 + 4 * u)],
-        "UpperArm.R": [(a.X, -140 + 55 * u), (a.Y, 14 - 6 * u)], "Forearm.R": [(a.X, -30 * (1 - u))],
-        "UpperArm.L": [(a.Y, -50), (a.X, -30)], "Forearm.L": [(a.X, -20)],
-    }, a.manto(t * math.tau, 6, -15 * u))
-    return a.pesar(tempo, 1 - a.suave((t - 0.68) / 0.32))
+    # Estrofe Ardente (projétil): gira o ombro direito para trás e ergue a batuta, marcando dois tempos no alto com a
+    # mão esquerda aberta (0-0,46); em 0,5 o terceiro tempo desce num estalo apontando o alvo, o tronco gira de volta
+    # e o corpo recua com o coice da nota; volta.
+    armar = _curva(t, [(0.0, 0.0), (0.3, 1.0), (0.46, 1.0), (0.52, 0.0)])
+    soltar = _curva(t, [(0.46, 0.0), (0.52, 1.0), (0.68, 1.0), (1.0, 0.0)])
+    coice = _curva(t, [(0.5, 0.0), (0.56, 1.0), (0.74, 0.0)])
+    compasso = 14 * math.sin(t / 0.46 * 2 * math.tau) * armar if t < 0.46 else 0.0
+    return a.mescla({
+        "Spine": [(a.X, -4 * armar + 6 * soltar)],
+        "Chest": [(a.X, -8 * armar + 12 * soltar), (a.Z, 16 * armar - 12 * soltar)],
+        "Head": [(a.X, -8 * armar - 4 * soltar), (a.Z, -10 * armar + 8 * soltar)],
+        "UpperArm.R": [(a.X, -150 * armar - 85 * soltar + compasso), (a.Y, 18 * armar + 6 * soltar)],
+        "Forearm.R": [(a.X, -35 * armar - 5 * soltar)],
+        "UpperArm.L": [(a.X, -40 * armar + 25 * soltar), (a.Y, -45 * armar - 30 * soltar)],
+        "Forearm.L": [(a.X, -25 * armar)],
+        "Hips_loc": (0, 0.05 * coice, 0.03 * armar),
+    }, a.manto(t * math.tau, 6, -6 * armar + 12 * coice))
 
 
-CLIPES = {"clipe_021": (36, clipe_021), "clipe_022": (24, clipe_022)}
+def clipe_051(t, a):
+    # Glissando Ígneo (investida): recolhe o corpo para trás, girando o ombro direito e levando a batuta para trás
+    # como uma lança, com a mão esquerda à frente (0-0,46); em 0,5 dispara deitado para a frente com a batuta
+    # apontada, a mão esquerda para trás e o manto esticado como a cauda de um cometa, vibrando a nota (0,5-0,82);
+    # freia erguendo o tronco e volta.
+    recolher = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.46, 1.0), (0.53, 0.0)])
+    voar = _curva(t, [(0.46, 0.0), (0.54, 1.0), (0.8, 1.0), (1.0, 0.0)])
+    frear = _curva(t, [(0.78, 0.0), (0.86, 1.0), (1.0, 0.0)])
+    vibrato = 3 * math.sin(t * 80) * voar
+    return a.mescla({
+        "Spine": [(a.X, -8 * recolher + 30 * voar - 12 * frear)],
+        "Chest": [(a.X, -14 * recolher + 16 * voar + vibrato), (a.Z, 22 * recolher - 4 * voar)],
+        "Head": [(a.X, -6 * recolher - 30 * voar + 12 * frear), (a.Z, -10 * recolher)],
+        "UpperArm.R": [(a.X, 40 * recolher - 130 * voar), (a.Y, 20 * recolher + 6 * voar)],
+        "Forearm.R": [(a.X, -20 * recolher - 5 * voar)],
+        "UpperArm.L": [(a.X, -45 * recolher + 45 * voar), (a.Y, -20 * recolher - 18 * voar)],
+        "Forearm.L": [(a.X, -30 * recolher - 10 * voar)],
+        "Hips_loc": (0, 0.12 * recolher - 0.05 * voar, -0.05 * recolher + 0.04 * voar),
+    }, a.manto(t * math.tau * 3, 4 + 3 * voar, 10 * recolher + 65 * voar))
+
+
+def clipe_052(t, a):
+    # Fortíssimo Solar (salto): encolhe o corpo e junta as mãos diante do núcleo do peito, acumulando o fogo
+    # (0-0,46); em 0,5 sobe abrindo os braços em V para o alto com a cabeça para trás; no fim da queda (0,8) bate os
+    # braços para baixo num leque aberto, o corpo afunda com o tranco e volta.
+    encolher = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.46, 1.0), (0.53, 0.0)])
+    subir = _curva(t, [(0.47, 0.0), (0.56, 1.0), (0.72, 1.0), (0.82, 0.0)])
+    impacto = _curva(t, [(0.76, 0.0), (0.83, 1.0), (0.9, 1.0), (1.0, 0.0)])
+    tranco = 4 * math.sin((t - 0.82) * 60) * (1 - (t - 0.82) / 0.18) if 0.82 < t < 1.0 else 0.0
+    return a.mescla({
+        "Spine": [(a.X, 10 * encolher - 6 * subir + 8 * impacto)],
+        "Chest": [(a.X, 16 * encolher - 14 * subir + 14 * impacto + tranco)],
+        "Head": [(a.X, -8 * encolher - 18 * subir - 4 * impacto)],
+        "UpperArm.R": [(a.Y, -15 * encolher + 125 * subir + 50 * impacto), (a.X, -40 * encolher - 25 * subir - 45 * impacto)],
+        "UpperArm.L": [(a.Y, 15 * encolher - 125 * subir - 50 * impacto), (a.X, -40 * encolher - 25 * subir - 45 * impacto)],
+        "Forearm.R": [(a.X, -70 * encolher - 10 * subir)], "Forearm.L": [(a.X, -70 * encolher - 10 * subir)],
+        "Hips_loc": (0, 0, -0.10 * encolher + 0.22 * subir - 0.07 * impacto),
+    }, a.manto(t * math.tau * 2, 5 + 4 * subir, 10 * encolher - 30 * subir + 20 * impacto))
+
+
+def atacar(t, a):
+    # Golpe básico do regente: gira o ombro direito para trás e ergue a batuta por cima da cabeça, inclinando para
+    # trás (0-0,44); em 0,5 chicoteia a batuta para baixo e à frente com o tronco, a mão esquerda abrindo para o lado;
+    # recolhe devagar.
+    armar = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    golpe = _curva(t, [(0.44, 0.0), (0.52, 1.0), (0.64, 1.0), (1.0, 0.0)])
+    return a.mescla({
+        "Spine": [(a.X, -5 * armar + 10 * golpe)],
+        "Chest": [(a.X, -10 * armar + 16 * golpe), (a.Z, 22 * armar - 18 * golpe)],
+        "Head": [(a.X, -6 * armar - 8 * golpe), (a.Z, -12 * armar + 10 * golpe)],
+        "UpperArm.R": [(a.X, -165 * armar - 70 * golpe), (a.Y, 38 * armar + 10 * golpe)],
+        "Forearm.R": [(a.X, -35 * armar - 10 * golpe)],
+        "UpperArm.L": [(a.X, -30 * armar + 20 * golpe), (a.Y, -35 * armar - 30 * golpe)],
+        "Forearm.L": [(a.X, -30 * armar)],
+        "Hips_loc": (0, 0.03 * armar - 0.06 * golpe, 0.04 * armar - 0.02 * golpe),
+    }, a.manto(t * math.tau, 5, -10 * armar + 20 * golpe))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): perde a força, curva a
+    # cabeça sobre o peito e tomba de lado com os braços caídos rentes ao corpo (o braço de cima, o da batuta, fica
+    # colado ao flanco e não aponta para o céu).
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return a.mescla({
+        "Hips": [(a.Y, 75 * k)], "Spine": [(a.X, 8 * k)], "Chest": [(a.X, 14 * k)], "Head": [(a.X, 24 * k)],
+        "UpperArm.R": [(a.X, -18 * k), (a.Y, -22 * k)], "UpperArm.L": [(a.X, -18 * k), (a.Y, 22 * k)],
+        "Forearm.R": [(a.X, -40 * k)], "Forearm.L": [(a.X, -40 * k)],
+        "Hips_loc": (0, 0, -a.P["cauda0"].z * 0.8 * k),
+    }, a.manto(0, 0, 40 * k))
+
+
+CLIPES = {"clipe_021": (36, clipe_021), "clipe_022": (24, clipe_022), "clipe_051": (30, clipe_051),
+    "clipe_052": (36, clipe_052)}
+# Substitui clipes do corpo "mistico" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

@@ -172,40 +172,142 @@ def pecas(cone, esfera, P, caixa, folha):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Refeitos em 2026-12-20 para o modelo novo do jogo (v2), em que a cauda pende em gancho sob a bacia (descanso novo de
+# Tail1..Tail9, assets/criaturas/cinzalar/v2/build/00b_esqueleto.py): as chaves da cauda são relativas a esse descanso,
+# então os clipes quase não dobram a cauda (só a onda do "parado" e o que a bacia leva) e ela não desce até o chão.
+# Conferido com o menor z da malha por quadro no GLB do jogo.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _somar(*poses):
+    """Junta poses: as rotações de cada osso em sequência e os deslocamentos do corpo somados."""
+    saida, loc = {}, [0.0, 0.0, 0.0]
+    for pose in poses:
+        for nome, valor in pose.items():
+            if nome == "Hips_loc":
+                loc = [x + y for x, y in zip(loc, valor)]
+            else:
+                saida.setdefault(nome, []).extend(valor)
+    saida["Hips_loc"] = tuple(loc)
+    return saida
+
+
+def _cauda_onda(a, t, amp=6.0, voltas=1):
+    """Só a onda lateral leve da cauda (sem dobrar o gancho), que fecha o ciclo em t = 1."""
+    return a.serpentear(t * math.tau * voltas, amp, 0, 0.4)
+
+
 def clipe_011(t, a):
-    # Mergulho em Brasa (salto): sobe com as asas no alto e enrola a cauda (0-0,5), cai de bico em espiral com as
-    # asas fechadas (0,5-0,89) e abre as asas no impacto (0,89-1).
-    alto = a.mescla(a.serpentear(0, 0, 0, 0.4, 7), a.bater(0, 0, 52), {
-        "Hips": [(a.X, -24)], "Neck": [(a.X, -14)], "Head": [(a.X, 26)], "Hips_loc": (0, 0, 0.24),
-    })
-    if t < 0.5:
-        k = a.suave(t / 0.45)
-        return a.mescla(a.pesar(alto, k), a.bater(t * math.tau * 4, 10 * k, 0))
-    if t < 0.89:
-        u = (t - 0.5) / 0.39
-        espiral = a.mescla(a.serpentear(0, 0, 0, 0.4, -3), a.bater(0, 0, 8, 16, 46), {
-            "Hips": [(a.Y, 360 * a.suave(u)), (a.X, 54)], "Neck": [(a.X, -18)], "Head": [(a.X, -22)],
-        })
-        return a.transicao(alto, espiral, a.suave(u / 0.2))
-    impacto = a.mescla(a.serpentear(0, 0, 0, 0.4, 4), a.bater(0, 0, 34, 0, -18), {
-        "Hips": [(a.X, -18)], "Neck": [(a.X, 10)], "Head": [(a.X, 10)], "Hips_loc": (0, 0, -0.10),
-    })
-    return a.pesar(impacto, 1 - a.suave((t - 0.92) / 0.08))
+    # Mergulho em Brasa (salto): se encolhe no ar com as quatro asas no alto e a cabeça recolhida (0-0,5); em 0,5 dá
+    # uma batida forte para baixo e sobe; vira de bico para baixo e cai girando como uma broca
+    # (0,62-0,86), as asas varridas e niveladas; abre as asas no impacto e volta a pairar.
+    prep = _curva(t, [(0.0, 0.0), (0.42, 1.0), (0.5, 1.0), (0.58, 0.0)])
+    bate = _curva(t, [(0.46, 0.0), (0.54, 1.0), (0.6, 1.0), (0.68, 0.0)])
+    cai = _curva(t, [(0.58, 0.0), (0.68, 1.0), (0.84, 1.0), (0.9, 0.0)])
+    abre = _curva(t, [(0.84, 0.0), (0.9, 1.0), (0.94, 1.0), (1.0, 0.0)])
+    gira = 360 * _curva(t, [(0.64, 0.0), (0.86, 1.0)])
+    vibra = math.sin(t * math.tau * 5) * 8 * prep
+    return _somar(
+        {"Hips": [(a.Z, gira * cai)]},
+        _cauda_onda(a, t, 6, 2),
+        a.bater(0, 0, 54 * prep + vibra - 34 * bate - 8 * cai + 30 * abre, 10 * prep + 24 * cai,
+            8 * prep + 46 * cai - 18 * abre),
+        {"UpperArm.L": [(a.X, -56 * cai)], "UpperArm.R": [(a.X, -56 * cai)]},
+        {"Hips": [(a.X, -18 * prep - 6 * bate + 64 * cai - 14 * abre)], "Chest": [(a.X, -6 * prep)],
+            "Neck": [(a.X, -18 * prep - 14 * cai + 8 * abre)], "Head": [(a.X, 28 * prep - 22 * cai + 6 * abre)],
+            "Hips_loc": (0, 0.04 * prep, -0.05 * prep + 0.10 * bate + 0.45 * cai - 0.06 * abre)},
+    )
 
 
 def clipe_012(t, a):
-    # Pena Cadente (projétil): ergue as asas e as sacode, soltando brasas (0-0,5), dá uma batida forte para a frente
-    # que lança a pena (0,5-0,68) e volta a pairar.
-    if t < 0.5:
-        k = a.suave(t / 0.35)
-        return a.mescla(a.serpentear(t * math.tau, 6, 2, 0.4, 3 * k), a.bater(t * math.tau * 8, 9 * k, 46 * k), {
-            "Hips": [(a.X, -14 * k)], "Neck": [(a.X, -12 * k)], "Head": [(a.X, 12 * k)],
-        })
-    u = a.suave((t - 0.5) / 0.18)
-    golpe = a.mescla(a.serpentear(0, 0, 0, 0.4, 3), a.bater(0, 0, 46 - 66 * u, 0, -40 * u), {
-        "Hips": [(a.X, -14 + 20 * u)], "Neck": [(a.X, -12 + 22 * u)], "Head": [(a.X, 12 - 20 * u)],
-    })
-    return a.pesar(golpe, 1 - a.suave((t - 0.68) / 0.32))
+    # Pena Cadente (projétil): empina e arma as asas para cima e para trás, sacudindo as penas soltas (0-0,5); em 0,5
+    # chicoteia as asas para a frente, na horizontal, lançando a pena, com o corpo indo junto; volta a pairar.
+    arma = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.48, 1.0), (0.56, 0.0)])
+    lanca = _curva(t, [(0.46, 0.0), (0.56, 1.0), (0.66, 1.0), (1.0, 0.0)])
+    sacode = math.sin(t * math.tau * 8) * 6 * arma
+    return _somar(
+        _cauda_onda(a, t, 6),
+        a.bater(0, 0, 52 * arma + sacode + 6 * lanca, 12 * arma, 34 * arma - 46 * lanca),
+        {"Hips": [(a.X, -14 * arma + 14 * lanca)], "Chest": [(a.X, -8 * arma + 10 * lanca)],
+            "Neck": [(a.X, -14 * arma + 18 * lanca)], "Head": [(a.X, 18 * arma - 22 * lanca)],
+            "Hips_loc": (0, 0.06 * arma - 0.14 * lanca, 0.05 * arma)},
+    )
 
 
-CLIPES = {"clipe_011": (36, clipe_011), "clipe_012": (24, clipe_012)}
+def clipe_041(t, a):
+    # Rajada de Cinzas (área): sobe batendo as asas cada vez mais forte e as ergue todas no alto, empinada, com a cabeça
+    # para trás (0-0,5); em 0,5 desce as quatro numa batida só, enorme, até embaixo do corpo, a cabeça olhando o chão, e
+    # a cinza em brasa se espalha em volta; segura tremendo e desce de volta.
+    sobe = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.5, 1.0), (0.6, 0.6), (1.0, 0.0)])
+    ergue = _curva(t, [(0.2, 0.0), (0.42, 1.0), (0.48, 1.0), (0.54, 0.0)])
+    bate = _curva(t, [(0.46, 0.0), (0.54, 1.0), (0.74, 1.0), (1.0, 0.0)])
+    voo = 24 * _curva(t, [(0.0, 0.3), (0.3, 1.0), (0.42, 0.0)])
+    tremor = 4 * math.sin(t * 80) * _curva(t, [(0.52, 0.0), (0.56, 1.0), (0.72, 1.0), (0.78, 0.0)])
+    return _somar(
+        _cauda_onda(a, t, 6),
+        a.bater(t * math.tau * 4, voo, 66 * ergue - 50 * bate + tremor, 4 * bate, 8 * ergue - 6 * bate),
+        {"Hips": [(a.X, -16 * ergue + 4 * bate)], "Chest": [(a.X, -6 * ergue + 6 * bate + tremor)],
+            "Neck": [(a.X, -16 * ergue + 10 * bate)], "Head": [(a.X, 20 * ergue + 16 * bate)],
+            "Hips_loc": (0, 0.04 * ergue, 0.30 * sobe)},
+    )
+
+
+def clipe_042(t, a):
+    # Cometa de Brasa (investida): recua enrolando o S, com as asas armadas para trás e a cabeça recolhida (0-0,5); em
+    # 0,5 dispara deitada como um cometa, asas abertas varridas para trás e niveladas (o braço desfaz a inclinação do
+    # corpo, senão as penas apontariam para cima) e a cauda atrás; no fim empina abrindo as asas para
+    # frear e volta a pairar.
+    arma = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.48, 1.0), (0.56, 0.0)])
+    voa = _curva(t, [(0.48, 0.0), (0.56, 1.0), (0.82, 1.0), (0.9, 0.0)])
+    freia = _curva(t, [(0.82, 0.0), (0.9, 1.0), (0.94, 1.0), (1.0, 0.0)])
+    return _somar(
+        _cauda_onda(a, t, 6, 2),
+        a.bater(0, 0, 40 * arma - 4 * voa + 28 * freia, 10 * arma + 14 * voa, 30 * arma + 34 * voa - 16 * freia),
+        {"UpperArm.L": [(a.X, -62 * voa)], "UpperArm.R": [(a.X, -62 * voa)]},
+        {"Hips": [(a.X, -18 * arma + 70 * voa - 16 * freia)], "Chest": [(a.X, -10 * arma)],
+            "Neck": [(a.X, -20 * arma - 18 * voa + 8 * freia)], "Head": [(a.X, 32 * arma - 40 * voa + 8 * freia)],
+            "Hips_loc": (0, 0.10 * arma - 0.10 * voa, 0.05 * voa - 0.04 * freia)},
+    )
+
+
+def atacar(t, a):
+    # Golpe básico (bote): recolhe o pescoço em S com as asas armadas no alto (0-0,45) e dá o bote para a frente e para
+    # baixo em 0,5, com uma batida das asas empurrando o corpo; volta devagar.
+    arma = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    bote = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.64, 1.0), (1.0, 0.0)])
+    return _somar(
+        _cauda_onda(a, t, 5),
+        a.bater(0, 0, 34 * arma - 14 * bote, 10 * arma, 18 * arma - 22 * bote),
+        {"Hips": [(a.X, -10 * arma + 16 * bote)], "Chest": [(a.X, -16 * arma + 18 * bote)],
+            "Neck": [(a.X, -30 * arma + 28 * bote)], "Head": [(a.X, 40 * arma - 34 * bote)],
+            "Hips_loc": (0, 0.08 * arma - 0.24 * bote, 0.04 * arma - 0.04 * bote)},
+    )
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): as asas amolecem, o
+    # corpo tomba para a frente, de barriga, e a cabeça deita no chão. Sem rolar de lado: assim as asas (as de cima e
+    # as de baixo) ficam deitadas para os lados, nenhuma apontando para cima.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return _somar(
+        a.serpentear(0, 0, 0, 0.4, -5 * k),
+        a.bater(0, 0, -12 * k, 30 * k, 26 * k),
+        {"UpperArm.L": [(a.X, -48 * k)], "UpperArm.R": [(a.X, -48 * k)],
+            "Hips": [(a.X, 58 * k), (a.Y, 10 * k)], "Neck": [(a.X, -6 * k)], "Head": [(a.X, 10 * k)],
+            "Hips_loc": (0, -0.10 * k, -0.26 * k)},
+    )
+
+
+CLIPES = {"clipe_011": (36, clipe_011), "clipe_012": (24, clipe_012), "clipe_041": (36, clipe_041),
+    "clipe_042": (30, clipe_042)}
+# Substitui clipes do corpo "serpente" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

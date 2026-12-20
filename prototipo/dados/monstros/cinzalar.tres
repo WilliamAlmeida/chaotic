@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/mergulho_em_brasa.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/pena_cadente.tres" id="pa_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
+[ext_resource type="Resource" path="res://dados/poderes/rajada_de_cinzas.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/cometa_de_brasa.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_e75a4")
@@ -32,3 +34,4 @@ poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtRe
 periodos_favoritos = Array[StringName]([&"amanhecer"])
 climas_favoritos = Array[StringName]([&"vento", &"calor"])
 temperamento = &"arisca"
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])

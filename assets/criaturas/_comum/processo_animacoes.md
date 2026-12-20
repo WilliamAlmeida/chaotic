@@ -44,6 +44,7 @@ bash assets/criaturas/_comum/reanimar.sh <id> atacar,derrota,clipe_AAA,clipe_BBB
   (inclusive UV2 do Fumarel) e esqueleto ficam iguais.
 - **A lista é obrigatória**: alguns modelos têm clipes corrigidos à mão que o `.py` não tem (Fumarel v3: atacar,
   correr e clipe_001). Trocar tudo apagaria essas correções.
+- A base de cada rodada é sempre o GLB do último commit (`clipes/base.glb`, criado na 1ª vez): cada passada pelo Blender divide alguns vértices, e partir da base evita acumular. Depois do commit, apague `clipes/base.glb` antes de mexer de novo. A pasta `clipes/` não vai para o git.
 - O relatório `assets/criaturas/<id>/clipes/comparacao.txt` compara com o GLB antigo: só os clipes da lista podem
   aparecer como ERRO; malha e bind têm de bater.
 - Cinzalar mudou o descanso da cauda (Tail1–Tail9): clipe novo de cauda precisa ser escrito para esse descanso.
@@ -53,6 +54,19 @@ bash assets/criaturas/_comum/reanimar.sh <id> atacar,derrota,clipe_AAA,clipe_BBB
 Depois, em `prototipo/`: `godot --headless --path . --import` e, se entrou clipe novo,
 `python ferramentas/criaturas/criar_cena_glb.py <id> --so-arvore` (a AnimationTree da cena precisa do nó do clipe;
 o teste `clipes_habilidade_test` cobra isso).
+
+## 3b. Armadilhas achadas na 1ª rodada (2026-12-20)
+
+- O `agachar` genérico do gerador não serve nos modelos novos: no Fumarel as patas **afundavam** (até 0,45 m) e no
+  Velamar, de pernas compridas, os pés **subiam** (até 0,20 m). Calibrar a descida no GLB do jogo (Fumarel: `_apoio`;
+  Velamar: termo extra em `_agachar_b`) e medir quadro a quadro a altura mínima da malha.
+- Braço erguido + giro em Y: abaixo da horizontal o braço abre para fora; acima, o mesmo giro o leva para dentro
+  (Miralume: mão entrando na auréola). Usar `Z` para cruzar e `abrir < 0` com o braço erguido.
+- Peças rígidas (casco, anel, concha, pérola) não acompanham: limite os ângulos (Prismolito: braço até 104°) e meça
+  a interseção com a malha deformada.
+- Clipe antigo podia citar ossos que o esqueleto não tem (Sirocal: Tail6–8); só os de `00_ossos.py` valem.
+- Checadores úteis (no scratch da sessão, copie para a criatura): altura mínima por grupo de ossos (Fumarel/Velamar
+  `checar.py`), vértices de braço dentro de um volume (Prismolito `checar_anel.py`), vistas extras (Aerisca `lado.gd`).
 
 ## 4. Cartas exclusivas (2 por criatura)
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Glissando Ígneo"
+custo = 4
+arquetipo = "investida"
+dano_base = 18.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+velocidade = 18.0
+tamanho = 0.9
+origem = &"pirocanto"
+exclusiva = true
+clipe = &"clipe_051"
+recarga_base = 7.0
+alcance = 11.0
+preparo = 0.6
+empurrao = 4.0
+teleguiado = 60.0
+raio_teleguiado = 10.0
+atordoamento = 0.3
+efeito_movimento = &"investir"
+uso_terreno = &"incendiar"

@@ -215,44 +215,141 @@ def pecas(cone, esfera, P, caixa, folha):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Modelo do jogo (v2, Blender): a concha de vieira (atrás da cabeça e dos ombros) e a pérola (à frente do peito) são
+# rígidas no Chest; o véu desce do sino até o meio das costas (em cima segue a Head, embaixo o Chest); os 9 tentáculos
+# seguem juntos a cadeia Hips/Tail1..Tail5. Por isso: os braços trabalham à frente e dos lados, nunca atrás (véu e
+# concha); o peito inclina pouco (a concha tomba sobre a cabeça); a pérola "vai" para onde o peito aponta.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _somar_loc(*locs):
+    return tuple(sum(l[i] for l in locs) for i in range(3))
+
+
+def _perola(a, k):
+    """Mãos em concha em volta da pérola, à frente do peito, sem tocá-la (por baixo e dos lados)."""
+    return a.pesar({
+        "UpperArm.L": [(a.X, -12), (a.Y, 14)], "UpperArm.R": [(a.X, -12), (a.Y, -14)],
+        "Forearm.L": [(a.X, -88)], "Forearm.R": [(a.X, -88)],
+        "Hand.L": [(a.X, -25)], "Hand.R": [(a.X, -25)],
+    }, k)
+
+
 def clipe_019(t, a):
-    # Concha Ecoante (área): fecha os véus e os braços na frente do corpo como uma concha, encolhido (0-0,5), e se
-    # abre de uma vez soltando a onda, braços e véus esticados para fora (0,5-0,62); volta a boiar.
-    concha = a.mescla({
-        "Spine": [(a.X, 16)], "Chest": [(a.X, 26)], "Head": [(a.X, 20)],
-        "UpperArm.L": [(a.X, -55), (a.Y, 26)], "UpperArm.R": [(a.X, -55), (a.Y, -26)],
-        "Forearm.L": [(a.X, -80)], "Forearm.R": [(a.X, -80)], "Hips_loc": (0, 0, -0.06),
-    }, a.manto(0, 0, -50))
-    aberto = a.mescla({
-        "Chest": [(a.X, -14)], "Head": [(a.X, -12)],
-        "UpperArm.L": [(a.X, -20), (a.Y, -110)], "UpperArm.R": [(a.X, -20), (a.Y, 110)],
-        "Forearm.L": [(a.X, -6)], "Forearm.R": [(a.X, -6)], "Hips_loc": (0, 0, 0.12),
-    }, a.manto(0, 12, 40))
-    if t < 0.5:
-        k = a.suave(t / 0.42)
-        return a.mescla(a.pesar(concha, k), {"Chest": [(a.Y, 3 * k * math.sin(t * math.tau * 6))]})
-    if t < 0.62:
-        return a.transicao(concha, aberto, a.suave((t - 0.5) / 0.12))
-    return a.mescla(a.pesar(aberto, 1 - a.suave((t - 0.66) / 0.34)), a.manto(t * math.tau * 2, 6))
+    # Concha Ecoante (área): sobe devagar se contraindo como uma água-viva, mãos em concha em volta da pérola e os
+    # tentáculos puxados para a frente, tremendo (0-0,5); em 0,5 dá um pulso para baixo: abre os braços para os lados,
+    # os tentáculos chicoteiam para trás e o corpo desce com o eco; volta a boiar.
+    junta = _curva(t, [(0.0, 0.0), (0.40, 1.0), (0.48, 1.0), (0.54, 0.0)])
+    abre = _curva(t, [(0.46, 0.0), (0.54, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    tremor = 2.5 * math.sin(t * 80) * _curva(t, [(0.15, 0.0), (0.40, 1.0), (0.48, 0.0)])
+    pose = a.mescla(_perola(a, junta), {
+        "Spine": [(a.X, -4 * junta + 6 * abre)], "Chest": [(a.X, -6 * junta + 10 * abre), (a.Y, tremor)],
+        "Head": [(a.X, 8 * junta - 8 * abre)],
+        "UpperArm.L": [(a.X, -25 * abre), (a.Y, -78 * abre)], "UpperArm.R": [(a.X, -25 * abre), (a.Y, 78 * abre)],
+        "Forearm.L": [(a.X, -12 * abre)], "Forearm.R": [(a.X, -12 * abre)],
+        "Hand.L": [(a.X, 15 * abre)], "Hand.R": [(a.X, 15 * abre)],
+        "Hips_loc": (0, 0, 0.10 * junta - 0.07 * abre),
+    }, a.manto(t * math.tau * 2, 3 + 6 * abre, -35 * junta + 55 * abre))
+    return pose
 
 
 def clipe_020(t, a):
-    # Pérola Guia (projétil): junta as mãos em concha diante do peito (0-0,5) e estende a mão direita para o alvo,
-    # soltando a pérola, enquanto a esquerda se abre (0,5-0,7).
-    if t < 0.5:
-        k = a.suave(t / 0.45)
-        return a.mescla({
-            "Chest": [(a.X, 10 * k)], "Head": [(a.X, 14 * k)],
-            "UpperArm.L": [(a.X, -40 * k), (a.Y, 18 * k)], "UpperArm.R": [(a.X, -40 * k), (a.Y, -18 * k)],
-            "Forearm.L": [(a.X, -80 * k)], "Forearm.R": [(a.X, -80 * k)],
-        }, a.manto(t * math.tau, 5))
-    u = a.suave((t - 0.5) / 0.2)
-    solta = a.mescla({
-        "Chest": [(a.X, 10 - 14 * u), (a.Z, 10 * u)], "Head": [(a.X, 14 - 18 * u)],
-        "UpperArm.L": [(a.X, -40 + 20 * u), (a.Y, 18 - 70 * u)], "UpperArm.R": [(a.X, -40 - 55 * u), (a.Y, -18 + 26 * u)],
-        "Forearm.L": [(a.X, -80 + 60 * u)], "Forearm.R": [(a.X, -80 + 80 * u)],
-    }, a.manto(t * math.tau, 5, -15 * u))
-    return a.pesar(solta, 1 - a.suave((t - 0.72) / 0.28))
+    # Pérola Guia (projétil): gira o peito para a direita com as mãos em concha em volta da pérola, armando (0-0,5);
+    # em 0,5 desgira e se inclina para a frente empurrando a pérola com o peito, o braço direito aponta o alvo e o
+    # esquerdo se abre; os tentáculos dão o coice para trás.
+    armar = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.46, 1.0), (0.54, 0.0)])
+    lancar = _curva(t, [(0.44, 0.0), (0.54, 1.0), (0.70, 1.0), (1.0, 0.0)])
+    return a.mescla(_perola(a, armar), {
+        "Spine": [(a.Z, 14 * armar - 10 * lancar), (a.X, 6 * lancar)],
+        "Chest": [(a.Z, 18 * armar - 14 * lancar), (a.X, -5 * armar + 10 * lancar)],
+        "Head": [(a.Z, -14 * armar + 10 * lancar)],
+        "UpperArm.R": [(a.X, -80 * lancar), (a.Y, 12 * lancar)], "Forearm.R": [(a.X, -6 * lancar)],
+        "UpperArm.L": [(a.X, -10 * lancar), (a.Y, -52 * lancar)], "Forearm.L": [(a.X, 2 * lancar)],
+        "Hips_loc": (0, 0.05 * armar - 0.08 * lancar, 0.04 * armar),
+    }, a.manto(t * math.tau * 2, 3, -20 * armar + 45 * lancar))
 
 
-CLIPES = {"clipe_019": (30, clipe_019), "clipe_020": (24, clipe_020)}
+def clipe_049(t, a):
+    # Jato de Medusa (investida): se contrai como o sino de uma água-viva, inclinado para trás, os tentáculos puxados
+    # para a frente e as mãos guardando a pérola (0-0,5); em 0,5 solta o jato e dispara deitado, de sino à frente,
+    # com os braços esticados para a frente dos dois lados da pérola e os tentáculos esticados atrás, pulsando
+    # (0,5-0,82); freia empinando, os tentáculos chicoteiam para a frente, e volta a boiar.
+    contrai = _curva(t, [(0.0, 0.0), (0.42, 1.0), (0.48, 1.0), (0.54, 0.0)])
+    jato = _curva(t, [(0.46, 0.0), (0.54, 1.0), (0.80, 1.0), (0.90, 0.0)])
+    freia = _curva(t, [(0.78, 0.0), (0.88, 1.0), (1.0, 0.0)])
+    pulso = math.sin((t - 0.5) * math.tau * 4) if 0.5 < t < 0.82 else 0.0
+    tremor = 2.0 * math.sin(t * 90) * _curva(t, [(0.2, 0.0), (0.42, 1.0), (0.5, 0.0)])
+    return a.mescla(_perola(a, contrai), {
+        "Hips": [(a.X, -14 * contrai + 58 * jato - 18 * freia)],
+        "Spine": [(a.X, 6 * jato)], "Chest": [(a.X, -6 * contrai + 4 * jato + tremor)],
+        "Head": [(a.X, 10 * contrai - 34 * jato + 10 * freia)],
+        "UpperArm.L": [(a.X, -125 * jato - 30 * freia), (a.Y, 10 * jato - 30 * freia)],
+        "UpperArm.R": [(a.X, -125 * jato - 30 * freia), (a.Y, -10 * jato + 30 * freia)],
+        "Forearm.L": [(a.X, -8 * jato)], "Forearm.R": [(a.X, -8 * jato)],
+        "Hips_loc": (0, 0.06 * contrai - 0.10 * jato, 0.08 * contrai + 0.05 * jato),
+    }, a.manto(t * math.tau * 3, 2 + 5 * abs(pulso) * jato, -40 * contrai + 20 * jato - 70 * freia))
+
+
+def clipe_050(t, a):
+    # Medusa Cadente (salto): afunda encolhida com as mãos na pérola e os tentáculos recolhidos (0-0,5); em 0,5 sobe
+    # num pulso, os braços se erguendo à frente e os tentáculos esticados embaixo (0,5-0,74); cai sobre o alvo
+    # batendo os braços à frente e para baixo, e os tentáculos chicoteiam para a frente como uma rede (0,74-0,84),
+    # com o tranco do impacto passando pelo corpo; se recompõe.
+    encolhe = _curva(t, [(0.0, 0.0), (0.42, 1.0), (0.48, 1.0), (0.56, 0.0)])
+    sobe = _curva(t, [(0.48, 0.0), (0.62, 1.0), (0.72, 1.0), (0.80, 0.0)])
+    bate = _curva(t, [(0.72, 0.0), (0.80, 1.0), (0.88, 1.0), (1.0, 0.0)])
+    onda = 5.0 * math.sin((t - 0.8) * 60) * (1 - (t - 0.8) / 0.2) if t > 0.8 else 0.0
+    return a.mescla(_perola(a, encolhe), {
+        "Spine": [(a.X, 6 * encolhe - 6 * sobe + 12 * bate)],
+        "Chest": [(a.X, 8 * encolhe - 8 * sobe + 12 * bate + onda)],
+        "Head": [(a.X, 10 * encolhe - 10 * sobe - 6 * bate)],
+        "UpperArm.L": [(a.X, -140 * sobe - 70 * bate), (a.Y, -10 * sobe - 30 * bate)],
+        "UpperArm.R": [(a.X, -140 * sobe - 70 * bate), (a.Y, 10 * sobe + 30 * bate)],
+        "Forearm.L": [(a.X, -15 * sobe - 10 * bate)], "Forearm.R": [(a.X, -15 * sobe - 10 * bate)],
+        "Hips_loc": (0, 0, -0.10 * encolhe + 0.30 * sobe - 0.06 * bate),
+    }, a.manto(t * math.tau * 2, 2 + 4 * sobe, -25 * encolhe + 10 * sobe - 75 * bate))
+
+
+def atacar(t, a):
+    # Golpe básico: ferroada de tentáculos. Joga os tentáculos para trás, sobe e inclina o corpo para a frente com o
+    # braço direito recolhido diante do peito (0-0,42); em 0,5 empina para trás e chicoteia os tentáculos para a
+    # frente, no alvo, com o braço direito varrendo junto; volta a boiar.
+    armar = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    acoite = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.64, 1.0), (1.0, 0.0)])
+    return a.mescla({
+        "Hips": [(a.X, 14 * armar - 22 * acoite)],
+        "Chest": [(a.X, -4 * armar + 12 * acoite), (a.Z, 10 * armar - 12 * acoite)],
+        "Head": [(a.X, -6 * armar + 10 * acoite)],
+        "UpperArm.R": [(a.X, -45 * armar - 50 * acoite), (a.Y, -25 * armar + 20 * acoite)],
+        "Forearm.R": [(a.X, -70 * armar + 50 * acoite)],
+        "UpperArm.L": [(a.X, -15 * armar - 20 * acoite), (a.Y, -20 * acoite)], "Forearm.L": [(a.X, -25 * armar)],
+        "Hips_loc": (0, 0.04 * armar - 0.06 * acoite, 0.06 * armar + 0.03 * acoite),
+    }, a.manto(t * math.tau, 2, 45 * armar - 95 * acoite))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): o sino murcha, o corpo
+    # perde o ar e tomba de costas, deitado sobre a própria concha (ela fica entre o corpo e o chão). Braços largados
+    # dos lados, tentáculos estendidos no chão; nada apontando para cima.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return a.mescla({
+        "Hips": [(a.X, -80 * k)], "Spine": [(a.X, 6 * k)], "Chest": [(a.X, 6 * k)], "Head": [(a.X, 12 * k), (a.Z, 20 * k)],
+        "UpperArm.L": [(a.Y, -30 * k), (a.X, 8 * k)], "UpperArm.R": [(a.Y, 30 * k), (a.X, 8 * k)],
+        "Forearm.L": [(a.X, -15 * k)], "Forearm.R": [(a.X, -15 * k)],
+        "Hips_loc": (0, 0.0, -0.71 * k),
+    }, a.manto(0, 0, -6 * k, 10 * k))
+
+
+CLIPES = {"clipe_019": (30, clipe_019), "clipe_020": (24, clipe_020), "clipe_049": (30, clipe_049),
+    "clipe_050": (36, clipe_050)}
+# Substitui clipes do corpo "mistico" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

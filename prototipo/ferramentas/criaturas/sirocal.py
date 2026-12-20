@@ -192,46 +192,166 @@ def pecas(cone, esfera, P, caixa, folha):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Cuidados do modelo v2: as penas são rígidas, cada uma presa a um osso. A crista vai na cabeça (não jogar a cabeça
+# para trás sobre o pescoço), as asinhas nos antebraços (braço para trás entra no flanco) e o leque na ponta da cauda
+# (cauda baixa demais raspa o chão).
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _inclinar(a, graus):
+    """Inclina o corpo inteiro na bacia (positivo: cabeça desce e cauda sobe) sem levar as pernas junto."""
+    return {"Hips": [(a.X, graus)], "Thigh.L": [(a.X, -graus)], "Thigh.R": [(a.X, -graus)]}
+
+
+def _dobrar(a, k, lados=("L", "R")):
+    """Dobra as pernas de corredor (k = 1 desce a bacia uns 0,16) sem os pés afundarem. Devolve só as rotações."""
+    saida = {}
+    for lado in lados:
+        saida[f"Thigh.{lado}"] = [(a.X, -20 * k)]
+        saida[f"Shin.{lado}"] = [(a.X, 30 * k)]
+        saida[f"Foot.{lado}"] = [(a.X, -20 * k)]
+    return saida
+
+
+def _cauda_lado(a, graus):
+    """Curva a cauda inteira para um lado (graus por osso, eixo Z)."""
+    return {f"Tail{i}": [(a.Z, graus)] for i in range(1, 6)}
+
+
 def clipe_025(t, a):
-    # Dardo de Siroco (projétil): torce o pescoço e o peito para a esquerda e abre os braços (0-0,5), chicoteia a
-    # cabeça para a frente com a cauda indo para o outro lado (0,5-0,66) e volta.
-    if t < 0.5:
-        k = a.suave(t / 0.45)
-        return a.mescla(a.bracos_raptor(0.7 * k), {
-            "Hips": [(a.X, -8 * k)], "Chest": [(a.Z, 20 * k)], "Neck": [(a.Z, 26 * k), (a.X, -14 * k)],
-            "Head": [(a.Z, 10 * k)],
-        }, a.cauda(0, 0, 6 * k), {f"Tail{i}": [(a.Z, -5 * k)] for i in range(1, 9)})
-    u = a.suave((t - 0.5) / 0.16)
-    golpe = a.mescla(a.bracos_raptor(0.7 - 0.7 * u, 0.5 * u), {
-        "Hips": [(a.X, -8 + 16 * u)], "Chest": [(a.Z, 20 - 34 * u)], "Neck": [(a.Z, 26 - 40 * u), (a.X, -14 + 20 * u)],
-        "Head": [(a.Z, 10 - 16 * u), (a.X, -10 * u)], "Hips_loc": (0, -0.08 * u, 0),
-    }, {f"Tail{i}": [(a.Z, -5 + 11 * u)] for i in range(1, 9)})
-    return a.pesar(golpe, 1 - a.suave((t - 0.66) / 0.34))
+    # Dardo de Siroco (projétil): empina e torce o peito, abre as asinhas para trás e enche o peito de vento, com a
+    # cauda erguida (0-0,5); em 0,5 dá o bote de cabeça para a frente e abana as asinhas à frente, soltando o dardo,
+    # com um tranco para trás; volta.
+    armar = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.46, 1.0), (0.54, 0.0)])
+    solta = _curva(t, [(0.44, 0.0), (0.53, 1.0), (0.68, 1.0), (1.0, 0.0)])
+    tremor = 2.0 * math.sin(t * 120) * armar if 0.30 < t < 0.48 else 0.0
+    return a.mescla(_inclinar(a, -12 * armar + 10 * solta), _dobrar(a, 0.35 * armar + 0.45 * solta),
+        a.bracos_raptor(0.9 * armar + 0.2 * solta, -0.2 * armar + 1.0 * solta), {
+            "Chest": [(a.Z, 14 * armar - 6 * solta), (a.X, -6 * armar + 6 * solta + tremor)],
+            "Neck": [(a.X, -16 * armar + 20 * solta), (a.Z, 8 * armar)],
+            "Head": [(a.X, 8 * armar - 14 * solta)],
+            "Hips_loc": (0, 0.05 * armar + 0.06 * solta, -0.05 * armar - 0.07 * solta),
+        }, a.cauda(0, 0, 14 * armar - 4 * solta), _cauda_lado(a, -5 * armar + 6 * solta))
 
 
 def clipe_026(t, a):
-    # Passo de Vendaval (investida): agacha como um velocista com a cabeça baixa (0-0,5), dispara em passadas
-    # enormes com o corpo quase deitado (0,5-0,82) e salta chutando com a garra do pé direito (0,82-1).
-    largada = a.mescla({
-        "Hips": [(a.X, 14)], "Neck": [(a.X, 8)], "Head": [(a.X, -18)],
-        "Thigh.L": [(a.X, -34)], "Shin.L": [(a.X, 46)], "Foot.L": [(a.X, -24)],
-        "Thigh.R": [(a.X, 10)], "Shin.R": [(a.X, 30)], "Foot.R": [(a.X, -20)], "Hips_loc": (0, 0, -0.16),
-    }, a.bracos_raptor(0.0, -0.6), a.cauda(0, 0, 6))
+    # Passo de Vendaval (investida): agacha como um velocista, cabeça baixa e cauda reta, e raspa o chão duas vezes
+    # com o pé direito (0-0,5); em 0,5 dispara em passadas enormes com o corpo deitado (0,5-0,8) e termina num chute
+    # voador com a garra em foice do pé direito erguida (0,8-0,9), voltando à pose de descanso.
+    k = a.suave(t / 0.30)
+    raspa = math.sin(min(max((t - 0.18) / 0.28, 0.0), 1.0) * 2 * math.tau) * (1 if 0.18 < t < 0.46 else 0)
+    largada = a.mescla(_dobrar(a, 1.3 * k, ("L",)), _dobrar(a, 0.6 * k, ("R",)), {
+        "Hips": [(a.X, 14 * k)], "Neck": [(a.X, 10 * k)], "Head": [(a.X, -20 * k)],
+        "Thigh.L": [(a.X, -10 * k)], "Thigh.R": [(a.X, 12 * k + 10 * raspa)], "Shin.R": [(a.X, 14 * max(0.0, raspa))],
+        "Toe.R": [(a.X, 20 * max(0.0, raspa))], "Hips_loc": (0, 0.04 * k, -0.18 * k),
+    }, a.bracos_raptor(0.3 * k, -0.4 * k), a.cauda(0, 0, 8 * k))
     if t < 0.5:
-        return a.pesar(largada, a.suave(t / 0.42))
-    f = (t - 0.5) / 0.32 * 2 * math.tau
-    corrida = a.mescla(a.perna_raptor("R", f, 2.4), a.perna_raptor("L", f + math.pi, 2.4), a.bracos_raptor(0.0, -0.8), {
+        return largada
+    f = (t - 0.5) / 0.30 * 2 * math.tau
+    corrida = a.mescla(a.perna_raptor("R", f, 2.4), a.perna_raptor("L", f + math.pi, 2.4), a.bracos_raptor(0.2, -0.5), {
         "Hips": [(a.X, 16)], "Neck": [(a.X, 8)], "Head": [(a.X, -18)], "Hips_loc": (0, 0, -0.12),
     }, a.cauda(f, 3, 10))
-    if t < 0.82:
+    if t < 0.8:
         return a.transicao(largada, corrida, a.suave((t - 0.5) / 0.06))
-    u = (t - 0.82) / 0.18
-    chute = a.mescla(a.bracos_raptor(0.6, 0.4), {
-        "Hips": [(a.X, -18)], "Neck": [(a.X, 12)], "Head": [(a.X, 6)],
-        "Thigh.R": [(a.X, -75)], "Shin.R": [(a.X, -20)], "Toe.R": [(a.X, -50)],
-        "Thigh.L": [(a.X, 10)], "Shin.L": [(a.X, 40)], "Hips_loc": (0, 0, 0.08),
-    }, a.cauda(0, 0, -12))
-    return a.pesar(a.transicao(corrida, chute, a.suave(u / 0.3)), 1 - a.suave((u - 0.55) / 0.45))
+    u = (t - 0.8) / 0.2
+    chute = a.mescla(a.bracos_raptor(0.8, 0.3), {
+        "Hips": [(a.X, -16)], "Neck": [(a.X, 10)], "Head": [(a.X, 6)],
+        "Thigh.R": [(a.X, -70)], "Shin.R": [(a.X, -15)], "Foot.R": [(a.X, -10)], "Toe.R": [(a.X, -45)],
+        "Thigh.L": [(a.X, 14)], "Shin.L": [(a.X, 40)], "Foot.L": [(a.X, -10)], "Hips_loc": (0, -0.06, 0.06),
+    }, a.cauda(0, 0, 4))
+    return a.pesar(a.transicao(corrida, chute, a.suave(u / 0.3)), 1 - a.suave((u - 0.5) / 0.5))
 
 
-CLIPES = {"clipe_025": (24, clipe_025), "clipe_026": (30, clipe_026)}
+def clipe_055(t, a):
+    # Ciclone de Cauda (área): agacha, torce o corpo para trás e enrola a cauda do outro lado como uma mola, as
+    # asinhas fechadas (0-0,5); em 0,5 solta o giro: uma volta inteira num saltinho, a cauda esticada varrendo o chão
+    # em volta com o leque aberto e as asinhas abertas; pousa e assenta.
+    coil = _curva(t, [(0.0, 0.0), (0.40, 1.0), (0.50, 1.0)])
+    if t < 0.5:
+        return a.mescla(_dobrar(a, 1.0 * coil), a.bracos_raptor(0.0, 0.4 * coil), {
+            "Hips": [(a.Z, -40 * coil)], "Chest": [(a.Z, -14 * coil)], "Neck": [(a.Z, 18 * coil), (a.X, 8 * coil)],
+            "Head": [(a.Z, 12 * coil), (a.X, -8 * coil)], "Hips_loc": (0, 0, -0.16 * coil),
+        }, _cauda_lado(a, 9 * coil), a.cauda(0, 0, 8 * coil))
+    g = a.suave((t - 0.5) / 0.32)
+    voo = math.sin(min((t - 0.5) / 0.32, 1.0) * math.pi)
+    assenta = _curva(t, [(0.80, 0.0), (0.86, 1.0), (1.0, 0.0)])
+    chicote = _curva(t, [(0.50, 9.0), (0.56, -8.0), (0.80, -6.0), (0.92, 0.0)])
+    abre = _curva(t, [(0.50, 0.0), (0.56, 1.0), (0.82, 1.0), (0.96, 0.0)])
+    return a.mescla(_dobrar(a, 1.0 * (1 - a.suave((t - 0.5) / 0.08)) + 0.8 * assenta),
+        a.bracos_raptor(0.9 * abre, 0.0), {
+            "Hips": [(a.Z, -40 + 400 * g), (a.Y, 6 * voo)],
+            "Chest": [(a.Z, -14 * (1 - a.suave((t - 0.5) / 0.1)))],
+            "Neck": [(a.Z, 18 * (1 - a.suave((t - 0.5) / 0.1))), (a.X, 6 * abre)],
+            "Head": [(a.X, -6 * abre)],
+            "Shin.L": [(a.X, 24 * voo)], "Shin.R": [(a.X, 24 * voo)], "Toe.L": [(a.X, 16 * voo)], "Toe.R": [(a.X, 16 * voo)],
+            "Hips_loc": (0, 0, -0.16 * (1 - a.suave((t - 0.5) / 0.08)) + 0.10 * voo - 0.12 * assenta),
+        }, _cauda_lado(a, chicote), a.cauda(0, 0, 6 * abre))
+
+
+def clipe_056(t, a):
+    # Bote de Foice (salto): abaixa rente ao chão, a cauda erguida e dura de contrapeso, as asinhas abertas, e
+    # rebola a bacia como um gato antes do bote (0-0,5); em 0,5 estica as pernas e salta; no ar traz os dois pés à
+    # frente com as garras em foice erguidas (0,6-0,8); cai cravando as garras com uma bicada e se levanta.
+    if t < 0.5:
+        k = a.suave(t / 0.36)
+        rebola = 5 * math.sin(t * 40) * a.suave((t - 0.2) / 0.15)
+        return a.mescla(_dobrar(a, 1.6 * k), a.bracos_raptor(0.6 * k, 0.2 * k), _inclinar(a, 10 * k), {
+            "Hips": [(a.Z, rebola)], "Neck": [(a.X, 6 * k)], "Head": [(a.X, -16 * k)],
+            "Hips_loc": (0, 0.04 * k, -0.24 * k),
+        }, a.cauda(0, 0, 10 * k), _cauda_lado(a, -0.6 * rebola))
+    estica = _curva(t, [(0.50, 0.0), (0.56, 1.0), (0.62, 0.0)])
+    ar = _curva(t, [(0.54, 0.0), (0.64, 1.0), (0.80, 1.0), (0.85, 0.0)])
+    crava = _curva(t, [(0.80, 0.0), (0.86, 1.0), (0.92, 1.0), (1.0, 0.0)])
+    agacha = 1.6 * (1 - a.suave((t - 0.5) / 0.06))
+    return a.mescla(_dobrar(a, agacha - 0.4 * estica + 1.1 * crava), _inclinar(a, 10 * (1 - estica) * (1 - ar) - 14 * ar + 14 * crava),
+        a.bracos_raptor(0.6 + 0.3 * ar - 0.6 * crava, 0.2 + 0.6 * ar + 0.4 * crava), {
+            "Thigh.L": [(a.X, -55 * ar)], "Thigh.R": [(a.X, -55 * ar)], "Shin.L": [(a.X, -10 * ar)],
+            "Shin.R": [(a.X, -10 * ar)], "Foot.L": [(a.X, -10 * ar)], "Foot.R": [(a.X, -10 * ar)],
+            "Toe.L": [(a.X, -40 * ar)], "Toe.R": [(a.X, -40 * ar)],
+            "Neck": [(a.X, -6 * estica + 8 * ar + 22 * crava)], "Head": [(a.X, -10 * ar - 8 * crava)],
+            "Hips_loc": (0, -0.06 * ar, -0.24 * agacha / 1.6 + 0.06 * estica + 0.12 * ar - 0.16 * crava),
+        }, a.cauda(0, 0, 10 * (1 - ar) + 8 * ar + 10 * crava))
+
+
+def atacar(t, a):
+    # Golpe básico, o chute em foice: apoia no pé esquerdo, recolhe o direito com a garra encolhida, abre as
+    # asinhas e joga o corpo para trás (0-0,44); em 0,5 rasga para a frente e para baixo com a garra em foice,
+    # inclinado sobre o alvo com a boca aberta para a frente, e recolhe.
+    armar = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    golpe = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.66, 1.0), (1.0, 0.0)])
+    return a.mescla(_inclinar(a, -10 * armar + 14 * golpe), _dobrar(a, 0.5 * armar + 0.6 * golpe, ("L",)),
+        a.bracos_raptor(0.8 * armar + 0.3 * golpe, -0.2 * armar + 0.7 * golpe), {
+            "Thigh.R": [(a.X, -58 * armar - 62 * golpe)], "Shin.R": [(a.X, 78 * armar - 10 * golpe)],
+            "Foot.R": [(a.X, -20 * armar - 10 * golpe)], "Toe.R": [(a.X, 25 * armar - 45 * golpe)],
+            "Neck": [(a.X, -14 * armar + 14 * golpe)], "Head": [(a.X, 10 * armar - 16 * golpe)],
+            "Hips_loc": (0, 0.05 * armar - 0.14 * golpe, -0.08 * armar - 0.10 * golpe),
+        }, a.cauda(0, 0, 12 * armar - 6 * golpe), _cauda_lado(a, 4 * armar - 4 * golpe))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): desaba de barriga,
+    # com as pernas dobradas por baixo do corpo, o pescoço deitado de lado no chão, as asinhas recolhidas e a cauda
+    # pousada no chão. Sem tombar de lado: assim o leque da cauda e as penas não ficam de pé, apontando para cima.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return a.mescla({
+        "Hips": [(a.X, 4 * k), (a.Y, 10 * k)],
+        "Thigh.L": [(a.X, -50 * k)], "Thigh.R": [(a.X, -50 * k)], "Shin.L": [(a.X, 110 * k)], "Shin.R": [(a.X, 110 * k)],
+        "Foot.L": [(a.X, -60 * k)], "Foot.R": [(a.X, -60 * k)], "Toe.L": [(a.X, 10 * k)], "Toe.R": [(a.X, 10 * k)],
+        "Chest": [(a.X, 6 * k)], "Neck": [(a.X, 26 * k), (a.Z, 30 * k)], "Head": [(a.X, -22 * k), (a.Y, 34 * k)],
+        "Hips_loc": (0, 0, -0.62 * k),
+    }, a.bracos_raptor(0.25 * k, 0.0), a.cauda(0, 0, -16 * k), _cauda_lado(a, 6 * k))
+
+
+CLIPES = {"clipe_025": (24, clipe_025), "clipe_026": (30, clipe_026), "clipe_055": (30, clipe_055),
+    "clipe_056": (36, clipe_056)}
+# Substitui clipes do corpo "raptor" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

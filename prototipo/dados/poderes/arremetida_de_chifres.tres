@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Arremetida de Chifres"
+custo = 3
+arquetipo = "investida"
+dano_base = 16.0
+bonus_elemento = Dictionary[String, int]({
+"pedra": 5
+})
+velocidade = 15.0
+tamanho = 1.0
+origem = &"craguil"
+exclusiva = true
+clipe = &"clipe_043"
+recarga_base = 7.0
+teleguiado = 70.0
+raio_teleguiado = 9.0
+alcance = 11.0
+empurrao = 6.0
+efeito_movimento = &"investir"
+uso_terreno = &"quebrar"

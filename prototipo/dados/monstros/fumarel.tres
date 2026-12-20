@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/garra_cinzenta.tres" id="4_gc"]
 [ext_resource type="Resource" path="res://dados/poderes/bote_na_fumaca.tres" id="5_bf"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="6_pd"]
+[ext_resource type="Resource" path="res://dados/poderes/sopro_de_fuligem.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/patada_de_cinzas.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_sxkti")
@@ -29,6 +31,7 @@ passiva = "instinto_felino"
 passiva_nome = "Instinto de Caça"
 passiva_descricao = "Após esquivar, o próximo golpe básico ou investida causa +8 de dano."
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_gc"), ExtResource("5_bf")])
+cartas_exclusivas = Array[ExtResource("6_pd")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"noite"])
 climas_favoritos = Array[StringName]([&"limpo", &"nevoa"])
 temperamento = &"territorial"

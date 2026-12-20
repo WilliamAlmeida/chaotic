@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/condicao_dados.gd" id="1_cd"]
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[sub_resource type="Resource" id="Resource_cond"]
+script = ExtResource("1_cd")
+tipo = "teste"
+atributo = "forca"
+valor = 80
+efeito = "atordoar"
+efeito_valor = 0.8
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Açoite de Tridente"
+custo = 4
+arquetipo = "area"
+dano_base = 18.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+tamanho = 2.4
+condicao = SubResource("Resource_cond")
+origem = &"cindravil"
+exclusiva = true
+clipe = &"clipe_039"
+recarga_base = 9.0
+preparo = 0.7
+empurrao = 3.0
+uso_terreno = &"incendiar"

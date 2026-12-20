@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/recursos/monstro_dados.gd" id="3_kb5ol"]
 [ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/chuva_de_seixos.tres" id="pa_2"]
+[ext_resource type="Resource" path="res://dados/poderes/pena_de_vendaval.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/queda_de_rapina.tres" id="pe_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
 
 [resource]
@@ -29,6 +31,7 @@ passiva = "vantagem_altura"
 passiva_nome = "Vantagem de Altura"
 passiva_descricao = "Voa. No alto (Espaço), seus projéteis causam +20% de dano."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"amanhecer"])
 climas_favoritos = Array[StringName]([&"vento", &"limpo"])
 temperamento = &"arisca"

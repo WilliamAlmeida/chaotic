@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PoderDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="2_pd"]
+
+[resource]
+script = ExtResource("2_pd")
+nome = "Rajada de Cinzas"
+custo = 2
+arquetipo = "area"
+dano_base = 7.0
+bonus_elemento = Dictionary[String, int]({
+"brasa": 5
+})
+tamanho = 1.8
+origem = &"cinzalar"
+exclusiva = true
+clipe = &"clipe_041"

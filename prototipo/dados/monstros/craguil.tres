@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/lasca_veloz.tres" id="4_lv"]
 [ext_resource type="Resource" path="res://dados/poderes/abalo_de_placas.tres" id="5_ap"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="6_pd"]
+[ext_resource type="Resource" path="res://dados/poderes/arremetida_de_chifres.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/clava_sismica.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_n3or6")
@@ -29,6 +31,7 @@ passiva = "impulso_de_lasca"
 passiva_nome = "Impulso de Lasca"
 passiva_descricao = "Após acertar uma investida, ganha velocidade de movimento por dois segundos."
 poderes_assinatura = Array[ExtResource("6_pd")]([ExtResource("4_lv"), ExtResource("5_ap")])
+cartas_exclusivas = Array[ExtResource("6_pd")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"dia"])
 climas_favoritos = Array[StringName]([&"limpo"])
 temperamento = &"curiosa"

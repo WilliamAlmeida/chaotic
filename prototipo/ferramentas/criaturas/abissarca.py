@@ -254,46 +254,153 @@ def pecas(cone, esfera, P, caixa=None):
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Revistos em 2026-12-20 para o modelo v2 (casco rígido no Spine): o tronco dobra pouco (Chest e Spine mexem o corpo
+# por baixo do casco) e quem inclina o bicho inteiro é o Hips; as patas abrem para os lados por baixo da aba, nunca
+# para cima, e a cabeça "entra no casco" abaixando o pescoço com o focinho nivelado.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _patas_abertas(a, k, frente=1.0, tras=1.0):
+    """Abre as quatro patas para os lados (k de 0 a 1), por baixo da aba do casco, com as mãos e pés de volta ao chão."""
+    return {
+        "UpperArm.L": [(a.Y, -38 * k * frente)], "UpperArm.R": [(a.Y, 38 * k * frente)],
+        "Forearm.L": [(a.Y, 18 * k * frente)], "Forearm.R": [(a.Y, -18 * k * frente)],
+        "Thigh.L": [(a.Y, -30 * k * tras)], "Thigh.R": [(a.Y, 30 * k * tras)],
+        "Shin.L": [(a.Y, 14 * k * tras)], "Shin.R": [(a.Y, -14 * k * tras)],
+    }
+
+
+def _recolher_cabeca(a, k):
+    """Cabeça para dentro do casco: o pescoço desce e o focinho fica nivelado, olhando para a frente."""
+    return {"Neck": [(a.X, 26 * k)], "Head": [(a.X, -20 * k)]}
+
+
 def clipe_007(t, a):
-    # Âncora Viva (salto): crava as quatro patas abertas e encolhe a cabeça (0-0,5), salta pesado com as patas
-    # recolhidas como uma tartaruga (0,5-0,89) e cai de barriga, esmagando o chão (0,89-1).
-    plantado = a.mescla(a.agachar(0.9), {
-        "Neck": [(a.X, 18)], "Head": [(a.X, -12)], "UpperArm.L": [(a.Y, -12)], "UpperArm.R": [(a.Y, 12)],
-        "Thigh.L": [(a.Y, -8)], "Thigh.R": [(a.Y, 8)], "Hips_loc": (0, 0, -0.16),
-    }, a.cauda(0, 0, -10))
-    if t < 0.5:
-        return a.pesar(plantado, a.suave(t / 0.4))
-    if t < 0.89:
-        u = (t - 0.5) / 0.39
-        ar = a.mescla(a.agachar(1.15), {
-            "Hips": [(a.X, -16 + 30 * a.suave(u))], "Neck": [(a.X, 22)], "Head": [(a.X, -14)],
-        }, a.cauda(0, 0, -16))
-        return a.transicao(plantado, ar, a.suave(u / 0.2))
-    impacto = a.mescla(a.agachar(1.0), {"Neck": [(a.X, 26)], "Head": [(a.X, -4)], "Hips_loc": (0, 0, -0.24)},
-        a.cauda(0, 0, -6))
-    u = (t - 0.89) / 0.11
-    if u < 0.35:
-        ar = a.mescla(a.agachar(1.15), {"Hips": [(a.X, 14)], "Neck": [(a.X, 22)], "Head": [(a.X, -14)]})
-        return a.transicao(ar, impacto, a.suave(u / 0.35))
-    return a.pesar(impacto, 1 - a.suave((u - 0.35) / 0.65))
+    # Âncora Viva (salto): afunda o corpo nas quatro patas e recolhe a cabeça, a frente um pouco erguida (0-0,5);
+    # sobe com as patas encolhidas sob o casco e o nariz descendo (0,5-0,84) e cai de barriga como uma âncora, patas
+    # abertas e o tranco passando pelo corpo (0,84-0,92); levanta devagar.
+    agacha = _curva(t, [(0.0, 0.0), (0.42, 1.0), (0.5, 1.0), (0.56, 0.0)])
+    ar = _curva(t, [(0.5, 0.0), (0.58, 1.0), (0.82, 1.0), (0.88, 0.0)])
+    impacto = _curva(t, [(0.82, 0.0), (0.88, 1.0), (0.93, 1.0), (1.0, 0.0)])
+    nariz = _curva(t, [(0.0, 0.0), (0.42, -10.0), (0.5, -12.0), (0.6, -22.0), (0.82, 20.0), (0.9, 0.0)])
+    tranco = math.sin((t - 0.88) / 0.12 * math.pi * 3) * (1 - (t - 0.88) / 0.12) * 5 if t > 0.88 else 0.0
+    return a.mescla(
+        a.agachar(0.95 * agacha + 1.15 * ar + 0.9 * impacto),
+        _patas_abertas(a, impacto),
+        _recolher_cabeca(a, max(agacha, 0.8 * ar, impacto)), {
+            "Hips": [(a.X, nariz)], "Chest": [(a.X, tranco)],
+            # No ar, as patas da frente vão para a frente e as de trás para trás, prontas para a queda.
+            "UpperArm.L": [(a.X, -22 * ar)], "UpperArm.R": [(a.X, -22 * ar)],
+            "Thigh.L": [(a.X, 26 * ar)], "Thigh.R": [(a.X, 26 * ar)],
+            "Hips_loc": (0, 0.03 * agacha, -0.18 * agacha - 0.04 * ar - 0.26 * impacto),
+        }, a.cauda(0, 0, -12 * agacha + 14 * ar - 10 * impacto))
 
 
 def clipe_008(t, a):
-    # Maré Baixa (área): recolhe-se no casco, patas e cabeça para dentro (0-0,5), e se abre de uma vez, patas
-    # esticadas para os lados e cabeça para o alto, empurrando a água em volta (0,5-0,65); volta devagar.
-    casco = a.mescla(a.agachar(1.1), {
-        "Neck": [(a.X, 30)], "Head": [(a.X, 10)], "Hips_loc": (0, 0, -0.20),
-    }, a.cauda(0, 0, -20))
-    aberto = a.mescla(a.agachar(0.4), {
-        "UpperArm.L": [(a.Y, -34)], "UpperArm.R": [(a.Y, 34)], "Thigh.L": [(a.Y, -26)], "Thigh.R": [(a.Y, 26)],
-        "Neck": [(a.X, -22)], "Head": [(a.X, -16)], "Hips_loc": (0, 0, -0.04),
-    }, a.cauda(0, 0, 18))
-    if t < 0.5:
-        k = a.suave(t / 0.42)
-        return a.mescla(a.pesar(casco, k), {"Chest": [(a.Z, 3 * k * math.sin(t * math.tau * 8))]})
-    if t < 0.62:
-        return a.transicao(casco, aberto, a.suave((t - 0.5) / 0.12))
-    return a.pesar(aberto, 1 - a.suave((t - 0.68) / 0.32))
+    # Maré Baixa (área): empina a frente sobre as patas de trás, patas da frente erguidas e cabeça para o alto
+    # (0-0,5); em 0,5 desaba a frente, crava as patas abertas e afunda o casco, com o corpo tremendo enquanto a onda
+    # sai (0,5-0,75); volta devagar.
+    empina = _curva(t, [(0.0, 0.0), (0.40, 1.0), (0.46, 1.0), (0.52, 0.0)])
+    bate = _curva(t, [(0.46, 0.0), (0.53, 1.0), (0.74, 1.0), (1.0, 0.0)])
+    tremor = 3.0 * math.sin(t * 95) * (1 - abs(t - 0.62) / 0.12) if 0.50 < t < 0.74 else 0.0
+    return a.mescla(
+        a.agachar(0.75 * bate),
+        _patas_abertas(a, bate, 1.0, 0.4), {
+            "Hips": [(a.X, -24 * empina + 6 * bate)],
+            "Thigh.L": [(a.X, 24 * empina)], "Thigh.R": [(a.X, 24 * empina)],
+            "Shin.L": [(a.X, -8 * empina)], "Shin.R": [(a.X, -8 * empina)],
+            "UpperArm.L": [(a.X, -38 * empina)], "UpperArm.R": [(a.X, -38 * empina)],
+            "Forearm.L": [(a.X, 55 * empina)], "Forearm.R": [(a.X, 55 * empina)],
+            "Hand.L": [(a.X, 30 * empina)], "Hand.R": [(a.X, 30 * empina)],
+            "Chest": [(a.X, tremor)],
+            "Neck": [(a.X, -14 * empina + 18 * bate)], "Head": [(a.X, -18 * empina - 12 * bate)],
+            "Hips_loc": (0, 0.04 * empina, 0.05 * empina - 0.16 * bate),
+        }, a.cauda(0, 0, 26 * empina - 10 * bate))
 
 
-CLIPES = {"clipe_007": (36, clipe_007), "clipe_008": (30, clipe_008)}
+def clipe_033(t, a):
+    # Jato Abissal (projétil): firma as patas da frente, ergue a cabeça e puxa a água com o corpo indo para trás
+    # (0-0,5); em 0,5 abaixa o focinho de uma vez e solta o jato, o corpo recuando com o coice e a cabeça vibrando
+    # enquanto a água sai (0,5-0,72); volta.
+    puxar = _curva(t, [(0.0, 0.0), (0.40, 1.0), (0.47, 1.0), (0.53, 0.0)])
+    jato = _curva(t, [(0.46, 0.0), (0.53, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    vibra = 3.5 * math.sin(t * 120) if 0.52 < t < 0.72 else 0.0
+    return a.mescla(a.agachar(0.25 * puxar + 0.45 * jato, 1.0, 0.5), {
+        "Hips": [(a.X, -6 * puxar + 4 * jato)],
+        "Neck": [(a.X, -24 * puxar + 6 * jato)], "Head": [(a.X, -22 * puxar + 10 * jato + vibra)],
+        "Chest": [(a.X, -3 * puxar)],
+        "UpperArm.L": [(a.X, -16 * puxar - 10 * jato), (a.Y, -10 * jato)],
+        "UpperArm.R": [(a.X, -16 * puxar - 10 * jato), (a.Y, 10 * jato)],
+        "Hips_loc": (0, 0.05 * puxar + 0.09 * jato, 0.02 * puxar),
+    }, a.cauda(0, 0, -8 * jato))
+
+
+def clipe_034(t, a):
+    # Casco Aríete (investida): baixa a cabeça com o elmo para a frente, joga o peso para trás e cava o chão com a
+    # pata da frente direita, como um touro (0-0,5); em 0,5 arranca baixo, de elmo na frente, com as patas
+    # galopando curtas (0,5-0,86), e freia com o tranco do choque subindo pelo pescoço (0,86-1).
+    baixa = _curva(t, [(0.0, 0.0), (0.22, 1.0), (0.86, 1.0), (1.0, 0.0)])
+    recua = _curva(t, [(0.0, 0.0), (0.25, 1.0), (0.46, 1.0), (0.54, 0.0)])
+    corre = _curva(t, [(0.48, 0.0), (0.54, 1.0), (0.82, 1.0), (0.88, 0.0)])
+    cavar = math.sin((t - 0.16) / 0.30 * math.tau * 2) * a.suave((t - 0.16) / 0.06) * (1 - a.suave((t - 0.40) / 0.06)) \
+        if 0.16 < t < 0.46 else 0.0
+    choque = math.sin((t - 0.86) / 0.14 * math.pi) if t > 0.86 else 0.0
+    f = (t - 0.5) / 0.36 * math.tau * 3
+    galope = a.mescla(a.pata_dianteira("L", f, 1.3), a.pata_dianteira("R", f + math.pi, 1.3),
+        a.pata_traseira("L", f + math.pi + 0.4, 1.3), a.pata_traseira("R", f + 0.4, 1.3))
+    return a.mescla(
+        a.agachar(0.35 * baixa + 0.25 * recua, 0.6, 1.0),
+        a.pesar(galope, corre), {
+            "Hips": [(a.X, 7 * baixa + 3 * corre)],
+            "Neck": [(a.X, 24 * baixa - 30 * choque)], "Head": [(a.X, 12 * baixa + 10 * choque)],
+            "UpperArm.R": [(a.X, 28 * cavar * (1 if cavar > 0 else 0.5))], "Forearm.R": [(a.X, 30 * max(cavar, 0))],
+            "Thigh.L": [(a.X, 10 * recua)], "Thigh.R": [(a.X, 10 * recua)],
+            "Hips_loc": (0, 0.07 * recua - 0.04 * corre + 0.05 * choque,
+                -0.05 * baixa - 0.03 * recua + 0.03 * abs(math.sin(f)) * corre),
+        }, a.cauda(t * math.tau * 3, 8 * corre, -10 * baixa))
+
+
+def atacar(t, a):
+    # Golpe básico, a mordida de tartaruga-aligátor: recua o corpo e encolhe a cabeça sob a aba do casco
+    # (0-0,42), dispara o pescoço para a frente e fecha o bico com um tranco da cabeça (0,42-0,54) e recolhe
+    # devagar, com a pata da frente firmando o bote.
+    armar = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.44, 1.0), (0.52, 0.0)])
+    bote = _curva(t, [(0.42, 0.0), (0.52, 1.0), (0.66, 1.0), (1.0, 0.0)])
+    estalo = math.sin(min(max((t - 0.48) / 0.12, 0.0), 1.0) * math.pi)
+    return a.mescla(a.agachar(0.35 * armar + 0.3 * bote, 1.0, 0.5), _recolher_cabeca(a, armar), {
+        "Hips": [(a.X, -6 * armar + 11 * bote)], "Spine": [(a.Z, 4 * armar - 6 * bote)],
+        "Neck": [(a.X, -26 * bote)], "Head": [(a.X, 20 * bote + 18 * estalo)],
+        "UpperArm.L": [(a.X, -22 * bote)], "Forearm.L": [(a.X, -10 * bote)],
+        "UpperArm.R": [(a.X, 10 * armar - 8 * bote)],
+        "Hips_loc": (0, 0.10 * armar - 0.16 * bote, -0.04 * armar - 0.03 * bote),
+    }, a.cauda(0, 0, -8 * armar + 6 * bote))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): as patas cedem e se
+    # abrem para os lados, o casco desaba de barriga no chão e o pescoço cai com o queixo no chão; nada aponta para
+    # cima (o casco é pesado demais para tombar de lado).
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return a.mescla(a.agachar(0.9 * k), {
+        "UpperArm.L": [(a.Y, -62 * k)], "UpperArm.R": [(a.Y, 62 * k)],
+        "Forearm.L": [(a.Y, 30 * k)], "Forearm.R": [(a.Y, -30 * k)],
+        "Thigh.L": [(a.Y, -55 * k)], "Thigh.R": [(a.Y, 55 * k)],
+        "Shin.L": [(a.Y, 26 * k)], "Shin.R": [(a.Y, -26 * k)],
+        "Hips": [(a.X, 3 * k), (a.Y, 4 * k)], "Neck": [(a.X, 30 * k), (a.Z, -10 * k)], "Head": [(a.X, -6 * k), (a.Y, 10 * k)],
+        "Hips_loc": (0, 0, -0.46 * k),
+    }, a.cauda(0, 0, -24 * k))
+
+
+CLIPES = {"clipe_007": (36, clipe_007), "clipe_008": (30, clipe_008), "clipe_033": (27, clipe_033),
+    "clipe_034": (30, clipe_034)}
+# Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

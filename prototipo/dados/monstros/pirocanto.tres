@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/estrofe_ardente.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/coro_de_brasas.tres" id="pa_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
+[ext_resource type="Resource" path="res://dados/poderes/glissando_igneo.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/fortissimo_solar.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_bsw6a")
@@ -30,6 +32,7 @@ passiva = "refrao_igneo"
 passiva_nome = "Refrão Ígneo"
 passiva_descricao = "Após usar um Cântico, o próximo ataque com bônus de Brasa recebe 20% de dano elemental adicional."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"entardecer"])
 climas_favoritos = Array[StringName]([&"calor", &"limpo"])
 temperamento = &"curiosa"

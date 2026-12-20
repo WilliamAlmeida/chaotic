@@ -148,45 +148,150 @@ def pecas(cone, esfera, P, caixa=None):
             0.04, CHIFRE, AMBAR, brilho=0.6)
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
+# Regra dos clipes: a primeira metade (0 a 0,5) é o preparo; em t = 0,5 o golpe sai; t = 1 volta à pose de t = 0.
+# A cauda sai por baixo da beira da carapaça: ela sobe pouco na base (Tail1) e dobra mais na ponta, senão entra nas
+# placas do dorso.
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
+
+
+def _cauda(a, erguer=0.0, lado=0.0):
+    """Ergue (erguer > 0) ou baixa a clava em graus somados, mais na ponta que na base; `lado` varre para o lado."""
+    pesos = (0.08, 0.14, 0.20, 0.26, 0.32)
+    return {f"Tail{i + 1}": [(a.X, erguer * w), (a.Z, lado * w)] for i, w in enumerate(pesos)}
+
+
+def _tremor(t, inicio, fim, graus=3.0, freq=90.0):
+    """Tremor que some entre `inicio` e `fim` (o baque passando pelas placas)."""
+    if not inicio < t < fim:
+        return 0.0
+    return graus * math.sin(t * freq) * (1 - (t - inicio) / (fim - inicio))
+
+
 def clipe_013(t, a):
-    # Abalo de Placas (área): empina nas patas de trás com as da frente no alto (0-0,42), desaba as duas no chão
-    # (0,42-0,5), fica cravado com a cabeça baixa e se recompõe.
-    alto = a.mescla({
-        "Hips": [(a.X, -34)], "Thigh.L": [(a.X, 30)], "Thigh.R": [(a.X, 30)], "Shin.L": [(a.X, 14)],
-        "Shin.R": [(a.X, 14)], "UpperArm.L": [(a.X, -60)], "UpperArm.R": [(a.X, -60)],
-        "Forearm.L": [(a.X, 50)], "Forearm.R": [(a.X, 50)], "Neck": [(a.X, 20)], "Head": [(a.X, 10)],
-    }, a.cauda(0, 0, -16))
-    baque = a.mescla(a.agachar(0.8, 1.0, 0.3), {
-        "Hips": [(a.X, 10)], "Neck": [(a.X, 24)], "Head": [(a.X, -6)],
-        "UpperArm.L": [(a.Y, -10)], "UpperArm.R": [(a.Y, 10)], "Hips_loc": (0, 0, -0.14),
-    }, a.cauda(0, 0, 10))
-    if t < 0.42:
-        return a.pesar(alto, a.suave(t / 0.34))
-    if t < 0.5:
-        k = (t - 0.42) / 0.08
-        return a.transicao(alto, baque, k * k)
-    tremor = 3 * math.sin(t * math.tau * 12) * (1 - a.suave((t - 0.5) / 0.2))
-    return a.mescla(a.pesar(baque, 1 - a.suave((t - 0.66) / 0.34)), {"Chest": [(a.Z, tremor)]})
+    # Abalo de Placas (área): empina nas patas de trás com as da frente dobradas no alto e a clava erguida
+    # (0-0,42), desaba a frente e bate a clava no chão juntos (0,5), as placas tremem e ele se recompõe.
+    alto = _curva(t, [(0.0, 0.0), (0.36, 1.0), (0.43, 1.0), (0.5, 0.0)])
+    baque = _curva(t, [(0.43, 0.0), (0.5, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    treme = _tremor(t, 0.5, 0.74, 4.0)
+    return a.mescla(a.agachar(0.35 * alto, 0.0, 1.0), a.agachar(0.75 * baque, 1.0, 0.4), {
+        "Hips": [(a.X, -30 * alto + 6 * baque)], "Thigh.L": [(a.X, 26 * alto)], "Thigh.R": [(a.X, 26 * alto)],
+        "UpperArm.L": [(a.X, -55 * alto), (a.Y, -12 * baque)], "UpperArm.R": [(a.X, -55 * alto), (a.Y, 12 * baque)],
+        "Forearm.L": [(a.X, 70 * alto)], "Forearm.R": [(a.X, 70 * alto)],
+        "Chest": [(a.X, 8 * baque + treme), (a.Z, treme)], "Neck": [(a.X, -12 * alto + 18 * baque)],
+        "Head": [(a.X, -16 * alto - 4 * baque)], "Hips_loc": (0, 0, -0.10 * baque),
+    }, _cauda(a, 45 * alto - 30 * baque))
 
 
 def clipe_014(t, a):
-    # Lasca Veloz (projétil): gira o tronco para a esquerda e leva a pata direita para trás (0-0,5), varre a pata
-    # para a frente e para o lado arremessando a lasca (0,5-0,7) e volta.
+    # Lasca Veloz (projétil): torce o pescoço e o peito para a esquerda, cabeça baixa e chifres raspando o chão, com
+    # o peso nas patas de trás (0-0,46); em 0,5 varre a cabeça de lado para a frente num tranco, soltando a lasca dos
+    # chifres, a pata dianteira direita pisa firme e a clava compensa para o outro lado; e volta.
+    armar = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.46, 1.0), (0.53, 0.0)])
+    lancar = _curva(t, [(0.45, 0.0), (0.53, 1.0), (0.68, 1.0), (1.0, 0.0)])
+    return a.mescla(a.agachar(0.4 * armar + 0.2 * lancar, 1.0, 0.5), {
+        "Chest": [(a.Z, 16 * armar - 14 * lancar), (a.X, 6 * armar)],
+        "Neck": [(a.Z, 22 * armar - 20 * lancar), (a.X, 18 * armar - 6 * lancar)],
+        "Head": [(a.Z, 16 * armar - 22 * lancar), (a.X, 12 * armar - 10 * lancar)],
+        "UpperArm.R": [(a.X, 12 * armar - 22 * lancar)], "Forearm.R": [(a.X, 26 * armar)],
+        "Hips_loc": (0, 0.05 * armar - 0.07 * lancar, -0.04 * armar),
+    }, _cauda(a, 10 * armar, -22 * armar + 18 * lancar))
+
+
+def clipe_043(t, a):
+    # Arremetida de Chifres (investida): raspa a pata direita no chão duas vezes com a cabeça baixa e os chifres
+    # apontados (0-0,5); em 0,5 arranca num galope baixo, chifres à frente e clava esticada para trás
+    # (0,5-0,86), e freia (0,86-1).
+    baixar = _curva(t, [(0.0, 0.0), (0.16, 1.0), (0.86, 1.0), (1.0, 0.0)])
+    raspar = math.sin(min(t / 0.46, 1.0) * math.tau * 2) if t < 0.46 else 0.0
+    pose = {
+        "Hips": [(a.X, 4 * baixar)], "Neck": [(a.X, 24 * baixar)], "Head": [(a.X, 10 * baixar)],
+        "UpperArm.R": [(a.X, 18 * max(raspar, 0.0) - 10 * max(-raspar, 0.0))],
+        "Forearm.R": [(a.X, 40 * max(raspar, 0.0))],
+        "Hips_loc": (0, 0, -0.06 * baixar),
+    }
+    if 0.5 <= t < 0.86:
+        u = (t - 0.5) / 0.36
+        f = u * math.tau * 3
+        galope = math.sin(min(u * 6, 1.0) * math.pi / 2) * (1 - a.suave((u - 0.8) / 0.2))
+        pose = a.mescla(pose, a.pesar(a.mescla(
+            a.pata_dianteira("L", f, 1.3), a.pata_dianteira("R", f + 0.5, 1.3),
+            a.pata_traseira("L", f + math.pi, 1.3), a.pata_traseira("R", f + math.pi + 0.5, 1.3),
+            {"Spine": [(a.X, 5 * math.sin(f))], "Chest": [(a.X, -4 * math.sin(f))]}), galope))
+        pose["Hips_loc"] = (0, 0, -0.06 + 0.04 * abs(math.sin(f)) * galope)
+    return a.mescla(pose, _cauda(a, 8 * baixar, 6 * math.sin(t * math.tau * 4) * baixar))
+
+
+def clipe_044(t, a):
+    # Clava Sísmica (salto): agacha fundo e enrola a clava para o alto (0-0,5), sobe girando uma volta inteira no ar
+    # com a clava esticada como um mangual (0,5-0,8) e cai batendo a clava no chão, o tranco passando pelas placas
+    # (0,8), e se levanta.
     if t < 0.5:
-        k = a.suave(t / 0.45)
-        return a.mescla({
-            "Hips": [(a.X, -10 * k)], "Thigh.L": [(a.X, 10 * k)], "Thigh.R": [(a.X, 10 * k)],
-            "Chest": [(a.Z, 22 * k)], "Spine": [(a.Z, 8 * k)], "Head": [(a.Z, -16 * k)],
-            "UpperArm.R": [(a.X, 40 * k), (a.Y, 14 * k)], "Forearm.R": [(a.X, 30 * k)],
-        }, a.cauda(0, 0, 14 * k))
-    u = a.suave((t - 0.5) / 0.2)
-    volta = 1 - a.suave((t - 0.7) / 0.3)
-    return a.pesar(a.mescla({
-        "Hips": [(a.X, -10)], "Thigh.L": [(a.X, 10)], "Thigh.R": [(a.X, 10)],
-        "Chest": [(a.Z, 22 - 46 * u)], "Spine": [(a.Z, 8 - 16 * u)], "Head": [(a.Z, -16 + 26 * u)],
-        "UpperArm.R": [(a.X, 40 - 110 * u), (a.Y, 14 - 30 * u)], "Forearm.R": [(a.X, 30 * (1 - u))],
-        "Hand.R": [(a.X, -20 * u)],
-    }, a.cauda(0, 0, 14)), volta)
+        k = a.suave(t / 0.44)
+        return a.mescla(a.agachar(0.9 * k), {
+            "Hips": [(a.X, 6 * k)], "Chest": [(a.Z, -10 * k)], "Neck": [(a.X, 10 * k)], "Head": [(a.X, -10 * k)],
+            "Hips_loc": (0, 0, -0.16 * k),
+        }, _cauda(a, 55 * k, 30 * k))
+    if t < 0.8:
+        u = (t - 0.5) / 0.3
+        esticar = a.suave(u / 0.3)
+        # Patas encolhidas no ar; perto do chão (u > 0,7) já dobram para amortecer a queda.
+        encolher = esticar * (1 - a.suave((u - 0.7) / 0.3))
+        dobrar = 0.9 * (1 - esticar) + 0.8 * a.suave((u - 0.7) / 0.3)
+        return a.mescla(a.agachar(dobrar), a.pesar({
+            "UpperArm.L": [(a.X, -30)], "UpperArm.R": [(a.X, -30)], "Forearm.L": [(a.X, 40)], "Forearm.R": [(a.X, 40)],
+            "Thigh.L": [(a.X, 30)], "Thigh.R": [(a.X, 30)], "Shin.L": [(a.X, -10)], "Shin.R": [(a.X, -10)],
+        }, encolher), {
+            "Hips": [(a.Z, 360 * a.suave(u / 0.85))], "Neck": [(a.X, -6)], "Head": [(a.X, -8)],
+            "Hips_loc": (0, 0, -0.16 * (1 - esticar) - 0.14 * a.suave((u - 0.7) / 0.3)),
+        }, _cauda(a, 55 * (1 - esticar) + 25 * esticar - 53 * a.suave((u - 0.75) / 0.25), 30 * (1 - esticar)))
+    u = (t - 0.8) / 0.2
+    impacto = 1 - a.suave(u)
+    treme = _tremor(t, 0.8, 0.95, 5.0)
+    return a.mescla(a.agachar(0.8 * impacto), {
+        "Chest": [(a.X, 6 * impacto + treme)], "Neck": [(a.X, 14 * impacto)], "Head": [(a.X, -8 * impacto)],
+        "Hips_loc": (0, 0, -0.14 * impacto),
+    }, _cauda(a, -28 * impacto))
 
 
-CLIPES = {"clipe_013": (30, clipe_013), "clipe_014": (24, clipe_014)}
+def atacar(t, a):
+    # Golpe básico: chifrada. Recua o peso e baixa a cabeça com os chifres apontados (0-0,45), avança o corpo e
+    # engancha os chifres de baixo para cima (0,5-0,6) e volta devagar.
+    armar = _curva(t, [(0.0, 0.0), (0.4, 1.0), (0.46, 1.0), (0.54, 0.0)])
+    golpe = _curva(t, [(0.44, 0.0), (0.54, 1.0), (0.66, 1.0), (1.0, 0.0)])
+    return a.mescla(a.agachar(0.4 * armar, 1.0, 0.6), {
+        "Hips": [(a.X, 4 * armar - 3 * golpe)], "Chest": [(a.X, 6 * armar - 4 * golpe)],
+        "Neck": [(a.X, 22 * armar - 8 * golpe)], "Head": [(a.X, 14 * armar - 20 * golpe)],
+        "UpperArm.L": [(a.X, -16 * golpe)], "UpperArm.R": [(a.X, -10 * golpe)],
+        "Thigh.L": [(a.X, 14 * golpe)], "Thigh.R": [(a.X, 10 * golpe)],
+        "Hips_loc": (0, 0.06 * armar - 0.09 * golpe, -0.04 * armar),
+    }, _cauda(a, 10 * armar - 6 * golpe))
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): as patas cedem e se
+    # abrem para os lados, ele desaba de barriga com a carapaça por cima, o queixo e a clava batem no chão; nada
+    # aponta para cima (a carapaça é larga demais para ele tombar de lado).
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    return a.mescla(a.agachar(0.9 * k), {
+        "UpperArm.L": [(a.Y, -55 * k)], "UpperArm.R": [(a.Y, 55 * k)],
+        "Forearm.L": [(a.Y, 25 * k)], "Forearm.R": [(a.Y, -25 * k)],
+        "Thigh.L": [(a.Y, -50 * k)], "Thigh.R": [(a.Y, 50 * k)],
+        "Shin.L": [(a.Y, 22 * k)], "Shin.R": [(a.Y, -22 * k)],
+        "Hips": [(a.X, 3 * k), (a.Y, 5 * k)], "Neck": [(a.X, 26 * k), (a.Z, -12 * k)],
+        "Head": [(a.X, -4 * k), (a.Y, 10 * k)], "Hips_loc": (0, 0, -0.40 * k),
+    }, _cauda(a, -16 * k, 14 * k))
+
+
+CLIPES = {"clipe_013": (30, clipe_013), "clipe_014": (24, clipe_014), "clipe_043": (30, clipe_043),
+    "clipe_044": (36, clipe_044)}
+# Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
