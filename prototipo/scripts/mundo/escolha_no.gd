@@ -6,6 +6,9 @@ extends Control
 ## por teclado e controle com as ações padrão de UI (ui_up/ui_down/ui_accept/ui_cancel): nenhuma ação nova.
 ## O momento atual e a previsão aparecem com os ícones de período, clima e região (playtest 2026-12-19): o
 ## momento numa faixa de três selos e a previsão em cartões por clima, com o mais provável destacado.
+## Visual do kit dourado (guia de interface; pedido de 2026-12-20): painel PainelOuro, selos e cartões nas molduras
+## do kit, botões sem ícone e só a tag do Confirmar no botão com o foco (GlifoBotao.no_foco). Sem barra de dicas e
+## sem tag de Esc: quem já está jogando sabe que o Esc fecha.
 
 ## O jogador escolheu: &"salao", &"descansar" ou &"cancelar".
 signal escolhido(acao: StringName)
@@ -116,8 +119,7 @@ func _montar() -> void:
 	add_child(fundo)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_painel = PanelContainer.new()
-	_painel.add_theme_stylebox_override(&"panel", Tema.caixa(Color(Tema.CARVAO, 0.96), Tema.OURO, 2, 14,
-			Color(0.3, 0.85, 1.0, 0.25), 16))
+	_painel.theme_type_variation = &"PainelOuro"
 	add_child(_painel)
 	_painel.custom_minimum_size = Vector2(LARGURA, 0)
 	for lado: String in ["left", "right", "top", "bottom"]:
@@ -125,15 +127,9 @@ func _montar() -> void:
 		_painel.set("offset_" + lado, 0.0)
 	_painel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_painel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var margem := MarginContainer.new()
-	for lado: String in ["left", "right"]:
-		margem.add_theme_constant_override("margin_" + lado, 26)
-	margem.add_theme_constant_override(&"margin_top", 20)
-	margem.add_theme_constant_override(&"margin_bottom", 18)
-	_painel.add_child(margem)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override(&"separation", 10)
-	margem.add_child(coluna)
+	coluna.add_theme_constant_override(&"separation", 12)
+	_painel.add_child(coluna)
 
 	# Cabeçalho: rótulo do Portal e, embaixo, o ícone da região ao lado do nome do Nó.
 	coluna.add_child(_rotulo("PORTAL DA REDE", 16, Tema.OURO, "texto_negrito"))
@@ -144,9 +140,12 @@ func _montar() -> void:
 	_icone_regiao = Icone.criar(&"regiao", 38)
 	_icone_regiao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cabecalho.add_child(_icone_regiao)
-	_titulo = _rotulo("", 36, Tema.TEXTO, "titulo")
+	_titulo = Label.new()
+	_titulo.theme_type_variation = &"TituloPainel"
+	_titulo.add_theme_font_size_override(&"font_size", 36)
+	_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cabecalho.add_child(_titulo)
-	coluna.add_child(_filete())
+	coluna.add_child(HSeparator.new())
 
 	# Agora: três selos (período, clima, região).
 	_agora = HBoxContainer.new()
@@ -156,12 +155,8 @@ func _montar() -> void:
 
 	# Próximo período: título com o ícone e os cartões de clima com a chance.
 	var caixa_previsao := PanelContainer.new()
-	var estilo := Tema.caixa(Color(0.06, 0.13, 0.19, 0.9), Color(COR_PREVISAO, 0.35), 1, 10).duplicate() as StyleBoxFlat
-	estilo.content_margin_left = 14
-	estilo.content_margin_right = 14
-	estilo.content_margin_top = 10
-	estilo.content_margin_bottom = 12
-	caixa_previsao.add_theme_stylebox_override(&"panel", estilo)
+	caixa_previsao.theme_type_variation = &"PainelHUD"
+	caixa_previsao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coluna.add_child(caixa_previsao)
 	var coluna_previsao := VBoxContainer.new()
 	coluna_previsao.add_theme_constant_override(&"separation", 10)
@@ -178,28 +173,18 @@ func _montar() -> void:
 	var espaco := Control.new()
 	espaco.custom_minimum_size = Vector2(0, 4)
 	coluna.add_child(espaco)
-	for trio: Array in [[SALAO, "Voltar ao Salão", &"salao"], [DESCANSAR, "Descansar até o próximo período", &"descansar"],
-			[CANCELAR, "Cancelar", &"fechar"]]:
+	for par: Array in [[SALAO, "Voltar ao Salão", &""], [DESCANSAR, "Descansar até o próximo período", &""],
+			[CANCELAR, "Cancelar", &"BotaoSecundario"]]:
 		var b := Button.new()
-		b.text = String(trio[1])
-		b.custom_minimum_size = Vector2(0, 48)
+		b.text = String(par[1])
+		b.theme_type_variation = par[2]
+		b.custom_minimum_size = Vector2(0, 52)
 		b.add_theme_font_size_override(&"font_size", 22)
-		var fb := Tema.fonte("texto_negrito")
-		if fb != null:
-			b.add_theme_font_override(&"font", fb)
-		b.add_theme_stylebox_override(&"normal", Tema.caixa(Color(Tema.PAINEL, 0.95), Color(Tema.MEDIO, 1.0), 1, 8))
-		b.add_theme_stylebox_override(&"hover", Tema.caixa(Color(Tema.MEDIO, 0.95), Tema.OURO, 2, 8))
-		b.add_theme_stylebox_override(&"focus", Tema.caixa(Color(Tema.MEDIO, 0.95), Tema.OURO_CLARO, 2, 8))
-		b.add_theme_stylebox_override(&"pressed", Tema.caixa(Color(Tema.OURO_ESCURO, 0.95), Tema.OURO_CLARO, 2, 8))
-		var acao: StringName = trio[0]
+		var acao: StringName = par[0]
 		b.pressed.connect(func() -> void: escolher(acao))
 		coluna.add_child(b)
-		Icone.no_botao(b, trio[2])
+		GlifoBotao.no_foco(b)
 		_botoes.append(b)
-	var espaco_dicas := Control.new()
-	espaco_dicas.custom_minimum_size = Vector2(0, 2)
-	coluna.add_child(espaco_dicas)
-	coluna.add_child(BarraGlifos.criar([[&"confirmar", "Escolher"], [&"voltar", "Cancelar"]]))
 	for i: int in _botoes.size():
 		# Caminho relativo: vale também quando mostrar() monta a camada antes de ela entrar na árvore.
 		var b := _botoes[i]
@@ -212,12 +197,7 @@ func _montar() -> void:
 ## Selo do momento atual: ícone e texto numa pílula escura.
 func _selo(icone: Control, texto: String) -> PanelContainer:
 	var selo := PanelContainer.new()
-	var estilo := Tema.caixa(Color(Tema.PAINEL, 0.9), Color(Tema.MEDIO, 1.0), 1, 18).duplicate() as StyleBoxFlat
-	estilo.content_margin_left = 10
-	estilo.content_margin_right = 16
-	estilo.content_margin_top = 5
-	estilo.content_margin_bottom = 5
-	selo.add_theme_stylebox_override(&"panel", estilo)
+	selo.theme_type_variation = &"PainelHUD"
 	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override(&"separation", 8)
@@ -231,14 +211,11 @@ func _selo(icone: Control, texto: String) -> PanelContainer:
 ## Cartão de um clima da previsão: ícone, chance e nome. O mais provável ganha borda e chance em destaque.
 func _cartao_clima(clima: StringName, nome: String, chance: int, destaque: bool) -> PanelContainer:
 	var cartao := PanelContainer.new()
-	var borda := COR_PREVISAO if destaque else Color(Tema.MEDIO, 0.9)
-	var estilo := Tema.caixa(Color(0.09, 0.17, 0.24, 1.0) if destaque else Color(0.07, 0.11, 0.16, 1.0), borda,
-			2 if destaque else 1, 10).duplicate() as StyleBoxFlat
-	estilo.content_margin_left = 12
-	estilo.content_margin_right = 12
-	estilo.content_margin_top = 8
-	estilo.content_margin_bottom = 8
-	cartao.add_theme_stylebox_override(&"panel", estilo)
+	cartao.theme_type_variation = &"PainelHUD"
+	if destaque:
+		# O mais provável: contorno ciano por cima da moldura do kit (a cor da previsão).
+		var anel := ConstrutorTema.caixa(Color(0, 0, 0, 0), COR_PREVISAO, 2, ConstrutorTema.CANTO_PAINEL)
+		cartao.draw.connect(func() -> void: cartao.draw_style_box(anel, Rect2(Vector2.ZERO, cartao.size)))
 	cartao.custom_minimum_size = Vector2(120, 0)
 	cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var linha := HBoxContainer.new()
@@ -258,20 +235,6 @@ func _cartao_clima(clima: StringName, nome: String, chance: int, destaque: bool)
 	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	textos.add_child(rotulo)
 	return cartao
-
-
-## Filete dourado com losango no meio, separando o cabeçalho.
-func _filete() -> Control:
-	var f := Control.new()
-	f.custom_minimum_size = Vector2(0, 12)
-	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	f.draw.connect(func() -> void:
-		var c := f.size / 2.0
-		var meia := minf(220.0, f.size.x * 0.35)
-		f.draw_line(Vector2(c.x - meia, c.y), Vector2(c.x + meia, c.y), Color(Tema.OURO, 0.7), 2.0, true)
-		f.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5),
-				c + Vector2(-5, 0)]), Tema.OURO))
-	return f
 
 
 static func _limpar(no: Node) -> void:

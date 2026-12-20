@@ -28,7 +28,17 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var caminho := pasta.path_join("portal-rede.png")
+	_gravar(pasta.path_join("portal-rede.png"))
+	# Foco no segundo botão: a tag do Confirmar acompanha o foco.
+	var botoes := escolha.find_children("*", "Button", true, false)
+	(botoes[1] as Button).grab_focus()
+	for i in 10:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_gravar(pasta.path_join("portal-rede-foco.png"))
+	get_tree().quit()
+
+
+func _gravar(caminho: String) -> void:
 	get_viewport().get_texture().get_image().save_webp(Captura.webp(caminho), true, Captura.QUALIDADE)
 	print("Captura: ", caminho)
-	get_tree().quit()
