@@ -6,6 +6,13 @@
       "runtimeExecutable": "bun",
       "runtimeArgs": ["prototipo/ferramentas/visualizador/servidor.ts"],
       "port": 5180
+    },
+    {
+      "name": "visualizador-criaturas-dominio",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["prototipo/ferramentas/visualizador/servidor.ts"],
+      "env": { "PORTA": "8000", "HOST": "0.0.0.0" },
+      "port": 8000
     }
   ]
 }
