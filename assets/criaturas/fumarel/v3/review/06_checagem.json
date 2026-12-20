@@ -1,0 +1,319 @@
+{
+ "pecas": {
+  "Cabeca": {
+   "vertices": 713,
+   "triangulos": 1425,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Cauda": {
+   "vertices": 283,
+   "triangulos": 565,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "ChamaCauda": {
+   "vertices": 78,
+   "triangulos": 160,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "PernaD.L": {
+   "vertices": 493,
+   "triangulos": 990,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "PernaD.R": {
+   "vertices": 592,
+   "triangulos": 1194,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "PernaT.L": {
+   "vertices": 651,
+   "triangulos": 1303,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "PernaT.R": {
+   "vertices": 627,
+   "triangulos": 1264,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Tronco": {
+   "vertices": 1561,
+   "triangulos": 3099,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Juba.Head": {
+   "vertices": 126,
+   "triangulos": 240,
+   "ilhas": 3,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Juba.Neck": {
+   "vertices": 468,
+   "triangulos": 900,
+   "ilhas": 9,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Juba.Chest": {
+   "vertices": 188,
+   "triangulos": 360,
+   "ilhas": 4,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Fiapo.Forearm.L": {
+   "vertices": 32,
+   "triangulos": 60,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Fiapo.Shin.L": {
+   "vertices": 32,
+   "triangulos": 60,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Fiapo.Forearm.R": {
+   "vertices": 32,
+   "triangulos": 60,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Fiapo.Shin.R": {
+   "vertices": 32,
+   "triangulos": 60,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  }
+ },
+ "pesos": {
+  "sem_peso": 0,
+  "mais_de_4": 0,
+  "nao_somam_1": 0,
+  "max_influencias": 4,
+  "grupos_sem_osso": []
+ },
+ "uv": {
+  "cantos_fora_0_1": 0,
+  "pixels_sobrepostos_1024": 422,
+  "pixels_ocupados_1024": 495631,
+  "ocupacao": 0.473,
+  "densidade_relativa_por_peca": {
+   "Cabeca": 3.46,
+   "Cauda": 0.88,
+   "ChamaCauda": 0.9,
+   "Fiapo.Forearm.L": 1.0,
+   "Fiapo.Forearm.R": 1.0,
+   "Fiapo.Shin.L": 1.0,
+   "Fiapo.Shin.R": 1.0,
+   "Juba.Chest": 1.0,
+   "Juba.Head": 1.0,
+   "Juba.Neck": 1.0,
+   "PernaD.L": 0.89,
+   "PernaD.R": 0.89,
+   "PernaT.L": 0.89,
+   "PernaT.R": 0.88,
+   "Tronco": 0.93
+  }
+ },
+ "animacao": {
+  "repouso": {
+   "PernaD.LxPernaD.R": 3,
+   "PernaT.LxPernaT.R": 6,
+   "CaudaxTronco": 3,
+   "Juba.NeckxTronco": 99,
+   "Juba.NeckxCabeca": 584,
+   "Juba.ChestxTronco": 243,
+   "Juba.ChestxPernaD.L": 14,
+   "Juba.ChestxCabeca": 46
+  },
+  "novas_por_clipe": {
+   "andar": {
+    "CabecaxPernaD.L": 1
+   },
+   "atacar": {
+    "CabecaxPernaD.L": 1
+   },
+   "atordoado": {
+    "CabecaxPernaD.R": 1
+   },
+   "cantar": {
+    "CabecaxPernaD.R": 1
+   },
+   "clipe_001": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "clipe_002": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "conjurar": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "correr": {
+    "CabecaxPernaD.R": 1
+   },
+   "dano": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "derrota": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "espera_olhar": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "espera_sacudir": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "esquiva": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "investida": {
+    "CabecaxPernaD.R": 1,
+    "CabecaxPernaD.L": 1
+   },
+   "parado": {
+    "CabecaxPernaD.L": 1
+   },
+   "recuo": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "salto": {
+    "CabecaxPernaD.L": 1,
+    "CabecaxPernaD.R": 1
+   },
+   "vitoria": {
+    "CabecaxPernaD.L": 1
+   }
+  },
+  "pior_por_par": {
+   "CabecaxPernaD.L": {
+    "tris": 1,
+    "clipe": "andar",
+    "quadro": 6
+   },
+   "CabecaxPernaD.R": {
+    "tris": 1,
+    "clipe": "atordoado",
+    "quadro": 24
+   }
+  }
+ },
+ "faces_total": {
+  "vertices": 5908,
+  "triangulos": 11740,
+  "ilhas": 28,
+  "arestas_abertas": 0,
+  "arestas_nao_manifold": 0,
+  "vertices_duplicados": 0,
+  "faces_area_zero": 0,
+  "vertices_soltos": 0,
+  "faces_viradas": 0,
+  "ilhas_volume_negativo_ou_zero": 0
+ },
+ "triangulos": 11740,
+ "ilhas_total": 21
+}

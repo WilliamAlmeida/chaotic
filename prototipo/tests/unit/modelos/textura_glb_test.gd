@@ -24,7 +24,7 @@ func test_sem_textura_devolve_nulo() -> void:
 
 
 func test_modelo_de_cor_de_vertice_fica_sem_textura() -> void:
-	var modelo := auto_free(Dados.monstro(&"fumarel").cena.instantiate()) as ModeloGlb
+	var modelo := auto_free(Dados.monstro(&"craguil").cena.instantiate()) as ModeloGlb
 	add_child(modelo)
 	for no in modelo.find_children("*", "MeshInstance3D", true, false):
 		var material := (no as MeshInstance3D).material_override as ShaderMaterial
@@ -41,3 +41,33 @@ func test_pirocanto_do_blender_liga_a_textura_pintada() -> void:
 			assert_object(material.get_shader_parameter(&"textura_base")).is_not_null()
 			ligadas += 1
 	assert_int(ligadas).is_greater(0)
+
+
+## Ondulação da fumaça (shaders/onda_fumaca.gdshaderinc): só liga em GLB com o canal UV2 "Onda" (o Fumarel); nas
+## outras criaturas forca_onda fica no padrão 0 no toon e no contorno, e o contorno compartilhado não é alterado.
+func test_modelo_sem_uv2_nao_ondula() -> void:
+	var modelo := auto_free(Dados.monstro(&"craguil").cena.instantiate()) as ModeloGlb
+	add_child(modelo)
+	for no in modelo.find_children("*", "MeshInstance3D", true, false):
+		assert_bool(ModeloGlb.tem_onda(no as MeshInstance3D)).is_false()
+		var material := (no as MeshInstance3D).material_override as ShaderMaterial
+		assert_float(float(material.get_shader_parameter(&"forca_onda") if material.get_shader_parameter(&"forca_onda") != null else 0.0)).is_equal(0.0)
+
+
+func test_fumarel_ondula_a_fumaca_no_toon_e_no_contorno() -> void:
+	var modelo := auto_free(Dados.monstro(&"fumarel").cena.instantiate()) as ModeloGlb
+	add_child(modelo)
+	var ligadas := 0
+	for no in modelo.find_children("*", "MeshInstance3D", true, false):
+		if not ModeloGlb.tem_onda(no as MeshInstance3D):
+			continue
+		var material := (no as MeshInstance3D).material_override as ShaderMaterial
+		assert_float(float(material.get_shader_parameter(&"forca_onda"))).is_greater(0.0)
+		var contorno := material.next_pass as ShaderMaterial
+		assert_float(float(contorno.get_shader_parameter(&"forca_onda"))).is_greater(0.0)
+		ligadas += 1
+	assert_int(ligadas).is_greater(0)
+	# O contorno em cache (compartilhado com cenário e outras criaturas) continua parado.
+	var compartilhado := Efeitos.material_contorno(2.0) as ShaderMaterial
+	var valor: Variant = compartilhado.get_shader_parameter(&"forca_onda")
+	assert_float(0.0 if valor == null else float(valor)).is_equal(0.0)

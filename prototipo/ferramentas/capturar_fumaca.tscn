@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ferramentas/capturar_fumaca.gd" id="1_fumaca"]
+
+[node name="CapturarFumaca" type="Node"]
+script = ExtResource("1_fumaca")

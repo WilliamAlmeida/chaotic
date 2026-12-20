@@ -25,6 +25,13 @@ uniform float forca_brilho_vertice : hint_range(0.0, 4.0) = 0.0;
 uniform bool usar_textura = false;
 uniform sampler2D textura_base : source_color, hint_default_white, filter_linear_mipmap, repeat_disable;
 
+#include "res://shaders/onda_fumaca.gdshaderinc"
+
+void vertex() {
+	// Fumaça e chama ondulando (forca_onda = 0 por padrão: nada muda nos outros modelos).
+	VERTEX += deslocamento_onda(VERTEX, UV2, TIME);
+}
+
 void fragment() {
 	// A cor de vértice do glTF chega convertida para linear duas vezes; desfaz uma.
 	vec3 base = usar_cor_vertice ? cor.rgb * pow(COLOR.rgb, vec3(1.0 / 2.2)) : cor.rgb;

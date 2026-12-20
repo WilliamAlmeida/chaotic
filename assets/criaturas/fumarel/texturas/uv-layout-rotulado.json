@@ -1,0 +1,108 @@
+{
+ "cores_rgb": {
+  "brasa (rachaduras de lava, raiz da fumaca, miolo da orelha)": [
+   255,
+   110,
+   20
+  ],
+  "brasa (rachaduras de lava, raiz da fumaca, miolo da orelha) (verso)": [
+   158,
+   68,
+   12
+  ],
+  "carvao (listras, meias das patas, lagrimas)": [
+   40,
+   38,
+   48
+  ],
+  "chama (ponta da cauda, crista)": [
+   255,
+   200,
+   40
+  ],
+  "chama (ponta da cauda, crista) (verso)": [
+   158,
+   124,
+   24
+  ],
+  "fumaca (fiapos da juba e das patas)": [
+   120,
+   190,
+   220
+  ],
+  "fumaca (fiapos da juba e das patas) (verso)": [
+   74,
+   117,
+   136
+  ],
+  "nariz": [
+   120,
+   60,
+   70
+  ],
+  "nariz (verso)": [
+   74,
+   37,
+   43
+  ],
+  "obsidiana (chifres, placas, garras)": [
+   70,
+   40,
+   120
+  ],
+  "obsidiana (chifres, placas, garras) (verso)": [
+   43,
+   24,
+   74
+  ],
+  "olhos acesos": [
+   255,
+   255,
+   160
+  ],
+  "olhos acesos (verso)": [
+   158,
+   158,
+   99
+  ],
+  "pelagem cinza (dorso, flancos, cabeca)": [
+   150,
+   148,
+   160
+  ],
+  "pelagem clara (peito, barriga, focinho)": [
+   225,
+   222,
+   230
+  ],
+  "presas": [
+   250,
+   245,
+   230
+  ],
+  "presas (verso)": [
+   155,
+   151,
+   142
+  ]
+ },
+ "area_3d_m2": {
+  "pelagem clara (peito, barriga, focinho)": 2.1426,
+  "pelagem cinza (dorso, flancos, cabeca)": 4.9053,
+  "carvao (listras, meias das patas, lagrimas)": 1.7783,
+  "brasa (rachaduras de lava, raiz da fumaca, miolo da orelha)": 0.3479,
+  "nariz": 0.0074,
+  "obsidiana (chifres, placas, garras)": 0.0849,
+  "brasa (rachaduras de lava, raiz da fumaca, miolo da orelha) (verso)": 0.248,
+  "obsidiana (chifres, placas, garras) (verso)": 0.0891,
+  "chama (ponta da cauda, crista)": 0.2655,
+  "chama (ponta da cauda, crista) (verso)": 0.2864,
+  "olhos acesos": 0.0028,
+  "olhos acesos (verso)": 0.0028,
+  "presas": 0.0029,
+  "presas (verso)": 0.0026,
+  "nariz (verso)": 0.0088,
+  "fumaca (fiapos da juba e das patas)": 0.8038,
+  "fumaca (fiapos da juba e das patas) (verso)": 0.8159
+ }
+}

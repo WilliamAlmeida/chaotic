@@ -11,6 +11,9 @@ const PARAM_ESTADO := &"parameters/estado/transition_request"
 const PARAM_VELOCIDADE := &"parameters/velocidade/scale"
 ## Força do brilho das partes marcadas no alfa da cor de vértice (gerar_criatura.py).
 const FORCA_BRILHO := 1.8
+## Amplitude (m do modelo) da ondulação da fumaça nas pontas (shaders/onda_fumaca.gdshaderinc). Segue a opção de
+## acessibilidade "Tremor e flash" (Preferencias.intensidade_efeitos), sem zerar: até 40% com os efeitos desligados.
+const FORCA_ONDA := 0.06
 const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "conjurar", "investida": "investida", "salto": "salto"}
 ## Reações a golpe, alternadas a cada dano recebido (ferramentas/criaturas/animacoes_vida.py).
 const REACOES_DANO: Array[String] = ["dano", "recuo"]
@@ -50,6 +53,8 @@ func _ready() -> void:
 			if textura != null:
 				material.set_shader_parameter(&"textura_base", textura)
 				material.set_shader_parameter(&"usar_textura", true)
+			if tem_onda(malha):
+				ligar_onda(material, FORCA_ONDA * lerpf(0.4, 1.0, Preferencias.intensidade_efeitos()))
 			malha.material_override = material
 	_espera_falta = randf_range(INTERVALO_ESPERA.x, INTERVALO_ESPERA.y)
 	var no := get_parent()
@@ -57,6 +62,27 @@ func _ready() -> void:
 		no = no.get_parent()
 	_dono_sono = no
 	super()
+
+
+## true se a malha traz o segundo canal de UV (UV2 = canal "Onda" do Blender: quanto cada vértice de fumaça/chama
+## ondula e a fase). Só modelos com fumaça viva (o Fumarel) trazem; os outros não têm UV2 e não mudam.
+static func tem_onda(malha: MeshInstance3D) -> bool:
+	if malha.mesh == null:
+		return false
+	for i in malha.mesh.get_surface_count():
+		if malha.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2:
+			return true
+	return false
+
+
+## Liga a ondulação da fumaça no material toon e no contorno dele (cópia própria do contorno: o material de
+## contorno é compartilhado por espessura e não pode ondular nos outros modelos).
+static func ligar_onda(material: ShaderMaterial, forca: float) -> void:
+	material.set_shader_parameter(&"forca_onda", forca)
+	if material.next_pass is ShaderMaterial:
+		var contorno := (material.next_pass as ShaderMaterial).duplicate() as ShaderMaterial
+		contorno.set_shader_parameter(&"forca_onda", forca)
+		material.next_pass = contorno
 
 
 ## Textura de cor (albedo/base color) do material que veio no GLB para esta malha, ou null. Só os modelos com atlas

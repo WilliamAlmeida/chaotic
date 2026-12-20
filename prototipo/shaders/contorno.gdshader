@@ -7,13 +7,20 @@ render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled;
 uniform vec4 cor_contorno : source_color = vec4(0.07, 0.04, 0.1, 1.0);
 uniform float espessura_px = 2.2;
 
+#include "res://shaders/onda_fumaca.gdshaderinc"
+
 void vertex() {
-	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	// O contorno ondula junto com a fumaça (mesmo deslocamento do toon; forca_onda = 0 por padrão).
+	vec3 v = VERTEX + deslocamento_onda(VERTEX, UV2, TIME);
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(v, 1.0));
 	vec3 normal_vista = normalize(mat3(MODELVIEW_MATRIX) * NORMAL);
 	vec2 normal_clip = (PROJECTION_MATRIX * vec4(normal_vista, 0.0)).xy;
 	float comprimento = length(normal_clip);
 	if (comprimento > 0.0001) {
-		vec2 deslocamento = normal_clip / comprimento * espessura_px * 2.0 / VIEWPORT_SIZE;
+		// Nas mechas de fumaça o traço afina para a ponta (até 30% em UV2.x = 1), senão cada fita fina vira um recorte
+		// grosso. step(): só quando a onda está ligada (forca_onda > 0); nos outros modelos fica igual.
+		float afina = 1.0 - 0.7 * UV2.x * step(0.0001, forca_onda);
+		vec2 deslocamento = normal_clip / comprimento * espessura_px * afina * 2.0 / VIEWPORT_SIZE;
 		clip.xy += deslocamento * clip.w;
 	}
 	POSITION = clip;

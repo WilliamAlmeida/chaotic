@@ -1,0 +1,12 @@
+[["PernaD.L","PernaD.R"],["PernaT.L","PernaT.R"],["PernaD.L","PernaT.L"],["PernaD.R","PernaT.R"],
+ ["PernaD.L","PernaT.R"],["PernaD.R","PernaT.L"],
+ ["Garras.LD","PernaD.R"],["Garras.RD","PernaD.L"],["Garras.LT","PernaT.R"],["Garras.RT","PernaT.L"],
+ ["Garras.LD","Tronco"],["Garras.RD","Tronco"],["Garras.LT","Tronco"],["Garras.RT","Tronco"],
+ ["Garras.LD","Rosto"],["Garras.RD","Rosto"],
+ ["Cauda","PernaT.L"],["Cauda","PernaT.R"],["ChamaCauda","Tronco"],["ChamaCauda","Placas.Hips"],
+ ["ChamaCauda","Juba.Chest"],["Cauda","Placas.Hips"],
+ ["Juba.Head","Tronco"],["Juba.Head","Placas.Chest"],["Juba.Head","Juba.Chest"],["Juba.Neck","Placas.Chest"],
+ ["Chifres","Juba.Neck"],["Chifres","Tronco"],["Chifres","Juba.Chest"],["Orelhas","Juba.Neck"],
+ ["Rosto","PernaD.L"],["Rosto","PernaD.R"],["Tronco","Fiapo.Forearm.L"],["Tronco","Fiapo.Forearm.R"],
+ ["Fiapo.Shin.L","Fiapo.Shin.R"],["Fiapo.Forearm.L","PernaD.R"],["Fiapo.Forearm.R","PernaD.L"],
+ ["Fiapo.Shin.L","PernaT.R"],["Fiapo.Shin.R","PernaT.L"],["Fiapo.Shin.L","Cauda"],["Fiapo.Shin.R","Cauda"]]

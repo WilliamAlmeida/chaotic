@@ -1,0 +1,59 @@
+{
+  "blend": "/mnt/c/wamp/www/claude/projects/chaotic/assets/criaturas/fumarel/fumarel_master.blend",
+  "summary": {
+    "tris_by_lod": {
+      "0": 7136
+    },
+    "fail": [],
+    "warn": [
+      "Fumarel: 6 tiny influences below 0.01"
+    ]
+  },
+  "objects": [
+    {
+      "name": "Fumarel",
+      "type": "MESH",
+      "warn": [
+        "6 tiny influences below 0.01"
+      ],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 7136,
+        "verts_evaluated": 3706,
+        "verts": 3706,
+        "faces": 7136,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 69,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Fumarel"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "Esqueleto",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 6,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Esqueleto",
+      "type": "ARMATURE",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "bones": 24,
+        "deform_bones": 24,
+        "roots": [
+          "Hips"
+        ]
+      }
+    }
+  ]
+}
