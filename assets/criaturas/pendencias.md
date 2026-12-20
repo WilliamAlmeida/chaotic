@@ -57,6 +57,42 @@ Evidências em `production/qa/evidence/<id>-v2-comparacao.webp` (conceito × v2 
 - Bem maior que o modelo atual: o espinho do topo chega a ~2,5 m. Conferir a escala no jogo.
 - O esqueleto não tem ossos de cauda: a cauda está presa ao `Hips` e não balança.
 
+### Braseonte v2 (`braseonte_v2`)
+- Rosto lê mais como javali/porco que como gorila (focinho achatado, testa baixa).
+- Corpo bem curvado pela pose do esqueleto; o conceito de frente é mais ereto, cabeça mais alta.
+- Fissuras sorteadas saem como marquinhas em "Y" soltas; no conceito são veios contínuos.
+- Chamas dos punhos são espetos laranja e os dedos ficaram pouco definidos (tachas pretas viram bolinhas).
+- Sem fumaça nas crateras (melhor como partícula no jogo).
+- Ombreiras com mais ouro na lateral que o conceito.
+
+### Aerisca v2 (`aerisca_v2`)
+- Ficou muito próxima do conceito (asas, crista, cores no Godot).
+- De lado, no clipe "parado", flâmulas da cauda e pés pendem na vertical; no conceito a cauda vai
+  comprida para trás e a garra fica fechada em gancho.
+- Flâmulas mais curtas (1,02 m × ~1,4 m) e envergadura menor (~3,3 m × ~3,7 m) para manter a escala.
+- Parte das flâmulas além do `Tail5` é rígida.
+- No planeio (clipe "andar") a asa fica levemente caída (bordo de fuga inclinado 30° no repouso).
+- Sem as pedrinhas flutuantes (seriam efeito) e sem os riscos em V do peito.
+
+### Cindravil v2 (`cindravil_v2`)
+- Cabeça comprida, achatada e lisa: de lado lembra focinho de rato/urso; no conceito é cunha de
+  dragão com escamas e crista. Pescoço curto e cabeça baixa (limite do esqueleto).
+- Fissuras de lava formam uma malha hexagonal regular e grossa (lembra girafa); no conceito são
+  linhas finas e irregulares.
+- Raios são zigue-zagues brancos chapados colados no corpo; no conceito são azul-claros e soltos no ar.
+- Chamas mais geométricas e crista mais baixa e uniforme; o colar de fogo em volta da cabeça
+  parece juba de leão de frente.
+
+### Abissarca v2 (`abissarca_v2`)
+- Pernas são pilares retos e facetados; no conceito são roliças e musculosas, com pintas redondas
+  (aqui as pintas são por face e saem triangulares).
+- Plastrão da frente parece caixas empilhadas.
+- Faixa turquesa sob o casco aparece mais que no conceito.
+- Maior que o atual: casco ~1,7 m e espinhos ~1,95 m (atual ~1,5 m). Conferir a escala no jogo.
+- Casco rígido no `Spine` (não acompanha o quadril); cabeça gira perto do queixo.
+- Âncora da cauda de lado parece só uma ponta; corrente não dá a volta no casco.
+- Escudos das costas um pouco regulares.
+
 ## Ainda não refeitas (conceito pronto)
 
-Abissarca, Aerisca (manter o conceito atual), Braseonte, Cindravil, Cinzalar, Craguil, Sirocal.
+Cinzalar, Craguil, Sirocal (em produção).

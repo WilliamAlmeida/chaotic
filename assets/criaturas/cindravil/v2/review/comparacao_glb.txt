@@ -1,0 +1,25 @@
+raiz antigo ['Esqueleto'] novo ['Esqueleto']
+nós antigo ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Toe.L', 'Foot.L', 'Shin.L', 'Thigh.L', 'Toe.R', 'Foot.R', 'Shin.R', 'Thigh.R', 'Hips', 'Cindravil', 'Esqueleto']
+nós novo   ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Toe.L', 'Foot.L', 'Shin.L', 'Thigh.L', 'Toe.R', 'Foot.R', 'Shin.R', 'Thigh.R', 'Hips', 'Cindravil', 'Esqueleto']
+matrizes de bind: diferença máx 8.40e-06
+andar           1.0000s -> 1.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+atacar          0.6000s -> 0.6000s  canais 72 -> 72  dif. máx valores 4.41e-06
+atordoado       1.0000s -> 1.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+cantar          1.2000s -> 1.2000s  canais 72 -> 72  dif. máx valores 4.41e-06
+clipe_009       1.0000s -> 1.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+clipe_010       1.0000s -> 1.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+conjurar        0.7000s -> 0.7000s  canais 72 -> 72  dif. máx valores 4.41e-06
+correr          0.5333s -> 0.5333s  canais 72 -> 72  dif. máx valores 4.41e-06
+dano            0.4000s -> 0.4000s  canais 72 -> 72  dif. máx valores 4.41e-06
+derrota         1.8000s -> 1.8000s  canais 72 -> 72  dif. máx valores 4.41e-06
+espera_olhar    4.0000s -> 4.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+espera_sacudir  4.0000s -> 4.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+esquiva         0.3000s -> 0.3000s  canais 72 -> 72  dif. máx valores 4.41e-06
+investida       0.4000s -> 0.4000s  canais 72 -> 72  dif. máx valores 4.41e-06
+parado          2.0000s -> 2.0000s  canais 72 -> 72  dif. máx valores 4.41e-06
+recuo           0.4667s -> 0.4667s  canais 72 -> 72  dif. máx valores 4.41e-06
+salto           0.9000s -> 0.9000s  canais 72 -> 72  dif. máx valores 4.41e-06
+vitoria         1.6000s -> 1.6000s  canais 72 -> 72  dif. máx valores 4.41e-06
+malhas antigo [{'nome': 'Cindravil', 'tris': 8084, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 4224}]
+malhas novo   [{'nome': 'Cindravil', 'tris': 9718, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 28046}]
+RESULTADO OK
