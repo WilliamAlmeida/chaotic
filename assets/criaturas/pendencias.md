@@ -14,7 +14,10 @@ Evidências em `production/qa/evidence/<id>-v2-comparacao.webp` (conceito × v2 
 ### Fumarel (`prototipo/modelos/fumarel/fumarel.glb`, v3)
 - Juba ainda atravessa os espinhos do pescoço na pose de repouso.
 
-## Versões de comparação (galeria, ainda não estão no jogo)
+## No jogo desde 2026-12-20 (v2 trocou o modelo antigo; o antigo está em `<id>/antigo/`)
+
+Prismolito, Talhuno, Nacarim, Miralume, Dunamonte, Abissarca, Aerisca, Braseonte, Cindravil, Sirocal, Craguil e Cinzalar.
+O Velamar v3 continua só na galeria.
 
 ### Velamar v3 (`velamar_v3`)
 - Aparece uma pontinha branca entre as pernas.
@@ -93,6 +96,26 @@ Evidências em `production/qa/evidence/<id>-v2-comparacao.webp` (conceito × v2 
 - Âncora da cauda de lado parece só uma ponta; corrente não dá a volta no casco.
 - Escudos das costas um pouco regulares.
 
+### Sirocal v2 (`sirocal`)
+- Braços seguem o esqueleto: de frente as mãos ficam mais altas e curtas que no desenho.
+- Pernas de frente são colunas mais retas.
+- Listras mais finas e em menor número; dourado um pouco claro/alaranjado no Godot.
+- Babado do peito aparece como "escamas" com contorno, mais marcado que o pelo do conceito.
+- Penas da cauda, crista e asinhas rígidas (não ondulam). Comprimento ~3,1 m.
+
+### Craguil v2 (`craguil`)
+- Rosto redondo e "simpático", sem o capacete que cobre o focinho nem a cara brava do conceito.
+- Corpo atarracado, pernas curtas, mais largo de frente que o conceito (limite do esqueleto).
+- Frestas acesas mais grossas e regulares que os veios finos do conceito.
+- Carapaça rígida ao longo da espinha nas poses extremas; cauda um pouco curta e alta.
+
+### Cinzalar v2 (`cinzalar`)
+- Repouso da cauda mudou (Tail1–Tail9 pendem em gancho, `--permitir-repouso`); em "correr",
+  "cantar" e "atordoado" a ponta da cauda entra no chão até ~0,12 m.
+- Parte de baixo achatada: cauda pendurada e asas de baixo mais curtas; parece mais atarracado.
+- Asas de baixo mais horizontais e quase sem osso próprio (balançam pouco).
+- De lado as asas viram um leque estreito; sem fumaça nem fagulhas; ventre amarelo-alaranjado no Godot.
+
 ## Ainda não refeitas (conceito pronto)
 
-Cinzalar, Craguil, Sirocal (em produção).
+Nenhuma: as 15 já têm versão nova (Velamar v3 ainda só na galeria).

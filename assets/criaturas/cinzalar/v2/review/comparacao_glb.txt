@@ -1,0 +1,35 @@
+raiz antigo ['Esqueleto'] novo ['Esqueleto']
+nós antigo ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail9', 'Tail8', 'Tail7', 'Tail6', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Cinzalar', 'Esqueleto']
+nós novo   ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail9', 'Tail8', 'Tail7', 'Tail6', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Cinzalar', 'Esqueleto']
+matrizes de bind: diferença máx 2.15e+00
+andar           1.0000s -> 1.0000s  canais 60 -> 60  dif. máx valores 7.51e-07
+atacar          0.6000s -> 0.6000s  canais 60 -> 60  dif. máx valores 8.39e-07
+atordoado       1.0000s -> 1.0000s  canais 60 -> 60  dif. máx valores 8.34e-07
+cantar          1.2000s -> 1.2000s  canais 60 -> 60  dif. máx valores 7.71e-07
+clipe_011       1.2000s -> 1.2000s  canais 60 -> 60  dif. máx valores 8.19e-07
+clipe_012       0.8000s -> 0.8000s  canais 60 -> 60  dif. máx valores 8.01e-07
+conjurar        0.7000s -> 0.7000s  canais 60 -> 60  dif. máx valores 8.08e-07
+correr          0.6000s -> 0.6000s  canais 60 -> 60  dif. máx valores 7.19e-07
+dano            0.4000s -> 0.4000s  canais 60 -> 60  dif. máx valores 7.95e-07
+derrota         1.8000s -> 1.8000s  canais 60 -> 60  dif. máx valores 8.46e-07
+espera_olhar    4.0000s -> 4.0000s  canais 60 -> 60  dif. máx valores 8.27e-07
+espera_sacudir  4.0000s -> 4.0000s  canais 60 -> 60  dif. máx valores 7.90e-07
+esquiva         0.3000s -> 0.3000s  canais 60 -> 60  dif. máx valores 7.90e-07
+investida       0.4000s -> 0.4000s  canais 60 -> 60  dif. máx valores 6.65e-07
+parado          2.0000s -> 2.0000s  canais 60 -> 60  dif. máx valores 7.82e-07
+recuo           0.4667s -> 0.4667s  canais 60 -> 60  dif. máx valores 8.26e-07
+salto           0.8000s -> 0.8000s  canais 60 -> 60  dif. máx valores 8.18e-07
+vitoria         1.6000s -> 1.6000s  canais 60 -> 60  dif. máx valores 7.82e-07
+malhas antigo [{'nome': 'Cinzalar', 'tris': 11208, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 5878}]
+malhas novo   [{'nome': 'Cinzalar', 'tris': 11488, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 33432}]
+AVISO Tail1: repouso difere (dt=1.28e-01 dr=8.58e-01 ds=7.75e-07)
+AVISO Tail2: repouso difere (dt=7.27e-02 dr=1.00e-01 ds=1.79e-07)
+AVISO Tail3: repouso difere (dt=9.62e-02 dr=1.27e-01 ds=1.19e-07)
+AVISO Tail4: repouso difere (dt=1.51e-01 dr=3.60e-01 ds=5.96e-08)
+AVISO Tail5: repouso difere (dt=1.23e-01 dr=7.70e-02 ds=5.96e-08)
+AVISO Tail6: repouso difere (dt=4.45e-02 dr=8.14e-02 ds=5.96e-08)
+AVISO Tail7: repouso difere (dt=2.51e-02 dr=1.60e-01 ds=5.96e-08)
+AVISO Tail8: repouso difere (dt=8.88e-03 dr=1.69e-01 ds=1.19e-07)
+AVISO Tail9: repouso difere (dt=1.97e-03 dr=1.68e-01 ds=1.19e-07)
+AVISO inverseBindMatrices diferem (2.15e+00) em ['Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7', 'Tail8', 'Tail9']
+RESULTADO OK
