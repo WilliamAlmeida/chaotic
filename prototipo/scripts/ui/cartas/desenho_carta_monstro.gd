@@ -6,6 +6,13 @@ extends RefCounted
 
 const ESTADOS := {&"auge": ["NO AUGE", Color("#ffe3a0"), Color("#5a4410")], &"ferida": ["FERIDA", Color("#ffb0a0"), Color("#5a1a14")],
 	&"normal": ["NORMAL", Color("#d3dbe6"), Color("#1e2936")]}
+## Faixa dos atributos: 4 colunas; o número começa depois do ícone e precisa caber com 3 dígitos ("999").
+const LARGURA_COLUNA := 62
+const RECUO_NUMERO := 25
+const TAMANHO_NUMERO_MAX := 27
+const PIOR_NUMERO := "999"
+
+static var _tamanho_cache := -1
 
 
 static func desenhar(c: CartaVisual) -> void:
@@ -46,12 +53,14 @@ static func desenhar(c: CartaVisual) -> void:
 	var faixa := Rect2(14, 254, 252, 50)
 	PartesCarta.faixa(c, faixa, cor)
 	var coluna := 0
+	var fonte := Tema.fonte("numero")
+	var tamanho := _tamanho_atributo(fonte)
 	for chave in ["agilidade", "forca", "mente", "animo"]:
-		var x := faixa.position.x + 5 + coluna * 62
-		Icones.atributo(c, chave, Vector2(x + 14, faixa.get_center().y), 13)
+		var x := faixa.position.x + 5 + coluna * LARGURA_COLUNA
+		Icones.atributo(c, chave, Vector2(x + 12, faixa.get_center().y), 11)
 		var valor := int(c.scan.atributo(chave)) if c.scan != null else int(m.atributo(chave))
-		Tema.texto(c, Tema.fonte("numero"), Vector2(x + 29, faixa.get_center().y + 10), str(valor), 27, Tema.TEXTO, -1,
-			HORIZONTAL_ALIGNMENT_LEFT, 3)
+		Tema.texto(c, fonte, Vector2(x + RECUO_NUMERO, faixa.get_center().y + tamanho * 0.36), str(valor), tamanho,
+			Tema.TEXTO, -1, HORIZONTAL_ALIGNMENT_LEFT, 3)
 		coluna += 1
 
 	var titulo := m.passiva_nome if m.passiva_nome != "" else m.passiva.capitalize()
@@ -59,3 +68,15 @@ static func desenhar(c: CartaVisual) -> void:
 	PartesCarta.rodape(c, "Criatura", f.marca, cor)
 	if c.selecionada:
 		PartesCarta.fita(c, "Selecionada", cor)
+
+
+## Maior tamanho de fonte em que "999" (mais o contorno) cabe no espaço do número: o mesmo para as 4 colunas.
+static func _tamanho_atributo(fonte: Font) -> int:
+	if _tamanho_cache > 0:
+		return _tamanho_cache
+	var espaco := LARGURA_COLUNA - RECUO_NUMERO - 4
+	var t := TAMANHO_NUMERO_MAX
+	while t > 12 and fonte.get_string_size(PIOR_NUMERO, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > espaco:
+		t -= 1
+	_tamanho_cache = t
+	return t
