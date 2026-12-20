@@ -108,6 +108,20 @@ static func fantasma(pai: Node, pos: Vector3, cor: Color, altura: float, duracao
 		f.iniciar(cor, altura, duracao)
 
 
+## Fantasma com a forma do lutador (a silhueta do modelo na pose atual); cápsula se não houver modelo.
+static func fantasma_do_lutador(lutador: Lutador, cor: Color, duracao := 0.8, deslocamento := Vector3.ZERO) -> void:
+	var f := _instanciar(lutador.get_parent(), "fantasma", lutador.global_position + deslocamento) as Fantasma
+	if f == null:
+		return
+	var modelo := lutador.modelo()
+	if modelo == null or not f.copiar(modelo, cor, duracao):
+		f.iniciar(cor, 1.8 * lutador.escala, duracao)
+		return
+	# As cópias ficam onde o modelo está; o deslocamento move o fantasma inteiro (Duplo Horizonte, ecos ao lado).
+	for copia: Node in f.get_children():
+		(copia as Node3D).global_position += deslocamento
+
+
 static func texto(pai: Node, pos: Vector3, texto_: String, cor: Color, tamanho: int) -> void:
 	var t := _instanciar(pai, "texto_flutuante", pos) as TextoFlutuante
 	if t:

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/cartas/carta_mao.tscn" id="3_mao"]
 [ext_resource type="PackedScene" path="res://cenas/ui/cartas/chip_assinatura.tscn" id="7_chip"]
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="5_osml6"]
+[ext_resource type="Script" path="res://scripts/ui/moldura_banner.gd" id="8_moldura"]
 
 [node name="Hud" type="CanvasLayer" unique_id=1889108982]
 physics_interpolation_mode = 2
@@ -262,6 +263,7 @@ anchor_bottom = 0.2
 offset_top = -20.0
 offset_bottom = 110.0
 mouse_filter = 2
+script = ExtResource("8_moldura")
 
 [node name="Banner" type="Label" parent="Raiz" unique_id=608929478]
 unique_name_in_owner = true
@@ -269,7 +271,9 @@ layout_mode = 0
 anchor_top = 0.2
 anchor_right = 1.0
 anchor_bottom = 0.2
-offset_bottom = 90.0
+offset_top = -20.0
+offset_bottom = 110.0
 theme_type_variation = &"Banner"
 horizontal_alignment = 1
+vertical_alignment = 1
 

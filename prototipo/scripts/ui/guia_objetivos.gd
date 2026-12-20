@@ -120,6 +120,10 @@ func estado() -> Dictionary:
 		var proximo := EscadaNpcs.proximo(npcs, est.npcs_vencidos)
 		e["oponente"] = proximo.nome if proximo.nome != "" else "Novato"
 		e["oponente_artigo"] = proximo.artigo
+		# H1: o próximo ainda não foi encontrado na região dele: o guia manda procurá-lo lá.
+		if proximo.acampamento != null and not EscadaNpcs.conhecido(proximo, npcs, est.npcs_vencidos,
+				est.npcs_conhecidos):
+			e["oponente_onde"] = proximo.acampamento.onde()
 		e["vencidos"] = EscadaNpcs.quantos_vencidos(npcs, est.npcs_vencidos)
 		e["escada_completa"] = EscadaNpcs.completa(npcs, est.npcs_vencidos)
 		if e["escada_completa"]:

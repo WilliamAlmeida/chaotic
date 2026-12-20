@@ -985,6 +985,87 @@ def s_criatura_auge(rng):
     return reverb(y, rng, 0.4, 1.2)
 
 
+# Transformação na entrada da luta (plano v1, H6): a pessoa vira dados (varredura subindo, tagarelar digital,
+# pixels se soltando), clarão e a criatura se monta (cascata descendo e um baque de "pronto").
+# O arquivo do jogo leva também uma gravação mágica do Fish Audio: depois de gerar, rode misturar_transformacao.py.
+
+def _quadrada(freq):
+    return np.sign(osc(freq))
+
+
+def _esmigalhar(x, niveis=24, passo=3):
+    """Bitcrush leve: segura a amostra por `passo` e quantiza a amplitude (cara de digital)."""
+    y = np.repeat(x[::passo], passo)[:len(x)]
+    return np.round(y * niveis) / niveis
+
+
+def _tagarelar(dur: float, rng, dens: float, f_lo=900.0, f_hi=3600.0, subir=0.0):
+    """Bipes curtos de onda quadrada em alturas sorteadas (dados correndo); `subir` puxa as alturas no tempo."""
+    n = N(dur)
+    y = np.zeros(n)
+    for _ in range(max(1, int(dens * dur))):
+        a = int(rng.integers(0, max(1, n - N(0.05))))
+        frac = a / n
+        f = rng.uniform(f_lo, f_hi) * (1.0 + subir * frac)
+        d = rng.uniform(0.012, 0.035)
+        m = N(d)
+        b = _quadrada(np.full(m, f)) * np.exp(-T(m) / (d * 0.5))
+        y[a:a + m] += b * rng.uniform(0.2, 0.6)
+    return lp(y, 7000, 2)
+
+
+def _cascata(dur: float, notas, rng, gap: float):
+    n = N(dur)
+    y = np.zeros(n)
+    for i, f in enumerate(notas):
+        m = N(min(0.16, dur))
+        b = (0.6 * _quadrada(np.full(m, f)) + 0.4 * osc(np.full(m, f * 2))) * np.exp(-T(m) / 0.05)
+        y += pos_(b, gap * i, n) * (0.5 + 0.5 * rng.uniform())
+    return lp(y, 6000, 2)
+
+
+def s_luta_transformacao(rng):
+    n = N(2.3)
+    t_clarao = 1.08
+    # Liga: dois bipes.
+    liga = pos_(_cascata(0.2, [1318.5, 1975.5], rng, 0.07), 0.02, n) * 0.5
+    # Varredura subindo (0,25 a 0,85 s): serra filtrada abrindo, com tremolo digital.
+    nv = N(0.6)
+    fv = exp_curva(180.0, 1500.0, nv)
+    sv = varredura(serra(fv) * 0.5 + _quadrada(fv * 0.5) * 0.3, "low", 600, 5000, 0.4)
+    sv *= np.linspace(0.3, 1.0, nv) * (0.75 + 0.25 * np.sign(lfo(nv, 24.0)))
+    sobe = pos_(sv, 0.25, n) * 0.55
+    dados = pos_(_tagarelar(0.85, rng, 38.0, subir=1.2), 0.22, n) * 0.6
+    # Pixels se soltando e o sopro que leva ao clarão.
+    pixels = pos_(crepitar(0.3, rng, 260.0, 2500, 9000), 0.8, n) * 0.8
+    sopro = pos_(varredura(ruido(N(0.35), rng), "band", 800, 7000, 0.4) * np.linspace(0.0, 1.0, N(0.35)) ** 2,
+                 t_clarao - 0.33, n) * 0.35
+    # Clarão: acorde brilhante, estouro de ruído e baque grave.
+    acorde = np.zeros(n)
+    for f, a in ((880.0, 0.7), (1318.5, 0.5), (1760.0, 0.45), (2637.0, 0.25)):
+        acorde += pos_(sino_fm(f, 1.0, 2.0, 1.2, 0.35), t_clarao, n) * a
+    estouro = pos_(hp(ruido(N(0.25), rng), 1500, 2) * np.exp(-T(N(0.25)) / 0.05), t_clarao, n) * 0.7
+    baque = pos_(pancada(140, 45, 0.4, 0.12, 1.2), t_clarao, n) * 0.8
+    # Criatura se montando: cascata descendo e o baque de "pronto" quando a faixa chega aos pés.
+    desce = pos_(_cascata(0.6, [2093.0, 1760.0, 1568.0, 1318.5, 1174.7, 987.8, 880.0, 784.0], rng, 0.065),
+                 t_clarao + 0.12, n) * 0.55
+    pronto = pos_(pancada(110, 60, 0.3, 0.09, 1.0), 1.64, n) * 0.6 + pos_(sino_fm(1046.5, 0.6, 3.0, 1.0, 0.2), 1.64, n) * 0.3
+    y = somar(liga, sobe, dados, pixels, sopro, acorde, estouro, baque, desce, pronto, n=n)
+    y = _esmigalhar(y * 0.5, 40, 2) * 2.0
+    return reverb(y, rng, 0.25, 0.9)
+
+
+def s_luta_transformacao_rapida(rng):
+    n = N(1.0)
+    acorde = sum(pos_(sino_fm(f, 0.6, 2.0, 1.0, 0.2), 0.03, n) * a for f, a in ((1318.5, 0.6), (1760.0, 0.4)))
+    estouro = pos_(hp(ruido(N(0.15), rng), 1500, 2) * np.exp(-T(N(0.15)) / 0.04), 0.03, n) * 0.6
+    desce = pos_(_cascata(0.35, [1760.0, 1318.5, 1046.5, 880.0, 659.3], rng, 0.06), 0.1, n) * 0.55
+    pronto = pos_(pancada(120, 60, 0.25, 0.08, 1.0), 0.47, n) * 0.6
+    y = somar(acorde, estouro, desce, pronto, n=n)
+    y = _esmigalhar(y * 0.5, 40, 2) * 2.0
+    return reverb(y, rng, 0.2, 0.6)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Catálogo de efeitos
 # ---------------------------------------------------------------------------------------------------------------
@@ -1052,6 +1133,10 @@ def montar_catalogo():
     add("round_fim", "luta", s_round_fim, EF, "Fim de round", "Batalha.round_terminou", prio=2)
     add("luta_vitoria", "luta", s_luta_vitoria, EF, "Jogador vence a luta", "Fluxo.luta_terminou (vitória)", prio=3)
     add("luta_derrota", "luta", s_luta_derrota, EF, "Jogador perde a luta", "Fluxo.luta_terminou (derrota)", prio=3)
+    add("luta_transformacao", "luta", s_luta_transformacao, EF,
+        "Começo da luta: a pessoa de cada lado vira a criatura (H6)", "TransformacaoEntrada._ready (completa)", prio=2)
+    add("luta_transformacao_rapida", "luta", s_luta_transformacao_rapida, EF,
+        "Sala de Treino: a criatura se monta (versão rápida, H6)", "TransformacaoEntrada._ready (rápida)", prio=2)
     add("aviso_golpe", "skill", s_aviso_golpe, EF, "Aviso antes do golpe de um poder (assinatura ou criatura)",
         "Lutador: acao_atual() sai de vazio (SomLuta); Criatura.preparando_poder", intervalo=0.1)
 

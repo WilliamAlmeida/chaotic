@@ -6,11 +6,15 @@ extends RefCounted
 
 enum Modo { ESTACAO, PRE_LUTA }
 
-const DICA_VALIDA := "DICA: criaturas lutam, equipamentos as fortalecem e Cenários transformam o campo. Sugerir monta um deck que combina com a sua criatura."
+const DICA_VALIDA := "DICA: criaturas lutam, equipamentos as fortalecem e Cenários mudam o campo. Sugerir monta o deck."
 ## Dica da Pré-luta com a montagem pronta.
 const DICA_PRONTA := "Tudo pronto: aperte LUTAR para entrar na Rede."
 ## Aviso de que a Pré-luta montou o deck sozinha na abertura.
-const AVISO_SUGERIDO := "Seu deck estava incompleto, então aplicamos o Sugerir. "
+const AVISO_SUGERIDO := "Deck incompleto: aplicamos o Sugerir. "
+## Linhas do aviso (a caixa reserva esse tanto; AvisoMontagem.LINHAS_TEXTO). Cada motivo ocupa uma linha.
+const LINHAS_AVISO := 3
+## Quantos nomes de habilidade fora do deck a dica mostra antes de "e mais N".
+const NOMES_FORA_DO_DECK := 2
 
 ## Estação Pasta do Salão (sem Lutar) ou Pré-luta (com Lutar, oponente e candidatos a Local).
 var modo: Modo = Modo.ESTACAO
@@ -270,22 +274,18 @@ func dica() -> String:
 		var aviso := AVISO_SUGERIDO if sugerido_automaticamente else ""
 		var fora: Array[PoderDados] = poderes_fora_do_deck()
 		if not fora.is_empty():
-			# No máximo três nomes: a lista inteira crescia o aviso e empurrava os botões do hub para fora da tela.
+			# Poucos nomes: a lista inteira crescia o aviso e empurrava os botões do hub para fora da tela.
 			var nomes := PackedStringArray()
-			for p: PoderDados in fora.slice(0, 3):
+			for p: PoderDados in fora.slice(0, NOMES_FORA_DO_DECK):
 				nomes.append(p.nome)
 			var lista := ", ".join(nomes)
-			if fora.size() > 3:
-				lista += " e mais %d" % (fora.size() - 3)
-			return aviso + "Habilidades escaneadas fora do deck: %s. Mova-as para o deck ou aperte Sugerir." % lista
+			if fora.size() > NOMES_FORA_DO_DECK:
+				lista += " e mais %d" % (fora.size() - NOMES_FORA_DO_DECK)
+			return aviso + "Fora do deck: %s. Mova-as para o deck ou aperte Sugerir." % lista
 		if modo == Modo.PRE_LUTA:
 			return aviso + DICA_PRONTA
 		return DICA_VALIDA
-	var partes := PackedStringArray()
-	for motivo in v.motivos:
-		partes.append(frase_motivo(motivo))
-	var inicio := "Ainda não dá para lutar. " if modo == Modo.PRE_LUTA else "Deck ainda não está pronto. "
-	return inicio + " ".join(partes)
+	return "\n".join(frases_de(v.motivos))
 
 
 ## Um motivo de bloqueio como frase completa, com os números que o jogador precisa.
@@ -293,22 +293,29 @@ func frase_motivo(motivo: ResultadoValidacao.Motivo) -> String:
 	var base := ResultadoValidacao.texto(motivo)
 	match motivo:
 		ResultadoValidacao.Motivo.DECK_CURTO:
-			return "%s: %d de no mínimo %d. Mova cartas de Disponíveis ou aperte Sugerir." % [
-				base, montagem.poderes.size(), deck_min()]
+			return "%s: %d de no mínimo %d." % [base, montagem.poderes.size(), deck_min()]
 		ResultadoValidacao.Motivo.DECK_LONGO:
-			return "%s: %d de no máximo %d. Tire cartas do deck." % [base, montagem.poderes.size(), deck_max()]
+			return "%s: %d de no máximo %d." % [base, montagem.poderes.size(), deck_max()]
 		ResultadoValidacao.Motivo.ORCAMENTO:
-			return "%s: custo %d de no máximo %d. Troque cartas caras por baratas." % [base, custo(), orcamento()]
+			return "%s: custo %d de %d." % [base, custo(), orcamento()]
 	return base + "."
 
 
 ## Motivos do bloqueio, uma frase por motivo (vazio com a montagem válida). Sem monstro: só o pedido de scan.
 func motivos_frases() -> PackedStringArray:
-	var frases := PackedStringArray()
 	if sem_monstro():
-		frases.append(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + ".")
-		return frases
-	for motivo in validacao().motivos:
+		return PackedStringArray([ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO) + "."])
+	return frases_de(validacao().motivos)
+
+
+## Frases de uma lista de motivos, uma linha por motivo e no máximo LINHAS_AVISO linhas: com motivos demais, as
+## primeiras e "E mais N problemas no deck." (o aviso não cresce nem corta o texto).
+func frases_de(motivos: Array[ResultadoValidacao.Motivo]) -> PackedStringArray:
+	var frases := PackedStringArray()
+	for motivo in motivos:
+		if motivos.size() > LINHAS_AVISO and frases.size() == LINHAS_AVISO - 1:
+			frases.append("E mais %d problemas no deck." % (motivos.size() - frases.size()))
+			break
 		frases.append(frase_motivo(motivo))
 	return frases
 

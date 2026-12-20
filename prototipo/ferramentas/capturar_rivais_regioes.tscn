@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ferramentas/capturar_rivais_regioes.gd" id="1_crr"]
+
+[node name="CapturarRivaisRegioes" type="Node"]
+script = ExtResource("1_crr")

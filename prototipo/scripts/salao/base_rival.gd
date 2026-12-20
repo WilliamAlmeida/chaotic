@@ -4,7 +4,9 @@ extends Node3D
 ## degrau, placa com o número e o nome, e a FiguraDuelista em cima. O estado na escada se lê de longe:
 ## - disponível (o próximo desafio): figura viva, disco e feixe dourados, luz quente;
 ## - vencido: figura viva, disco verde e um selo dourado com visto girando sobre a cabeça;
-## - bloqueado: a figura vira holograma azul apagado, com um cadeado no lugar do selo.
+## - bloqueado (conhecido, falta vencer um anterior): a figura vira holograma azul apagado, com um cadeado no lugar
+##   do selo;
+## - desconhecido (ainda não encontrado na região dele, H1): silhueta escura com o cadeado.
 ## A base olha para -Z (a placa fica na frente). Peças paradas numa malha só (cor no vértice, shader toon_figura).
 
 const COR_DISPONIVEL := Color(1.0, 0.78, 0.3)
@@ -24,6 +26,8 @@ const PLACA := Color(0.11, 0.11, 0.19)
 
 var npc: NpcDados
 var estado: int = MiniaturaRival.Estado.BLOQUEADO
+## true = o jogador ainda não encontrou o rival na região dele (silhueta escura).
+var desconhecido := false
 var figura: FiguraDuelista
 ## Altura do topo do pedestal (m).
 var altura := 0.34
@@ -47,8 +51,9 @@ func _ready() -> void:
 	_selo_malha.material_override = ConstrutorDuelista.material_corpo()
 
 
-## Põe o rival na base com o estado da escada (MiniaturaRival.Estado: BLOQUEADO, DISPONIVEL ou VENCIDO).
-func definir(novo: NpcDados, novo_estado: int) -> void:
+## Põe o rival na base com o estado da escada (MiniaturaRival.Estado: BLOQUEADO, DISPONIVEL ou VENCIDO);
+## `p_desconhecido` = bloqueado por ainda não ter sido encontrado na região.
+func definir(novo: NpcDados, novo_estado: int, p_desconhecido := false) -> void:
 	if novo != npc:
 		npc = novo
 		altura = altura_base + altura_degrau * float(maxi(novo.posicao_escada - 1, 0))
@@ -64,6 +69,7 @@ func definir(novo: NpcDados, novo_estado: int) -> void:
 		_numero.text = str(novo.posicao_escada)
 		_nome.text = novo.nome
 	estado = novo_estado
+	desconhecido = p_desconhecido and novo_estado == MiniaturaRival.Estado.BLOQUEADO
 	_aplicar_estado()
 
 
@@ -88,8 +94,12 @@ func _aplicar_estado() -> void:
 		COR_VENCIDO if estado == MiniaturaRival.Estado.VENCIDO else COR_BLOQUEADO)
 	var bloqueado := estado == MiniaturaRival.Estado.BLOQUEADO
 	if figura != null:
-		figura.definir_aparencia(FiguraDuelista.Aparencia.HOLOGRAMA if bloqueado else FiguraDuelista.Aparencia.NORMAL,
-			COR_BLOQUEADO)
+		var aparencia := FiguraDuelista.Aparencia.NORMAL
+		if desconhecido:
+			aparencia = FiguraDuelista.Aparencia.SILHUETA
+		elif bloqueado:
+			aparencia = FiguraDuelista.Aparencia.HOLOGRAMA
+		figura.definir_aparencia(aparencia, COR_BLOQUEADO)
 		figura.definir_animar(not bloqueado)
 		figura.definir_sombra(not bloqueado)
 		if bloqueado:

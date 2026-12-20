@@ -230,3 +230,48 @@ func test_salvar_de_novo_substitui_o_arquivo() -> void:
 	e.ultimo_no = &"bosque"
 	assert_int(s.salvar(e)).is_equal(OK)
 	assert_str(String(s.carregar().ultimo_no)).is_equal("bosque")
+
+
+# --- v2 -> v3 (plano de finalização v1, H1): rivais conhecidos ------------------------------------------------------
+
+func test_save_v2_com_rival_vencido_carrega_com_ele_conhecido() -> void:
+	var dados := _dados_completos()
+	dados.erase("npcs_conhecidos")
+	dados["npcs_vencidos"] = ["novato", "duelista"]
+	_escrever(_arquivo(dados, 2))
+	var s := Salvamento.new(_caminho)
+	var lido := s.carregar()
+	assert_int(s.status).is_equal(Salvamento.Status.OK)
+	assert_array(lido.npcs_conhecidos).contains_exactly([&"novato", &"duelista"])
+	# Quem não foi vencido continua por encontrar.
+	assert_bool(lido.npcs_conhecidos.has(&"andarilha")).is_false()
+
+
+func test_save_v1_passa_pelas_duas_migracoes_ate_os_conhecidos() -> void:
+	var dados := _dados_completos()
+	dados.erase("npcs_conhecidos")
+	dados.erase("final_visto")
+	dados["npcs_vencidos"] = ["novato", "duelista", "mestre"]
+	_escrever(_arquivo(dados, 1))
+	var s := Salvamento.new(_caminho)
+	var lido := s.carregar()
+	assert_int(s.status).is_equal(Salvamento.Status.OK)
+	assert_bool(lido.final_visto).is_false()
+	assert_array(lido.npcs_conhecidos).contains_exactly([&"novato", &"duelista", &"mestre"])
+
+
+func test_migracao_2_para_3_completa_os_conhecidos_que_o_arquivo_ja_traz() -> void:
+	var dados := {"estado": {"npcs_vencidos": ["novato"], "npcs_conhecidos": ["vigia"]}}
+	var migrado := Salvamento.migrar_2_para_3(dados)
+	assert_array(migrado["estado"]["npcs_conhecidos"]).contains_exactly(["vigia", "novato"])
+	# Sem vencidos nem conhecidos, a lista fica vazia (jogo antigo sem vitória).
+	var vazio := Salvamento.migrar_2_para_3({"estado": {}})
+	assert_array(vazio["estado"]["npcs_conhecidos"]).is_empty()
+
+
+func test_conhecidos_vao_e_voltam_no_save() -> void:
+	var e := Fabrica.completo()
+	e.npcs_conhecidos.assign([&"novato", &"vigia"])
+	var s := Salvamento.new(_caminho)
+	assert_int(s.salvar(e)).is_equal(OK)
+	assert_array(s.carregar().npcs_conhecidos).contains_exactly([&"novato", &"vigia"])

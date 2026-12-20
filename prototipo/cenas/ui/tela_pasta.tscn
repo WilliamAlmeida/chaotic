@@ -377,9 +377,9 @@ script = ExtResource("18_hubcriatura")
 
 [node name="ColunaHub" type="VBoxContainer" parent="Palco/Hub"]
 layout_mode = 0
-offset_left = 620.0
+offset_left = 567.0
 offset_top = 652.0
-offset_right = 1236.0
+offset_right = 1271.0
 offset_bottom = 880.0
 grow_vertical = 0
 mouse_filter = 2
@@ -409,7 +409,7 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BotaoLutar"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "LUTAR"
 
 [node name="IndicadorDeck" type="Control" parent="Palco" node_paths=PackedStringArray("rolagem")]

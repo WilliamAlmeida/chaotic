@@ -29,6 +29,10 @@ extends Resource
 ## Adversário escolhido no Desafiar (id do NpcDados; &"" = o próximo da escada). O progresso da escada em si
 ## é npcs_vencidos (ia-de-duelista.md, regra 12: vencer um NPC destrava o seguinte).
 @export var adversario_escolhido: StringName = &""
+## Rivais que o jogador já encontrou e com quem conversou no acampamento deles numa região (plano de finalização v1,
+## H1). Só o conhecido pode ser desafiado (EscadaNpcs.conhecido); o 1º da escada e os vencidos contam como conhecidos
+## mesmo fora daqui. Save v2 não tem o campo: a migração 2 -> 3 copia os vencidos para cá.
+@export var npcs_conhecidos: Array[StringName] = []
 ## A tela "Campeão da Rede" já apareceu (ela aparece uma vez só, depois da 1ª vitória sobre o último degrau;
 ## RegrasFinal.deve_mostrar). Save v1 não tem o campo: carrega como false (Salvamento, migração 1 -> 2).
 @export var final_visto: bool = false

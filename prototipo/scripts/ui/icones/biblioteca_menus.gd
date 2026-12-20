@@ -68,4 +68,21 @@ static func definir() -> Dictionary:
 			["p", [-1.0, -0.05, 0.0, -0.95, 1.0, -0.05], "c"],
 			["p", [-0.2, 0.3, 0.2, 0.3, 0.2, 0.88, -0.2, 0.88], "d"],
 		],
+		# Duração da luta (tela de Resultado).
+		&"relogio": [
+			["c", 0.0, 0.08, 0.86, "a"],
+			["c", 0.0, 0.08, 0.66, "c"],
+			["l", [0.0, -0.32, 0.0, 0.1, 0.3, 0.3], "d", 0.16],
+			["p", FormasIcone.retangulo(0.0, -0.9, 0.36, 0.18), "a"],
+		],
+		# Descansar até o próximo período (Portal da Rede).
+		&"descansar": [
+			["p", FormasIcone.lua(-0.1, 0.1, 0.85, 0.48, -0.36, 0.6), "a"],
+			["p", FormasIcone.estrela(4, 0.4, 0.15, -90.0, 0.58, -0.55), "c"],
+		],
+		# Cancelar / fechar.
+		&"fechar": [
+			["l", [-0.62, -0.62, 0.62, 0.62], "a", 0.28],
+			["l", [0.62, -0.62, -0.62, 0.62], "a", 0.28],
+		],
 	}

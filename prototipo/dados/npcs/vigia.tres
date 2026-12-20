@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/gota_ressonante.tres" id="13_f"]
 [ext_resource type="Resource" path="res://dados/poderes/seixo_retorno.tres" id="14_g"]
 
+[ext_resource type="Resource" path="res://dados/npcs/acampamentos/vigia.tres" id="ac_h1"]
+
 [sub_resource type="Resource" id="Resource_scan"]
 script = ExtResource("2_sc")
 especie_id = &"prismolito"
@@ -28,6 +30,7 @@ nova = false
 
 [resource]
 script = ExtResource("1_np")
+acampamento = ExtResource("ac_h1")
 nome = "Vigia do Santuário"
 aparencia = "Capa de lona com fios de cobre costurados; guarda a arena da Rede e escolhe quem sobe para enfrentar o Mestre."
 nivel = "duelista"

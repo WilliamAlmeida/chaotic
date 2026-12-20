@@ -3,7 +3,8 @@ extends Control
 ## Escolha do adversário na estação Desafiar (cena escada_rede.tscn; ia-de-duelista.md, regra 12): a escada da
 ## Rede em ordem, cada linha com o retrato do rival (MiniaturaRival), nome, nível, criatura, Cenário e situação; ao
 ## lado, o painel do rival em foco (PainelRival: a figura 3D viva, a criatura, o estilo e a fala). Vencidos e
-## disponíveis podem ser escolhidos; os bloqueados aparecem em silhueta, com cadeado e o requisito (plano de
+## disponíveis podem ser escolhidos; o rival ainda não encontrado na região aparece em silhueta, com a pista de onde
+## procurá-lo (H1); o conhecido que espera um degrau anterior aparece com cadeado e o requisito (plano de
 ## finalização v1, G1). Camada do Fluxo (ADR-0004), operável só com o controle (foco; B fecha). Layout estável: as
 ## linhas e o painel têm tamanho fixo; trocar o foco só troca o conteúdo do painel.
 
@@ -22,10 +23,14 @@ const TEXTO_SITUACAO := {
 	EscadaNpcs.Situacao.VENCIDO: "Vencido",
 	EscadaNpcs.Situacao.DISPONIVEL: "Disponível",
 	EscadaNpcs.Situacao.BLOQUEADO: "Bloqueado",
+	EscadaNpcs.Situacao.DESCONHECIDO: "Desconhecido",
 }
+## Largura (px) da coluna da situação e do requisito (cabe "Procure nas Encostas de Cinza" a 18 px).
+const LARGURA_ESTADO := 300.0
 
 var _ordem: Array[NpcDados] = []
 var _vencidos: Array[StringName] = []
+var _conhecidos: Array[StringName] = []
 var _botoes: Array[Button] = []
 var _lista: VBoxContainer
 var _subtitulo: Label
@@ -55,7 +60,7 @@ func _ready() -> void:
 	col.add_theme_constant_override(&"separation", 12)
 	caixa.add_child(col)
 	col.add_child(_rotulo("ESCADA DA REDE", "titulo", 40, Tema.OURO_CLARO, HORIZONTAL_ALIGNMENT_CENTER))
-	_subtitulo = _rotulo("Escolha o adversário. Vencer um duelista destrava o próximo.", "texto", 20,
+	_subtitulo = _rotulo("Escolha o adversário. Encontre cada rival na região dele e vença o anterior.", "texto", 20,
 		Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_subtitulo)
 	var corpo := HBoxContainer.new()
@@ -77,10 +82,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Monta a escada: `ordem` = Dados.npcs_em_ordem(); `vencidos` = EstadoJogo.npcs_vencidos; o foco começa em
-## `atual` (o adversário de agora).
-func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDados = null) -> void:
+## `atual` (o adversário de agora). `conhecidos` = EstadoJogo.npcs_conhecidos (null = os do jogo atual).
+func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDados = null,
+		conhecidos: Variant = null) -> void:
 	_ordem = ordem.duplicate()
 	_vencidos = vencidos.duplicate()
+	_conhecidos = EscadaNpcs._lista(conhecidos).duplicate()
 	for b in _botoes:
 		b.queue_free()
 	_botoes.clear()
@@ -88,7 +95,7 @@ func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDado
 		var b := _criar_linha(npc)
 		_lista.add_child(b)
 		_botoes.append(b)
-	_subtitulo.text = "Vencidos: %d de %d. Vencer um duelista destrava o próximo." % [
+	_subtitulo.text = "Vencidos: %d de %d. Encontre cada rival na região dele e vença o anterior." % [
 		EscadaNpcs.quantos_vencidos(_ordem, _vencidos), _ordem.size()]
 	_indice_foco = maxi(0, _ordem.find(atual))
 	var foco := _botoes[_indice_foco] if not _botoes.is_empty() else null
@@ -99,7 +106,7 @@ func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDado
 
 ## Situação de cada NPC mostrado (testes e capturas).
 func situacao(npc: NpcDados) -> EscadaNpcs.Situacao:
-	return EscadaNpcs.situacao(npc, _ordem, _vencidos)
+	return EscadaNpcs.situacao(npc, _ordem, _vencidos, _conhecidos)
 
 
 ## Botão da linha do NPC (testes).
@@ -122,13 +129,14 @@ func texto_linha(npc: NpcDados) -> String:
 
 ## Escolhe o NPC (o mesmo que apertar A na linha dele). Bloqueado não faz nada.
 func escolher(npc: NpcDados) -> void:
-	if EscadaNpcs.destravado(npc, _ordem, _vencidos):
+	if EscadaNpcs.destravado(npc, _ordem, _vencidos, _conhecidos):
 		escolhido.emit(npc)
 
 
 func _criar_linha(npc: NpcDados) -> Button:
 	var sit := situacao(npc)
-	var bloqueado := sit == EscadaNpcs.Situacao.BLOQUEADO
+	var desconhecido := sit == EscadaNpcs.Situacao.DESCONHECIDO
+	var bloqueado := sit == EscadaNpcs.Situacao.BLOQUEADO or desconhecido
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(LARGURA_LINHA, ALTURA_LINHA)
 	b.focus_mode = Control.FOCUS_ALL
@@ -154,7 +162,7 @@ func _criar_linha(npc: NpcDados) -> Button:
 	mini.custom_minimum_size = Vector2(LADO_MINIATURA, LADO_MINIATURA)
 	mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mini.definir(npc, MiniaturaRival.estado_da_situacao(sit))
+	mini.definir(npc, _estado_miniatura(sit))
 	linha.add_child(mini)
 
 	var degrau := _rotulo(str(npc.posicao_escada), "titulo", 36, cor_borda, HORIZONTAL_ALIGNMENT_CENTER)
@@ -175,11 +183,13 @@ func _criar_linha(npc: NpcDados) -> Button:
 	var especie := Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
 	var detalhe := "%s  ·  %s" % [especie.nome if especie != null else "?",
 		npc.local.nome if npc.local != null else "Santuário"]
+	if desconhecido:
+		detalhe = "Ainda não encontrado"
 	textos.add_child(_rotulo(detalhe, "texto", 19, Tema.TEXTO_SUAVE))
 
 	var estado := VBoxContainer.new()
 	estado.alignment = BoxContainer.ALIGNMENT_CENTER
-	estado.custom_minimum_size = Vector2(250, 0)
+	estado.custom_minimum_size = Vector2(LARGURA_ESTADO, 0)
 	estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(estado)
 	var topo := HBoxContainer.new()
@@ -192,9 +202,10 @@ func _criar_linha(npc: NpcDados) -> Button:
 		topo.add_child(cadeado)
 	topo.add_child(_rotulo(TEXTO_SITUACAO[sit], "texto_negrito", 22, cor_borda.lightened(0.15) if not bloqueado else
 		Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_RIGHT))
-	var requisito := EscadaNpcs.requisito(npc, _ordem, _vencidos)
+	var requisito := EscadaNpcs.requisito(npc, _ordem, _vencidos, _conhecidos)
 	if requisito != "":
-		var req := _rotulo(requisito, "texto", 18, Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_RIGHT)
+		var req := _rotulo(requisito, "texto", 18, Tema.OURO_CLARO if desconhecido else Tema.TEXTO_SUAVE,
+			HORIZONTAL_ALIGNMENT_RIGHT)
 		req.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		req.clip_text = true
 		estado.add_child(req)
@@ -209,9 +220,20 @@ func _criar_linha(npc: NpcDados) -> Button:
 ## Painel do rival em foco; `com_gesto` = o rival reage (gesto de escolhido) ao receber o foco.
 func _mostrar_rival(npc: NpcDados, com_gesto: bool) -> void:
 	var sit := situacao(npc)
-	painel.mostrar(npc, sit, EscadaNpcs.requisito(npc, _ordem, _vencidos))
-	if com_gesto and sit != EscadaNpcs.Situacao.BLOQUEADO:
+	painel.mostrar(npc, sit, EscadaNpcs.requisito(npc, _ordem, _vencidos, _conhecidos))
+	if com_gesto and (sit == EscadaNpcs.Situacao.DISPONIVEL or sit == EscadaNpcs.Situacao.VENCIDO):
 		painel.vista.gesto()
+
+
+## Estado da miniatura: o desconhecido vira silhueta com cadeado; o conhecido que espera um degrau mostra o rosto
+## (moldura neutra, sem selo); disponível e vencido como na escada.
+static func _estado_miniatura(sit: EscadaNpcs.Situacao) -> int:
+	match sit:
+		EscadaNpcs.Situacao.DESCONHECIDO:
+			return MiniaturaRival.Estado.BLOQUEADO
+		EscadaNpcs.Situacao.BLOQUEADO:
+			return MiniaturaRival.Estado.NEUTRO
+	return MiniaturaRival.estado_da_situacao(sit)
 
 
 static func _rotulo(texto: String, fonte: String, tamanho: int, cor: Color,

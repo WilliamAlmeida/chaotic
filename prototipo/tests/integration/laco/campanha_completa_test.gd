@@ -128,6 +128,8 @@ func test_jogo_novo_ate_o_final_e_save(timeout := 600000) -> void:
 	var ordem := Dados.npcs_em_ordem()
 	assert_int(ordem.size()).is_equal(6)
 	for i in ordem.size():
+		# H1: antes de desafiar, o jogador encontra o rival na região dele e conversa (aqui, direto no estado).
+		EscadaNpcs.marcar_conhecido(Jogo.estado.npcs_conhecidos, ordem[i])
 		var r: ResultadoLuta = await _vencer(salao, ordem[i])
 		assert_bool(r.vitoria_jogador).is_true()
 		assert_bool(r.primeira_vitoria).is_true()

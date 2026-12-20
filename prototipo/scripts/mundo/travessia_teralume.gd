@@ -9,6 +9,7 @@ extends Travessia
 ## - **Rocha do Atalho** (opcional): rocha rachada na boca do fundo; quebrar abre o atalho para o sudoeste (Craguil).
 ## - **Mirante da Grota** (opcional): borda alta de 3 m do rochedo; saltar_alto (Fumarel, Bote na Fumaça) ou erguer
 ##   (Talhuno, Colmeia: revisita) levam ao topo, com a vista dos cinco marcos.
+## Daqui saem só as colisões dos paredões, arcos e rochedo; o desenho de caverna é o VisualGrota (frente H4).
 ## Cada boca tem um arco de pedra por cima do bloqueio, até o topo dos paredões: o salto alto não passa por cima
 ## (regra 10a, playtest de 2026-12-13).
 ## Sem beco sem saída (regra 8): quem entra pela boca aberta sai por ela; do mirante se desce pulando (3 m, sem dano).
@@ -47,10 +48,6 @@ const ANG_MESA := 43.0
 const DIST_MESA := 4.3
 const MESA_RAIO := 2.4
 const MESA_ALTURA := 3.0
-## Cores (pedra do Bosque).
-const COR_PEDRA := Color(0.36, 0.35, 0.31)
-const COR_PEDRA_ESCURA := Color(0.29, 0.29, 0.26)
-const COR_MUSGO := Color(0.25, 0.42, 0.2)
 
 var _grade: GradeAltura
 ## Pontos-chave dos segredos (SegredosTeralume.montar), para testes e capturas.
@@ -84,6 +81,9 @@ func _ready() -> void:
 	var terreno := get_node_or_null(^"../Cenario/Terreno") as TerrenoTeralume
 	_grade = terreno.grade if terreno != null and terreno.grade != null else TerrenoTeralume.carregar_grade()
 	_montar()
+	if modo == &"teralume":
+		# Frente H4: o desenho dos paredões, dos arcos e do rochedo (rocha de caverna); aqui ficam só as colisões.
+		VisualGrota.montar(self)
 	super._ready()
 	# Frente G5: as pedras viram uma malha por trecho e os bloqueios fechados, uma malha única (só o desenho muda).
 	FusaoTravessia.new(self).fundir()
@@ -130,23 +130,15 @@ func _faixa_chao(c: Vector2, raio: float) -> Vector2:
 	return Vector2(mn, mx)
 
 
-func _material(cor: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = cor
-	m.roughness = 0.95
-	return m
-
-
 # --- Paredões ---------------------------------------------------------------------------------------------------
 
+## Colisões dos paredões (caixas). O desenho é o VisualGrota (frente H4).
 func _montar_muros() -> void:
 	var corpo := StaticBody3D.new()
 	corpo.name = "Muros"
 	corpo.collision_layer = Camadas.TERRENO
 	corpo.collision_mask = 0
 	add_child(corpo)
-	var mats := [_material(COR_PEDRA), _material(COR_PEDRA_ESCURA)]
-	var musgo_mat := _material(COR_MUSGO)
 	var meia_boca := (BOCA_LARGURA * 0.5) / GROTA_RAIO
 	var bocas := [deg_to_rad(ANG_ENTRADA), deg_to_rad(ANG_FUNDO)]
 	bocas.sort()
@@ -154,7 +146,6 @@ func _montar_muros() -> void:
 	var arcos := [[bocas[0] + meia_boca, bocas[1] - meia_boca], [bocas[1] + meia_boca, bocas[0] + TAU - meia_boca]]
 	var g := RandomNumberGenerator.new()
 	g.seed = 4242
-	var i := 0
 	for arco: Array in arcos:
 		var a0: float = arco[0]
 		var a1: float = arco[1]
@@ -173,35 +164,22 @@ func _montar_muros() -> void:
 			var topo := chao.y + MURO_ALTURA + g.randf_range(-0.4, 0.9)
 			var alto := topo - base
 			var t := Transform3D(Basis(Vector3.UP, -a - PI * 0.5), Vector3(c.x, base + alto * 0.5, c.y))
-			var tamanho := Vector3(largura, alto, MURO_ESPESSURA + g.randf_range(0.0, 0.5))
+			# Sorteios que davam a forma da caixa desenhada antiga (espessura e inclinação): mantidos para as
+			# alturas das colisões seguintes continuarem as mesmas.
+			g.randf_range(0.0, 0.5)
+			g.randf_range(-0.05, 0.05)
+			g.randf_range(-0.06, 0.06)
 			var forma := BoxShape3D.new()
 			forma.size = Vector3(largura, alto, MURO_ESPESSURA)
 			var cs := CollisionShape3D.new()
 			cs.shape = forma
 			cs.transform = t
 			corpo.add_child(cs)
-			var malha := BoxMesh.new()
-			malha.size = tamanho
-			malha.material = mats[i % 2]
-			var m := MeshInstance3D.new()
-			m.name = "Pedra%d" % i
-			m.mesh = malha
-			m.transform = t * Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.05, 0.05), 0, g.randf_range(-0.06, 0.06))),
-					Vector3.ZERO)
-			add_child(m)
-			# Musgo no topo (lê como rocha do Bosque, não como parede).
-			var musgo := BoxMesh.new()
-			musgo.size = Vector3(tamanho.x * 0.96, 0.35, tamanho.z * 1.04)
-			musgo.material = musgo_mat
-			var mm := MeshInstance3D.new()
-			mm.mesh = musgo
-			mm.position = Vector3(0, alto * 0.5 - 0.1, 0)
-			m.add_child(mm)
-			i += 1
 
 
 ## Arco de pedra sobre a boca de ângulo `angulo` (graus): da altura livre da boca (BOCA_ALTURA) até o topo dos
-## paredões vizinhos, um pouco mais largo que a boca (encaixa nos paredões). Fica depois de o bloqueio abrir.
+## paredões vizinhos, um pouco mais largo que a boca (encaixa nos paredões). Fica depois de o bloqueio abrir. Só a
+## colisão: o desenho (verga e ombreiras) é o VisualGrota.
 func _arco_na_boca(nome: String, angulo: float) -> void:
 	var a := deg_to_rad(angulo)
 	var c := ponto_boca(angulo, GROTA_RAIO)
@@ -221,26 +199,6 @@ func _arco_na_boca(nome: String, angulo: float) -> void:
 	var cs := CollisionShape3D.new()
 	cs.shape = forma
 	corpo.add_child(cs)
-	# Visual: a laje do arco em duas fiadas, a de baixo mais escura e um pouco recuada (sombra da boca), e o musgo no
-	# topo, como nos paredões.
-	var baixo := minf(1.0, alto * 0.4)
-	var pecas := [[Vector3(tamanho.x, baixo, tamanho.z * 0.92), -alto * 0.5 + baixo * 0.5, COR_PEDRA_ESCURA],
-		[Vector3(tamanho.x + 0.3, alto - baixo, tamanho.z + 0.2), baixo * 0.5, COR_PEDRA]]
-	for p: Array in pecas:
-		var malha := BoxMesh.new()
-		malha.size = p[0]
-		malha.material = _material(p[2])
-		var m := MeshInstance3D.new()
-		m.mesh = malha
-		m.position.y = p[1]
-		corpo.add_child(m)
-	var musgo := BoxMesh.new()
-	musgo.size = Vector3(tamanho.x + 0.2, 0.35, tamanho.z + 0.3)
-	musgo.material = _material(COR_MUSGO)
-	var mm := MeshInstance3D.new()
-	mm.mesh = musgo
-	mm.position.y = alto * 0.5 - 0.1
-	corpo.add_child(mm)
 	add_child(corpo)
 
 
@@ -263,6 +221,7 @@ func topo_mesa() -> float:
 	return altura(p.x, p.y) + MESA_ALTURA
 
 
+## Colisão do rochedo (cilindro). O desenho é o VisualGrota.
 func _montar_mesa() -> void:
 	var c := centro_mesa()
 	var chao := _faixa_chao(c, MESA_RAIO)
@@ -281,33 +240,6 @@ func _montar_mesa() -> void:
 	var cs := CollisionShape3D.new()
 	cs.shape = forma
 	corpo.add_child(cs)
-	var malha := CylinderMesh.new()
-	malha.top_radius = MESA_RAIO * 0.96
-	malha.bottom_radius = MESA_RAIO * 1.06
-	malha.height = alto
-	malha.radial_segments = 10
-	malha.material = _material(COR_PEDRA)
-	var m := MeshInstance3D.new()
-	m.mesh = malha
-	corpo.add_child(m)
-	# Topo: tampo de musgo e um marco de pedra (o mirante).
-	var tampo := CylinderMesh.new()
-	tampo.top_radius = MESA_RAIO * 0.9
-	tampo.bottom_radius = MESA_RAIO * 0.98
-	tampo.height = 0.12
-	tampo.material = _material(Color(0.3, 0.5, 0.26))
-	var mt := MeshInstance3D.new()
-	mt.mesh = tampo
-	mt.position.y = alto * 0.5 + 0.02
-	corpo.add_child(mt)
-	var marco := BoxMesh.new()
-	marco.size = Vector3(0.35, 1.3, 0.35)
-	marco.material = _material(Color(0.72, 0.7, 0.62))
-	var mm := MeshInstance3D.new()
-	mm.mesh = marco
-	mm.position = Vector3(MESA_RAIO * 0.45, alto * 0.5 + 0.65, -MESA_RAIO * 0.3)
-	mm.rotation.y = 0.5
-	corpo.add_child(mm)
 
 
 ## Marco de cenário no topo do mirante (o primeiro segredo: carta Bosque Sussurrante).

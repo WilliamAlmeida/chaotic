@@ -134,6 +134,8 @@ func _ready() -> void:
 		juice_luta.name = "JuiceLuta"
 		juice_luta.batalha = self
 		add_child(juice_luta)
+		# Abertura (H6): a pessoa de cada lado vira a criatura; cabe na espera do nome do Local.
+		TransformacaoEntrada.criar(self)
 	_comecar_round(true)
 
 
@@ -230,7 +232,9 @@ func _comecar_round(primeiro: bool) -> void:
 	if primeiro:
 		var sorteado := " (sorteado)" if config.local_sorteado else ""
 		hud.banner("%s%s" % [config.local.nome, sorteado], ajustes.intro_local)
-		await _esperar(ajustes.intro_local)
+		await TransformacaoEntrada.esperar_abertura(self, ajustes.intro_local)
+	else:
+		TransformacaoEntrada.reentrar(self)
 
 	# Iniciativa: definida pelo Local, como no card game. Empate favorece o jogador ativo.
 	var attr := config.local.iniciativa

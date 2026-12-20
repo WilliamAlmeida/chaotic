@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Bases dos rivais no Salão (plano de finalização v1, G1): seis pedestais junto do Desafiar, cada um com o rival no
-## estado da escada (vencido, disponível, bloqueado em holograma); a base destravada abre a Pré-luta contra o rival e
-## a bloqueada só avisa o que falta.
+## estado da escada (vencido, disponível, bloqueado em holograma, desconhecido em silhueta escura: H1); a base
+## destravada abre a Pré-luta contra o rival e a bloqueada só avisa o que falta (vencer o anterior ou onde procurá-lo).
 
 var _raiz: Node
 
@@ -31,7 +31,9 @@ func after_test() -> void:
 	Jogo.novo_jogo(0)
 
 
-func _ir_ao_salao(vencidos: Array[StringName]) -> Salao:
+## `conhecidos`: rivais já encontrados nas regiões (H1); os vencidos contam como conhecidos.
+func _ir_ao_salao(vencidos: Array[StringName], conhecidos: Array[StringName] = []) -> Salao:
+	Jogo.estado.npcs_conhecidos.assign(conhecidos)
 	var s := ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel"))
 	s.data_scan = 10
 	s.nova = false
@@ -51,17 +53,25 @@ func _ir_ao_salao(vencidos: Array[StringName]) -> Salao:
 
 
 func test_seis_bases_com_o_estado_da_escada() -> void:
-	var salao: Salao = await _ir_ao_salao([&"novato", &"duelista"] as Array[StringName])
+	var salao: Salao = await _ir_ao_salao([&"novato", &"duelista"] as Array[StringName],
+		[&"andarilha", &"vigia"] as Array[StringName])
 	var bases := salao.bases_rivais.bases()
 	assert_int(bases.size()).is_equal(6)
 	var e := MiniaturaRival.Estado
 	assert_int(salao.bases_rivais.base(Dados.npc(&"novato")).estado).is_equal(e.VENCIDO)
 	assert_int(salao.bases_rivais.base(Dados.npc(&"duelista")).estado).is_equal(e.VENCIDO)
 	assert_int(salao.bases_rivais.base(Dados.npc(&"andarilha")).estado).is_equal(e.DISPONIVEL)
-	for id: StringName in [&"vigia", &"mestre", &"campeao"]:
+	# Conhecido, esperando um degrau: holograma.
+	var vigia := salao.bases_rivais.base(Dados.npc(&"vigia"))
+	assert_int(vigia.estado).is_equal(e.BLOQUEADO)
+	assert_bool(vigia.desconhecido).is_false()
+	assert_int(vigia.figura.aparencia).is_equal(FiguraDuelista.Aparencia.HOLOGRAMA)
+	# Ainda não encontrado na região: silhueta escura.
+	for id: StringName in [&"mestre", &"campeao"]:
 		var b := salao.bases_rivais.base(Dados.npc(id))
 		assert_int(b.estado).is_equal(e.BLOQUEADO)
-		assert_int(b.figura.aparencia).is_equal(FiguraDuelista.Aparencia.HOLOGRAMA)
+		assert_bool(b.desconhecido).is_true()
+		assert_int(b.figura.aparencia).is_equal(FiguraDuelista.Aparencia.SILHUETA)
 	# Disponível: feixe e luz acesos; vencido e bloqueado, não.
 	var disponivel := salao.bases_rivais.base(Dados.npc(&"andarilha"))
 	assert_bool((disponivel.get_node(^"Feixe") as Node3D).visible).is_true()
@@ -95,15 +105,25 @@ func test_base_destravada_abre_a_pre_luta_contra_o_rival() -> void:
 
 
 func test_base_bloqueada_so_avisa() -> void:
-	var salao: Salao = await _ir_ao_salao([&"novato"] as Array[StringName])
+	var salao: Salao = await _ir_ao_salao([&"novato"] as Array[StringName], [&"mestre"] as Array[StringName])
 	var b := salao.bases_rivais.base(Dados.npc(&"mestre"))
 	salao.bases_rivais.interagir(b)
 	assert_object(salao.camada_aberta()).is_null()
 	assert_str(salao.mensagem_visivel()).contains("Vença")
 
 
+func test_base_do_rival_desconhecido_diz_onde_procurar() -> void:
+	var salao: Salao = await _ir_ao_salao([&"novato"] as Array[StringName])
+	var b := salao.bases_rivais.base(Dados.npc(&"duelista"))
+	assert_bool(b.destravada()).is_false()
+	salao.bases_rivais.interagir(b)
+	assert_object(salao.camada_aberta()).is_null()
+	assert_str(salao.mensagem_visivel()).contains("Procure na Colmeia de Rocha")
+
+
 func test_perto_da_base_mostra_a_dica_e_o_rival_reage() -> void:
-	var salao: Salao = await _ir_ao_salao([&"novato", &"duelista"] as Array[StringName])
+	var salao: Salao = await _ir_ao_salao([&"novato", &"duelista"] as Array[StringName],
+		[&"andarilha"] as Array[StringName])
 	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
 	var b := salao.bases_rivais.base(Dados.npc(&"andarilha"))
 	salao.explorador.teleportar(Transform3D(Basis(), b.ponto_frente()))

@@ -47,7 +47,7 @@ func _giro_mouse(dx: float, dy: float) -> Vector2:
 func _giro_analogico() -> float:
 	_camera.pitch = -0.5
 	Input.action_press(&"camera_baixo", 1.0)
-	_camera._girar_por_analogico(0.1)
+	_camera.girar_por_analogico(0.1)
 	Input.action_release(&"camera_baixo")
 	return _camera.pitch + 0.5
 
@@ -85,3 +85,22 @@ func test_analogico_inverter_y_vira_a_inclinacao() -> void:
 	var base := _giro_analogico()
 	Preferencias.definir_inverter_y(true)
 	assert_float(_giro_analogico()).is_equal_approx(-base, 0.0001)
+
+
+func test_luta_destravada_gira_pelo_analogico_e_travada_nao() -> void:
+	# Playtest 2026-12-19: na luta, com a câmera destravada, o analógico direito não girava (só o mouse).
+	# Arrange
+	_camera.modo = CameraOrbita.Modo.LUTA
+	Entrada.definir_contexto(Entrada.Contexto.REDE)
+	Input.action_press(&"camera_dir", 1.0)
+	var giros: Array[float] = []
+	# Act
+	for travada: bool in [false, true]:
+		_camera.travada = travada
+		_camera.yaw = 0.0
+		_camera._process(0.1)
+		giros.append(_camera.yaw)
+	Input.action_release(&"camera_dir")
+	# Assert
+	assert_float(absf(giros[0])).is_greater(0.01)
+	assert_float(giros[1]).is_equal(0.0)

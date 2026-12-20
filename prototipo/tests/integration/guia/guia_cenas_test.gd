@@ -125,9 +125,15 @@ func test_guia_no_salao_segue_a_escada_ate_o_jogo_livre() -> void:
 	var ordem := Dados.npcs_em_ordem()
 	Jogo.registrar_vitoria(ordem[0])
 	guia.atualizar()
+	# H1: a Duelista ainda não foi encontrada: o guia manda procurá-la na região dela; depois da conversa, desafiar.
+	assert_str(guia.texto_objetivo()).is_equal("Procure a %s na Colmeia de Rocha" % ordem[1].nome)
+	assert_object(salao.ponto_objetivo()).is_same(salao.get_node(^"Estacoes/Saida"))
+	Jogo.conhecer_rival(ordem[1])
+	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Desafie a %s" % ordem[1].nome)
 	for i in range(1, ordem.size() - 1):
 		Jogo.registrar_vitoria(ordem[i])
+	Jogo.conhecer_rival(ordem[ordem.size() - 1])
 	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Desafie %s %s" % [ordem[ordem.size() - 1].artigo,
 		ordem[ordem.size() - 1].nome])

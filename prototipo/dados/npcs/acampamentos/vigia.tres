@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AcampamentoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/rivais/acampamento_dados.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+regiao = &"bosque"
+preposicao = "no"
+posicao = Vector2(-36, -6)
+olhar_para = Vector2(0, 6)
+objetos = Array[StringName]([&"estandarte", &"luneta"])
+falas = PackedStringArray("Eu vi você chegar pela Clareira. Daqui de cima vejo cada passo.", "Sou eu quem escolhe quem sobe até o Mestre das Marés.", "Quando estiver pronto, me desafie no Salão. Chegue perto, se conseguir.")

@@ -123,6 +123,12 @@ static func disparo(pai: Node, pos: Vector3, rumo: Vector3, vis: VisualPoder, c1
 			P.particulas(r, origem, {"quantidade": n, "cor": claro, "cor_fim": vivo, "malha": &"gota",
 				"tamanho": 0.08 * escala, "vida": 0.5, "vel_min": 4.0, "vel_max": 8.0, "direcao": jato, "abertura": 32.0,
 				"gravidade": Vector3(0, -12, 0)})
+			# Água de verdade na saída: coroa d'água aberta para a frente (boca) ou onda baixa nos pés.
+			var agua: Dictionary = PecasAgua.paleta(c1, c2)
+			if no_chao:
+				PecasAgua.onda(r, Vector3(0, 0.02, 0), 1.5 * escala, 0.45 * escala, agua, 0.35)
+			else:
+				PecasAgua.coroa(r, Vector3.ZERO, 0.75 * escala, 0.55 * escala, agua, 0.14, Basis(Quaternion(Vector3.UP, dir)))
 		&"pedra":
 			var po: Color = _cor(el, "claro", c2, 0.35)
 			P.particulas(r, origem, {"quantidade": maxi(1, roundi(5 * k)), "cor": Color(po.r, po.g, po.b, 0.6),
@@ -190,18 +196,16 @@ static func impacto(r: Node3D, raio: float, vis: VisualPoder, c1: Color, c2: Col
 			# Respingo: coroa de água que abre (no acerto pequeno; na área grande a água sobe na borda e o meio,
 			# onde estão os lutadores, fica livre).
 			var na_borda: bool = perto and raio >= RAIO_BORDA
+			var agua: Dictionary = PecasAgua.paleta(c1, c2)
 			if not na_borda:
-				var mat := P.mat_energia(claro, vivo, 0.9, 1.4, 0.0, 0.0, 0.3)
-				# No acerto no ar a coroa abre no ponto do golpe (no chão ficaria escondida atrás do alvo).
+				# Coroa de água de verdade (fundo, borda rasa, espuma nas pontas). No acerto no ar abre no ponto do
+				# golpe (no chão ficaria escondida atrás do alvo).
 				var largura: float = maxf(raio * 0.6, 0.95)
-				var coroa := P.malha_em(r, P.malha(&"coroa"), mat, no_chao if chao > -0.2 else Vector3(0, -0.45, 0),
-					Vector3(largura * 0.35, 0.15, largura * 0.35))
-				coroa.create_tween().tween_property(coroa, "scale", Vector3(largura, clampf(raio * 0.45, 1.0, 1.6) * k,
-					largura), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-				P.esmaecer(coroa, mat, 0.2, 0.14, 0.9)
+				PecasAgua.coroa(r, no_chao if chao > -0.2 else Vector3(0, -0.45, 0), largura,
+					clampf(raio * 0.45, 1.0, 1.6) * k, agua, 0.18)
 			if perto:
-				# Anel de água no chão e uma segunda ondinha atrás.
-				_anel_chao(r, no_chao, raio * 1.05, claro, vivo, 0.45, 0.0, &"anel")
+				# Onda d'água que corre pelo chão e uma segunda ondinha atrás.
+				PecasAgua.onda(r, no_chao, raio * 1.05, 0.45, agua, 0.45)
 				_anel_chao(r, no_chao, raio * 0.7, vivo, claro, 0.4, 0.14)
 			gasto += _emitir(r, (no_chao if na_borda else Vector3.ZERO) + Vector3(0, 0.2, 0), teto - gasto, roundi(16 * k),
 				{"cor": claro, "cor_fim": vivo, "malha": &"gota", "tamanho": 0.14, "vida": 0.7, "vel_min": 4.5,

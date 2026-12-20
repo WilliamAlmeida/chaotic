@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/lanca_vidro.tres" id="12_e"]
 [ext_resource type="Resource" path="res://dados/poderes/seixo_retorno.tres" id="13_f"]
 
+[ext_resource type="Resource" path="res://dados/npcs/acampamentos/duelista.tres" id="ac_h1"]
+
 [sub_resource type="Resource" id="Resource_scan"]
 script = ExtResource("2_sc")
 especie_id = &"craguil"
@@ -28,6 +30,7 @@ nova = false
 
 [resource]
 script = ExtResource("1_np")
+acampamento = ExtResource("ac_h1")
 nome = "Duelista da Pedreira"
 artigo = "a"
 aparencia = "Manto ocre e braçadeiras de pedra polida; luta há três temporadas na Rede."

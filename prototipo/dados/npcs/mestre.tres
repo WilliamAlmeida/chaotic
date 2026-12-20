@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/seixo_retorno.tres" id="14_g"]
 [ext_resource type="Resource" path="res://dados/poderes/gota_ressonante.tres" id="15_h"]
 
+[ext_resource type="Resource" path="res://dados/npcs/acampamentos/mestre.tres" id="ac_h1"]
+
 [sub_resource type="Resource" id="Resource_scan"]
 script = ExtResource("2_sc")
 especie_id = &"velamar"
@@ -30,6 +32,7 @@ nova = false
 
 [resource]
 script = ExtResource("1_np")
+acampamento = ExtResource("ac_h1")
 nome = "Mestre das Marés"
 aparencia = "Casaco longo cor de nácar, olhos sempre no chão do oponente; ninguém lembra a última derrota dele."
 nivel = "mestre"

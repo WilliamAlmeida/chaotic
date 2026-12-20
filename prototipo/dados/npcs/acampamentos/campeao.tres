@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AcampamentoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/rivais/acampamento_dados.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+regiao = &"cinzas"
+preposicao = "nas"
+posicao = Vector2(34, 41)
+olhar_para = Vector2(18, 82)
+objetos = Array[StringName]([&"estandarte", &"braseiro"])
+falas = PackedStringArray("Subiu até as Cinzas só para me ver? Gosto de quem não tem medo de calor.", "Seis marcas na braçadeira. Uma para cada degrau que eu já defendi.", "Vença os outros cinco e eu espero você no Salão. Lá, cada golpe meu avisa pouco.")

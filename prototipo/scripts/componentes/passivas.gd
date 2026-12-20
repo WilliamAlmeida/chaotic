@@ -72,7 +72,7 @@ func ao_usar_carta(indice: int, atk: PoderDados) -> void:
 func ao_saltar(inicio: Vector3) -> void:
 	if tipo == "duplo_horizonte":
 		_lutador.miragem_t = 1.5
-		Efeitos.fantasma(_lutador.get_parent(), inicio, _lutador.dados.cor_detalhe, 2.0 * _lutador.escala)
+		Efeitos.fantasma_do_lutador(_lutador, _lutador.dados.cor_detalhe, 0.8, inicio - _lutador.global_position)
 
 
 ## Mergulho Ígneo: ao descer do alto, a próxima investida ou salto bate mais forte.

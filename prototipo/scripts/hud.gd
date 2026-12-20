@@ -19,6 +19,10 @@ const TECLA_EQUIPAMENTO := {&"teclado_mouse": "G", &"controle": "RT"}
 const BASE_EQUIPAMENTO := Vector2(300, 64)
 ## Quanto tempo o nome do golpe usado fica na tela (s).
 const DURACAO_GOLPE_USADO := 1.1
+## Carta da pilha do deck (canto inferior esquerdo): tamanho, recuo da esquerda e margem de baixo no Status.
+const DECK_CARTA := Vector2(78.0, 120.0)
+const DECK_RECUO := 10.0
+const DECK_MARGEM := 6.0
 
 var jogador: Lutador
 var inimigo: Lutador
@@ -44,6 +48,8 @@ const ACOES_MAO: Array[StringName] = [&"rede_carta_1", &"rede_carta_2", &"rede_c
 const ACOES_ASSINATURA: Array[StringName] = [&"rede_assinatura_1", &"rede_assinatura_2"]
 var _glifo_equipamento: GlifoBotao
 var _glifo_esquiva: GlifoBotao
+## Saque da mão na abertura da luta (SaqueInicial; null quando não roda ou já terminou).
+var _saque: SaqueInicial
 
 @onready var _cartas: Array[CartaMao] = [%Carta1, %Carta2, %Carta3]
 @onready var _banner: Label = %Banner
@@ -70,7 +76,7 @@ func _ready() -> void:
 	%Perigo.draw.connect(_desenhar_perigo.bind(%Perigo))
 	%Degrade.draw.connect(_desenhar_degrade.bind(%Degrade))
 	%DegradeTopo.draw.connect(_desenhar_degrade_topo.bind(%DegradeTopo))
-	%FundoBanner.draw.connect(_desenhar_fundo_banner.bind(%FundoBanner))
+	%FundoBanner.rotulo = _banner
 	for i in _cartas.size():
 		_cartas[i].acao = ACOES_MAO[i]
 	for i in _assinaturas.size():
@@ -105,11 +111,14 @@ func configurar(j: Lutador, i: Lutador, loc: LocalDados) -> void:
 		_assinaturas[n].cantico = cantico
 	_carta_anterior = [null, null, null]
 	jogador.poder_usado.connect(_on_poder_usado)
+	_saque = SaqueInicial.criar(self, _cartas, %Status,
+			Vector2(DECK_RECUO + DECK_CARTA.x * 0.5, -DECK_MARGEM - DECK_CARTA.y * 0.5), jogador.mao, jogador.e_jogador)
 	%Equipamento.visible = jogador.uso_equipamento != null and jogador.uso_equipamento.tem_ativo()
 
 
+## Texto no letreiro do meio da tela por `duracao` s (a faixa acompanha o tamanho do texto: MolduraBanner).
 func banner(texto: String, duracao := 2.0) -> void:
-	_banner.text = texto
+	%FundoBanner.mostrar(texto)
 	_banner_t = duracao
 	_banner.modulate.a = 1.0
 
@@ -162,14 +171,16 @@ func _atualizar_ornamentos() -> void:
 	_redesenhar(%Esquiva, [snappedf(jogador.esquiva_recarga, 0.1), jogador.atordoado()], jogador.esquiva_recarga <= 0.0)
 	var perigo: bool = jogador.vivo() and jogador.energia / jogador.energia_max < 0.3
 	_redesenhar(%Perigo, perigo, perigo)
-	_redesenhar(%FundoBanner, snappedf(_banner.modulate.a, 0.05))
 	var fora_da_luta: bool = not jogador.controles_ativos and _banner_t > 0.0
+	# As cartas voando do deck ficam acesas (o saque só acontece fora da luta).
+	var sacando := _saque_ativo() and _saque.comecou()
 	for c: Control in [_cartas[0], _cartas[1], _cartas[2], _assinaturas[0], _assinaturas[1], %Equipamento, %Esquiva]:
-		c.self_modulate.a = move_toward(c.self_modulate.a, 0.4 if fora_da_luta else 1.0, 0.05)
+		var apagar := fora_da_luta and not (sacando and c is CartaMao)
+		c.self_modulate.a = move_toward(c.self_modulate.a, 0.4 if apagar else 1.0, 0.05)
 	_redesenhar(%PainelCantico, cantico.cargas, cantico.cargas > 0)
 	_redesenhar(%Ritmo, [cantando, cantico.cargas, cantico.progresso], cantando)
 	var esquiva := snappedf(jogador.esquiva_recarga, 0.1)
-	_redesenhar(%Status, [jogador.mao.compra.size(), jogador.mao.descarte.size(), esquiva])
+	_redesenhar(%Status, [jogador.mao.compra.size(), jogador.mao.descarte.size(), esquiva, _cartas_no_deck(), _saque_ativo()])
 	_redesenhar(%Combo, [_combo_t > 0.0, _combo_mostrado], _combo_t > 0.0)
 	var uso := jogador.uso_equipamento
 	if uso != null and uso.tem_ativo():
@@ -194,12 +205,27 @@ func _atualizar_mao() -> void:
 		var mostrada := atk if atk != null else voltam[i]
 		carta.atualizar(mostrada, estado, LeituraCarta.restante(mao, i), mao.progresso_recarga(i), motivo)
 		if atk != _carta_anterior[i]:
-			if atk != null:
-				# Carta nova na mão: pulso de "pronta".
+			if atk != null and not (_saque_ativo() and _saque.segura_pulso()):
+				# Carta nova na mão: pulso de "pronta" (no saque da abertura, a carta pulsa ao pousar).
 				carta.pulsar()
 			elif _carta_anterior[i] != null:
 				carta.marcar_usada()
 			_carta_anterior[i] = atk
+
+
+func _saque_ativo() -> bool:
+	return _saque != null and is_instance_valid(_saque)
+
+
+## Cartas que o selo do deck mostra: antes da mão ser preenchida, o deck inteiro; durante o saque, a compra mais as
+## cartas que ainda não saíram (no máximo o deck: na mão que começa recarregando as cartas ainda estão na compra).
+func _cartas_no_deck() -> int:
+	var mao := jogador.mao
+	if not LeituraCarta.mao_iniciada(mao):
+		return jogador.deck.size()
+	if _saque_ativo():
+		return mini(jogador.deck.size(), mao.compra.size() + _saque.cartas_no_deck())
+	return mao.compra.size()
 
 
 ## Chips das assinaturas: recarga, bloqueio e o brilho quando ficam prontas (o chip cuida do brilho).
@@ -403,7 +429,8 @@ func _desenhar_equipamento(ci: Control) -> void:
 				DesenhoPoder.COR_RECARGA, 80.0, HORIZONTAL_ALIGNMENT_CENTER, 4)
 
 
-## Esquiva como medalhão: setas de avanço, anel da recarga (recarga_esquiva do lutador), ciano quando pronta.
+## Esquiva como medalhão: o ícone pintado (bota alada, ArteHud "esquiva"; sem ele, setas de avanço), anel da recarga
+## (recarga_esquiva do lutador), ciano quando pronta; recarregando ou atordoado, o ícone fica apagado.
 func _desenhar_esquiva(ci: Control) -> void:
 	if jogador == null:
 		return
@@ -413,6 +440,13 @@ func _desenhar_esquiva(ci: Control) -> void:
 	var pronta: bool = jogador.esquiva_recarga <= 0.0
 	var progresso: float = 1.0 - jogador.esquiva_recarga / total
 	ChipAssinatura.medalhao(ci, c, r, ConstrutorTema.CIANO, pronta, jogador.atordoado(), progresso, jogador.esquiva_recarga, 1.0, _t)
+	var icone := ArteHud.kit("esquiva")
+	if icone != null:
+		var lado := r * 1.3
+		var acesa := pronta and not jogador.atordoado()
+		ci.draw_texture_rect(icone, Rect2(c - Vector2(lado, lado) * 0.5, Vector2(lado, lado)), false,
+				Color.WHITE if acesa else Color(0.5, 0.52, 0.58, 0.6))
+		return
 	var cor: Color = Color(Tema.TEXTO, 0.95) if pronta else Color(Tema.TEXTO, 0.4)
 	for k: int in 2:
 		var x: float = c.x - r * 0.28 + k * r * 0.3
@@ -430,25 +464,27 @@ func _desenhar_status(ci: Control) -> void:
 	var mao := jogador.mao
 	var verso := ArteHud.kit("verso_carta")
 	var moldura := ArteHud.kit("moldura_carta")
-	var tam := Vector2(78.0, 120.0)
-	var base := Vector2(10.0, ci.size.y - tam.y - 6.0)
-	# Próxima carta, atrás e à direita da pilha, girada.
-	var proxima: PoderDados = mao.compra.back() if not mao.compra.is_empty() else null
-	var c_prox := base + Vector2(tam.x * 1.05, tam.y * 0.5 - 6.0)
-	ci.draw_set_transform(c_prox, 0.18, Vector2.ONE)
-	var rp := Rect2(-tam * 0.5, tam)
-	var arte := ArteHud.poder(proxima)
-	if arte != null and moldura != null:
-		ci.draw_rect(rp.grow(-4.0), Color(ConstrutorTema.AZUL_NOITE, 1.0))
-		ci.draw_texture_rect(arte, Rect2(rp.position + tam * Vector2(0.05, 0.045), tam * Vector2(0.9, 0.69)), false)
-		ci.draw_texture_rect(moldura, rp, false)
-	elif verso != null:
-		ci.draw_texture_rect(verso, rp, false)
-		Tema.texto(ci, Tema.fonte("titulo"), Vector2(rp.position.x, 12.0), "?", 34, Tema.OURO_CLARO, tam.x,
-				HORIZONTAL_ALIGNMENT_CENTER, 5)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var tam := DECK_CARTA
+	var base := Vector2(DECK_RECUO, ci.size.y - tam.y - DECK_MARGEM)
+	var no_deck := _cartas_no_deck()
+	# Próxima carta, atrás e à direita da pilha, girada (só depois que a mão foi preenchida e o saque acabou).
+	if LeituraCarta.mao_iniciada(mao) and not _saque_ativo():
+		var proxima: PoderDados = mao.compra.back() if not mao.compra.is_empty() else null
+		var c_prox := base + Vector2(tam.x * 1.05, tam.y * 0.5 - 6.0)
+		ci.draw_set_transform(c_prox, 0.18, Vector2.ONE)
+		var rp := Rect2(-tam * 0.5, tam)
+		var arte := ArteHud.poder(proxima)
+		if arte != null and moldura != null:
+			ci.draw_rect(rp.grow(-4.0), Color(ConstrutorTema.AZUL_NOITE, 1.0))
+			ci.draw_texture_rect(arte, Rect2(rp.position + tam * Vector2(0.05, 0.045), tam * Vector2(0.9, 0.69)), false)
+			ci.draw_texture_rect(moldura, rp, false)
+		elif verso != null:
+			ci.draw_texture_rect(verso, rp, false)
+			Tema.texto(ci, Tema.fonte("titulo"), Vector2(rp.position.x, 12.0), "?", 34, Tema.OURO_CLARO, tam.x,
+					HORIZONTAL_ALIGNMENT_CENTER, 5)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Pilha de versos.
-	var n: int = clampi(mao.compra.size(), 1, 3)
+	var n: int = clampi(no_deck, 1, 3)
 	for k: int in n:
 		var r := Rect2(base + Vector2(-k * 4.0, -k * 4.0), tam)
 		if verso != null:
@@ -460,7 +496,7 @@ func _desenhar_status(ci: Control) -> void:
 	ci.draw_circle(c, 21.0, Color(ConstrutorTema.CONTORNO, 0.9))
 	ci.draw_circle(c, 18.0, Color(ConstrutorTema.AZUL_NOITE, 1.0))
 	ci.draw_arc(c, 18.0, 0.0, TAU, 32, Tema.OURO, 2.5, true)
-	Tema.texto(ci, Tema.fonte("numero"), Vector2(c.x - 20.0, c.y + 9.0), str(mao.compra.size()), 26, Tema.TEXTO, 40.0,
+	Tema.texto(ci, Tema.fonte("numero"), Vector2(c.x - 20.0, c.y + 9.0), str(no_deck), 26, Tema.TEXTO, 40.0,
 			HORIZONTAL_ALIGNMENT_CENTER, 4)
 
 
@@ -527,24 +563,6 @@ func _desenhar_degrade(ci: Control) -> void:
 	var base := Color(ConstrutorTema.CARVAO, 0.35)
 	ci.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
 			PackedColorArray([topo, topo, base, base]))
-
-
-## Faixa de vidro com moldura dourada atrás do banner, na opacidade dele.
-func _desenhar_fundo_banner(ci: Control) -> void:
-	var a: float = _banner.modulate.a
-	if a <= 0.01:
-		return
-	var faixa := ArteHud.kit("faixa_banner")
-	var w := ci.size.x
-	var h := ci.size.y
-	if faixa != null:
-		var largura := 1200.0
-		var altura := largura * float(faixa.get_height()) / float(faixa.get_width())
-		ci.draw_texture_rect(faixa, Rect2(w * 0.5 - largura * 0.5, h * 0.5 - altura * 0.5, largura, altura), false, Color(1, 1, 1, a))
-		return
-	var meio := w * 0.5
-	var r := Rect2(meio - 380.0, 0.0, 760.0, h)
-	ci.draw_rect(r, Color(ConstrutorTema.AZUL_NOITE, 0.82 * a))
 
 
 func _desenhar_combo(ci: Control) -> void:

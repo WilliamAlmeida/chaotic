@@ -137,6 +137,17 @@ static func nota_poder(p: PoderDados, elementos: Array[String]) -> float:
 	return nota + p.custo * 0.2
 
 
+## O poder tem elemento e o time não tem nenhum deles: perde o bônus de elemento (Combate.elemental = 0) e
+## causa só o dano base. Poder neutro (sem bônus de elemento nos dados) não entra: nunca teve bônus a perder.
+static func sem_bonus_de_elemento(p: PoderDados, elementos: Array) -> bool:
+	if p == null or p.bonus_elemento.is_empty():
+		return false
+	var els: Array[String] = []
+	for el in elementos:
+		els.append(str(el))
+	return nota_poder(p, els) <= 0.0
+
+
 ## Deck sugerido (dados-de-cartas.md): só poderes registrados, sem a assinatura da espécie,
 ## 3–8 cartas, dentro do orçamento, sem cópia. Desempate por id (determinístico).
 static func sugerir(colecao: Colecao, especie_id: StringName, elementos: Array[String], cat: CatalogoPasta) -> Array[PoderDados]:

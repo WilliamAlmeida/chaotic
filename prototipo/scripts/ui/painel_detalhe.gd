@@ -9,6 +9,7 @@ extends PanelContainer
 const COR_ROTULO := "#ffe3a0"
 const COR_DECK := "#4fd27a"
 const COR_SUAVE := "#a9b4c4"
+const COR_ALERTA := "#ffb454"
 ## Tamanhos de letra do corpo, do preferido ao menor aceito.
 const TAMANHOS: Array[int] = [22, 21, 20, 19, 18]
 
@@ -62,6 +63,9 @@ func mostrar_poder(p: PoderDados, no_deck: bool, elementos: Array, recarga: floa
 	var dano := str(int(p.dano_base))
 	if total != int(p.dano_base):
 		dano = "%d  (%d + %d de bônus)" % [total, int(p.dano_base), total - int(p.dano_base)]
+	if Pasta.sem_bonus_de_elemento(p, elementos):
+		# O dano real vem da mesma conta do combate (LeituraCarta/Combate.elemental): só o dano base.
+		dano = "%d  [color=%s](sem bônus de elemento)[/color]" % [LeituraCarta.dano_total(p, elementos), COR_ALERTA]
 	linhas.append(_linha("Dano", dano))
 	for el: String in p.bonus_elemento:
 		if elementos.has(el):

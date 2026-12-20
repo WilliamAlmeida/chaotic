@@ -20,6 +20,9 @@ extends Resource
 @export var local: LocalDados
 ## Cântico da Formação (ia-de-duelista.md, regra 12). Só entra na luta no Vertical Slice (A4); no MVP é só dado.
 @export var cantico: CanticoDados
+## Acampamento numa região do mundo (plano de finalização v1, H1): o jogador conversa com o rival lá antes de poder
+## desafiá-lo. null = sem acampamento (o 1º da escada, que já está no Salão desde o início).
+@export var acampamento: AcampamentoDados
 
 @export_group("Falas")
 ## Fala curta na Pré-luta (faixa do oponente) e na escada do Salão.

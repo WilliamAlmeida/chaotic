@@ -17,6 +17,8 @@ const FONTE_TECLA := 26
 const FONTE_SEGUNDOS := 40
 ## Quanto a carta pronta sobe (px).
 const RAIO_SUBIDA := 14.0
+## Abaixo disso (s) os segundos arredondariam para "0,0": a carta não mostra o relógio.
+const MINIMO_RELOGIO := 0.05
 
 ## Poder mostrado: o da mão, ou o que volta ao espaço quando recarrega (null = ainda desconhecido).
 var poder: PoderDados
@@ -145,6 +147,12 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## A carta mostra os segundos da recarga: só recarregando e com tempo de verdade faltando (nunca "0,0"; a carta
+## pronta e o espaço vazio não têm relógio).
+func mostra_relogio() -> bool:
+	return estado == LeituraCarta.Estado.RECARREGANDO and restante >= MINIMO_RELOGIO
+
+
 ## Dano que a carta mostra (dano base + bônus dos elementos que o dono tem + modificador do Local).
 func dano_mostrado() -> int:
 	return LeituraCarta.dano_total(poder, _elementos(), _local())
@@ -250,6 +258,8 @@ func _desenhar_carta() -> void:
 func _sobreposicao_recarga(arte: Rect2) -> void:
 	var falta: float = 1.0 - clampf(progresso, 0.0, 1.0)
 	draw_rect(Rect2(arte.position, Vector2(arte.size.x, arte.size.y * falta)), Color(0.02, 0.03, 0.06, 0.6))
+	if not mostra_relogio():
+		return
 	var f := Tema.fonte("numero")
 	var texto := LeituraCarta.segundos(restante)
 	Tema.texto(self, f, Vector2(arte.position.x, arte.get_center().y + 14), texto, FONTE_SEGUNDOS, DesenhoPoder.COR_RECARGA,

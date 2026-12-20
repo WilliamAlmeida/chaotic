@@ -88,7 +88,8 @@ func test_textos_trocam_as_teclas_no_controle() -> void:
 
 func test_todo_objetivo_tem_texto_e_dica() -> void:
 	for obj: StringName in [RegrasGuia.IR_SAIDA, RegrasGuia.ENCONTRAR, RegrasGuia.MARCAR, RegrasGuia.PROVOCAR,
-			RegrasGuia.ACOMPANHAR, RegrasGuia.VOLTAR_NO, RegrasGuia.ABRIR_PASTA, RegrasGuia.DESAFIAR, RegrasGuia.LIVRE]:
+			RegrasGuia.ACOMPANHAR, RegrasGuia.VOLTAR_NO, RegrasGuia.ABRIR_PASTA, RegrasGuia.DESAFIAR, RegrasGuia.LIVRE,
+			RegrasGuia.PROCURAR]:
 		for disp: StringName in [TECLADO, CONTROLE]:
 			assert_str(RegrasGuia.texto(obj, disp, {})).is_not_empty()
 			assert_str(RegrasGuia.dica(obj, disp, {})).is_not_empty()
@@ -101,3 +102,16 @@ func test_moldes_trazem_a_tag_do_botao_e_nao_o_nome_da_tecla() -> void:
 			"Mire com {expl_mirar} e segure {expl_escanear} para MARCAR")
 	assert_str(RegrasGuia.molde_dica(RegrasGuia.ENCONTRAR, e)).contains("{expl_correr}")
 	assert_str(RegrasGuia.molde_dica(RegrasGuia.ENCONTRAR, e)).not_contains("Shift")
+
+
+func test_proximo_rival_desconhecido_manda_procurar_na_regiao() -> void:
+	# H1: o próximo da escada ainda não foi encontrado na região dele.
+	var e := _salao({"cartas": 3, "pasta_vista_cartas": 3, "vencidos": 1, "oponente": "Duelista da Pedreira",
+		"oponente_artigo": "a", "oponente_onde": "na Colmeia de Rocha"})
+	assert_str(String(RegrasGuia.objetivo(e))).is_equal("procurar")
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.PROCURAR, e)).is_equal(
+		"Procure a Duelista da Pedreira na Colmeia de Rocha")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.PROCURAR, e)).contains("converse com ela")
+	# Conhecido (sem "onde"): volta a desafiar.
+	e["oponente_onde"] = ""
+	assert_str(String(RegrasGuia.objetivo(e))).is_equal("desafiar")

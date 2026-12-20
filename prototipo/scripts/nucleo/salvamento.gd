@@ -20,7 +20,9 @@ const FORMATO := "ecos-de-aetheris/salvamento"
 ## v2 (plano de finalização v1, F1): o estado ganhou `final_visto` e `tempo_jogo`. A tolerância do codec já carregaria
 ## um save v1, mas a versão sobe para um jogo mais antigo recusar o save v2 ("versão mais nova") em vez de descartar
 ## esses campos em silêncio e regravar o save sem eles (o final voltaria a aparecer e o tempo zeraria).
-const VERSAO := 2
+## v3 (plano de finalização v1, H1): o estado ganhou `npcs_conhecidos` (rivais encontrados nas regiões). A migração
+## dá como conhecido quem o save já tinha vencido.
+const VERSAO := 3
 
 ## Arquivo do slot.
 var caminho: String
@@ -45,6 +47,7 @@ var avisos: Array[String] = []
 func _init(p_caminho: String = CAMINHO_PADRAO) -> void:
 	caminho = p_caminho
 	migracoes[1] = migrar_1_para_2
+	migracoes[2] = migrar_2_para_3
 
 
 ## v1 -> v2: grava no estado os campos novos com o valor de quem nunca viu o final nem contou o tempo. Campos que o
@@ -56,6 +59,25 @@ static func migrar_1_para_2(dados: Dictionary) -> Dictionary:
 			estado["final_visto"] = false
 		if not (estado as Dictionary).has("tempo_jogo"):
 			estado["tempo_jogo"] = 0.0
+	return dados
+
+
+## v2 -> v3: quem carrega um jogo antigo com rival já vencido o tem como conhecido (`npcs_conhecidos` recebe os
+## vencidos que ainda não estão lá). Um campo que o arquivo já traz (save editado à mão) é mantido e completado.
+static func migrar_2_para_3(dados: Dictionary) -> Dictionary:
+	var estado: Variant = dados.get("estado")
+	if not estado is Dictionary:
+		return dados
+	var conhecidos: Array = []
+	var existente: Variant = (estado as Dictionary).get("npcs_conhecidos")
+	if existente is Array:
+		conhecidos = (existente as Array).duplicate()
+	var vencidos: Variant = (estado as Dictionary).get("npcs_vencidos")
+	if vencidos is Array:
+		for id: Variant in vencidos:
+			if id is String and not conhecidos.has(id):
+				conhecidos.append(id)
+	estado["npcs_conhecidos"] = conhecidos
 	return dados
 
 

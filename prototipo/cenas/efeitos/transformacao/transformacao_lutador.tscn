@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/efeitos/transformacao/transformacao_lutador.gd" id="1_tl"]
+
+[sub_resource type="PlaneMesh" id="Malha_chao"]
+size = Vector2(1, 1)
+
+[sub_resource type="CylinderMesh" id="Malha_coluna"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="Malha_anel"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.11
+radial_segments = 48
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="QuadMesh" id="Malha_clarao"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pixel"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="Malha_pixel"]
+material = SubResource("Mat_pixel")
+size = Vector3(0.055, 0.055, 0.055)
+
+[sub_resource type="Curve" id="Curva_pixel"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="TransformacaoLutador" type="Node3D"]
+script = ExtResource("1_tl")
+
+[node name="Chao" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Malha_chao")
+
+[node name="Coluna" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Malha_coluna")
+
+[node name="Aneis" type="Node3D" parent="."]
+
+[node name="Anel1" type="MeshInstance3D" parent="Aneis"]
+cast_shadow = 0
+mesh = SubResource("Malha_anel")
+
+[node name="Anel2" type="MeshInstance3D" parent="Aneis"]
+cast_shadow = 0
+mesh = SubResource("Malha_anel")
+
+[node name="Anel3" type="MeshInstance3D" parent="Aneis"]
+cast_shadow = 0
+mesh = SubResource("Malha_anel")
+
+[node name="Clarao" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Malha_clarao")
+
+[node name="Pixels" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 56
+lifetime = 0.8
+local_coords = false
+mesh = SubResource("Malha_pixel")
+emission_shape = 3
+emission_box_extents = Vector3(0.5, 0.8, 0.5)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 2.5, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+scale_amount_min = 0.6
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("Curva_pixel")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+visible = false
+light_energy = 0.0
+omni_range = 7.0

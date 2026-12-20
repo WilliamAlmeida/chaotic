@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AcampamentoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/rivais/acampamento_dados.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+regiao = &"dunas"
+preposicao = "no"
+posicao = Vector2(-94, -20)
+olhar_para = Vector2(-104, 2)
+objetos = Array[StringName]([&"estandarte", &"biruta"])
+falas = PackedStringArray("Achou meu rastro? Amanhã o vento já apagou.", "Eu não paro quieta. Nem aqui, nem na arena.", "Quer me acertar? Espere eu pousar. Vou estar no Salão, se a areia deixar.")

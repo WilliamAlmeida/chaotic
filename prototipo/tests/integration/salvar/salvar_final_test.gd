@@ -61,15 +61,18 @@ func test_save_v1_carrega_com_o_progresso_e_o_final_por_ver() -> void:
 	assert_bool(RegrasFinal.deve_mostrar_estado(Jogo.estado, ordem)).is_false()
 
 
-func test_save_v1_regravado_vira_v2_com_os_campos_novos() -> void:
+func test_save_v1_regravado_vira_a_versao_atual_com_os_campos_novos() -> void:
 	_escrever(_save_v1())
 	Jogo.carregar_jogo()
 	Jogo.contar_tempo(12.5)
 	assert_int(Jogo.salvar_jogo()).is_equal(OK)
 	var gravado := _ler()
 	assert_int(int(gravado["versao"])).is_equal(Salvamento.VERSAO)
-	assert_int(Salvamento.VERSAO).is_equal(2)
+	# v3 desde a H1 (rivais conhecidos): o save v1 passa pelas duas migrações.
+	assert_int(Salvamento.VERSAO).is_equal(3)
 	assert_bool((gravado["estado"] as Dictionary).get("final_visto")).is_false()
+	assert_array((gravado["estado"] as Dictionary).get("npcs_conhecidos")).contains_exactly(
+		["novato", "duelista", "mestre"])
 	assert_float(float((gravado["estado"] as Dictionary).get("tempo_jogo"))).is_equal(12.5)
 
 

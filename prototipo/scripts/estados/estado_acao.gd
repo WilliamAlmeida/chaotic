@@ -142,7 +142,7 @@ func _deixar_rastro(delta: float) -> void:
 	_rastro_t = PASSO_RASTRO
 	var l := lutador
 	var rumo: Vector3 = _direcao if tipo == "investida" else _destino - _inicio
-	EfeitoPoder.rastro_corpo(l.get_parent(), l.global_position, _vis, l.cor_ataque(ataque), 1.8 * l.escala, rumo)
+	EfeitoPoder.rastro_corpo(l.get_parent(), l.global_position, _vis, l.cor_ataque(ataque), 1.8 * l.escala, rumo, l)
 
 
 func _terminar() -> void:

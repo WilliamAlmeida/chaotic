@@ -66,6 +66,32 @@ static func onda(y: float, amp: float, x0 := -0.9, x1 := 0.9, ciclos := 1.5, pas
 	return r
 
 
+## Lua crescente: o disco de raio `r` em (cx, cy) menos o disco de raio `r2` deslocado (dx, dy) do centro.
+static func lua(cx: float, cy: float, r: float, dx: float, dy: float, r2: float, passos := 24) -> Array:
+	var c := Vector2(cx, cy)
+	var c2 := c + Vector2(dx, dy)
+	var longe := atan2(-dy, -dx)
+	var fora: Array[Vector2] = []
+	for i in passos + 1:
+		var p := c + Vector2.from_angle(longe - PI + TAU * i / passos) * r
+		if p.distance_to(c2) > r2:
+			fora.append(p)
+	var dentro: Array[Vector2] = []
+	var perto := atan2(-dy, -dx)
+	for i in passos + 1:
+		var p := c2 + Vector2.from_angle(perto - PI + TAU * i / passos) * r2
+		if p.distance_to(c) < r:
+			dentro.append(p)
+	# O arco de dentro volta do fim do arco de fora até o começo dele.
+	if not fora.is_empty() and not dentro.is_empty() \
+			and dentro[0].distance_to(fora[-1]) > dentro[-1].distance_to(fora[-1]):
+		dentro.reverse()
+	var res: Array = []
+	for p in fora + dentro:
+		res.append_array([p.x, p.y])
+	return res
+
+
 ## Ponto do arco de raio `raio` (centro cx, cy) no ângulo `graus` (0 = direita, cresce no sentido horário na tela).
 static func no_arco(cx: float, cy: float, raio: float, graus: float) -> Vector2:
 	var a := deg_to_rad(graus)

@@ -2,7 +2,7 @@ class_name CameraOrbita
 extends Node3D
 ## Câmera em 3ª pessoa (cena camera_orbita.tscn; camera-terceira-pessoa.md).
 ## Modos (regra 6): Explorar e Mirar no mundo; Luta mantém o comportamento do protótipo ("travada" enquadra o
-## oponente; destravada, o mouse gira livre). No mundo, só a camada `terreno` empurra a câmera e os obstáculos
+## oponente; destravada, o mouse e o analógico direito giram livre). No mundo, só a camada `terreno` empurra a câmera e os obstáculos
 ## do grupo `fino` ficam semitransparentes (regra 7). Visor do scanner: regra 9.
 ## Move-se em _process (sem interpolação de física própria) seguindo a posição interpolada do alvo, que anda no
 ## passo de física (ADR-0007): fica lisa em 120/144 Hz.
@@ -166,8 +166,11 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(_destino(pos_alvo), 1.0 - exp(-ajustes.k_seguir * delta))
 	if modo == Modo.LUTA:
 		_alinhar_trava(pos_alvo, delta)
-	else:
-		_girar_por_analogico(delta)
+		# Destravada, o analógico direito gira a câmera como o mouse (playtest 2026-12-19: antes só o mouse girava).
+		if not travada and Entrada.em(Entrada.Contexto.REDE):
+			girar_por_analogico(delta)
+	elif Entrada.em(Entrada.Contexto.EXPLORACAO):
+		girar_por_analogico(delta)
 	rotation = Vector3(pitch, yaw, 0)
 	if modo != Modo.LUTA:
 		_enquadrar(delta)
@@ -190,9 +193,8 @@ func _alinhar_trava(pos_alvo: Vector3, delta: float) -> void:
 			yaw = lerp_angle(yaw, atan2(-d.x, -d.z), 1.0 - exp(-ajustes.k_trava * delta))
 
 
-func _girar_por_analogico(delta: float) -> void:
-	if not Entrada.em(Entrada.Contexto.EXPLORACAO):
-		return
+## Gira a câmera pelo analógico direito (ações camera_*) durante `delta` s. Quem chama confere o contexto.
+func girar_por_analogico(delta: float) -> void:
 	var eixo := Input.get_vector(&"camera_esq", &"camera_dir", &"camera_cima", &"camera_baixo", 0.0)
 	var giro_max := ajustes.giro_analogico_max * Preferencias.sensibilidade_analogico()
 	yaw -= RegrasCamera.giro_analogico(eixo.x, giro_max, _zona_morta) * delta

@@ -27,7 +27,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.05, 0.72)
 
-[node name="Centro" type="CenterContainer" parent="."]
+[node name="Centro" type="MarginContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -36,8 +36,10 @@ anchor_bottom = 1.0
 
 [node name="Painel" type="PanelContainer" parent="Centro"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(900, 0)
+custom_minimum_size = Vector2(1020, 0)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Margem" type="MarginContainer" parent="Centro/Painel"]
 layout_mode = 2
@@ -68,6 +70,29 @@ theme_type_variation = &"Banner"
 theme_override_font_sizes/font_size = 92
 text = "VITÓRIA!"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Duracao" type="HBoxContainer" parent="Centro/Painel/Margem/Conteudo/Cabecalho"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 8.0
+offset_bottom = 38.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Detalhe" type="Label" parent="Centro/Painel/Margem/Conteudo/Cabecalho/Duracao"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+theme_override_fonts/font = ExtResource("6_exob")
+theme_override_font_sizes/font_size = 22
+text = "1:47"
 vertical_alignment = 1
 
 [node name="Placar" type="HBoxContainer" parent="Centro/Painel/Margem/Conteudo"]
@@ -130,17 +155,9 @@ theme_override_font_sizes/font_size = 18
 text = "OPONENTE"
 horizontal_alignment = 1
 
-[node name="Detalhe" type="Label" parent="Centro/Painel/Margem/Conteudo"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
-theme_override_fonts/font = ExtResource("5_exo")
-theme_override_font_sizes/font_size = 20
-text = "Duração 1:47"
-horizontal_alignment = 1
-
 [node name="Fala" type="HBoxContainer" parent="Centro/Painel/Margem/Conteudo"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 26
@@ -149,7 +166,7 @@ theme_override_constants/separation = 26
 unique_name_in_owner = true
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 mouse_filter = 2
 
 [node name="Imagem" type="TextureRect" parent="Centro/Painel/Margem/Conteudo/Fala/MolduraRetrato"]
@@ -190,7 +207,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 0
 mouse_filter = 2
 
 [node name="Textos" type="VBoxContainer" parent="Centro/Painel/Margem/Conteudo/Fala/Balao"]
@@ -236,12 +253,12 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 30
 alignment = 1
 
 [node name="CartaLocal" parent="Centro/Painel/Margem/Conteudo/Recompensas/CartaGanha" instance=ExtResource("8_carta")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(112, 168)
+custom_minimum_size = Vector2(168, 252)
 layout_mode = 2
 tipo = "local"
 
@@ -255,7 +272,7 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
 theme_override_fonts/font = ExtResource("6_exob")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "NOVA CARTA DE CENÁRIO"
 
 [node name="Recompensa" type="Label" parent="Centro/Painel/Margem/Conteudo/Recompensas/CartaGanha/TextosCarta"]
@@ -263,14 +280,14 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("3_cinzel")
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 44
 text = "Cenário"
 
 [node name="NotaCarta" type="Label" parent="Centro/Painel/Margem/Conteudo/Recompensas/CartaGanha/TextosCarta"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
 theme_override_fonts/font = ExtResource("5_exo")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "Já está no seu Acervo"
 
 [node name="NovoAdversario" type="PanelContainer" parent="Centro/Painel/Margem/Conteudo/Recompensas"]
@@ -279,21 +296,37 @@ custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 mouse_filter = 2
 
+[node name="FolgaBotoes" type="Control" parent="Centro/Painel/Margem/Conteudo"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Botoes" type="HBoxContainer" parent="Centro/Painel/Margem/Conteudo"]
 layout_mode = 2
 theme_override_constants/separation = 28
 alignment = 1
 
+[node name="Continuar" type="Button" parent="Centro/Painel/Margem/Conteudo/Botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(440, 62)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Ver recompensas"
+
 [node name="Revanche" type="Button" parent="Centro/Painel/Margem/Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 62)
+custom_minimum_size = Vector2(440, 62)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 26
 text = "Revanche"
 
 [node name="Voltar" type="Button" parent="Centro/Painel/Margem/Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 62)
+custom_minimum_size = Vector2(440, 62)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 26
 text = "Voltar ao Salão"

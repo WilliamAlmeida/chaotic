@@ -166,7 +166,8 @@ static func _queda(pai: Node, pos: Vector3, raio: float, duracao: float, vis: Vi
 					"pos": Vector3(cos(a), 0.0, sin(a)) * raio * 0.5, "esc": Vector3(0.9, 1.4, 0.9),
 					"atraso": i * 0.08, "girar": true})
 		&"gota":
-			itens.append({"malha": &"gota", "mat": P.mat_energia(c1, c2, 0.95, 1.4, 0.0, 0.35), "pos": Vector3.ZERO,
+			itens.append({"malha": &"gota", "mat": PecasAgua.mat_agua(PecasAgua.paleta(c1, c2), 0.95, 0.15, -2.0, 0.05, 0.2),
+				"pos": Vector3.ZERO,
 				"esc": Vector3.ONE * 1.4, "atraso": 0.0})
 		&"concha":
 			itens.append({"malha": &"concha", "mat": P.mat_solido(c1, 0.35), "pos": Vector3.ZERO,
@@ -227,11 +228,14 @@ static func montar_projetil(no: Node3D, vis: VisualPoder, cor: Color, raio: floa
 				f.helice_freq = 3.0
 				f.fase = PI * i
 		&"vento":
-			for i in 2:
-				var f := _fita(vis, pai, no, Color(1, 1, 1, 0.9), c1, larg * 0.5, dur)
-				f.helice_raio = k * 1.1
-				f.helice_freq = 1.5
-				f.fase = PI * i
+			# Espiral de vento: três fitas (duas brancas e uma na cor do poder) girando largas em volta do tiro.
+			for i in 3:
+				var f := _fita(vis, pai, no, Color(1, 1, 1, 0.95) if i < 2 else c1, c1 if i < 2 else Color.WHITE,
+					larg * (0.6 if i < 2 else 0.45), dur * 1.3)
+				f.helice_raio = k * 1.6
+				f.helice_freq = 2.2
+				f.fase = TAU * i / 3.0
+			_fluxo(no, Color(1, 1, 1, 0.9), &"fagulha", 0.07, 24, 0.3, Vector3.ZERO, 1.5)
 		&"penas":
 			for i in 2:
 				var f := _fita(vis, pai, no, c2, Color(1, 1, 1, 0.9), larg * 0.5, dur)
@@ -269,9 +273,15 @@ static func montar_projetil(no: Node3D, vis: VisualPoder, cor: Color, raio: floa
 			_fita(vis, pai, no, c2, c1, larg, dur)
 			_fluxo(no, c1, &"gota" if vis.rastro == &"gotas" else &"bolha", 0.08, 30, 0.5,
 				Vector3(0, -6.0, 0) if vis.rastro == &"gotas" else Vector3(0, 2.0, 0))
+			if vis.rastro == &"gotas":
+				# Névoa de borrifo que fica no caminho do jato e pingos maiores que caem no chão.
+				_fluxo(no, Color(0.92, 0.99, 1.0, 0.45), &"fumaca", 0.16, 20, 0.6, Vector3(0, 0.3, 0), 0.4)
+				_fluxo(no, c2, &"gota", 0.13, 14, 0.7, Vector3(0, -12.0, 0), 1.0)
 		&"poeira":
 			_fita(vis, pai, no, c1, c2, larg * 0.6, dur * 0.7)
 			_fluxo(no, c2, &"fumaca", 0.12, 24, 0.5, Vector3(0, 0.4, 0))
+			# Pedrinhas que se soltam da peça girando e caem no caminho.
+			_fluxo(no, c1, &"seixo", 0.09, 18, 0.6, Vector3(0, -14.0, 0), 1.2)
 		&"brilhos":
 			_fita(vis, pai, no, c1, c2, larg, dur)
 			_fluxo(no, c2.lightened(0.4), &"cristal", 0.07, 30, 0.55, Vector3.ZERO, 0.6)
@@ -332,13 +342,14 @@ static func impacto(pai: Node, pos: Vector3, raio: float, vis: VisualPoder, cor:
 		sacudir(pai, vis.tremor_impacto)
 
 
-## Impacto do projétil (no ar, pequeno).
+## Impacto do projétil (no ar, pequeno). As peças nascem puxadas para o lado da câmera (LadoCamera): no acerto
+## num lutador o ponto fica dentro do corpo dele, e a câmera da luta não veria o estouro.
 static func impacto_projetil(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, direcao: Vector3) -> void:
 	if not _pronto(pai):
 		return
 	var c1: Color = vis.cor1(cor)
 	var c2: Color = vis.cor2(cor)
-	var r := P.raiz(pai, pos, 2.0, "ImpactoProjetil")
+	var r := P.raiz(pai, LadoCamera.acerto_visivel(pai, pos), 2.0, "ImpactoProjetil")
 	var raio: float = 1.9 * vis.escala
 	if pos.y < 3.0:
 		var sombra := P.raiz(pai, Vector3(pos.x, 0.0, pos.z), 1.0, "Sombra")
@@ -351,21 +362,27 @@ static func impacto_projetil(pai: Node, pos: Vector3, vis: VisualPoder, cor: Col
 		_marca(pai, Vector3(pos.x, 0.0, pos.z), raio * 0.8, 0.85 * vis.escala, vis, c1, c2)
 
 
-## Acerto da investida no alvo (centro do alvo).
+## Acerto da investida no alvo (centro do alvo). Com a câmera atrás de quem ataca (a câmera da luta no golpe do
+## jogador), o corpo dele tapa o acerto: as peças sobem acima das cabeças (o chão continua no chão).
 static func impacto_investida(pai: Node, pos: Vector3, direcao: Vector3, vis: VisualPoder, cor: Color,
 		escala: float) -> void:
 	if not _pronto(pai):
 		return
 	var c1: Color = vis.cor1(cor)
 	var c2: Color = vis.cor2(cor)
-	var r := P.raiz(pai, pos, 2.5, "ImpactoInvestida")
+	var centro: Vector3 = pos
+	if LadoCamera.atras_de_quem_ataca(pai, pos, direcao):
+		centro.y += LadoCamera.SUBIDA_ENCOBERTO * escala
+	else:
+		centro = LadoCamera.acerto_visivel(pai, pos, LadoCamera.AVANCO_ACERTO * 0.6)
+	var r := P.raiz(pai, centro, 2.5, "ImpactoInvestida")
 	var raio: float = 2.0 * escala * vis.escala
 	var sombra := P.raiz(pai, Vector3(pos.x, 0.0, pos.z), 1.0, "Sombra")
 	_sombra(sombra, raio, vis.cor1(cor))
 	var orc: int = VisualPoder.MAX_PARTICULAS
-	orc -= _peca(r, vis.impacto, raio, c1, c2, direcao, vis, false, -pos.y)
+	orc -= _peca(r, vis.impacto, raio, c1, c2, direcao, vis, false, -centro.y)
 	orc -= _camadas(r, raio * 0.8, c1, c2, vis, orc)
-	AssinaturaElemento.impacto(r, raio * 0.7, vis, c1, c2, orc, -pos.y, 0.8)
+	AssinaturaElemento.impacto(r, raio * 0.7, vis, c1, c2, orc, -centro.y, 0.8)
 	_marca(pai, Vector3(pos.x, 0.0, pos.z), raio, raio * 0.6, vis, c1, c2)
 	if vis.tremor_impacto > 0.0:
 		sacudir(pai, vis.tremor_impacto)
@@ -374,12 +391,30 @@ static func impacto_investida(pai: Node, pos: Vector3, direcao: Vector3, vis: Vi
 ## Marca no chão: a própria do VisualPoder (raio `raio`) ou, sem ela, a curta do elemento (raio `raio_elemento`).
 static func _marca(pai: Node, pos: Vector3, raio: float, raio_elemento: float, vis: VisualPoder, c1: Color, c2: Color,
 		chao_y := 0.0) -> void:
+	if _marca_agua(pai, pos, raio, raio_elemento, vis, c1, c2, chao_y):
+		return
 	if vis.marca_chao != &"nenhuma":
 		P.marca(pai, pos, raio, vis.marca_chao, c1, c2, vis.duracao_marca, chao_y)
 	elif vis.marca_elemento and vis.assinatura > 0.0 and AssinaturaElemento.tem(vis.elemento):
 		var cores: Array[Color] = AssinaturaElemento.cores_marca(vis.elemento, c1, c2)
 		P.marca(pai, pos, raio_elemento, AssinaturaElemento.estilo_marca(vis.elemento), cores[0], cores[1],
 			AssinaturaElemento.duracao_marca(vis.elemento), chao_y, AssinaturaElemento.ALFA_MARCA)
+
+
+## Marca de água: poça que seca (PecasAgua.poca) no lugar do desenho "molhado" (a do poder ou a da Maré).
+## Devolve false se o golpe não deixa água no chão.
+static func _marca_agua(pai: Node, pos: Vector3, raio: float, raio_elemento: float, vis: VisualPoder, c1: Color,
+		c2: Color, chao_y: float) -> bool:
+	var propria: bool = vis.marca_chao == &"molhado"
+	var do_elemento: bool = vis.marca_chao == &"nenhuma" and vis.marca_elemento and vis.assinatura > 0.0 \
+		and vis.elemento == &"mare"
+	if not propria and not do_elemento:
+		return false
+	var r: float = raio if propria else raio_elemento
+	var vida: float = maxf(vis.duracao_marca, 1.6) if propria else 1.6
+	PecasAgua.poca(pai, pos, r, PecasAgua.paleta(c1, c2), vida, chao_y, 0.8 if vis.impacto == &"abissal" else 0.0,
+		0.9 if r < AssinaturaElemento.RAIO_BORDA else 0.72)
+	return true
 
 
 ## Camadas comuns: clarão, onda de choque e as partículas do VisualPoder. Devolve quantas partículas gastou.
@@ -553,6 +588,10 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 	# Borda das peças de vento: a cor de contorno do VisualPoder, quando há (vento branco em areia clara).
 	var rim: Color = vis.cor_contorno if vis.cor_contorno.a > 0.0 else c1
 	var gasto := 0
+	if ImpactosMare.tem(nome):
+		return maxi(ImpactosMare.peca(r, nome, raio, c1, c2, dir, vis, chao), 0)
+	if ImpactosGolpe.tem(nome):
+		return maxi(ImpactosGolpe.peca(r, nome, raio, c1, c2, dir, vis, chao), 0)
 	match nome:
 		&"estouro":
 			_clarao(r, raio * 0.8, c1, c2, 0.35)
@@ -643,30 +682,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"cor_fim": c1, "malha": &"brasa", "tamanho": 0.1, "vida": 0.6, "vel_min": 3.0, "vel_max": 6.0,
 				"gravidade": Vector3(0, -4, 0), "forma": "anel", "raio_forma": raio * 0.8})
 			gasto = 42
-		&"garra":
-			# Três rasgos de garra em pé, de frente para quem ataca, com a borda em brasa; cinza sai dos cortes.
-			var d: Vector3 = _plano(dir)
-			var lado: Vector3 = d.cross(Vector3.UP).normalized()
-			var giro: float = atan2(-d.x, -d.z)
-			for i in 3:
-				var mat := P.mat_energia(c2, Color(1, 0.85, 0.5), 0.95, 1.7)
-				mat.next_pass = Efeitos.material_contorno(1.8)
-				var base := Basis(Vector3.UP, giro) * Basis(Vector3.BACK, 1.0) * Basis(Vector3.RIGHT, PI / 2.0)
-				var cm := P.malha_em(r, P.malha(&"lamina"), mat, -d * 0.45 + lado * (i - 1) * 0.34 * raio * 0.4,
-					Vector3.ONE * raio * 0.12, base)
-				var tw := cm.create_tween()
-				tw.tween_property(cm, "scale", Vector3.ONE * raio * 0.42, 0.07).set_delay(i * 0.035) \
-					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-				P.esmaecer(cm, mat, 0.25, 0.2 + i * 0.035, 0.95)
-				# O contorno não esmaece com o material: some junto com o fim do corte.
-				cm.create_tween().tween_callback(cm.hide).set_delay(0.46 + i * 0.035)
-			P.particulas(r, r.global_position, {"quantidade": 14, "cor": Color(c1.r, c1.g, c1.b, 0.85),
-				"cor_fim": escuro, "malha": &"fumaca", "tamanho": 0.45, "vida": 0.9, "vel_min": 0.8, "vel_max": 2.2,
-				"gravidade": Vector3(0, 0.8, 0), "forma": "esfera", "raio_forma": 0.5})
-			P.particulas(r, r.global_position, {"quantidade": 12, "cor": Color(1, 0.85, 0.5), "cor_fim": c2,
-				"malha": &"fagulha", "tamanho": 0.08, "vida": 0.35, "vel_min": 5.0, "vel_max": 9.0, "direcao": d,
-				"abertura": 60.0, "gravidade": Vector3(0, -10, 0)})
-			gasto = 26
 		&"nuvem_fumaca":
 			var mat := P.mat_energia(c1, c1.lightened(0.25), 0.85, 1.0, 0.0, 0.0, 0.2)
 			var cup := P.malha_em(r, P.malha(&"cupula"), mat, Vector3.ZERO, Vector3(raio * 0.3, raio * 0.2, raio * 0.3))
@@ -711,46 +726,7 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"malha": &"brasa", "tamanho": 0.14, "vida": 0.8, "vel_min": 3.0, "vel_max": 7.0, "direcao": Vector3.UP,
 				"abertura": 60.0, "gravidade": Vector3(0, -6, 0), "forma": "disco", "raio_forma": raio * 0.5})
 			gasto = 30
-		# ----- Marés -----
-		&"ancora":
-			var ancora := P.malha_em(r, P.malha(&"ancora"), P.mat_solido(P.escurecer(c1, 0.35), 0.35),
-				Vector3(0, 4.5, 0), Vector3.ONE * 2.0 * esc, Basis(Vector3.UP, 0.6))
-			var tw := ancora.create_tween()
-			tw.tween_property(ancora, "position:y", -0.8, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.tween_interval(0.9)
-			tw.tween_property(ancora, "position:y", -3.5, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			_parede(r, 0.5, raio * 1.05, 1.6, c1, c2, 0.55, 0.08, 2.0)
-			_parede(r, 0.3, raio * 0.65, 1.0, c2, c1, 0.5, 0.18)
-			var coroa_mat := P.mat_energia(c2, Color.WHITE, 0.9, 1.5)
-			var coroa := P.malha_em(r, P.malha(&"coroa"), coroa_mat, Vector3.ZERO, Vector3(0.6, 0.3, 0.6))
-			coroa.create_tween().tween_property(coroa, "scale", Vector3(1.4, 2.2, 1.4) * esc, 0.25) \
-				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.1)
-			P.esmaecer(coroa, coroa_mat, 0.3, 0.3)
-			P.particulas(r, r.global_position + Vector3(0, 0.3, 0), {"quantidade": 45, "cor": c2, "cor_fim": c1,
-				"malha": &"gota", "tamanho": 0.15, "vida": 0.9, "vel_min": 5.0, "vel_max": 11.0, "direcao": Vector3.UP,
-				"abertura": 40.0, "gravidade": Vector3(0, -18, 0), "forma": "anel", "raio_forma": 0.8})
-			gasto = 45
-		&"mare":
-			_parede(r, 0.4, raio * 1.05, 2.0, c1, c2, 0.6, 0.0, 3.0)
-			_parede(r, 0.2, raio * 0.8, 1.2, c2, c1, 0.6, 0.12)
-			P.particulas(r, r.global_position + Vector3(0, 0.3, 0), {"quantidade": 40, "cor": c1.lightened(0.3),
-				"cor_fim": c1, "malha": &"gota", "tamanho": 0.14, "vida": 0.8, "vel_min": 5.0, "vel_max": 9.0,
-				"direcao": Vector3.UP, "abertura": 70.0, "gravidade": Vector3(0, -16, 0), "forma": "anel",
-				"raio_forma": raio * 0.5})
-			P.particulas(r, r.global_position + Vector3(0, 0.2, 0), {"quantidade": 10, "cor": c2, "cor_fim": c2.darkened(0.3),
-				"malha": &"seixo", "tamanho": 0.18, "vida": 0.7, "vel_min": 4.0, "vel_max": 7.0, "direcao": Vector3.UP,
-				"abertura": 80.0, "gravidade": Vector3(0, -20, 0), "girar": 300.0})
-			gasto = 50
-		&"perola":
-			_clarao(r, raio * 0.9, c2, Color.WHITE, 0.32, 0.0)
-			_clarao(r, raio * 0.5, Color(1, 1, 1), c2, 0.22, 0.0)
-			_espalhar(r, &"esfera", P.mat_energia(c1, c2, 1.0, 1.6, 0.0, 0.8), 10, raio * 1.7, 0.26 * esc, 0.5, 0.0)
-			var halo := _anel(r, raio * 1.6, c2, Color.WHITE, 0.45, 0.0, &"anel")
-			halo.rotation.x = PI / 2.0
-			P.particulas(r, r.global_position, {"quantidade": 24, "cor": Color(1, 1, 1, 0.95), "cor_fim": c2,
-				"malha": &"bolha", "tamanho": 0.16, "vida": 1.0, "vel_min": 1.5, "vel_max": 4.0,
-				"gravidade": Vector3(0, 2.0, 0), "amortecer": 1.5})
-			gasto = 24
+		# ----- Marés (as de água estão em ImpactosMare) -----
 		&"eco":
 			var concha := P.malha_em(r, P.malha(&"concha"), P.mat_solido(c1, 0.35), Vector3(0, 0.05, 0),
 				Vector3.ONE * 1.4 * esc, Basis(Vector3.UP, 0.4))
@@ -760,94 +736,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 			for i in 3:
 				_parede(r, 0.5, raio * (0.75 + i * 0.18), 1.1, c2, Color.WHITE, 0.5, i * 0.16)
 			gasto = 0
-		&"leque":
-			var d: Vector3 = dir if dir.length() > 0.01 else Vector3.FORWARD
-			d.y = 0.0
-			var giro: float = atan2(-d.x, -d.z)
-			var mat := P.mat_energia(c1, c2, 0.9, 1.4, 4.0, 0.0, 0.2)
-			var leque := P.malha_em(r, P.malha(&"leque"), mat, d.normalized() * -raio * 0.6 + Vector3(0, 0.3, 0),
-				Vector3(raio * 0.4, 1.0, raio * 0.4), Basis(Vector3.UP, giro) * Basis(Vector3.RIGHT, 0.35))
-			leque.create_tween().tween_property(leque, "scale", Vector3(raio * 1.6, 1.0, raio * 1.6), 0.35) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			P.esmaecer(leque, mat, 0.3, 0.25, 0.9)
-			P.particulas(r, r.global_position - d.normalized() * raio * 0.6 + Vector3(0, 0.4, 0), {"quantidade": 55,
-				"cor": Color(1, 1, 1, 0.95), "cor_fim": c1, "malha": &"gota", "tamanho": 0.14, "vida": 0.6,
-				"vel_min": 8.0, "vel_max": 15.0, "direcao": (d.normalized() + Vector3.UP * 0.3).normalized(),
-				"abertura": 38.0, "gravidade": Vector3(0, -14, 0)})
-			gasto = 55
-		&"corte_agua":
-			_corte(r, raio * 1.5, dir, c1, c2, 0.0, 0.3)
-			_corte(r, raio * 1.2, dir, c2, Color.WHITE, 0.25, 0.25)
-			P.particulas(r, r.global_position, {"quantidade": 40, "cor": c2, "cor_fim": c1, "malha": &"gota",
-				"tamanho": 0.13, "vida": 0.6, "vel_min": 5.0, "vel_max": 10.0,
-				"direcao": (dir + Vector3.UP * 0.5).normalized() if dir.length() > 0.01 else Vector3.UP,
-				"abertura": 60.0, "gravidade": Vector3(0, -16, 0)})
-			gasto = 40
-		&"gota":
-			var coroa_mat := P.mat_energia(c1, c2, 0.9, 1.5)
-			var coroa := P.malha_em(r, P.malha(&"coroa"), coroa_mat, Vector3.ZERO, Vector3(0.4, 0.2, 0.4))
-			coroa.create_tween().tween_property(coroa, "scale", Vector3(1.2, 1.5, 1.2) * esc, 0.25) \
-				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			P.esmaecer(coroa, coroa_mat, 0.25, 0.2)
-			for i in 3:
-				_anel(r, raio * (0.55 + i * 0.25), c2, c1, 0.5, 0.06, &"anel_fino", i * 0.12)
-			P.particulas(r, r.global_position + Vector3(0, 0.3, 0), {"quantidade": 26, "cor": c2, "cor_fim": c1,
-				"malha": &"gota", "tamanho": 0.13, "vida": 0.7, "vel_min": 4.0, "vel_max": 8.0, "direcao": Vector3.UP,
-				"abertura": 35.0, "gravidade": Vector3(0, -18, 0)})
-			gasto = 26
-		&"espuma":
-			# Onda de espuma que quebra no alvo: coroa branca que abre para trás, lençol de água e bolhas.
-			var d: Vector3 = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-			var mat_c := P.mat_energia(Color(1, 1, 1, 0.95), c1, 0.9, 1.4, 0.0, 0.0, 0.25)
-			var coroa := P.malha_em(r, P.malha(&"coroa"), mat_c, -d * 0.4, Vector3(0.4, 0.3, 0.4),
-				Basis(Quaternion(Vector3.UP, -d)))
-			coroa.create_tween().tween_property(coroa, "scale", Vector3(1.5, 1.4, 1.5) * esc, 0.2) \
-				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			P.esmaecer(coroa, mat_c, 0.25, 0.18, 0.9)
-			var onda := _parede(r, 0.3, raio * 0.8, 0.8, Color(1, 1, 1, 0.9), c1, 0.45, 0.05)
-			onda.position.y = chao
-			P.particulas(r, r.global_position, {"quantidade": 30, "cor": Color(1, 1, 1, 0.95), "cor_fim": c1,
-				"malha": &"bolha", "tamanho": 0.2, "vida": 0.9, "vel_min": 2.0, "vel_max": 6.0,
-				"gravidade": Vector3(0, 2.0, 0), "amortecer": 2.0})
-			gasto = 30
-		&"abissal":
-			var mat := P.mat_energia(c1, c2, 0.9, 1.5, 4.0, 0.0, 0.3)
-			var col := P.malha_em(r, P.malha(&"coluna"), mat, Vector3.ZERO, Vector3(raio * 0.4, 0.2, raio * 0.4))
-			var tw := col.create_tween()
-			tw.tween_property(col, "scale", Vector3(raio * 0.45, 4.5 * esc, raio * 0.45), 0.16).set_trans(Tween.TRANS_BACK) \
-				.set_ease(Tween.EASE_OUT)
-			tw.tween_property(col, "scale", Vector3(raio * 0.1, 0.2, raio * 0.1), 0.4).set_trans(Tween.TRANS_QUAD) \
-				.set_ease(Tween.EASE_IN)
-			var coroa := P.malha_em(r, P.malha(&"coroa"), P.mat_energia(c2, Color.WHITE, 0.9, 1.4), Vector3.ZERO,
-				Vector3(raio * 0.4, 0.4, raio * 0.4))
-			coroa.create_tween().tween_property(coroa, "scale", Vector3(raio * 0.9, 1.4, raio * 0.9), 0.3)
-			P.particulas(r, r.global_position + Vector3(0, 1.0, 0), {"quantidade": 40, "cor": c2, "cor_fim": c1,
-				"malha": &"gota", "tamanho": 0.15, "vida": 0.9, "vel_min": 6.0, "vel_max": 11.0, "direcao": Vector3.UP,
-				"abertura": 30.0, "gravidade": Vector3(0, -20, 0)})
-			gasto = 40
-		&"nacar":
-			for i in 2:
-				var mat := P.mat_energia(c1 if i == 0 else c2, ARCO_IRIS[4 - i * 2], 0.95, 1.5, 6.0)
-				var anel := P.malha_em(r, P.malha(&"anel"), mat, Vector3(0, 0.12 + i * 0.5, 0), Vector3(raio * 0.2, 1, raio * 0.2))
-				anel.create_tween().tween_property(anel, "scale", Vector3(raio, 1, raio), 0.4).set_delay(i * 0.1) \
-					.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-				anel.create_tween().tween_property(anel, "rotation:y", PI, 0.9)
-				P.esmaecer(anel, mat, 0.35, 0.5)
-			P.particulas(r, r.global_position, {"quantidade": 40, "cor": Color(1, 1, 1, 0.9), "cor_fim": c2,
-				"malha": &"bolha", "tamanho": 0.15, "vida": 1.2, "vel_min": 0.5, "vel_max": 1.5, "direcao": Vector3.UP,
-				"gravidade": Vector3(0, 2.5, 0), "forma": "disco", "raio_forma": raio * 0.9})
-			gasto = 40
-		&"onda_reversa":
-			var mat := P.mat_energia(c1, c2, 0.8, 1.35, 3.0, 0.0, 0.25)
-			var m := P.malha_em(r, P.malha(&"onda"), mat, Vector3.ZERO, Vector3(raio * 1.05, 0.4, raio * 1.05))
-			var tw := m.create_tween()
-			tw.tween_property(m, "scale", Vector3(raio * 0.85, 1.8, raio * 0.85), 0.15)
-			tw.tween_property(m, "scale", Vector3(0.3, 2.6, 0.3), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			P.esmaecer(m, mat, 0.2, 0.45, 0.8)
-			P.particulas(r, r.global_position + Vector3(0, 0.6, 0), {"quantidade": 40, "cor": c2, "cor_fim": c1,
-				"malha": &"gota", "tamanho": 0.14, "vida": 0.8, "vel_min": 8.0, "vel_max": 12.0, "direcao": Vector3.UP,
-				"abertura": 15.0, "gravidade": Vector3(0, -18, 0)})
-			gasto = 40
 		# ----- Rocha -----
 		&"estilhacos":
 			# Basalto que racha: blocos escuros com brilho de lava voando, lascas e poeira.
@@ -915,40 +803,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"cor_fim": c2.lightened(0.3), "malha": &"fumaca", "tamanho": 0.5, "vida": 1.0, "vel_min": 1.0,
 				"vel_max": 3.0, "gravidade": Vector3(0, 0.4, 0), "forma": "anel", "raio_forma": 1.0})
 			gasto = 44
-		&"talho":
-			_corte(r, raio * 1.35, dir, c1, c2, -0.45, 0.25, &"meia_lua", true)
-			P.particulas(r, r.global_position, {"quantidade": 18, "cor": c1, "cor_fim": c2, "malha": &"seixo",
-				"tamanho": 0.15, "vida": 0.7, "vel_min": 4.0, "vel_max": 8.0, "gravidade": Vector3(0, -20, 0),
-				"girar": 300.0})
-			gasto = 18
-		&"muralha":
-			# A muralha bate: as placas dos lados tombam em volta do alvo (o meio fica livre, ele continua à vista)
-			# e racham, com onda de poeira e pedras.
-			var d: Vector3 = _plano(dir)
-			var lado: Vector3 = d.cross(Vector3.UP).normalized()
-			var giro: float = atan2(-d.x, -d.z)
-			_clarao(r, raio * 0.4, c2, c1, 0.2, 0.0)
-			for i in [0, 2]:
-				var ini: Vector3 = Vector3(0, chao + 0.8 * esc, 0) - d * 0.7 + lado * (i - 1) * 1.05 * esc
-				var pl := P.malha_em(r, P.malha(&"placa"), P.mat_solido(c1.darkened(0.08 * i), 0.05), ini,
-					Vector3(0.9, 1.5, 0.5) * esc, Basis(Vector3.UP, giro + (i - 1) * 0.3))
-				var tw := pl.create_tween()
-				tw.set_parallel(true)
-				tw.tween_property(pl, "position", ini + d * 0.9 + Vector3(0, -0.5 * esc, 0), 0.22) \
-					.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				tw.tween_property(pl, "rotation:x", -1.25, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				tw.chain().tween_interval(0.15)
-				tw.chain().tween_property(pl, "scale", Vector3.ONE * 0.05, 0.15)
-			var onda := _parede(r, 0.4, raio * 0.9, 0.7, c2, c1, 0.45, 0.12)
-			onda.position.y = chao
-			P.particulas(r, r.global_position + Vector3(0, chao + 0.3, 0), {"quantidade": 18,
-				"cor": Color(c2.r, c2.g, c2.b, 0.85), "cor_fim": c2, "malha": &"fumaca", "tamanho": 0.45, "vida": 0.9,
-				"vel_min": 1.0, "vel_max": 3.0, "direcao": (d + Vector3.UP * 0.4).normalized(), "abertura": 70.0,
-				"gravidade": Vector3(0, 0.5, 0)})
-			P.particulas(r, r.global_position, {"quantidade": 14, "cor": c1, "cor_fim": c1.darkened(0.3), "malha": &"seixo",
-				"tamanho": 0.2, "vida": 0.8, "vel_min": 4.0, "vel_max": 8.0, "direcao": (d + Vector3.UP).normalized(),
-				"abertura": 50.0, "gravidade": Vector3(0, -20, 0), "girar": 300.0})
-			gasto = 32
 		&"anel_cristais":
 			for i in 8:
 				var a: float = TAU * i / 8.0
@@ -1102,19 +956,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"malha": &"fumaca", "tamanho": 0.5, "vida": 0.9, "vel_min": 1.0, "vel_max": 3.0,
 				"gravidade": Vector3(0, 0.4, 0)})
 			gasto = 62
-		&"poeira":
-			# Pisão de areia: onda baixa de areia no chão, jato de areia para a frente e poeira que assenta.
-			var d: Vector3 = _plano(dir)
-			var onda := _parede(r, 0.3, raio * 0.85, 0.55, c1, c2, 0.45, 0.0, 2.0)
-			onda.position.y = chao
-			P.particulas(r, r.global_position + Vector3(0, chao + 0.2, 0), {"quantidade": 30, "cor": c1, "cor_fim": c2,
-				"malha": &"areia", "tamanho": 0.18, "vida": 0.7, "vel_min": 5.0, "vel_max": 9.0,
-				"direcao": (d + Vector3.UP * 0.7).normalized(), "abertura": 40.0, "gravidade": Vector3(0, -12, 0)})
-			P.particulas(r, r.global_position + Vector3(0, chao + 0.2, 0), {"quantidade": 12,
-				"cor": Color(c1.r, c1.g, c1.b, 0.8), "cor_fim": c2, "malha": &"fumaca", "tamanho": 0.4, "vida": 1.0,
-				"vel_min": 0.8, "vel_max": 2.5, "radial": 2.0, "gravidade": Vector3(0, 0.4, 0), "forma": "anel",
-				"raio_forma": 0.7})
-			gasto = 42
 		&"frente_arenosa":
 			_parede(r, 0.5, raio * 1.05, 2.2, c1, c2, 0.55, 0.0, 3.0)
 			P.particulas(r, r.global_position + Vector3(0, 0.4, 0), {"quantidade": 60, "cor": c1, "cor_fim": c2,
@@ -1167,31 +1008,16 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 			P.particulas(r, r.global_position, {"quantidade": 20, "cor": Color(1, 1, 0.9), "cor_fim": c1, "malha": &"cristal",
 				"tamanho": 0.1, "vida": 0.6, "vel_min": 4.0, "vel_max": 8.0, "gravidade": Vector3.ZERO, "amortecer": 4.0})
 			gasto = 20
-		&"dardo":
-			# Dardo de siroco: corte em X e um redemoinho de areia pequeno girando no alvo.
-			_corte(r, raio * 0.9, dir, c1, rim, 0.9, 0.15, &"lamina")
-			_corte(r, raio * 0.9, dir, c1, rim, -0.9, 0.15, &"lamina")
-			var fmat := P.mat_energia(c2, rim, 0.7, 1.2, 4.0, 0.0, 0.3)
-			var funil := P.malha_em(r, P.malha(&"funil"), fmat, Vector3(0, -0.8, 0), Vector3(0.25, 0.4, 0.25))
-			var tw := funil.create_tween()
-			tw.set_parallel(true)
-			tw.tween_property(funil, "scale", Vector3(0.75, 1.0, 0.75) * esc, 0.2).set_trans(Tween.TRANS_BACK) \
-				.set_ease(Tween.EASE_OUT)
-			tw.tween_property(funil, "rotation:y", TAU * 3.0, 0.6)
-			P.esmaecer(funil, fmat, 0.25, 0.35, 0.7)
-			P.particulas(r, r.global_position, {"quantidade": 24, "cor": c2, "cor_fim": c1, "malha": &"areia",
-				"tamanho": 0.12, "vida": 0.6, "vel_min": 1.0, "vel_max": 3.0, "tangencial": 12.0,
-				"gravidade": Vector3(0, 2.0, 0), "forma": "esfera", "raio_forma": 0.3})
-			gasto = 24
 		&"agulha":
 			# A agulha fica cravada um instante, em brasa, solta cinza e um estalo de fagulhas.
 			var d: Vector3 = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
 			var ag := P.malha_em(r, P.malha(&"agulha"), P.mat_solido(c2, 0.5), -d * 0.3, Vector3(0.4, 1.4, 0.4) * esc,
 				Basis(Quaternion(Vector3.UP, d)))
 			var tw := ag.create_tween()
-			tw.tween_interval(0.35)
+			tw.tween_interval(0.45)
 			tw.tween_property(ag, "scale", Vector3.ONE * 0.01, 0.2)
-			_estrela(r, -d * 0.2, raio * 0.45, Color(1, 0.9, 0.5), c1, 0.16)
+			_estrela(r, -d * 0.2, raio * 0.55, Color(1, 0.9, 0.5), c1, 0.26)
+			_anel(r, raio * 0.6, c1, Color(1, 0.9, 0.5), 0.3, 0.0, &"anel_fino").quaternion = Quaternion(Vector3.UP, -d)
 			P.particulas(r, r.global_position, {"quantidade": 10, "cor": Color(c2.r, c2.g, c2.b, 0.85), "cor_fim": c2,
 				"malha": &"fumaca", "tamanho": 0.3, "vida": 0.9, "vel_min": 0.5, "vel_max": 1.6,
 				"gravidade": Vector3(0, 1.0, 0)})
@@ -1209,25 +1035,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"malha": &"fagulha", "tamanho": 0.1, "vida": 0.4, "vel_min": 6.0, "vel_max": 12.0, "direcao": d,
 				"abertura": 75.0, "gravidade": Vector3(0, -10, 0)})
 			gasto = 30
-		&"respingo":
-			# Jato que estoura: coroa de água para trás e um lençol de água que atravessa o alvo.
-			var d: Vector3 = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-			var coroa_mat := P.mat_energia(c1, c2, 0.9, 1.4, 0.0, 0.0, 0.25)
-			var coroa := P.malha_em(r, P.malha(&"coroa"), coroa_mat, Vector3(0, -0.2, 0) - d * 0.2,
-				Vector3(0.3, 0.2, 0.3), Basis(Quaternion(Vector3.UP, -d)))
-			coroa.create_tween().tween_property(coroa, "scale", Vector3(1.25, 1.1, 1.25) * esc, 0.18)
-			P.esmaecer(coroa, coroa_mat, 0.2, 0.15, 0.9)
-			var dp: Vector3 = _plano(d)
-			var mat_l := P.mat_energia(c2, c1, 0.85, 1.4, 4.0, 0.0, 0.25)
-			var lencol := P.malha_em(r, P.malha(&"leque"), mat_l, Vector3(0, -0.3, 0), Vector3(0.3, 1.0, 0.3),
-				Basis(Vector3.UP, atan2(-dp.x, -dp.z)) * Basis(Vector3.RIGHT, 0.3))
-			lencol.create_tween().tween_property(lencol, "scale", Vector3(raio * 0.9, 1.0, raio * 0.9), 0.22) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			P.esmaecer(lencol, mat_l, 0.2, 0.15, 0.85)
-			P.particulas(r, r.global_position, {"quantidade": 26, "cor": c2, "cor_fim": c1, "malha": &"gota",
-				"tamanho": 0.12, "vida": 0.55, "vel_min": 4.0, "vel_max": 9.0, "direcao": (d + Vector3.UP * 0.3).normalized(),
-				"abertura": 45.0, "gravidade": Vector3(0, -16, 0)})
-			gasto = 26
 		&"vidro":
 			# Vidro estilhaçado: brilho branco, cacos grandes com contorno voando para fora e pó de cristal.
 			_estrela(r, Vector3.ZERO, raio * 0.6, Color.WHITE, c1, 0.16)
@@ -1236,14 +1043,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 				"tamanho": 0.13, "vida": 0.7, "vel_min": 4.0, "vel_max": 9.0, "gravidade": Vector3(0, -16, 0),
 				"girar": 600.0})
 			gasto = 24
-		&"corte_vento":
-			# Lâmina de vento em X e fagulhas que giram em volta do corte.
-			_corte(r, raio * 1.1, dir, Color(1, 1, 1, 0.95), c1, 0.6, 0.2, &"lamina")
-			_corte(r, raio * 0.95, dir, Color(1, 1, 1, 0.95), rim, -0.6, 0.2, &"lamina")
-			P.particulas(r, r.global_position, {"quantidade": 16, "cor": Color(1, 1, 1), "cor_fim": c1, "malha": &"fagulha",
-				"tamanho": 0.09, "vida": 0.35, "vel_min": 6.0, "vel_max": 10.0, "gravidade": Vector3.ZERO,
-				"tangencial": 8.0})
-			gasto = 16
 		&"fornalha":
 			# Boca de fornalha: labareda que atravessa o alvo no rumo da investida e cones de fogo nos pés.
 			var d: Vector3 = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
@@ -1263,20 +1062,6 @@ static func _peca(r: Node3D, nome: StringName, raio: float, c1: Color, c2: Color
 			P.particulas(r, r.global_position, {"quantidade": 30, "cor": c2, "cor_fim": c1, "malha": &"brasa",
 				"tamanho": 0.13, "vida": 0.7, "vel_min": 4.0, "vel_max": 9.0, "direcao": (d + Vector3.UP).normalized(),
 				"abertura": 70.0, "gravidade": Vector3(0, -6, 0)})
-			gasto = 30
-		&"lasca_cravada":
-			# A lasca se crava no chão aos pés do alvo, inclinada no rumo do tiro, e solta lascas e poeira.
-			var d: Vector3 = _plano(dir)
-			_clarao(r, raio * 0.4, c2, c1, 0.18, 0.0)
-			_brotar(r, P.malha(&"lasca"), P.mat_solido(c1, 0.3), Vector3(0, chao + 0.45, 0) + d * 0.3,
-				Vector3(1.4, 2.0, 1.4) * esc, Basis(Vector3.UP, atan2(-d.x, -d.z)) * Basis(Vector3.RIGHT, -0.45),
-				0.06, 0.45, 0.25)
-			P.particulas(r, r.global_position, {"quantidade": 22, "cor": c1, "cor_fim": c1.darkened(0.3), "malha": &"lasca",
-				"tamanho": 0.16 * esc, "vida": 0.8, "vel_min": 4.0, "vel_max": 9.0, "direcao": (d + Vector3.UP).normalized(),
-				"abertura": 70.0, "gravidade": Vector3(0, -20, 0), "girar": 500.0})
-			P.particulas(r, r.global_position + Vector3(0, chao + 0.2, 0), {"quantidade": 8,
-				"cor": Color(c2.r, c2.g, c2.b, 0.75), "cor_fim": c2, "malha": &"fumaca", "tamanho": 0.4, "vida": 0.8,
-				"vel_min": 0.5, "vel_max": 1.8, "gravidade": Vector3(0, 0.4, 0)})
 			gasto = 30
 		_:
 			_clarao(r, raio * 0.8, c1, c2, 0.35)
@@ -1391,7 +1176,9 @@ static func arrancada(lutador: Node3D, vis: VisualPoder, cor: Color, rumo: Vecto
 				Vector3.ONE * 1.3 * escala, Basis(Vector3.RIGHT, PI))
 		&"espuma":
 			s = SeguidorEfeito.criar(pai, lutador, seguir, Vector3(0, alt, -0.7 * escala), rumo)
-			P.malha_em(s, P.malha(&"cupula"), P.mat_energia(Color(1, 1, 1, 0.9), c1, 0.75, 1.3, 0.0, 0.0, 0.5),
+			# Vagalhão de espuma na frente do corpo: água com crista branca virada para o rumo.
+			var espuma := {"fundo": c1, "raso": Color(0.85, 0.97, 1.0), "espuma": PecasAgua.ESPUMA}
+			P.malha_em(s, P.malha(&"cupula"), PecasAgua.mat_agua(espuma, 0.8, 0.55, -2.5, 0.07, 0.45),
 				Vector3.ZERO, Vector3(1.0, 1.0, 1.0) * escala, Basis(Vector3.RIGHT, -PI / 2.0))
 		&"duna":
 			s = SeguidorEfeito.criar(pai, lutador, seguir, Vector3(0, alt * 0.9, 0), rumo)
@@ -1410,7 +1197,8 @@ static func arrancada(lutador: Node3D, vis: VisualPoder, cor: Color, rumo: Vecto
 				Vector3(1.6, 3.2, 1.6) * escala, P.DEITAR)
 		&"lamina_agua":
 			s = SeguidorEfeito.criar(pai, lutador, seguir, Vector3(0, alt, -0.6 * escala), rumo)
-			P.malha_em(s, P.malha(&"lamina"), P.mat_energia(c2, c1, 0.9, 1.5, 3.0), Vector3.ZERO, Vector3.ONE * 1.6 * escala)
+			P.malha_em(s, P.malha(&"lamina"), PecasAgua.mat_agua(PecasAgua.paleta(c1, c2), 0.92, 0.5, 3.5, 0.04, 0.1),
+				Vector3.ZERO, Vector3.ONE * 1.6 * escala)
 		&"garra":
 			s = SeguidorEfeito.criar(pai, lutador, seguir, Vector3(0, alt * 1.1, -0.9 * escala), rumo)
 			P.malha_em(s, P.malha(&"garra"), P.mat_energia(c2, c1, 0.9, 1.7), Vector3.ZERO, Vector3.ONE * 1.3 * escala,
@@ -1422,7 +1210,8 @@ static func arrancada(lutador: Node3D, vis: VisualPoder, cor: Color, rumo: Vecto
 
 
 ## Rastro periódico do corpo (chamado a cada ~0,05 s pelo EstadoAcao): imagens residuais e partículas.
-static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, altura: float, rumo: Vector3) -> void:
+static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, altura: float, rumo: Vector3,
+		lutador: Lutador = null) -> void:
 	if not _pronto(pai):
 		return
 	var c1: Color = vis.cor1(cor)
@@ -1432,7 +1221,7 @@ static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, 
 		&"nenhum":
 			pass
 		&"chamas", &"brasas":
-			Efeitos.fantasma(pai, pos, c1, altura, 0.22)
+			_fantasma_corpo(pai, pos, c1, altura, 0.22, lutador)
 			P.particulas(pai, meio, {"quantidade": 5, "cor": c2, "cor_fim": c1, "malha": &"brasa", "tamanho": 0.16,
 				"vida": 0.45, "vel_min": 1.0, "vel_max": 3.0, "direcao": Vector3.UP, "abertura": 40.0,
 				"gravidade": Vector3(0, 3.0, 0), "forma": "esfera", "raio_forma": altura * 0.3})
@@ -1443,7 +1232,7 @@ static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, 
 			P.particulas(pai, meio, {"quantidade": 2, "cor": c2, "cor_fim": c2, "malha": &"brasa", "tamanho": 0.1,
 				"vida": 0.4, "vel_min": 0.5, "vel_max": 1.5, "gravidade": Vector3(0, 1.0, 0)})
 		&"agua":
-			Efeitos.fantasma(pai, pos, c1, altura, 0.2)
+			_fantasma_corpo(pai, pos, c1, altura, 0.2, lutador)
 			P.particulas(pai, meio, {"quantidade": 4, "cor": c2, "cor_fim": c1, "malha": &"gota", "tamanho": 0.13,
 				"vida": 0.5, "vel_min": 1.0, "vel_max": 3.0, "gravidade": Vector3(0, -12, 0), "forma": "esfera",
 				"raio_forma": altura * 0.3})
@@ -1480,17 +1269,17 @@ static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, 
 			var dir := Vector3(g.randf_range(-1, 1), g.randf_range(-0.6, 1), g.randf_range(-1, 1)).normalized()
 			P.malha_em(r, P.raio(g, 5, 0.05), mat, Vector3.ZERO, Vector3.ONE * altura * 0.8, Basis(Quaternion(Vector3.UP, dir)))
 			P.esmaecer(r, mat, 0.12)
-			Efeitos.fantasma(pai, pos, c1, altura, 0.15)
+			_fantasma_corpo(pai, pos, c1, altura, 0.15, lutador)
 		&"miragem":
 			var lado: Vector3 = rumo.cross(Vector3.UP).normalized() if rumo.length() > 0.01 else Vector3.RIGHT
-			Efeitos.fantasma(pai, pos + lado * 0.7, c1, altura, 0.3)
-			Efeitos.fantasma(pai, pos - lado * 0.7, c2, altura, 0.3)
+			_fantasma_corpo(pai, pos, c1, altura, 0.3, lutador, lado * 0.7)
+			_fantasma_corpo(pai, pos, c2, altura, 0.3, lutador, -lado * 0.7)
 		&"cristal":
-			Efeitos.fantasma(pai, pos, c1, altura, 0.22)
+			_fantasma_corpo(pai, pos, c1, altura, 0.22, lutador)
 			P.particulas(pai, meio, {"quantidade": 3, "cor": Color(1, 1, 1), "cor_fim": c2, "malha": &"cristal",
 				"tamanho": 0.1, "vida": 0.5, "vel_min": 0.5, "vel_max": 1.5, "gravidade": Vector3.ZERO, "girar": 400.0})
 		_:
-			Efeitos.fantasma(pai, pos, c1, altura, 0.28)
+			_fantasma_corpo(pai, pos, c1, altura, 0.28, lutador)
 
 
 # =====================================================================
@@ -1498,6 +1287,17 @@ static func rastro_corpo(pai: Node, pos: Vector3, vis: VisualPoder, cor: Color, 
 # =====================================================================
 
 ## Batalha acima de `no`, se houver (no mundo não há).
+
+
+## Imagem residual do rastro: com o lutador, tem a forma do modelo dele; sem ele, a cápsula.
+static func _fantasma_corpo(pai: Node, pos: Vector3, cor: Color, altura: float, duracao: float, lutador: Lutador,
+		deslocamento := Vector3.ZERO) -> void:
+	if lutador != null and is_instance_valid(lutador):
+		Efeitos.fantasma_do_lutador(lutador, cor, duracao, deslocamento)
+	else:
+		Efeitos.fantasma(pai, pos + deslocamento, cor, altura, duracao)
+
+
 static func batalha_de(no: Node) -> Node:
 	var n: Node = no
 	while n != null:

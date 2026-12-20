@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## Escolha do adversário no Salão (ia-de-duelista.md, regra 12): com um só destravado, o Desafiar vai direto à
 ## Pré-luta (o laço do Marco A não muda); depois do Novato, abre a escada com o Duelista disponível e o Mestre
-## bloqueado; escolher o Duelista abre a Pré-luta contra ele e guarda a escolha.
+## bloqueado; escolher o Duelista abre a Pré-luta contra ele e guarda a escolha. Desde a H1, o Duelista precisa ter
+## sido encontrado na região: sem isso, o oponente do Desafiar continua sendo o Novato (revanche).
 
 var _raiz: Node
 
@@ -59,6 +60,8 @@ func test_jogo_novo_desafiar_vai_direto_ao_novato() -> void:
 
 func test_novato_vencido_abre_a_escada_com_mestre_bloqueado() -> void:
 	Jogo.registrar_vitoria(Dados.npc(&"novato"))
+	# Duelista e Mestre já encontrados nas regiões (H1).
+	Jogo.estado.npcs_conhecidos.assign([&"duelista", &"mestre"])
 	var salao: Salao = await _ir_ao_salao()
 	assert_object(salao.oponente()).is_same(Dados.npc(&"duelista"))
 	var escada := salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
@@ -77,6 +80,8 @@ func test_novato_vencido_abre_a_escada_com_mestre_bloqueado() -> void:
 
 func test_escolher_o_duelista_abre_a_pre_luta_e_guarda_a_escolha() -> void:
 	Jogo.registrar_vitoria(Dados.npc(&"novato"))
+	# Duelista e Mestre já encontrados nas regiões (H1).
+	Jogo.estado.npcs_conhecidos.assign([&"duelista", &"mestre"])
 	var salao: Salao = await _ir_ao_salao()
 	var escada := salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
 	var capturadas: Array[ConfigPartida] = []
@@ -93,9 +98,35 @@ func test_escolher_o_duelista_abre_a_pre_luta_e_guarda_a_escolha() -> void:
 
 func test_voltar_ao_novato_pela_escada() -> void:
 	Jogo.registrar_vitoria(Dados.npc(&"novato"))
+	# Duelista e Mestre já encontrados nas regiões (H1).
+	Jogo.estado.npcs_conhecidos.assign([&"duelista", &"mestre"])
 	var salao: Salao = await _ir_ao_salao()
 	var escada := salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
 	escada.escolher(Dados.npc(&"novato"))
 	var pre := salao.camada_aberta() as PreLuta
 	assert_object(pre.estado.npc).is_same(Dados.npc(&"novato"))
 	assert_object(salao.oponente()).is_same(Dados.npc(&"novato"))
+
+
+func test_duelista_ainda_nao_encontrado_abre_a_escada_com_a_pista() -> void:
+	Jogo.registrar_vitoria(Dados.npc(&"novato"))
+	var salao: Salao = await _ir_ao_salao()
+	var duelista := Dados.npc(&"duelista")
+	# O oponente padrão continua o Novato (revanche), mas o Desafiar abre a escada no Duelista, com a pista.
+	assert_object(salao.oponente()).is_same(Dados.npc(&"novato"))
+	var escada := salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
+	assert_object(escada).is_not_null()
+	assert_int(escada.situacao(duelista)).is_equal(EscadaNpcs.Situacao.DESCONHECIDO)
+	assert_str(escada.texto_linha(duelista)).contains("Procure na Colmeia de Rocha")
+	await get_tree().process_frame
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(escada.botao(duelista))
+	assert_object(escada.painel.npc).is_same(duelista)
+	# Escolher o desconhecido não faz nada; o Novato continua escolhível.
+	escada.escolher(duelista)
+	assert_object(salao.camada_aberta()).is_same(escada)
+
+
+func test_jogo_novo_continua_direto_ao_novato_sem_escada() -> void:
+	# O 1º da escada nunca precisa ser encontrado: o laço do Marco A não muda.
+	var salao: Salao = await _ir_ao_salao()
+	assert_object(salao.interagir(Salao.ESTACAO_DESAFIAR)).is_instanceof(PreLuta)

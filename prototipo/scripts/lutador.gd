@@ -769,6 +769,11 @@ func mostrar_texto(texto: String, cor: Color, tamanho := 60) -> void:
 	Efeitos.texto(get_parent(), global_position + Vector3(lateral, altura, 0), texto, cor, tamanho)
 
 
+## Modelo 3D do monstro (filho "Modelo"), ou null antes de configurar. Os fantasmas copiam a silhueta dele.
+func modelo() -> ModeloMonstro:
+	return _modelo
+
+
 func cor_ataque(atk: PoderDados) -> Color:
 	for el in atk.bonus_elemento:
 		if elementos.has(el):

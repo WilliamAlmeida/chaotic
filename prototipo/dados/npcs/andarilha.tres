@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/poco_seco.tres" id="12_e"]
 [ext_resource type="Resource" path="res://dados/poderes/rasante.tres" id="13_f"]
 
+[ext_resource type="Resource" path="res://dados/npcs/acampamentos/andarilha.tres" id="ac_h1"]
+
 [sub_resource type="Resource" id="Resource_scan"]
 script = ExtResource("2_sc")
 especie_id = &"sirocal"
@@ -28,6 +30,7 @@ nova = false
 
 [resource]
 script = ExtResource("1_np")
+acampamento = ExtResource("ac_h1")
 nome = "Andarilha das Dunas"
 artigo = "a"
 aparencia = "Lenço de areia sobre o rosto e botas de vidro fosco; nunca luta duas vezes no mesmo lugar."

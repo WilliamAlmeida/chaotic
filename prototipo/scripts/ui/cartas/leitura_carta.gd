@@ -124,9 +124,18 @@ static func _chip_efeito(icone: String, texto: String) -> Dictionary:
 	return {"tipo": CHIP_EFEITO, "icone": icone, "texto": texto, "aceso": true, "atributo": ""}
 
 
-## Estado do espaço `i` da mão (bloqueado = o lutador não pode agir agora).
+## true depois que a mão recebeu o deck (Lutador.iniciar_round). Antes disso (a abertura da luta) não há monte,
+## descarte nem carta em espaço nenhum: é o mesmo teste que o Lutador usa para decidir entre iniciar e reiniciar.
+static func mao_iniciada(mao: MaoCartas) -> bool:
+	if mao == null:
+		return false
+	return not (mao.compra.is_empty() and mao.descarte.is_empty() and mao.slots.count(null) == mao.slots.size())
+
+
+## Estado do espaço `i` da mão (bloqueado = o lutador não pode agir agora). Mão ainda não preenchida: VAZIA
+## (sem relógio "0,0" e sem nome provisório na abertura da luta).
 static func estado_espaco(mao: MaoCartas, i: int, bloqueado: bool) -> int:
-	if mao == null or i < 0 or i >= mao.slots.size():
+	if mao == null or i < 0 or i >= mao.slots.size() or not mao_iniciada(mao):
 		return Estado.VAZIA
 	if mao.slots[i] != null:
 		return Estado.BLOQUEADA if bloqueado else Estado.PRONTA

@@ -2,7 +2,9 @@ class_name PainelRival
 extends PanelContainer
 ## Painel do rival em foco na escada da Rede (plano de finalização v1, G1): a figura 3D viva dele (VistaDuelista) sobre
 ## um palco na cor da facção, o nome e o degrau, a situação, a criatura (retrato, nome e elementos), o Cenário, o estilo
-## (como luta e o que ajuda) e a fala. Bloqueado: figura em silhueta e, no lugar da fala, o que falta para destravar.
+## (como luta e o que ajuda) e a fala. Desconhecido (ainda não encontrado na região, H1): figura em silhueta, criatura
+## e Cenário escondidos e, no lugar da fala, a pista de onde procurá-lo. Bloqueado (conhecido, falta um degrau): a
+## figura aparece e a fala diz o que falta para destravar.
 ## Layout estável: tudo tem tamanho reservado, trocar de rival só troca textos e imagens.
 
 const LARGURA := 720.0
@@ -12,6 +14,7 @@ const TEXTO_SITUACAO := {
 	EscadaNpcs.Situacao.VENCIDO: "Vencido",
 	EscadaNpcs.Situacao.DISPONIVEL: "Disponível",
 	EscadaNpcs.Situacao.BLOQUEADO: "Bloqueado",
+	EscadaNpcs.Situacao.DESCONHECIDO: "Desconhecido",
 }
 
 var npc: NpcDados
@@ -137,9 +140,10 @@ func mostrar(novo: NpcDados, sit: EscadaNpcs.Situacao, requisito := "") -> void:
 	npc = novo
 	situacao = sit
 	var bloqueado := sit == EscadaNpcs.Situacao.BLOQUEADO
+	var desconhecido := sit == EscadaNpcs.Situacao.DESCONHECIDO
 	var v := VisualDuelista.do_npc(novo)
 	_cor = VisualDuelista.cor_do_npc(novo, v)
-	vista.mostrar(novo, bloqueado)
+	vista.mostrar(novo, desconhecido)
 	_nome.text = novo.nome
 	_degrau.text = "Degrau %d  ·  %s" % [novo.posicao_escada, String(EscadaRede.NIVEIS.get(novo.nivel, novo.nivel))]
 	_situacao.text = String(TEXTO_SITUACAO[sit])
@@ -155,7 +159,11 @@ func mostrar(novo: NpcDados, sit: EscadaNpcs.Situacao, requisito := "") -> void:
 	_estilo.text = partes[0].strip_edges()
 	var dica := partes[1].strip_edges() if partes.size() > 1 else ""
 	_dica.text = dica.left(1).to_upper() + dica.substr(1)
-	if bloqueado:
+	if desconhecido:
+		_esconder_detalhes()
+		_fala.text = "Você ainda não encontrou %s. %s e converse com %s antes de desafiar." % [
+			EscadaNpcs.nome_com_artigo(novo), requisito, "ela" if novo.artigo == "a" else "ele"]
+	elif bloqueado:
 		_fala.text = "%s ainda não aceita o seu desafio. %s." % [novo.nome, requisito]
 	elif novo.fala_apresentacao != "":
 		_fala.text = "“%s”" % novo.fala_apresentacao
@@ -165,6 +173,17 @@ func mostrar(novo: NpcDados, sit: EscadaNpcs.Situacao, requisito := "") -> void:
 	_moldura_criatura.queue_redraw()
 
 
+## Rival ainda não encontrado: a criatura, o Cenário e o estilo só aparecem depois da conversa na região.
+func _esconder_detalhes() -> void:
+	_nome_criatura.text = "Desconhecida"
+	_elementos.definir([])
+	_criatura.texture = null
+	_cor_criatura = Tema.MEDIO
+	_local.text = "Desconhecido"
+	_estilo.text = "Ainda não encontrado"
+	_dica.text = ""
+
+
 ## Texto da fala mostrada (testes).
 func texto_fala() -> String:
 	return _fala.text
@@ -172,7 +191,7 @@ func texto_fala() -> String:
 
 func _desenhar_palco() -> void:
 	var r := Rect2(Vector2.ZERO, _palco.size)
-	var bloqueado := situacao == EscadaNpcs.Situacao.BLOQUEADO
+	var bloqueado := situacao == EscadaNpcs.Situacao.DESCONHECIDO
 	var cor := _cor if not bloqueado else Tema.MEDIO
 	_palco.draw_style_box(Tema.caixa(Tema.CARVAO, Color(0, 0, 0, 0), 0, 10), r)
 	Tema.gradiente(_palco, r.grow(-2), Color(cor.darkened(0.35), 0.9), Color(cor.darkened(0.85), 0.95))

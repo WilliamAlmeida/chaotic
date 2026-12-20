@@ -57,6 +57,8 @@ var _ultimo_no_usado: StringName = &"central"
 var relogio: RelogioMundo
 ## Companheiro Lume (null em headless).
 var ouvinte_lume: OuvinteCompanheiro
+## Acampamentos dos rivais desta cena e a conversa com eles (plano de finalização v1, H1).
+var rivais: RivaisNaRegiao
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -90,6 +92,7 @@ func _ready() -> void:
 	hud_exploracao.ligar_bussola(_alvos_bussola())
 	hud_exploracao.ligar_tempo(relogio, regiao_do_explorador)
 	_atualizar_regiao(true)
+	rivais = RivaisNaRegiao.criar(self)
 	if relogio != null:
 		relogio.retomar()
 
@@ -126,7 +129,7 @@ func abrir_escolha_no() -> EscolhaNo:
 	var periodo := relogio.periodo() if relogio else RegrasTempo.DIA
 	_escolha.mostrar(_no_escolha.nome, b.nome if b else String(reg), periodo,
 			relogio.clima(reg) if relogio else RegrasTempo.LIMPO, RegrasTempo.proximo_periodo(periodo),
-			relogio.previsao(reg) if relogio else {})
+			relogio.previsao(reg) if relogio else {}, reg)
 	_escolha.escolhido.connect(_ao_escolher)
 	return _escolha
 

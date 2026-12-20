@@ -55,6 +55,9 @@ func montar(vis: VisualPoder, c1: Color, c2: Color, raio: float) -> void:
 			balanco = 0.5
 		&"perola":
 			P.malha_em(_forma, P.malha(&"esfera"), P.mat_energia(c1, c2, 1.0, 1.5, 0.0, 0.85), Vector3.ZERO, Vector3.ONE * k)
+			# Bolha d'água em volta da pérola (estoura no acerto: ImpactosMare "perola").
+			P.malha_em(_forma, P.malha(&"esfera"), PecasAgua.mat_agua(PecasAgua.paleta(c2, c1), 0.75, 0.0, 1.0, 0.08, 0.7),
+				Vector3.ZERO, Vector3.ONE * k * 1.7)
 			var halo := P.malha_em(_pivo, P.malha(&"anel_fino"), P.mat_energia(c2, Color.WHITE, 0.9, 1.6), Vector3.ZERO,
 				Vector3.ONE * k * 1.9, Basis(Vector3.RIGHT, 1.1))
 			halo.name = "Halo"
@@ -92,8 +95,16 @@ func montar(vis: VisualPoder, c1: Color, c2: Color, raio: float) -> void:
 				Vector3(k * 2.4, k * 4.0, k * 2.4), P.DEITAR)
 			rolagem = 12.0
 		&"jato":
-			P.malha_em(_forma, P.malha(&"cometa"), P.mat_energia(c1, c2, 0.95, 1.5, 5.0), Vector3(0, 0, k * 0.8),
-				Vector3(k * 1.6, k * 3.4, k * 1.6), P.DEITAR)
+			# Jato d'água: corpo de água correndo para trás, miolo claro e um colar de espuma na ponta.
+			var agua: Dictionary = PecasAgua.paleta(c1, c2)
+			P.malha_em(_forma, P.malha(&"cometa"), PecasAgua.mat_agua(agua, 0.95, 0.35, -4.0, 0.05, 0.15),
+				Vector3(0, 0, k * 0.8), Vector3(k * 1.7, k * 3.8, k * 1.7), P.DEITAR)
+			P.malha_em(_forma, P.malha(&"cometa"), P.mat_energia(Color(0.9, 1.0, 1.0), c2, 0.85, 1.5, 4.0, 0.6),
+				Vector3(0, 0, k * 0.6), Vector3(k * 0.7, k * 3.0, k * 0.7), P.DEITAR)
+			var colar := P.malha_em(_pivo, P.malha(&"coroa"), PecasAgua.mat_agua(agua, 0.9, 0.6, 3.0, 0.04, 0.2),
+				Vector3(0, 0, -k * 0.3), Vector3(k * 1.3, k * 0.9, k * 1.3), Basis(Vector3.RIGHT, PI / 2.0))
+			colar.name = "Colar"
+			giro_pivo = 8.0
 		&"lamina":
 			P.malha_em(_forma, P.malha(&"lamina"), P.mat_energia(c2, c1, 0.95, 1.5), Vector3.ZERO, Vector3.ONE * k * 2.6,
 				Basis(Vector3.RIGHT, -PI / 2.0))

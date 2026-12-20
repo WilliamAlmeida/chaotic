@@ -46,6 +46,7 @@ static func completo() -> EstadoJogo:
 	r.itens.assign([&"cristal"])
 	e.regioes[&"dunas"] = r
 	e.npcs_vencidos.assign([&"novato"])
+	e.npcs_conhecidos.assign([&"novato", &"duelista"])
 	e.ultimo_no = &"rocha"
 	# A carta nova pendente é o mesmo objeto da coleção (como Jogo.registrar_scan faz).
 	e.cartas_novas_pendentes.append(b)

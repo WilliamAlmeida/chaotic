@@ -11,6 +11,8 @@ const ACOMPANHAR: StringName = &"acompanhar"
 const VOLTAR_NO: StringName = &"voltar_no"
 const ABRIR_PASTA: StringName = &"abrir_pasta"
 const DESAFIAR: StringName = &"desafiar"
+## O próximo rival da escada ainda não foi encontrado na região dele (plano de finalização v1, H1).
+const PROCURAR: StringName = &"procurar"
 const LIVRE: StringName = &"livre"
 
 const SALAO: StringName = &"salao"
@@ -27,7 +29,8 @@ const ACOES := {
 ## jogador tinha na última vez que abriu a Pasta), escada_completa (bool: todos os rivais da escada vencidos),
 ## marcada (bool), marcando (bool), criatura_perto (bool), provocou (bool: jogou pedra desde que marcou),
 ## registrados (int) e total (int). Nos textos: oponente e oponente_artigo (o próximo da escada), vencidos (int),
-## especies e especies_total (int, jogo livre).
+## especies e especies_total (int, jogo livre); oponente_onde ("na Colmeia de Rocha": o próximo ainda não foi
+## encontrado na região dele, H1; vazio ou ausente = já conhecido).
 ## No Salão, depois da carta vista, o guia aponta o próximo rival da escada até o último (plano de finalização v1,
 ## F1); com a escada completa, vira jogo livre (completar as espécies).
 static func objetivo(e: Dictionary) -> StringName:
@@ -39,7 +42,7 @@ static func objetivo(e: Dictionary) -> StringName:
 		if carta_por_ver:
 			return ABRIR_PASTA
 		if not bool(e.get("escada_completa", false)):
-			return DESAFIAR
+			return PROCURAR if String(e.get("oponente_onde", "")) != "" else DESAFIAR
 		return LIVRE
 	if bool(e.get("marcada", false)):
 		if int(e.get("registrados", 0)) <= 0 and not bool(e.get("provocou", false)):
@@ -95,6 +98,9 @@ static func molde_texto(obj: StringName, e: Dictionary) -> String:
 			return "Desafie %s %s" % [String(e.get("oponente_artigo", "o")), String(e.get("oponente", "Novato"))]
 		LIVRE:
 			return "Jogo livre: espécies %d/%d" % [int(e.get("especies", 0)), int(e.get("especies_total", 15))]
+		PROCURAR:
+			return "Procure %s %s %s" % [String(e.get("oponente_artigo", "o")), String(e.get("oponente", "")),
+				String(e.get("oponente_onde", ""))]
 	return ""
 
 
@@ -123,4 +129,7 @@ static func molde_dica(obj: StringName, e: Dictionary) -> String:
 			return "Estação Desafiar e %s. Perdeu? Criaturas novas na Região reforçam o deck." % interagir
 		LIVRE:
 			return "Título conquistado! Revanches no Desafiar; a Saída leva às espécies que faltam."
+		PROCURAR:
+			var pronome := "ela" if String(e.get("oponente_artigo", "o")) == "a" else "ele"
+			return "Vá até a Saída e converse com %s lá; só depois %s aceita o desafio." % [pronome, pronome]
 	return ""

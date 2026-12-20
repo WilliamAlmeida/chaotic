@@ -17,6 +17,12 @@ const TAMANHO_NOME_MINIMO := 19
 ## Folga entre os trechos da linha de números e o espaço do relógio da recarga.
 const FOLGA_NUMEROS := 10.0
 const LARGURA_RELOGIO := 26.0
+## Aviso do poder cujo elemento o time não tem (a regra é Pasta.sem_bonus_de_elemento) e a versão curta, para
+## quando a linha não comporta o texto inteiro. Mínimo de 18 px (guia de interface, regra 9).
+const TEXTO_SEM_BONUS := "sem bônus de elemento"
+const TEXTO_SEM_BONUS_CURTO := "sem bônus"
+const TAMANHO_AVISO := 18
+const COR_SEM_BONUS := Color("#ffb454")
 
 var poder: PoderDados
 ## O poder está no deck.
@@ -70,6 +76,16 @@ func definir(p: PoderDados, p_no_deck: bool, elementos: Array, recarga: float, c
 	%Icone.queue_redraw()
 	%Custo.queue_redraw()
 	%Numeros.queue_redraw()
+
+
+## "sem bônus de elemento" quando o poder tem elemento e o time não tem nenhum deles (só causa o dano base); senão "".
+static func aviso_sem_bonus(p: PoderDados, elementos: Array) -> String:
+	return TEXTO_SEM_BONUS if Pasta.sem_bonus_de_elemento(p, elementos) else ""
+
+
+## Esta ficha mostra o aviso de "sem bônus de elemento" (a habilidade inata, bloqueada, não leva).
+func sem_bonus() -> bool:
+	return poder != null and not bloqueada and Pasta.sem_bonus_de_elemento(poder, elementos_dono)
 
 
 ## Dano do poder com o bônus de elemento aceso pelos elementos do time.
@@ -254,7 +270,9 @@ func _desenhar_numeros() -> void:
 	var negrito := Tema.fonte("texto_negrito")
 	var meio := ci.size.y / 2.0
 	var base := meio + 8.0
-	var dano := "Dano %d" % int(poder.dano_base)
+	var sem := sem_bonus()
+	# Sem bônus, o dano mostrado é o real (LeituraCarta, a soma de Combate.elemental: só o dano base).
+	var dano := "Dano %d" % (LeituraCarta.dano_total(poder, elementos_dono) if sem else int(poder.dano_base))
 	var recarga := "%s s" % EstiloPasta.decimal(_recarga)
 	var largura_recarga := negrito.get_string_size(recarga, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 	var aperto := 0
@@ -263,7 +281,9 @@ func _desenhar_numeros() -> void:
 	var x := 0.0
 	Tema.texto(ci, negrito, Vector2(x, base), dano, 21, Tema.TEXTO)
 	x += negrito.get_string_size(dano, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + FOLGA_NUMEROS + 2.0
-	for item: Dictionary in FichaDeck.bonus_na_ficha(poder, elementos_dono, aperto):
+	if sem:
+		x = _desenhar_sem_bonus(ci, negrito, x, meio, base, largura_recarga)
+	for item: Dictionary in ([] if sem else FichaDeck.bonus_na_ficha(poder, elementos_dono, aperto)):
 		var aceso: bool = item["aceso"] and not bloqueada
 		var cor := Color(Tema.TEXTO_SUAVE, 0.7)
 		for el: String in item["elementos"]:
@@ -285,9 +305,42 @@ func _desenhar_numeros() -> void:
 	ci.draw_line(r, r + Vector2(4, 2), cor_recarga, 2.0, true)
 
 
+## Aviso de "sem bônus de elemento": os elementos do poder apagados e o texto curto em âmbar. Devolve o novo x.
+func _desenhar_sem_bonus(ci: Control, negrito: Font, x: float, meio: float, base: float, largura_recarga: float) -> float:
+	for el: String in poder.bonus_elemento:
+		Icones.elemento(ci, el, Vector2(x + 12, meio), 12, false)
+		x += 26.0
+	x += 4.0
+	var texto := _texto_sem_bonus(negrito, x, ci.size.x, largura_recarga)
+	Tema.texto(ci, negrito, Vector2(x, base), texto, TAMANHO_AVISO, COR_SEM_BONUS)
+	return x + negrito.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO_AVISO).x + FOLGA_NUMEROS
+
+
+## O aviso inteiro, ou o curto se ele não cabe entre o `x` e o relógio da recarga.
+func _texto_sem_bonus(f: Font, x: float, largura: float, largura_recarga: float) -> String:
+	var inteiro := f.get_string_size(TEXTO_SEM_BONUS, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO_AVISO).x
+	if x + inteiro + FOLGA_NUMEROS + LARGURA_RELOGIO + largura_recarga <= largura:
+		return TEXTO_SEM_BONUS
+	return TEXTO_SEM_BONUS_CURTO
+
+
+## Largura da linha de números com o aviso de "sem bônus" (no texto curto, o pior caso).
+func largura_numeros_sem_bonus() -> float:
+	var f := Tema.fonte("texto_negrito")
+	var dano := "Dano %d" % LeituraCarta.dano_total(poder, elementos_dono)
+	var x := f.get_string_size(dano, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + FOLGA_NUMEROS + 2.0
+	x += poder.bonus_elemento.size() * 26.0 + 4.0
+	x += f.get_string_size(TEXTO_SEM_BONUS_CURTO, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO_AVISO).x + FOLGA_NUMEROS
+	var recarga := "%s s" % EstiloPasta.decimal(_recarga)
+	return x + LARGURA_RELOGIO + f.get_string_size(recarga, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+
+
 ## Largura da linha de números no degrau de aperto dado (ver _desenhar_numeros), com o relógio e a recarga.
 func _largura_numeros(f: Font, dano: String, largura_recarga: float, aperto: int) -> float:
 	var x := f.get_string_size(dano, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + FOLGA_NUMEROS + 2.0
+	if sem_bonus():
+		# Sem bônus não há "+N" para apertar: o aviso muda para a versão curta sozinho (_texto_sem_bonus).
+		return 0.0
 	for item: Dictionary in FichaDeck.bonus_na_ficha(poder, elementos_dono, aperto):
 		var quantos: int = (item["elementos"] as Array).size()
 		x += quantos * 26.0 + 2.0

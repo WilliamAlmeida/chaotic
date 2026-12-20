@@ -115,7 +115,7 @@ func ponto_objetivo() -> Node3D:
 	if guia == null or camada_aberta() != null:
 		return null
 	match guia.objetivo:
-		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE:
+		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE, RegrasGuia.PROCURAR:
 			return get_node_or_null(^"Estacoes/Saida") as Node3D
 		RegrasGuia.ABRIR_PASTA:
 			return get_node_or_null(^"Estacoes/Pasta") as Node3D
@@ -279,12 +279,13 @@ func abrir_pasta() -> TelaPasta:
 
 
 ## Estação Desafiar: sem carta de monstro avisa (fluxo AC 18); com um só adversário destravado vai direto à
-## Pré-luta; com mais de um, abre a escada da Rede para escolher.
+## Pré-luta; com mais de um, ou com o próximo degrau ainda não encontrado na região (H1: a escada mostra a pista de
+## onde procurá-lo), abre a escada da Rede.
 func abrir_desafio() -> Control:
 	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
 		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
 		return null
-	if EscadaNpcs.destravados(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos).size() > 1:
+	if EscadaNpcs.destravados(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos).size() > 1 or _proximo_a_procurar() != null:
 		return abrir_escada()
 	return desafiar()
 
@@ -296,8 +297,19 @@ func abrir_escada() -> EscadaRede:
 		return null
 	tela.fechar_pedido.connect(fechar_camada)
 	tela.escolhido.connect(_ao_escolher_adversario)
-	tela.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, oponente())
+	var procurar := _proximo_a_procurar()
+	tela.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, procurar if procurar != null else oponente())
 	return tela
+
+
+## Próximo degrau da escada ainda não encontrado na região dele (H1; null se ele já é conhecido ou a escada acabou).
+func _proximo_a_procurar() -> NpcDados:
+	var ordem := Dados.npcs_em_ordem()
+	var vencidos: Array[StringName] = Jogo.estado.npcs_vencidos
+	if EscadaNpcs.completa(ordem, vencidos):
+		return null
+	var p := EscadaNpcs.proximo(ordem, vencidos)
+	return p if p != null and not EscadaNpcs.conhecido(p, ordem, vencidos) else null
 
 
 ## Desafiar: sem carta de monstro não abre e avisa (fluxo AC 18); senão abre a Pré-luta contra `npc`

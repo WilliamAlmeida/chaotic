@@ -425,7 +425,7 @@ func _apagar(p: Perigo) -> void:
 ## Impulso: soma um empurrão no próprio lutador (decai como o empurrão; Força não reduz o próprio impulso).
 func _impulso(dir: Vector3) -> void:
 	var d := dados()
-	Efeitos.fantasma(lutador.get_parent(), lutador.global_position, d.cor, 2.0 * lutador.escala, 0.5)
+	Efeitos.fantasma_do_lutador(lutador, d.cor, 0.5)
 	lutador.impulsionar(dir * d.ativo_forca)
 
 

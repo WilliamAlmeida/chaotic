@@ -16,11 +16,16 @@ const FUNDOS := {
 	Tipo.ERRO: Color(0.2, 0.07, 0.06, 0.92),
 }
 
+## Linhas de texto que a caixa reserva (igual a EstadoTelaPasta.LINHAS_AVISO). A caixa tem sempre a mesma altura:
+## texto maior que isso não cabe, então os textos do aviso são escritos para caber (teste aviso_montagem_test).
+const LINHAS_TEXTO := 3
+
 var _tipo: Tipo = Tipo.DICA
 
 
 func _ready() -> void:
 	%Icone.draw.connect(_desenhar_icone)
+	_reservar_altura()
 	_estilo()
 
 
@@ -48,6 +53,15 @@ func titulo() -> String:
 ## Tipo mostrado (DICA, PRONTO ou ERRO).
 func tipo() -> Tipo:
 	return _tipo
+
+
+## Reserva a altura do título (1 linha) e do texto (LINHAS_TEXTO linhas) pela fonte: a caixa não pula entre dicas.
+func _reservar_altura() -> void:
+	var titulo: Label = %Titulo
+	var texto: Label = %Texto
+	titulo.custom_minimum_size.y = titulo.get_line_height()
+	texto.custom_minimum_size.y = texto.get_line_height() * LINHAS_TEXTO
+	texto.max_lines_visible = LINHAS_TEXTO
 
 
 func _estilo() -> void:

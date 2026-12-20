@@ -28,5 +28,5 @@ func fisica(delta: float) -> Vector3:
 	_rastro_t -= delta
 	if _rastro_t <= 0.0:
 		_rastro_t = PASSO_RASTRO
-		Efeitos.fantasma(lutador.get_parent(), lutador.global_position, COR_RASTRO, 1.8 * lutador.escala, 0.3)
+		Efeitos.fantasma_do_lutador(lutador, COR_RASTRO, 0.3)
 	return _direcao * lutador.ajustes.esquiva_velocidade

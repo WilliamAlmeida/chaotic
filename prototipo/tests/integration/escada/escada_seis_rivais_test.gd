@@ -14,7 +14,11 @@ func _abrir(vencidos: Array[StringName]) -> EscadaRede:
 	_tela = (load("res://cenas/ui/escada_rede.tscn") as PackedScene).instantiate() as EscadaRede
 	add_child(_tela)
 	var ordem := Dados.npcs_em_ordem()
-	_tela.mostrar(ordem, vencidos, EscadaNpcs.proximo(ordem, vencidos))
+	# Todos conhecidos (H1): aqui só a ordem das vitórias importa.
+	var todos: Array[StringName] = []
+	for npc in ordem:
+		todos.append(StringName(npc.id))
+	_tela.mostrar(ordem, vencidos, EscadaNpcs.proximo(ordem, vencidos), todos)
 	return _tela
 
 

@@ -16,6 +16,9 @@ signal scan_repetido(scan: ScanDados)
 signal vitoria_registrada(npc: NpcDados, primeira: bool)
 ## Uma carta de Cenário entrou na coleção por um marco de cenário do mundo (segredos de Teralume).
 signal local_ganho(local: LocalDados)
+## Um rival passou a ser conhecido: o jogador conversou com ele no acampamento dele numa região (plano de
+## finalização v1, H1).
+signal rival_conhecido(npc: NpcDados)
 
 ## Estado atual; leitura livre, escrita só pelos métodos desta classe (e do RelogioMundo, filho dela).
 var estado: EstadoJogo
@@ -116,6 +119,15 @@ func registrar_vitoria(npc: NpcDados) -> bool:
 				estado.colecao.locais.append(local_id)
 	vitoria_registrada.emit(npc, primeira)
 	return primeira
+
+
+## Grava o rival como conhecido (conversa no acampamento dele, H1): daí em diante ele pode ser desafiado assim que o
+## anterior for vencido (EscadaNpcs.destravado). Devolve true se ele era novo.
+func conhecer_rival(npc: NpcDados) -> bool:
+	if estado == null or not EscadaNpcs.marcar_conhecido(estado.npcs_conhecidos, npc):
+		return false
+	rival_conhecido.emit(npc)
+	return true
 
 
 ## Estado da região; cria um vazio se não existir.

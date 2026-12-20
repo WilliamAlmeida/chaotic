@@ -1,7 +1,7 @@
 extends Node
 ## Evidência da tela de Resultado (fluxo-de-cenas R6, R9): vitória sobre o Novato (placar 2-1, fala do NPC,
 ## carta de Cenário ganha e Duelista destravado) e derrota para o Duelista (placar 0-2, fala de vitória dele).
-## Grava resultado-vitoria.webp e resultado-derrota.webp. Rodar sem --headless:
+## Grava resultado-vitoria.webp, resultado-vitoria-sem-recompensa.webp, resultado-vitoria-recompensas.webp e resultado-derrota.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_resultado.tscn -- --saida=C:/caminho/production/qa/evidence
 ## Sem --saida, grava em production/qa/evidence do repositório.
 
@@ -29,6 +29,11 @@ func _ready() -> void:
 	vitoria.primeira_vitoria = true
 	vitoria.local_ganho = novato.local
 	await _foto(camada, vitoria, "resultado-vitoria.png")
+	# 2ª etapa da mesma vitória: as recompensas em destaque.
+	await _foto(camada, vitoria, "resultado-vitoria-recompensas.png", true)
+
+	# Revanche já vencida: sem carta nem adversário novo, o painel encolhe (playtest 2026-12-19).
+	await _foto(camada, _resultado(true, "2-0", 112.0, novato), "resultado-vitoria-sem-recompensa.png")
 
 	var derrota := _resultado(false, "0-2", 74.0, Dados.npc(&"duelista"))
 	# Melhorias P5: a derrota mostra a dica de revanche (aqui, caiu da arena no round decisivo).
@@ -48,10 +53,14 @@ func _resultado(vitoria: bool, rounds: String, tempo: float, npc: NpcDados) -> R
 	return r
 
 
-func _foto(camada: CanvasLayer, r: ResultadoLuta, nome: String) -> void:
+func _foto(camada: CanvasLayer, r: ResultadoLuta, nome: String, recompensas := false) -> void:
 	var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
 	camada.add_child(tela)
 	tela.mostrar(r)
+	if recompensas:
+		for i in 60:
+			await get_tree().process_frame
+		tela.ver_recompensas()
 	for i in 180:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
