@@ -1,0 +1,19 @@
+{
+ "cru": "/mnt/c/wamp/www/claude/projects/chaotic/assets/criaturas/pirocanto/texturas/atlas_gemini_v1.jpeg",
+ "tamanho_cru": [
+  1024,
+  1024
+ ],
+ "deslocamento_px_2048": [
+  0,
+  0
+ ],
+ "concordancia_pintura_x_ilhas": [
+  0.9641,
+  0.9641
+ ],
+ "ilhas": 239,
+ "ilhas_sem_pintura": 0,
+ "buraco_medio_ponderado": 0.0002,
+ "ilhas_com_mais_de_25pc_buraco": []
+}

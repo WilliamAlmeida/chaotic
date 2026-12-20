@@ -1,0 +1,54 @@
+{
+ "cores_rgb": {
+  "carvao (rosto, maos)": [
+   45,
+   42,
+   52
+  ],
+  "manto vermelho": [
+   190,
+   38,
+   40
+  ],
+  "vinho (dentro do manto e das mangas)": [
+   95,
+   18,
+   30
+  ],
+  "chamas (laranja)": [
+   250,
+   130,
+   25
+  ],
+  "dourado (gola, cinto, frisos, raios)": [
+   235,
+   195,
+   60
+  ],
+  "bronze (tubos de orgao)": [
+   140,
+   92,
+   45
+  ],
+  "brilho (nucleo, olhos, boca, pontas acesas)": [
+   255,
+   255,
+   190
+  ],
+  "preto (boca dos tubos, borda da boca)": [
+   10,
+   10,
+   12
+  ]
+ },
+ "area_3d_m2": {
+  "carvao (rosto, maos)": 0.4423,
+  "manto vermelho": 2.339,
+  "dourado (gola, cinto, frisos, raios)": 1.716,
+  "chamas (laranja)": 2.1886,
+  "brilho (nucleo, olhos, boca, pontas acesas)": 0.3771,
+  "vinho (dentro do manto e das mangas)": 0.7518,
+  "bronze (tubos de orgao)": 1.443,
+  "preto (boca dos tubos, borda da boca)": 0.0299
+ }
+}

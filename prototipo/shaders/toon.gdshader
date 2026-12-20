@@ -19,10 +19,17 @@ uniform bool usar_cor_vertice = false;
 // Com usar_cor_vertice: o alfa da cor de vértice guarda 1 - brilho, e as partes que brilham (fissuras, núcleos,
 // olhos) acendem com esta força. Quem grava o alfa: ferramentas/criaturas/gerar_criatura.py.
 uniform float forca_brilho_vertice : hint_range(0.0, 4.0) = 0.0;
+// Modelos com textura pintada (atlas de cor no material do GLB, ex.: o Pirocanto feito no Blender): com usar_textura,
+// a cor base vem da textura (vezes `cor`) e a cor de vértice deixa de pintar; o alfa da cor de vértice continua sendo
+// a máscara de brilho. Quem liga: ModeloGlb (scripts/modelos/modelo_glb.gd), quando o material do GLB tem textura.
+uniform bool usar_textura = false;
+uniform sampler2D textura_base : source_color, hint_default_white, filter_linear_mipmap, repeat_disable;
 
 void fragment() {
 	// A cor de vértice do glTF chega convertida para linear duas vezes; desfaz uma.
 	vec3 base = usar_cor_vertice ? cor.rgb * pow(COLOR.rgb, vec3(1.0 / 2.2)) : cor.rgb;
+	// Sem desvio: sem textura o fator é 0 e a amostra (branca por padrão) não muda nada.
+	base = mix(base, cor.rgb * texture(textura_base, UV).rgb, float(usar_textura));
 	ALBEDO = mix(base, vec3(1.0), flash);
 	EMISSION = emissao.rgb * forca_emissao + vec3(flash * 0.6);
 	// Sem desvio: sem cor de vértice o fator é 0 (o alfa padrão de COLOR é 1, que também dá 0).

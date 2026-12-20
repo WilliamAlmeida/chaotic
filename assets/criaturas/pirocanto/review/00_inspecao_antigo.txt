@@ -1,0 +1,48 @@
+bpy 5.3.0
+08:21:50 | INFO: Data are loaded, start creating Blender stuff
+08:21:50 | INFO: Blender create Mesh node Pirocanto
+08:21:50 | INFO: glTF import finished in 0.15s
+OBJ Esqueleto ARMATURE (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) (1.0, 1.0, 1.0) pai None
+  BONE Hips pai None head (0.0, 0.02, 1.0) tail (0.0, 0.009, 1.099)
+  BONE Spine pai Hips head (0.0, 0.0, 1.18) tail (0.0, -0.02, 1.4)
+  BONE Chest pai Spine head (0.0, -0.02, 1.4) tail (0.0, 0.0, 1.6)
+  BONE Neck pai Chest head (0.0, 0.0, 1.6) tail (0.0, -0.02, 1.72)
+  BONE Head pai Neck head (0.0, -0.02, 1.72) tail (0.0, -0.098, 1.813)
+  BONE UpperArm.L pai Chest head (0.22, -0.0, 1.54) tail (0.38, 0.02, 1.3)
+  BONE Forearm.L pai UpperArm.L head (0.38, 0.02, 1.3) tail (0.46, -0.06, 1.06)
+  BONE Hand.L pai Forearm.L head (0.46, -0.06, 1.06) tail (0.498, -0.192, 0.833)
+  BONE UpperArm.R pai Chest head (-0.22, -0.0, 1.54) tail (-0.38, 0.02, 1.3)
+  BONE Forearm.R pai UpperArm.R head (-0.38, 0.02, 1.3) tail (-0.46, -0.06, 1.06)
+  BONE Hand.R pai Forearm.R head (-0.46, -0.06, 1.06) tail (-0.498, -0.192, 0.833)
+  BONE Tail1 pai Hips head (0.0, 0.02, 0.9) tail (0.0, 0.03, 0.78)
+  BONE Tail2 pai Tail1 head (0.0, 0.03, 0.78) tail (0.0, 0.04, 0.66)
+  BONE Tail3 pai Tail2 head (0.0, 0.04, 0.66) tail (0.0, 0.05, 0.54)
+  BONE Tail4 pai Tail3 head (0.0, 0.05, 0.54) tail (0.0, 0.06, 0.44)
+  BONE Tail5 pai Tail4 head (0.0, 0.06, 0.44) tail (0.0, 0.06, 0.34)
+OBJ Icosphere MESH (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) (1.0, 1.0, 1.0) pai None
+  verts 42 tris 80 attrs [] uv ['UVMap'] mats []
+  vgroups []
+  bbox min [-0.951, -1.0, -1.0] max [0.951, 1.0, 1.0]
+OBJ Pirocanto MESH (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) (1.0, 1.0, 1.0) pai Esqueleto
+  verts 5850 tris 11336 attrs [('Color', 'BYTE_COLOR', 'CORNER')] uv [] mats ['Pirocanto']
+  vgroups ['Hips', 'Spine', 'Chest', 'Neck', 'Head', 'UpperArm.L', 'Forearm.L', 'Hand.L', 'UpperArm.R', 'Forearm.R', 'Hand.R', 'Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5']
+  bbox min [-0.697, -0.606, 0.237] max [0.697, 0.335, 2.358]
+ACTION andar (0.0, 24.0)
+ACTION atacar (0.0, 14.40000057220459)
+ACTION atordoado (0.0, 24.0)
+ACTION cantar (0.0, 28.80000114440918)
+ACTION clipe_021 (0.0, 28.80000114440918)
+ACTION clipe_022 (0.0, 19.200000762939453)
+ACTION conjurar (0.0, 16.799999237060547)
+ACTION correr (0.0, 14.40000057220459)
+ACTION dano (0.0, 9.600000381469727)
+ACTION derrota (0.0, 43.19999694824219)
+ACTION espera_olhar (0.0, 96.0)
+ACTION espera_sacudir (0.0, 96.0)
+ACTION esquiva (0.0, 7.200000286102295)
+ACTION investida (0.0, 9.600000381469727)
+ACTION parado (0.0, 48.0)
+ACTION recuo (0.0, 11.199999809265137)
+ACTION salto (0.0, 19.200000762939453)
+ACTION vitoria (0.0, 38.400001525878906)
+NLA [('clipe_022', [('clipe_022', 'clipe_022', 1.0, 20.200000762939453)]), ('clipe_021', [('clipe_021', 'clipe_021', 1.0, 29.80000114440918)]), ('espera_sacudir', [('espera_sacudir', 'espera_sacudir', 1.0, 97.0)]), ('espera_olhar', [('espera_olhar', 'espera_olhar', 1.0, 97.0)]), ('vitoria', [('vitoria', 'vitoria', 1.0, 39.400001525878906)]), ('recuo', [('recuo', 'recuo', 1.0, 12.199999809265137)]), ('derrota', [('derrota', 'derrota', 1.0, 44.19999694824219)]), ('atordoado', [('atordoado', 'atordoado', 1.0, 25.0)]), ('dano', [('dano', 'dano', 1.0, 10.600000381469727)]), ('cantar', [('cantar', 'cantar', 1.0, 29.80000114440918)]), ('esquiva', [('esquiva', 'esquiva', 1.0, 8.200000762939453)]), ('salto', [('salto', 'salto', 1.0, 20.200000762939453)]), ('investida', [('investida', 'investida', 1.0, 10.600000381469727)]), ('conjurar', [('conjurar', 'conjurar', 1.0, 17.799999237060547)]), ('atacar', [('atacar', 'atacar', 1.0, 15.40000057220459)]), ('correr', [('correr', 'correr', 1.0, 15.40000057220459)]), ('andar', [('andar', 'andar', 1.0, 25.0)]), ('parado', [('parado', 'parado', 1.0, 49.0)])]

@@ -46,6 +46,10 @@ func _ready() -> void:
 			var material := Efeitos.material_toon(Color.WHITE, 0.0, true, 2.0, true)
 			# O alfa da cor de vértice marca o que brilha (fissuras, núcleos, olhos); ver toon.gdshader.
 			material.set_shader_parameter(&"forca_brilho_vertice", FORCA_BRILHO)
+			var textura := textura_do_glb(malha)
+			if textura != null:
+				material.set_shader_parameter(&"textura_base", textura)
+				material.set_shader_parameter(&"usar_textura", true)
 			malha.material_override = material
 	_espera_falta = randf_range(INTERVALO_ESPERA.x, INTERVALO_ESPERA.y)
 	var no := get_parent()
@@ -53,6 +57,18 @@ func _ready() -> void:
 		no = no.get_parent()
 	_dono_sono = no
 	super()
+
+
+## Textura de cor (albedo/base color) do material que veio no GLB para esta malha, ou null. Só os modelos com atlas
+## pintado têm (ex.: o Pirocanto do Blender); os de cor de vértice pura não, e continuam iguais.
+static func textura_do_glb(malha: MeshInstance3D) -> Texture2D:
+	if malha.mesh == null:
+		return null
+	for i in malha.mesh.get_surface_count():
+		var original := malha.get_active_material(i) as BaseMaterial3D
+		if original != null and original.albedo_texture != null:
+			return original.albedo_texture
+	return null
 
 
 func reagir_dano() -> void:

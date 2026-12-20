@@ -1,0 +1,59 @@
+{
+  "blend": "/mnt/c/wamp/www/claude/projects/chaotic/assets/criaturas/pirocanto/pirocanto_master.blend",
+  "summary": {
+    "tris_by_lod": {
+      "0": 10832
+    },
+    "fail": [],
+    "warn": [
+      "Pirocanto: 77 tiny influences below 0.01"
+    ]
+  },
+  "objects": [
+    {
+      "name": "Pirocanto",
+      "type": "MESH",
+      "warn": [
+        "77 tiny influences below 0.01"
+      ],
+      "fail": [],
+      "info": {
+        "tris_evaluated": 10832,
+        "verts_evaluated": 5594,
+        "verts": 5594,
+        "faces": 10832,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands": 92,
+        "uv_loops_outside_0_1": 0,
+        "materials": [
+          "Pirocanto"
+        ],
+        "modifiers": [
+          "ARMATURE:Armature"
+        ],
+        "skin": {
+          "armature": "Esqueleto",
+          "unweighted": 0,
+          "over_influences": 0,
+          "not_normalised": 0,
+          "tiny_weights": 77,
+          "orphan_groups": []
+        }
+      }
+    },
+    {
+      "name": "Esqueleto",
+      "type": "ARMATURE",
+      "warn": [],
+      "fail": [],
+      "info": {
+        "bones": 16,
+        "deform_bones": 16,
+        "roots": [
+          "Hips"
+        ]
+      }
+    }
+  ]
+}

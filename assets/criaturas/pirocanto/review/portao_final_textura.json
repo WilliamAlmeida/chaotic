@@ -1,0 +1,113 @@
+{
+ "frente": {
+  "iou": 0.635,
+  "larguras_ref_x_modelo_m": {
+   "coroa": [
+    1.067,
+    0.678
+   ],
+   "cabeca_gola": [
+    1.113,
+    0.96
+   ],
+   "peito_bracos": [
+    1.215,
+    1.189
+   ],
+   "quadril_maos": [
+    1.318,
+    1.448
+   ],
+   "manto": [
+    1.372,
+    1.25
+   ],
+   "linguas": [
+    1.257,
+    1.135
+   ]
+  },
+  "topo_base_ref_m": [
+   2.36,
+   0.2
+  ],
+  "topo_base_modelo_m": [
+   2.307,
+   0.253
+  ]
+ },
+ "lado": {
+  "iou": 0.587,
+  "larguras_ref_x_modelo_m": {
+   "coroa": [
+    0.556,
+    0.263
+   ],
+   "cabeca_gola": [
+    0.579,
+    0.632
+   ],
+   "peito_bracos": [
+    0.491,
+    0.537
+   ],
+   "quadril_maos": [
+    0.671,
+    0.48
+   ],
+   "manto": [
+    1.04,
+    1.097
+   ],
+   "linguas": [
+    1.074,
+    0.933
+   ]
+  },
+  "topo_base_ref_m": [
+   2.36,
+   0.196
+  ],
+  "topo_base_modelo_m": [
+   2.307,
+   0.249
+  ]
+ },
+ "costas": {
+  "iou": 0.636,
+  "larguras_ref_x_modelo_m": {
+   "coroa": [
+    1.067,
+    0.678
+   ],
+   "cabeca_gola": [
+    1.113,
+    0.96
+   ],
+   "peito_bracos": [
+    1.215,
+    1.189
+   ],
+   "quadril_maos": [
+    1.322,
+    1.448
+   ],
+   "manto": [
+    1.372,
+    1.25
+   ],
+   "linguas": [
+    1.257,
+    1.135
+   ]
+  },
+  "topo_base_ref_m": [
+   2.36,
+   0.2
+  ],
+  "topo_base_modelo_m": [
+   2.307,
+   0.253
+  ]
+ }
+}

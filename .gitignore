@@ -185,3 +185,7 @@ $RECYCLE.BIN/
 # As folhas de contato ficam versionadas.
 production/qa/evidence/poder-v2-*
 !production/qa/evidence/poder-v2-folha-*
+
+# Blender: cópias automáticas e renders intermediários de trabalho
+*.blend1
+assets/**/review/trabalho/
