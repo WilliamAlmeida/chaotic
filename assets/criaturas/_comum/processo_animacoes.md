@@ -42,8 +42,9 @@ bash assets/criaturas/_comum/reanimar.sh <id> atacar,derrota,clipe_AAA,clipe_BBB
 - Gera o GLB "portador" pelo gerador (malha velha + clipes, em `assets/criaturas/<id>/clipes/`, ignorado no git) e
   troca **só os clipes da lista** no `prototipo/modelos/<id>/<id>.glb` (`trocar_clipes.py`). Malha, pesos, textura
   (inclusive UV2 do Fumarel) e esqueleto ficam iguais.
-- **A lista é obrigatória**: alguns modelos têm clipes corrigidos à mão que o `.py` não tem (Fumarel v3: atacar,
-  correr e clipe_001). Trocar tudo apagaria essas correções.
+- **A lista é obrigatória**: um clipe pode ter sido corrigido à mão no GLB sem estar no `.py`
+  (era o caso do atacar, correr e clipe_001 do Fumarel v3, hoje todos refeitos no `.py`). Trocar tudo apagaria uma
+  correção assim; confira o `comparacao.txt`.
 - A base de cada rodada é sempre o GLB do último commit (`clipes/base.glb`, criado na 1ª vez): cada passada pelo Blender divide alguns vértices, e partir da base evita acumular. Depois do commit, apague `clipes/base.glb` antes de mexer de novo. A pasta `clipes/` não vai para o git.
 - O relatório `assets/criaturas/<id>/clipes/comparacao.txt` compara com o GLB antigo: só os clipes da lista podem
   aparecer como ERRO; malha e bind têm de bater.

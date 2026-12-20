@@ -9,8 +9,8 @@ chaves continuam relativas ao descanso, e o clipe só fica certo se foi escrito 
 
 Uso: python trocar_clipes.py -- <jogo.glb> <portador.glb> <saida.glb> [clipe,clipe,...]
 Com a lista, só esses clipes são trocados (ou acrescentados); os outros continuam os do jogo. Use SEMPRE a lista
-quando o modelo do jogo tem clipes corrigidos à mão que o arquivo da espécie não tem (ex.: Fumarel v3: atacar,
-correr e clipe_001 com slerp; veja review/comparacao_glb.txt da criatura). Sem lista, troca todos.
+quando o modelo do jogo tem clipes corrigidos à mão que o arquivo da espécie não tem (era o caso do atacar,
+correr e clipe_001 do Fumarel v3, hoje refeitos no .py). Sem lista, troca todos.
 Depois: glb_comparar.py <portador.glb> <saida.glb> (mesmos clipes e durações) e, no Godot, --import e
 criar_cena_glb.py <id> --so-arvore se entrou clipe novo.
 """

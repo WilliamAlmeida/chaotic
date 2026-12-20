@@ -551,7 +551,9 @@ for lado, s in (("L", 1.0), ("R", -1.0)):
     ombro, cot = B[ua]
     _c, pul = B[fa]
     _p, ponta_mao = B[ha]
-    p_ombreira = lambda q: {ua: 0.65, "Chest": 0.35}  # noqa: E731
+    # Ombreira rígida no braço (2026-12-20): com 65% braço + 35% peito, a mistura linear de pesos arrastava a ombreira
+    # para longe do ombro quando o braço subia (no "cantar" ela ia parar perto da cintura).
+    p_ombreira = rigido(ua)
 
     # Ombreira: concha facetada sobre o ombro, com um espinho grande para cima e dois menores (fora e trás).
     omb = peca(f"Ombreira.{lado}", "ouro", p_ombreira)
@@ -564,6 +566,12 @@ for lado, s in (("L", 1.0), ("R", -1.0)):
                 ref=(1, 0, 0), achatar=0.75)
     geo.cristal(omb, V((s * 0.235, 0.040, 1.600)), V((s * 0.260, 0.120, 1.700)), 0.018, lados=4, meio=0.25,
                 ref=(1, 0, 0), achatar=0.75)
+
+    # Junta do ombro: um cristal curto centrado no pivô do braço, rígido nele. Como gira em volta do próprio centro,
+    # tampa o vão entre o tronco e o braço erguido sem sair do lugar.
+    junta = peca(f"JuntaOmbro.{lado}", "pele", rigido(ua))
+    eixo_j = (cot - ombro).normalized()
+    geo.cristal(junta, ombro - eixo_j * 0.055, ombro + eixo_j * 0.05, 0.05, lados=6, meio=0.5, ref=(0, -1, 0))
 
     # Braço (pele) e a braçadeira de cima com gema, perto do cotovelo.
     braco = peca(f"Braco.{lado}", "pele", rigido(ua))

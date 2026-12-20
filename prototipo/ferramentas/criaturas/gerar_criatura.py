@@ -1653,8 +1653,15 @@ for nome_base, (quadros_base, funcao_base) in getattr(especie, "CLIPES_BASE", {}
         for n, q, fn in ANIMACOES]
 # Clipes de vida (recuo, vitória, esperas) e as revisões de andar, dano e derrota: animacoes_vida.py.
 ANIMACOES = animacoes_vida.aplicar(ANIMACOES, AJUDA, CORPO)
+# CLIPES acrescenta os clipes de habilidade; um nome que já existe (ex.: "espera_sacudir", "andar") substitui o
+# clipe pronto, já revisto, em vez de duplicar (usado quando o modelo novo pede um clipe de vida próprio).
 for nome_clipe, (quadros_clipe, funcao_clipe) in getattr(especie, "CLIPES", {}).items():
-    ANIMACOES.append((nome_clipe, quadros_clipe, lambda t, f=funcao_clipe: f(t, AJUDA)))
+    novo = (nome_clipe, quadros_clipe, lambda t, f=funcao_clipe: f(t, AJUDA))
+    nomes = [n for n, _q, _f in ANIMACOES]
+    if nome_clipe in nomes:
+        ANIMACOES[nomes.index(nome_clipe)] = novo
+    else:
+        ANIMACOES.append(novo)
 cena.render.fps = FPS
 for nome, quadros, funcao in ANIMACOES:
     criar_acao(nome, quadros, funcao)
