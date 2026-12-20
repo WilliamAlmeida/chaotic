@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.7529, 0.5412, 1, 1)
+cor_secundaria = Color(0.6235, 0.9098, 1, 1)
+escala = 1.0
+rastro = &"bolhas"
+largura_rastro = 0.5
+duracao_rastro = 0.4
+aviso = &"ondas"
+impacto = &"nacar"
+particulas = 0
+tipo_particula = &"bolha"
+onda_choque = false
+marca_chao = &"molhado"
+duracao_marca = 1.2
+efeito_corpo = &"espuma"
+mult_tremor = 1.0
+mult_pausa = 1.0
+tremor_impacto = 0.0
+elemento = &"mare"

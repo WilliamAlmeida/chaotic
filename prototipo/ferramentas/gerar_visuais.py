@@ -1,10 +1,10 @@
 # Gera os VisualPoder das skills: prototipo/dados/visuais/<id_do_poder>.tres, um por poder, a partir da tabela T.
-# ATENÇÃO: regrava os 54 arquivos (ou só os ids passados) e sobrescreve qualquer edição feita à mão nos .tres;
+# ATENÇÃO: regrava os 84 arquivos (ou só os ids passados) e sobrescreve qualquer edição feita à mão nos .tres;
 # mude a tabela aqui e rode de novo. O `elemento` (camada comum do AssinaturaElemento) sai do próprio poder
 # (primeira chave de bonus_elemento em dados/poderes); EXTRA aceita assinatura (0 a 1,5) e marca_elemento (False). Os nomes aceitos em cada campo estão em scripts/recursos/visual_poder.gd e
 # scripts/efeitos/efeito_poder.gd.
 # Rodar (na raiz do repositório):
-#   python prototipo/ferramentas/gerar_visuais.py              -> regrava os 54
+#   python prototipo/ferramentas/gerar_visuais.py              -> regrava os 84
 #   python prototipo/ferramentas/gerar_visuais.py rasante ...  -> só esses ids
 import os, sys
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dados", "visuais")
@@ -69,6 +69,41 @@ T = {
  "martelo_orbital":    ("rocha_orbital","#b08060","#f0c890","fita",0.6,0.3,"placas","martelo",0,"seixo",False,"rachaduras",2.0,"pedra",1.0,1.3,1.2,0.12),
  "mergulho_abissal":   ("nenhum","#1e5ac0","#9fd4ff","fita",0.8,0.4,"ondas","abissal",0,"gota",False,"molhado",2.0,"agua",1.0,1.2,1.1,0.1),
  "queda_meteora":      ("cometa","#ff4a10","#ffd23a","fita",1.0,0.5,"alvo","meteoro",0,"brasa",False,"queimado",2.5,"brasas",1.0,1.4,1.2,0.15),
+
+ # Cartas exclusivas de espécie (2026-12-20; poderes-assinatura.md, regra 11a): visual próprio de cada uma, no estilo
+ # da criatura dona. Usam primeiro os impactos que nenhuma habilidade inata usa; as de Maré, impactos de água
+ # (ImpactosMare). Com 56 impactos para 60 assinaturas, a regra é: o impacto não se repete entre as inatas, e toda
+ # combinação (corpo, impacto, cores) é única entre todas (visual_poder_test).
+ "sopro_de_fuligem":   ("brasas","#4a4048","#ff7a2a","fumaca",0.35,0.45,"fumaca","pulso_carvao",6,"fumaca",False,"nenhuma",0.0,"fumaca",1.2,1.0,1.0,0.0),
+ "patada_de_cinzas":   ("nenhum","#6a5a5a","#ff8a3a","nenhum",0.3,0.3,"fumaca","arco_cinereo",8,"brasa",True,"queimado",1.5,"fumaca",1.0,1.2,1.1,0.06),
+ "acoite_de_tridente": ("nenhum","#ff6a1a","#ffe07a","nenhum",0.3,0.3,"chamas","centelha",10,"fagulha",False,"queimado",1.2,"chamas",1.0,1.1,1.0,0.0),
+ "salto_de_labareda":  ("nenhum","#ff4a10","#fff0a0","fita",0.9,0.4,"chamas","fornalha",8,"brasa",True,"queimado",2.0,"chamas",1.0,1.3,1.2,0.1),
+ "rajada_de_cinzas":   ("nenhum","#8a7a80","#ffb060","nenhum",0.3,0.3,"espiral","estouro",10,"fumaca",False,"nenhuma",0.0,"fumaca",1.0,1.0,1.0,0.0),
+ "cometa_de_brasa":    ("nenhum","#ff7a2a","#bff0ff","fita",1.1,0.45,"setas","corte",6,"brasa",False,"queimado",1.0,"brasas",1.0,1.2,1.1,0.0),
+ "morteiro_vulcanico": ("cometa","#ff3d00","#ffd23a","fita",0.9,0.45,"alvo","meteoro",10,"brasa",True,"queimado",2.5,"chamas",1.2,1.4,1.2,0.12),
+ "meteoro_de_basalto": ("nenhum","#3a3034","#ff6a1a","fita",1.2,0.5,"alvo","poco",8,"seixo",True,"rachaduras",2.5,"pedra",1.0,1.6,1.4,0.16),
+ "glissando_igneo":    ("nenhum","#ff9030","#ffe07a","pauta",0.6,0.5,"pauta","agulha",8,"nota",False,"nenhuma",0.0,"chamas",1.0,1.1,1.0,0.0),
+ "fortissimo_solar":   ("nenhum","#ffd23a","#ff5a2a","nenhum",0.3,0.3,"pauta","clarao_solar",10,"nota",True,"queimado",1.5,"chamas",1.0,1.4,1.3,0.12),
+ "arpao_de_mare":      ("lamina_agua","#1e8ad0","#e8fbff","gotas",0.3,0.35,"ondas","respingo",0,"gota",False,"molhado",1.2,"agua",1.3,1.1,1.0,0.0),
+ "jato_abissal":       ("jato","#123a8a","#6fd8ff","bolhas",0.35,0.4,"ondas","abissal",0,"bolha",False,"molhado",1.5,"agua",1.4,1.1,1.0,0.0),
+ "jato_de_medusa":     ("nenhum","#c08aff","#9fe8ff","bolhas",0.5,0.4,"ondas","nacar",0,"bolha",False,"molhado",1.2,"espuma",1.0,1.0,1.0,0.0),
+ "medusa_cadente":     ("nenhum","#d0a0ff","#e8fbff","espiral",0.4,0.4,"espiral","espuma",0,"bolha",False,"nenhuma",0.0,"espuma",1.0,1.1,1.1,0.06),
+ "tromba_dagua":       ("nenhum","#3a9ad0","#e8fbff","redemoinho",0.6,0.5,"espiral","onda_reversa",10,"gota",True,"molhado",2.0,"vendaval",1.0,1.3,1.2,0.1),
+ "casco_ariete":       ("nenhum","#5a6a70","#2f7fe0","chao",1.4,0.5,"placas","muralha",0,"seixo",False,"rachaduras",1.5,"pedra",1.0,1.6,1.3,0.12),
+ "arremetida_de_chifres":("nenhum","#9a6030","#ffd060","chao",1.2,0.45,"placas","talho",0,"seixo",False,"rachaduras",1.5,"pedra",1.0,1.5,1.3,0.1),
+ "clava_sismica":      ("nenhum","#7a5030","#e07a20","nenhum",0.3,0.3,"rachaduras","martelo",0,"seixo",True,"rachaduras",2.5,"pedra",1.0,1.6,1.4,0.16),
+ "desabamento":        ("nenhum","#5a4a40","#c0a080","nenhum",0.3,0.3,"rachaduras","colapso",12,"seixo",True,"rachaduras",3.0,"pedra",1.0,1.7,1.4,0.18),
+ "fragmento_do_nucleo":("estilhaco","#e07a20","#ffd23a","poeira",0.3,0.35,"setas","estilhacos",8,"lasca",False,"nenhuma",0.0,"pedra",1.3,1.1,1.0,0.0),
+ "pedra_de_carapaca":  ("rocha_orbital","#a07040","#e8d0a0","poeira",0.5,0.4,"placas","poeira",0,"seixo",False,"rachaduras",1.2,"areia",1.1,1.2,1.1,0.06),
+ "queda_de_duna":      ("nenhum","#c07020","#e8d0a0","chao",1.2,0.6,"fumaca","frente_arenosa",10,"areia",True,"nenhuma",0.0,"areia",1.0,1.4,1.2,0.12),
+ "estilhaco_cadente":  ("nenhum","#b8f0ff","#ffffff","brilhos",0.4,0.4,"runa","anel_cristais",12,"cristal",True,"runa",1.5,"cristal",1.0,1.3,1.2,0.1),
+ "queda_de_rapina":    ("nenhum","#f4efe6","#a06020","penas",0.5,0.45,"alvo","penas",10,"pena",True,"rachaduras",1.2,"vento",1.0,1.3,1.2,0.1),
+ "bote_de_foice":      ("nenhum","#c08030","#3fc8f0","vento",0.6,0.4,"setas","corte_vento",0,"areia",False,"nenhuma",0.0,"vento",1.0,1.2,1.1,0.0),
+ "ciclone_de_cauda":   ("nenhum","#9fe8ff","#c08030","redemoinho",0.5,0.5,"espiral","redemoinho",10,"areia",False,"espiral",1.6,"vendaval",1.0,1.0,1.1,0.0),
+ "pena_de_vendaval":   ("pena","#e8f4ff","#3fc8f0","vento",0.4,0.5,"setas","vidro",0,"pena",False,"nenhuma",0.0,"vento",1.4,1.0,1.0,0.0),
+ "coroa_ardente":      ("nenhum","#ff70d0","#ffd23a","brilhos",0.3,0.4,"runa","miragem_leve",12,"cristal",False,"nenhuma",0.0,"miragem",1.0,1.0,1.0,0.0),
+ "lampejo_de_miragem": ("nenhum","#7ff0ff","#ff70d0","espiral",0.6,0.4,"setas","risco",0,"cristal",False,"nenhuma",0.0,"miragem",1.0,1.1,1.0,0.0),
+ "rodopio_prismatico": ("nenhum","#b8f0ff","#a060ff","prisma",0.6,0.45,"runa","refracao",10,"cristal",False,"runa",1.2,"cristal",1.0,1.2,1.1,0.06),
 }
 
 # Campos extras (opcionais) por poder: contraste dos rastros de vento claros em chão claro (Dunas).

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.4157, 0.3529, 0.3529, 1)
+cor_secundaria = Color(1, 0.5412, 0.2275, 1)
+escala = 1.0
+rastro = &"nenhum"
+largura_rastro = 0.3
+duracao_rastro = 0.3
+aviso = &"fumaca"
+impacto = &"arco_cinereo"
+particulas = 8
+tipo_particula = &"brasa"
+onda_choque = true
+marca_chao = &"queimado"
+duracao_marca = 1.5
+efeito_corpo = &"fumaca"
+mult_tremor = 1.2
+mult_pausa = 1.1
+tremor_impacto = 0.06
+elemento = &"brasa"

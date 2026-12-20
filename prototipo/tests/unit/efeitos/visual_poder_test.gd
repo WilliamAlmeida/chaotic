@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Visual próprio das skills (rodada mundo-skills-audio, frente 2): todo poder resolve um VisualPoder, as 30
-## assinaturas têm arquivo próprio e não se repetem, o kit inicial é bem diferente entre si, o aviso mantém área e
+## assinaturas e as 30 cartas exclusivas têm arquivo próprio e não se repetem, o kit inicial é bem diferente entre si, o aviso mantém área e
 ## tempo do golpe e todo efeito se libera sozinho dentro do orçamento de partículas.
 
 const ARQUIVOS_EFEITO: Array[String] = [
@@ -53,7 +53,13 @@ func test_poder_sem_arquivo_usa_o_padrao_do_arquetipo() -> void:
 
 
 func test_toda_assinatura_tem_arquivo_proprio() -> void:
-	assert_int(_assinaturas().size()).is_equal(30)
+	# 30 habilidades inatas + 30 cartas exclusivas de espécie (poderes-assinatura.md, regra 11a; 2 por criatura).
+	var exclusivas := 0
+	for p in _assinaturas():
+		if p.exclusiva:
+			exclusivas += 1
+	assert_int(_assinaturas().size() - exclusivas).is_equal(30)
+	assert_int(exclusivas).is_equal(30)
 	var faltam: Array[String] = []
 	for p in _assinaturas():
 		if not VisualPoder.tem_proprio(p):
@@ -79,7 +85,10 @@ func test_duas_assinaturas_nunca_tem_o_mesmo_visual() -> void:
 		if vistos.has(chave):
 			repetidos.append("%s = %s" % [p.id, vistos[chave]])
 		vistos[chave] = p.id
-		# Além da combinação, nenhuma peça de impacto se repete entre assinaturas.
+		# Além da combinação, nenhuma peça de impacto se repete entre as habilidades inatas. As cartas exclusivas
+		# (60 assinaturas para 56 impactos) só precisam da combinação própria.
+		if p.exclusiva:
+			continue
 		if impactos.has(v.impacto):
 			repetidos.append("impacto %s: %s e %s" % [v.impacto, p.id, impactos[v.impacto]])
 		impactos[v.impacto] = p.id

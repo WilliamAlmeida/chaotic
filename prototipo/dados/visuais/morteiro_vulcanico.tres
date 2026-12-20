@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"cometa"
+cor_primaria = Color(1, 0.2392, 0, 1)
+cor_secundaria = Color(1, 0.8235, 0.2275, 1)
+escala = 1.2
+rastro = &"fita"
+largura_rastro = 0.9
+duracao_rastro = 0.45
+aviso = &"alvo"
+impacto = &"meteoro"
+particulas = 10
+tipo_particula = &"brasa"
+onda_choque = true
+marca_chao = &"queimado"
+duracao_marca = 2.5
+efeito_corpo = &"chamas"
+mult_tremor = 1.4
+mult_pausa = 1.2
+tremor_impacto = 0.12
+elemento = &"brasa"

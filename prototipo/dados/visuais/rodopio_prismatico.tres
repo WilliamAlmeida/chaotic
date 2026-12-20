@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.7216, 0.9412, 1, 1)
+cor_secundaria = Color(0.6275, 0.3765, 1, 1)
+escala = 1.0
+rastro = &"prisma"
+largura_rastro = 0.6
+duracao_rastro = 0.45
+aviso = &"runa"
+impacto = &"refracao"
+particulas = 10
+tipo_particula = &"cristal"
+onda_choque = false
+marca_chao = &"runa"
+duracao_marca = 1.2
+efeito_corpo = &"cristal"
+mult_tremor = 1.2
+mult_pausa = 1.1
+tremor_impacto = 0.06
+elemento = &"tempestade"

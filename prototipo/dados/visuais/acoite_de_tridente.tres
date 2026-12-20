@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(1, 0.4157, 0.102, 1)
+cor_secundaria = Color(1, 0.8784, 0.4784, 1)
+escala = 1.0
+rastro = &"nenhum"
+largura_rastro = 0.3
+duracao_rastro = 0.3
+aviso = &"chamas"
+impacto = &"centelha"
+particulas = 10
+tipo_particula = &"fagulha"
+onda_choque = false
+marca_chao = &"queimado"
+duracao_marca = 1.2
+efeito_corpo = &"chamas"
+mult_tremor = 1.1
+mult_pausa = 1.0
+tremor_impacto = 0.0
+elemento = &"brasa"

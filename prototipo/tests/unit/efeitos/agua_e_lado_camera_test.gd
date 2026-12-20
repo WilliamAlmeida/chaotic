@@ -33,16 +33,18 @@ func test_todo_poder_de_mare_tem_impacto_de_agua_proprio() -> void:
 			continue
 		if not ImpactosMare.tem(v.impacto):
 			sem_agua.append((p as PoderDados).id)
-		impactos[v.impacto] = true
-	# Assert: todos de água e nenhum repete o impacto de outro.
+		if not (p as PoderDados).exclusiva:
+			impactos[v.impacto] = true
+	# Assert: todos de água; entre os que não são cartas exclusivas, nenhum repete o impacto de outro (12 poderes de
+	# Maré para 11 impactos de água: as exclusivas podem repetir).
 	assert_array(sem_agua).is_empty()
-	assert_int(impactos.size()).is_equal(_contar_mare())
+	assert_int(impactos.size()).is_equal(_contar_mare_sem_exclusivas())
 
 
-func _contar_mare() -> int:
+func _contar_mare_sem_exclusivas() -> int:
 	var n := 0
 	for p in Dados.catalogo.poderes:
-		if VisualPoder.de(p as PoderDados).elemento == &"mare":
+		if VisualPoder.de(p as PoderDados).elemento == &"mare" and not (p as PoderDados).exclusiva:
 			n += 1
 	return n
 

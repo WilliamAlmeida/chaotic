@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="VisualPoder" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/visual_poder.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+corpo = &"nenhum"
+cor_primaria = Color(0.7529, 0.4392, 0.1255, 1)
+cor_secundaria = Color(0.9098, 0.8157, 0.6275, 1)
+escala = 1.0
+rastro = &"chao"
+largura_rastro = 1.2
+duracao_rastro = 0.6
+aviso = &"fumaca"
+impacto = &"frente_arenosa"
+particulas = 10
+tipo_particula = &"areia"
+onda_choque = true
+marca_chao = &"nenhuma"
+duracao_marca = 0.0
+efeito_corpo = &"areia"
+mult_tremor = 1.4
+mult_pausa = 1.2
+tremor_impacto = 0.12
+elemento = &"pedra"
