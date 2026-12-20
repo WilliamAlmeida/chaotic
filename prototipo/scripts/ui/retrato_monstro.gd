@@ -66,8 +66,18 @@ func definir(novo: MonstroDados) -> void:
 		distancia = 2.6 * e
 	distancia *= modelo.distancia_retrato
 	foco.y *= modelo.altura_retrato
+	var lateral := 0.0
+	if enquadramento == "rosto":
+		distancia *= monstro.rosto_distancia
+		foco.y *= monstro.rosto_altura
+		lateral = monstro.rosto_lateral * e
 	_camera.position = Vector3(0.9 * e, foco.y + 0.35 * e, -distancia)
 	_camera.look_at(foco, Vector3.UP)
+	if lateral != 0.0:
+		# Desloca câmera e foco juntos pelo eixo direito da imagem: a cabeça sai da borda sem mudar o ângulo.
+		var direita := _camera.transform.basis.x
+		_camera.position += direita * lateral
+		_camera.look_at(foco + direita * lateral, Vector3.UP)
 
 
 ## Caminho da imagem gerada de uma espécie num enquadramento ("corpo" ou "rosto").

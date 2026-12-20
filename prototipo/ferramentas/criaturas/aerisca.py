@@ -4,6 +4,11 @@ Ficha: design/conteudo/criaturas-modelos.md. Esqueleto de ave. Ela voa sempre (o
 então a pose de repouso já é a de planar: corpo inclinado, asas abertas e pernas recolhidas sob a cauda. As asas são
 os ossos dos braços, e a superfície de cada asa é uma folha contínua que dobra com eles (duas camadas: as penas
 grandes, de borda recortada, e as coberteiras claras por cima). A cauda é um leque.
+Refeita em 2026-12-19 (frente H2a): asa em três faixas (rêmiges douradas, faixa escura e coberteiras creme) com cinco
+rêmiges primárias abertas como dedos e pontas azul-tempestade acesas; rosto de falcão (bochecha clara, "bigode" escuro
+sob o olho, sobrancelha, bico amarelo com gancho de pedra); crista de penas com pontas de tempestade; peito creme
+com pintas em gota; dorso escamado de penas; calças de penas nas coxas, tarsos com escamas e garras de pedra; leque
+da cauda com faixa escura e ponta clara.
 """
 import math
 
@@ -21,6 +26,8 @@ TEMPESTADE = (0.42, 0.62, 0.86)
 BICO = (0.98, 0.80, 0.30)
 GARRA = (0.20, 0.16, 0.12)
 PRETO = (0.04, 0.03, 0.02)
+PEDRA = (0.46, 0.44, 0.42)
+TEMPESTADE_CLARA = (0.62, 0.86, 1.00)
 
 NOS = [
     ("bacia", (0, 0.28, 0.62), 0.17, None),
@@ -42,10 +49,10 @@ for lado, s in (("L", 1.0), ("R", -1.0)):
     NOS += [
         # Asas abertas (pose de planar).
         (f"ombro.{lado}", (s * 0.20, -0.22, 0.94), 0.09, "peito"),
-        (f"cotovelo.{lado}", (s * 0.58, -0.16, 1.00), 0.065, f"ombro.{lado}"),
-        (f"pulso.{lado}", (s * 0.98, -0.20, 1.02), 0.045, f"cotovelo.{lado}"),
-        (f"pata_d.{lado}", (s * 1.10, -0.16, 1.01), 0.04, f"pulso.{lado}"),
-        (f"dedos_d.{lado}", (s * 1.34, -0.04, 0.98), 0.03, f"pata_d.{lado}"),
+        (f"cotovelo.{lado}", (s * 0.58, -0.16, 1.04), 0.065, f"ombro.{lado}"),
+        (f"pulso.{lado}", (s * 0.98, -0.20, 1.12), 0.045, f"cotovelo.{lado}"),
+        (f"pata_d.{lado}", (s * 1.10, -0.16, 1.14), 0.04, f"pulso.{lado}"),
+        (f"dedos_d.{lado}", (s * 1.34, -0.04, 1.16), 0.03, f"pata_d.{lado}"),
         # Pernas recolhidas: coxa para a frente e para baixo, tarso dobrado para trás, garras fechadas.
         (f"quadril.{lado}", (s * 0.13, 0.22, 0.54), 0.10, "bacia"),
         (f"joelho.{lado}", (s * 0.15, 0.14, 0.44), 0.075, f"quadril.{lado}"),
@@ -61,14 +68,25 @@ def mistura(a, b, k):
 
 
 def pintar(osso, p, n, P):
-    """Dorso dourado, peito e barriga creme, cabeça clara com o alto dourado, tarsos amarelos, braço da asa escuro."""
+    """Dorso dourado escamado de penas, peito creme com pintas em gota, rosto de falcão, tarsos amarelos com
+    escamas, braço da asa escuro."""
     base = osso.split(".")[0]
     if osso in ("Hips", "Spine", "Chest", "Neck"):
-        return CREME if n.z < -0.15 else DOURADO
+        if n.z < -0.15:
+            # Peito creme com pintas em gota (mais densas embaixo).
+            gota = math.sin(p.x * 40.0) * math.sin(p.y * 30.0 + p.z * 26.0) > 0.6 and osso != "Neck"
+            return mistura(CREME, DOURADO_ESCURO, 0.55) if gota else CREME
+        escama = (p.y * 11.0 + 0.6 * abs(math.sin(p.x * 18.0))) % 1.0 < 0.22  # borda escura de cada pena
+        return mistura(DOURADO, DOURADO_ESCURO, 0.6) if escama else DOURADO
     if osso == "Head":
+        if n.z > 0.35:
+            return DOURADO_ESCURO  # boné escuro
+        bochecha = n.y < 0.2 and abs(n.x) > 0.25
+        if bochecha and p.z < 1.13 and p.y < -0.56 and abs(abs(p.x) - 0.09) < 0.022:
+            return PENA_ESCURA  # "bigode" de falcão sob o olho
         return CREME if n.z < 0.25 else DOURADO
     if base in ("Shin", "Foot", "Toe"):
-        return BICO
+        return mistura(BICO, DOURADO_ESCURO, 0.5) if (p.z * 40.0) % 1.0 < 0.2 else BICO
     if base in ("UpperArm", "Forearm", "Hand"):
         return DOURADO_ESCURO
     if osso.startswith("Tail"):
@@ -109,14 +127,11 @@ def pecas(cone, esfera, P, caixa, folha):
         esfera(f"Pupila.{lado}", "Head", (s * 0.097, -0.68, 1.182), 0.016, PRETO)
         cone(f"Sobrancelha.{lado}", "Head", (s * 0.04, -0.66, 1.24), (s * 0.13, -0.58, 1.22), 0.03, DOURADO_ESCURO,
             PENA_ESCURA, 0.4)
-        # Crista de penas atrás da cabeça.
-        cone(f"Crista.{lado}", "Head", (s * 0.05, -0.52, 1.22), (s * 0.10, -0.30, 1.28), 0.05, DOURADO, TEMPESTADE, 0.25,
-            lamina=(0, 0, 1))
         # Garras fechadas: três para a frente e uma para trás, curvadas para baixo.
         pe = P[f"dedos_t.{lado}"]
         for i, dx in enumerate((-0.04, 0.0, 0.04)):
-            cone(f"Garra{i}.{lado}", f"Toe.{lado}", pe + Vector((dx, -0.02, 0.01)), pe + Vector((dx * 1.4, 0.04, -0.10)), 0.02,
-                GARRA, PRETO, segmentos=6)
+            cone(f"Garra{i}.{lado}", f"Toe.{lado}", pe + Vector((dx, -0.02, 0.01)), pe + Vector((dx * 1.4, 0.04, -0.11)), 0.022,
+                PEDRA, PRETO, segmentos=6)
         calcanhar = P[f"pata_t.{lado}"]
         cone(f"GarraTras.{lado}", f"Foot.{lado}", calcanhar, calcanhar + Vector((0, -0.05, -0.08)), 0.018, GARRA, PRETO,
             segmentos=6)
@@ -133,6 +148,43 @@ def pecas(cone, esfera, P, caixa, folha):
         comprimento = 0.46 * (1.0 - 0.5 * k * k) * (1.0 - 0.12 * (i % 2))
         tras.append((fim + Vector((k * 0.70, comprimento - 0.24, -0.04)), osso))
     folha("LequeCauda", frente, tras, DOURADO, TEMPESTADE)
+    # Faixa escura no meio da asa (entre as rêmiges e as coberteiras): asa listrada, como a de um falcão.
+    for lado, s in (("L", 1.0), ("R", -1.0)):
+        frente, tras = _asa(P, lado, s, 0.44, 0.12, 0.01, 0.011)
+        folha(f"Faixa.{lado}", frente, tras, DOURADO_ESCURO, PENA_ESCURA)
+        # Cinco rêmiges primárias abertas como dedos na ponta da asa, com a ponta de tempestade acesa.
+        mao, ponta = P[f"pata_d.{lado}"], P[f"dedos_d.{lado}"]
+        for i in range(5):
+            k = i / 4
+            base = mao.lerp(ponta, 0.25 + 0.75 * (1 - k)) + Vector((0, 0.03, -0.004))
+            direcao = Vector((s * (1.0 - 0.55 * k), 0.15 + 0.85 * k, -0.06)).normalized()
+            comprimento = 0.40 - 0.07 * k
+            cone(f"Primaria{i}.{lado}", f"Hand.{lado}", base, base + direcao * comprimento, 0.055, DOURADO_ESCURO,
+                TEMPESTADE_CLARA, 0.28, segmentos=6, afinar=0.25, brilho=0.25, lamina=(0, 0, 1), ancorado=False)
+        # Calças de penas nas coxas, cobrindo o alto da perna.
+        quadril, joelho = P[f"quadril.{lado}"], P[f"joelho.{lado}"]
+        cone(f"Calca.{lado}", f"Thigh.{lado}", quadril + Vector((s * 0.02, -0.02, 0.04)), joelho + Vector((s * 0.03, 0.06, -0.06)),
+            0.085, CREME, DOURADO, 0.8, segmentos=7, afinar=0.55)
+        # Penas da crista: três por lado, cada vez mais curtas, com ponta de tempestade.
+        for j, (dy, dz) in enumerate(((0.24, 0.05), (0.19, 0.0), (0.14, -0.05))):
+            b = Vector((s * 0.05, -0.56 + 0.03 * j, 1.21 - 0.03 * j))
+            cone(f"Crista{j}.{lado}", "Head", b, b + Vector((s * 0.07, dy, dz)), 0.06, DOURADO_ESCURO, TEMPESTADE, 0.4,
+                segmentos=6, afinar=0.15, brilho=0.25, lamina=(0, -0.2, 1), ancorado=False)
+        # Órbita escura atrás do olho (olhar de rapina).
+        esfera(f"Orbita.{lado}", "Head", (s * 0.08, -0.65, 1.18), 0.04, PENA_ESCURA, (1.0, 1.0, 0.8))
+    # Gancho de pedra na ponta do bico.
+    cone("GanchoBico", "Head", P["nariz"] + Vector((0, -0.085, -0.055)), P["nariz"] + Vector((0, -0.07, -0.12)), 0.02, PEDRA,
+        PRETO, segmentos=6, ancorado=False)
+    # Faixa escura e ponta clara no leque da cauda.
+    raiz, fim = P["cauda2"], P["cauda5"]
+    frente, tras = [], []
+    for i in range(9):
+        k = i / 8 - 0.5
+        osso = "Tail3" if abs(k) > 0.2 else "Tail4"
+        comprimento = 0.46 * (1.0 - 0.5 * k * k) * (1.0 - 0.12 * (i % 2))
+        frente.append((fim + Vector((k * 0.46, comprimento * 0.45 - 0.24, -0.032)), osso))
+        tras.append((fim + Vector((k * 0.56, comprimento * 0.72 - 0.24, -0.034)), osso))
+    folha("FaixaCauda", frente, tras, PENA_ESCURA, CREME)
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------

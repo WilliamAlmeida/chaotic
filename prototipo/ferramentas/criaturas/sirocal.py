@@ -4,6 +4,10 @@ Concept (docs/design-teralume.md §2): corpo muito magro, tiras de armadura de a
 longas, crista aerodinâmica, dourado e amarelo-claro. Ficha: design/conteudo/criaturas-modelos.md.
 Corpo horizontal de raptor: cabeça comprida à frente, cauda rígida atrás como contrapeso, braços curtos com garras,
 pernas dobradas de corredor com a garra em foice, e penas (crista, braços e ponta da cauda) varridas para trás.
+Versão 2 (frente H2b, 2026-12-19): crista de penas em camadas com as pontas cor de vento, babados de penas nas
+bochechas e gola de penas na nuca (dão largura de frente), narinas, maxilar com dentes dos dois lados, ombreiras e
+tiras de arenito chanfradas e inclinadas para trás, marcas de vento acesas nos flancos, asinhas de penas em duas
+camadas, peitoral, caneleira e esporão no joelho, anéis escuros na cauda e leque de penas duplo na ponta.
 """
 import math
 
@@ -19,6 +23,10 @@ CLARO = (1.00, 0.94, 0.66)
 BRANCO = (1.00, 0.99, 0.92)
 VENTO = (0.62, 0.86, 0.92)
 PRETO = (0.06, 0.04, 0.03)
+VENTO_FORTE = (0.40, 0.84, 0.95)
+ARENITO = (0.93, 0.82, 0.58)
+ARENITO_ESCURO = (0.72, 0.58, 0.36)
+OCO = (0.22, 0.10, 0.06)
 
 # Cauda rígida: balança pouco e fica reta.
 ANIM = {"erguer_cauda": 0.6}
@@ -64,11 +72,17 @@ def mistura(a, b, k):
 def pintar(osso, p, n, P):
     """Dourado com listras escuras no dorso (como um predador de emboscada), ventre claro e canelas escuras."""
     base = osso.split(".")[0]
+    if osso.startswith("Tail") and (p.y * 6.0) % 1.0 < 0.2 and n.z > -0.3:
+        return DOURADO_ESCURO  # anéis escuros na cauda
     if osso in ("Hips", "Spine", "Chest", "Neck") or osso.startswith("Tail"):
         if n.z < -0.3:
             return CLARO
         if n.z > 0.2 and (p.y * 5.5) % 1.0 < 0.22:
             return DOURADO_ESCURO
+        # Marcas de vento acesas nos flancos: três riscos curvos varridos para trás.
+        if abs(n.x) > 0.55 and osso in ("Chest", "Spine") and abs(math.sin(p.y * 12.0 + p.z * 9.0)) < 0.3 \
+                and 0.95 < p.z < 1.22:
+            return VENTO_FORTE, 0.7
         return DOURADO
     if osso == "Head":
         if n.z < -0.2:
@@ -80,49 +94,102 @@ def pintar(osso, p, n, P):
 
 
 def pecas(cone, esfera, P, caixa, folha):
-    # Crista de penas varrida para trás, do alto da cabeça até a nuca.
-    for i, (y, z, comprimento) in enumerate(((-0.92, 1.60, 0.30), (-0.82, 1.58, 0.36), (-0.74, 1.50, 0.30))):
-        cone(f"Crista{i}", "Head" if i < 2 else "Neck", (0, y, z - 0.04), (0, y + comprimento, z + 0.16), 0.07, CLARO, VENTO,
-            0.25, lamina=(1, 0, 0))
+    def pena(nome, osso, base, ponta, raio, cor_base=CLARO, cor_ponta=VENTO, brilho=0.0):
+        """Pena chata em pé (fina na lateral), como as da crista e da gola."""
+        cone(nome, osso, base, ponta, raio, cor_base, cor_ponta, 0.25, segmentos=7, brilho=brilho, lamina=(1, 0, 0))
+
+    def placa(nome, osso, centro, tamanho, rotacao, cor=ARENITO):
+        caixa(nome, osso, centro, tamanho, cor, rotacao, None, 0.012, 1.0)
+
+    # --- Cabeça -------------------------------------------------------------------------------------------------
+    # Crista de penas em camadas, varrida para trás: as de fora claras, as do meio com a ponta cor de vento.
+    for i, (y, z, comprimento, raio) in enumerate(((-0.96, 1.60, 0.26, 0.06), (-0.90, 1.62, 0.36, 0.075),
+            (-0.82, 1.60, 0.42, 0.08), (-0.74, 1.52, 0.36, 0.07), (-0.66, 1.42, 0.28, 0.06))):
+        osso = "Head" if i < 3 else "Neck"
+        pena(f"Crista{i}", osso, (0, y, z - 0.04), (0, y + comprimento, z + 0.14 + comprimento * 0.2), raio,
+            CLARO if i % 2 else BRANCO, VENTO_FORTE if i in (1, 2) else VENTO, 0.25 if i in (1, 2) else 0.0)
     for lado, s in (("L", 1.0), ("R", -1.0)):
-        # Olhos de predador, voltados para a frente, sob uma sobrancelha.
-        esfera(f"Olho.{lado}", "Head", (s * 0.10, -0.96, 1.53), 0.036, BRANCO)
-        esfera(f"Pupila.{lado}", "Head", (s * 0.112, -0.99, 1.532), 0.02, PRETO, (0.6, 0.6, 1.2))
-        cone(f"Sobrancelha.{lado}", "Head", (s * 0.06, -1.00, 1.60), (s * 0.14, -0.84, 1.60), 0.035, DOURADO_ESCURO, DOURADO,
+        # Olhos de predador, voltados para a frente, sob uma sobrancelha de arenito.
+        esfera(f"Olho.{lado}", "Head", (s * 0.10, -0.96, 1.53), 0.038, BRANCO)
+        esfera(f"Iris.{lado}", "Head", (s * 0.11, -0.985, 1.532), 0.026, (0.95, 0.62, 0.12), (0.6, 0.6, 1.0), brilho=0.3)
+        esfera(f"Pupila.{lado}", "Head", (s * 0.112, -0.995, 1.532), 0.016, PRETO, (0.5, 0.6, 1.3))
+        cone(f"Sobrancelha.{lado}", "Head", (s * 0.06, -1.01, 1.59), (s * 0.15, -0.84, 1.61), 0.04, ARENITO_ESCURO, ARENITO,
             0.4)
-        # Dentes à mostra: três de cada lado do focinho.
-        for i in range(3):
-            y = -1.04 - i * 0.06
-            cone(f"Dente{i}.{lado}", "Head", (s * 0.06, y, 1.39), (s * 0.06, y - 0.01, 1.32), 0.016, BRANCO, BRANCO, segmentos=5,
-                ancorado=False)
-        # Penas do braço: uma folha curta varrida para trás, como uma pequena asa.
+        # Narina.
+        esfera(f"Narina.{lado}", "Head", (s * 0.04, -1.215, 1.445), 0.012, OCO, (1.0, 1.4, 0.7))
+        # Dentes à mostra: quatro de cada lado do focinho, maiores na frente.
+        for i in range(4):
+            y = -1.16 + i * 0.065
+            comprimento = 0.07 - i * 0.008
+            cone(f"Dente{i}.{lado}", "Head", (s * 0.055, y, 1.40), (s * 0.058, y - 0.008, 1.40 - comprimento), 0.015,
+                BRANCO, BRANCO, segmentos=5, ancorado=False)
+        # Babado de penas nas bochechas (dá largura à cabeça de frente).
+        for i, (dz, comprimento) in enumerate(((0.04, 0.16), (-0.03, 0.20), (-0.10, 0.14))):
+            pena(f"Babado{i}.{lado}", "Head", (s * 0.10, -0.84, 1.48 + dz), (s * 0.24, -0.70 + comprimento * 0.3,
+                1.50 + dz * 1.6), 0.05, CLARO, VENTO if i == 1 else ARENITO)
+        # Gola de penas na nuca, de cada lado do pescoço.
+        for i, (y, z) in enumerate(((-0.64, 1.30), (-0.56, 1.22))):
+            pena(f"Gola{i}.{lado}", "Neck", (s * 0.08, y, z), (s * 0.22, y + 0.20, z + 0.06), 0.06, CLARO, VENTO)
+
+        # --- Braços: asinha de penas em duas camadas e garras ---------------------------------------------------
         cotovelo, pulso = P[f"cotovelo.{lado}"], P[f"pulso.{lado}"]
-        frente = [(cotovelo + Vector((s * 0.03, 0, 0.02)), f"Forearm.{lado}"), (pulso + Vector((s * 0.03, 0, 0.02)), f"Forearm.{lado}")]
-        tras = [(cotovelo + Vector((s * 0.10, 0.30, 0.10)), f"Forearm.{lado}"), (pulso + Vector((s * 0.12, 0.30, 0.02)), f"Forearm.{lado}")]
+        frente = [(cotovelo + Vector((s * 0.03, 0, 0.02)), f"Forearm.{lado}"),
+            (pulso + Vector((s * 0.03, 0, 0.02)), f"Forearm.{lado}")]
+        tras = [(cotovelo + Vector((s * 0.12, 0.34, 0.12)), f"Forearm.{lado}"),
+            (pulso + Vector((s * 0.14, 0.36, 0.0)), f"Forearm.{lado}")]
         folha(f"PenasBraco.{lado}", frente, tras, CLARO, VENTO)
-        # Garras das mãos.
+        tras2 = [(cotovelo + Vector((s * 0.08, 0.20, 0.10)), f"Forearm.{lado}"),
+            (pulso + Vector((s * 0.09, 0.22, 0.02)), f"Forearm.{lado}")]
+        frente2 = [(p + Vector((s * 0.012, 0, 0.0)), o) for p, o in frente]
+        folha(f"PenasBraco2.{lado}", frente2, [(p + Vector((s * 0.012, 0, 0)), o) for p, o in tras2], ARENITO,
+            DOURADO_ESCURO)
         mao = P[f"dedos_d.{lado}"]
-        for i, dx in enumerate((-0.03, 0.03)):
-            cone(f"GarraMao{i}.{lado}", f"Hand.{lado}", mao + Vector((dx, 0.02, 0.02)), mao + Vector((dx, -0.08, -0.07)), 0.018,
-                DOURADO_ESCURO, PRETO, segmentos=6)
-        # Pé: dois dedos de apoio e a garra em foice erguida, no dedo de dentro.
+        for i, dx in enumerate((-0.03, 0.0, 0.03)):
+            cone(f"GarraMao{i}.{lado}", f"Hand.{lado}", mao + Vector((dx, 0.02, 0.02)), mao + Vector((dx * 1.3, -0.08, -0.07)),
+                0.016, DOURADO_ESCURO, PRETO, segmentos=6)
+        # Ombreira de arenito inclinada para trás.
+        placa(f"Ombreira.{lado}", "Chest", P[f"ombro.{lado}"] + Vector((s * 0.04, 0.02, 0.08)), (0.07, 0.20, 0.10),
+            (30, 0, s * 18))
+
+        # --- Pernas ---------------------------------------------------------------------------------------------
         pe = P[f"dedos_t.{lado}"]
         for i, dx in enumerate((0.0, 0.05)):
-            cone(f"Garra{i}.{lado}", f"Toe.{lado}", pe + Vector((s * dx, -0.02, 0.0)), pe + Vector((s * dx, -0.12, -0.04)), 0.022,
-                DOURADO_ESCURO, PRETO, segmentos=6)
-        cone(f"Foice.{lado}", f"Toe.{lado}", pe + Vector((-s * 0.05, 0.02, 0.03)), pe + Vector((-s * 0.06, -0.10, 0.14)), 0.03,
-            CLARO, PRETO, 0.5, segmentos=6)
-        # Tira de armadura de arenito na coxa.
-        caixa(f"TiraCoxa.{lado}", f"Thigh.{lado}", P[f"quadril.{lado}"] + Vector((s * 0.13, -0.10, -0.12)), (0.05, 0.30, 0.14),
-            CLARO, (40, 0, 0), None, 0.015, 1.0)
-    # Tiras de armadura no dorso, varridas para trás.
-    for i, (osso, y, z) in enumerate((("Chest", -0.50, 1.34), ("Chest", -0.30, 1.30), ("Spine", -0.08, 1.26), ("Hips", 0.14, 1.20))):
-        cone(f"TiraDorso{i}", osso, (0, y, z - 0.06), (0, y + 0.26, z + 0.06), 0.07, CLARO, BRANCO, 0.3, lamina=(1, 0, 0))
-    # Leque de penas na ponta da cauda.
+            cone(f"Garra{i}.{lado}", f"Toe.{lado}", pe + Vector((s * dx, -0.02, 0.0)), pe + Vector((s * dx, -0.13, -0.04)),
+                0.024, DOURADO_ESCURO, PRETO, segmentos=6)
+        cone(f"Foice.{lado}", f"Toe.{lado}", pe + Vector((-s * 0.05, 0.02, 0.03)), pe + Vector((-s * 0.07, -0.12, 0.17)),
+            0.034, CLARO, PRETO, 0.5, segmentos=6)
+        # Tira de armadura na coxa (duas placas), caneleira e esporão no joelho.
+        placa(f"TiraCoxa.{lado}", f"Thigh.{lado}", P[f"quadril.{lado}"] + Vector((s * 0.13, -0.10, -0.12)),
+            (0.05, 0.30, 0.14), (40, 0, 0))
+        placa(f"TiraCoxa2.{lado}", f"Thigh.{lado}", P[f"quadril.{lado}"] + Vector((s * 0.12, 0.02, -0.02)),
+            (0.05, 0.22, 0.10), (30, 0, 0), ARENITO_ESCURO)
+        joelho, jarrete = P[f"joelho.{lado}"], P[f"jarrete.{lado}"]
+        placa(f"Caneleira.{lado}", f"Shin.{lado}", joelho.lerp(jarrete, 0.45) + Vector((0, -0.05, 0)), (0.10, 0.05, 0.16),
+            (-50, 0, 0))
+        cone(f"Esporao.{lado}", f"Thigh.{lado}", joelho + Vector((0, -0.04, 0.02)), joelho + Vector((0, -0.16, 0.06)),
+            0.03, ARENITO, BRANCO, segmentos=6)
+
+    # --- Dorso: tiras de arenito chanfradas, inclinadas para trás, com uma pena atrás de cada uma ---------------
+    for i, (osso, y, z) in enumerate((("Chest", -0.50, 1.31), ("Chest", -0.32, 1.28), ("Spine", -0.12, 1.24),
+            ("Hips", 0.08, 1.20), ("Hips", 0.26, 1.16))):
+        largura = 0.22 - i * 0.02
+        placa(f"TiraDorso{i}", osso, (0, y, z), (largura, 0.14, 0.05), (-18, 0, 0), ARENITO if i % 2 else BRANCO)
+        pena(f"PenaDorso{i}", osso, (0, y + 0.06, z - 0.02), (0, y + 0.26, z + 0.08), 0.05, CLARO, VENTO)
+    # Leque de penas duplo na ponta da cauda e penas laterais na cauda.
     fim = P["cauda5"]
     frente = [(P["cauda4"] + Vector((dx, 0, 0)), "Tail5") for dx in (-0.04, 0.0, 0.04)]
-    tras = [(fim + Vector((dx, 0.26 - abs(dx) * 0.4, 0.04)), "Tail5") for dx in (-0.16, 0.0, 0.16)]
-    folha("LequeCauda", frente, tras, CLARO, VENTO)
+    tras = [(fim + Vector((dx, 0.38 - abs(dx) * 0.5, 0.04)), "Tail5") for dx in (-0.26, 0.0, 0.26)]
+    folha("LequeCauda", frente, tras, CLARO, VENTO_FORTE, brilho=0.2)
+    tras2 = [(fim + Vector((dx, 0.18 - abs(dx) * 0.3, 0.06)), "Tail5") for dx in (-0.12, 0.0, 0.12)]
+    folha("LequeCauda2", [(p + Vector((0, 0, 0.012)), o) for p, o in frente], tras2, ARENITO, DOURADO_ESCURO)
+    for lado, s in (("L", 1.0), ("R", -1.0)):
+        for i, osso in enumerate(("Tail3", "Tail4")):
+            base = P[f"cauda{i + 2}"]
+            cone(f"PenaCauda{i}.{lado}", osso, base + Vector((s * 0.03, 0, 0.01)), base + Vector((s * 0.22, 0.24, 0.05)),
+                0.05, CLARO, VENTO, 0.25, segmentos=7, lamina=(0, 0, 1))
+    # Peitoral de arenito.
+    placa("Peitoral", "Chest", (0, -0.52, 1.04), (0.20, 0.06, 0.14), (-35, 0, 0))
+
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
 def clipe_025(t, a):

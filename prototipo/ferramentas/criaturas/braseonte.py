@@ -5,6 +5,10 @@ segmentos da armadura, punhos pesados, pernas curtas e grossas. Ficha: design/co
 Silhueta pensada para não confundir com o Talhuno (ereto e retangular): curvado como um gorila, cabeça baixa e para
 a frente, braços que quase tocam o chão com punhos enormes, chaminés vulcânicas nas costas. A pele é rocha avermelhada
 cortada por fissuras de magma acesas; as placas pretas têm o magma saindo por baixo.
+Refeito em 2026-12-19 (frente H2a): rosto que se lê de frente (cabeça maior, sobrancelha de rocha, olhos de magma
+fundos, boca de fornalha com presas e dois chifres curtos de obsidiana), lajes facetadas de basalto no lugar dos
+caixotes (com o magma aceso nas juntas), ombreiras de pedregulho com espinhos de obsidiana, manoplas nos antebraços,
+chaminés com borda acesa e lava escorrendo, veios de magma em rede e cinza clara assentada no alto do corpo.
 """
 import math
 
@@ -20,6 +24,9 @@ BASALTO = (0.13, 0.11, 0.11)
 BASALTO_CLARO = (0.22, 0.19, 0.18)
 MAGMA = (1.00, 0.42, 0.08)
 MAGMA_CLARO = (1.00, 0.78, 0.36)
+CINZA = (0.50, 0.44, 0.42)
+OBSIDIANA = (0.07, 0.06, 0.08)
+PRESA = (0.86, 0.80, 0.70)
 PRETO = (0.04, 0.03, 0.03)
 
 NOS = [
@@ -29,9 +36,9 @@ NOS = [
     ("peito", (0, -0.16, 1.40), 0.52, "lombo"),
     ("cernelha", (0, -0.40, 1.52), 0.42, "peito"),
     ("pescoco", (0, -0.60, 1.50), 0.26, "cernelha"),
-    ("cabeca", (0, -0.74, 1.46), 0.26, "pescoco"),
-    ("focinho", (0, -0.94, 1.40), 0.18, "cabeca"),
-    ("nariz", (0, -1.04, 1.36), 0.10, "focinho"),
+    ("cabeca", (0, -0.74, 1.47), 0.30, "pescoco"),
+    ("focinho", (0, -0.94, 1.40), 0.22, "cabeca"),
+    ("nariz", (0, -1.04, 1.35), 0.13, "focinho"),
 ]
 for lado, s in (("L", 1.0), ("R", -1.0)):
     NOS += [
@@ -55,69 +62,95 @@ def mistura(a, b, k):
     return tuple(a[i] + (b[i] - a[i]) * k for i in range(3))
 
 
-def _fissura(p):
-    """Fissuras de magma em faixas quase horizontais e tortas, que acompanham os anéis da malha (linhas cruzadas finas
-    demais viram manchas, porque a cor é por vértice)."""
-    return (p.z * 4.0 + 0.3 * math.sin(p.x * 7.0 + p.y * 5.0)) % 1.0 < 0.05
+def _veio(p):
+    """Veios de magma em rede: duas famílias de linhas tortas que se cruzam."""
+    a = abs(math.sin(p.y * 8.0 + 2.4 * math.sin(p.x * 6.0 + p.z * 5.0))) < 0.085
+    b = abs(math.sin(p.z * 7.0 + 2.0 * math.sin(p.x * 5.0 + p.y * 4.0))) < 0.07
+    return a or b
 
 
 def pintar(osso, p, n, P):
-    """Rocha avermelhada, mais escura embaixo, cortada por fissuras de magma acesas; nós dos punhos em brasa."""
+    """Rocha avermelhada, mais escura embaixo, com veios de magma acesos e cinza clara assentada no alto; nós dos
+    punhos em brasa."""
     base = osso.split(".")[0]
     if base == "Hand":
         if p.y < P["dedos_d.L"].y + 0.02 and p.z > 0.12:
             return MAGMA, 1.0  # a frente dos punhos (Punho de Magma)
         return ROCHA_ESCURA
-    if base in ("Hips", "Spine", "Chest", "Neck", "UpperArm", "Forearm", "Thigh") and abs(n.z) < 0.7 and _fissura(p):
-        return MAGMA, 1.0
     cor = mistura(ROCHA, ROCHA_ESCURA, (0.9 - p.z) / 0.8)
     if osso == "Head":
-        cor = ROCHA_ESCURA
+        cor = ROCHA_ESCURA if n.z > 0.3 else ROCHA
+        if p.y < P["nariz"].y - 0.04 and abs(p.z - 1.27) < 0.03:
+            return MAGMA, 1.0  # boca de fornalha
+        return cor
+    if base in ("Hips", "Spine", "Chest", "Neck", "UpperArm", "Forearm", "Thigh", "Shin") and _veio(p) and n.z < 0.75:
+        return MAGMA, 1.0
+    if n.z > 0.6:
+        cor = mistura(cor, CINZA, (n.z - 0.6) / 0.3)  # cinza assentada
     return cor
 
 
-def pecas(cone, esfera, P, caixa):
-    def placa(nome, osso, centro, tamanho, rotacao, cor=BASALTO):
-        # Bloco de basalto chanfrado com o magma aparecendo só nas arestas: por dentro há um bloco aceso sem chanfro,
-        # um pouco menor, que só fica à mostra onde o chanfro corta os cantos.
-        caixa(nome, osso, centro, tamanho, cor, rotacao, None, 0.035, 1.0)
-        dentro = tuple(max(0.02, t - 0.03) for t in tamanho)
-        caixa("Magma" + nome, osso, centro, dentro, MAGMA, rotacao, None, 0.0, 0.0, brilho=1.0)
+def _laje(cone, nome, osso, centro, normal, raio, cor=BASALTO, altura=0.10, lados=5):
+    """Laje facetada de basalto, com uma laje de magma um pouco maior por baixo, acesa nas juntas."""
+    centro, normal = Vector(centro), Vector(normal).normalized()
+    cone(nome, osso, centro - normal * 0.06, centro + normal * altura, raio, cor, BASALTO_CLARO, segmentos=lados,
+        afinar=0.68, ancorado=False)
+    cone("Magma" + nome, osso, centro - normal * 0.06, centro + normal * 0.03, raio * 1.07, MAGMA, MAGMA,
+        segmentos=lados, afinar=0.95, brilho=1.0, ancorado=False)
 
-    # Peito (voltado para baixo e para a frente) e costas (voltadas para cima) em segmentos de basalto.
-    placa("Peito1", "Chest", (0, -0.66, 1.26), (0.62, 0.14, 0.26), (-50, 0, 0))
-    placa("Peito2", "Spine", (0, -0.36, 1.00), (0.66, 0.14, 0.24), (-55, 0, 3), BASALTO_CLARO)
-    placa("Costas1", "Chest", (0, -0.30, 1.98), (0.80, 0.46, 0.16), (-20, 0, 0), BASALTO_CLARO)
-    placa("Costas2", "Chest", (0, 0.06, 1.84), (0.86, 0.40, 0.16), (-36, 0, 2))
-    placa("Costas3", "Spine", (0, 0.36, 1.58), (0.78, 0.38, 0.16), (-44, 0, -2), BASALTO_CLARO)
-    placa("Costas4", "Hips", (0, 0.60, 1.30), (0.66, 0.34, 0.16), (-52, 0, 0))
-    # Chaminés vulcânicas nas costas, com a boca acesa.
-    for i, (x, y, z, altura) in enumerate(((0.24, -0.20, 1.96, 0.40), (-0.26, -0.02, 1.90, 0.34), (0.0, 0.22, 1.76, 0.28))):
-        topo = (x * 1.2, y + 0.10, z + altura)
-        cone(f"Chamine{i}", "Chest", (x, y, z - 0.1), topo, 0.13, BASALTO, BASALTO_CLARO, segmentos=7, afinar=0.6)
-        esfera(f"BocaChamine{i}", "Chest", (topo[0], topo[1], topo[2] - 0.01), 0.075, MAGMA_CLARO, (1.0, 1.0, 0.45),
+
+def _espinho(cone, nome, osso, base, ponta, raio):
+    cone(nome, osso, base, ponta, raio, OBSIDIANA, MAGMA, segmentos=6, brilho=0.4, ancorado=False)
+
+
+def pecas(cone, esfera, P, caixa):
+    # Peito (voltado para a frente e para baixo) e costas (para cima e para trás) em lajes.
+    _laje(cone, "Peito1", "Chest", (0, -0.60, 1.14), (0, -0.7, -0.7), 0.19)
+    _laje(cone, "Peito2", "Spine", (0, -0.34, 0.98), (0, -0.6, -0.8), 0.24, BASALTO_CLARO)
+    for i, (y, z, angulo, raio, osso) in enumerate(((-0.34, 1.92, 14, 0.30, "Chest"), (0.00, 1.84, 30, 0.31, "Chest"),
+            (0.30, 1.62, 44, 0.29, "Spine"), (0.56, 1.34, 56, 0.25, "Hips"))):
+        a = math.radians(angulo)
+        for x, escala in ((0.0, 1.0),) if i % 2 == 0 else ((0.20, 0.72), (-0.20, 0.72)):
+            _laje(cone, f"Costas{i}_{'E' if x > 0 else ('D' if x < 0 else 'M')}", osso, (x, y, z),
+                (x * 1.2, math.sin(a), math.cos(a)), raio * escala, BASALTO if i % 2 else BASALTO_CLARO)
+    # Chaminés vulcânicas nas costas: borda acesa e lava escorrendo.
+    for i, (x, y, z, altura) in enumerate(((0.26, -0.20, 1.96, 0.40), (-0.28, -0.02, 1.90, 0.34), (0.0, 0.24, 1.76, 0.30))):
+        topo = Vector((x * 1.2, y + 0.10, z + altura))
+        cone(f"Chamine{i}", "Chest", (x, y, z - 0.1), tuple(topo), 0.14, BASALTO, BASALTO_CLARO, segmentos=7, afinar=0.55)
+        esfera(f"BocaChamine{i}", "Chest", (topo.x, topo.y, topo.z - 0.01), 0.085, MAGMA_CLARO, (1.0, 1.0, 0.45),
             brilho=1.0)
+        cone(f"Lava{i}", "Chest", topo + Vector((0, 0.04, -0.02)), topo + Vector((x * 0.15, 0.13, -0.24)), 0.03, MAGMA_CLARO,
+            MAGMA, segmentos=5, afinar=0.5, brilho=1.0, ancorado=False)
     for lado, s in (("L", 1.0), ("R", -1.0)):
         ombro, cotovelo, pulso, punho = (P[f"{n}.{lado}"] for n in ("ombro", "cotovelo", "pulso", "pata_d"))
-        # Ombros de basalto empilhados, inclinados para fora.
-        placa(f"Ombro.{lado}", f"UpperArm.{lado}", ombro + Vector((s * 0.10, 0.02, 0.24)), (0.50, 0.56, 0.20), (-20, -20 * s, 0))
-        placa(f"Ombro2.{lado}", f"UpperArm.{lado}", ombro + Vector((s * 0.26, -0.04, 0.02)), (0.22, 0.48, 0.30), (-18, -12 * s, 0),
-            BASALTO_CLARO)
-        # Braçadeira de basalto no antebraço.
+        # Ombreira de pedregulho: duas lajes empilhadas e dois espinhos de obsidiana.
+        topo_ombro = ombro + Vector((s * 0.12, 0.02, 0.26))
+        _laje(cone, f"Ombro.{lado}", f"UpperArm.{lado}", topo_ombro, (s * 0.45, 0.1, 0.9), 0.30, BASALTO, 0.14, 6)
+        _laje(cone, f"Ombro2.{lado}", f"UpperArm.{lado}", ombro + Vector((s * 0.30, -0.02, 0.02)), (s * 1.0, -0.1, 0.2), 0.22,
+            BASALTO_CLARO, 0.10)
+        for j, (dx, dy) in enumerate(((0.05, -0.12), (0.12, 0.12))):
+            b = topo_ombro + Vector((s * dx, dy, 0.08))
+            _espinho(cone, f"EspinhoOmbro{j}.{lado}", f"UpperArm.{lado}", b, b + Vector((s * 0.18, 0.06, 0.26)), 0.07)
+        # Manopla no antebraço, voltada para fora e para a frente.
         meio = cotovelo.lerp(pulso, 0.5)
-        placa(f"Bracadeira.{lado}", f"Forearm.{lado}", meio + Vector((0, -0.04, 0)), (0.50, 0.46, 0.26), (20, 0, 6 * s))
-        # Olhos de magma, fundos sob a testa.
-        esfera(f"Olho.{lado}", "Head", P["focinho"] + Vector((s * 0.11, 0.06, 0.12)), 0.04, MAGMA_CLARO, (1.3, 0.7, 0.7),
-            brilho=1.0)
-        # Nós dos punhos: três blocos de basalto na frente do punho, no chão.
+        _laje(cone, f"Manopla.{lado}", f"Forearm.{lado}", meio + Vector((s * 0.12, -0.12, 0)), (s * 0.6, -0.8, 0.1), 0.22)
+        # Joelheira.
+        _laje(cone, f"Joelho.{lado}", f"Shin.{lado}", P[f"joelho.{lado}"] + Vector((0, -0.20, 0.0)), (0, -1, 0.15), 0.16)
+        # Nós dos punhos: três blocos de basalto na frente do punho, no chão, com o magma por baixo.
         for i, dx in enumerate((-0.15, 0.0, 0.15)):
             caixa(f"No{i}.{lado}", f"Hand.{lado}", punho + Vector((dx, -0.22, -0.10)), (0.13, 0.14, 0.16), BASALTO_CLARO,
                 (0, 0, 0), None, 0.02, 1.0)
-        # Joelheira.
-        placa(f"Joelho.{lado}", f"Shin.{lado}", P[f"joelho.{lado}"] + Vector((0, -0.24, 0.0)), (0.34, 0.14, 0.30), (10, 0, 0))
-    # Testa de basalto e a boca de fornalha.
-    placa("Testa", "Head", P["cabeca"] + Vector((0, -0.06, 0.20)), (0.40, 0.26, 0.12), (-14, 0, 0))
-    esfera("Boca", "Head", P["nariz"] + Vector((0, 0.02, -0.06)), 0.07, MAGMA, (1.6, 0.6, 0.45), brilho=1.0)
+        # Rosto: olhos de magma fundos sob a sobrancelha de rocha, presas subindo da mandíbula, chifre curto.
+        esfera(f"Orbita.{lado}", "Head", (s * 0.12, -0.99, 1.53), 0.07, PRETO, (1.2, 0.7, 0.8))
+        esfera(f"Olho.{lado}", "Head", (s * 0.12, -1.02, 1.53), 0.05, MAGMA, (1.3, 0.7, 0.75), brilho=1.0)
+        cone(f"Sobrancelha.{lado}", "Head", (s * 0.02, -1.02, 1.62), (s * 0.26, -0.94, 1.58), 0.07, BASALTO, BASALTO_CLARO,
+            0.6, segmentos=5, afinar=0.5, lamina=(0, 0.3, 1), ancorado=False)
+        cone(f"Presa.{lado}", "Head", (s * 0.13, -0.98, 1.22), (s * 0.15, -1.03, 1.37), 0.035, PRESA, MAGMA_CLARO,
+            segmentos=6, brilho=0.3, ancorado=False)
+        cone(f"Chifre.{lado}", "Head", (s * 0.18, -0.86, 1.62), (s * 0.40, -0.76, 1.78), 0.06, OBSIDIANA, MAGMA,
+            segmentos=6, brilho=0.4)
+    # Testa de rocha entre as sobrancelhas.
+    _laje(cone, "Testa", "Head", (0, -0.86, 1.70), (0, -0.4, 1.0), 0.17, BASALTO_CLARO, 0.08)
 
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------

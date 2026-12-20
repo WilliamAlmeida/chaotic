@@ -14,6 +14,15 @@ extends Resource
 @export var cor := Color("#888888")
 @export var cor_detalhe := Color.WHITE
 
+@export_group("Retrato de rosto")
+## Ajuste fino do enquadramento do retrato de rosto (cartas, Acervo, Bestiário): multiplicam a distância e a altura
+## da câmera e deslocam o foco para o lado (em múltiplos da escala; positivo = direita da imagem). 1, 1, 0 = sem ajuste.
+## Serve para a espécie cuja cabeça sai cortada na borda; depois de mudar, rodar ferramentas/gerar_miniaturas.
+@export var rosto_distancia := 1.0
+@export var rosto_altura := 1.0
+@export var rosto_lateral := 0.0
+@export_group("")
+
 @export_group("Atributos")
 @export_range(0, 100) var agilidade := 50
 @export_range(0, 100) var forca := 50

@@ -8,6 +8,12 @@ os ombros, antebraços enormes, desenho mineral geométrico. Ficha: design/conte
   - o rosto aparece: testa, maçãs e queixo de bloco, com uma fresta de olhos acesa;
   - antebraços em dois blocos, punhos com nós dos dedos, coxas, joelhos e canelas blindados;
   - núcleo âmbar (não branco) numa moldura, com rachaduras acesas, e cristais âmbar crescendo nas costas e no ombro.
+Versão 3 (frente H2b, 2026-12-19), pedra talhada em vez de caixas iguais: blocos de tamanhos e inclinações diferentes
+com chanfro largo e um tom por face, lascas quebradas nas quinas, rachaduras âmbar acesas atravessando os blocos,
+musgo nas faces de cima e nas frestas. Rosto com presença: testa pesada saliente, viseira acesa larga, queixo
+projetado com duas presas. Ombros assimétricos que se leem de longe (o esquerdo com um aglomerado de cristais âmbar,
+o direito coberto de musgo), antebraços que engrossam até punhos maciços com nós de pedra e polegar, peito em duas
+placas com o núcleo âmbar facetado na fenda do meio, cinto de pedras, carapaça nas costas e pés largos com dedos.
 """
 import math
 
@@ -25,6 +31,10 @@ ARENITO_ESCURO = (0.56, 0.46, 0.33)
 AMBAR = (1.00, 0.70, 0.28)
 AMBAR_CLARO = (1.00, 0.88, 0.58)
 PRETO = (0.05, 0.04, 0.03)
+CINZA = (0.58, 0.54, 0.48)
+CINZA_ESCURO = (0.40, 0.37, 0.33)
+MUSGO = (0.30, 0.42, 0.20)
+MUSGO_CLARO = (0.42, 0.56, 0.26)
 
 ANIM = {"ondulacao": 0.4}
 CHANFRO = 0.035
@@ -69,62 +79,127 @@ def pintar(osso, p, n, P):
     cor = mistura(cor, PEDRA_ESCURA, (0.5 - p.z) / 0.5)
     if osso == "Head":
         cor = PEDRA_ESCURA
+    # Rachaduras âmbar acesas na pedra que aparece entre os blocos.
+    if abs(math.sin(p.x * 9.0 + 2.4 * math.sin(p.z * 5.0 + p.y * 4.0))) < 0.10 and osso != "Head":
+        return AMBAR, 1.0
+    if n.z > 0.75 and p.z > 1.0:
+        return MUSGO  # musgo nas frestas de cima
     return cor
 
 
 def pecas(cone, esfera, P, caixa):
-    def bloco(nome, osso, centro, tamanho, cor, rotacao=(0, 0, 0), brilho=0.0):
-        caixa(nome, osso, centro, tamanho, cor, rotacao, None, CHANFRO, 1.0, brilho)
+    def bloco(nome, osso, centro, tamanho, cor, rotacao=(0, 0, 0), chanfro=None, brilho=0.0):
+        """Bloco talhado: chanfro largo (proporcional ao bloco) e um tom por face."""
+        if chanfro is None:
+            chanfro = min(tamanho) * 0.22
+        caixa(nome, osso, centro, tamanho, cor, rotacao, None, chanfro, 1.0, brilho)
 
-    # Tronco: lajes de arenito empilhadas, um pouco desalinhadas, com uma janela no meio para o núcleo.
-    bloco("PeitoAlto", "Chest", (0, -0.40, 1.82), (0.88, 0.20, 0.30), ARENITO, (-6, 0, 2))
-    bloco("PeitoLadoDir", "Chest", (-0.29, -0.43, 1.57), (0.32, 0.18, 0.28), ARENITO_MEDIO, (0, 0, -4))
-    bloco("PeitoLadoEsq", "Chest", (0.29, -0.43, 1.57), (0.32, 0.18, 0.28), ARENITO_MEDIO, (0, 0, 5))
-    bloco("PeitoBaixo", "Spine", (0, -0.39, 1.34), (0.80, 0.18, 0.20), ARENITO, (4, 0, -2))
-    bloco("CostasAlta", "Chest", (0, 0.42, 1.88), (1.02, 0.22, 0.30), ARENITO_MEDIO, (5, 0, -2))
-    bloco("CostasMeio", "Chest", (0, 0.44, 1.60), (0.92, 0.24, 0.30), ARENITO, (0, 0, 3))
-    bloco("CostasBaixa", "Spine", (0, 0.40, 1.32), (0.84, 0.20, 0.26), ARENITO_ESCURO, (-4, 0, 0))
-    bloco("Cinta", "Spine", (0, -0.02, 1.14), (0.90, 0.80, 0.16), ARENITO_ESCURO, (0, 3, 0))
-    # Núcleo âmbar na janela do peito, com moldura de pedra e rachaduras acesas que correm pelas lajes.
-    esfera("Nucleo", "Chest", (0, -0.47, 1.57), 0.12, AMBAR, brilho=0.85)
-    for i, (dx, dz, largura, altura) in enumerate(((0, 0.16, 0.30, 0.06), (0, -0.16, 0.30, 0.06), (0.15, 0, 0.06, 0.30),
-            (-0.15, 0, 0.06, 0.30))):
-        bloco(f"Moldura{i}", "Chest", (dx, -0.48, 1.57 + dz), (largura, 0.08, altura), PEDRA_ESCURA)
-    centro = Vector((0, -0.52, 1.57))
-    for i, direcao in enumerate(((0.30, 0.0, 0.18), (-0.32, 0.0, 0.14), (0.20, 0.0, -0.30), (-0.12, 0.0, -0.34))):
-        cone(f"Rachadura{i}", "Chest", centro, centro + Vector(direcao), 0.025, AMBAR, AMBAR_CLARO, 0.3, segmentos=4,
-            brilho=1.0, ancorado=False)
-    # Rosto entre os ombros: testa, maçãs e queixo de bloco; a fresta dos olhos fica acesa.
-    bloco("Testa", "Head", (0, -0.34, 2.18), (0.40, 0.18, 0.12), ARENITO_ESCURO, (12, 0, 0))
-    bloco("Queixo", "Head", (0, -0.40, 1.95), (0.28, 0.16, 0.12), ARENITO_ESCURO, (-8, 0, 0))
+    def musgo(nome, osso, centro, tamanho, rotacao=(0, 0, 0)):
+        caixa(nome, osso, centro, tamanho, MUSGO, rotacao, MUSGO_CLARO, min(tamanho) * 0.4, 0.6)
+
+    def racha(nome, osso, de, ate, largura=0.03):
+        """Rachadura âmbar acesa correndo pela face de um bloco."""
+        cone(nome, osso, de, ate, largura, AMBAR, AMBAR_CLARO, 0.35, segmentos=4, brilho=1.0, ancorado=False,
+            afinar=0.5)
+
+    def lasca(nome, osso, base, ponta, raio, cor=ARENITO_MEDIO):
+        cone(nome, osso, base, ponta, raio, cor, CINZA, segmentos=4, afinar=0.15)
+
+    def cristal(nome, osso, base, ponta, raio):
+        cone(nome, osso, base, ponta, raio, AMBAR, AMBAR_CLARO, segmentos=5, brilho=0.75)
+
+    # --- Peito: duas placas inclinadas com a fenda do núcleo no meio; barriga em lajes de larguras diferentes ----
+    bloco("PeitoEsq", "Chest", (0.25, -0.42, 1.70), (0.42, 0.22, 0.44), ARENITO, (-8, -10, -6))
+    bloco("PeitoDir", "Chest", (-0.24, -0.43, 1.68), (0.40, 0.22, 0.40), ARENITO_MEDIO, (-6, 12, 5))
+    bloco("Clavicula", "Chest", (0.0, -0.36, 1.94), (0.70, 0.20, 0.14), CINZA, (-14, 0, 2))
+    for i, (z, largura, dx, cor) in enumerate(((1.42, 0.66, 0.03, ARENITO_ESCURO), (1.26, 0.58, -0.04, ARENITO_MEDIO))):
+        bloco(f"Barriga{i}", "Spine", (dx, -0.40, z), (largura, 0.18, 0.15), cor, (6, 0, 3 - i * 6))
+    # Núcleo âmbar facetado na fenda, com brilho por trás e rachaduras que saem dele pelas placas.
+    nucleo = Vector((0.0, -0.53, 1.66))
+    cone("NucleoCima", "Chest", nucleo, nucleo + Vector((0, 0, 0.16)), 0.10, AMBAR_CLARO, AMBAR, segmentos=4,
+        brilho=1.0, ancorado=False)
+    cone("NucleoBaixo", "Chest", nucleo, nucleo + Vector((0, 0, -0.16)), 0.10, AMBAR_CLARO, AMBAR, segmentos=4,
+        brilho=1.0, ancorado=False)
+    bloco("Fenda", "Chest", (0.0, -0.47, 1.66), (0.12, 0.10, 0.50), AMBAR, chanfro=0.02, brilho=0.9)
+    racha("RachaPeito0", "Chest", (0.10, -0.545, 1.74), (0.36, -0.53, 1.86))
+    racha("RachaPeito1", "Chest", (0.08, -0.545, 1.58), (0.30, -0.53, 1.50))
+    racha("RachaPeito2", "Chest", (-0.10, -0.545, 1.70), (-0.34, -0.54, 1.62))
+    racha("RachaBarriga", "Spine", (0.05, -0.50, 1.45), (0.22, -0.49, 1.38))
+
+    # --- Rosto: testa pesada, viseira acesa larga, queixo projetado com presas; coroa de lascas ----------------
+    bloco("Testa", "Head", (0.0, -0.36, 2.25), (0.56, 0.24, 0.14), CINZA, (10, 0, 0))
+    bloco("Viseira", "Head", (0.0, -0.46, 2.11), (0.38, 0.06, 0.075), AMBAR, chanfro=0.015, brilho=1.0)
     for lado, s in (("L", 1.0), ("R", -1.0)):
-        bloco(f"Maca.{lado}", "Head", (s * 0.16, -0.36, 2.06), (0.10, 0.14, 0.14), ARENITO_MEDIO, (0, 0, 8 * s))
-        esfera(f"Olho.{lado}", "Head", (s * 0.08, -0.42, 2.10), 0.035, AMBAR, (1.8, 0.6, 0.55), brilho=1.0)
-        # Ombros: bloco de cima mais alto que a cabeça e um bloco de baixo, deslocados.
-        bloco(f"Ombro.{lado}", f"UpperArm.{lado}", (s * 0.68, 0.02, 2.06), (0.58, 0.64, 0.30), ARENITO, (4, -12 * s, 0))
-        bloco(f"Ombro2.{lado}", f"UpperArm.{lado}", (s * 0.76, 0.0, 1.84), (0.46, 0.54, 0.22), ARENITO_ESCURO,
-            (-3, -16 * s, 0))
-        bloco(f"Braco.{lado}", f"UpperArm.{lado}", (s * 0.76, 0.06, 1.60), (0.30, 0.38, 0.30), ARENITO_MEDIO, (0, 0, -10 * s))
-        # Antebraço em dois blocos de tons diferentes e punho com os nós dos dedos.
-        bloco(f"Antebraco.{lado}", f"Forearm.{lado}", (s * 0.82, -0.03, 1.30), (0.54, 0.52, 0.26), ARENITO, (0, 0, 4 * s))
-        bloco(f"Antebraco2.{lado}", f"Forearm.{lado}", (s * 0.84, -0.05, 1.06), (0.50, 0.50, 0.24), ARENITO_MEDIO,
-            (0, 3, -3 * s))
-        bloco(f"Punho.{lado}", f"Hand.{lado}", (s * 0.86, -0.10, 0.76), (0.46, 0.48, 0.36), ARENITO_ESCURO)
+        bloco(f"Maca.{lado}", "Head", (s * 0.19, -0.40, 2.06), (0.12, 0.16, 0.16), ARENITO_ESCURO, (0, 0, 12 * s))
+        cone(f"Presa.{lado}", "Head", (s * 0.10, -0.50, 1.94), (s * 0.13, -0.55, 2.06), 0.035, ARENITO, CINZA,
+            segmentos=5, ancorado=False)
+    bloco("Queixo", "Head", (0.0, -0.46, 1.91), (0.40, 0.24, 0.16), ARENITO_MEDIO, (-12, 0, 0))
+    for i, (x, y, altura) in enumerate(((0.10, -0.18, 0.16), (-0.08, -0.10, 0.20), (0.02, 0.02, 0.13))):
+        lasca(f"Coroa{i}", "Head", (x, y, 2.20), (x * 1.4, y + 0.04, 2.20 + altura), 0.07, CINZA_ESCURO)
+
+    # --- Ombros, braços e punhos -------------------------------------------------------------------------------
+    for lado, s in (("L", 1.0), ("R", -1.0)):
+        # Ombro maciço em três blocos desencontrados, mais alto que a cabeça.
+        bloco(f"Ombro.{lado}", f"UpperArm.{lado}", (s * 0.70, 0.02, 2.10), (0.62, 0.66, 0.34), ARENITO, (6, -16 * s, 4 * s))
+        bloco(f"OmbroFrente.{lado}", f"UpperArm.{lado}", (s * 0.78, -0.30, 1.92), (0.40, 0.18, 0.30), ARENITO_MEDIO,
+            (-10, 0, -8 * s))
+        bloco(f"OmbroTras.{lado}", f"UpperArm.{lado}", (s * 0.76, 0.32, 1.96), (0.44, 0.20, 0.34), ARENITO_ESCURO,
+            (12, 0, 6 * s))
+        lasca(f"LascaOmbro.{lado}", f"UpperArm.{lado}", (s * 0.94, -0.10, 2.20), (s * 1.08, -0.12, 2.34), 0.07)
+        # Braço: bloco do bíceps e cotoveleira.
+        bloco(f"Braco.{lado}", f"UpperArm.{lado}", (s * 0.78, 0.04, 1.62), (0.32, 0.36, 0.30), CINZA, (0, 0, -10 * s))
+        bloco(f"Cotovelo.{lado}", f"Forearm.{lado}", (s * 0.82, 0.16, 1.44), (0.26, 0.20, 0.20), ARENITO_ESCURO,
+            (20, 0, 6 * s))
+        # Antebraço que engrossa até o punho (dois blocos, o de baixo maior).
+        bloco(f"Antebraco.{lado}", f"Forearm.{lado}", (s * 0.82, -0.03, 1.30), (0.42, 0.44, 0.24), ARENITO_MEDIO,
+            (4, 0, 6 * s))
+        bloco(f"Antebraco2.{lado}", f"Forearm.{lado}", (s * 0.85, -0.05, 1.08), (0.56, 0.56, 0.24), ARENITO,
+            (-3, 4, -4 * s))
+        # Punho maciço: bloco grande, quatro nós de pedra e o polegar.
+        bloco(f"Punho.{lado}", f"Hand.{lado}", (s * 0.86, -0.10, 0.76), (0.52, 0.54, 0.40), ARENITO_ESCURO, (0, 0, 3 * s))
+        for i, dx in enumerate((-0.18, -0.06, 0.06, 0.18)):
+            bloco(f"No{i}.{lado}", f"Hand.{lado}", (s * 0.86 + dx, -0.38, 0.78 - abs(dx) * 0.2), (0.12, 0.12, 0.15),
+                CINZA if i % 2 else ARENITO_MEDIO, (0, 0, 8 * (i - 1.5)))
+        bloco(f"Polegar.{lado}", f"Hand.{lado}", (s * 0.60, -0.26, 0.86), (0.12, 0.16, 0.18), ARENITO_MEDIO, (0, 0, -20 * s))
+
+    # Ombro esquerdo: aglomerado de cristais âmbar. Ombro direito: manto de musgo com uma lasca.
+    for i, (base, ponta, raio) in enumerate((((0.66, 0.06, 2.24), (0.70, 0.12, 2.62), 0.09),
+            ((0.80, -0.04, 2.24), (0.96, -0.06, 2.50), 0.07), ((0.56, 0.20, 2.24), (0.46, 0.30, 2.48), 0.06),
+            ((0.84, 0.18, 2.22), (0.98, 0.30, 2.40), 0.05))):
+        cristal(f"CristalOmbro{i}", "UpperArm.L", base, ponta, raio)
+    musgo("MusgoOmbro", "UpperArm.R", (-0.70, 0.04, 2.27), (0.50, 0.52, 0.06), (6, 16, -4))
+    musgo("MusgoOmbro2", "UpperArm.R", (-0.86, 0.22, 2.24), (0.20, 0.22, 0.06), (14, 0, 10))
+    musgo("MusgoTesta", "Head", (0.12, -0.32, 2.28), (0.24, 0.16, 0.05), (18, 0, 6))
+
+    # --- Cinto de pedras, saiote e carapaça nas costas ---------------------------------------------------------
+    for i in range(7):
+        a = i / 7 * math.tau + 0.2
+        x, y = math.sin(a) * 0.46, -math.cos(a) * 0.42
+        bloco(f"Cinto{i}", "Hips", (x, y, 1.12), (0.24, 0.18, 0.18 + 0.03 * (i % 3)), CINZA_ESCURO if i % 2 else CINZA,
+            (0, 0, -math.degrees(a)))
+    bloco("SaioteTras", "Hips", (0, 0.38, 0.94), (0.66, 0.14, 0.26), ARENITO_MEDIO, (-10, 0, 3))
+    bloco("Carapaca", "Chest", (0.02, 0.46, 1.74), (0.96, 0.28, 0.56), ARENITO, (8, 0, -3))
+    bloco("CarapacaBaixa", "Spine", (-0.03, 0.42, 1.36), (0.78, 0.22, 0.30), ARENITO_ESCURO, (-6, 0, 4))
+    racha("RachaCostas0", "Chest", (-0.30, 0.61, 1.86), (0.10, 0.62, 1.62))
+    racha("RachaCostas1", "Chest", (0.10, 0.62, 1.62), (0.36, 0.61, 1.52))
+    for i, (base, ponta, raio) in enumerate((((0.24, 0.56, 1.98), (0.34, 0.80, 2.30), 0.09),
+            ((0.06, 0.58, 2.00), (0.02, 0.72, 2.24), 0.06), ((-0.24, 0.56, 1.94), (-0.36, 0.74, 2.16), 0.07))):
+        cristal(f"CristalCostas{i}", "Chest", base, ponta, raio)
+    musgo("MusgoCostas", "Chest", (-0.20, 0.50, 2.03), (0.36, 0.24, 0.06), (8, 0, -4))
+
+    # --- Pernas: coxas, joelhos, canelas e pés largos com dedos -------------------------------------------------
+    for lado, s in (("L", 1.0), ("R", -1.0)):
+        bloco(f"Coxa.{lado}", f"Thigh.{lado}", (s * 0.32, -0.24, 0.80), (0.38, 0.14, 0.30), ARENITO_MEDIO, (8, 0, 4 * s))
+        bloco(f"CoxaTras.{lado}", f"Thigh.{lado}", (s * 0.34, 0.24, 0.78), (0.34, 0.12, 0.30), ARENITO_ESCURO, (-6, 0, 0))
+        bloco(f"Joelho.{lado}", f"Shin.{lado}", (s * 0.35, -0.28, 0.55), (0.30, 0.16, 0.22), CINZA, (-12, 0, -6 * s))
+        bloco(f"Canela.{lado}", f"Shin.{lado}", (s * 0.34, -0.21, 0.32), (0.34, 0.12, 0.26), ARENITO, (-4, 0, 3 * s))
+        bloco(f"Panturrilha.{lado}", f"Shin.{lado}", (s * 0.35, 0.22, 0.36), (0.28, 0.12, 0.26), ARENITO_MEDIO, (8, 0, 0))
+        bloco(f"Pe.{lado}", f"Toe.{lado}", (s * 0.35, -0.14, 0.09), (0.48, 0.54, 0.18), ARENITO_ESCURO, (0, 0, 3 * s))
         for i, dx in enumerate((-0.14, 0.0, 0.14)):
-            bloco(f"No{i}.{lado}", f"Hand.{lado}", (s * 0.86 + dx, -0.36, 0.74), (0.12, 0.10, 0.14), ARENITO_MEDIO)
-        # Pernas blindadas.
-        bloco(f"Coxa.{lado}", f"Thigh.{lado}", (s * 0.32, -0.26, 0.82), (0.36, 0.12, 0.28), ARENITO_MEDIO, (8, 0, 0))
-        bloco(f"Joelho.{lado}", f"Shin.{lado}", (s * 0.34, -0.26, 0.54), (0.32, 0.14, 0.26), ARENITO)
-        bloco(f"Canela.{lado}", f"Shin.{lado}", (s * 0.34, -0.20, 0.32), (0.30, 0.12, 0.22), ARENITO_ESCURO, (-6, 0, 0))
-        bloco(f"Pe.{lado}", f"Toe.{lado}", (s * 0.34, -0.14, 0.08), (0.42, 0.48, 0.16), ARENITO_ESCURO)
-        for i, dx in enumerate((-0.11, 0.11)):
-            bloco(f"Dedo{i}.{lado}", f"Toe.{lado}", (s * 0.34 + dx, -0.42, 0.07), (0.14, 0.14, 0.12), ARENITO_MEDIO)
-    # Cristais âmbar crescendo nas costas e no ombro esquerdo.
-    for i, (osso, base, ponta, raio) in enumerate((
-            ("Chest", (0.22, 0.52, 1.98), (0.30, 0.70, 2.32), 0.08), ("Chest", (0.10, 0.54, 2.00), (0.08, 0.62, 2.26), 0.06),
-            ("Chest", (-0.20, 0.52, 1.96), (-0.30, 0.66, 2.20), 0.06), ("UpperArm.L", (0.62, 0.10, 2.18), (0.66, 0.18, 2.42), 0.06),
-            ("UpperArm.L", (0.74, 0.0, 2.18), (0.84, 0.04, 2.36), 0.045))):
-        cone(f"Cristal{i}", osso, base, ponta, raio, AMBAR, AMBAR_CLARO, segmentos=5, brilho=0.7)
+            bloco(f"Dedo{i}.{lado}", f"Toe.{lado}", (s * 0.35 + dx, -0.44, 0.07), (0.13, 0.14, 0.12),
+                CINZA if i == 1 else ARENITO_MEDIO, (0, 0, 10 * (i - 1)))
+        lasca(f"LascaJoelho.{lado}", f"Shin.{lado}", (s * 0.36, -0.34, 0.60), (s * 0.40, -0.44, 0.68), 0.05, CINZA)
+
 
 # --- Clipes próprios de habilidade (ids em design/conteudo/criaturas-modelos.md) -----------------------------------
 def _agachar_b(a, k):
