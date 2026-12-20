@@ -199,3 +199,64 @@ Valem as "Regras comuns" lá de cima. Além delas:
   (o maior custo de draw calls medido). Peças novas, sem engordar `cenario_teralume.gd`.
 - **Arquivos:** `scripts/mundo/cenario/**`, `scripts/mundo/travessia_teralume.gd` (só a fusão de malhas),
   `dados/enfeites/**`, `dados/regioes/**` (só visual), `shaders/` do mundo, novos em `scripts/mundo/ambiente/`.
+
+## Terceira leva: pedidos do William sobre a mostra (2026-12-19)
+
+Valem as "Regras comuns" e as quatro regras da segunda leva (barra de qualidade com antes/depois, estilo low-poly
+toon por código, não piorar desempenho, telégrafo legível). Prefixo das capturas: `v1-h<N>-`. Além delas:
+- Há mudanças **sem commit de outra sessão** em `scripts/ui/resultado.gd`, `cenas/ui/resultado.tscn`,
+  `scripts/mundo/escolha_no.gd`, `scripts/mundo/mundo_teralume.gd`, `scripts/ui/icones/biblioteca_menus.gd`,
+  `scripts/ui/icones/formas_icone.gd`, `scripts/ui/icone_tempo.gd`, `ferramentas/capturar_portal.*`. Não desfazer nem
+  reformatar; se a sua frente precisa de um deles, só acrescente linhas.
+- Equilíbrio (números de dano, vida, custo) fica como está.
+
+### H1. Rivais dentro das regiões
+- Cada rival (menos o primeiro da escada, que já está no Salão desde o início) tem um **acampamento** numa região do
+  mundo: a figura 3D dele (`FiguraDuelista`), um ou dois objetos com a cara dele, e um ponto de conversa. Pode haver
+  mais de um rival na mesma região. O rival tem de estar numa região que o jogador alcança antes da vez dele na escada.
+- O jogador chega perto, conversa (A; fala curta do rival, 2 a 4 falas, com o retrato dele), e a partir daí o rival
+  fica **conhecido**. Na escada e nas bases do Salão ele só fica desafiável com as duas condições: **conhecido** e
+  **o anterior vencido**. Antes de conhecido aparece como silhueta com a pista "Procure em <região>".
+- Estado salvo (`EstadoJogo` + `Salvamento` com migração: quem carrega um jogo antigo com rival já vencido o tem como
+  conhecido). Regra pura testável separada da cena. Dados do acampamento (região, posição, falas) em `dados/`.
+- Arquivos: `scripts/salao/escada_npcs.gd`, `escada_rede.gd`, `painel_rival.gd`, `base_rival.gd`, `bases_rivais.gd`,
+  `scripts/nucleo/estado_jogo.gd`, `salvamento.gd`, `scripts/recursos/npc_dados.gd`, `dados/npcs/*.tres` (só campos
+  novos), peças novas em `scripts/mundo/rivais/` e `cenas/mundo/rivais/`, ligação mínima em `regiao.gd` /
+  `mundo_teralume.gd`, mapa (`mapa_teralume.gd`) se couber um marcador, testes.
+
+### H2a / H2b. Detalhar as 12 criaturas restantes
+- Mesmo tratamento que Dunamonte, Miralume e Craguil receberam: silhueta mais rica, mais peças (olhos, boca, garras,
+  placas, barbatanas, chifres, cauda), variação de cor por região do corpo, sem perder a leitura de longe nem os
+  encaixes de animação. As que estão mais pobres hoje pedem mudança grande, não retoque.
+- H2a: abissarca, aerisca, braseonte, cindravil, cinzalar, fumarel. H2b: nacarim, pirocanto, prismolito, sirocal,
+  talhuno, velamar.
+- Arquivos: só o `.py` das suas espécies em `ferramentas/criaturas/`, os GLB/cenas/retratos gerados delas. **Não**
+  editar `gerar_criatura.py`, `animacoes_vida.py`, `criar_cena_glb.py` nem `retrato_monstro.gd` (pedir integração).
+- Captura antes/depois por espécie (folha lado a lado) e conferir as animações.
+
+### H3. Poderes de Maré e efeitos escondidos atrás do alvo
+- Maré: dar corpo de água de verdade (volume, espuma, respingo, onda no chão, cor e brilho próprios), no disparo, no
+  trajeto e no impacto. Golpes cujo efeito nasce atrás do alvo: o efeito tem de ser visto pela câmera da luta
+  (deslocar para o lado da câmera, subir, crescer, ou desenhar por cima com cuidado).
+- Arquivos: `scripts/efeitos/*`, `shaders/efeito_*`, `ferramentas/gerar_visuais.py`, `dados/visuais/*.tres`.
+
+### H4. Grota: paredes e interior
+- Trocar as caixas lisas por rocha de verdade: faces irregulares, saliências, estratos, estalactites/estalagmites,
+  cristais ou fungos com brilho, chão com variação, luz e ar próprios. Colisão continua simples e igual.
+- Arquivos: peças da Grota em `scripts/mundo/` (`travessia_teralume.gd` só ligação), `scripts/mundo/ambiente/*`
+  novos, shaders `mundo_*` novos, `dados/enfeites/`.
+
+### H5. Dica do Acervo e retrato do Craguil
+- Acervo (Preparação): o texto da dica (`aviso_montagem`) vaza para fora da caixa em algumas situações. Levantar
+  todas as dicas possíveis, achar as que vazam, corrigir de vez (caixa que cresce dentro do espaço reservado, ou
+  texto mais curto, ou quebra de linha), sem layout pulando. Teste que percorre todas as dicas.
+- Craguil: a cabeça sai cortada no retrato de rosto. Corrigir o enquadramento (por espécie, em dados, se preciso) e
+  regenerar; conferir que nenhuma outra espécie piorou, inclusive nas cartas.
+
+### H6. Transformação na entrada da luta
+- Ao entrar na luta aparece primeiro a **pessoa** (o Explorador do lado do jogador; a figura do rival do outro lado).
+  Uma faixa de luz varre o corpo, ele vira grade/pixels digitais e a **criatura** é revelada pela mesma varredura
+  (ideia: evolução digital de desenho animado, sem copiar nenhuma obra). Som próprio (sintetizado por
+  `gerar_sons.py`, só acrescentando). Curto (cerca de 1,5 a 2 s), não atrasa o controle além disso, pode ser pulado
+  com A, e nas trocas de criatura entre rounds vale uma versão rápida se couber. Treino pode usar a versão rápida.
+- Arquivos: peças novas em `scripts/efeitos/transformacao/` e `shaders/`, ligação mínima em `batalha.gd`.

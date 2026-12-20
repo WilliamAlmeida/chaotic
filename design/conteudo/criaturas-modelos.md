@@ -58,6 +58,7 @@ chapado (`capturar_vistas_criaturas.tscn -- --silhueta`): cada espécie tem de s
   **Pirocanto** e **Prismolito**), uma ave (**Aerisca**) e uma serpente alada (**Cinzalar**) estão nesse caminho. Todos saem de `prototipo/ferramentas/criaturas/gerar_criatura.py`,
   que é compartilhado (malha, esqueleto de até 24 ossos e um conjunto de 12 animações por tipo de corpo); cada espécie
   tem um arquivo próprio nessa pasta com o tipo de corpo, a forma, a pintura, as peças e o estilo de movimento.
+- **Retrato de rosto (cartões do Acervo, Bestiário).** É a imagem pronta `prototipo/ui/criaturas/<id>_rosto.webp`, gerada por `ferramentas/gerar_miniaturas` a partir do `RetratoMonstro`. O enquadramento de cada espécie fica em dados, nos campos `rosto_distancia`, `rosto_altura` e `rosto_lateral` de `MonstroDados` (`dados/monstros/<id>.tres`); a cabeça inteira, com chifres ou coroa, tem de aparecer centralizada. Depois de refazer um modelo, rodar `ferramentas/ajustar_retratos_rosto` (calcula um ponto de partida pelo osso `Head`), conferir a folha de `ferramentas/folha_retratos_rosto` e regenerar com `gerar_miniaturas -- --so=criaturas`. Folha de 2026-12-19: `production/qa/evidence/v1-h5-retratos-rosto2-depois.webp`.
 
 ### Problemas que aparecem nas imagens
 
@@ -110,7 +111,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 35 / 86 / 58 / 82 / 318 |
 | Habilidades inatas | **Âncora Viva** (salto, 19) · **Maré Baixa** (área, 15) |
 | Passiva | **Lastro Abissal**: empurrões sofridos têm a distância reduzida pela metade. |
-| Modelo hoje | **GLB com esqueleto (feito).** Tartaruga-guardiã baixa e larga, pele azul-acinzentada com ventre claro em sulcos. O casco é a silhueta: cúpula azul-escura com borda turquesa fina, sete placas mais claras e cracas no alto. Ombreiras de casco nas patas da frente, elmo de casco na cabeça, olhos turquesa, patas curtas e grossas com unhas e cauda curta. Cerca de 4.200 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/abissarca.py`. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a).** Tartaruga-aligátor guardiã: o casco é feito de escudos hexagonais em relevo com as juntas acesas em turquesa, três quilhas de espinhos ao longo do alto, saia de escudos marginais em volta e a borda de trás serrilhada; corais e algas presos no casco. Cabeça grande com bico em gancho, sobrancelhas de casco, olhos acesos e barbilhões; escamas em placa nas patas da frente, unhas grossas e espinhos na cauda. Pele azul-acinzentada com pintas escuras em rede e ventre (plastrão) claro com sulcos. Arquivo da espécie: `prototipo/ferramentas/criaturas/abissarca.py`. |
 | Animações | As 12 do esqueleto de quadrúpede, com estilo de tanque: tronco firme, cauda baixa e, no Cântico, só ergue a frente (o casco não deixa sentar). Folhas de poses em `production/qa/evidence/abissarca-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** o casco ser um osso próprio, para a criatura se recolher dentro dele. (A borda
@@ -130,10 +131,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 86 / 44 / 62 / 64 / 250 |
 | Habilidades inatas | **Rasante** (investida, 9) · **Chuva de Seixos** (área, 11) |
 | Passiva | **Vantagem de Altura**: voa; no alto, os projéteis causam +20% de dano. |
-| Modelo hoje | **GLB com esqueleto (feito).** Ave de rapina: corpo inclinado, peito creme com pintas, asas abertas (os ossos dos braços) com sete penas deitadas cada, rêmiges abertas como dedos na ponta e pontas azul-tempestade e escuras, cauda em leque de cinco penas, bico curvo amarelo, olhos de águia sob sobrancelhas escuras, crista de penas atrás da cabeça, pernas de ave com tarsos amarelos e garras. Cerca de 5.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/aerisca.py`. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a).** Ave de rapina planando (voa sempre: a pose de repouso já é a de planar): asas abertas nos ossos dos braços, cada uma uma folha contínua em três faixas (rêmiges douradas, faixa escura e coberteiras creme) com cinco rêmiges primárias abertas como dedos e pontas azul-tempestade acesas. Rosto de falcão (bochecha clara, "bigode" escuro sob o olho, sobrancelha, bico amarelo com gancho de pedra), crista de penas com pontas de tempestade, peito creme com pintas em gota, dorso escamado de penas, calças de penas nas coxas, tarsos com escamas e garras de pedra e cauda em leque com faixa escura e ponta clara. Arquivo: `prototipo/ferramentas/criaturas/aerisca.py`. |
 | Animações | Esqueleto de ave, refeito em 2026-11-23. Ela voa sempre, então a pose base já é a de planar (corpo inclinado, asas abertas, pernas recolhidas sob a cauda). As asas são uma superfície contínua em duas camadas, que dobra com os ossos. Clipes: paira com o corpo em pé e as pernas soltas, voo lento e rápido, garras para a frente com o corpo empinado, fecha as asas para a frente (conjurar), rasante com as asas varridas, subida, tonel na esquiva, asas abertas no Cântico e tombo na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
-- **Ainda falta no modelo:** penas que se mexam com o vento e mais detalhe na cabeça.
+- **Ainda falta no modelo:** penas que se mexam com o vento (ossos próprios).
 - **Animações das habilidades:** *Rasante*: fecha as asas, mergulha em linha e sobe. *Chuva de Seixos*: plana parada
   e bate as asas para soltar pedras. Planar e bater asas precisam ser clipes próprios, e não só a rotação de hoje.
 
@@ -148,7 +149,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 38 / 88 / 42 / 78 / 320 |
 | Habilidades inatas | **Punho de Magma** (investida, 18) · **Erupção Contida** (área, 18) |
 | Passiva | **Crosta Térmica**: depois de 4 s sem levar golpe, o primeiro dano é reduzido em 35%. |
-| Modelo hoje | **GLB com esqueleto (feito).** Gorila de pedra apoiado nos punhos: tronco inclinado, cabeça baixa e para a frente, braços longos com punhos enormes no chão. Rocha avermelhada com fissuras de magma acesas, blocos de basalto preto no peito, nas costas, nos ombros e nos antebraços com o magma brilhando só nas arestas, frente dos punhos em brasa, três chaminés vulcânicas nas costas com a boca acesa, olhos e boca de fornalha. Cerca de 4.300 vértices. Arquivo: `prototipo/ferramentas/criaturas/braseonte.py`. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a).** Colosso de minério queimado, gorila de pedra apoiado nos punhos (curvado, para não se confundir com o Talhuno ereto). Rosto que se lê de frente: cabeça maior, sobrancelha de rocha, olhos de magma fundos, boca de fornalha com presas e dois chifres curtos de obsidiana. Lajes facetadas de basalto com o magma aceso nas juntas, ombreiras de pedregulho com espinhos de obsidiana, manoplas nos antebraços, chaminés nas costas com borda acesa e lava escorrendo, veios de magma em rede e cinza clara assentada no alto do corpo. Arquivo: `prototipo/ferramentas/criaturas/braseonte.py`. |
 | Animações | Esqueleto de gorila (2026-11-23): a pose base é de quatro apoios, com o tronco inclinado e os punhos no chão. Clipes: anda cruzado sobre os punhos, galopa, levanta o tronco e desce o punho direito (atacar), fica de pé e desce os dois punhos no chão (conjurar, para os golpes de área), carga baixa, salto com os punhos no alto, pulo de lado, bate no peito e ruge no Cântico e desaba de bruços na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
 - **Ainda falta no modelo:** a crosta "fechar" quando a passiva está pronta (o brilho diminui), para a passiva ter
@@ -167,7 +168,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 92 / 48 / 40 / 72 / 265 |
 | Habilidades inatas | **Rajada de Fagulhas** (projétil, 7) · **Risco Incandescente** (investida, 9) |
 | Passiva | **Rastro Quente**: depois de esquivar, a próxima carta de projétil recarrega 20% mais rápido. |
-| Modelo hoje | **GLB com esqueleto (feito).** Lagarto baixo e comprido, pele vermelho-laranja, placas de carvão no dorso com fissuras de brasa, barriga clara, patas abertas para os lados com antebraços e canelas escuros, barbatanas em chama na cabeça e nos ombros, oito espinhos na coluna, olhos de lagarto nas laterais e cauda longa com anéis de carvão e três faíscas na ponta. Cerca de 3.900 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/cindravil.py`. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a).** Lagarto vulcânico baixo e comprido, de patas abertas para os lados (para não se confundir com o Fumarel). Vela de chama contínua ao longo do dorso (carvão embaixo, brasa nas pontas) que ondula junto com o tronco, leque de barbatanas atrás da cabeça, mandíbula com dentes, narinas e sobrancelha de carvão, placas de carvão nos antebraços e nas canelas, raios em zigue-zague acesos nos flancos (a Tempestade) e cauda longa e fina com uma chama em três pontas no fim. Arquivo da espécie: `prototipo/ferramentas/criaturas/cindravil.py`. |
 | Animações | As mesmas 12 do Fumarel, com estilo de lagarto: o tronco ondula para os lados ao andar e correr, a cauda fica mais baixa e, no Cântico, ele ergue o peito em vez de sentar. Folhas de poses em `production/qa/evidence/cindravil-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** um rastro de faíscas na cauda ao correr (partículas). (As fissuras, as faíscas e os
@@ -187,11 +188,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 76 / 60 / 50 / 70 / 225 |
 | Habilidades inatas | **Mergulho em Brasa** (salto, 7) · **Pena Cadente** (projétil, 4) |
 | Passiva | **Mergulho Ígneo**: voa; ao descer do alto, a próxima investida ou salto causa +6 de dano. |
-| Modelo hoje | **GLB com esqueleto (feito).** Serpe sem pernas, corpo longo em S flutuando: escamas vermelhas com anéis escuros, ventre laranja aceso, asas de membrana nos ossos dos braços (quatro lâminas por asa, como dedos de morcego, com garra na dobra), chifres para trás, olhos em brasa, crista de brasa da nuca à cauda e chama em leque na ponta da cauda. Cerca de 3.700 vértices. Arquivo: `prototipo/ferramentas/criaturas/cinzalar.py`. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a).** Serpe alada sem pernas que voa sempre, em S na vertical como um dragão oriental. A membrana das asas virou três painéis (do corpo ao último dedo e entre os dedos), sem a face torta que aparecia preta. Dorso de cinza escura com rachaduras de brasa e ventre em placas acesas; cabeça de dragão com sobrancelha, quatro chifres, dentes e dois bigodes de chama; crista de labaredas (por fora brasa, por dentro clara) da nuca à cauda; chama da cauda maior, com miolo claro. Arquivo: `prototipo/ferramentas/criaturas/cinzalar.py`. |
 | Animações | Esqueleto de serpente alada, refeito em 2026-11-23. A pose base é um S na vertical, como um dragão oriental: cabeça no alto e à frente, o corpo desce para trás e a cauda longa (9 ossos) sobe na ponta. Uma onda corre do corpo para a cauda e a cabeça fica firme olhando o alvo. Clipes: paira, avança inclinada, voo rápido com o corpo deitado, bote com o pescoço, empina e sopra (conjurar), mergulho em lança, esquiva de lado com a cauda chicoteando, Cântico de asas abertas e tombo na derrota. Folhas em `production/qa/evidence/esqueletos-ave-serpente-gorila-2026-11-23/`. |
 
-- **Ainda falta no modelo:** a membrana agora é uma superfície contínua que dobra com a asa; falta deixá-la translúcida e
-  suavizar as dobras quando a asa fecha muito.
+- **Ainda falta no modelo:** deixar a membrana translúcida e suavizar as dobras quando a asa fecha muito.
 - **Animações das habilidades:** *Mergulho em Brasa*: sobe, enrola o corpo e cai em espiral. *Pena Cadente*: sacode
   as asas e solta penas incandescentes. Pede um loop de voo ondulado.
 
@@ -245,13 +245,11 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 76 / 70 / 44 / 78 / 235 |
 | Habilidades inatas | **Garra Cinzenta** (investida, 12) · **Bote na Fumaça** (salto, 13) |
 | Passiva | **Instinto de Caça**: depois de esquivar, o próximo golpe básico ou investida causa +8 de dano. |
-| Modelo hoje | **GLB com esqueleto (feito).** Felino quadrúpede cinza com dorso de carvão, chifres, lâminas de brasa nos ombros, três cristas no dorso, garras e olhos em brasa e cauda enrolada com chama. 24 ossos, cerca de 3.500 vértices, pintura por cores de vértice. |
+| Modelo hoje | **GLB com esqueleto, refeito em 2026-12-19 (H2a, com segunda passada no corpo).** Gato grande de peito largo e cintura fina, ombros e ancas marcados e patas grossas com dedos. Gola de nuvens de fumaça no pescoço e tufos nas bochechas, orelhas pontudas com o miolo em brasa, chifres curtos de obsidiana varridos para trás, espinhos baixos de obsidiana no dorso, tufos de fumaça nos pulsos e na cauda e chama na ponta da cauda. Corpo cinza com listras de carvão (algumas com uma fresta de brasa acesa), barriga clara, máscara clara no focinho, marcas de lágrima escuras sob os olhos e "meias" de carvão; garras e presas em brasa. Arquivo: `prototipo/ferramentas/criaturas/fumarel.py`. |
 | Animações | As 12 do jogo: parado, andar (trote), correr (galope), atacar (garra direita), conjurar (rugido), investida (arrancada baixa), salto (bote), esquiva, cantar (senta e uiva), dano, atordoado e derrota (tomba de lado). Folhas de poses em `production/qa/evidence/fumarel-glb-2026-11-23/`. |
 | Equipamento | Preso nos ombros (direito e esquerdo) e no peito, em vez das mãos. |
 
-- **Ainda falta no modelo:** pelagem de fumaça (partículas no dorso), o brilho dos olhos e das garras ficar mais forte
-  à noite, o período favorito dela, e mais definição no rosto e nas juntas das patas. (Olhos, garras, cristas e a
-  chama da cauda já brilham.)
+- **Ainda falta no modelo:** a fumaça em partículas (hoje a gola e os tufos são malha) e o brilho dos olhos e das garras ficar mais forte à noite, o período favorito dela. (Olhos, garras, cristas e a chama da cauda já brilham.)
 - **Ainda falta nas animações:** clipes próprios por habilidade. Hoje a *Garra Cinzenta* usa o clipe genérico de
   investida e o *Bote na Fumaça* usa o de salto; o ideal é a Garra terminar num arranhão e o Bote sumir numa nuvem,
   aparecer no alto e cair. Faltam também os clipes do mundo (farejar, alerta, dormir). Ela é a criatura da Região cinza, a primeira a ser escaneada: vale ser a primeira a ganhar o
@@ -288,11 +286,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 50 / 36 / 96 / 72 / 272 |
 | Habilidades inatas | **Pérola Guia** (projétil, 6) · **Concha Ecoante** (área, 9) |
 | Passiva | **Memória das Ondas**: sempre que recupera Vida, reduz um pouco a recarga da carta parada há mais tempo. |
-| Modelo hoje | **GLB com esqueleto (feito).** Oráculo-água-viva: capuz de nácar grande sobre a cabeça com borda ciano acesa, tronco fino de nácar (o tom gira entre branco, rosa e azul), arco de pérolas no peito, ombreiras de nácar, barbatanas longas nos antebraços e seis véus que caem do quadril em volta do corpo, clareando até o ciano. Cerca de 3.500 vértices. Arquivo: `prototipo/ferramentas/criaturas/nacarim.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 2, refeito em 2026-12-19 (H2b).** Oráculo-água-viva: sino de nácar sobre a cabeça com a borda recortada e pintas acesas, rosto claro de olhos grandes, concha em leque no peito com a pérola guia no meio, ombreiras de concha, barbatanas de membrana nos antebraços e nas têmporas, saia de pétalas de nácar na cintura e, por baixo, oito véus finos que acompanham os ossos do manto (ondulam com ele) e terminam numa pérola acesa. Arquivo: `prototipo/ferramentas/criaturas/nacarim.py`. |
 | Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/nacarim-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** os véus serem ossos próprios, para ondularem como tentáculos; pérolas em órbita (as da
-  *Pérola Guia*) feitas como efeito do jogo, e não como peças soltas no modelo.
+- **Ainda falta no modelo:** pérolas em órbita (as da *Pérola Guia*) feitas como efeito do jogo, e não como peças soltas no modelo. (Os véus já seguem os ossos do manto.)
 - **Animações das habilidades:** *Pérola Guia*: uma pérola sai da órbita e vai ao alvo. *Concha Ecoante*: fecha os
   véus como concha e solta uma onda.
 
@@ -307,11 +304,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 52 / 38 / 94 / 76 / 275 |
 | Habilidades inatas | **Estrofe Ardente** (projétil, 11) · **Coro de Brasas** (área, 12) |
 | Passiva | **Refrão Ígneo**: depois de um Cântico, o próximo ataque com bônus de Brasa recebe +20% de dano elemental. |
-| Modelo hoje | **GLB com esqueleto (feito).** Mago-maestro de fogo: túnica vermelha, braços longos listrados, manto que abre para baixo em sino (bem diferente dos outros místicos, que afinam) em segmentos com as emendas e a barra acesas, núcleo circular aceso no peito com aro de carvão, gola alta de lâminas, cinco tubos de órgão nas costas com a boca acesa, chamas nos ombros e nos punhos e um capuz de três línguas de fogo. Cerca de 3.400 vértices. Arquivo: `prototipo/ferramentas/criaturas/pirocanto.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 2, refeito em 2026-12-19 (H2b).** Mago-maestro de fogo, a criatura dos Cânticos: rosto de carvão com olhos de brasa e a boca acesa aberta em canto, coroa de chamas em camadas, gola alta de lâminas com as pontas douradas (aparece de frente), núcleo de sol no peito (aros dourado e de carvão, raios acesos), ombreiras em camadas com chama, mangas em sino com punho dourado, batuta acesa na mão direita, manto em sino com emendas acesas, faixa dourada e barra de chamas, tubos de órgão nas costas com anéis dourados e duas brasas flutuando presas aos ombros por um fio de fogo. Arquivo: `prototipo/ferramentas/criaturas/pirocanto.py`. |
 | Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/pirocanto-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** as chamas pulsarem no ritmo do Cântico (efeito do jogo) e a gola ficar mais visível de
-  frente.
+- **Ainda falta no modelo:** as chamas pulsarem no ritmo do Cântico (efeito do jogo). (A gola de lâminas já aparece de frente.)
 - **Animações das habilidades:** *Estrofe Ardente*: gesto de regente e nota de fogo. *Coro de Brasas*: braços
   abertos e coro de chamas em volta. O loop de Cântico dele deve ser o melhor do elenco.
 
@@ -326,11 +322,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 44 / 50 / 92 / 72 / 270 |
 | Habilidades inatas | **Feixe Refratado** (projétil, 9) · **Prisma Fincado** (área, 13) |
 | Passiva | **Refração Tática**: o primeiro ataque elemental depois de cada Cântico tem a condição facilitada. |
-| Modelo hoje | **GLB com esqueleto (feito).** Construto de pedra lilás coberto de placas chanfradas em ângulo, núcleo de cristal ciano aceso numa janela do peito, cabeça em octaedro com o olho em fresta aceso, três prismas crescendo de cada ombro, ombreiras e braçadeiras facetadas, cristal violeta nas mãos e o corpo de baixo terminando numa ponta de cristal acesa. Cerca de 3.200 vértices. Arquivo: `prototipo/ferramentas/criaturas/prismolito.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 2, refeito em 2026-12-19 (H2b).** O único "geométrico" do elenco: tronco em gema de seis faces (bipirâmide) com o núcleo em octaedro aceso na frente, cabeça em octaedro com coroa de cristais, viseira e olho em fresta, ombreiras em prismas sextavados com cristais crescendo, antebraços em manoplas facetadas com garras de cristal, uma auréola de seis fragmentos nas costas presos por raios acesos (a silhueta de frente) e o corpo de baixo descendo em anéis sextavados girados, cada vez menores, até uma ponta de cristal acesa. A pedra escura entre as peças tem veios de cristal acesos. Arquivo: `prototipo/ferramentas/criaturas/prismolito.py`. |
 | Animações | As 12 do esqueleto de místico (as mesmas do Miralume). Folhas em `production/qa/evidence/prismolito-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** cristais translúcidos e o núcleo mudar de cor conforme o elemento. (A cintura e o corpo de
-  baixo agora são cobertos por anéis de placas facetadas.)
+- **Ainda falta no modelo:** cristais translúcidos e o núcleo mudar de cor conforme o elemento.
 - **Animações das habilidades:** *Feixe Refratado*: as faces se alinham e disparam. *Prisma Fincado*: um cristal desce
   e se crava no chão. Pede uma animação de "remontar as faces".
 
@@ -345,7 +340,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 94 / 42 / 58 / 66 / 242 |
 | Habilidades inatas | **Dardo de Siroco** (projétil, 7) · **Passo de Vendaval** (investida, 10) |
 | Passiva | **Passo sem Rastro**: depois de 2 s em velocidade máxima, o próximo ataque sofre menos interrupção. |
-| Modelo hoje | **GLB com esqueleto, no estilo velociraptor (2026-11-23).** Corpo horizontal dourado com listras escuras no dorso e ventre claro, cabeça comprida com dentes à mostra e olhos de predador, crista de penas varrida para trás, braços curtos com penas e garras, pernas de corredor com a garra em foice erguida, tiras de armadura clara no dorso e nas coxas e cauda rígida com leque de penas na ponta. Arquivo: `prototipo/ferramentas/criaturas/sirocal.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 2 no estilo velociraptor, refeito em 2026-12-19 (H2b).** Corpo horizontal de raptor, cabeça comprida à frente, cauda rígida como contrapeso e pernas de corredor com a garra em foice. Crista de penas em camadas com as pontas cor de vento, babados de penas nas bochechas e gola de penas na nuca (dão largura de frente), narinas, maxilar com dentes dos dois lados, ombreiras e tiras de arenito chanfradas e inclinadas para trás, marcas de vento acesas nos flancos, asinhas de penas em duas camadas, peitoral, caneleira e esporão no joelho, anéis escuros na cauda e leque de penas duplo na ponta. Arquivo: `prototipo/ferramentas/criaturas/sirocal.py`. |
 | Animações | Esqueleto de raptor (2026-11-23), no lugar da passada de avestruz, que estava com o pé subindo no apoio e descendo no avanço (parecia andar de costas). Clipes: anda e corre com a cabeça firme e a cauda de contrapeso, morde lançando o pescoço, empina e grita (conjurar), arrancada baixa, bote com as garras dos pés para a frente, pulo de lado, uivo no Cântico e tombo de lado. Folhas em `production/qa/evidence/sirocal-raptor-2026-11-23/`. |
 
 - **Ainda falta no modelo:** penas que esvoacem com o vento (ossos próprios) e a boca abrir na mordida.
@@ -363,11 +358,10 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 32 / 94 / 46 / 80 / 320 |
 | Habilidades inatas | **Avanço do Monólito** (investida, 16) · **Pilar Erguido** (área, 14) |
 | Passiva | **Núcleo Pesado**: no chão e sem saltar, recebe 15% menos dano de investidas. |
-| Modelo hoje | **GLB com esqueleto, versão 2 (escolhida pelo usuário em 2026-11-23).** Gigante bípede de pedra em camadas com sulcos, coberto de blocos chanfrados com um tom por face: lajes de arenito empilhadas e desalinhadas no peito e nas costas, cinta na cintura, ombros-bloco mais altos que a cabeça, rosto à mostra (testa, maçãs, queixo e fresta dos olhos acesa), antebraços em dois blocos, punhos com nós dos dedos, coxas, joelhos e canelas blindados. Núcleo âmbar numa moldura de pedra com quatro rachaduras acesas e cristais âmbar nas costas e no ombro. Cerca de 6.500 vértices. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 3, refeito em 2026-12-19 (H2b)** sobre a versão 2 escolhida pelo usuário em 2026-11-23. Pedra talhada em vez de caixas iguais: blocos de tamanhos e inclinações diferentes com chanfro largo e um tom por face, lascas quebradas nas quinas, rachaduras âmbar acesas atravessando os blocos e musgo nas faces de cima e nas frestas. Rosto com presença: testa pesada saliente, viseira acesa larga, queixo projetado com duas presas. Ombros assimétricos que se leem de longe (o esquerdo com um aglomerado de cristais âmbar, o direito coberto de musgo), antebraços que engrossam até punhos maciços com nós de pedra e polegar, peito em duas placas com o núcleo âmbar facetado na fenda do meio, cinto de pedras, carapaça nas costas e pés largos com dedos. Arquivo da espécie: `prototipo/ferramentas/criaturas/talhuno.py`. |
 | Animações | As 12 do esqueleto de bípede, com o tronco quase sem balanço: passo pesado, soco de punho de bloco, braços à frente, salto, Cântico de braços abertos e tombo de lado na derrota. Folhas de poses em `production/qa/evidence/talhuno-glb-2026-11-23/`. |
 
-- **Ainda falta no modelo:** o núcleo brilhar só quando a passiva vale (no chão). O núcleo, as rachaduras e os olhos
-  já brilham, e o retrato da HUD foi corrigido (enquadrava acima da cabeça).
+- **Ainda falta no modelo:** o núcleo brilhar só quando a passiva vale (no chão). O núcleo, as rachaduras e os olhos já brilham.
 - **Primeira versão:** mais simples (cerca de 2.100 vértices, blocos de tom único). Fica no histórico do git.
 - **Ainda falta nas animações:** clipes por habilidade. No *Avanço do Monólito*, inclinar o corpo inteiro e avançar
   como bloco; no *Pilar Erguido*, bater no chão e erguer uma coluna. Os passos pesados podem ter tremor de câmera.
@@ -383,7 +377,7 @@ decisão.
 | AGI / FOR / MEN / COR / Vida | 84 / 55 / 63 / 68 / 245 |
 | Habilidades inatas | **Corte de Corrente** (investida, 6) · **Borrifo em Leque** (área, 6) |
 | Passiva | **Corrente Lateral**: mover-se por 2 s seguidos melhora a esquiva por um tempo. |
-| Modelo hoje | **GLB com esqueleto (feito).** Anfíbio esguio e ereto, pernas de rã com pés de pato, cauda longa com nadadeira em V. Dorso azul-escuro, ventre claro, faixas turquesa nos antebraços e canelas, pintas que brilham nos flancos, barbatanas grandes nos antebraços, três guelras em leque de cada lado da cabeça, crista contínua da nuca à cauda e olhos grandes. Cerca de 4.100 vértices. Arquivo: `prototipo/ferramentas/criaturas/velamar.py`. |
+| Modelo hoje | **GLB com esqueleto, versão 3, refeito em 2026-12-19 (H2b).** Anfíbio esguio e ereto, pernas de rã com pés de pato e cauda longa com nadadeira em V. Escamas em faixas (fileiras no dorso e na cauda, placas claras na barriga, faixas nos braços e nas coxas), dorso em losangos escuros e barriga clara bem contrastada; barbatanas dos antebraços, vela dorsal e nadadeira da cauda com nervuras escuras; mãos e pés com membrana entre os dedos e rosto expressivo (pálpebra e sobrancelha bravas, sorriso largo com dentinhos, guelras riscadas no pescoço). Arquivo: `prototipo/ferramentas/criaturas/velamar.py`. |
 | Animações | As 12 do esqueleto de bípede, com o tronco ondulando bastante (movimento em fluxo). Folhas em `production/qa/evidence/velamar-glb-2026-11-23/`. |
 
 - **Ainda falta no modelo:** nadadeiras translúcidas e com ossos próprios, para seguirem o movimento; pele com brilho
