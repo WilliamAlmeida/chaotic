@@ -16,13 +16,11 @@ Evidências em `production/qa/evidence/<id>-v2-comparacao.webp` (conceito × v2 
 
 ## No jogo desde 2026-12-20 (v2 trocou o modelo antigo; o antigo está em `<id>/antigo/`)
 
-Prismolito, Talhuno, Nacarim, Miralume, Dunamonte, Abissarca, Aerisca, Braseonte, Cindravil, Sirocal, Craguil e Cinzalar.
-O Velamar v3 continua só na galeria.
+Prismolito, Talhuno, Nacarim, Miralume, Dunamonte, Abissarca, Aerisca, Braseonte, Cindravil, Sirocal, Craguil, Cinzalar e Velamar (v3, com textura).
 
-### Velamar v3 (`velamar_v3`)
+### Velamar v3 (`velamar`)
 - Aparece uma pontinha branca entre as pernas.
 - Em alguns clipes as mãos atravessam os leques da cabeça.
-- Ainda não foi vista dentro do jogo.
 
 ### Prismolito v2 (`prismolito_v2`)
 - Ficou próximo do conceito depois da segunda passada. Nenhum problema grande anotado.
@@ -118,4 +116,4 @@ O Velamar v3 continua só na galeria.
 
 ## Ainda não refeitas (conceito pronto)
 
-Nenhuma: as 15 já têm versão nova (Velamar v3 ainda só na galeria).
+Nenhuma: as 15 já têm versão nova .

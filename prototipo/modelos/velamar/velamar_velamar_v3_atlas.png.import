@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ee86mkp4ilvp"
-path="res://.godot/imported/velamar_v3_velamar_v3_atlas.png-9fbd95c2d88efaa7fda243a8b52ba6f1.ctex"
+uid="uid://bka4nvjle8hpd"
+path="res://.godot/imported/velamar_velamar_v3_atlas.png-0d7d8727e49133d9158cab2cc6cfdc37.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://modelos/velamar_v3/velamar_v3_velamar_v3_atlas.png"
-dest_files=["res://.godot/imported/velamar_v3_velamar_v3_atlas.png-9fbd95c2d88efaa7fda243a8b52ba6f1.ctex"]
+source_file="res://modelos/velamar/velamar_velamar_v3_atlas.png"
+dest_files=["res://.godot/imported/velamar_velamar_v3_atlas.png-0d7d8727e49133d9158cab2cc6cfdc37.ctex"]
 
 [params]
 
