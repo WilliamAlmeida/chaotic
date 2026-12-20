@@ -189,3 +189,6 @@ production/qa/evidence/poder-v2-*
 # Blender: cópias automáticas e renders intermediários de trabalho
 *.blend1
 assets/**/review/trabalho/
+
+# Scripts de construção dos modelos do Blender (a regra [Bb]uild/ acima os ignoraria)
+!assets/criaturas/**/build/
