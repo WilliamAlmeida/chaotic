@@ -36,7 +36,6 @@ func _ready() -> void:
 	# B fixo no Voltar (o B sempre fecha); o A aperta o botão com o foco, e a tag dele vai junto.
 	GlifoBotao.no_botao(_voltar, &"voltar")
 	GlifoBotao.no_foco(_voltar)
-	Icone.no_botao(_voltar, &"voltar")
 	# Trilho da barra de progresso visível sobre o fundo escuro (o preenchimento vem do tema).
 	(%Barra as ProgressBar).add_theme_stylebox_override(&"background", Tema.caixa(Color("#0a0f17"), Color(Tema.MEDIO, 0.9), 1, 6))
 	if not _pendente.is_empty():

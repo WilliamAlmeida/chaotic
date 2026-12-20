@@ -36,10 +36,10 @@ signal log_treino_pedido
 @onready var _aviso: Label = %AvisoSalvar
 
 ## Ícone permanente de cada botão (regra de posição em Icone). "Voltar ao Salão" e "Sair para o Salão" são a mesma
-## função (ir ao Salão), então o mesmo ícone.
+## função (ir ao Salão), então o mesmo ícone. Os botões de voltar não têm ícone (pedido de 2026-12-20).
 const ICONES_BOTOES := {
-	&"Continuar": &"continuar", &"ReiniciarTreino": &"reiniciar", &"LogTreino": &"registro", &"Opcoes": &"opcoes",
-	&"Bestiario": &"bestiario", &"Guia": &"guia", &"VoltarTreino": &"voltar", &"VoltarSalao": &"salao",
+	&"ReiniciarTreino": &"reiniciar", &"LogTreino": &"registro", &"Opcoes": &"opcoes",
+	&"Bestiario": &"bestiario", &"Guia": &"guia", &"VoltarSalao": &"salao",
 	&"SalvarSair": &"salvar", &"Sair": &"sair",
 }
 
@@ -70,7 +70,8 @@ func _ready() -> void:
 	GlifoBotao.no_botao(_continuar, &"voltar")
 	for b: Node in find_children("*", "Button", true, false):
 		if not _opcoes.is_ancestor_of(b):
-			Icone.no_botao(b as Button, ICONES_BOTOES.get(b.name, &""))
+			if ICONES_BOTOES.has(b.name):
+				Icone.no_botao(b as Button, ICONES_BOTOES[b.name])
 			GlifoBotao.no_foco(b as Button)
 
 

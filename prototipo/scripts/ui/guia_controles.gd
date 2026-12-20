@@ -47,7 +47,6 @@ var na_pausa := false
 var _titulo: Label
 var _grade: GridContainer
 var _entendi: Button
-var _icone_entendi: Icone
 var _rodape: Label
 var _teclas := PackedStringArray()
 
@@ -88,7 +87,6 @@ func mostrar(p_cena: StringName) -> void:
 		return
 	_titulo.text = TITULOS.get(cena, "Controles")
 	_entendi.text = "Voltar" if na_pausa else "Entendi"
-	_icone_entendi.id = &"voltar" if na_pausa else &"ok"
 	_preencher()
 	_entendi.grab_focus()
 
@@ -247,14 +245,10 @@ func _montar() -> void:
 	_entendi.add_theme_font_size_override(&"font_size", 22)
 	_entendi.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_entendi.pressed.connect(fechar)
-	# O B também fecha: a dica dele fica ao lado do botão.
-	var dica_b := BarraGlifos.criar([[&"voltar", "Fechar"]])
-	dica_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	base.add_child(dica_b)
 	base.add_child(_entendi)
-	# Glifo de Confirmar dentro do botão, à esquerda (padrão do jogo).
-	GlifoBotao.no_botao(_entendi, &"confirmar", 26.0)
-	_icone_entendi = Icone.no_botao(_entendi, &"ok")
+	# Só a tag de Confirmar, dentro do botão (padrão do GlifoBotao). O B/Esc também fecha, mas não aparece: o Enter
+	# já fecha a tela e o botão não precisa de ícone (pedido de 2026-12-20).
+	GlifoBotao.no_botao(_entendi, &"confirmar")
 
 
 ## Foco no Entendi/Voltar (Fluxo.GRUPO_FOCO).

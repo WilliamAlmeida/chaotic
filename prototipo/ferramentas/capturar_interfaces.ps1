@@ -18,6 +18,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Com -File, "-So a,b" chega como um texto só: separa nas vírgulas.
+$So = @($So | ForEach-Object { $_ -split "," } | Where-Object { $_ -ne "" })
 $projeto = Split-Path -Parent $PSScriptRoot
 $saida = Join-Path $projeto "capturas\interfaces"
 
@@ -42,7 +44,9 @@ $grupos = @(
 	@{ n = "17-cartas";         c = "capturar_cartas";        a = @();                              d = @("--saida={p}") },
 	@{ n = "18-nomes-cartas";   c = "capturar_nomes_cartas";  a = @();                              d = @("--saida={p}") },
 	@{ n = "19-resultado";      c = "capturar_resultado";     a = @();                              d = @("--saida={p}") },
-	@{ n = "20-final";          c = "capturar_final";         a = @();                              d = @("--saida={p}") }
+	@{ n = "20-final";          c = "capturar_final";         a = @();                              d = @("--saida={p}") },
+	@{ n = "21-hub-criaturas";  c = "capturar_hub_criaturas"; a = @();                              d = @("--saida={p}") },
+	@{ n = "22-carta-nova";     c = "capturar_carta_nova";    a = @();                              d = @("--saida={p}") }
 )
 
 if ($Listar) {

@@ -45,11 +45,19 @@ func _disp(d: StringName) -> void:
 	Entrada.dispositivo_mudou.emit(d)
 
 
-## Todo Button debaixo de `raiz` (menos os de `excluir`) tem o nó Icone com id da biblioteca.
+## Botões de voltar e o Continuar não têm ícone (sem a seta e sem o play; pedido de 2026-12-20).
+const SEM_ICONE := [&"VoltarTreino", &"Voltar", &"FecharTudo", &"Continuar"]
+
+
+## Todo Button debaixo de `raiz` (menos os de `excluir` e os de voltar) tem o nó Icone com id da biblioteca.
 func _conferir_icones(raiz: Node, excluir: Node = null) -> int:
 	var n := 0
 	for b: Node in raiz.find_children("*", "Button", true, false):
 		if excluir != null and excluir.is_ancestor_of(b):
+			continue
+		if b.name in SEM_ICONE:
+			assert_object(b.get_node_or_null(^"Icone")).override_failure_message("'%s' é de voltar: sem ícone" % b.name) \
+					.is_null()
 			continue
 		var ic := b.get_node_or_null(^"Icone") as Icone
 		assert_object(ic).override_failure_message("o botão '%s' (%s) não tem ícone" % [b.name, (b as Button).text]).is_not_null()
@@ -84,12 +92,14 @@ func _conferir_ordem(b: Button) -> void:
 	assert_float(b.size.x).is_greater_equal(b.custom_minimum_size.x - 0.5)
 
 
-func test_tela_inicial_todo_botao_tem_icone_e_a_confirmacao_tambem() -> void:
+func test_tela_inicial_todo_botao_do_menu_tem_icone_e_a_confirmacao_nao() -> void:
 	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
 	tela.configurar(true, "Save de teste")
 	await _quadros()
-	assert_int(_conferir_icones(tela, tela.painel_opcoes())).is_equal(6)
-	assert_str(tela.get_node("%Continuar/Icone").id).is_equal("continuar")
+	assert_int(_conferir_icones(tela.get_node("%Continuar").get_parent(), tela.painel_opcoes())).is_equal(3)
+	# A confirmação de Novo jogo só tem as tags (janela pequena; pedido de 2026-12-20).
+	assert_object(tela.get_node("%Confirmar").get_node_or_null(^"Icone")).is_null()
+	assert_object(tela.get_node("%Voltar").get_node_or_null(^"Icone")).is_null()
 	assert_str(tela.get_node("%Opcoes/Icone").id).is_equal("opcoes")
 	assert_str(tela.get_node("%Sair/Icone").id).is_equal("sair")
 
@@ -99,7 +109,7 @@ func test_pausa_no_salao_e_na_luta_de_treino_todo_botao_tem_icone() -> void:
 	menu.mostrar_salvar(true)
 	menu.abrir(&"luta", true)
 	await _quadros()
-	assert_int(_conferir_icones(menu, menu.painel_opcoes())).is_equal(10)
+	assert_int(_conferir_icones(menu, menu.painel_opcoes())).is_equal(8)
 	menu.abrir(&"salao", false)
 	await _quadros()
 	_conferir_icones(menu, menu.painel_opcoes())
@@ -117,12 +127,12 @@ func test_mesmo_icone_mesma_funcao_nas_telas() -> void:
 	assert_str(pausa.get_node("%VoltarSalao/Icone").id).is_equal("salao")
 
 
-func test_opcoes_secoes_e_linhas_tem_icone_e_o_voltar_tambem() -> void:
+func test_opcoes_secoes_e_linhas_tem_icone_e_o_voltar_nao() -> void:
 	var painel := _abrir("res://cenas/ui/opcoes/painel_opcoes.tscn") as PainelOpcoes
 	painel.abrir()
 	await _quadros()
-	# Os botões das linhas mostram o estado ("Normal"): o ícone da linha fica ao lado do rótulo. Só o Voltar leva ícone.
-	assert_str(painel.botao_voltar().get_node("Icone").id).is_equal("voltar")
+	# Os botões das linhas mostram o estado ("Normal"): o ícone da linha fica ao lado do rótulo. O Voltar só tem a tag.
+	assert_object(painel.botao_voltar().get_node_or_null(^"Icone")).is_null()
 	for id in [&"geral", &"musica", &"efeitos", &"interface", &"sens_analogico", &"sens_mouse"]:
 		var ic := painel.linha(id).icone_no()
 		assert_object(ic).is_not_null()
@@ -146,12 +156,12 @@ func test_icone_da_linha_tela_acompanha_o_estado() -> void:
 	assert_str(antes).is_not_empty()
 
 
-func test_bestiario_tem_icones_no_cabecalho_nas_regioes_e_no_voltar() -> void:
+func test_bestiario_tem_icones_no_cabecalho_e_nas_regioes_e_o_voltar_nao() -> void:
 	var tela := _abrir("res://cenas/ui/bestiario/bestiario.tscn") as TelaBestiario
 	tela.usar_mouse = false
 	tela.abrir(Colecao.new(), [] as Array[StringName])
 	await _quadros(5)
-	assert_str(tela.get_node("%Voltar/Icone").id).is_equal("voltar")
+	assert_object(tela.get_node("%Voltar").get_node_or_null(^"Icone")).is_null()
 	assert_str(tela.get_node("%IconeAncia").id).is_equal("ancia")
 	assert_bool((tela.get_node("%IconeAncia") as Icone).desativado).is_true()
 	for id: StringName in RegrasViagem.REGIOES:
@@ -160,15 +170,14 @@ func test_bestiario_tem_icones_no_cabecalho_nas_regioes_e_no_voltar() -> void:
 	assert_int(tela.regioes().textos().size()).is_equal(5)
 
 
-func test_guia_de_controles_tem_icone_no_titulo_nas_acoes_e_no_botao() -> void:
+func test_guia_de_controles_tem_icone_no_titulo_e_nas_acoes_e_o_botao_so_a_tag() -> void:
 	var pausa := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
 	pausa.abrir(&"salao")
 	var guia := pausa.abrir_guia()
 	await _quadros(4)
-	assert_int(_conferir_icones(guia)).is_equal(1)
 	var icones := guia.find_children("*", "Icone", true, false)
-	# título + uma por ação + o do botão
-	assert_int(icones.size()).is_equal(1 + guia.acoes_mostradas().size() + 1)
+	# título + uma por ação; o botão (Voltar/Entendi) só tem a tag do Enter/A.
+	assert_int(icones.size()).is_equal(1 + guia.acoes_mostradas().size())
 
 
 func test_tag_e_icone_convivem_no_teclado_e_no_controle_nos_menus() -> void:

@@ -3,100 +3,56 @@
 [ext_resource type="Script" path="res://scripts/ui/treino/ficha_poder.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="2_exob"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="3_exo"]
-[ext_resource type="FontFile" path="res://fontes/Rajdhani-Bold.woff2" id="4_num"]
 
-[node name="FichaPoder" type="PanelContainer"]
-custom_minimum_size = Vector2(170, 124)
+[node name="FichaPoderTreino" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 76)
 size_flags_horizontal = 3
 focus_mode = 2
 script = ExtResource("1_script")
 
-[node name="Coluna" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
+[node name="Conteudo" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
+alignment = 1
 
-[node name="Topo" type="HBoxContainer" parent="Coluna"]
+[node name="Topo" type="HBoxContainer" parent="Conteudo"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="Icone" type="Control" parent="Coluna/Topo"]
+[node name="Icone" type="Control" parent="Conteudo/Topo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(38, 38)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Tipo" type="Label" parent="Coluna/Topo"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
-theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 20
-text = "Projétil"
-clip_text = true
-
-[node name="Marca" type="Control" parent="Coluna/Topo"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Nome" type="Label" parent="Coluna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
-theme_override_constants/line_spacing = -4
-theme_override_fonts/font = ExtResource("2_exob")
-theme_override_font_sizes/font_size = 20
-text = "Habilidade"
-vertical_alignment = 1
-autowrap_mode = 3
-text_overrun_behavior = 3
-max_lines_visible = 2
-
-[node name="Numeros" type="HBoxContainer" parent="Coluna"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="IconeDano" type="Control" parent="Coluna/Numeros"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 26)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Dano" type="Label" parent="Coluna/Numeros"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(30, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
-theme_override_fonts/font = ExtResource("4_num")
-theme_override_font_sizes/font_size = 24
-text = "0"
-
-[node name="IconeRecarga" type="Control" parent="Coluna/Numeros"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 26)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Recarga" type="Label" parent="Coluna/Numeros"]
-unique_name_in_owner = true
+[node name="Textos" type="VBoxContainer" parent="Conteudo/Topo"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
-theme_override_fonts/font = ExtResource("4_num")
-theme_override_font_sizes/font_size = 24
-text = "0 s"
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
 
-[node name="Elemento" type="Control" parent="Coluna/Numeros"]
+[node name="Nome" type="Label" parent="Conteudo/Topo/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 26)
 layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("2_exob")
+theme_override_font_sizes/font_size = 24
+text_overrun_behavior = 3
+
+[node name="Numeros" type="Control" parent="Conteudo/Topo/Textos"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Custo" type="Control" parent="Conteudo/Topo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2

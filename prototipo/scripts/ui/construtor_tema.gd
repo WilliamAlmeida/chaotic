@@ -34,6 +34,8 @@ const FATIAS := {
 	"separador": Vector4(20, 0, 20, 0),
 }
 ## Modulação dos estados do botão sobre a moldura.
+## Folga (px) do anel de foco em volta da moldura (a mesma do gerar_foco.py).
+const FOLGA_FOCO := 8.0
 const COR_SOBRE := Color(1.2, 1.15, 1.05)
 const COR_APERTADO := Color(0.78, 0.76, 0.72)
 const COR_DESLIGADO := Color(0.55, 0.55, 0.6, 0.55)
@@ -121,6 +123,24 @@ static func _botao_moldura(t: Theme, tipo: StringName, nome: String, conteudo: V
 			p_foco)
 
 
+## Foco de uma moldura do kit: anel com brilho no contorno exato da peça (ui/kit_dourado/<nome>_foco.png, gerado
+## por ferramentas/kit_dourado/gerar_foco.py), na cor da família do botão. Passa FOLGA_FOCO px para fora da peça.
+static func foco_moldura(nome: String, cor := CIANO) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load(KIT % (nome + "_foco")) as Texture2D
+	var f: Vector4 = FATIAS[nome] + Vector4.ONE * FOLGA_FOCO
+	s.texture_margin_left = f.x
+	s.texture_margin_top = f.y
+	s.texture_margin_right = f.z
+	s.texture_margin_bottom = f.w
+	s.expand_margin_left = FOLGA_FOCO
+	s.expand_margin_top = FOLGA_FOCO
+	s.expand_margin_right = FOLGA_FOCO
+	s.expand_margin_bottom = FOLGA_FOCO
+	s.modulate_color = cor
+	return s
+
+
 ## Estilo de foco do controle: só a borda e o brilho (o Godot desenha por cima do estado atual). A cor segue a
 ## família do botão (ciano no padrão, vermelho claro no de perigo), para o contorno não brigar com o fundo.
 static func foco(canto := CANTO_BOTAO, cor := CIANO) -> StyleBoxFlat:
@@ -135,7 +155,7 @@ static func foco(canto := CANTO_BOTAO, cor := CIANO) -> StyleBoxFlat:
 
 static func _botoes(t: Theme, fonte: Font) -> void:
 	var conteudo := Vector4(26, 11, 26, 11)
-	_botao_moldura(t, &"Button", "botao", conteudo, foco(12))
+	_botao_moldura(t, &"Button", "botao", conteudo, foco_moldura("botao"))
 	t.set_font(&"font", &"Button", fonte)
 	t.set_font_size(&"font_size", &"Button", 18)
 	t.set_color(&"font_color", &"Button", TEXTO)
@@ -147,15 +167,17 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	t.set_constant(&"h_separation", &"Button", 8)
 	# Secundário (Voltar, Cancelar): azul-aço.
 	_variacao(t, &"BotaoSecundario", &"Button")
-	_botao_moldura(t, &"BotaoSecundario", "botao_secundario", Vector4(24, 11, 24, 11), foco(12))
+	_botao_moldura(t, &"BotaoSecundario", "botao_secundario", Vector4(24, 11, 24, 11),
+			foco_moldura("botao_secundario"))
 	# Perigo (Sair, Novo jogo sobre um salvo). O sobre clareia a moldura e o texto fica dourado (playtest
 	# 2026-12-19: o vermelho não reagia ao mouse).
 	_variacao(t, &"BotaoPerigo", &"Button")
-	_botao_moldura(t, &"BotaoPerigo", "botao_perigo", conteudo, foco(12, ALERTA.lightened(0.25)))
+	_botao_moldura(t, &"BotaoPerigo", "botao_perigo", conteudo,
+			foco_moldura("botao_perigo", ALERTA.lightened(0.25)))
 	t.set_color(&"font_hover_color", &"BotaoPerigo", OURO_CLARO)
 	# Principal dourado (Continuar na tela inicial): fundo de ouro, texto marrom-escuro; hover clareia e acende.
 	_variacao(t, &"BotaoOuro", &"Button")
-	_botao_moldura(t, &"BotaoOuro", "botao_ouro", Vector4(28, 12, 28, 12), foco(12))
+	_botao_moldura(t, &"BotaoOuro", "botao_ouro", Vector4(28, 12, 28, 12), foco_moldura("botao_ouro"))
 	t.set_font(&"font", &"BotaoOuro", load("res://fontes/Cinzel-Bold.woff2") as Font)
 	for cor: StringName in [&"font_color", &"font_focus_color", &"font_pressed_color"]:
 		t.set_color(cor, &"BotaoOuro", Color("#2a1606"))
@@ -165,12 +187,16 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	_variacao(t, &"Aba", &"Button")
 	var c_aba := Vector4(20, 6, 20, 6)
 	_estilos(t, &"Aba", moldura("aba", c_aba), moldura("aba_sobre", c_aba), moldura("aba_ativa", c_aba),
-			moldura("aba_desligada", c_aba, Color(1, 1, 1, 0.7)), foco(CANTO_CHIP))
+			moldura("aba_desligada", c_aba, Color(1, 1, 1, 0.7)), foco_moldura("aba"))
 	t.set_stylebox(&"hover_pressed", &"Aba", moldura("aba_ativa", c_aba, COR_SOBRE))
+	# Segmento (escolha entre poucas opções lado a lado, ex.: o comportamento do oponente na Sala de Treino): o mesmo
+	# visual da aba.
+	_variacao(t, &"Segmento", &"Aba")
 	# Aba em trapézio (a primeira versão do kit), guardada como variação própria para telas que pedirem esse formato.
 	_variacao(t, &"AbaTrapezio", &"Button")
 	_estilos(t, &"AbaTrapezio", moldura("aba_trapezio", c_aba), moldura("aba_trapezio", c_aba, COR_SOBRE),
-			moldura("aba_trapezio_ativa", c_aba), moldura("aba_trapezio", c_aba, COR_DESLIGADO), foco(CANTO_CHIP))
+			moldura("aba_trapezio_ativa", c_aba), moldura("aba_trapezio", c_aba, COR_DESLIGADO),
+			foco_moldura("aba_trapezio"))
 	t.set_stylebox(&"hover_pressed", &"AbaTrapezio", moldura("aba_trapezio_ativa", c_aba, COR_SOBRE))
 	t.set_color(&"font_pressed_color", &"AbaTrapezio", OURO_CLARO)
 	t.set_color(&"font_hover_pressed_color", &"AbaTrapezio", OURO_CLARO)
@@ -180,7 +206,8 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	t.set_font_size(&"font_size", &"Aba", 18)
 	# Botão Lutar (ação principal): a moldura grande com losangos nos cantos; foco dourado (ciano brigava com o
 	# brilho; playtest 2026-12-12).
-	_botao_moldura(t, &"BotaoLutar", "botao_lutar", Vector4(38, 23, 38, 23), foco(14, OURO_CLARO))
+	_botao_moldura(t, &"BotaoLutar", "botao_lutar", Vector4(38, 23, 38, 23),
+			foco_moldura("botao_lutar", OURO_CLARO))
 
 
 static func _paineis(t: Theme) -> void:
@@ -256,7 +283,7 @@ static func _selecao(t: Theme, fonte: Font) -> void:
 	# Lista suspensa: o mesmo botão, com a seta ouro.
 	var normal := t.get_stylebox(&"normal", &"Button")
 	_estilos(t, &"OptionButton", normal, t.get_stylebox(&"hover", &"Button"), t.get_stylebox(&"pressed", &"Button"),
-			t.get_stylebox(&"disabled", &"Button"), foco())
+			t.get_stylebox(&"disabled", &"Button"), foco_moldura("botao"))
 	t.set_icon(&"arrow", &"OptionButton", _seta())
 	t.set_font(&"font", &"OptionButton", fonte)
 	t.set_color(&"font_color", &"OptionButton", TEXTO)
@@ -275,7 +302,7 @@ static func _selecao(t: Theme, fonte: Font) -> void:
 		t.set_stylebox(&"tab_unselected", tipo, aba)
 		t.set_stylebox(&"tab_selected", tipo, aba_on)
 		t.set_stylebox(&"tab_hovered", tipo, aba_h)
-		t.set_stylebox(&"tab_focus", tipo, foco(CANTO_CHIP))
+		t.set_stylebox(&"tab_focus", tipo, foco_moldura("aba"))
 		t.set_color(&"font_selected_color", tipo, OURO_CLARO)
 		t.set_color(&"font_unselected_color", tipo, TEXTO_SUAVE)
 		t.set_color(&"font_hovered_color", tipo, TEXTO)

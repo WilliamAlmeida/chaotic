@@ -47,7 +47,7 @@ static func criar(p_acao: StringName, p_altura := 30.0) -> GlifoBotao:
 
 ## Padrão das tags nos botões (playtest de 2026-12-19), o mesmo em todas as telas:
 ## - a tag fica dentro do botão, colada à esquerda do texto; o texto fica sempre centralizado; o ícone permanente do
-##   botão (Icone.no_botao) fica numa coluna fixa na borda esquerda, e a tag nunca passa por cima dele;
+##   botão (Icone.no_botao) fica numa coluna fixa à esquerda, depois da moldura, e a tag nunca passa por cima dele;
 ## - o botão ganha só a largura mínima para a tag caber ao lado do texto: nada de margem reservada, então uma tag
 ##   que some (ação sem tecla no teclado) não deixa buraco, e nada se desloca ao trocar de dispositivo ou de foco;
 ## - por ser filha do botão, a tag é desenhada com ele (uma janela aberta por cima não a esconde).
@@ -71,7 +71,7 @@ static func no_botao(botao: Button, p_acao: StringName, p_altura := 28.0, so_con
 
 ## Tag de Confirmar (A / Enter) que aparece só quando `botao` tem o foco: o A aperta o botão com o foco. Para
 ## botões de ação soltos (Lutar, Entrar, botões de janela e de menu); grades de itens (cartões, fichas) não usam:
-## a tela mostra uma dica só ("Selecionar") perto do título. Se o botão já tem a tag própria visível (B, Y, X),
+## o foco do cartão já mostra a escolha. Se o botão já tem a tag própria visível (B, Y, X),
 ## mostra só a dele. Devolve a tag.
 static func no_foco(botao: Button, p_altura := 28.0) -> GlifoBotao:
 	var glifo := GlifoBotao.criar(&"confirmar", p_altura)
@@ -115,12 +115,15 @@ static func posicionar_no_texto(botao: Button, glifo: Control) -> void:
 	if not glifo.size.is_equal_approx(minimo_glifo):
 		glifo.size = minimo_glifo
 	var w := minimo_glifo.x
+	# A largura mínima do botão conta a tag mais larga entre os dispositivos: trocar de teclado para controle não
+	# alarga o painel.
+	var w_reserva := maxf(w, (glifo as GlifoBotao).largura_maxima()) if glifo is GlifoBotao else w
 	# Com ícone permanente no botão (Icone.no_botao), a coluna dele fica à esquerda e a tag nunca invade: a largura
 	# mínima conta a coluna do ícone dos dois lados (o texto segue centralizado) e a tag para depois dela.
 	var reserva := Icone.reserva(botao)
-	var minimo := ceilf(texto + 2.0 * (w + GAP_TEXTO) + ml + mr)
+	var minimo := ceilf(texto + 2.0 * (w_reserva + GAP_TEXTO) + ml + mr)
 	if reserva > 0.0:
-		minimo = maxf(minimo, ceilf(texto + 2.0 * (reserva + w + GAP_TEXTO)))
+		minimo = maxf(minimo, ceilf(texto + 2.0 * (reserva + w_reserva + GAP_TEXTO)))
 	if botao.custom_minimum_size.x < minimo:
 		botao.custom_minimum_size.x = minimo
 	var x_texto := ml + maxf(0.0, (botao.size.x - ml - mr - texto) * 0.5)
@@ -149,20 +152,36 @@ func _atualizar() -> void:
 		d = Entrada.dispositivo if not Engine.is_editor_hint() else Entrada.TECLADO_MOUSE
 	_nome = NomesBotoes.nome(acao, d)
 	_fonte = Tema.fonte("texto_negrito")
-	var largura := altura
-	if _mouse() != 0:
-		largura = altura * 0.8
-	elif not CORES_FACE.has(_nome):
-		largura = maxf(altura, _fonte.get_string_size(_rotulo(), HORIZONTAL_ALIGNMENT_LEFT, -1, _tamanho()).x
-				+ altura * 0.6)
-	custom_minimum_size = Vector2(maxf(largura, largura_minima), altura)
+	custom_minimum_size = Vector2(_largura_do_nome(_nome), altura)
 	update_minimum_size()
 	queue_redraw()
 
 
+## Largura do chip para o nome `n` (o atual ou o de outro dispositivo).
+func _largura_do_nome(n: String) -> float:
+	var largura := altura
+	if _mouse(n) != 0:
+		largura = altura * 0.8
+	elif not CORES_FACE.has(n):
+		if _fonte == null:
+			_fonte = Tema.fonte("texto_negrito")
+		largura = maxf(altura, _fonte.get_string_size(_rotulo(n), HORIZONTAL_ALIGNMENT_LEFT, -1, _tamanho()).x
+				+ altura * 0.6)
+	return maxf(largura, largura_minima)
+
+
+## Maior largura do chip entre teclado e controle: quem reserva espaço para a tag usa esta, para o layout não mudar
+## ao trocar de dispositivo ("Enter" é mais largo que "A").
+func largura_maxima() -> float:
+	if dispositivo != &"":
+		return _largura_do_nome(NomesBotoes.nome(acao, dispositivo))
+	return maxf(_largura_do_nome(NomesBotoes.nome(acao, Entrada.TECLADO_MOUSE)),
+			_largura_do_nome(NomesBotoes.nome(acao, Entrada.CONTROLE)))
+
+
 ## -1 = botão esquerdo do mouse, 1 = direito, 2 = roda, 0 = não é mouse.
-func _mouse() -> int:
-	match _nome:
+func _mouse(n := _nome) -> int:
+	match n:
 		"botão esquerdo":
 			return -1
 		"botão direito":
@@ -172,15 +191,17 @@ func _mouse() -> int:
 	return 0
 
 
-func _rotulo() -> String:
-	var n := _nome
+func _rotulo(nome_tecla := _nome) -> String:
+	var n := nome_tecla
 	if n.begins_with("botão "):
 		n = n.substr(6)
 	return n.to_upper() if n.length() <= 3 else n
 
 
+## Tamanho da fonte: a mesma proporção para toda tag ("Enter", "Esc", "E"), para tags de mesma altura terem o mesmo
+## texto (pedido de 2026-12-20: o Esc saía maior que o Enter).
 func _tamanho() -> int:
-	return int(altura * (0.5 if _rotulo().length() > 3 else 0.55))
+	return int(altura * 0.5)
 
 
 func _draw() -> void:

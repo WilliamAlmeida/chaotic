@@ -110,7 +110,7 @@ static func molde_dica(obj: StringName, e: Dictionary) -> String:
 	var provocar := tag(&"provocar")
 	match obj:
 		IR_SAIDA:
-			return "Siga as setas de luz até o portal e aperte %s: ele leva à Região." % interagir
+			return "Siga as setas de luz até o portal e aperte %s para ir à Região." % interagir
 		ENCONTRAR:
 			return "Explore a Região. %s liga e desliga a corrida." % tag(&"correr")
 		MARCAR:

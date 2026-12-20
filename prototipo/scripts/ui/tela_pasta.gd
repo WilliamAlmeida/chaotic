@@ -82,13 +82,11 @@ func _ready() -> void:
 	# O B faz o que estes botões fazem: o glifo dele fica dentro deles (auditoria de controle de 2026-12-13).
 	GlifoBotao.no_botao(%Pronto, &"voltar")
 	GlifoBotao.no_botao(%Voltar, &"voltar")
-	# Ícone de botão (padrão do guia de interface).
-	Icone.no_botao(%Voltar, &"voltar")
-	Icone.no_botao(%Lutar, &"ataque")
+	# Voltar e Lutar sem ícone, só com a tag (pedido de 2026-12-20: a seta e a espada não agradavam).
 	# No controle, Y sugere e X limpa o deck (playtest de 2026-12-19); no teclado e mouse, sem tecla: clica.
 	GlifoBotao.no_botao(%Sugerir, &"interface_sugerir", 28.0, true)
 	GlifoBotao.no_botao(%Limpar, &"interface_limpar", 28.0, true)
-	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), a barra de etapas diz "Selecionar".
+	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), nenhuma tag: o foco já mostra a escolha.
 	for b: Button in [%Lutar, %Voltar, %Pronto, %Sugerir, %Limpar]:
 		GlifoBotao.no_foco(b)
 	%Lutar.pressed.connect(lutar)
@@ -342,7 +340,8 @@ func _mostrar_medidores() -> void:
 	(%Marcadores as MarcadoresDeck).definir(quantidade, estado.deck_min(), estado.deck_max())
 	(%Custo as BarraCustoDeck).definir(custo, estado.orcamento())
 	var fora := quantidade < estado.deck_min() or quantidade > estado.deck_max()
-	%Contagem.text = "%d de %d habilidades  ·  mínimo %d" % [quantidade, estado.deck_max(), estado.deck_min()]
+	# O mínimo não vai no texto (pedido de 2026-12-20): os marcadores ao lado já sublinham os espaços obrigatórios.
+	%Contagem.text = "%d de %d habilidades" % [quantidade, estado.deck_max()]
 	%Contagem.add_theme_color_override(&"font_color", EstiloPasta.COR_ERRO if fora else EstiloPasta.COR_DECK)
 
 
@@ -590,9 +589,8 @@ func _mostrar_hub() -> void:
 	criatura.canto = "%d de %d" % [estado.indice_monstro() + 1, total] if total > 1 and m != null else ""
 	if m != null and scan != null:
 		var estado_carta: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
-		criatura.definir(m.nome, PackedStringArray([str(estado_carta[0]).capitalize(), _elementos_texto(m)]),
-			_imagem_criatura(m, "rosto"), CartaoArte.Modo.CONTER)
-		criatura.escala_arte = 0.7
+		_arte_criatura(criatura, m, m.nome, PackedStringArray([str(estado_carta[0]).capitalize(),
+			_elementos_texto(m)]))
 		criatura.alerta = ""
 		%HubCriatura.mostrar(m, "%s  ·  %s" % [str(estado_carta[0]).capitalize(), _elementos_texto(m)])
 	else:
@@ -684,9 +682,8 @@ func _montar_criaturas(grade: GridContainer) -> void:
 		grade.add_child(cartao)
 		var rotulo: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
 		cartao.cor = rotulo[1]
-		cartao.definir(m.nome, PackedStringArray(["%s  ·  %s" % [str(rotulo[0]).capitalize(), _elementos_texto(m)],
-			"Atributos somados: %d" % EstadoTelaPasta.forca_total(scan)]), _imagem_criatura(m, "rosto"),
-			CartaoArte.Modo.CONTER)
+		_arte_criatura(cartao, m, m.nome, PackedStringArray(["%s  ·  %s" % [str(rotulo[0]).capitalize(),
+			_elementos_texto(m)], "Atributos somados: %d" % EstadoTelaPasta.forca_total(scan)]))
 		cartao.selecionado = i == atual
 		cartao.set_meta(&"indice", i)
 		cartao.pressed.connect(func() -> void:
@@ -719,6 +716,19 @@ func _escolher_opcao(tipo: StringName, id: StringName) -> void:
 	for c in cartoes_opcao():
 		if c.get_meta(&"id") == id:
 			c.grab_focus()
+
+
+## Cartão de criatura com o retrato pintado (ui/retratos/<id>.png, ArteHud) cobrindo a área da arte; sem retrato,
+## a imagem do rosto gerada do modelo, contida e menor (pedido de 2026-12-20: os retratos ficam melhores aqui; o
+## corpo inteiro continua no destaque da esquerda).
+func _arte_criatura(cartao: CartaoArte, m: MonstroDados, nome: String, linhas: PackedStringArray) -> void:
+	var retrato := ArteHud.retrato(m.id)
+	if retrato != null:
+		cartao.definir(nome, linhas, retrato, CartaoArte.Modo.COBRIR)
+		cartao.escala_arte = 1.0
+	else:
+		cartao.definir(nome, linhas, _imagem_criatura(m, "rosto"), CartaoArte.Modo.CONTER)
+		cartao.escala_arte = 0.7
 
 
 func _imagem_criatura(m: MonstroDados, enq: String) -> Texture2D:

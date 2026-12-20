@@ -47,7 +47,8 @@ func _init() -> void:
 	offset_left = -(LARGURA + 16.0)
 	offset_right = -16.0
 	offset_top = 250.0
-	offset_bottom = -300.0
+	# Termina acima das habilidades inatas (E/F) do canto (pedido de 2026-12-20: o log cobria o F).
+	offset_bottom = -370.0
 	var caixa := StyleBoxFlat.new()
 	caixa.bg_color = Color(0.03, 0.05, 0.08, 0.6)
 	caixa.border_color = Color(Tema.OURO, 0.4)

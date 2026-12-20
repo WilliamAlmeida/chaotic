@@ -24,8 +24,7 @@ func _ready() -> void:
 	%FecharTudo.pressed.connect(fechado.emit)
 	# B fixo no Fechar tudo (o B sempre fecha tudo); o A aperta o botão com o foco, e a dica dele vai junto.
 	GlifoBotao.no_botao(%FecharTudo, &"voltar")
-	Icone.no_botao(%Fechar, &"ok")
-	Icone.no_botao(%FecharTudo, &"voltar")
+	# Sem ícone nos botões (pedido de 2026-12-20): a tag do Enter/A já diz o que o Fechar faz.
 	for b: Button in [%Fechar, %FecharTudo]:
 		GlifoBotao.no_foco(b)
 	%Fechar.focus_neighbor_right = %Fechar.get_path_to(%FecharTudo)

@@ -102,6 +102,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			abrir_etapa(&"")
 		else:
 			fechar_pedido.emit()
+	elif aba == ABA_LUTA and etapa == &"deck" and event.is_action_pressed(&"interface_sugerir"):
+		# Y sugere e X limpa o deck, como no Acervo (pedido de 2026-12-20).
+		get_viewport().set_input_as_handled()
+		_ao_sugerir()
+	elif aba == ABA_LUTA and etapa == &"deck" and event.is_action_pressed(&"interface_limpar"):
+		get_viewport().set_input_as_handled()
+		_ao_limpar()
 	elif event.is_action_pressed(&"interface_montagem_ant") or event.is_action_pressed(&"interface_montagem_prox"):
 		get_viewport().set_input_as_handled()
 		passar_pagina(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1)
@@ -304,7 +311,7 @@ func texto_rodape() -> String:
 	return %Motivo.text
 
 
-## Texto do contador do deck ("5/8 (mín. 3)").
+## Texto do contador do deck ("5 de 8 habilidades", igual ao Acervo).
 func texto_contador() -> String:
 	return %Contador.text
 
@@ -484,7 +491,7 @@ func _montar_grades() -> void:
 		var f: FichaPoderTreino = CENA_FICHA.instantiate()
 		f.name = "Ficha_%s" % p.id
 		%GradeDeck.add_child(f)
-		f.definir(p)
+		f.definir_poder(p)
 		f.ativada.connect(_ao_ativar_ficha)
 		f.focada.connect(_ao_focar_ficha)
 		_fichas.append(f)
@@ -515,6 +522,9 @@ func _ligar_sinais() -> void:
 		(chips[i] as Button).pressed.connect(filtrar.bind(FILTROS[i]))
 	%Sugerido.pressed.connect(_ao_sugerir)
 	%Limpar.pressed.connect(_ao_limpar)
+	# No controle, Y sugere e X limpa (a tag fica no botão); no teclado e mouse, sem tecla: clica.
+	GlifoBotao.no_botao(%Sugerido, &"interface_sugerir", 28.0, true)
+	GlifoBotao.no_botao(%Limpar, &"interface_limpar", 28.0, true)
 	%Trocar.alternado.connect(_ao_trocar)
 	%OpcaoE.item_selected.connect(_ao_assinatura.bind(0))
 	%OpcaoF.item_selected.connect(_ao_assinatura.bind(1))
@@ -531,11 +541,9 @@ func _ligar_sinais() -> void:
 		config.camera_lenta = v
 		atualizar())
 	%Fechar.pressed.connect(fechar_pedido.emit)
-	# Na aba do mundo e no resumo, o B fecha a tela: o glifo dele fica dentro do Fechar.
-	GlifoBotao.no_botao(%Fechar, &"voltar")
-	Icone.no_botao(%Fechar, &"voltar")
-	Icone.no_botao(%Entrar, &"continuar")
-	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), a barra de etapas diz "Selecionar".
+	# Na aba do mundo e no resumo, o B fecha a tela. Sem a tag fixa do B/Esc nem ícone de play no Entrar (pedido de
+	# 2026-12-20): quem chega à Sala de Treino já conhece o B e o Esc; o A/Enter aparece no botão com o foco.
+	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), nenhuma tag: o foco já mostra a escolha.
 	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
 		GlifoBotao.no_foco(b)
 	_montar_dicas_mundo()
@@ -670,11 +678,14 @@ func _atualizar_confronto() -> void:
 func _atualizar_deck() -> void:
 	var n: int = config.deck_ids.size()
 	var cheio: bool = n >= _aj.deck_treino_max
+	var dono: MonstroDados = Dados.monstro(config.monstro_id)
+	var elementos: Array = dono.elementos if dono != null else []
 	for f in _fichas:
+		f.usar_elementos(elementos)
 		var no_deck: bool = config.deck_ids.has(StringName(f.poder.id))
 		f.visible = filtro == "" or f.poder.arquetipo == filtro
 		f.marcar(no_deck, cheio and not no_deck)
-	%Contador.text = "%d/%d (mín. %d)" % [n, _aj.deck_treino_max, _aj.deck_treino_min]
+	%Contador.text = "%d de %d habilidades" % [n, _aj.deck_treino_max]
 	var valido: bool = n >= _aj.deck_treino_min and n <= _aj.deck_treino_max
 	%Contador.add_theme_color_override(&"font_color", COR_VALIDO if valido else COR_ERRO)
 	var chips: Array[Node] = %Filtros.get_children()
@@ -737,13 +748,12 @@ func _atualizar_rodape() -> void:
 	if aba == ABA_MUNDO:
 		var c: MonstroDados = Dados.monstro(config.especie_mundo_id)
 		bloqueado = c == null or c not in _com_assinatura
-		texto = "Escolha uma criatura." if bloqueado else "%s solto na sala cinza." % c.nome
+		texto = "Escolha uma criatura." if bloqueado else ""
 	else:
+		# Sem o resumo das escolhas (pedido de 2026-12-20): os cartões já mostram quem, onde e o deck. O rodapé só
+		# fala quando algo impede de entrar ou há um aviso.
 		texto = motivo()
 		bloqueado = texto != ""
-		if not bloqueado:
-			texto = "%s × %s  ·  %s  ·  %d habilidades no deck" % [Dados.monstro(config.monstro_id).nome,
-				Dados.monstro(config.oponente_id).nome, Dados.local(config.local_id).nome, config.deck_ids.size()]
 	if bloqueado:
 		cor = COR_ERRO
 	elif _aviso != "":

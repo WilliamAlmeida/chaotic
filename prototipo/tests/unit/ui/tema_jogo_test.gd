@@ -40,9 +40,11 @@ func test_variacoes_do_guia_existem() -> void:
 
 func test_foco_ciano_e_molduras_do_kit_dourado() -> void:
 	var t := load(TEMA) as Theme
-	var foco := t.get_stylebox(&"focus", &"Button") as StyleBoxFlat
-	assert_bool(foco.border_color.is_equal_approx(ConstrutorTema.CIANO)).is_true()
-	assert_bool(foco.draw_center).is_false()
+	# Foco dos botões: o anel no contorno da moldura (ui/kit_dourado/botao_foco.png), em ciano.
+	var foco := t.get_stylebox(&"focus", &"Button") as StyleBoxTexture
+	assert_bool(foco.modulate_color.is_equal_approx(ConstrutorTema.CIANO)).is_true()
+	assert_str(foco.texture.resource_path).ends_with("botao_foco.png")
+	assert_float(foco.expand_margin_left).is_equal(ConstrutorTema.FOLGA_FOCO)
 	# Botões e painéis usam o kit dourado pintado (ui/kit_dourado/), fatiado em 9.
 	for par: Array in [[&"normal", &"Button"], [&"panel", &"PanelContainer"], [&"panel", &"PainelOuro"]]:
 		var s := t.get_stylebox(par[0], par[1]) as StyleBoxTexture

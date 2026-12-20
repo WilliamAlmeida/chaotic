@@ -5,10 +5,10 @@ extends Control
 ## - num botão: `Icone.no_botao(botao, &"opcoes")`, a regra única de posição (abaixo);
 ## - solto: `Icone.criar(&"som", 30)` num contêiner (linhas e títulos das Opções, cabeçalho do Bestiário).
 ##
-## Regra de posição no botão (junto com as tags do GlifoBotao): o ícone é permanente e fica numa coluna fixa colada
-## à borda esquerda (`RECUO` px da borda, `FOLGA` px de respiro à direita), do mesmo tamanho em todos os botões de
-## mesma altura; o texto continua centralizado e a tag do controle continua colada à esquerda do texto, nunca por
-## cima do ícone. O botão só ganha a largura mínima para os três caberem (nunca encolhe), então o texto não anda
+## Regra de posição no botão (junto com as tags do GlifoBotao): o ícone é permanente e fica numa coluna fixa à
+## esquerda, depois da moldura (`recuo_para`: o respiro do estilo do botão, nunca menos que `RECUO`; `FOLGA` px de
+## respiro à direita), do mesmo tamanho em todos os botões de mesma altura; o texto continua centralizado e a tag do
+## controle continua colada à esquerda do texto, nunca por cima do ícone. O botão só ganha a largura mínima para os três caberem (nunca encolhe), então o texto não anda
 ## ao trocar de dispositivo nem ao ganhar foco.
 
 ## Distância (px) do ícone à borda esquerda do botão.
@@ -113,7 +113,14 @@ static func reserva(botao: Button) -> float:
 	var ic := botao.get_node_or_null(^"Icone") as Icone
 	if ic == null or not ic.visible:
 		return 0.0
-	return RECUO + ic.lado_para(botao) + FOLGA
+	return recuo_para(botao) + ic.lado_para(botao) + FOLGA
+
+
+## Distância (px) do ícone à borda esquerda: o respiro do estilo do botão (a moldura dourada tem a ponta com o
+## losango; o ícone fica depois dela), nunca menos que RECUO.
+static func recuo_para(botao: Button) -> float:
+	var caixa := botao.get_theme_stylebox(&"normal")
+	return maxf(RECUO, caixa.content_margin_left if caixa != null else 0.0)
 
 
 ## Lado automático do ícone num botão: 66% da altura, par, entre LADO_MIN e LADO_MAX.
@@ -146,7 +153,8 @@ func _acompanhar() -> void:
 		lado = l
 	size = Vector2(lado, lado)
 	var pressionado := _botao.get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
-	var pos := Vector2(RECUO, floorf((_botao.size.y - lado) * 0.5) + (2.0 if pressionado else 0.0))
+	var recuo := Icone.recuo_para(_botao)
+	var pos := Vector2(recuo, floorf((_botao.size.y - lado) * 0.5) + (2.0 if pressionado else 0.0))
 	if not position.is_equal_approx(pos):
 		position = pos
 	if desativado != _botao.disabled:
@@ -154,6 +162,6 @@ func _acompanhar() -> void:
 	var fonte := _botao.get_theme_font(&"font")
 	var tam := _botao.get_theme_font_size(&"font_size")
 	var texto := fonte.get_string_size(_botao.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-	var minimo := ceilf(texto + 2.0 * (RECUO + lado + FOLGA))
+	var minimo := ceilf(texto + 2.0 * (recuo + lado + FOLGA))
 	if _botao.custom_minimum_size.x < minimo:
 		_botao.custom_minimum_size.x = minimo

@@ -56,6 +56,11 @@ custom_minimum_size = Vector2(320, 480)
 layout_mode = 2
 size_flags_horizontal = 4
 
+[node name="Espaco" type="Control" parent="Caixa/Lista"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Botoes" type="HBoxContainer" parent="Caixa/Lista"]
 layout_mode = 2
 size_flags_horizontal = 4

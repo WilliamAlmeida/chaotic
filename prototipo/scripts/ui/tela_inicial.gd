@@ -29,10 +29,11 @@ signal sair_pedido
 ## novo", e um A apertado duas vezes sem querer (o do "Novo jogo" e mais um) não pode apagar o progresso.
 const CARENCIA_CONFIRMAR_MS := 400
 
-## Ícone permanente de cada botão (regra de posição em Icone): mesmo ícone, mesma função em todas as telas.
+## Ícone permanente de cada botão do menu (regra de posição em Icone): mesmo ícone, mesma função em todas as telas.
+## Os botões da confirmação de Novo jogo não têm ícone: a janela é pequena e a tag já diz o que cada um faz (pedido
+## de 2026-12-20).
 const ICONES_BOTOES := {
-	&"Continuar": &"continuar", &"NovoJogo": &"novo_jogo", &"Opcoes": &"opcoes", &"Sair": &"sair",
-	&"Confirmar": &"novo_jogo", &"Voltar": &"voltar",
+	&"NovoJogo": &"novo_jogo", &"Opcoes": &"opcoes", &"Sair": &"sair",
 }
 
 var _tem_save := false
@@ -52,7 +53,8 @@ func _ready() -> void:
 	# mostra a própria tag, então a tela não tem barra de dicas no canto.
 	GlifoBotao.no_botao(_voltar, &"voltar")
 	for b: Button in [_continuar, _novo_jogo, _opcoes_botao, _sair, _confirmar, _voltar]:
-		Icone.no_botao(b, ICONES_BOTOES[b.name])
+		if ICONES_BOTOES.has(b.name):
+			Icone.no_botao(b, ICONES_BOTOES[b.name])
 		GlifoBotao.no_foco(b)
 	# Versão do jogo (project.godot, application/config/version), só os dois primeiros números.
 	var versao := str(ProjectSettings.get_setting("application/config/version", "1.0")).split(".")

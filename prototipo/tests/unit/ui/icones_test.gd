@@ -93,7 +93,9 @@ func test_icone_no_botao_fica_na_coluna_da_esquerda_e_o_texto_continua_centraliz
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_object(b.get_node_or_null(^"Icone")).is_same(ic)
-	assert_float(ic.position.x).is_equal_approx(Icone.RECUO, 0.5)
+	# Depois da moldura do botão (o respiro do estilo), nunca menos que RECUO.
+	assert_float(ic.position.x).is_equal_approx(Icone.recuo_para(b), 0.5)
+	assert_float(ic.position.x).is_greater_equal(Icone.RECUO)
 	assert_float(ic.position.y + ic.size.y * 0.5).is_equal_approx(b.size.y * 0.5, 1.0)
 	# O botão ganha a largura para o ícone dos dois lados do texto (o texto fica no meio, sem encostar).
 	assert_float(_inicio_do_texto(b)).is_greater_equal(ic.position.x + ic.size.x + Icone.FOLGA - 1.0)

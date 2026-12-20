@@ -27,7 +27,7 @@ const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "
 ## Estações que só abrem depois do primeiro scan.
 const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
 ## Mensagem ao tentar usar uma estação travada (perto dela o aviso mostra só a ação).
-const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro (saia pelo Portal)"
+const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
 @export var raio_interacao := 2.6

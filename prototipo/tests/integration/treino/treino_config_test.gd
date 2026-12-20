@@ -86,7 +86,7 @@ func test_fichas_do_deck_marcam_filtram_e_respeitam_o_limite() -> void:
 	# Limpar zera; o contador fica vermelho de aviso e o Entrar apaga.
 	(_tela.get_node("%Limpar") as Button).pressed.emit()
 	assert_int(_tela.config.deck_ids.size()).is_equal(0)
-	assert_str(_tela.texto_contador()).is_equal("0/%d (mín. %d)" % [aj.deck_treino_max, aj.deck_treino_min])
+	assert_str(_tela.texto_contador()).is_equal("0 de %d habilidades" % aj.deck_treino_max)
 	assert_bool((_tela.get_node("%Entrar") as Button).disabled).is_true()
 	assert_str(_tela.texto_rodape()).is_equal(_tela.motivo())
 	# Ativar fichas põe no deck até o máximo; a seguinte é recusada com aviso.

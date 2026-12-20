@@ -2,8 +2,8 @@ class_name DestaqueMonstro
 extends PanelContainer
 ## O monstro em destaque da Tela da pasta (cena destaque_monstro.tscn): modelo 3D grande, nome, estado da carta,
 ## elementos, os quatro atributos em barras com número, Vida, as habilidades inatas e a passiva.
-## As setas e a tira de miniaturas trocam a carta entre os scans da coleção; com o foco, A/Enter passa
-## para a próxima. Sem carta de monstro, mostra só o aviso (bloquear).
+## Quem troca a carta são os cartões de "Suas cartas" ao lado (as setas e a sombra no chão saíram em 2026-12-20:
+## a criatura não fica apoiada no palco, e a troca não é por aqui); com o foco, A/Enter passa para a próxima. Sem carta de monstro, mostra só o aviso (bloquear).
 
 ## Pediu a carta anterior (-1) ou a próxima (+1).
 signal mudou(passo: int)
@@ -38,7 +38,7 @@ var _elementos: Array = []
 
 func _ready() -> void:
 	# Só mostra (playtest de 2026-12-19): sem foco, sem clique e sem realce ao passar o mouse. Quem troca a carta
-	# são os cartões de "Suas cartas" e as setas (com mais de uma carta).
+	# são os cartões de "Suas cartas".
 	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Imagem.texture = %Retrato3D.get_texture()
@@ -52,8 +52,6 @@ func _ready() -> void:
 	%Energia.focus_exited.connect(%Energia.queue_redraw)
 	for i in _linhas_assinatura.size():
 		_linhas_assinatura[i].draw.connect(_desenhar_assinatura.bind(i))
-	%SetaEsquerda.pressed.connect(_pedir.bind(-1))
-	%SetaDireita.pressed.connect(_pedir.bind(1))
 	%Tira.escolhido.connect(func(indice: int) -> void:
 		# Clique numa miniatura leva o foco ao painel; escolhendo pelo controle, o foco fica na tira.
 		if not %Tira.has_focus():
@@ -100,10 +98,7 @@ func mostrar(m: MonstroDados, scan: ScanDados, opcoes: Array[ScanDados], indice:
 		if equipamento != null:
 			bonus = int(equipamento.bonus_atributos.get(chave, 0))
 		(_barras[chave] as BarraAtributoPasta).definir(int(scan.get(chave)), bonus)
-	var varias := opcoes.size() > 1
-	%SetaEsquerda.visible = varias
-	%SetaDireita.visible = varias
-	# A tira de miniaturas saiu (playtest 2026-12-13): as setas e a grade de cartas ao lado já fazem a troca.
+	# A tira de miniaturas saiu (playtest 2026-12-13): a grade de cartas ao lado já faz a troca.
 	%Tira.visible = false
 	%Tira.definir(opcoes, indice, monstros)
 	_assinaturas.assign(m.poderes_assinatura.slice(0, 2))
@@ -156,11 +151,6 @@ func energia() -> int:
 	return monstro.energia if monstro != null else 0
 
 
-## Seta clicada: pede a troca de carta.
-func _pedir(passo: int) -> void:
-	mudou.emit(passo)
-
-
 func _gui_input(event: InputEvent) -> void:
 	var botao := event as InputEventMouseButton
 	if botao != null and botao.pressed and botao.button_index == MOUSE_BUTTON_LEFT:
@@ -207,12 +197,6 @@ func _desenhar_palco() -> void:
 		var a := i * TAU / 24.0 + 0.1
 		var d := Vector2(cos(a), sin(a))
 		ci.draw_line(c + d * interno.size.y * 0.2, c + d * interno.size.y * 0.47, Color(1, 1, 1, 0.08), 2.0, true)
-	# Sombra no chão, sob o modelo.
-	var pts := PackedVector2Array()
-	for i in 28:
-		var a := i * TAU / 28.0
-		pts.append(Vector2(interno.get_center().x + cos(a) * interno.size.x * 0.3, interno.end.y - 34 + sin(a) * 14))
-	ci.draw_colored_polygon(pts, Color(0, 0, 0, 0.35))
 
 
 func _desenhar_emblema() -> void:

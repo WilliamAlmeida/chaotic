@@ -43,7 +43,6 @@ func _ready() -> void:
 	_voltar.pressed.connect(fechar)
 	# Tags (padrão do GlifoBotao): o B fixo no Voltar; o A aparece no botão com o foco.
 	GlifoBotao.no_botao(_voltar, &"voltar")
-	Icone.no_botao(_voltar, &"voltar")
 	for b: Node in find_children("*", "Button", true, false):
 		GlifoBotao.no_foco(b as Button)
 	# O foco dá a volta: de cima do primeiro item vai ao Voltar e de baixo do Voltar, ao primeiro.

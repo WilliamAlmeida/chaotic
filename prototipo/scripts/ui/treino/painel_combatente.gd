@@ -1,13 +1,14 @@
 class_name PainelCombatenteTreino
 extends PanelContainer
-## Painel de um lado do confronto da Sala de Treino (cena painel_combatente.tscn): o modelo 3D do monstro
-## (RetratoMonstro animado), nome, facção, elementos, os 4 atributos e a Energia em barras, as assinaturas e,
+## Painel de um lado do confronto da Sala de Treino (cena painel_combatente.tscn): o retrato pintado do monstro
+## (ui/retratos/, ArteHud; sem ele, o modelo 3D animado do RetratoMonstro), nome, emblema da facção, elementos, os 4 atributos e a Energia em barras, as assinaturas e,
 ## embaixo, a grade de miniaturas para trocar de espécie. A tela liga os dados; o painel só mostra e avisa a escolha.
 
 ## Uma miniatura foi escolhida (clique ou A/Enter).
 signal monstro_escolhido(monstro: MonstroDados)
 
 const CENA_MINIATURA := preload("res://cenas/ui/treino/miniatura_monstro.tscn")
+const SHADER_CANTOS := preload("res://shaders/cantos_arredondados.gdshader")
 
 ## Texto do selo no canto do retrato ("VOCÊ", "OPONENTE", "CRIATURA").
 @export var titulo := "VOCÊ"
@@ -21,6 +22,9 @@ const CENA_MINIATURA := preload("res://cenas/ui/treino/miniatura_monstro.tscn")
 @export var lado_miniatura := 66.0
 ## Título acima da grade.
 @export var rotulo_grade := "Trocar criatura"
+## Onde fica a grade de miniaturas: 0 = embaixo do cartão; -1 = numa coluna à esquerda; 1 = à direita (pedido de
+## 2026-12-20: na etapa Lutadores, a grade do Você à esquerda e a do Oponente à direita, ocupando a tela toda).
+@export_range(-1, 1) var grade_ao_lado := 0
 ## Texto da linha de assinatura quando a espécie não tem nenhuma.
 @export var texto_sem_assinatura := "Sem habilidade inata"
 
@@ -29,6 +33,9 @@ var monstro: MonstroDados
 
 var _miniaturas: Array[MiniaturaMonstroTreino] = []
 var _energia_max := 1.0
+## Retrato pintado da espécie mostrada (null = usa o modelo 3D).
+var _pintado: Texture2D
+var _animar := true
 
 
 func _ready() -> void:
@@ -36,13 +43,63 @@ func _ready() -> void:
 	%Lado.add_theme_stylebox_override(&"panel", EstiloTreino.moldura(Color(cor_lado.darkened(0.55), 0.95), cor_lado, 2, 8, 12, 2))
 	%RotuloGrade.text = rotulo_grade
 	%Grade.columns = colunas
+	if grade_ao_lado != 0:
+		_grade_ao_lado()
 	%Imagem.texture = %Retrato.get_texture()
+	# A imagem fica dentro da moldura de cantos arredondados (pedido de 2026-12-20: o retrato passava da borda).
+	var recorte := ShaderMaterial.new()
+	recorte.shader = SHADER_CANTOS
+	recorte.set_shader_parameter(&"raio", 8.0)
+	%Imagem.material = recorte
+	%Imagem.resized.connect(func() -> void: recorte.set_shader_parameter(&"tamanho", %Imagem.size))
+	recorte.set_shader_parameter(&"tamanho", %Imagem.size)
 	%Palco.draw.connect(_desenhar_palco)
 	%Sombra.draw.connect(_desenhar_sombra)
 	%Elementos.draw.connect(_desenhar_elementos)
 	%Emblema.draw.connect(_desenhar_emblema)
 	for m: MonstroDados in Dados.catalogo.monstros:
 		_energia_max = maxf(_energia_max, float(m.energia))
+
+
+## Leva o título e a grade de miniaturas para uma coluna ao lado do cartão (esquerda ou direita).
+func _grade_ao_lado() -> void:
+	var coluna: Control = $Coluna
+	# O cartão mantém a largura de antes (nomes das habilidades inteiros); a grade ocupa o resto ao lado.
+	coluna.custom_minimum_size.x = maxf(coluna.custom_minimum_size.x, custom_minimum_size.x)
+	var linha := HBoxContainer.new()
+	linha.name = "Linha"
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_theme_constant_override(&"separation", 18)
+	add_child(linha)
+	var lateral := VBoxContainer.new()
+	lateral.name = "Lateral"
+	lateral.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lateral.add_theme_constant_override(&"separation", 10)
+	linha.add_child(lateral)
+	_mover(%CabecalhoGrade, lateral)
+	_mover(%Grade, lateral)
+	_mover(coluna, linha)
+	linha.move_child(lateral, 0 if grade_ao_lado < 0 else 1)
+
+
+## Move `no` para `novo_pai` sem perder os nomes únicos (%): guarda o dono e a marca de cada nó da cena e põe de
+## volta depois (mudar de pai tira o registro do nome único).
+func _mover(no: Node, novo_pai: Node) -> void:
+	var nos: Array[Node] = [no]
+	nos.append_array(no.find_children("*", "", true, false))
+	var donos := {}
+	var unicos: Array[Node] = []
+	for n in nos:
+		donos[n] = n.owner
+		if n.unique_name_in_owner:
+			unicos.append(n)
+	no.reparent(novo_pai)
+	for n in nos:
+		if n.owner != donos[n]:
+			n.owner = donos[n]
+	for n in unicos:
+		n.unique_name_in_owner = false
+		n.unique_name_in_owner = true
 
 
 ## Monta a grade com as espécies de `monstros`; `cache` entrega os rostos (uma textura por espécie).
@@ -74,10 +131,23 @@ func mostrar(m: MonstroDados, assinaturas: Array[PoderDados]) -> void:
 	%Identidade.visible = m != null
 	if m == null:
 		return
-	%Retrato.definir(m)
+	# Retrato pintado cobrindo o palco (pedido de 2026-12-20: o treino com os retratos, como o Acervo); sem ele, o
+	# modelo 3D animado.
+	_pintado = ArteHud.retrato(m.id)
+	var imagem: TextureRect = %Imagem
+	if _pintado != null:
+		imagem.texture = _pintado
+		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	else:
+		%Retrato.definir(m)
+		imagem.texture = %Retrato.get_texture()
+		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	animar(_animar)
 	%Nome.text = m.nome
-	%Faccao.text = m.faccao.nome if m.faccao != null else ""
-	%Faccao.add_theme_color_override(&"font_color", m.faccao.cor_clara if m.faccao != null else Tema.TEXTO_SUAVE)
+	# A facção fica só no emblema (menos texto no cartão); o nome aparece na dica do mouse.
+	%Faccao.visible = false
+	%Emblema.tooltip_text = m.faccao.nome if m.faccao != null else ""
+	%Emblema.mouse_filter = Control.MOUSE_FILTER_PASS
 	%NomeRealce.text = m.nome
 	%Agilidade.definir("agilidade", m.agilidade, 100.0)
 	%Forca.definir("forca", m.forca, 100.0)
@@ -96,7 +166,9 @@ func mostrar(m: MonstroDados, assinaturas: Array[PoderDados]) -> void:
 
 ## Liga ou desliga a renderização do modelo 3D (desligada com a aba escondida).
 func animar(ativo: bool) -> void:
-	%Retrato.render_target_update_mode = SubViewport.UPDATE_ALWAYS if ativo else SubViewport.UPDATE_DISABLED
+	_animar = ativo
+	var modelo := ativo and _pintado == null
+	%Retrato.render_target_update_mode = SubViewport.UPDATE_ALWAYS if modelo else SubViewport.UPDATE_DISABLED
 
 
 ## Miniaturas da grade, na ordem da tela.
@@ -160,6 +232,8 @@ func _desenhar_palco() -> void:
 		var alcance := minf(r.size.x, r.size.y) * 0.48
 		ci.draw_colored_polygon(PackedVector2Array([c + d * alcance * 0.25, c + d * alcance + q * alcance * 0.09,
 			c + d * alcance - q * alcance * 0.09]), Color(cores[1].lightened(0.3), 0.07))
+	if _pintado != null:
+		return
 	# Chão: elipse escura debaixo do monstro.
 	var chao := PackedVector2Array()
 	for i in 28:

@@ -1,7 +1,7 @@
 class_name MiniaturaMonstroTreino
 extends Control
-## Miniatura clicável de uma espécie (cena miniatura_monstro.tscn): o rosto renderizado pelo CacheRetratosTreino sobre
-## a cor da facção. A escolhida ganha moldura dourada; foco e mouse acendem a borda e emitem `realcada`.
+## Miniatura clicável de uma espécie (cena miniatura_monstro.tscn): o retrato pintado (ui/retratos/, ArteHud) ou,
+## sem ele, o rosto renderizado pelo CacheRetratosTreino sobre a cor da facção. A escolhida ganha moldura dourada; foco e mouse acendem a borda e emitem `realcada`.
 
 ## Clique ou A/Enter: escolhe esta espécie.
 signal escolhida(monstro: MonstroDados)
@@ -40,9 +40,14 @@ func _ready() -> void:
 			solta.emit(monstro))
 
 
-## Liga a miniatura a uma espécie e à textura do rosto (null = desenho reserva até a textura chegar).
+var _pintado: Texture2D
+
+
+## Liga a miniatura a uma espécie e à textura do rosto (null = desenho reserva até a textura chegar). Com retrato
+## pintado da espécie, ele ganha da textura renderizada (pedido de 2026-12-20).
 func definir(m: MonstroDados, textura: Texture2D) -> void:
 	monstro = m
+	_pintado = ArteHud.retrato(m.id) if m != null else null
 	_textura = textura
 	queue_redraw()
 
@@ -77,7 +82,9 @@ func _draw() -> void:
 	elif _mouse or has_focus():
 		fundo = escura.lerp(viva, 0.18)
 	draw_style_box(Tema.caixa(fundo, Color(0, 0, 0, 0), 0, 8), r)
-	if _textura != null:
+	if _pintado != null:
+		draw_texture_rect(_pintado, r.grow(-3.0), false)
+	elif _textura != null:
 		draw_texture_rect(_textura, r.grow(-3.0), false)
 	else:
 		# Desenho reserva: disco na cor do monstro com a inicial.
