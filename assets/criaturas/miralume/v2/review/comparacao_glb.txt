@@ -1,0 +1,25 @@
+raiz antigo ['Esqueleto'] novo ['Esqueleto']
+nós antigo ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Miralume', 'Esqueleto']
+nós novo   ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Miralume', 'Esqueleto']
+matrizes de bind: diferença máx 5.96e-06
+andar           1.0000s -> 1.0000s  canais 48 -> 48  dif. máx valores 2.52e-05
+atacar          0.6000s -> 0.6000s  canais 48 -> 48  dif. máx valores 2.52e-05
+atordoado       1.0000s -> 1.0000s  canais 48 -> 48  dif. máx valores 2.52e-05
+cantar          1.2000s -> 1.2000s  canais 48 -> 48  dif. máx valores 2.52e-05
+clipe_017       1.2000s -> 1.2000s  canais 48 -> 48  dif. máx valores 2.52e-05
+clipe_018       0.8000s -> 0.8000s  canais 48 -> 48  dif. máx valores 2.52e-05
+conjurar        0.7000s -> 0.7000s  canais 48 -> 48  dif. máx valores 2.52e-05
+correr          0.6000s -> 0.6000s  canais 48 -> 48  dif. máx valores 2.52e-05
+dano            0.4000s -> 0.4000s  canais 48 -> 48  dif. máx valores 2.52e-05
+derrota         1.8000s -> 1.8000s  canais 48 -> 48  dif. máx valores 2.52e-05
+espera_olhar    4.0000s -> 4.0000s  canais 48 -> 48  dif. máx valores 2.52e-05
+espera_sacudir  4.0000s -> 4.0000s  canais 48 -> 48  dif. máx valores 2.52e-05
+esquiva         0.3000s -> 0.3000s  canais 48 -> 48  dif. máx valores 2.52e-05
+investida       0.4000s -> 0.4000s  canais 48 -> 48  dif. máx valores 2.52e-05
+parado          2.0000s -> 2.0000s  canais 48 -> 48  dif. máx valores 2.52e-05
+recuo           0.4667s -> 0.4667s  canais 48 -> 48  dif. máx valores 2.52e-05
+salto           0.8000s -> 0.8000s  canais 48 -> 48  dif. máx valores 2.52e-05
+vitoria         1.6000s -> 1.6000s  canais 48 -> 48  dif. máx valores 2.52e-05
+malhas antigo [{'nome': 'Miralume', 'tris': 7344, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 3742}]
+malhas novo   [{'nome': 'Miralume', 'tris': 4012, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 10408}]
+RESULTADO OK

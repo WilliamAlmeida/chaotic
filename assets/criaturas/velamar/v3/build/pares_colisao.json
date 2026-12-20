@@ -1,0 +1,5 @@
+[["Perna.L","Perna.R"],["Cauda","Perna.L"],["Cauda","Perna.R"],["PontaCauda","Perna.L"],["PontaCauda","Perna.R"],
+ ["Aleta.L","Tronco"],["Aleta.R","Tronco"],["Aleta.L","Perna.L"],["Aleta.R","Perna.R"],["Aleta.L","Vela"],["Aleta.R","Vela"],
+ ["Aleta.L","Cauda"],["Aleta.R","Cauda"],["Mao.L","Perna.L"],["Mao.R","Perna.R"],["Mao.L","Tronco"],["Mao.R","Tronco"],
+ ["Braco.L","Tronco"],["Braco.R","Tronco"],["Cabeca","Vela"],["Cabeca","Tronco"],["Cauda","Tronco"],["Mao.L","Mao.R"],
+ ["Cabeca","Mao.L"],["Cabeca","Mao.R"],["Aleta.L","Cabeca"],["Aleta.R","Cabeca"]]

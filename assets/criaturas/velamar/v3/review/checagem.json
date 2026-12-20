@@ -1,0 +1,301 @@
+{
+ "pecas": {
+  "Aleta.L": {
+   "vertices": 181,
+   "triangulos": 372,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Aleta.R": {
+   "vertices": 181,
+   "triangulos": 372,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Braco.L": {
+   "vertices": 311,
+   "triangulos": 621,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Braco.R": {
+   "vertices": 311,
+   "triangulos": 621,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Cabeca": {
+   "vertices": 1184,
+   "triangulos": 2348,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Cauda": {
+   "vertices": 145,
+   "triangulos": 283,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Mao.L": {
+   "vertices": 247,
+   "triangulos": 487,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Mao.R": {
+   "vertices": 247,
+   "triangulos": 487,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Perna.L": {
+   "vertices": 788,
+   "triangulos": 1576,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Perna.R": {
+   "vertices": 779,
+   "triangulos": 1560,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "PontaCauda": {
+   "vertices": 193,
+   "triangulos": 383,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Tronco": {
+   "vertices": 743,
+   "triangulos": 1499,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  },
+  "Vela": {
+   "vertices": 192,
+   "triangulos": 391,
+   "ilhas": 1,
+   "arestas_abertas": 0,
+   "arestas_nao_manifold": 0,
+   "vertices_duplicados": 0,
+   "faces_area_zero": 0,
+   "vertices_soltos": 0,
+   "faces_viradas": 0,
+   "ilhas_volume_negativo_ou_zero": 0
+  }
+ },
+ "pesos": {
+  "sem_peso": 0,
+  "mais_de_4": 0,
+  "nao_somam_1": 0,
+  "max_influencias": 4,
+  "grupos_sem_osso": []
+ },
+ "uv": {
+  "cantos_fora_0_1": 0,
+  "pixels_sobrepostos_1024": 400,
+  "pixels_ocupados_1024": 647112,
+  "ocupacao": 0.617,
+  "densidade_relativa_por_peca": {
+   "Aleta.L": 0.99,
+   "Aleta.R": 1.0,
+   "Braco.L": 1.01,
+   "Braco.R": 1.01,
+   "Cabeca": 3.96,
+   "Cauda": 1.0,
+   "Mao.L": 1.0,
+   "Mao.R": 1.0,
+   "Perna.L": 1.0,
+   "Perna.R": 1.0,
+   "PontaCauda": 1.0,
+   "Tronco": 1.03,
+   "Vela": 1.07
+  }
+ },
+ "animacao": {
+  "repouso": {
+   "Perna.LxPerna.R": 3,
+   "CaudaxPerna.L": 1,
+   "CaudaxPerna.R": 1,
+   "Braco.LxTronco": 7,
+   "CabecaxVela": 5,
+   "CabecaxTronco": 7,
+   "CaudaxTronco": 1
+  },
+  "novas_por_clipe": {
+   "andar": {
+    "Braco.RxTronco": 6
+   },
+   "atacar": {
+    "Braco.RxTronco": 11
+   },
+   "atordoado": {
+    "Braco.RxTronco": 6
+   },
+   "cantar": {
+    "Braco.RxTronco": 4
+   },
+   "clipe_029": {
+    "Braco.RxTronco": 6
+   },
+   "clipe_030": {
+    "Braco.RxTronco": 6
+   },
+   "conjurar": {
+    "Braco.RxTronco": 5
+   },
+   "correr": {
+    "Braco.RxTronco": 10
+   },
+   "dano": {
+    "Braco.RxTronco": 4
+   },
+   "derrota": {
+    "Braco.RxTronco": 7
+   },
+   "espera_olhar": {
+    "Braco.RxTronco": 28,
+    "CabecaxMao.R": 4
+   },
+   "espera_sacudir": {
+    "Braco.RxTronco": 25,
+    "CabecaxMao.L": 47,
+    "CabecaxMao.R": 46,
+    "Aleta.LxCabeca": 5,
+    "Aleta.RxCabeca": 2
+   },
+   "esquiva": {
+    "Braco.RxTronco": 7
+   },
+   "investida": {
+    "Braco.RxTronco": 4
+   },
+   "parado": {
+    "Braco.RxTronco": 5
+   },
+   "recuo": {
+    "Braco.RxTronco": 5
+   },
+   "salto": {
+    "Braco.RxTronco": 6
+   },
+   "vitoria": {
+    "Braco.RxTronco": 53
+   }
+  },
+  "pior_por_par": {
+   "Braco.RxTronco": {
+    "tris": 53,
+    "clipe": "vitoria",
+    "quadro": 32
+   },
+   "CabecaxMao.R": {
+    "tris": 46,
+    "clipe": "espera_sacudir",
+    "quadro": 34
+   },
+   "CabecaxMao.L": {
+    "tris": 47,
+    "clipe": "espera_sacudir",
+    "quadro": 26
+   },
+   "Aleta.LxCabeca": {
+    "tris": 5,
+    "clipe": "espera_sacudir",
+    "quadro": 30
+   },
+   "Aleta.RxCabeca": {
+    "tris": 2,
+    "clipe": "espera_sacudir",
+    "quadro": 36
+   }
+  }
+ },
+ "faces_total": {
+  "vertices": 5502,
+  "triangulos": 11000,
+  "ilhas": 13,
+  "arestas_abertas": 0,
+  "arestas_nao_manifold": 0,
+  "vertices_duplicados": 0,
+  "faces_area_zero": 0,
+  "vertices_soltos": 0,
+  "faces_viradas": 0,
+  "ilhas_volume_negativo_ou_zero": 0
+ },
+ "triangulos": 11000,
+ "ilhas_total": 1
+}

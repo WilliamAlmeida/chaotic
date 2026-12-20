@@ -1,0 +1,29 @@
+{
+ "triangulos": 4012,
+ "vertices": 2250,
+ "ilhas": 124,
+ "arestas_fora_de_variedade": 0,
+ "ilhas_viradas": 0,
+ "sem_peso": 0,
+ "max_influencias": 3,
+ "grupos_estranhos": [],
+ "ossos_usados": [
+  "Chest",
+  "Forearm.L",
+  "Forearm.R",
+  "Hand.L",
+  "Hand.R",
+  "Head",
+  "Hips",
+  "Neck",
+  "Spine",
+  "Tail1",
+  "Tail2",
+  "Tail3",
+  "Tail4",
+  "Tail5",
+  "UpperArm.L",
+  "UpperArm.R"
+ ],
+ "ok": true
+}
