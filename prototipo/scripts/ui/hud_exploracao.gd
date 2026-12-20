@@ -23,7 +23,7 @@ extends Control
 ## Cores do guia de interface (design/ux/guia-de-interface.md): Vida, Ouro claro, Texto suave e Alerta.
 const VERDE := Color("#1ee891")
 ## Ícone de corrida (gerado; branco com alfa, pintado na cor do estado).
-const ICONE_CORRER: Texture2D = preload("res://ui/icones/correr.png")
+const ICONE_CORRER: Texture2D = preload("res://ui/hud_exploracao/correr.png")
 const AMARELO := Color("#ffd24d")
 const CINZA := Color(0.86, 0.88, 0.92)
 const VERMELHO := Color("#ff6a7a")

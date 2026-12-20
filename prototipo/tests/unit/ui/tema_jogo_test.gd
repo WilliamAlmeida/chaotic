@@ -37,12 +37,17 @@ func test_variacoes_do_guia_existem() -> void:
 				.is_equal(String(par[1]))
 
 
-func test_foco_e_borda_ciano_e_os_cantos_sao_chanfrados() -> void:
+func test_foco_ciano_e_molduras_do_kit_dourado() -> void:
 	var t := load(TEMA) as Theme
 	var foco := t.get_stylebox(&"focus", &"Button") as StyleBoxFlat
 	assert_bool(foco.border_color.is_equal_approx(ConstrutorTema.CIANO)).is_true()
 	assert_bool(foco.draw_center).is_false()
-	assert_int((t.get_stylebox(&"normal", &"Button") as StyleBoxFlat).corner_detail).is_equal(1)
+	# Botões e painéis usam o kit dourado pintado (ui/kit_dourado/), fatiado em 9.
+	for par: Array in [[&"normal", &"Button"], [&"panel", &"PanelContainer"], [&"panel", &"PainelOuro"]]:
+		var s := t.get_stylebox(par[0], par[1]) as StyleBoxTexture
+		assert_object(s).override_failure_message("%s/%s" % par).is_not_null()
+		assert_str(s.texture.resource_path).starts_with("res://ui/kit_dourado/")
+		assert_float(s.texture_margin_left).is_greater(0.0)
 
 
 func test_glifo_le_o_botao_do_input_map() -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uyfy4ng8mr3u"
-path="res://.godot/imported/correr.png-e380f3dd87d29d428c4b294959089311.ctex"
+uid="uid://cgojrp3mvhxxj"
+path="res://.godot/imported/cinzalar.png-19bb9d55f10d5f1d3a4900c3ea05dc9a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icones/correr.png"
-dest_files=["res://.godot/imported/correr.png-e380f3dd87d29d428c4b294959089311.ctex"]
+source_file="res://ui/retratos/cinzalar.png"
+dest_files=["res://.godot/imported/cinzalar.png-19bb9d55f10d5f1d3a4900c3ea05dc9a.ctex"]
 
 [params]
 

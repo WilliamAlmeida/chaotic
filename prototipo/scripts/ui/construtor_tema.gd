@@ -4,10 +4,35 @@ extends RefCounted
 ## contorno escuro em tudo, cantos chanfrados, foco do controle em ciano com brilho, ouro nos destaques. Parte do
 ## tema que já existe (mantém as variações dele: Banner, BotaoLutar, PainelResultado, Seta) e define o estilo de
 ## todos os tipos básicos de Control, para nenhuma tela ficar com a cara padrão do Godot. Os ícones (puxador do
-## deslizante, caixa de seleção, chave, seta) são desenhados aqui, sem arquivo de imagem.
+## deslizante, caixa de seleção, chave, seta) são desenhados aqui, sem arquivo de imagem. Botões, painéis, abas,
+## dica e separador usam o kit dourado pintado (res://ui/kit_dourado/, gerado no Gemini a partir das molduras do HUD
+## da luta), fatiado em 9 partes: os cantos ficam fixos e as bordas esticam. Os estados do botão (sobre, apertado,
+## desligado) são a mesma moldura com outra cor de modulação.
 ## Rodar: godot --headless --path prototipo res://ferramentas/gerar_tema.tscn
 
 const CAMINHO := "res://ui/tema.tres"
+const KIT := "res://ui/kit_dourado/%s.png"
+
+## Fatias de cada peça do kit: (esquerda, cima, direita, baixo) em pixels da textura. Nos botões, cima + baixo
+## cobrem quase toda a altura, para o losango das pontas não esticar.
+const FATIAS := {
+	"botao": Vector4(26, 22, 26, 22),
+	"botao_secundario": Vector4(24, 22, 24, 22),
+	"botao_perigo": Vector4(26, 22, 26, 22),
+	"botao_ouro": Vector4(28, 23, 28, 23),
+	"botao_lutar": Vector4(36, 34, 36, 34),
+	"painel": Vector4(16, 16, 16, 16),
+	"painel_ouro": Vector4(32, 32, 32, 32),
+	"painel_hud": Vector4(16, 16, 16, 16),
+	"dica": Vector4(16, 16, 16, 16),
+	"aba": Vector4(18, 8, 18, 8),
+	"aba_ativa": Vector4(20, 13, 20, 8),
+	"separador": Vector4(20, 0, 20, 0),
+}
+## Modulação dos estados do botão sobre a moldura.
+const COR_SOBRE := Color(1.2, 1.15, 1.05)
+const COR_APERTADO := Color(0.78, 0.76, 0.72)
+const COR_DESLIGADO := Color(0.55, 0.55, 0.6, 0.55)
 
 const CARVAO := Color("#0f1620")
 const AZUL_NOITE := Color("#181a26")
@@ -68,6 +93,30 @@ static func caixa(fundo: Color, borda: Color, largura := 2, canto := CANTO_BOTAO
 	return s
 
 
+## Moldura do kit dourado fatiada em 9 (FATIAS); `conteudo` = respiro do texto (esquerda, cima, direita, baixo).
+static func moldura(nome: String, conteudo: Vector4, cor := Color.WHITE) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load(KIT % nome) as Texture2D
+	var f: Vector4 = FATIAS[nome]
+	s.texture_margin_left = f.x
+	s.texture_margin_top = f.y
+	s.texture_margin_right = f.z
+	s.texture_margin_bottom = f.w
+	s.content_margin_left = conteudo.x
+	s.content_margin_top = conteudo.y
+	s.content_margin_right = conteudo.z
+	s.content_margin_bottom = conteudo.w
+	s.modulate_color = cor
+	return s
+
+
+## Os 4 estados de um botão com a mesma moldura: o apertado desce o texto 2 px.
+static func _botao_moldura(t: Theme, tipo: StringName, nome: String, conteudo: Vector4, p_foco: StyleBox) -> void:
+	_estilos(t, tipo, moldura(nome, conteudo), moldura(nome, conteudo, COR_SOBRE),
+			moldura(nome, conteudo + Vector4(0, 2, 0, -2), COR_APERTADO), moldura(nome, conteudo, COR_DESLIGADO),
+			p_foco)
+
+
 ## Estilo de foco do controle: só a borda e o brilho (o Godot desenha por cima do estado atual). A cor segue a
 ## família do botão (ciano no padrão, vermelho claro no de perigo), para o contorno não brigar com o fundo.
 static func foco(canto := CANTO_BOTAO, cor := CIANO) -> StyleBoxFlat:
@@ -81,14 +130,8 @@ static func foco(canto := CANTO_BOTAO, cor := CIANO) -> StyleBoxFlat:
 
 
 static func _botoes(t: Theme, fonte: Font) -> void:
-	var normal := caixa(ELEVADO, BORDA, 2)
-	normal.border_width_bottom = 4
-	normal.border_color = BORDA
-	var hover := caixa(ELEVADO_CLARO, OURO, 2)
-	hover.border_width_bottom = 4
-	var pressed := caixa(CARVAO, OURO, 2, CANTO_BOTAO, Color(0, 0, 0, 0), 0, Vector4(14, 10, 14, 6))
-	var disabled := caixa(Color(ELEVADO, 0.45), Color(BORDA, 0.4), 2)
-	_estilos(t, &"Button", normal, hover, pressed, disabled, foco())
+	var conteudo := Vector4(26, 11, 26, 11)
+	_botao_moldura(t, &"Button", "botao", conteudo, foco(12))
 	t.set_font(&"font", &"Button", fonte)
 	t.set_font_size(&"font_size", &"Button", 18)
 	t.set_color(&"font_color", &"Button", TEXTO)
@@ -100,28 +143,15 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	t.set_constant(&"h_separation", &"Button", 8)
 	# Secundário (Voltar, Cancelar): azul-aço.
 	_variacao(t, &"BotaoSecundario", &"Button")
-	var sec := caixa(Color("#1e3048"), Color("#5f7fa6"), 2)
-	sec.border_width_bottom = 4
-	var sec_h := caixa(Color("#27405e"), OURO, 2)
-	sec_h.border_width_bottom = 4
-	_estilos(t, &"BotaoSecundario", sec, sec_h, caixa(Color("#142236"), OURO, 2), disabled, foco())
-	# Perigo (Sair, Novo jogo sobre um salvo).
+	_botao_moldura(t, &"BotaoSecundario", "botao_secundario", Vector4(24, 11, 24, 11), foco(12))
+	# Perigo (Sair, Novo jogo sobre um salvo). O sobre clareia a moldura e o texto fica dourado (playtest
+	# 2026-12-19: o vermelho não reagia ao mouse).
 	_variacao(t, &"BotaoPerigo", &"Button")
-	var per := caixa(Color("#4a1420"), ALERTA.darkened(0.2), 2)
-	per.border_width_bottom = 4
-	# Hover igual ao das outras famílias: borda e texto dourados (playtest 2026-12-19: o vermelho não reagia ao mouse).
-	var per_h := caixa(Color("#6a1c2c"), OURO, 2)
-	per_h.border_width_bottom = 4
-	_estilos(t, &"BotaoPerigo", per, per_h, caixa(Color("#320d16"), OURO, 2), disabled,
-			foco(CANTO_BOTAO, ALERTA.lightened(0.25)))
+	_botao_moldura(t, &"BotaoPerigo", "botao_perigo", conteudo, foco(12, ALERTA.lightened(0.25)))
 	t.set_color(&"font_hover_color", &"BotaoPerigo", OURO_CLARO)
 	# Principal dourado (Continuar na tela inicial): fundo de ouro, texto marrom-escuro; hover clareia e acende.
 	_variacao(t, &"BotaoOuro", &"Button")
-	var ouro_n := caixa(Color("#c9922e"), OURO_CLARO, 3, 10, Color(OURO, 0.4), 12)
-	var ouro_h := caixa(Color("#e2ad45"), Color.WHITE, 3, 10, Color(OURO_CLARO, 0.6), 20)
-	var ouro_p := caixa(Color("#a4741f"), OURO_CLARO, 3, 10)
-	var ouro_d := caixa(Color(Color("#c9922e"), 0.4), Color(OURO_CLARO, 0.4), 3, 10)
-	_estilos(t, &"BotaoOuro", ouro_n, ouro_h, ouro_p, ouro_d, foco(10))
+	_botao_moldura(t, &"BotaoOuro", "botao_ouro", Vector4(28, 12, 28, 12), foco(12))
 	t.set_font(&"font", &"BotaoOuro", load("res://fontes/Cinzel-Bold.woff2") as Font)
 	for cor: StringName in [&"font_color", &"font_focus_color", &"font_pressed_color"]:
 		t.set_color(cor, &"BotaoOuro", Color("#2a1606"))
@@ -129,52 +159,39 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	t.set_color(&"font_hover_pressed_color", &"BotaoOuro", Color("#1a0d02"))
 	# Aba (filtros feitos com botões): ativa = pressionada (toggle).
 	_variacao(t, &"Aba", &"Button")
-	var aba := caixa(CARVAO, BORDA, 2, CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 6))
-	var aba_h := caixa(ELEVADO, OURO_ESCURO, 2, CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 6))
-	var aba_on := caixa(OURO_ESCURO, OURO, 2, CANTO_CHIP, Color(OURO, 0.25), 6, Vector4(16, 6, 16, 6))
-	_estilos(t, &"Aba", aba, aba_h, aba_on, disabled, foco(CANTO_CHIP))
+	var c_aba := Vector4(20, 6, 20, 6)
+	_estilos(t, &"Aba", moldura("aba", c_aba), moldura("aba", c_aba, COR_SOBRE), moldura("aba_ativa", c_aba),
+			moldura("aba", c_aba, COR_DESLIGADO), foco(CANTO_CHIP))
+	t.set_stylebox(&"hover_pressed", &"Aba", moldura("aba_ativa", c_aba, COR_SOBRE))
 	t.set_color(&"font_pressed_color", &"Aba", OURO_CLARO)
 	t.set_color(&"font_hover_pressed_color", &"Aba", OURO_CLARO)
 	t.set_font_size(&"font_size", &"Aba", 18)
-	# O botão Lutar que já existe ganha o canto chanfrado.
-	for estado: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-		var s := t.get_stylebox(estado, &"BotaoLutar") as StyleBoxFlat
-		if s != null:
-			s = s.duplicate() as StyleBoxFlat
-			s.set_corner_radius_all(10)
-			s.corner_detail = 1
-			t.set_stylebox(estado, &"BotaoLutar", s)
-	# Botão vermelho: foco dourado (ciano sobre vermelho brigava; playtest 2026-12-12).
-	t.set_stylebox(&"focus", &"BotaoLutar", foco(10, OURO_CLARO))
+	# Botão Lutar (ação principal): a moldura grande com losangos nos cantos; foco dourado (ciano brigava com o
+	# brilho; playtest 2026-12-12).
+	_botao_moldura(t, &"BotaoLutar", "botao_lutar", Vector4(38, 23, 38, 23), foco(14, OURO_CLARO))
 
 
 static func _paineis(t: Theme) -> void:
 	# Sem margem interna: as telas antigas que usam o painel padrão não mudam de tamanho (a margem fica nas
 	# variações PainelOuro e PainelHUD).
-	var painel := caixa(Color(AZUL_NOITE, 0.96), OURO_ESCURO, 2, CANTO_PAINEL, Color(0, 0, 0, 0.5), 6,
-			Vector4(0, 0, 0, 0))
+	var painel := moldura("painel", Vector4(0, 0, 0, 0))
 	t.set_stylebox(&"panel", &"PanelContainer", painel)
 	t.set_stylebox(&"panel", &"Panel", painel)
 	_variacao(t, &"PainelOuro", &"PanelContainer")
-	t.set_stylebox(&"panel", &"PainelOuro", caixa(Color(AZUL_NOITE, 0.97), OURO, 3, CANTO_PAINEL, Color(OURO, 0.22),
-			12, Vector4(24, 20, 24, 20)))
+	t.set_stylebox(&"panel", &"PainelOuro", moldura("painel_ouro", Vector4(30, 26, 30, 26)))
 	_variacao(t, &"PainelHUD", &"PanelContainer")
-	t.set_stylebox(&"panel", &"PainelHUD", caixa(Color(CARVAO, 0.82), Color(OURO_ESCURO, 0.9), 2, CANTO_CHIP + 4,
-			Color(0, 0, 0, 0), 0, Vector4(12, 8, 12, 8)))
+	t.set_stylebox(&"panel", &"PainelHUD", moldura("painel_hud", Vector4(14, 10, 14, 10)))
 	# Dica (tooltip).
-	t.set_stylebox(&"panel", &"TooltipPanel", caixa(CARVAO, Color(CIANO, 0.7), 2, CANTO_CHIP, Color(0, 0, 0, 0.5), 4,
-			Vector4(10, 6, 10, 6)))
+	t.set_stylebox(&"panel", &"TooltipPanel", moldura("dica", Vector4(14, 9, 14, 9)))
 	t.set_color(&"font_color", &"TooltipLabel", TEXTO)
 	# Janela/diálogo e menu suspenso.
-	var janela := caixa(Color(AZUL_NOITE, 0.98), OURO, 2, CANTO_PAINEL, Color(0, 0, 0, 0.6), 10,
-			Vector4(16, 12, 16, 12))
-	t.set_stylebox(&"panel", &"PopupPanel", janela)
-	t.set_stylebox(&"panel", &"PopupMenu", caixa(Color(AZUL_NOITE, 0.98), OURO_ESCURO, 2, CANTO_CHIP,
-			Color(0, 0, 0, 0.5), 6, Vector4(6, 6, 6, 6)))
+	t.set_stylebox(&"panel", &"PopupPanel", moldura("painel", Vector4(18, 14, 18, 14)))
+	t.set_stylebox(&"panel", &"PopupMenu", moldura("painel_hud", Vector4(8, 8, 8, 8)))
 	t.set_stylebox(&"hover", &"PopupMenu", caixa(ELEVADO_CLARO, CIANO, 1, CANTO_CHIP))
 	t.set_color(&"font_color", &"PopupMenu", TEXTO)
 	t.set_color(&"font_hover_color", &"PopupMenu", OURO_CLARO)
-	t.set_stylebox(&"separator", &"HSeparator", _linha(OURO_ESCURO, true))
+	t.set_stylebox(&"separator", &"HSeparator", moldura("separador", Vector4(0, 7, 0, 7)))
+	t.set_constant(&"separation", &"HSeparator", 14)
 	t.set_stylebox(&"separator", &"VSeparator", _linha(OURO_ESCURO, false))
 
 
@@ -238,9 +255,10 @@ static func _selecao(t: Theme, fonte: Font) -> void:
 	t.set_stylebox(&"focus", &"LineEdit", foco(CANTO_CHIP))
 	t.set_color(&"font_color", &"LineEdit", TEXTO)
 	# Abas de TabBar/TabContainer.
-	var aba := caixa(CARVAO, BORDA, 2, CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 6))
-	var aba_on := caixa(OURO_ESCURO, OURO, 2, CANTO_CHIP, Color(OURO, 0.25), 6, Vector4(16, 6, 16, 6))
-	var aba_h := caixa(ELEVADO, OURO_ESCURO, 2, CANTO_CHIP, Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 6))
+	var c_aba := Vector4(20, 6, 20, 6)
+	var aba := moldura("aba", c_aba)
+	var aba_on := moldura("aba_ativa", c_aba)
+	var aba_h := moldura("aba", c_aba, COR_SOBRE)
 	for tipo: StringName in [&"TabBar", &"TabContainer"]:
 		t.set_stylebox(&"tab_unselected", tipo, aba)
 		t.set_stylebox(&"tab_selected", tipo, aba_on)

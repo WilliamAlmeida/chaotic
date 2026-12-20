@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by653jfeg1p2l"
-path="res://.godot/imported/seta_caminho.png-f165404f61cb609bb8ffe2a33580a22e.ctex"
+uid="uid://cb3p8mllx1npo"
+path="res://.godot/imported/cindravil.png-0c62d67107089ffe2d31a0812e7849d7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icones/seta_caminho.png"
-dest_files=["res://.godot/imported/seta_caminho.png-f165404f61cb609bb8ffe2a33580a22e.ctex"]
+source_file="res://ui/retratos/cindravil.png"
+dest_files=["res://.godot/imported/cindravil.png-0c62d67107089ffe2d31a0812e7849d7.ctex"]
 
 [params]
 

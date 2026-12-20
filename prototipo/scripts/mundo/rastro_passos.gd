@@ -3,7 +3,7 @@ extends Node3D
 ## Rastro de passos luminosos até o objetivo (playtest de 2026-12-12: "se eu não vejo o portal, o objetivo não faz
 ## sentido; um caminho iluminado, como passos, que qualquer criança segue"). Setas duplas (divisas) no chão, sobre a
 ## linha do caminho e apontando para onde ir, do Explorador até o ponto do objetivo atual (arte gerada em
-## ui/icones/seta_caminho.png; marcador de jogo, não pegada literal). Aparece em PULSOS (2º playtest do dia: "ela tinha que mostrar uma
+## ui/hud_exploracao/seta_caminho.png; marcador de jogo, não pegada literal). Aparece em PULSOS (2º playtest do dia: "ela tinha que mostrar uma
 ## vez e depois sumir; depois de um tempo mostra de novo, e não se reconstruir cada vez que eu ando"): o caminho é
 ## calculado uma vez, as pegadas acendem em sequência até o destino, ficam um tempo e apagam em ordem; depois de
 ## `intervalo_repeticao` sem chegar, um novo pulso sai de onde o Explorador estiver. Mudar o objetivo dispara na hora.
@@ -68,7 +68,7 @@ void vertex() {
 	dados = INSTANCE_CUSTOM;
 }
 
-// Seta dupla pintada (ui/icones/seta_caminho.png, branca com alfa; ponta em -V).
+// Seta dupla pintada (ui/hud_exploracao/seta_caminho.png, branca com alfa; ponta em -V).
 uniform sampler2D forma : source_color, filter_linear_mipmap, repeat_disable;
 
 // Maior alfa da forma num anel de 8 amostras a `r` de distância (engorda a silhueta para o contorno e o brilho).
@@ -113,7 +113,7 @@ func _ready() -> void:
 	shader.code = SHADER
 	_material.shader = shader
 	_material.set_shader_parameter(&"cor", cor)
-	_material.set_shader_parameter(&"forma", preload("res://ui/icones/seta_caminho.png"))
+	_material.set_shader_parameter(&"forma", preload("res://ui/hud_exploracao/seta_caminho.png"))
 	_material.set_shader_parameter(&"opacidade", 0.0)
 	_material.set_shader_parameter(&"duracao", duracao_visivel)
 	plano.material = _material
