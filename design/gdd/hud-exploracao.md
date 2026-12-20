@@ -11,7 +11,7 @@
 ## Summary
 
 A HUD da exploração mostra o que o explorador precisa para escanear sem lutar: o **visor [ ]** e o painel do **scan**,
-o **momento** (período, clima, tempo até a virada), o **Fôlego**, o **ruído/postura**, os **ecos** e o **alerta das
+o **momento** (período, clima, tempo até a virada), o **Fôlego**, o **ruído/postura**, a **chave ativa** e o **alerta das
 criaturas** — o mínimo na tela, aparecendo quando importa.
 
 > **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Percepção e furtividade, Scan por observação`
@@ -43,11 +43,11 @@ momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto
    | Chão em volta do Explorador (mundo) | **Ondas de ruído**: anéis que se abrem, maiores quanto mais ruído; verdes escondido no capim | só com ruído (andando, agachado, correndo) |
    | Ao lado do Explorador (mundo) | **Fôlego**: arco fino, verde → amarelo → vermelho | só abaixo de 100 |
    | Inferior, esquerda | **Furtividade**: folha + "escondido" (ou a postura) e três barrinhas de ruído; linha que some | só agachado, escondido ou correndo |
-   | Inferior, direita | **Ecos**: três cartinhas em leque (ícone do uso de terreno, losango), a ativa levantada com borda ciano, nome e usos acima, glifo de usar sob ela e de trocar ao lado; recarga escurece a carta | fantasmas (~20%) até trocar, usar ou mirar um bloqueio (4 s); aí sobem a 100% |
+   | Inferior, direita | **Chave ativa** (direção B, 2026-12-20): um círculo com o ícone do elemento e o verbo ao lado ("Queimar"); embaixo, "Q usar" e "rodinha trocar" (glifos do dispositivo); a recarga escurece o círculo. Sem cartas, sem nome de habilidade, sem as outras chaves | fantasma (~20%) até trocar, usar ou mirar um bloqueio (4 s); aí sobe a 100% |
    | Sobre as criaturas (mundo) | **"?"** dourado com o anel do medidor (Desconfiada); **"!"** vermelho com traços (Alerta) | até 30 m |
    | Bordas da tela | **Pulso na borda** do lado da criatura Desconfiada/Alerta fora da tela (vermelho no Alerta); seta dourada para a marcada | quando fora da tela (até 4) |
    | Sobre bloqueios (mundo) | **Ícone do efeito** que abre, verde/branco (`travessia-e-bloqueios.md`) | ao mirar a até 15 m |
-   | Chão (mundo) | **Anel de alvo** da pedra e do eco | pedra: enquanto segura F / Y (arco + anel; soltar arremessa), com o aviso "Interagir (E / X): cancelar" (A2); eco: sempre que pode usá-lo |
+   | Chão (mundo) | **Anel de alvo** da pedra e da chave | pedra: enquanto segura F / Y (arco + anel; soltar arremessa), com o aviso "Interagir (E / X): cancelar" (A2); chave: sempre que pode usá-la |
    | Contextual | Aviso de botão ("Escalar", "Interagir", "Descansar") com o ícone do dispositivo | perto do alvo da ação |
 
 2. **Textos de evento** (flutuam no mundo, 1,6 s; a 60% do tamanho original, `HudExploracao.escala_textos`): "MARCADA!", "REGISTRADO: [habilidade]", "[habilidade] fora da tela: não
@@ -58,9 +58,9 @@ momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto
    **comparação** com a melhor carta da espécie que o jogador já tem (`scan-por-observacao.md`). Se o scan concluir no
    mesmo quadro da derrota, a conclusão tem prioridade e a carta fica com o jogador; o painel adiado aparece **ao
    chegar ao Salão**, e a carta ganha o selo **NOVA** no Acervo (R12).
-4. **Roda de ecos** (segurar RB, LB ou Q): uma fatia por habilidade registrada que serve de eco, com ícone, nome e o número do lugar se equipada; no centro, o nome, os usos e o que acontece ao soltar; tempo a 30% (`poderes-assinatura.md`, regra 15).
+4. ~~**Roda de ecos**~~ **Removida em 2026-12-20**: com no máximo 4 chaves, trocar é um toque (RB / rodinha). Ao aprender uma chave, anúncio curto "Nova chave: Queimar" com o ícone.
 5. **Ícones por dispositivo**: todo aviso de botão usa o ícone do último dispositivo usado (`entrada-e-controle.md`).
-6. **Recolher** (PROPOSTA): sem ameaça, sem marca e parado por 8 s, a HUD esconde ecos, postura e momento (só o visor
+6. **Recolher** (PROPOSTA): sem ameaça, sem marca e parado por 8 s, a HUD esconde a chave, postura e momento (só o visor
    fica); qualquer ação a traz de volta.
 7. **Controles de toque** (só se houver versão móvel, fora do MVP, que é PC; R5; validado no protótipo): analógico
    fixo, câmera em qualquer área livre, botões com legenda, CORRER alternável, botão "?" de ajuda.
@@ -78,7 +78,6 @@ momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto
 | Recolhida | 8 s sem ação, sem ameaça e sem marca | qualquer ação ou ameaça |
 | Carta nova | scan concluído sem ameaça; ameaça passou com o painel adiado; ou chegada ao Salão com o painel adiado (R12) | jogador fecha |
 | Carta nova adiada (aviso no topo) | scan concluído durante uma ameaça ou no mesmo quadro da derrota (R12) | a ameaça passa (abre o painel) ou o explorador chega ao Salão |
-| Roda de ecos | segurar RB, LB ou Q | soltar (Esc / B cancela) |
 | Pausa / ajuda | Esc / Start / ? | fechar |
 
 ### Interactions with Other Systems
@@ -89,7 +88,7 @@ momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto
 | Percepção e furtividade | estado de alerta por criatura, escondido |
 | Tempo e clima | período, clima, tempo até a virada |
 | Movimento do explorador | Fôlego, ritmo |
-| Habilidades inatas | ecos equipados, ativo, recargas |
+| Travessia e bloqueios | chaves aprendidas, ativa, recarga, verbo do bloqueio mirado |
 | Provocação | ponto de queda, recarga do arremesso |
 | Travessia | bloqueio mirado e efeitos que o abrem |
 | Entrada e controle | último dispositivo usado; mapa de botões da exploração (A2, R3) |
@@ -106,7 +105,7 @@ alcances). O único valor próprio é o tempo para recolher (8 s, PROPOSTA), um 
 
 - **If duas criaturas estiverem em Alerta fora da tela**: uma seta para cada (máximo 4 setas; as mais próximas).
 - **If a criatura marcada sair da tela**: seta verde na borda + status "fora da tela".
-- **If o jogador abrir o seletor de ecos sem ecos equipados**: o seletor mostra "Equipe ecos no Acervo (Salão)".
+- **If o jogador usar Q sem nenhuma chave aprendida**: o canto fica vazio e um som curto de "sem chave" toca.
 - **If um scan terminar durante uma perseguição**: a carta nova **não** pausa o jogo; aparece como aviso no topo
   ("CARTA NOVA: Brasaurio — AUGE") e o painel completo fica para quando a ameaça passar (o Acervo não abre no campo,
   R3). Se o explorador for derrotado antes, o painel aparece ao chegar ao Salão (R12).
@@ -166,7 +165,7 @@ Este GDD **é** o requisito de UI da exploração; a especificação de tela vem
 | `design/gdd/percepcao-e-furtividade.md` | Ícone ?/!, setas, escondido |
 | `design/gdd/tempo-e-clima.md` | Ícones de período/clima, previsão |
 | `design/gdd/movimento-do-explorador.md` | Fôlego, ruído |
-| `design/gdd/poderes-assinatura.md` | Ecos, seletor radial |
+| `design/gdd/travessia-e-bloqueios.md` | Chaves, verbo do bloqueio |
 | `design/gdd/provocacao-e-estimulos.md` | Trajetória, recarga |
 | `design/gdd/travessia-e-bloqueios.md` | Ícone do efeito no bloqueio |
 | `prototypes/scan-observacao-concept/REPORT.md` | O que foi validado no playtest |

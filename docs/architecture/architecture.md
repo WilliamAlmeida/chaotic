@@ -123,7 +123,7 @@ GDDs.
 |---|---|---|---|
 | TR-dados-001 | Dados de cartas | Toda carta é um Resource tipado `.tres`; `id` = nome do arquivo; catálogo manual ordenado | Core |
 | TR-dados-002 | Dados de cartas | Separação entre espécie (`MonstroDados`) e carta escaneada (`ScanDados`, criada em jogo e serializável) | Core/Persistência |
-| TR-dados-003 | Dados de cartas | `PoderDados` substitui `AtaqueDados`: usos de combate, terreno e movimento e `recarga_base` | Core |
+| TR-dados-003 | Dados de cartas | `PoderDados` substitui `AtaqueDados`: uso de combate, efeito de terreno do elemento e `recarga_base` (sem movimento desde 2026-12-20, emenda do ADR-0003) | Core |
 | TR-dados-004 | Dados de cartas | `NpcDados` com pasta fixa, 1 Local e nível; escada de 3 NPCs | Core |
 | TR-dados-005 | Dados de cartas | Validação de conteúdo: espécie com 1–2 períodos e 1–2 climas favoritos (espécie sem favorito é erro detectável em teste) | Core |
 | TR-dados-006 | Dados de cartas | As 15 passivas existem como dados, não só como código (gate) | Core |
@@ -157,9 +157,9 @@ GDDs.
 | TR-movimento-003 | Movimento | Eventos de ruído (posição, raio) para a Percepção | Core |
 | TR-movimento-004 | Movimento | Derrota no mundo → volta ao Salão pelo último Nó usado | Core |
 | TR-poderes-001 | Poderes | 1–2 assinaturas por espécie; recarga de 6–12 s; a 2ª ×1,5 | Core |
-| TR-poderes-002 | Poderes | O mesmo poder é executado pelo lutador, pelo explorador (eco) e pela criatura selvagem | Core |
+| TR-poderes-002 | Poderes | O mesmo executor serve o lutador, o explorador (chave do elemento, emenda de 2026-12-20 do ADR-0009) e a criatura selvagem | Core |
 | TR-poderes-003 | Poderes | Efeitos de terreno sobre o cenário (capim, rocha, gêiser, névoa, pilar) na arena e na região (R13d) | Physics/Core |
-| TR-poderes-004 | Poderes | Até 3 ecos equipados; um eco emite 1 estímulo de elemento no ponto do eco (A3) | Core |
+| TR-poderes-004 | Poderes | 4 chaves por elemento, aprendidas no scan (substitui "até 3 ecos", 2026-12-20); uma chave emite 1 estímulo de elemento no ponto da chave (A3) | Core |
 | TR-poderes-005 | Poderes | Capim em chamas: perigo de 10 Fôlego/s, alastramento, chuva apaga em 5 s | Core |
 | TR-combate-001 | Combate | Duelo em tempo real: básico, esquiva, cartas e assinatura numa máquina de estados por lutador | Core |
 | TR-combate-002 | Combate | Fórmula de dano completa, com o mínimo de 1 antes do escudo (R2) e `f_clima`, como função pura | Core |
@@ -199,7 +199,7 @@ GDDs.
 | TR-scan-004 | Scan | Atributos capturados calculados por fórmula | Core |
 | TR-travessia-001 | Travessia | Bloqueios abertos por efeito; estado permanente por região | Core/Persistência |
 | TR-travessia-002 | Travessia | Alcance pela mira; criaturas também abrem bloqueios (R13d) | Core |
-| TR-pasta-001 | Pasta | Coleção (ScanDados, poderes registrados, ecos, Locais) e montagens salvas | Persistência |
+| TR-pasta-001 | Pasta | Coleção (ScanDados, poderes registrados, chaves, Locais) e montagens salvas | Persistência |
 | TR-pasta-002 | Pasta | Validação e estados (inválida, Incompleta), Sugerir, descarte com confirmação (A6) | Core/UI |
 | TR-pasta-003 | Pasta | Abre só no Salão e na Pré-luta | Core |
 | TR-hudexp-001 | HUD de exploração | Visor, barra do scan, alerta por criatura, Fôlego, período e clima, lidos dos sistemas | UI |
@@ -281,8 +281,8 @@ Leitura: **Possui** = estado exclusivo · **Expõe** = o que os outros podem ler
 |---|---|---|---|---|
 | Atributos (`scripts/nucleo/atributos.gd`, puro, estático) | Nada (funções) | `derivados(scan, ajustes)`, `teste_animo(rng)`, `bonus_traco()`, `iniciativa()` | `ScanDados`, `Ajustes*` | nenhuma |
 | Câmera (`CameraOrbita` → modos) | Modo, pitch e yaw, alvo travado | `modo`, `frente_plana()`, `raio_visor()`, `travar(alvo)` | `Entrada`, candidatas da IA, grupo `fino` | `Camera3D`, `ShapeCast3D`/raycast, interpolação (**HIGH**) |
-| Explorador (`scripts/mundo/explorador.tscn`) | Posição, Fôlego, postura | sinais `ruido_emitido`, `derrotado`, `folego_mudou` | `Entrada`, Câmera, Poderes (ecos) | `CharacterBody3D` + Jolt (**HIGH**) |
-| Poderes (`ExecutorPoder`, componente) | Recargas das assinaturas e dos ecos | `pode_usar(poder)`, `usar(poder, alvo)`, sinal `poder_anunciado(poder, ator)` | `PoderDados`, Atributos | `Area3D`, grupo `alvo_terreno` (D15) |
+| Explorador (`scripts/mundo/explorador.tscn`) | Posição, Fôlego, postura | sinais `ruido_emitido`, `derrotado`, `folego_mudou` | `Entrada`, Câmera, Poderes (chaves) | `CharacterBody3D` + Jolt (**HIGH**) |
+| Poderes (`ExecutorPoder`, componente) | Recargas das assinaturas e da chave | `pode_usar(poder)`, `usar(poder, alvo)`, sinal `poder_anunciado(poder, ator)` | `PoderDados`, Atributos | `Area3D`, grupo `alvo_terreno` (D15) |
 | Combate (`Lutador`, `Combate`, `Batalha`) | Energia, escudo, estado da máquina, rounds, placar | `iniciar(config)`, sinais `round_terminou`, `luta_terminou(resultado)`, `dano_aplicado` | `ConfigPartida`, Poderes, Mão, Arena, `ControleLutador` | `CharacterBody3D` + Jolt (**HIGH**) |
 
 ### Feature
@@ -497,7 +497,7 @@ Todo TR da baseline aparece em pelo menos uma linha. Contagem: 0 cobertos e 89 g
 
 | Tema | Protótipo hoje | GDD (manda) |
 |---|---|---|
-| Tipo da carta de golpe | `AtaqueDados` | `PoderDados`, com usos de terreno e movimento (A3) |
+| Tipo da carta de golpe | `AtaqueDados` | `PoderDados`, com efeito de terreno do elemento (A3; sem movimento desde 2026-12-20) |
 | Deck | 6–10 cartas | 3–8, orçamento 20 (R4) |
 | Monstro na luta | espécie (`MonstroDados`) | `ScanDados`, com atributos capturados |
 | Local | escolhido no loadout | sorteado entre o do jogador e o do NPC (R7) |

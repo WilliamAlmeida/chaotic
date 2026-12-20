@@ -83,7 +83,7 @@ instante da habilidade — era impraticável.
     - os **traços**: período e clima vigentes, e a região (`tempo-e-clima.md`, regra 11);
     - se o estado for **ferida**, o traço **"Calejada"**: na luta, o Teste de Coragem dessa carta nunca dá o
       resultado ruim (falhar = neutro; `atributos-e-estado.md`). É uma carta mais fraca, mas boa de virada (R8);
-    - as habilidades registradas entram em `poderes_registrados` do jogador (para o deck e os ecos;
+    - as habilidades registradas entram em `poderes_registrados` do jogador (para o deck;
       `poderes-assinatura.md`).
     O estado e os traços são lidos **no fim do quadro** em que a última habilidade é registrada, para virem sempre do
     mesmo instante (R11, ver Edge Cases).
@@ -97,6 +97,9 @@ instante da habilidade — era impraticável.
     carta; a HUD avisa "Você já tem esta carta" e sugere escanear em outro estado. Os poderes do scan ainda são
     registrados. Ao carregar um save antigo, as cópias somem (fica a primeira).
 12. **Primeira carta da espécie** também registra a espécie no **Bestiário** (Vertical Slice).
+12a. **Chave do elemento** (2026-12-20): o primeiro scan concluído de uma criatura de um elemento (o **principal** da
+    espécie) ensina a **chave** desse elemento (Queimar, Quebrar, Soprar, Molhar) e a HUD anuncia "Nova chave: X".
+    Vale mesmo quando o scan não gera carta (repetida). Regras das chaves em `travessia-e-bloqueios.md`.
 
 **Na luta** (decisões de 2026-11-15)
 
@@ -265,7 +268,7 @@ inspirada, continua 84,7 (teto de +10%). Se ficar abalada, 77 (+0,10 − 0,10).
 - **Depende de**: Dados de cartas e catálogo (dura), Tempo e clima (dura), Atributos e estado (dura),
   Habilidades inatas (dura: o Scan lê `poderes_assinatura` da espécie; A1), IA de criatura no mundo (dura).
   Usa: Câmera (mira e visibilidade), Entrada (Mirar e Escanear), Percepção (aviso de Alerta; A1).
-- **Dependem deste**: Acervo (dura), HUD de exploração (dura), Bestiário (VS, dura), Salvar e carregar (VS),
+- **Dependem deste**: Acervo (dura), Travessia e bloqueios (dura: o scan concluído ensina a chave do elemento, regra 12a), HUD de exploração (dura), Bestiário (VS, dura), Salvar e carregar (VS),
   Onboarding (VS). **Usa este**: Combate na Rede (atributos capturados via Atributos, bônus de traço; A1).
   Habilidades inatas não é dependente do Scan: é o Scan que depende dele (A1).
 - **Mudanças em outros GDDs feitas junto com este**:

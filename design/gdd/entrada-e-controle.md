@@ -94,8 +94,8 @@ Vale no campo (regiões) e para andar no Salão (A2).
 | Provocar (segurar mira o arco; soltar arremessa) (A2) | F | Y |
 | Mirar o scanner (segurar) | botão direito | LT |
 | Escanear (segurar, **só enquanto mira**) (A2) | botão esquerdo | RT |
-| Usar o eco ativo (tocar) / roda de ecos (segurar) | Q | LB |
-| Trocar de eco (tocar) / roda de ecos (segurar) (2026-12-12) | roda do mouse; 1 / 2 / 3 | RB |
+| Usar a chave ativa (2026-12-20: chaves por elemento, sem roda) | Q | LB |
+| Trocar de chave (2026-12-20) | roda do mouse; 1 / 2 / 3 / 4 | RB |
 | Travar câmera (R3) | Tab | R3 |
 | Bestiário (R3) | I | Back |
 | Pausa / menu | Esc | Start |
@@ -124,7 +124,7 @@ Vale no campo (regiões) e para andar no Salão (A2).
 |---|---|---|
 | Movimento do explorador | Este → Movimento | vetor de movimento relativo à câmera; ações de pular, agachar, interagir |
 | Combate na Rede | Este → Combate | vetor de movimento; ações de golpe, esquiva, cartas, habilidade (Cântico só no VS, A4) |
-| Habilidades inatas | Este → Habilidades | habilidade (E / LT); 2ª habilidade (F / L3); eco ativo e seletor de ecos (Q / LB) (A1) |
+| Habilidades inatas | Este → Habilidades | habilidade (E / LT); 2ª habilidade (F / L3); chave ativa (Q / LB) e troca (RB / rodinha) (A1; chaves em `travessia-e-bloqueios.md`) |
 | Câmera em 3ª pessoa | Este → Câmera | deslocamento de mouse e eixo do analógico direito; alternar trava (Tab / R3, R3); segurar Mirar |
 | Scan por observação | Este → Scan | mirar (segurando), escanear (segurando, só com a mira) (A2) |
 | Provocação e estímulos | Este → Provocação | provocar (segurar e soltar); cancelar com Interagir (A2) |
@@ -230,7 +230,7 @@ Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma o
 | `design/gdd/atributos-e-estado.md` | A velocidade do movimento é derivada da Agilidade (este sistema só entrega a direção) |
 | `design/gdd/tempo-e-clima.md` | Interagir no Portal dispara o descanso |
 | `design/gdd/camera-terceira-pessoa.md` | Travar câmera = Tab / R3 nos dois contextos (R3) |
-| `design/gdd/poderes-assinatura.md` | Habilidade em E / LT; 2ª habilidade em F / L3; ecos em Q / LB |
+| `design/gdd/poderes-assinatura.md` | Habilidade em E / LT; 2ª habilidade em F / L3; chaves em Q / LB |
 | `design/gdd/scan-por-observacao.md` | Escanear só enquanto mira; soltar a mira interrompe a marcação (A2) |
 | `design/gdd/provocacao-e-estimulos.md` | Provocar segurando; cancelar com Interagir (A2) |
 | `design/gdd/tela-da-pasta.md` | LB / RB trocam montagens no contexto Interface (A2) |

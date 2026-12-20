@@ -71,7 +71,7 @@ cada espécie.
 
 9. **Desconfiada**: para a rotina, vira para a direção percebida e anda devagar até ela (investiga); procurando, vai à última posição vista e examina por 10 s.
 10. **Alerta**: age conforme o **temperamento** da espécie (decisão de 2026-11-15):
-    - **Arisca**: foge para longe do explorador; se tiver habilidade de movimento (investir, saltar alto), usa-a na fuga (uma habilidade visível para o scan). Passando de 30 m, **sai de cena** (A5): é removida do mundo e volta ao ponto de origem depois de 60 s, com o mesmo estado. O progresso do scan dela se perde.
+    - **Arisca**: foge para longe do explorador; se tiver habilidade de arquétipo investida ou salto, usa-a na fuga (uma habilidade visível para o scan; 2026-12-20: não há mais efeito de movimento separado). Passando de 30 m, **sai de cena** (A5): é removida do mundo e volta ao ponto de origem depois de 60 s, com o mesmo estado. O progresso do scan dela se perde.
     - **Territorial**: ataca o explorador (regra 12) até ele passar de 30 m ou ficar 4 s fora de vista; depois volta a Desconfiada.
     - **Curiosa**: segue o explorador a 8–10 m e observa; ataca só se ele chegar a menos de **3 m** (encurralada) ou se receber um impacto_direto, e então com golpe leve.
 11. **Ferida muda o temperamento**: uma criatura ferida age como **Arisca** em Alerta, qualquer que seja a espécie.
@@ -203,7 +203,7 @@ A fúria é calculada à parte e **não entra no estado**: `enfurecida = (reaç�
 | fator_ferida / fator_auge | float | 0,7 / 1,1 | data file | multiplicadores de atributos (os mesmos da carta em `dados-de-cartas.md`; auge fixo em 1,1, A3) |
 
 **Output Range:** um dos 3 estados; e, à parte, enfurecida sim/não.
-**Example:** criatura noturna e de chuva, de noite sem chuva (índice 1), acertada por duas pedras em 20 s que a fazem reagir → **enfurecida** por 60 s: usa uma habilidade sozinha a cada 10–17,5 s e reage em até 0,25 s, mas continua **normal**. A carta só sai no auge se o jogador esperar a chuva à noite (índice 2). Com a habituação, a 3ª pedra não faria reagir (`provocacao-e-estimulos.md`): o jogador precisa variar (pedra + eco) ou aceitar 2 reações.
+**Example:** criatura noturna e de chuva, de noite sem chuva (índice 1), acertada por duas pedras em 20 s que a fazem reagir → **enfurecida** por 60 s: usa uma habilidade sozinha a cada 10–17,5 s e reage em até 0,25 s, mas continua **normal**. A carta só sai no auge se o jogador esperar a chuva à noite (índice 2). Com a habituação, a 3ª pedra não faria reagir (`provocacao-e-estimulos.md`): o jogador precisa variar (pedra + chave) ou aceitar 2 reações.
 
 > **Lente de sistemas (lean, Section D):** limites conferidos. Índices 0 e 1 nunca dão auge: só o momento dá (R8). Como toda espécie tem ao menos 1 período e 1 clima favoritos, o índice 2 é sempre alcançável. A fúria exige 2 reações em 30 s, que com a habituação exige variar o estímulo ou acertar a criatura duas vezes (a 2ª pedra ainda reage, 0,7). Laço: provocar → enfurecida → mais rápida e mais perigosa, sem carta melhor — intencional (provocar acelera o scan, não compra qualidade). Dano máximo 60 por golpe: o explorador com Fôlego cheio sempre aguenta 1 golpe pesado no auge.
 
@@ -276,7 +276,7 @@ Referência: coluna **Depends On** do `systems-index.md` (A1). "Depende de" = n�
 
 1. **GIVEN** uma criatura em rotina sem estímulos, **WHEN** 35 s passam, **THEN** ela usou pelo menos 1 habilidade com anúncio de 0,6 s.
 2. **GIVEN** uma criatura acordada, **WHEN** recebe um estímulo de 0,7, **THEN** usa a habilidade da tabela de reações em até 0,5 s (mais o anúncio).
-3. **GIVEN** uma criatura de Maré com "elemento: brasa → encharcar" na tabela, **WHEN** um eco de fogo a atinge com 0,7, **THEN** ela usa a habilidade de encharcar.
+3. **GIVEN** uma criatura de Maré com "elemento: brasa → encharcar" na tabela, **WHEN** a chave Queimar a atinge com 0,7, **THEN** ela usa a habilidade de encharcar.
 4. **GIVEN** uma criatura Arisca, Territorial e Curiosa, cada uma em Alerta, **WHEN** o explorador está a 6 m, **THEN** a Arisca foge, a Territorial ataca e a Curiosa mantém 8–10 m sem atacar.
 5. **GIVEN** uma criatura Curiosa em Alerta, **WHEN** o explorador chega a 2,5 m, **THEN** ela ataca com golpe leve (15).
 6. **GIVEN** uma Territorial no auge, **WHEN** acerta uma habilidade de custo 4, **THEN** o explorador perde 60 de Fôlego.

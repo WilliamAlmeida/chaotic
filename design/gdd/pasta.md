@@ -12,7 +12,7 @@ verified-by: William
 > This records what the code **does**; intent marked `INTENT UNKNOWN` below was
 > inferred, not confirmed by the author. Where this document and the code
 > disagree, do not assume the document is the requirement.
-> Mostrar só a coleção do jogador, ecos, kit inicial, uma carta por espécie e montagens salvas são **design novo**
+> Mostrar só a coleção do jogador, kit inicial, uma carta por espécie e montagens salvas são **design novo**
 > (decisões de 2026-11-15), ainda não implementados.
 
 > **Status**: Designed (aguardando `/design-review`)
@@ -23,7 +23,7 @@ verified-by: William
 ## Summary
 
 O Acervo é onde o jogador monta a luta com **o que possui**: a carta de criatura (uma escaneada), o equipamento, a
-carta de Cenário (ou "sorteado"), o deck de habilidades (3–8, orçamento 20) e os ecos para a exploração (até 3). O Cântico
+carta de Cenário (ou "sorteado"), o deck de habilidades (3–8, orçamento 20). O Cântico
 fica no Vertical Slice (A4). Guarda até **3 montagens** prontas e valida tudo antes de deixar lutar.
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Dados de cartas e catálogo, Fluxo de cenas mundo-Portal-Rede, Scan por observação`
@@ -49,7 +49,7 @@ O MVP é **PC (teclado/mouse e controle)** (R5). Controles de toque só se houve
    - **Cartas de criatura**: as `ScanDados` (várias por espécie), com estado (ferida / normal / auge), atributos
      capturados e ícones dos traços (a carta ferida traz o traço "Calejada", R8). Uma carta recém-obtida tem o selo
      **"NOVA"** até o jogador vê-la, inclusive a concluída no quadro de uma derrota (R12).
-   - **Habilidades registradas** (`poderes-assinatura.md`), para o deck e os ecos.
+   - **Habilidades registradas** (`poderes-assinatura.md`), para o deck.
    - **Equipamentos**: no MVP, o **kit inicial da Rede** (2 equipamentos, decisão de 2026-11-15); depois, os obtidos
      por scan de item e recompensas (Vertical Slice).
    - **Cânticos**: ficam no **Vertical Slice** (A4). No MVP a coluna Cântico aparece **bloqueada ("em breve")** e o
@@ -70,7 +70,7 @@ O MVP é **PC (teclado/mouse e controle)** (R5). Controles de toque só se houve
    cada, nenhuma habilidade inata da própria espécie da criatura escolhida**.
 5. **Sugerir** *(implementado)*: monta um deck automático que combina com os elementos da criatura, dentro do orçamento
    (fórmula em `dados-de-cartas.md`), usando só as habilidades que o jogador tem. **Limpar** esvazia o deck.
-6. **Ecos** *(novo)*: aba para equipar até **3 ecos** (qualquer habilidade registrada) para a exploração.
+6. ~~**Ecos**~~ **Removida em 2026-12-20**: as chaves de exploração são aprendidas no scan e não se equipam (`travessia-e-bloqueios.md`).
 7. **Uma por espécie por luta** *(novo, `scan-por-observacao.md` regra 11)*: só uma carta de cada espécie entra numa
    luta. Hoje a luta é 1 contra 1; em lutas com equipe, o Acervo recusa a segunda carta da mesma espécie.
 8. **Montagens salvas** *(novo, decisão de 2026-11-15)*: até **3 montagens** com nome (criatura + equipamento + deck +
@@ -110,7 +110,7 @@ Inválida e Incompleta bloqueiam só o **Lutar**; não bloqueiam o Desafiar nem 
 |---|---|---|
 | Dados de cartas | ↔ Acervo | coleção (`ScanDados`, habilidades, equipamentos, Cenários), `ConfigLutador` |
 | Scan por observação | → Acervo | cartas novas (com selo "NOVA", R12); habilidades registradas |
-| Habilidades inatas | → Acervo | regras do deck, ecos |
+| Habilidades inatas | → Acervo | regras do deck |
 | Fluxo de cenas | ↔ Acervo | estação Acervo no Salão; Preparação monta a `ConfigPartida`; carta de Cenário ganha de um NPC (R9) |
 | Cartas de Ataque e mão | Mão → Acervo (validação); Acervo → Mão (o deck) | regras de validação do deck (A1) |
 | Arenas e cenários vivos | → Acervo | traços declarados, estado inicial e perigos de cada Cenário (R14) |
@@ -150,7 +150,7 @@ própria**; ele as aplica. (Formulas fica sem conteúdo novo de propósito.)
 
 - **Depende de**: Dados de cartas e catálogo (dura), Fluxo de cenas mundo-Portal-Rede (dura: estação no Salão e Preparação,
   A1), Scan por observação (dura).
-- **Usa**: Cartas de Ataque e mão (validação do deck, A1), Habilidades inatas (regras do deck, ecos), Arenas e locais
+- **Usa**: Cartas de Ataque e mão (validação do deck, A1), Habilidades inatas (regras do deck), Arenas e locais
   vivos (informações do Cenário).
 - **Dependem deste**: Tela do Acervo (dura), Ressonância (VS), Salvar e carregar (VS).
 - **Usam este**: Fluxo de cenas (lê a montagem da Preparação, A1).
@@ -166,7 +166,7 @@ própria**; ele as aplica. (Formulas fica sem conteúdo novo de propósito.)
 ## UI Requirements
 
 - Colunas de carta com setas (Cântico bloqueada "em breve" no MVP, A4); deck com custo X/20 e contagem X (3 a 8);
-  botões Sugerir, Limpar e Lutar (só na Preparação); aba de ecos; seletor de montagens (3); indicadores de bônus; selo
+  botões Sugerir, Limpar e Lutar (só na Preparação); seletor de montagens (3); indicadores de bônus; selo
   "NOVA"; confirmação de descarte. Detalhes visuais no GDD de **Tela do Acervo**.
 
 > **📌 UX Flag — Acervo e Formação (loadout)**: This system has UI requirements. In Phase 4
@@ -179,7 +179,7 @@ própria**; ele as aplica. (Formulas fica sem conteúdo novo de propósito.)
 | Documento | O que referencia |
 |---|---|
 | `design/gdd/dados-de-cartas.md` | `ConfigLutador`, `ScanDados`, deck sugerido |
-| `design/gdd/poderes-assinatura.md` | Deck 3–8 / 20, ecos, kit de habilidades básicas |
+| `design/gdd/poderes-assinatura.md` | Deck 3–8 / 20, kit de habilidades básicas |
 | `design/gdd/cartas-e-mao.md` | Validação do deck (A1) |
 | `design/gdd/scan-por-observacao.md` | Várias cartas por espécie, uma por luta; traços; Calejada (R8); carta "NOVA" (R12) |
 | `design/gdd/fluxo-de-cenas.md` | Estação Acervo, Preparação, Santuário, sorteio do Cenário (R7), Cenário ganho do NPC (R9) |
@@ -198,7 +198,7 @@ própria**; ele as aplica. (Formulas fica sem conteúdo novo de propósito.)
 5. **GIVEN** as habilidades do jogador, **WHEN** ele aciona Sugerir, **THEN** o deck resultante tem 3–8 cartas, ≤ 20 pontos e só habilidades que ele tem.
 6. **GIVEN** 3 montagens salvas, **WHEN** o jogador troca de montagem, **THEN** criatura, equipamento, deck e Cenário mudam juntos.
 7. **GIVEN** duas cartas da mesma espécie, **WHEN** o jogador monta uma luta, **THEN** só uma pode ser escolhida.
-8. **GIVEN** 3 ecos equipados, **WHEN** o jogador tenta equipar um 4º, **THEN** é recusado.
+8. ~~**GIVEN** 3 ecos equipados~~ (removido em 2026-12-20 com a aba Ecos).
 9. **GIVEN** um playtest, **WHEN** o jogador monta a Formação pela primeira vez, **THEN** consegue lutar em menos de 1 minuto (Sugerir ajuda).
 10. **(A6) GIVEN** uma montagem salva cuja carta de criatura foi descartada, **WHEN** o jogador a abre, **THEN** ela está no estado Incompleta com "A montagem perdeu a criatura: escolha outra", e esse estado é diferente do de "sem carta de criatura".
 11. **(A6) GIVEN** uma montagem inválida e ao menos uma carta de criatura, **WHEN** o jogador usa Desafiar, **THEN** a Preparação abre e só o Lutar fica bloqueado.

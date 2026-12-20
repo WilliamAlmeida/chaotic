@@ -53,7 +53,7 @@ dele no mundo.
    **Janela após golpe (A5)**: depois de receber um golpe, o explorador fica **1,0 s sem receber outro golpe**, de qualquer fonte (ataques e armadilhas), para que várias Territoriais não somem golpes. O dano contínuo de perigo (capim em chamas) e o dano de queda não são golpes: não abrem a janela e não são bloqueados por ela.
    Após **4 s** sem sofrer dano (de qualquer tipo), o Fôlego regenera **20 por segundo** até 100.
 10. **Derrota.** Fôlego 0 = **derrota**: o explorador volta ao Salão pelo último Portal usado (`fluxo-de-cenas.md`). Um jogo novo registra o **Portal da região inicial** como "último Portal usado", então a derrota sempre tem destino (R10). O scan em andamento é perdido; cartas já obtidas não. Se o scan **termina no mesmo quadro** da derrota, a conclusão do scan tem prioridade e a carta fica com o jogador; o painel de carta nova aparece ao chegar ao Salão (R12, `scan-por-observacao.md`).
-11. **Quedas.** Cair até 5 m não causa dano. Entre 5 m e 12 m tira Fôlego proporcional à altura; a partir de 12 m derrota (Formulas). Cair em água funda não causa dano (o explorador sai na borda mais próxima). Uma queda com o eco **planar** ativo não causa dano (`poderes-assinatura.md`).
+11. **Quedas.** Cair até 5 m não causa dano. Entre 5 m e 12 m tira Fôlego proporcional à altura; a partir de 12 m derrota (Formulas). Cair em água funda não causa dano (o explorador sai na borda mais próxima). (O eco **planar**, que anulava o dano, saiu em 2026-12-20: `travessia-e-bloqueios.md`, "Removido nesta revisão".)
 12. **Durante ações.** Interagir, arremessar a provocação e escalar uma borda param o movimento enquanto duram; escanear não para o movimento (o Scan decide se o movimento atrapalha a leitura). Segurar Provocar para mirar o arco e cancelar com Interagir (E / X) seguem `provocacao-e-estimulos.md` (A2); só o arremesso (ao soltar) para o movimento.
 13. **Capim e névoa** (R13). O capim em chamas, o capim queimado e a névoa aberta **não escondem**: o explorador dentro deles perde o "escondido" na hora (regra da Percepção; este sistema só publica a posição e a postura). O capim queimado volta quando a região é recarregada.
 
@@ -248,7 +248,7 @@ Convenção (A1): "Depende de" = não funciona sem; "Usa" = lê dados de forma o
 | `design/gdd/fluxo-de-cenas.md` | Derrota do explorador volta ao último Portal; Portal da região inicial num jogo novo (R10) |
 | `design/gdd/ia-de-criatura.md` | Classificação dos golpes e o ×1,2 no auge (dona, A3); várias Territoriais (A5) |
 | `design/gdd/percepcao-e-furtividade.md` | Capim em chamas, capim queimado e névoa aberta não escondem (R13) |
-| `design/gdd/poderes-assinatura.md` | Eco planar anula dano de queda; habilidade de criatura selvagem aplica uso de terreno no mundo (R13) |
+| `design/gdd/poderes-assinatura.md` | Habilidade de criatura selvagem aplica o efeito de terreno do elemento no mundo (R13); sem planar desde 2026-12-20 |
 | `design/gdd/provocacao-e-estimulos.md` | Arremesso segurando e cancelando (A2); armadilhas de uso único voltam ao recarregar (A3) |
 | `design/gdd/scan-por-observacao.md` | Scan concluído no quadro da derrota (R12) |
 | `design/gdd/atributos-e-estado.md` | Velocidades das criaturas (comparação para perseguição) |

@@ -2,7 +2,7 @@
 
 > **Engine**: Godot 4.7 (instalado 4.7.2.stable), GDScript, GL Compatibility, física 3D Jolt
 > **Last Updated**: 2026-11-16
-> **Manifest Version**: 2026-11-16
+> **Manifest Version**: 2026-12-20 (emenda: chaves por elemento, ADR-0003 e ADR-0009)
 > **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
@@ -242,10 +242,13 @@ orçamentos de desempenho*
 
 **Poderes (ADR-0009)**
 - **Um** componente `ExecutorPoder` (`scripts/nucleo/poderes/executor_poder.gd`) executa todo `PoderDados`, com perfil
-  `LUTA`, `ECO` ou `CRIATURA` definido na cena do ator; configurado pela raiz com
+  `LUTA`, `CHAVE` (antes `ECO`; emenda de 2026-12-20) ou `CRIATURA` definido na cena do ator; configurado pela raiz com
   `configurar(ator, ajustes, rng, canal, no_efeitos)` — source: ADR-0009
+- **Chaves (2026-12-20)**: o explorador não equipa poderes; executa a chave de um elemento aprendido
+  (`Colecao.chaves`, 0–4). **Proibido**: efeito de movimento em qualquer perfil, `aplicar_movimento()`, pilar e ponte
+  temporários, roda de ecos — source: ADR-0009 (emenda)
 - Pipeline de `usar(poder, mira)`: `pode_usar` → emite `poder_anunciado(poder, ator)` **no início** do anúncio →
-  espera o anúncio do perfil → resolve o ponto (mira limitada ao alcance) → combate / terreno / movimento → recarga;
+  espera o anúncio do perfil → resolve o ponto (mira limitada ao alcance) → combate / terreno → recarga (sem movimento desde 2026-12-20);
   `interromper()` cancela o efeito e inicia a recarga cheia — source: ADR-0009
 - O executor **não calcula dano**: ao acertar emite `acertou(alvo, poder)` e o dono aplica a regra (`calcular_dano`;
   criatura: `RegrasCriatura.dano_ataque`) — source: ADR-0009
@@ -257,7 +260,7 @@ orçamentos de desempenho*
   ADR-0009
 - Recarga é função pura `RegrasPoder.recarga(poder, slot, mente, auge, ajustes)`; assinaturas ficam prontas no início
   de cada round, inclusive o refeito (`reiniciar_round()`) — source: ADR-0009
-- Valores (alcance de eco 12 m, recarga do eco 3 s, anúncio 0,6 s, pilar/ponte 8 s, névoa 30 s, fogo 10 Fôlego/s, chuva
+- Valores (alcance da chave 12 m, recarga da chave 3 s, anúncio 0,6 s, névoa 30 s, vapor 6 s, fogo 10 Fôlego/s, chuva
   5 s) vêm de `AjustesPoderes` — source: ADR-0009
 - Quem implementa `alvo_terreno` sobe sinal (`aberto`, `estado_mudou`) e a raiz da Região grava em
   `Jogo.estado_regiao` — source: ADR-0009

@@ -22,8 +22,9 @@
 - **Recarga** na tabela = recarga base (×1,5 na 2ª), **antes** do desconto da Mente (`recarga_poder`).
 - **Dano** = base + bônus do elemento (só se a criatura tem o elemento) + bônus do Cenário.
 - **Custo** vale quando a habilidade entra no deck de **outra** espécie (orçamento 20).
-- A coluna **Terreno / movimento** é o plano para o Marco B (`poderes-assinatura.md`, regras 5 a 7). Hoje o campo
-  `efeito_terreno` está vazio em todas as habilidades: na luta só o uso de combate existe.
+- A coluna **Chave no mundo** (2026-12-20) é a chave do **elemento principal da espécie** (o primeiro de `elementos`):
+  é o que a habilidade aplica no mundo quando a criatura a usa, e o que o scan da espécie ensina ao explorador
+  (`travessia-e-bloqueios.md`). Antes cada habilidade tinha um efeito de terreno e um de movimento próprios; saíram.
 
 ## Clã das Cinzas
 
@@ -39,161 +40,161 @@
 
 Anda devagar, aguenta e arremessa quem chega perto. **Passiva, Crosta Térmica:** O primeiro dano recebido após quatro segundos sem sofrer ataques é reduzido em 35%.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Punho de Magma** | Investida | 18 (+5 Brasa) | 7 s | 4 | 11 m a 18 m/s; persegue 60°/s até 10 m; aviso de 0,6 s; empurrão 4; atordoa 0,3 s | — | quebrar |
-| F | **Erupção Contida** | Área | 18 (+5 Brasa) | 13,5 s | 4 | raio 5,3 m; em volta de si; aviso de 0,7 s; empurrão 3 | se sua Força for 80 ou mais: atordoa 0,8 s | incendiar |
+| E | **Punho de Magma** | Investida | 18 (+5 Brasa) | 7 s | 4 | 11 m a 18 m/s; persegue 60°/s até 10 m; aviso de 0,6 s; empurrão 4; atordoa 0,3 s | — | Queimar |
+| F | **Erupção Contida** | Área | 18 (+5 Brasa) | 13,5 s | 4 | raio 5,3 m; em volta de si; aviso de 0,7 s; empurrão 3 | se sua Força for 80 ou mais: atordoa 0,8 s | Queimar |
 
 ### Cindravil
 
 Corre em volta do alvo e castiga de longe; frágil se for pego. **Passiva, Rastro Quente:** Após realizar uma esquiva, sua próxima carta de projétil recarrega 20% mais rápido.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Rajada de Fagulhas** | Projétil | 7 (+4 Brasa) | 7 s | 2 | 30 m/s; persegue 90°/s até 14 m | — | incendiar |
-| F | **Risco Incandescente** | Investida | 9 (+4 Tempestade) | 12 s | 2 | 12 m a 28 m/s | se sua Agilidade superar a do alvo: +3 de dano | soprar / investir |
+| E | **Rajada de Fagulhas** | Projétil | 7 (+4 Brasa) | 7 s | 2 | 30 m/s; persegue 90°/s até 14 m | — | Queimar |
+| F | **Risco Incandescente** | Investida | 9 (+4 Tempestade) | 12 s | 2 | 12 m a 28 m/s | se sua Agilidade superar a do alvo: +3 de dano | Queimar |
 
 ### Cinzalar
 
 Paira, desce em cima do alvo e volta para o alto. **Passiva, Mergulho Ígneo:** Voa. Ao descer do alto, sua próxima investida ou salto causa +6 de dano.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Mergulho em Brasa** | Salto | 7 (+5 Brasa) | 11 s | 3 | raio 3,3 m na queda; atordoa 0,3 s | — | incendiar / planar |
-| F | **Pena Cadente** | Projétil | 4 (+4 Tempestade) | 12 s | 2 | 26 m/s; persegue 100°/s até 12 m | se a Agilidade do alvo for menor que 60: +2 de dano | soprar |
+| E | **Mergulho em Brasa** | Salto | 7 (+5 Brasa) | 11 s | 3 | raio 3,3 m na queda; atordoa 0,3 s | — | Queimar |
+| F | **Pena Cadente** | Projétil | 4 (+4 Tempestade) | 12 s | 2 | 26 m/s; persegue 100°/s até 12 m | se a Agilidade do alvo for menor que 60: +2 de dano | Queimar |
 
 ### Fumarel
 
 Some na fumaça e volta com investida e bote. **Passiva, Instinto de Caça:** Após esquivar, o próximo golpe básico ou investida causa +8 de dano.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Garra Cinzenta** | Investida | 12 (+4 Brasa) | 6 s | 2 | 14 m a 24 m/s; persegue 120°/s até 12 m | — | incendiar / investir |
-| F | **Bote na Fumaça** | Salto | 13 (+5 Pedra) | 13,5 s | 3 | raio 3,5 m na queda; atordoa 0,8 s | — | quebrar / saltar_alto |
+| E | **Garra Cinzenta** | Investida | 12 (+4 Brasa) | 6 s | 2 | 14 m a 24 m/s; persegue 120°/s até 12 m | — | Queimar |
+| F | **Bote na Fumaça** | Salto | 13 (+5 Pedra) | 13,5 s | 3 | raio 3,5 m na queda; atordoa 0,8 s | — | Queimar |
 
 ### Pirocanto
 
 Golpes lentos que perseguem; recarrega rápido pela Mente alta. **Passiva, Refrão Ígneo:** Após usar um Cântico, o próximo ataque com bônus de Brasa recebe 20% de dano elemental adicional.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Estrofe Ardente** | Projétil | 11 (+5 Brasa) | 6 s | 3 | 14 m/s; persegue 200°/s até 18 m | — | incendiar |
-| F | **Coro de Brasas** | Área | 12 (+4 Tempestade) | 15 s | 3 | raio 4,8 m; lançada a 12 m; aviso de 1 s; atordoa 0,6 s | se sua Mente for 85 ou mais: +6 de dano | soprar |
+| E | **Estrofe Ardente** | Projétil | 11 (+5 Brasa) | 6 s | 3 | 14 m/s; persegue 200°/s até 18 m | — | Queimar |
+| F | **Coro de Brasas** | Área | 12 (+4 Tempestade) | 15 s | 3 | raio 4,8 m; lançada a 12 m; aviso de 1 s; atordoa 0,6 s | se sua Mente for 85 ou mais: +6 de dano | Queimar |
 
 ## Marés
 
-| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Clima |
+| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Queimar |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Abissarca** | Tanque de controle | Maré, Pedra | 35 | 86 | 58 | 82 | 318 | Territorial | noite | chuva, névoa |
-| **Nacarim** | Mago de sustentação | Maré, Tempestade | 50 | 36 | 96 | 72 | 272 | Arisca | noite | névoa, limpo |
-| **Velamar** | Híbrido móvel | Maré, Tempestade | 84 | 55 | 63 | 68 | 245 | Curiosa | noite, amanhecer | chuva |
+| **Abissarca** | Tanque de controle | Maré, Pedra | 35 | 86 | 58 | 82 | 318 | Territorial | noite | Queimar |
+| **Nacarim** | Mago de sustentação | Maré, Tempestade | 50 | 36 | 96 | 72 | 272 | Arisca | noite | Queimar |
+| **Velamar** | Híbrido móvel | Maré, Tempestade | 84 | 55 | 63 | 68 | 245 | Curiosa | noite, amanhecer | Queimar |
 
 ### Abissarca
 
 Lento; cada golpe atordoa ou joga o alvo para longe. **Passiva, Lastro Abissal:** Efeitos de empurrão sofridos têm sua distância reduzida pela metade.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Âncora Viva** | Salto | 19 (+5 Maré) | 9 s | 4 | raio 5,3 m na queda; aviso de 0,4 s; atordoa 1 s | — | quebrar |
-| F | **Maré Baixa** | Área | 15 (+4 Pedra) | 10,5 s | 3 | raio 5,7 m; em volta de si; empurrão 5 | — | encharcar |
+| E | **Âncora Viva** | Salto | 19 (+5 Maré) | 9 s | 4 | raio 5,3 m na queda; aviso de 0,4 s; atordoa 1 s | — | Molhar |
+| F | **Maré Baixa** | Área | 15 (+4 Pedra) | 10,5 s | 3 | raio 5,7 m; em volta de si; empurrão 5 | — | Molhar |
 
 ### Nacarim
 
 Projétil que persegue e cura; fraco no corpo a corpo. **Passiva, Memória das Ondas:** Sempre que recupera Vida, reduz ligeiramente a recarga da carta há mais tempo indisponível.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Pérola Guia** | Projétil | 6 (+5 Maré) | 9 s | 2 | 16 m/s; persegue 220°/s até 20 m | se sua Mente for 80 ou mais: cura 5 | encharcar |
-| F | **Concha Ecoante** | Área | 9 (+4 Tempestade) | 15 s | 3 | raio 4,4 m; lançada a 10 m | se sua Mente superar a do alvo: atordoa 0,7 s | soprar |
+| E | **Pérola Guia** | Projétil | 6 (+5 Maré) | 9 s | 2 | 16 m/s; persegue 220°/s até 20 m | se sua Mente for 80 ou mais: cura 5 | Molhar |
+| F | **Concha Ecoante** | Área | 9 (+4 Tempestade) | 15 s | 3 | raio 4,4 m; lançada a 10 m | se sua Mente superar a do alvo: atordoa 0,7 s | Molhar |
 
 ### Velamar
 
 Entra, corta e empurra para sair; não domina nenhum atributo. **Passiva, Corrente Lateral:** Mover-se continuamente por dois segundos aumenta temporariamente sua eficiência de esquiva.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Corte de Corrente** | Investida | 6 (+4 Maré) | 9 s | 2 | 13 m a 26 m/s; persegue 90°/s até 10 m | — | encharcar / investir |
-| F | **Borrifo em Leque** | Área | 6 (+4 Tempestade) | 13,5 s | 2 | raio 4 m; lançada a 6 m; empurrão 4 | — | soprar |
+| E | **Corte de Corrente** | Investida | 6 (+4 Maré) | 9 s | 2 | 13 m a 26 m/s; persegue 90°/s até 10 m | — | Molhar |
+| F | **Borrifo em Leque** | Área | 6 (+4 Tempestade) | 13,5 s | 2 | raio 4 m; lançada a 6 m; empurrão 4 | — | Molhar |
 
 ## Rocha
 
-| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Clima |
+| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Molhar |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Craguil** | Híbrido agressivo | Pedra, Brasa | 78 | 68 | 52 | 64 | 275 | Curiosa | dia | limpo |
-| **Prismolito** | Mago híbrido | Pedra, Tempestade | 44 | 50 | 92 | 72 | 270 | Curiosa | amanhecer, entardecer | limpo |
-| **Talhuno** | Tanque pesado | Pedra | 32 | 94 | 46 | 80 | 320 | Territorial | dia | limpo |
+| **Craguil** | Híbrido agressivo | Pedra, Brasa | 78 | 68 | 52 | 64 | 275 | Curiosa | dia | Molhar |
+| **Prismolito** | Mago híbrido | Pedra, Tempestade | 44 | 50 | 92 | 72 | 270 | Curiosa | amanhecer, entardecer | Molhar |
+| **Talhuno** | Tanque pesado | Pedra | 32 | 94 | 46 | 80 | 320 | Territorial | dia | Molhar |
 
 ### Craguil
 
 Lasca que persegue e abalo no chão à distância. **Passiva, Impulso de Lasca:** Após acertar uma investida, ganha velocidade de movimento por dois segundos.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Lasca Veloz** | Projétil | 8 (+4 Pedra) | 9 s | 2 | 24 m/s; persegue 120°/s até 12 m | — | quebrar |
-| F | **Abalo de Placas** | Área | 9 (+5 Pedra) | 13,5 s | 3 | raio 4,4 m; lançada a 8 m | — | erguer |
+| E | **Lasca Veloz** | Projétil | 8 (+4 Pedra) | 9 s | 2 | 24 m/s; persegue 120°/s até 12 m | — | Quebrar |
+| F | **Abalo de Placas** | Área | 9 (+5 Pedra) | 13,5 s | 3 | raio 4,4 m; lançada a 8 m | — | Quebrar |
 
 ### Prismolito
 
 Tiro reto muito veloz e armadilha que atordoa alvo de Mente baixa. **Passiva, Refração Tática:** O primeiro ataque elemental após cada Cântico tem sua condição facilitada.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Feixe Refratado** | Projétil | 9 (+5 Tempestade) | 7 s | 3 | 34 m/s | se sua Mente for 80 ou mais: +5 de dano | soprar |
-| F | **Prisma Fincado** | Área | 13 (+5 Pedra) | 13,5 s | 3 | raio 4 m; lançada a 11 m | se a Mente do alvo for menor que 60: atordoa 1 s | erguer |
+| E | **Feixe Refratado** | Projétil | 9 (+5 Tempestade) | 7 s | 3 | 34 m/s | se sua Mente for 80 ou mais: +5 de dano | Quebrar |
+| F | **Prisma Fincado** | Área | 13 (+5 Pedra) | 13,5 s | 3 | raio 4 m; lançada a 11 m | se a Mente do alvo for menor que 60: atordoa 1 s | Quebrar |
 
 ### Talhuno
 
 O mais forte e o mais lento; empurrão máximo. **Passiva, Núcleo Pesado:** Enquanto estiver no chão e sem saltar, recebe 15% menos dano de investidas.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Avanço do Monólito** | Investida | 16 (+6 Pedra) | 9 s | 4 | 12 m a 16 m/s; persegue 70°/s até 10 m; aviso de 0,6 s; empurrão 8 | — | quebrar / investir |
-| F | **Pilar Erguido** | Área | 14 (+5 Pedra) | 13,5 s | 3 | raio 4,6 m; lançada a 9 m; atordoa 0,9 s | — | erguer |
+| E | **Avanço do Monólito** | Investida | 16 (+6 Pedra) | 9 s | 4 | 12 m a 16 m/s; persegue 70°/s até 10 m; aviso de 0,6 s; empurrão 8 | — | Quebrar |
+| F | **Pilar Erguido** | Área | 14 (+5 Pedra) | 13,5 s | 3 | raio 4,6 m; lançada a 9 m; atordoa 0,9 s | — | Quebrar |
 
 ## Areia
 
-| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Clima |
+| Espécie | Papel | Elementos | AGI | FOR | MEN | COR | Vida | Temperamento | Período | Quebrar |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Aerisca** (voa) | Voador de alcance | Tempestade, Pedra | 86 | 44 | 62 | 64 | 250 | Arisca | amanhecer | vento, limpo |
-| **Dunamonte** | Tanque híbrido | Pedra, Tempestade | 40 | 82 | 60 | 76 | 310 | Territorial | entardecer | calor, vento |
-| **Miralume** | Mago móvel | Tempestade, Brasa | 72 | 38 | 90 | 70 | 250 | Curiosa | dia | calor, limpo |
-| **Sirocal** | Rápido de alcance | Tempestade, Pedra | 94 | 42 | 58 | 66 | 242 | Arisca | dia | vento |
+| **Aerisca** (voa) | Voador de alcance | Tempestade, Pedra | 86 | 44 | 62 | 64 | 250 | Arisca | amanhecer | Quebrar |
+| **Dunamonte** | Tanque híbrido | Pedra, Tempestade | 40 | 82 | 60 | 76 | 310 | Territorial | entardecer | Quebrar |
+| **Miralume** | Mago móvel | Tempestade, Brasa | 72 | 38 | 90 | 70 | 250 | Curiosa | dia | Quebrar |
+| **Sirocal** | Rápido de alcance | Tempestade, Pedra | 94 | 42 | 58 | 66 | 242 | Arisca | dia | Quebrar |
 
 ### Aerisca
 
 Rasante longo e chuva de pedras de longe. **Passiva, Vantagem de Altura:** Voa. No alto (Espaço), seus projéteis causam +20% de dano.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Rasante** | Investida | 9 (+4 Tempestade) | 6 s | 2 | 15 m a 28 m/s; persegue 80°/s até 12 m | — | soprar / planar |
-| F | **Chuva de Seixos** | Área | 11 (+4 Pedra) | 15 s | 3 | raio 5,3 m; lançada a 13 m; aviso de 0,9 s | — | quebrar |
+| E | **Rasante** | Investida | 9 (+4 Tempestade) | 6 s | 2 | 15 m a 28 m/s; persegue 80°/s até 12 m | — | Soprar |
+| F | **Chuva de Seixos** | Área | 11 (+4 Pedra) | 15 s | 3 | raio 5,3 m; lançada a 13 m; aviso de 0,9 s | — | Soprar |
 
 ### Dunamonte
 
 Rola por cima do alvo e prende na areia. **Passiva, Corpo de Duna:** Ao resistir a um empurrão, reduz parcialmente a recarga de uma carta de investida.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Duna Rolante** | Investida | 16 (+5 Pedra) | 7 s | 3 | 11 m a 15 m/s; persegue 70°/s até 9 m; empurrão 6 | — | quebrar |
-| F | **Areia Movediça** | Área | 12 (+4 Tempestade) | 12 s | 3 | raio 5,3 m; lançada a 9 m; aviso de 1 s; atordoa 1,2 s | — | soprar |
+| E | **Duna Rolante** | Investida | 16 (+5 Pedra) | 7 s | 3 | 11 m a 15 m/s; persegue 70°/s até 9 m; empurrão 6 | — | Quebrar |
+| F | **Areia Movediça** | Área | 12 (+4 Tempestade) | 12 s | 3 | raio 5,3 m; lançada a 9 m; aviso de 1 s; atordoa 1,2 s | — | Quebrar |
 
 ### Miralume
 
 Salta por cima e atira um reflexo que persegue. **Passiva, Duplo Horizonte:** Após executar um salto, deixa brevemente uma imagem residual que dificulta a leitura de sua direção real.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Miragem Cortante** | Salto | 12 (+5 Tempestade) | 8 s | 3 | raio 4,4 m na queda | se sua Mente superar a do alvo: +6 de dano | soprar / saltar_alto |
-| F | **Reflexo Solar** | Projétil | 10 (+5 Brasa) | 10,5 s | 3 | 22 m/s; persegue 140°/s até 14 m | — | incendiar |
+| E | **Miragem Cortante** | Salto | 12 (+5 Tempestade) | 8 s | 3 | raio 4,4 m na queda | se sua Mente superar a do alvo: +6 de dano | Soprar |
+| F | **Reflexo Solar** | Projétil | 10 (+5 Brasa) | 10,5 s | 3 | 22 m/s; persegue 140°/s até 14 m | — | Soprar |
 
 ### Sirocal
 
 O mais ágil e o mais frágil; vive de acertar e fugir. **Passiva, Passo sem Rastro:** Depois de permanecer em velocidade máxima por dois segundos, seu próximo ataque sofre menos interrupção.
 
-| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Terreno / movimento (Marco B) |
+| Tecla | Habilidade inata | Tipo | Dano | Recarga | Custo | Forma | Condição | Chave no mundo (2026-12-20) |
 |---|---|---|---|---|---|---|---|---|
-| E | **Dardo de Siroco** | Projétil | 7 (+4 Tempestade) | 6 s | 2 | 38 m/s; persegue 60°/s até 10 m | — | soprar |
-| F | **Passo de Vendaval** | Investida | 10 (+3 Pedra) | 10,5 s | 2 | 16 m a 30 m/s | se sua Agilidade superar a do alvo: arremessa o alvo | soprar / investir |
+| E | **Dardo de Siroco** | Projétil | 7 (+4 Tempestade) | 6 s | 2 | 38 m/s; persegue 60°/s até 10 m | — | Soprar |
+| F | **Passo de Vendaval** | Investida | 10 (+3 Pedra) | 10,5 s | 2 | 16 m a 30 m/s | se sua Agilidade superar a do alvo: arremessa o alvo | Soprar |
 
 ## Cartas comuns da Rede
 
@@ -254,5 +255,5 @@ novas do Cindravil não deixaram a luta mais difícil. Na Sala de Treino a IA us
 | Como as 21 cartas comuns (fora o kit) entram na coleção? Proposta: prêmio da escada de NPCs (o NPC vencido entrega 2 cartas do deck dele). | William | Antes do Marco B |
 | ~~Em que região cada espécie aparece?~~ **Resolvida em 2026-11-22**: cada espécie mora na região da sua facção em Teralume (`mundo-de-teralume.md`). | William + level design | Feito |
 | Fumarel e Craguil usam os climas `seco` e `nublado`, que não existem no `tempo-e-clima.md` (limpo, chuva, névoa, vento, calor). Trocar quando o relógio do mundo entrar. | Claude | Marco B |
-| Os efeitos de terreno e movimento da tabela valem como plano? Faltam os dados (`efeito_terreno`) e o cenário que reage. | William | Marco B |
+| ~~Os efeitos de terreno e movimento da tabela valem como plano?~~ **Substituído em 2026-12-20**: a chave vem do elemento da espécie (coluna "Chave no mundo") | — | — |
 | O visual de cada habilidade inata ainda é o do arquétipo com a cor do elemento. Cada uma merece efeito próprio? | William | Vertical Slice |

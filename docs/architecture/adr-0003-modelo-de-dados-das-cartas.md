@@ -1,7 +1,19 @@
 # ADR-0003: Modelo de dados das cartas (espécie × `ScanDados`, `PoderDados`, `NpcDados`, `PassivaDados`, `Ajustes*`)
 
 ## Status
-Accepted
+Accepted (emendado em 2026-12-20 — ver "Emenda de 2026-12-20: chaves por elemento")
+
+## Emenda de 2026-12-20: chaves por elemento
+
+`travessia-e-bloqueios.md` foi reescrito (4 chaves por elemento, sem efeitos de movimento). No modelo de dados:
+
+- `PoderDados.efeito_movimento` **sai**; `efeito_terreno` deixa de ser escolhido por habilidade: é derivado do
+  elemento principal da espécie de origem (`origem`); `alcance_terreno` e `raio_terreno` continuam por habilidade
+  (usados quando a criatura aplica o efeito no mundo ou na arena).
+- A coleção troca `ecos_equipados` (até 3 habilidades) por **`chaves: Array[StringName]`** (elementos aprendidos,
+  0–4), escrita ao concluir um scan. Save antigo: os ecos são descartados e as chaves são recalculadas a partir dos
+  elementos das espécies das cartas da coleção.
+- Habilidades da Rede (`origem = &"rede"`) não ensinam chave.
 
 ## Date
 2026-11-16

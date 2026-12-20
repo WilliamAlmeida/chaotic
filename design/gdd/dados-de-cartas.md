@@ -78,7 +78,7 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
 - As cartas de Ataque são **habilidades** (`PoderDados`, com usos de combate, terreno e movimento).
 - O deck da mão tem **3 a 8 cartas**, orçamento **20**, uma cópia de cada, feito de habilidades registradas de **outras espécies** e das 3 habilidades básicas iniciais (`Regras.ORCAMENTO_DECK`, `DECK_MIN`, `DECK_MAX`; no protótipo ainda 6–10).
 - Cada espécie (`MonstroDados`) tem `poderes_assinatura` (1 ou 2), usados no LT/L3.
-- A coleção do jogador tem `poderes_registrados`, `ecos_equipados` (até 3) e as cartas de Cenário; **vencer um NPC pela 1ª vez registra a carta de Cenário dele na coleção** (R9).
+- A coleção do jogador tem `poderes_registrados`, `chaves` (elementos aprendidos para a exploração; substitui `ecos_equipados`, 2026-12-20) e as cartas de Cenário; **vencer um NPC pela 1ª vez registra a carta de Cenário dele na coleção** (R9).
 
 **Espécie + scan (decidido, não implementado)**
 - `MonstroDados` passa a representar a **espécie**: os valores de base.
@@ -95,7 +95,7 @@ passa a existir em duas camadas: a **espécie** (`MonstroDados`, valores de base
 ### 3.2 State and Data
 
 - Todos os dados de carta são **estáticos em disco** (`.tres`), carregados pelo catálogo; nada é alterado em tempo de jogo.
-- `ScanDados` é a exceção prevista: é **criada em tempo de jogo** pelo Scan e precisa ser salva (sistema Salvar e carregar, Vertical Slice). A coleção (habilidades registradas, ecos, Cenários ganhos) também.
+- `ScanDados` é a exceção prevista: é **criada em tempo de jogo** pelo Scan e precisa ser salva (sistema Salvar e carregar, Vertical Slice). A coleção (habilidades registradas, chaves, Cenários ganhos) também.
 - `LocalDados` guarda em cache (`_resumo`) o resumo da arena na primeira consulta.
 
 ### 3.3 Integration Points

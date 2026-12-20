@@ -31,13 +31,13 @@ novo. Os demais são design do zero.
 - **Atributos e estado da criatura** 🔷: Agilidade, Força, Mente, Coragem, Vida; agora com estados ferida / normal / auge.
 - **Câmera em 3ª pessoa** 🔷: a câmera orbital da luta; precisa servir à exploração em cavernas e penhascos.
 - **Movimento do explorador**: o duelista com o scanner no mundo (andar, agachar, escalar bordas simples).
-- **Habilidades inatas**: 1–2 por criatura, com uso de combate, terreno e movimento.
+- **Habilidades inatas**: 1–2 por criatura, com uso de combate e o efeito de terreno do elemento.
 - **Combate na Rede** 🔷: duelo em tempo real, básico e esquiva fluidos, golpes grandes com aviso, melhor de 3.
 - **Percepção e furtividade**: visão, ruído e alerta das criaturas; esconderijos (capim, névoa, cavernas).
 - **Provocação e estímulos**: o explorador emite estímulos (som, impacto, fogo) que fazem a criatura reagir.
 - **IA de criatura no mundo**: comportamento selvagem legível que usa as habilidades sem lutar com o jogador.
 - **Scan por observação**: cada habilidade vista avança o scan; a carta copia o estado e os traços do momento.
-- **Travessia e bloqueios**: obstáculos do mundo que só uma habilidade escaneada abre.
+- **Travessia e bloqueios**: 4 chaves por elemento (Queimar, Quebrar, Soprar, Molhar), aprendidas no 1º scan de cada elemento, e os bloqueios e puzzles que elas abrem.
 - **Cartas de Ataque e mão** 🔷: deck com orçamento, mão de 3, condições Duelo/Requisito/Brecha.
 - **Arenas e cenários vivos** 🔷: obstáculos, perigos e esconderijos já existem; entram armadilhas acionáveis, queda e estados por rodada.
 - **IA de duelista na Rede** 🔷: a IA de kiting e cobertura que já existe (o uso de Cântico fica para o VS, A4).

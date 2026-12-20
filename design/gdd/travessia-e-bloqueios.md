@@ -1,268 +1,319 @@
 # Travessia e bloqueios
 
-> **Status**: Designed (aguardando `/design-review`) · **Implementado no protótipo (2026-12-12)**: catálogo, ecos, Grota Velha (MVP)
+> **Status**: Designed (revisado em 2026-12-20: 4 chaves por elemento; aguardando `/design-review`) · **Protótipo**:
+> ainda no modelo antigo (ecos por habilidade, 9 efeitos); a migração é a próxima implementação
 > **Revisão cruzada**: resoluções de `gdd-cross-review-2026-11-15.md` aplicadas (códigos citados no texto).
 > **Author**: William + Claude (`/design-system`)
-> **Last Updated**: 2026-11-15
-> **Last Verified**: 2026-11-15
-> **Implements Pillar**: Kit Multiuso (a habilidade escaneada é a chave); O Lugar Luta Junto
+> **Last Updated**: 2026-12-20
+> **Last Verified**: 2026-12-20
+> **Implements Pillar**: Kit Multiuso (escanear ensina a chave); O Lugar Luta Junto
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
+
+> **Revisão de 2026-12-20 (pedido do William).** O modelo anterior tinha 9 efeitos (5 de terreno + investir,
+> saltar alto, planar e ponte), 57 habilidades com uso no mundo, cada uma com 1 ou 2 efeitos, e 8 tipos de bloqueio,
+> dos quais só 3 estavam colocados no mundo. O jogador precisava decorar qual habilidade fazia o quê ("Bote na
+> Fumaça: Quebrar · Saltar alto"). Decisões: **4 chaves, uma por elemento**, aprendidas ao escanear **qualquer**
+> criatura daquele elemento; **sem efeitos de movimento** (eles apareciam "do nada", sem ligação com a criatura); poucos
+> bloqueios, e os que sobram viram peças de **puzzle**. O que saiu está em "Removido nesta revisão", no fim.
 
 ## Summary
 
-As regiões têm **bloqueios**, obstáculos que só um uso de terreno ou de movimento de um **eco** abre: espinheiro
-seco (fogo), rocha rachada (quebrar), poço seco (água), borda alta (salto ou pilar), névoa (vento), vão (investida)
-e água funda (ponte). Escanear uma criatura é o que dá ao jogador a chave para o próximo caminho.
+As regiões têm **bloqueios**: obstáculos que só uma das **4 chaves** abre — **Queimar**, **Quebrar**, **Soprar** e
+**Molhar**. Cada chave é aprendida uma vez, ao concluir o scan da primeira criatura do elemento dela (Brasa, Pedra,
+Tempestade, Maré). Com poucas chaves, os obstáculos viram puzzles curtos em vez de uma lista de efeitos para decorar.
 
-> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Movimento do explorador, Habilidades inatas`
+> **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Movimento do explorador, Habilidades inatas, Scan por observação`
 
 ## Overview
 
-Travessia é o que faz o scan abrir o mundo: o jogador escaneia uma criatura, registra as habilidades dela, equipa uma
-delas como **eco** no scanner e usa o **uso de terreno ou de movimento** dessa habilidade para passar onde antes não
-passava. Os bloqueios são marcados em dourado e, ao mirar, mostram o ícone do efeito que os abre; alguns aceitam
-dois efeitos diferentes. O que é aberto fica aberto (exceto efeitos temporários, como a ponte). Este sistema define
-o catálogo de bloqueios, as regras de abertura, a persistência e as regras de desenho que impedem o jogador de ficar
-preso. A disposição concreta nas regiões é trabalho de level design.
+Travessia é o que faz o scan abrir o mundo. Escanear a primeira criatura de um elemento ensina ao scanner a **chave**
+daquele elemento, para sempre: não importa qual criatura nem qual habilidade. O jogador mira um bloqueio e usa a chave
+ativa; se for a certa, o caminho abre. São só 4 chaves, então cada uma é fácil de lembrar e o level design pode
+combinar duas delas em puzzles. Os bloqueios são marcados em dourado e, ao mirar, mostram o verbo que os abre. O que é
+aberto fica aberto (exceto a névoa). Este sistema define as chaves, o catálogo de bloqueios e peças de puzzle, a
+persistência e as regras de desenho que impedem o jogador de ficar preso. A disposição concreta nas regiões é trabalho
+de level design.
+
+## Player Fantasy
+
+"Agora eu sei fazer isso." Escanear a primeira criatura de fogo é ganhar o fogo: o jogador olha para um espinheiro
+seco e já sabe a resposta. As chaves são poucas e claras como as ferramentas de um explorador; o desafio não é
+lembrar qual habilidade serve, é **perceber** como o lugar se resolve (queimar a corda para o tronco cair, encher o
+poço para a plataforma subir).
 
 ## Detailed Design
 
 ### Core Rules
 
-**Catálogo** (cada bloqueio é um elemento de cenário com tipo, tamanho e os efeitos que o abrem)
+**As chaves**
 
-1. | Bloqueio | Abre com | Alternativa | Resultado | Persistência |
-   |---|---|---|---|---|
-   | Espinheiro seco | incendiar | quebrar (mais lento: 2 usos) | passagem livre; espinho queimado (o capim queimado em volta é vegetação e volta ao recarregar a região, R13) | permanente |
-   | Rocha rachada | quebrar | — | passagem livre | permanente |
-   | Poço seco | encharcar | — | o poço enche e vira plataforma flutuante (alcança uma borda) | permanente |
-   | Borda alta (2–4 m) | saltar_alto | erguer (pilar de 2 m como degrau) | o explorador sobe | — (efeito no explorador / pilar temporário) |
-   | Névoa densa / corrente de vento | soprar | — | a névoa abre por 30 s, ou o vento para | névoa: temporária (volta em 30 s); vento: permanente |
-   | Vão (até 5,5 m) | investir | ponte | o explorador atravessa | — (efeito no explorador / ponte temporária) |
-   | Água funda (até 8 m) | ponte | — | passarela por 8 s | temporária |
+1. São 4, uma por elemento. Lista fechada:
 
-2. **Alternativas** (decisão de 2026-11-15): alguns bloqueios aceitam **dois** efeitos (tabela acima). A alternativa
-   pode ser mais cara (ex.: quebrar espinheiro pede 2 usos).
-3. **Abrir**: o explorador mira o bloqueio (visor no centro horizontal, a 40% da altura, `camera-terceira-pessoa.md`;
-   A2) e usa o eco ativo (LB / Q; `poderes-assinatura.md`). O efeito acontece no ponto da mira dentro do alcance do
-   eco (12 m, valor definido em `poderes-assinatura.md`; A3). Se o efeito não serve para aquele bloqueio, o eco
-   acontece mesmo assim (recarga de 3 s), nada abre e o jogo mostra o ícone do efeito certo.
-   - **Estímulo** (A3): abrir um bloqueio com um eco emite **só o estímulo do eco**: um único estímulo, do tipo
-     **elemento**, com origem no **ponto do eco** (não no explorador). O bloqueio não emite um segundo estímulo. A dona
-     do contrato de estímulos é `provocacao-e-estimulos.md`.
-4. **Efeitos de movimento** (saltar_alto, investir, planar) agem **no explorador**: o eco é usado na direção da mira e
-   desloca o explorador; não há "abrir" — o bloqueio continua lá e só é atravessado.
-   - **Só do chão firme** (playtest de 2026-12-13): um eco de **saltar_alto** ou de **investir** só sai com os pés no
-     chão, e não em cima de uma estrutura de eco (ponte ou pilar). No ar ou em cima de uma estrutura, o eco inteiro não
-     sai (nem o uso de terreno), a recarga não começa e o jogo avisa "Este eco só sai com os pés no chão". Motivo:
-     pular e usar o salto alto no ar somava as alturas (1,2 + 4,35 m) e passava por cima dos paredões; pular e avançar
-     no ar alcançava a ilhota. Planar continua valendo no ar (é para isso que serve).
-5. **Persistência** (decisão de 2026-11-15): espinheiro queimado, rocha quebrada, poço cheio e vento parado ficam
-   assim para sempre (salvos com a região, `fluxo-de-cenas.md` regra 10). Ponte (8 s), pilar erguido (8 s) e névoa
-   aberta (30 s, valor definido em `poderes-assinatura.md`; A3) são temporários. **Voltam quando a região é
-   recarregada**: o capim queimado em volta de um bloqueio, que é vegetação e não bloqueio (R13), e as armadilhas
-   naturais de uso único (A3, `provocacao-e-estimulos.md`). Só os caminhos abertos persistem.
-6. **Pistas** (decisão de 2026-11-15): todo bloqueio tem a **marca dourada** de acionável. Mirando nele (até 15 m),
-   aparece o **ícone do(s) efeito(s)** que o abrem; o ícone fica **verde** se um dos ecos equipados serve e **branco**
-   se nenhum serve ainda.
+   | Chave | Elemento | Aprende com | O que faz no mundo |
+   |---|---|---|---|
+   | **Queimar** | Brasa | 1º scan concluído de qualquer criatura de Brasa | põe fogo no que é seco (espinheiro, cipó, corda, capim) |
+   | **Quebrar** | Pedra | 1º scan concluído de qualquer criatura de Pedra | quebra o que está rachado (rocha, muro velho, pilastra) |
+   | **Soprar** | Tempestade | 1º scan concluído de qualquer criatura de Tempestade | empurra ar: abre névoa, gira cata-vento, espalha fogo e folhas |
+   | **Molhar** | Maré | 1º scan concluído de qualquer criatura de Maré | joga água: enche poço, apaga fogo, faz brotar trepadeira |
+
+2. **Aprender.** Ao concluir um scan, se o elemento principal da espécie ainda não tem chave, a chave é aprendida e o
+   HUD anuncia ("Nova chave: Queimar"). Scans seguintes do mesmo elemento não mudam nada. A chave aprendida **nunca
+   sai** e não ocupa vaga: não há equipar nem limite de 3.
+3. **Usar e trocar.** LB / Q usa a **chave ativa** no ponto da mira (visor a 40% da altura, `camera-terceira-pessoa.md`;
+   A2), com **alcance de 12 m** e recarga de **3 s** (os mesmos números do eco antigo). RB / roda do mouse passa para a
+   próxima chave aprendida; no teclado, 1–4 escolhem direto. Sem chave aprendida, nada acontece e um som curto de "sem
+   chave" toca.
+4. **Sem movimento.** Nenhuma chave desloca o explorador. Subir, atravessar e descer se resolvem com o movimento normal
+   (`movimento-do-explorador.md`) e com o que as chaves fazem no **cenário** (rampa de pilastra quebrada, plataforma
+   que boia, tronco que cai).
+5. **Sem dano.** A chave não fere criaturas (o motivo é o do eco antigo: nada de enfraquecer uma criatura para um scan
+   barato).
+6. **Estímulo** (A3): usar uma chave emite **um** estímulo do tipo **elemento**, com origem no **ponto da chave**; é
+   provocação forte a até ~3 m de uma criatura. Abrir um bloqueio não emite um segundo estímulo. A dona do contrato é
+   `provocacao-e-estimulos.md`.
+7. **Chave errada**: a chave acontece mesmo assim (recarga de 3 s), nada abre e o bloqueio mostra o verbo certo por
+   2 s.
+
+**Bloqueios** (fecham passagens; uma chave cada, sem alternativa)
+
+8. | Bloqueio | Chave | Resultado | Persistência |
+   |---|---|---|---|
+   | Espinheiro seco | Queimar | queima; passagem livre (o capim em volta pega fogo, R13) | permanente |
+   | Rocha rachada | Quebrar | explode; passagem livre | permanente |
+   | Névoa densa | Soprar | abre por 30 s | temporária |
+
+   **Sem alternativas** (antes, o espinheiro aceitava quebrar ×2): uma chave por bloqueio deixa a pergunta "o que abre
+   isto?" com uma resposta só.
+
+**Peças de puzzle** (não fecham nada sozinhas: mudam o cenário para o explorador alcançar um lugar)
+
+9. | Peça | Chave | O que acontece | Persistência |
+   |---|---|---|---|
+   | Pilastra rachada | Quebrar | tomba e vira **rampa** até uma borda, ou **ponte** sobre um vão | permanente |
+   | Tronco preso por corda | Queimar | a corda queima e o tronco cai sobre o vão, virando ponte | permanente |
+   | Poço seco | Molhar | enche; a **plataforma** dentro dele boia até a borda | permanente |
+   | Cata-vento | Soprar | gira e aciona um mecanismo ligado a ele (comporta, elevador de cesto) | permanente |
+   | Fogo no caminho (braseiro, lava rasa apagável) | Molhar | apaga; o chão fica passável | permanente |
+   | Trepadeira seca | Molhar | brota e vira escada até uma borda | permanente |
+
+10. **Combos** (um ou dois por região, nunca no caminho obrigatório do MVP):
+    - **Vapor**: Molhar sobre um braseiro aceso solta uma coluna de vapor por 6 s que ergue o explorador até 5 m.
+    - **Fogo espalhado**: Soprar sobre um fogo aceso o empurra 6 m na direção do sopro; queima o que for seco nesse
+      caminho (vários espinheiros de uma vez, uma corda fora de alcance).
+
+**Persistência e pistas**
+
+11. **Persistência** (decisão de 2026-11-15, mantida): o que abre de vez fica assim para sempre (salvo em
+    `EstadoJogo.bloqueios_abertos` com id único no mundo, na hora em que abre). A névoa (30 s) e o vapor (6 s) são
+    temporários. O capim queimado em volta e as armadilhas naturais de uso único voltam quando a região recarrega (R13,
+    A3).
+12. **Pistas**: todo bloqueio e toda peça tem a **marca dourada** de acionável e um visual que diz o material (seco,
+    rachado, vazio, emperrado). Mirando (até 15 m), aparece o **verbo** que serve ("Queimar"); verde se a chave já foi
+    aprendida, branco se ainda não. Se a chave ativa não é a certa mas foi aprendida, o HUD mostra qual trocar.
 
 **Regras de desenho** (para o level design; evitam travar o jogador)
 
-7. **Caminho obrigatório resolvível**: todo bloqueio no caminho principal exige um efeito cuja criatura dona está
-   **antes** dele, na mesma região ou numa anterior, e é escaneável naquele ponto.
-8. **Sem beco sem saída**: nenhum bloqueio de mão única (ex.: descer por um vão sem volta) leva a uma área de onde
-   não se volta sem um eco que o jogador ainda não pode ter. Toda área tem saída com os ecos exigidos para entrar.
-9. **Opcional = recompensa**: bloqueios fora do caminho principal levam a segredos (cenário escaneável, criatura rara,
-   item); podem exigir efeitos de criaturas de regiões posteriores (revisitar).
-10. **Medidas**: obstáculos respeitam os alcances de `poderes-assinatura.md` (vão ≤ 5,5 m para investir, borda ≤ 4 m
-    para saltar_alto, água ≤ 8 m para ponte, borda ≤ 1,2 m sem eco no protótipo). Nenhum bloqueio exige mais.
-10a. **Alturas e vãos mínimos** (playtest de 2026-12-13: o salto alto passava por cima do espinheiro da Grota). O
-    contrário da regra 10: nenhum bloqueio se vence **sem** o efeito dele.
-    - **Bloqueio de passagem** (espinheiro, rocha, névoa, vento) fica numa abertura fechada por cima: um arco, verga ou
-      pedra entalada vai da altura do bloqueio (3,2–3,6 m) até o topo dos paredões. O salto alto bate no arco.
-    - **Paredões e muros** em volta de uma área fechada ficam ≥ 5,5 m acima do chão mais alto a até 4 m deles (salto
-      alto: 4,35 m medidos; o avanço dele no alto é de ~3,4 m).
-    - **Vão** que pede eco é mais largo que o pulo correndo com folga: ≥ 5 m (o pulo correndo cruza ~4,5 m contando o
-      corpo).
-    - **Água** que pede ponte: a margem de chegada fica ≥ 0,8 m mais alta que a de saída. O avanço é reto e para no
-      degrau; da ponte se sobe pulando (1,2 m).
-    - Verificado por simulação (`tests/integration/travessia/atalhos_teralume_test.gd`): o salto alto contra cada
-      bloqueio de passagem termina do lado de fora.
-11. **MVP**: o bosque tem **1 bloqueio obrigatório** (espinheiro seco, aberto pelo incendiar de uma criatura do MVP) e
-    **2 opcionais** (game-concept, MVP item 4).
+13. **Caminho obrigatório resolvível**: todo bloqueio ou peça no caminho principal pede uma chave cujo elemento tem
+    criatura escaneável **antes** dele, na mesma região ou numa anterior.
+14. **Sem beco sem saída**: nenhuma peça de mão única (rampa que só desce, tronco que só cai para um lado) leva a uma
+    área sem saída com as chaves que o jogador já pode ter.
+15. **Opcional = recompensa**: bloqueios e peças fora do caminho principal levam a segredos; podem pedir chaves de
+    regiões posteriores (revisitar).
+16. **Nada se vence sem a chave** (regra 10a antiga, mantida): bloqueio de passagem fica numa abertura fechada por cima
+    (arco, verga ou pedra entalada até o topo dos paredões); paredões ≥ 5,5 m; vãos que pedem peça ≥ 5 m (o pulo
+    correndo cruza ~4,5 m); bordas que pedem peça ≥ 1,8 m acima do que se sobe sem nada (1,2 m no protótipo).
+17. **Puzzle curto**: no máximo **2 passos** por puzzle no caminho principal (ex.: queimar a corda e atravessar o
+    tronco); combos e 3+ passos só em segredos.
+18. **Progressão por região**: cada região de facção tem criaturas do seu elemento; a chave dela abre o caminho da
+    região seguinte. O Bosque (Terra de todos) mistura elementos e ensina a primeira chave.
+19. **MVP**: a Grota Velha tem **1 bloqueio obrigatório** (espinheiro seco, Queimar) e **2 opcionais** (Rocha do Atalho,
+    Quebrar; Pilastra do Mirante, Quebrar — tomba e vira rampa até o mirante).
 
 **Criaturas e bloqueios**
 
-12. Criaturas selvagens também usam habilidades no mundo (`ia-de-criatura.md`): uma criatura de Brasa pode **queimar um
-    espinheiro** sozinha. A habilidade de uma criatura selvagem **aplica o uso de terreno no mundo**, como na luta (R13). O
-    resultado vale igual (o caminho abre e persiste). Isso é desejado: observar a criatura também ensina o que a habilidade
-    faz. Abrir assim **não emite estímulo**: habilidades de criaturas não são estímulos para outras criaturas no MVP (A5).
+20. Criaturas selvagens usam habilidades no mundo (`ia-de-criatura.md`): a habilidade de uma criatura aplica a chave
+    do **elemento dela** num raio igual ao da habilidade (mínimo 1 m). Uma criatura de Brasa pode queimar um
+    espinheiro sozinha; o resultado vale igual e persiste. Isso também ensina o que a chave faz. Abrir assim **não
+    emite estímulo** (A5).
 
 ### States and Transitions
 
-| Bloqueio | Estados | Transições |
+| Elemento | Estados | Transições |
 |---|---|---|
-| Permanente (espinheiro, rocha, poço, vento) | Fechado → Aberto | efeito certo aplicado (ou 2 usos da alternativa cara) |
-| Névoa | Densa → Aberta (30 s) → Densa | soprar; fim dos 30 s |
-| Temporário criado (ponte, pilar) | Ausente → Presente (8 s) → Ausente | eco usado; fim dos 8 s |
+| Chave | Não aprendida → Aprendida | 1º scan concluído do elemento |
+| Bloqueio ou peça permanente | Fechado → Aberto | chave certa aplicada (pelo explorador ou por uma criatura) |
+| Névoa | Densa → Aberta (30 s) → Densa | Soprar; fim dos 30 s |
+| Vapor (combo) | — → Subindo (6 s) → — | Molhar em braseiro aceso; fim dos 6 s |
 
 ### Interactions with Other Systems
 
 | Sistema | Direção | Dados |
 |---|---|---|
-| Habilidades inatas | → Travessia | efeito de terreno/movimento do eco, ponto da mira, alcance |
-| Movimento do explorador | ↔ Travessia | escalada ≤ 1,8 m, água funda, quedas; os efeitos de movimento deslocam o explorador; capim em chamas tira 10 de Fôlego/s (R13) |
-| Câmera | → Travessia | mira (visor a 40% da altura, A2) para mostrar o ícone do bloqueio |
-| Provocação | Travessia → Provocação | abrir com um eco emite só o estímulo do eco: 1, tipo elemento, no ponto do eco (A3); criatura que abre não emite (A5) |
-| IA de criatura | → Travessia | criaturas também podem abrir bloqueios com suas habilidades (uso de terreno no mundo, R13) |
+| Scan por observação | Scan → Travessia | elemento principal da espécie escaneada (aprende a chave) |
+| Habilidades inatas | ↔ Travessia | a habilidade de uma criatura selvagem aplica a chave do elemento dela no mundo (regra 20) |
+| Movimento do explorador | ↔ Travessia | pulo/escalada, quedas, capim em chamas (10 de Fôlego/s, R13); o vapor ergue o explorador |
+| Câmera | → Travessia | mira (visor a 40% da altura, A2) |
+| Provocação | Travessia → Provocação | 1 estímulo `elemento` por uso de chave, no ponto da chave (A3) |
+| IA de criatura | → Travessia | criaturas abrem bloqueios com a chave do elemento delas (regra 20) |
 | Percepção e furtividade | ← Travessia | capim em chamas ou queimado e névoa aberta não escondem (R13) |
-| Fluxo de cenas / Save | ↔ Travessia | estado permanente dos bloqueios por região |
-| Progressão de regiões (Alpha) | Travessia → Progressão | quais regiões são alcançáveis com quais ecos |
-| HUD de exploração | Travessia → HUD | ícone do efeito (verde/branco) ao mirar |
+| Fluxo de cenas / Save | ↔ Travessia | chaves aprendidas e bloqueios abertos |
+| Progressão de regiões (Alpha) | Travessia → Progressão | regiões alcançáveis com cada conjunto de chaves |
+| HUD de exploração | Travessia → HUD | chave ativa (verbo e ícone), verbo do bloqueio mirado (verde/branco), aviso de chave nova |
 
 ## Formulas
 
 The **alcance_travessia** rule is defined as:
 
-`bloqueio_valido = medida_do_obstaculo ≤ alcance_do_efeito` para cada efeito que o abre
+`peca_valida = medida_do_obstaculo ≤ alcance_da_peca` e `medida_do_obstaculo > alcance_sem_chave`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| alcance_do_efeito | float (m) | investir 5,5; saltar_alto 4; ponte 8; erguer 2 (altura) | data file (`poderes-assinatura.md`) | o que cada efeito alcança |
-| medida_do_obstaculo | float (m) | — | data file (cenário) | largura do vão, altura da borda, largura da água |
-| escalada_sem_eco | float (m) | 1,8 (GDD); 1,2 no protótipo, que ainda não tem escalada e usa o pulo | data file (`movimento-do-explorador.md`) | o que se sobe sem eco |
+| alcance_da_peca | float (m) | rampa de pilastra 2–5 (altura); ponte de pilastra ou tronco 4–8 (vão); plataforma do poço 2–4 (altura); vapor 5 (altura) | data file (peça) | o que a peça resolve |
+| medida_do_obstaculo | float (m) | — | data file (cenário) | largura do vão, altura da borda |
+| alcance_sem_chave | float (m) | borda 1,8 (1,2 no protótipo); vão 4,5 | `movimento-do-explorador.md` | o que se vence sem chave (regra 16) |
 
-**Output Range:** verdadeiro/falso por bloqueio — uma checagem de dados (ferramenta de validação do level design).
-**Example:** borda de 3,5 m: saltar_alto (4) serve; erguer (pilar 2 m + escalada 1,8 = 3,8 m) também serve; sem eco, não.
+**Output Range:** verdadeiro/falso por peça — checagem de dados para o level design.
+**Example:** borda de 3,5 m com pilastra de 4 m: válida (3,5 ≤ 4 e 3,5 > 1,8). Borda de 1,5 m: inválida (se sobe sem
+chave, a peça sobra).
 
----
-
-The **custo_alternativa** rule is defined as:
-
-`usos_necessarios = 1 para o efeito principal; n_alt para a alternativa`
-
-**Variables:**
-| Variable | Type | Range | Source | Description |
-|----------|------|-------|--------|-------------|
-| n_alt | int | 1–3 | data file (bloqueio) | usos do efeito alternativo (espinheiro com quebrar: 2) |
-
-**Output Range:** com recarga de eco de 3 s, uma alternativa de 2 usos custa ~3 s a mais.
-**Example:** espinheiro com quebrar → 2 usos, ~3 s.
-
-> **Lente de sistemas (lean, Section D):** limites conferidos. A regra de alcance é a garantia contra travamento por
-> medida; a regra 7 é a garantia por progressão. Nenhum laço numérico.
+> **Lente de sistemas (lean):** a regra de alcance garante contra travamento por medida; as regras 13 e 18 garantem
+> por progressão. Recarga (3 s), alcance (12 m), névoa (30 s) e vapor (6 s) são os únicos números.
 
 ## Edge Cases
 
-- **If o jogador usar o eco errado num bloqueio**: o eco acontece (recarga de 3 s), nada abre e o ícone do efeito
-  certo aparece por 2 s.
-- **If a ponte sumir com o explorador em cima**: ele cai na água funda e volta à borda mais próxima, sem dano
-  (`movimento-do-explorador.md`).
-- **If o pilar erguido sumir com o explorador em cima**: ele cai; dano de queda só acima de 5 m (pilar tem 2 m: sem dano).
-- **If uma criatura queimar o espinheiro antes do jogador**: o caminho abre e persiste normalmente (regra 12).
-- **If o jogador sair da região com a névoa aberta**: ao voltar, a névoa está densa de novo (temporária).
-- **If um bloqueio permanente for aberto e o jogador for derrotado em seguida**: continua aberto (persistência por
-  região não depende de chegar a um Portal; é salva ao descarregar a região).
-- **If o eco usado não alcançar o bloqueio (> 12 m)**: o efeito acontece no limite do alcance; o bloqueio não abre.
-- **If o explorador incendiar um espinheiro com capim em volta**: o capim pega fogo. Capim em chamas é perigo do
-  ambiente e tira **10 de Fôlego por segundo** de quem está dentro; em chamas ou queimado, **não esconde** (R13;
-  `movimento-do-explorador.md`, `percepcao-e-furtividade.md`).
-- **If a região for recarregada depois de um incêndio**: o espinheiro continua aberto (é bloqueio, persiste); o capim
-  queimado em volta voltou (é vegetação, R13).
-- **If uma armadilha natural de uso único já tiver disparado**: volta quando a região é recarregada (A3).
-- **If o explorador abrir um bloqueio com um eco**: sai um só estímulo, o do eco (tipo elemento, no ponto do eco); o
-  bloqueio não emite outro (A3).
-- **If a névoa estiver aberta por um eco e o explorador estiver dentro dela**: a névoa aberta não esconde (R13).
-- **If um bloqueio aceitar dois efeitos e o jogador usar um de cada** (ex.: 1 quebrar + 1 incendiar no espinheiro):
-  o incendiar abre (efeito principal), independente do quebrar anterior.
+- **If o jogador concluir o scan de uma criatura de um elemento que já tem chave**: nada muda; sem aviso.
+- **If a espécie escaneada tiver dois elementos**: vale o **principal** (`elemento_principal`). O secundário não ensina.
+- **If o jogador usar a chave errada num bloqueio**: a chave acontece (recarga de 3 s), nada abre e o verbo certo
+  aparece por 2 s.
+- **If o jogador mirar um bloqueio cuja chave ainda não aprendeu**: o verbo aparece em branco; usar qualquer chave nele
+  não abre nada.
+- **If uma criatura queimar o espinheiro antes do jogador**: o caminho abre e persiste (regra 20).
+- **If o jogador sair da região com a névoa aberta**: ao voltar, está densa de novo.
+- **If o vapor acabar com o explorador no ar**: ele cai; dano de queda só acima de 5 m (o vapor ergue até 5 m: sem dano).
+- **If um bloqueio for aberto e o jogador for derrotado em seguida**: continua aberto (salvo na hora em que abre).
+- **If a chave usada não alcançar o alvo (> 12 m)**: o efeito acontece no limite do alcance; nada abre.
+- **If o explorador queimar um espinheiro com capim em volta**: o capim pega fogo, tira 10 de Fôlego/s de quem está
+  dentro e não esconde (R13).
+- **If chover sobre um fogo aceso**: apaga em 5 s (A3); o que já abriu continua aberto.
+- **If a pilastra tombar com o explorador no caminho**: ela para antes de encostar nele (sem dano, sem prender).
+- **If o tronco ou a pilastra já tiverem caído e o jogador voltar à região**: continuam caídos (permanente).
 
 ## Dependencies
 
-- **Depende de**: Movimento do explorador (dura), Habilidades inatas (dura).
-- **Dependem deste**: Progressão de regiões (Alpha, dura), Onboarding (VS: o primeiro bloqueio ensina o eco).
-  **Usa este**: HUD de exploração (ícones; A1).
-- **Usa**: Câmera (mira no visor), Provocação (contrato de estímulo do eco, A3), IA de criatura (criaturas abrem
-  bloqueios, R13), Fluxo/Save (persistência).
-- **Bidirecionalidade** (A1): `poderes-assinatura.md` e `movimento-do-explorador.md` citam a Travessia;
-  `hud-exploracao.md` a lista como fonte do ícone do bloqueio.
+- **Depende de**: Movimento do explorador (dura), Scan por observação (dura: o scan concluído ensina a chave),
+  Habilidades inatas (elemento da criatura; criaturas selvagens aplicam a chave do elemento).
+- **Dependem deste**: Progressão de regiões (Alpha, dura), Onboarding (VS: o primeiro bloqueio ensina a chave).
+  **Usa este**: HUD de exploração.
+- **Usa**: Câmera (mira), Provocação (estímulo, A3), IA de criatura (R13), Fluxo/Save (persistência).
+- **Bidirecionalidade** (A1): `poderes-assinatura.md`, `scan-por-observacao.md` e `movimento-do-explorador.md` citam a
+  Travessia; `hud-exploracao.md` a lista como fonte da chave ativa e do verbo do bloqueio.
+
+## Tuning Knobs
+
+| Knob | Valor | Faixa segura | O que muda |
+|---|---|---|---|
+| alcance_chave | 12 m | 8–15 | de quão longe se resolve um bloqueio |
+| recarga_chave | 3 s | 1–5 | ritmo de tentativa e erro nos puzzles |
+| duracao_nevoa | 30 s | 15–60 | tempo para atravessar a névoa aberta |
+| duracao_vapor | 6 s | 4–10 | janela do combo de vapor |
+| altura_vapor | 5 m | 3–6 | bordas que o vapor alcança |
+| distancia_fogo_soprado | 6 m | 4–10 | alcance do combo de fogo espalhado |
 
 ## Visual/Audio Requirements
 
 > `art-director` não consultado — Lean mode. Revisar manualmente antes da produção.
 
-- Cada bloqueio é legível de longe pelo **visual do material** (espinheiro seco marrom, rocha com rachaduras
-  brilhando, poço vazio, névoa espessa) e pela **marca dourada**.
-- Abrir tem um momento visual forte (fogo se espalhando, rocha explodindo, água subindo) e som próprio — é a
-  recompensa de ter escaneado.
-- Ícones de efeito (chama, martelo/rachadura, gota, seta para cima/pilar, redemoinho, seta de avanço, ponte).
-
-📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:travessia-e-bloqueios` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
+- Cada bloqueio e peça é legível de longe pelo **material** (seco e marrom, rachado com brilho nas fendas, vazio,
+  emperrado) e pela **marca dourada**.
+- Abrir tem um momento forte (fogo se espalhando, rocha explodindo, água subindo, pilastra tombando) e som próprio.
+- A chave no mundo sai com o visual do elemento (projeção "fantasmagórica" do scanner): chama, estilhaço de pedra,
+  rajada, jato d'água.
+- Ícones das 4 chaves: chama, martelo, vento, gota. Os mesmos no HUD e sobre o bloqueio.
 
 ## Game Feel
 
-- Abrir um caminho deve dar a sensação de **"agora eu posso"**: o efeito responde em menos de 0,5 s
-  (`poderes-assinatura.md`) e o caminho fica claramente livre.
-- O ícone verde ao mirar transforma o bloqueio numa pergunta respondível, não num muro.
+- Abrir deve dar **"agora eu posso"**: o efeito responde em menos de 0,5 s e o caminho fica claramente livre.
+- O verbo verde ao mirar transforma o bloqueio numa pergunta respondível.
+- Aprender uma chave é um momento: anúncio curto no HUD ("Nova chave: Queimar") com o ícone, uma vez por elemento.
 
 ## UI Requirements
 
-- Ícone do(s) efeito(s) sobre o bloqueio ao mirar (verde/branco).
-- No seletor de ecos, destacar o eco que serve para o bloqueio mirado.
+- **HUD (direção B, aprovada em 2026-12-20)**: no canto inferior direito, **só a chave ativa**: círculo com o ícone
+  do elemento e o verbo ao lado ("Queimar"); embaixo, "Q usar" e "rodinha trocar" (glifos do dispositivo). Sem os
+  pontinhos das outras chaves, sem formato de carta, sem nome de habilidade.
+- Verbo sobre o bloqueio mirado (verde/branco) e, se a chave ativa não serve mas outra aprendida serve, "troque para
+  Queimar".
+- Anúncio de chave nova ao concluir o scan.
 
-> **📌 UX Flag — Travessia e bloqueios**: This system has UI requirements. In Phase 4
-> (Pre-Production), run `/ux-design` to create a UX spec for each screen or
-> HUD element this system contributes to **before** writing epics. Stories that
-> reference UI should cite `design/ux/[screen].md`, not the GDD directly.
+> **📌 UX Flag — Travessia e bloqueios**: atualizar `design/ux/hud-regiao-conceitos.md` (direção F + H) com a direção B
+> antes de implementar.
 
 ## Cross-References
 
 | Documento | O que referencia |
 |---|---|
-| `design/gdd/poderes-assinatura.md` | Efeitos de terreno e movimento, alcances, ecos |
-| `design/gdd/movimento-do-explorador.md` | Escalada 1,8 m, água funda, quedas, planar |
+| `design/gdd/poderes-assinatura.md` | Elemento das habilidades; criatura selvagem aplica a chave do elemento; fim dos ecos por habilidade |
+| `design/gdd/scan-por-observacao.md` | Scan concluído ensina a chave do elemento principal |
+| `design/gdd/movimento-do-explorador.md` | Pulo/escalada, quedas, capim em chamas; fim do planar |
 | `design/gdd/fluxo-de-cenas.md` | Persistência de caminhos abertos |
-| `design/gdd/game-concept.md` | MVP: "uma habilidade multiuso que abre um caminho"; antipilar de mundo contínuo |
-| `design/gdd/provocacao-e-estimulos.md` | Estímulo do eco (A3); armadilhas naturais de uso único (A3) |
-| `design/gdd/ia-de-criatura.md` | Criaturas aplicam o uso de terreno no mundo (R13) |
+| `design/gdd/provocacao-e-estimulos.md` | Estímulo da chave (A3); armadilhas de uso único (A3) |
+| `design/gdd/ia-de-criatura.md` | Criaturas aplicam a chave do elemento no mundo (R13) |
 | `design/gdd/percepcao-e-furtividade.md` | Capim em chamas ou queimado e névoa aberta não escondem (R13) |
 | `design/gdd/camera-terceira-pessoa.md` | Visor a 40% da altura (A2) |
-| `design/gdd/hud-exploracao.md` | Ícone do efeito no bloqueio |
+| `design/conteudo/mundo-de-teralume.md` | Segredos e bloqueios colocados (precisam migrar para as 4 chaves) |
 | `design/gdd/gdd-cross-review-2026-11-15.md` | Resoluções R13, A1, A2, A3, A5 |
 
 ## Acceptance Criteria
 
-> Lente de QA (lean, Section H) aplicada. 1–8 e 11–13 automatizáveis; 9–10 playtest.
+> 1–9 e 12–13 automatizáveis; 10–11 playtest.
 
-1. **GIVEN** um espinheiro seco, **WHEN** o explorador usa um eco de incendiar mirando nele a até 12 m, **THEN** ele queima e a passagem abre.
-2. **GIVEN** o mesmo espinheiro, **WHEN** o explorador usa quebrar uma vez, **THEN** não abre; **AND** com o segundo uso, abre.
-3. **GIVEN** uma rocha rachada, **WHEN** o explorador usa incendiar nela, **THEN** nada abre e o ícone de "quebrar" aparece por 2 s.
-4. **GIVEN** um espinheiro queimado, **WHEN** o jogador vai ao Salão e volta, **THEN** continua queimado.
-5. **GIVEN** uma ponte criada sobre água funda, **WHEN** passam 8 s, **THEN** ela some.
-6. **GIVEN** uma borda de 3,5 m, **WHEN** o explorador ergue um pilar e pula nele, **THEN** alcança o topo; com saltar_alto, também.
-7. **GIVEN** o jogador mirando um bloqueio com um eco que serve equipado, **WHEN** o visor passa sobre ele, **THEN** o ícone do efeito aparece verde; sem eco que sirva, branco.
-8. **GIVEN** os dados de uma região, **WHEN** a validação de alcance roda, **THEN** nenhum bloqueio exige mais que o alcance do seu efeito.
-9. **GIVEN** o bosque do MVP, **WHEN** um jogador novo chega ao espinheiro obrigatório, **THEN** a criatura de Brasa que o abre já está escaneável antes dele.
-10. **(interação) GIVEN** uma criatura de Brasa usando a Rajada perto de um espinheiro seco, **WHEN** o efeito acontece, **THEN** o espinheiro queima e o caminho abre como se fosse o jogador.
-11. **(A3) GIVEN** um espinheiro seco, **WHEN** o explorador o abre com um eco de incendiar, **THEN** é emitido exatamente 1 estímulo, do tipo elemento, com origem no ponto do eco.
-12. **(R13) GIVEN** um espinheiro queimado com capim queimado em volta, **WHEN** a região é recarregada, **THEN** o espinheiro continua aberto e o capim voltou.
-13. **(A3) GIVEN** uma armadilha natural de uso único já disparada, **WHEN** a região é recarregada, **THEN** ela está pronta de novo.
-14. **(10a) GIVEN** um bloqueio de passagem fechado (espinheiro, rocha, névoa ou vento), **WHEN** o explorador usa o salto alto colado na face de fora mirando além dele, **THEN** termina do lado de fora, no chão.
-15. **(4) GIVEN** o explorador no ar (depois de um pulo), **WHEN** usa um eco de saltar_alto ou investir, **THEN** nada sai, a recarga continua em 0 e aparece o aviso "Este eco só sai com os pés no chão".
-16. **(10a) GIVEN** o vão do andaime, **WHEN** o explorador corre e pula na beira, **THEN** cai no vão; **AND** com investir, cruza.
-17. **(10a) GIVEN** o píer da ilhota, **WHEN** o explorador cria a ponte e anda por ela, **THEN** sobe na ilhota com um pulo no fim; **AND** com investir, não chega.
+1. **GIVEN** nenhuma chave aprendida, **WHEN** o jogador conclui o scan de uma criatura de Brasa, **THEN** aprende
+   Queimar e o HUD anuncia "Nova chave: Queimar".
+2. **GIVEN** Queimar aprendida, **WHEN** conclui o scan de outra criatura de Brasa, **THEN** nada muda e nada é anunciado.
+3. **GIVEN** um espinheiro seco, **WHEN** o explorador usa Queimar mirando nele a até 12 m, **THEN** ele queima e a
+   passagem abre.
+4. **GIVEN** uma rocha rachada, **WHEN** o explorador usa Queimar nela, **THEN** nada abre e o verbo "Quebrar" aparece
+   por 2 s.
+5. **GIVEN** uma pilastra rachada ao pé de uma borda de 3,5 m, **WHEN** o explorador usa Quebrar nela, **THEN** ela
+   tomba como rampa e o explorador sobe andando.
+6. **GIVEN** um poço seco, **WHEN** o explorador usa Molhar nele, **THEN** a plataforma boia até a borda e fica lá.
+7. **GIVEN** um espinheiro queimado, **WHEN** o jogador vai ao Salão e volta, **THEN** continua queimado.
+8. **GIVEN** o jogador mirando um bloqueio, **WHEN** a chave dele foi aprendida, **THEN** o verbo aparece verde; senão,
+   branco.
+9. **GIVEN** os dados de uma região, **WHEN** a validação de alcance roda, **THEN** toda peça resolve sua medida e
+   nenhuma sobra (a medida passa do que se vence sem chave).
+10. **GIVEN** um jogador novo na Grota, **WHEN** chega ao espinheiro obrigatório, **THEN** uma criatura de Brasa já está
+    escaneável antes dele.
+11. **(puzzle) GIVEN** um jogador que nunca viu o tronco preso por corda, **WHEN** tem Queimar, **THEN** resolve o vão em
+    até 1 min sem dica escrita.
+12. **(A3) GIVEN** um espinheiro, **WHEN** o explorador o abre com Queimar, **THEN** sai exatamente 1 estímulo
+    `elemento`, com origem no ponto da chave.
+13. **(16) GIVEN** um bloqueio de passagem fechado, **WHEN** o explorador tenta passar só pulando e correndo,
+    **THEN** não passa.
+
+## Removido nesta revisão (2026-12-20)
+
+| O que saiu | Por quê | O que ocupa o lugar |
+|---|---|---|
+| Ecos por habilidade (até 3 equipados, roda de ecos) | o jogador decorava habilidade × efeito | 4 chaves por elemento, todas sempre disponíveis |
+| Efeitos de movimento: investir, saltar alto, planar, ponte | apareciam "do nada", sem ligação clara com a criatura | peças de puzzle no cenário (rampa, tronco, plataforma, vapor) |
+| Erguer (pilar) | quinto efeito de terreno, sobreposto a Quebrar no elemento Pedra | pilastra rachada (Quebrar) |
+| Encharcar e Incendiar (nomes) | — | Molhar e Queimar (verbos mais diretos) |
+| Borda alta, vão e água funda como bloqueios de eco | dependiam dos efeitos de movimento | viram medidas que peças resolvem (regra 9) |
+| Corrente de vento como bloqueio | — | cata-vento (Soprar) como peça |
+| Alternativas (espinheiro com quebrar ×2) | duas respostas para a mesma pergunta | uma chave por bloqueio |
+| "Só do chão firme" e alturas do salto alto | não há mais salto alto nem investida | regra 16 (nada se vence sem a chave) |
 
 ## Open Questions
 
 | Pergunta | Dono | Resolver até |
 |---|---|---|
-| ~~Quais criaturas do MVP têm cada efeito (o bosque precisa de incendiar no caminho obrigatório)~~ **Decidido pelo Claude, 2026-12-12**: os usos das 30 habilidades inatas estão em `dados/poderes/*.tres` (`uso_terreno` + `efeito_movimento`; resumo em `poderes-assinatura.md`). No Bosque, o Fumarel dá incendiar (Garra Cinzenta) e saltar_alto (Bote na Fumaça); o Craguil dá quebrar (Abalo de Placas, Lasca Veloz) | — | — |
+| ~~O Bosque ensina qual chave primeiro?~~ **Decidido com o William, 2026-12-20**: as duas. O Fumarel (Brasa) e o Craguil (Pedra) vivem antes da Grota; o jogador pode aprender Queimar e Quebrar em qualquer ordem, e o espinheiro obrigatório pede Queimar | — | — |
+| ~~Habilidades da Rede ensinam chave?~~ **Decidido com o William, 2026-12-20**: não. Só o scan concluído de uma criatura ensina | — | — |
+| Segredos de `mundo-de-teralume.md` que usavam saltar alto, investir e ponte: redesenhar cada um como peça | level design | Vertical Slice |
 | Ferramenta de validação de alcance (script no editor) | tools-programmer | Vertical Slice |
-| ~~Validação de alcance no MVP~~ **Decidido pelo Claude, 2026-12-12**: até a ferramenta do editor, a checagem é o teste de integração `tests/integration/travessia/grota_teralume_test.gd` (AC 8, `RegrasTravessia.bloqueio_valido`). Como o protótipo ainda não tem escalada, `escalada_sem_eco` vale o pulo (1,2 m): erguer alcança 2 + 1,2 = 3,2 m | — | — |
-| Bloqueios que se refazem (descartado agora) podem voltar como variante de região? | William | Alpha |
-| ~~Onde fica o bloqueio obrigatório num mundo aberto?~~ **Decidido pelo Claude, 2026-12-12**: Teralume é contínuo e não tem corredor único, então o MVP fica na **Grota Velha** (Bosque, a sudoeste da Clareira, centro (−26, 28)): um anel de paredões de 5,5 m com duas bocas. O **Espinheiro da Grota** (obrigatório) fecha a boca que olha para a Clareira (incendiar; ou quebrar ×2); a **Rocha do Atalho** (opcional, quebrar) fecha a boca do fundo e abre o atalho para o sudoeste; a **borda do Mirante** (opcional, rochedo de 3 m dentro da Grota: saltar_alto ou erguer) leva à vista dos cinco marcos. O Fumarel e o Craguil do Bosque vivem entre a Clareira e a Grota (regra 7). Sem beco sem saída: sai-se pela boca por onde se entrou; do mirante se desce pulando | — | — |
-| ~~Como a malha de navegação sabe que o bloqueio abriu?~~ **Decidido pelo Claude, 2026-12-12**: o bloqueio fechado entra na malha pré-assada como buraco; cada bloqueio tem um `NavigationLink3D` entre os dois lados, ligado quando ele abre (sem reassar a malha na carga) | — | — |
-| ~~Persistência: por região ou global?~~ **Decidido pelo Claude, 2026-12-12**: os permanentes abertos ficam em `EstadoJogo.bloqueios_abertos` com id único no mundo (ex.: `teralume:espinheiro_grota`), gravados na hora em que abrem (Edge Case da derrota); temporários não são gravados | — | — |
-| ~~Eco com terreno e movimento ao mesmo tempo~~ **Decidido pelo Claude, 2026-12-12**: o terreno acontece no ponto do eco e o movimento no explorador; se o terreno já abriu (ou rachou) um bloqueio, o explorador não se desloca no mesmo uso (o eco fez o que o alvo pedia) | — | — |
-| ~~Criatura selvagem abrindo bloqueio~~ **Decidido pelo Claude, 2026-12-12**: quando a habilidade da criatura executa, o uso de terreno vale num raio igual ao da habilidade (mínimo 1 m) em volta do ponto dela; sem estímulo (A5) | — | — |
-| Capim em chamas (R13a/b), luz de 20 s, chuva apagando o fogo, poço, névoa, vento, vão e água funda colocados no mundo | Level design / próxima rodada | Vertical Slice |
+| Bloqueios que se refazem podem voltar como variante de região? | William | Alpha |
+| ~~Onde fica o bloqueio obrigatório num mundo aberto?~~ **Decidido, 2026-12-12**: Grota Velha (Bosque, centro (−26, 28)), anel de paredões de 5,5 m com duas bocas; o Mirante passa a ser uma pilastra rachada (regra 19) | — | — |
+| ~~Como a malha de navegação sabe que o bloqueio abriu?~~ **Decidido, 2026-12-12**: `NavigationLink3D` por bloqueio, ligado quando ele abre | — | — |
+| ~~Persistência: por região ou global?~~ **Decidido, 2026-12-12**: `EstadoJogo.bloqueios_abertos`, id único no mundo, gravado na hora | — | — |

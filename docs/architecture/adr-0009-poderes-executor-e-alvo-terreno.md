@@ -1,7 +1,25 @@
 # ADR-0009: Poderes: executor compartilhado entre luta e mundo e contrato `alvo_terreno`
 
 ## Status
-Accepted
+Accepted (emendado em 2026-12-20 — ver "Emenda de 2026-12-20: chaves por elemento")
+
+## Emenda de 2026-12-20: chaves por elemento
+
+Pedido do William; GDDs `travessia-e-bloqueios.md` (reescrito) e `poderes-assinatura.md` (regras 5–7, 14–17).
+O que muda nesta decisão, mantendo o resto (executor único, contrato `alvo_terreno`, estímulo único, sem dano):
+
+- **O perfil `ECO` passa a ser `CHAVE`.** O explorador não executa um `PoderDados`: executa a **chave** de um elemento
+  (`&"brasa"`, `&"pedra"`, `&"tempestade"`, `&"mare"`), que vira um `EfeitoTerreno` (Queimar, Quebrar, Soprar,
+  Molhar) com alcance 12 m e recarga 3 s de `AjustesPoderes`. Sem uso de combate (invariante mantido) e sem anúncio.
+- **Sem uso de movimento.** Saem `aplicar_movimento()` e os efeitos `investir`, `saltar_alto`, `planar`, `ponte`, e o
+  `erguer` (pilar). O passo 7 do pipeline e a cena temporária de pilar e ponte deixam de existir. Os arquétipos
+  `investida` e `salto` continuam deslocando o **lutador** pela física da luta (ADR-0007), sem passar por aqui.
+- **O efeito de terreno do `PoderDados` vem do elemento.** Nos perfis `LUTA` e `CRIATURA`, o efeito é o da chave do
+  elemento principal da espécie dona (não mais um campo escolhido por habilidade). Poder neutro não tem efeito.
+- **Peças de puzzle** (pilastra, tronco com corda, poço, cata-vento, braseiro, trepadeira) são alvos `alvo_terreno`
+  comuns: `receber_efeito_terreno` devolve `true` e mudam o cenário; o explorador alcança andando.
+- **Requisitos afetados**: TR-poderes-004 passa a ser "4 chaves por elemento aprendidas no scan; 1 estímulo de elemento
+  no ponto da chave". Nenhum TR é renumerado.
 
 ## Date
 2026-11-16

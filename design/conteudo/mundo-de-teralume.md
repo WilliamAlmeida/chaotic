@@ -124,18 +124,21 @@ Um segredo por região, cada um aberto de um jeito diferente, para a exploraçã
 entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anciãs**. Regras que valem para todos:
 
 - **Ver o prêmio antes de alcançar**: a carta flutua e brilha sobre o pedestal; a anciã aparece do outro lado.
-- **Cada segredo pede um verbo diferente** e dura menos de 2 min com o eco certo.
-- **Fora do caminho e espalhados**, longe dos Nós; sem marcador no objetivo (o ícone do bloqueio já diz o eco).
-- Valem as regras de `travessia-e-bloqueios.md`: sem beco sem saída; o eco vem de criatura escaneável na região ou
+- **Cada segredo pede uma chave diferente** e dura menos de 2 min com ela (revisão de 2026-12-20: 4 chaves por
+  elemento, sem efeitos de movimento; `travessia-e-bloqueios.md`).
+- **Cada segredo é uma peça de puzzle**, não um efeito no explorador: a chave muda o cenário (rampa, escada, comporta)
+  e o explorador chega andando e pulando.
+- **Fora do caminho e espalhados**, longe dos Portais; sem marcador no objetivo (o verbo sobre a peça já diz a chave).
+- Valem as regras de `travessia-e-bloqueios.md`: sem beco sem saída; a chave vem de criatura escaneável na região ou
   antes; opcional pode pedir revisita.
 
 | Região | Lugar | Abre com | O que o torna diferente | Prêmio |
 |---|---|---|---|---|
-| Bosque | Mirante da Grota (já existia) | saltar_alto ou erguer | o primeiro; ensina que segredos existem | carta Bosque Sussurrante |
-| Costa | Ilhota rasa | ponte sobre água funda | corrida: a ponte some em 8 s | Abissarca anciã |
-| Encostas | Fenda da Fumaça | soprar a névoa | corrida: a névoa volta em 30 s | Braseonte ancião |
-| Dunas | Ruína meio enterrada | soprar a corrente de vento (para de vez) | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
-| Colmeia | Fissura do andaime | investir pelo vão, depois encharcar o poço seco | dois passos; o encharcar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
+| Bosque | Mirante da Grota (já existia) | **Quebrar** a pilastra rachada ao pé do rochedo de 3 m: ela tomba e vira rampa | o primeiro; ensina que segredos existem e que a chave mexe no cenário | carta Bosque Sussurrante |
+| Encostas | Fenda da Fumaça | **Queimar** a corda que segura uma coluna de basalto: ela tomba sobre o vão de lava e vira ponte | o prêmio aparece do outro lado da lava | Braseonte ancião |
+| Costa | Rochedo do Farol | **Molhar** a trepadeira seca na face do rochedo: ela brota e vira escada | a poça funda do topo só se vê de cima | Abissarca anciã |
+| Dunas | Ruína meio enterrada | **Soprar** o cata-vento da ruína: ele gira e ergue a comporta de areia | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
+| Colmeia | Fissura do andaime | **Molhar** o poço seco (a plataforma boia até o andaime) e **Quebrar** a pilastra rachada lá em cima (tomba e vira ponte) | o único de dois passos; o Molhar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
 
 - **Marco de cenário**: pedestal com a carta flutuando; escanear o marco (mirar e segurar, como numa criatura)
   põe a carta no Acervo. Já escaneado, o pedestal fica apagado.
@@ -147,7 +150,7 @@ entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anci�
 
 - A **Região cinza** (`cenas/regiao_cinza.tscn`) continua existindo: é a base da sala do bestiário e de vários
   testes. Só deixa de ser o destino da Saída do Salão.
-- Travessia com ecos (abrir caminho com habilidades) e bloqueios continuam no Marco B.
+- Travessia com as 4 chaves (abrir caminho com o elemento das criaturas escaneadas) e bloqueios continuam no Marco B.
 - Sem mapa de tela cheia nesta rodada: a orientação é pelos marcos, pelo nome da região no HUD e por uma
   bússola simples apontando os Portais.
 
