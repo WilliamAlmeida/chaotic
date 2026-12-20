@@ -34,8 +34,11 @@ func _ready() -> void:
 
 	# 2. Depois do Duelista, da Andarilha e do Vigia (escada de 6, v1.0: cada degrau pede todos os anteriores): o
 	# Mestre destravado; escolhê-lo abre a Pré-luta contra ele.
+	# Rival só é desafiado depois de conhecido no acampamento dele (H1): o Mestre também precisa estar conhecido.
 	for id: StringName in [&"duelista", &"andarilha", &"vigia"]:
+		Jogo.conhecer_rival(Dados.npc(id))
 		Jogo.registrar_vitoria(Dados.npc(id))
+	Jogo.conhecer_rival(Dados.npc(&"mestre"))
 	escada = salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
 	escada.botao(Dados.npc(&"mestre")).grab_focus()
 	await _quadros(20)
