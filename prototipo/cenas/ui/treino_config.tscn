@@ -180,7 +180,7 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 28
 
 [node name="PainelVoce" parent="Margem/Coluna/Paginas/PaginaLuta/Confronto" instance=ExtResource("7_painel")]
 unique_name_in_owner = true
@@ -191,14 +191,14 @@ lado_miniatura = 104.0
 grade_ao_lado = -1
 
 [node name="Versus" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/Confronto"]
-custom_minimum_size = Vector2(62, 300)
+custom_minimum_size = Vector2(110, 300)
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_colors/font_outline_color = Color(0.47843137, 0.3529412, 0.13333334, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("3_cinzel")
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 64
 text = "VS"
 horizontal_alignment = 1
 vertical_alignment = 1
