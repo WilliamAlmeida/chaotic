@@ -18,4 +18,3 @@ recarga_base = 8.0
 alcance = 9.0
 preparo = 1.0
 atordoamento = 1.2
-uso_terreno = &"soprar"

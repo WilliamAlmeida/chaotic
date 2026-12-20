@@ -87,37 +87,6 @@ static func selo(pai: Node, ponto: Vector3, raio: float, c1: Color, c2: Color) -
 	return r
 
 
-## Impulso do movimento no pé do explorador: anel no chão e um estouro de partículas para cima (salto alto), para
-## trás (avanço) ou leve (planar).
-static func impulso(pai: Node, pe: Vector3, efeito: StringName, rumo: Vector3, poder: PoderDados) -> void:
-	if pai == null or not pai.is_inside_tree() or poder == null:
-		return
-	var vis := VisualPoder.de(poder)
-	var cor := cor_do(poder)
-	var c1: Color = vis.cor1(cor)
-	var c2: Color = vis.cor2(cor)
-	var r := P.raiz(pai, pe + Vector3.UP * 0.06, 0.9, "ImpulsoEco")
-	var mat := P.mat_energia(c1, c2, 0.85, 1.6)
-	var anel := P.malha_em(r, P.malha(&"anel"), mat, Vector3.ZERO, Vector3.ONE * 0.4)
-	r.create_tween().tween_property(anel, "scale", Vector3.ONE * 1.8, 0.4).set_ease(Tween.EASE_OUT)
-	P.esmaecer(r, mat, 0.45)
-	var o := {"quantidade": 26, "cor": c2, "cor_fim": Color(c1, 0.0), "malha": vis.tipo_particula, "tamanho": 0.12,
-		"vida": 0.55, "vel_min": 2.5, "vel_max": 6.0, "gravidade": Vector3(0, -4.0, 0), "amortecer": 2.0}
-	match efeito:
-		&"saltar_alto":
-			o["direcao"] = Vector3.UP
-			o["abertura"] = 25.0
-		&"investir":
-			o["direcao"] = (-rumo + Vector3.UP * 0.3).normalized()
-			o["abertura"] = 35.0
-		_:
-			o["quantidade"] = 14
-			o["vel_min"] = 0.8
-			o["vel_max"] = 2.0
-			o["gravidade"] = Vector3(0, 0.5, 0)
-	P.particulas(r, pe + Vector3.UP * 0.2, o)
-
-
 ## Eco que não sai (recarga, sem chão firme): faísca curta e cinza no aparelho.
 static func falha(pai: Node, aparelho: Vector3) -> void:
 	if pai == null or not pai.is_inside_tree():

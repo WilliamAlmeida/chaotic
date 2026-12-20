@@ -28,5 +28,3 @@ clipe = &"clipe_012"
 recarga_base = 8.0
 teleguiado = 100.0
 raio_teleguiado = 12.0
-efeito_movimento = &"planar"
-uso_terreno = &"soprar"

@@ -27,8 +27,6 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 @export var efeito_terreno: EfeitoTerreno
 @export var alcance_terreno := 0.0
 @export var raio_terreno := 0.0
-## Efeito de movimento (&"nenhum" por padrão; Marco B).
-@export var efeito_movimento: StringName = &"nenhum"
 ## Clipe de animação próprio desta habilidade (ex.: &"clipe_001"), tocado pela criatura que o tiver no modelo;
 ## vazio (ou modelo sem o clipe) usa o clipe genérico do arquétipo. O id é só um número de registro: não muda quando
 ## a habilidade muda de nome, e criaturas diferentes podem ter cada uma a sua versão do mesmo clipe. A lista dos ids
@@ -51,11 +49,8 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 ## Atordoa o alvo por este tempo (s) ao acertar.
 @export var atordoamento := 0.0
 
-@export_group("Travessia no mundo")
-## Uso de terreno da habilidade no mundo (poderes-assinatura.md, regra 5; travessia-e-bloqueios.md): &"incendiar",
-## &"quebrar", &"encharcar", &"erguer", &"soprar" ou &"nenhum" (só as habilidades básicas da Rede, A8). Vale para o
-## eco do explorador e para a criatura selvagem que usa a habilidade (R13d). O uso de movimento é efeito_movimento.
-@export var uso_terreno: StringName = &"nenhum"
+## O efeito no mundo não é mais por habilidade (2026-12-20): é a chave do elemento da espécie
+## (RegrasTravessia.efeito_da_especie; travessia-e-bloqueios.md, regra 20).
 
 var id: String:
 	get:

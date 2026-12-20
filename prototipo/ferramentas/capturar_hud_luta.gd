@@ -27,9 +27,9 @@ func _ready() -> void:
 		for l: Lutador in [batalha.jogador, batalha.inimigo]:
 			print("LUTADOR ", l.nome, " | ", l.dados.id if l.dados else "")
 			for p: PoderDados in l.assinaturas:
-				print("  INATA ", p.id, " | ", p.nome, " | ", p.elemento_principal(), " | ", p.arquetipo, " | ", p.efeito_movimento)
+				print("  INATA ", p.id, " | ", p.nome, " | ", p.elemento_principal(), " | ", p.arquetipo)
 			for p: PoderDados in l.mao._deck:
-				print("  CARTA ", p.id, " | ", p.nome, " | ", p.elemento_principal(), " | ", p.arquetipo, " | ", p.efeito_movimento)
+				print("  CARTA ", p.id, " | ", p.nome, " | ", p.elemento_principal(), " | ", p.arquetipo)
 			if l.equipamento:
 				print("  EQUIP ", l.equipamento.nome, " | ", l.equipamento.modelo)
 		get_tree().quit()

@@ -19,6 +19,8 @@ signal local_ganho(local: LocalDados)
 ## Um rival passou a ser conhecido: o jogador conversou com ele no acampamento dele numa região (plano de
 ## finalização v1, H1).
 signal rival_conhecido(npc: NpcDados)
+## O jogador aprendeu a chave de um elemento (1º scan concluído de uma criatura dele; travessia-e-bloqueios.md, regra 2).
+signal chave_aprendida(elemento: StringName)
 
 ## Estado atual; leitura livre, escrita só pelos métodos desta classe (e do RelogioMundo, filho dela).
 var estado: EstadoJogo
@@ -71,8 +73,10 @@ func novo_jogo(semente: int) -> void:
 		relogio.iniciar(estado)
 
 
-## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12).
+## Guarda uma cópia do scan na coleção, com selo NOVA e painel adiado (R12). O scan concluído também ensina a chave
+## do elemento da espécie, mesmo quando a carta é repetida (scan-por-observacao.md, regra 12a).
 func registrar_scan(scan: ScanDados) -> bool:
+	aprender_chave_de(Dados.monstro(scan.especie_id) if scan != null else null)
 	if Pasta.colecao_tem_igual(estado.colecao, scan):
 		ultimo_repetido = scan
 		scan_repetido.emit(scan)
@@ -248,6 +252,9 @@ func _sanear(e: EstadoJogo) -> void:
 	# Saves de antes da viagem direta (2026-12-13): os destinos saem das regiões gravadas nas cartas.
 	if e.destinos_liberados.is_empty() and e.colecao != null:
 		e.destinos_liberados = RegrasViagem.deduzir_das_cartas(e.colecao.scans)
+	# Saves de antes das chaves (2026-12-20): as chaves saem dos elementos das espécies das cartas.
+	if e.colecao != null and e.colecao.chaves.is_empty():
+		e.colecao.chaves = RegrasChaves.deduzir(e.colecao.scans)
 	# Saves antigos podiam guardar cópias exatas da mesma carta (antes do bloqueio de repetidas).
 	if e.colecao != null and Pasta.remover_repetidas(e.colecao) > 0:
 		var pendentes: Array[ScanDados] = []
@@ -271,9 +278,18 @@ func abrir_bloqueio(id: StringName) -> bool:
 	return true
 
 
-## Troca os ecos equipados (poderes-assinatura.md, regra 14; até 3, só habilidades registradas).
-func definir_ecos(ids: Array[StringName]) -> void:
+## Aprende a chave do elemento principal da espécie (travessia-e-bloqueios.md, regra 2). true se era nova.
+func aprender_chave_de(especie: MonstroDados) -> bool:
+	var el := RegrasChaves.elemento_da_especie(especie)
+	if el == &"" or not RegrasChaves.aprender(estado.colecao.chaves, el):
+		return false
+	chave_aprendida.emit(el)
+	return true
+
+
+## Define as chaves aprendidas (testes, ferramentas e saves antigos), filtradas e na ordem de RegrasChaves.ELEMENTOS.
+func definir_chaves(elementos: Array[StringName]) -> void:
 	var lista: Array[StringName] = []
-	for id: StringName in ids:
-		RegrasEcos.equipar(lista, id, estado.colecao.poderes_registrados, AjustesTravessia.padrao().max_ecos)
-	estado.colecao.ecos = lista
+	for el: StringName in elementos:
+		RegrasChaves.aprender(lista, el)
+	estado.colecao.chaves = lista

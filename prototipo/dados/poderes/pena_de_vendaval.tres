@@ -19,4 +19,3 @@ clipe = &"clipe_035"
 recarga_base = 6.0
 teleguiado = 60.0
 raio_teleguiado = 10.0
-uso_terreno = &"soprar"

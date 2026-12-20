@@ -93,15 +93,15 @@ func test_tabela_tem_criaturas_em_todo_periodo() -> void:
 		assert_float(minimo).override_failure_message("poucas em %s" % periodo).is_greater_equal(2.0)
 
 
-func test_agua_funda_da_ilhota_so_a_ponte_cruza() -> void:
+func test_tronco_da_ilhota_e_valido_e_tem_o_id_das_mares() -> void:
+	# Regra 9 / 16: o tronco preso por corda (Queimar) é a ponte até a ilhota; a água entre eles não se cruza pulando.
 	var aj := AjustesTravessia.padrao()
-	var b := _t.get_node(^"AguaFunda") as Bloqueio
+	var b := _t.get_node(^"TroncoIlhota") as Bloqueio
 	assert_str(String(b.id_bloqueio)).is_equal(String(SegredosTeralume.ID_ILHOTA))
+	assert_str(String(b.dados.efeito_principal)).is_equal("incendiar")
 	assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, aj)).is_true()
 	var gap: float = _t.pontos_segredos["gap_ilhota"]
-	assert_float(gap).is_greater(aj.investir_distancia)
-	assert_float(gap).is_less_equal(aj.ponte_comprimento)
-	assert_float(SegredosTeralume.ILHOTA_ALTURA).is_greater(aj.saltar_alto_altura)
+	assert_float(b.rampa_ate.length()).is_greater(gap)
 
 
 func test_save_antigo_troca_o_id_da_ilhota() -> void:

@@ -26,4 +26,3 @@ condicao = SubResource("Resource_cond")
 origem = &"prismolito"
 clipe = &"clipe_023"
 recarga_base = 7.0
-uso_terreno = &"soprar"

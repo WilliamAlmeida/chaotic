@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## Travessia no mundo de Teralume (design/gdd/travessia-e-bloqueios.md, regras 7–11 e AC 1, 4, 6, 8, 9): a Grota
-## Velha tem o bloqueio obrigatório (espinheiro) e os 2 opcionais (rocha do atalho e borda do mirante); fechada, a
-## malha não chega dentro e o explorador é barrado; o eco certo, pela mira, abre o espinheiro, a malha liberada leva
-## para dentro e o explorador passa; o aberto persiste ao montar o mundo de novo; quebrar abre o atalho; saltar_alto
-## alcança o mirante, que o pulo comum não alcança.
+## Travessia no mundo de Teralume (design/gdd/travessia-e-bloqueios.md, regras 13–19 e AC 3, 5, 7–10; revisão de
+## 2026-12-20): a Grota Velha tem o bloqueio obrigatório (espinheiro, Queimar) e os 2 opcionais (rocha do atalho e
+## pilastra do mirante, Quebrar); fechada, a malha não chega dentro e o explorador é barrado; Queimar, pela mira, abre
+## o espinheiro, a malha liberada leva para dentro e o explorador passa; o aberto persiste ao montar o mundo de novo;
+## Quebrar abre o atalho; a pilastra quebrada vira rampa até o mirante, que o pulo comum não alcança.
 
 const CENA := "res://cenas/mundo/teralume.tscn"
 const PASSO := 1.0 / 60.0
@@ -56,11 +56,8 @@ func _no_chao(p: Vector2) -> Vector3:
 	return Vector3(p.x, _mundo.altura_chao(p.x, p.y) + 0.05, p.y)
 
 
-func _equipar(ids: Array[StringName]) -> void:
-	for id: StringName in ids:
-		if not Jogo.estado.colecao.poderes_registrados.has(id):
-			Jogo.estado.colecao.poderes_registrados.append(id)
-	Jogo.definir_ecos(ids)
+func _equipar(chaves: Array[StringName]) -> void:
+	Jogo.definir_chaves(chaves)
 	_mundo.ecos.ativo = 0
 
 
@@ -101,9 +98,9 @@ func test_mvp_tem_1_obrigatorio_e_2_opcionais_no_bosque_com_alcance_valido() -> 
 		# Os segredos das outras regiões (SegredosTeralume) ficam fora da conta do Bosque.
 		if String(MapaTeralume.regiao_em(b.global_position.x, b.global_position.z)["id"]) == "bosque":
 			ids.append(b.id_bloqueio)
-		# AC 8: nenhum bloqueio exige mais que o alcance do seu efeito.
+		# AC 9 / regra 16: nenhuma peça se vence sem a chave.
 		assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, AjustesTravessia.padrao())) \
-				.override_failure_message("%s exige mais que o alcance (%.2f m)" % [b.id_bloqueio, b.medida]).is_true()
+				.override_failure_message("%s se vence sem a chave (%.2f m)" % [b.id_bloqueio, b.medida]).is_true()
 	assert_array(ids).contains_exactly_in_any_order([TravessiaTeralume.ID_ESPINHEIRO, TravessiaTeralume.ID_ROCHA,
 			TravessiaTeralume.ID_MIRANTE])
 	# A borda do mirante não se sobe com o pulo comum.
@@ -112,15 +109,15 @@ func test_mvp_tem_1_obrigatorio_e_2_opcionais_no_bosque_com_alcance_valido() -> 
 
 
 func test_quem_da_a_chave_do_obrigatorio_vive_no_bosque_antes_da_grota() -> void:
-	# Regra 7 / AC 9: uma criatura com incendiar (o Fumarel) mora no Bosque, perto da Clareira, antes da Grota.
+	# Regra 13 / AC 10: uma criatura de Brasa (o Fumarel, que ensina Queimar) mora no Bosque, perto da Clareira, antes
+	# da Grota.
 	var achou := false
 	for c: Criatura in _mundo.lista_criaturas():
 		if MapaTeralume.regiao_em(c.origem.x, c.origem.z)["id"] != MapaTeralume.BOSQUE:
 			continue
-		for p: PoderDados in c.especie.poderes_assinatura:
-			if p.uso_terreno == &"incendiar":
-				achou = true
-				assert_float(Vector2(c.origem.x, c.origem.z).length()).is_less(TravessiaTeralume.GROTA.length())
+		if RegrasChaves.elemento_da_especie(c.especie) == &"brasa":
+			achou = true
+			assert_float(Vector2(c.origem.x, c.origem.z).length()).is_less(TravessiaTeralume.GROTA.length())
 	assert_bool(achou).is_true()
 
 
@@ -137,7 +134,7 @@ func test_grota_fechada_nao_tem_caminho_e_barra_o_explorador() -> void:
 
 func test_eco_de_incendiar_pela_mira_abre_o_espinheiro_e_o_explorador_passa() -> void:
 	# Arrange: o eco do Fumarel equipado, o explorador a ~6 m da boca, olhando para ela.
-	_equipar([&"garra_cinzenta"] as Array[StringName])
+	_equipar([&"brasa"] as Array[StringName])
 	var b := _travessia.bloqueio(TravessiaTeralume.ID_ESPINHEIRO)
 	var de := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO + 6.0)
 	_posicionar(de, TravessiaTeralume.GROTA)
@@ -161,7 +158,7 @@ func test_eco_de_incendiar_pela_mira_abre_o_espinheiro_e_o_explorador_passa() ->
 
 
 func test_sem_eco_que_sirva_o_icone_fica_branco() -> void:
-	_equipar([&"rasante"] as Array[StringName])
+	_equipar([&"tempestade"] as Array[StringName])
 	var de := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO + 6.0)
 	_posicionar(de, TravessiaTeralume.GROTA)
 	await _quadros(20)
@@ -184,7 +181,7 @@ func test_espinheiro_aberto_continua_aberto_ao_montar_o_mundo_de_novo() -> void:
 
 
 func test_quebrar_abre_a_rocha_do_atalho() -> void:
-	_equipar([&"abalo_de_placas"] as Array[StringName])
+	_equipar([&"pedra"] as Array[StringName])
 	var rocha := _travessia.bloqueio(TravessiaTeralume.ID_ROCHA)
 	var dentro := _no_chao(TravessiaTeralume.GROTA)
 	var atras := _no_chao(TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_FUNDO, TravessiaTeralume.GROTA_RAIO + 4.0))
@@ -197,26 +194,29 @@ func test_quebrar_abre_a_rocha_do_atalho() -> void:
 	assert_bool(await _espera_caminho(dentro, atras)).is_true()
 
 
-func test_saltar_alto_alcanca_o_mirante_e_o_pulo_comum_nao() -> void:
+func test_pilastra_quebrada_vira_rampa_ate_o_mirante_e_o_pulo_comum_nao_sobe() -> void:
 	var pe := _travessia.pe_da_borda()
 	var meio := _travessia.centro_mesa()
 	var de := pe + (pe - meio).normalized() * 1.0
 	var topo := _travessia.topo_mesa()
-	# Sem eco: pula e anda para a frente, e não sobe.
+	# Sem chave: pula e anda para a frente, e não sobe.
 	_posicionar(de, meio)
 	await _quadros(3)
 	_mundo.explorador.pulo_pedido = true
 	await _andar(1.5)
 	assert_float(_mundo.explorador.global_position.y).is_less(topo - 1.0)
-	# Com saltar_alto (Bote na Fumaça): sobe.
-	_equipar([&"bote_na_fumaca"] as Array[StringName])
-	_posicionar(de, meio)
+	# Com Quebrar: a pilastra tomba e vira rampa; o explorador sobe andando por ela.
+	_equipar([&"pedra"] as Array[StringName])
+	var pilastra := _travessia.bloqueio(TravessiaTeralume.ID_MIRANTE)
+	var fora := (TravessiaTeralume.GROTA - meio).normalized()
+	var base := pe + fora * TravessiaTeralume.PILASTRA_RECUO
+	_posicionar(base + fora * 1.2, meio)
 	await _quadros(3)
-	var borda := _travessia.bloqueio(TravessiaTeralume.ID_MIRANTE)
-	var r := _mundo.ecos.usar_no_ponto(Vector3(meio.x, topo, meio.y), borda)
-	await _andar(1.6)
+	var r := _mundo.ecos.usar_no_ponto(pilastra.centro(), pilastra)
+	await get_tree().create_timer(1.6).timeout
+	await _andar(3.5)
 	await _quadros(30)
 	var p := _mundo.explorador.global_position
-	assert_str(String(r)).is_equal(String(RegrasTravessia.ATRAVESSA))
-	assert_float(p.y).is_greater(topo - 0.3)
+	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
+	assert_float(p.y).override_failure_message("não subiu: %s" % p).is_greater(topo - 0.3)
 	assert_float(Vector2(p.x, p.z).distance_to(meio)).is_less(TravessiaTeralume.MESA_RAIO)

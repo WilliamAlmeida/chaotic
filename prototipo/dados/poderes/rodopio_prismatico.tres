@@ -20,5 +20,3 @@ recarga_base = 6.0
 teleguiado = 80.0
 raio_teleguiado = 12.0
 alcance = 15.0
-efeito_movimento = &"planar"
-uso_terreno = &"soprar"

@@ -170,9 +170,14 @@ func arremessar_para(alvo: Vector3) -> bool:
 	_pai.add_child(no)
 	ultima_pedra = no
 	no.global_position = mao
-	var eixo := Vector3(randf_range(-1.0, 1.0), randf_range(-0.3, 0.3), randf_range(-1.0, 1.0)).normalized()
+	# Eixo do giro: de lado em relação ao voo (a pedra rola para a frente), variando um pouco a cada arremesso; sem RNG
+	# global (determinismo, ADR-0005).
+	var lado := Vector3(vel.z, 0.0, -vel.x).normalized()
+	if lado == Vector3.ZERO:
+		lado = Vector3.RIGHT
+	var eixo := lado.rotated(Vector3.UP, 0.4 * sin(float(arremessos) * 2.3)).normalized()
 	_pedras.append({"no": no, "pos": mao, "vel": vel, "origem": explorador.global_position, "vida": 6.0,
-		"eixo": eixo if eixo != Vector3.ZERO else Vector3.RIGHT})
+		"eixo": eixo})
 	fase = Fase.ARREMESSANDO
 	_tempo = ajustes.pausa_arremesso
 	arremessos += 1

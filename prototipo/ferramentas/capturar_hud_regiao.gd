@@ -45,11 +45,7 @@ func _rodar() -> void:
 	var esp := t.bloqueio(TravessiaTeralume.ID_ESPINHEIRO)
 	var de := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO + 7.0)
 
-	var ids: Array[StringName] = [&"garra_cinzenta", &"bote_na_fumaca", &"rasante"]
-	for id: StringName in ids:
-		if not Jogo.estado.colecao.poderes_registrados.has(id):
-			Jogo.estado.colecao.poderes_registrados.append(id)
-	Jogo.definir_ecos(ids)
+	Jogo.definir_chaves([&"brasa", &"pedra", &"tempestade"] as Array[StringName])
 	_mundo.ecos.ativo = 0
 
 	if _sem_hud:

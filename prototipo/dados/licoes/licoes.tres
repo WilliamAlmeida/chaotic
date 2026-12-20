@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CatalogoLicoes" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="CatalogoLicoes" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/recursos/licao_dados.gd" id="1_licao"]
 [ext_resource type="Script" path="res://scripts/recursos/catalogo_licoes.gd" id="2_catalogo"]
@@ -115,7 +115,7 @@ atraso = 1.0
 script = ExtResource("1_licao")
 id = &"usar_eco"
 cena = &"regiao"
-texto = "Toque {expl_eco} para usar o eco no que está na mira."
+texto = "Toque {expl_eco} para usar a chave no que está na mira."
 acoes = Array[StringName]([&"expl_eco"])
 evento = &""
 condicoes = Array[StringName]([&"tem_eco", &"bloqueio_mirado"])
@@ -127,7 +127,7 @@ atraso = 0.5
 script = ExtResource("1_licao")
 id = &"trocar_eco"
 cena = &"regiao"
-texto = "Use {expl_eco_trocar} para trocar de eco."
+texto = "Use {expl_eco_trocar} para trocar de chave."
 acoes = Array[StringName]([&"expl_eco_trocar"])
 evento = &""
 condicoes = Array[StringName]([&"ecos_varios"])
@@ -135,18 +135,6 @@ requer = Array[StringName]([])
 prioridade = 100
 atraso = 2.0
 
-[sub_resource type="Resource" id="L_roda_ecos"]
-script = ExtResource("1_licao")
-id = &"roda_ecos"
-cena = &"regiao"
-texto = "Segure {expl_eco} para escolher entre todos os seus ecos."
-acoes = Array[StringName]([])
-evento = &"roda_aberta"
-condicoes = Array[StringName]([&"eco_fora"])
-requer = Array[StringName]([])
-prioridade = 110
-atraso = 2.0
-
 [resource]
 script = ExtResource("2_catalogo")
-licoes = Array[ExtResource("1_licao")]([SubResource("L_mover"), SubResource("L_camera"), SubResource("L_interagir"), SubResource("L_pular"), SubResource("L_correr"), SubResource("L_agachar"), SubResource("L_mirar"), SubResource("L_escanear"), SubResource("L_provocar"), SubResource("L_usar_eco"), SubResource("L_trocar_eco"), SubResource("L_roda_ecos")])
+licoes = Array[ExtResource("1_licao")]([SubResource("L_mover"), SubResource("L_camera"), SubResource("L_interagir"), SubResource("L_pular"), SubResource("L_correr"), SubResource("L_agachar"), SubResource("L_mirar"), SubResource("L_escanear"), SubResource("L_provocar"), SubResource("L_usar_eco"), SubResource("L_trocar_eco")])

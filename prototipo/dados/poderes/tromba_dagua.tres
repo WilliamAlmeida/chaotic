@@ -26,5 +26,3 @@ origem = &"velamar"
 exclusiva = true
 clipe = &"clipe_060"
 recarga_base = 8.0
-efeito_movimento = &"saltar_alto"
-uso_terreno = &"soprar"

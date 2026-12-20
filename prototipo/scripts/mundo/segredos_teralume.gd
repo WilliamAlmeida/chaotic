@@ -3,27 +3,28 @@ extends RefCounted
 ## Segredos de Teralume (design/conteudo/mundo-de-teralume.md, "Segredos"; travessia-e-bloqueios.md, regras 7–10):
 ## um por região, cada um aberto de um jeito diferente, com o prêmio visível antes de alcançar. Monta as estruturas
 ## dentro da TravessiaTeralume (grupo navegacao_fonte: entram na navegação assada) e os bloqueios nela.
-## - Costa, Ilhota: píer a 4,6 m do fundo da lagoa e ilhota 0,8 m mais alta, 7 m de água entre eles; só a ponte (8 m,
-##   some em 8 s) cruza, e do fim dela se sobe pulando. O avanço é reto e para no degrau da ilhota; saltar_alto sobe
-##   4 m, mas não avança 7. Abissarca anciã na ilhota (só se marca de perto). Sai pulando na lagoa rasa.
+## - Costa, Ilhota: píer a 4,6 m do fundo da lagoa e ilhota 0,8 m mais alta, 7 m de água entre eles. Na beira do
+##   píer, um tronco em pé preso por corda: Queimar a corda e ele tomba sobre a água e vira ponte até a ilhota
+##   (2026-12-20; antes era a ponte do eco). Abissarca anciã na ilhota. Sai pulando na lagoa rasa.
 ## - Encostas, Fenda da Fumaça: corredor entre paredões de basalto fechado por névoa (soprar abre por 30 s) até uma
 ##   câmara com colunas para se esconder e o Braseonte ancião. Uma pedra entalada entre os paredões fecha a boca por
 ##   cima da névoa.
 ## - Dunas, Ruína: dois cômodos de 9 m com paredes de 6 m (acima do salto alto); a corrente de vento na porta (soprar
 ##   para de vez), com uma verga de pedra por cima; a mureta entre os cômodos se sobe (1,2 m); o marco do Pátio do
 ##   Primeiro Eco no segundo.
-## - Colmeia, Fissura do andaime: rampa até um patamar a 4,6 m, vão de 5,2 m (investir ou ponte; o pulo correndo não
-##   cruza) até a plataforma, e nela um poço seco: encharcar enche e ergue a plataforma flutuante a 0,9 m do mirante de
-##   5 m com o marco do Jardim dos Condutores (o encharcar vem do Velamar do Bosque: revisita).
+## - Colmeia, Fissura do andaime: rampa até um patamar a 4,6 m e vão de 5,2 m (o pulo correndo não cruza) até a
+##   plataforma; na beira do patamar, uma pilastra rachada: Quebrar a derruba sobre o vão (ponte). Na plataforma, um
+##   poço seco: Molhar enche e ergue a plataforma flutuante a 0,9 m do mirante de 5 m com o marco do Jardim dos
+##   Condutores (o Molhar vem do Velamar do Bosque: revisita).
 ## Alturas e vãos mínimos (travessia-e-bloqueios.md): bloqueio de passagem fechado até um arco, verga ou pedra que vai
 ## até o topo dos paredões; paredões acima do salto alto; vãos acima do pulo correndo.
 ## As alturas usam a grade do terreno (TravessiaTeralume.altura).
 
 const CENA_BLOQUEIO := preload("res://cenas/mundo/bloqueio.tscn")
-const AGUA_FUNDA := preload("res://dados/bloqueios/agua_funda.tres")
+const TRONCO := preload("res://dados/bloqueios/tronco_corda.tres")
 const NEVOA := preload("res://dados/bloqueios/nevoa_densa.tres")
 const VENTO := preload("res://dados/bloqueios/corrente_vento.tres")
-const VAO := preload("res://dados/bloqueios/vao.tres")
+const PILASTRA := preload("res://dados/bloqueios/pilastra_rachada.tres")
 const POCO := preload("res://dados/bloqueios/poco_seco.tres")
 
 ## A ilhota foi com a Costa das Marés para a cena própria delas (plano de regiões, E4): o id mudou com ela.
@@ -272,6 +273,27 @@ func _bloqueio(nome: String, id: StringName, dados: BloqueioDados, pos: Vector3,
 	return b
 
 
+## Peça que tomba e vira rampa ou ponte (pilastra rachada, tronco preso por corda; travessia-e-bloqueios.md, regra 9):
+## em pé com a base em `base`, o topo encosta em `encosta` ao tombar.
+func _peca_tombar(nome: String, id: StringName, dados: BloqueioDados, base: Vector3, encosta: Vector3,
+		medida: float) -> Bloqueio:
+	var b := CENA_BLOQUEIO.instantiate() as Bloqueio
+	b.name = nome
+	b.dados = dados
+	b.id_bloqueio = id
+	b.solido = false
+	b.rampa_ate = encosta - base
+	b.medida = medida
+	b.tamanho = Vector3(1.6, b.rampa_ate.length(), 1.0)
+	b.raio_mira = 2.2
+	b.altura_marca = 2.4
+	var tras := -Vector3(b.rampa_ate.x, 0.0, b.rampa_ate.z).normalized()
+	b.desvio_marca = tras * 1.2
+	b.position = base - Vector3(0.0, 0.05, 0.0)
+	_t.add_child(b)
+	return b
+
+
 func _marco(nome: String, local_id: StringName, pos: Vector3) -> MarcoCenario:
 	var m := MarcoCenario.new()
 	m.name = nome
@@ -311,11 +333,11 @@ func _ilhota() -> Dictionary:
 	_cilindro("Pier", pier, minf(chao_pier, fundo) - 1.5, topo, PIER_RAIO, COR_ROCHA_COSTA, 9)
 	# Rampa do lado de terra (Sul), subindo até o topo do píer.
 	_rampa("RampaPier", pier + Vector2(0.0, 13.0), pier + Vector2(0.0, PIER_RAIO - 0.3), topo, 2.2, COR_ROCHA_COSTA)
-	# A água funda: marca na beira do píer voltada para a ilhota (não bloqueia; a ponte é o caminho).
-	var beira := pier + Vector2(0.0, -PIER_RAIO + 0.4)
+	# Tronco preso por corda na beira do píer voltada para a ilhota: Queimar a corda e ele tomba e vira a ponte.
 	var gap := (pier.y - PIER_RAIO) - (ilhota.y + ILHOTA_RAIO)
-	_bloqueio("AguaFunda", ID_ILHOTA, AGUA_FUNDA, Vector3(beira.x, topo, beira.y), PI, Vector3(2.6, 0.4, 1.0),
-			false, gap)
+	var base := pier + Vector2(0.0, -PIER_RAIO + 0.9)
+	var encosta := Vector3(ilhota.x, topo_ilhota + 0.1, ilhota.y + ILHOTA_RAIO - 0.6)
+	_peca_tombar("TroncoIlhota", ID_ILHOTA, TRONCO, Vector3(base.x, topo, base.y), encosta, gap)
 	return {"ilhota": Vector3(ilhota.x, topo_ilhota, ilhota.y), "pier": Vector3(pier.x, topo, pier.y),
 		"gap_ilhota": gap}
 
@@ -486,10 +508,10 @@ func _andaime() -> Dictionary:
 	for k: int in 4:
 		var p := plataforma + Vector2([-4.4, 4.4, -4.4, 4.4][k], [4.4, 4.4, -4.4, -4.4][k])
 		_cilindro("Condutor%d" % k, p, topo, topo + 6.5, 0.18, COR_METAL, 6)
-	# Vão: marca na beira do patamar (não bloqueia: investir ou ponte atravessam).
-	var beira := patamar + Vector2(0.0, -2.5)
-	_bloqueio("VaoAndaime", ID_VAO, VAO, Vector3(beira.x, topo, beira.y), 0.0, Vector3(4.0, 0.4, 1.0), false,
-			VAO_LARGURA)
+	# Pilastra rachada na beira do patamar: Quebrar a derruba sobre o vão e ela vira a ponte até a plataforma.
+	var base := patamar + Vector2(0.0, -2.5 + 0.8)
+	var encosta := Vector3(plataforma.x, topo + 0.05, plataforma.y + 5.0 - 0.8)
+	_peca_tombar("PilastraAndaime", ID_VAO, PILASTRA, Vector3(base.x, topo, base.y), encosta, VAO_LARGURA)
 	# Poço seco na plataforma: encharcar enche e ergue a plataforma flutuante até 0,9 m abaixo do mirante (sobe-se
 	# pulando, 1,2 m).
 	var poco := plataforma + Vector2(0.0, 1.0)

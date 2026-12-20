@@ -1,16 +1,10 @@
 extends GdUnitTestSuite
-## Atalhos fechados na Costa das Marés (cena própria desde o plano de regiões, E4; antes em atalhos_teralume_test):
-## o avanço não alcança a ilhota (só a ponte, e dela se sobe pulando) e a anciã só se deixa marcar de perto (a
-## Abissarca não se marca do píer).
+## A ilhota da Costa das Marés (cena própria desde o plano de regiões, E4; travessia-e-bloqueios.md, regra 9; revisão
+## de 2026-12-20): Queimar a corda do tronco na beira do píer o derruba sobre a água e o explorador anda até a ilhota;
+## a anciã só se deixa marcar de perto (a Abissarca não se marca do píer).
 
 const CENA := "res://cenas/mundo/mares.tscn"
 const PASSO := 1.0 / 60.0
-## Eco de encharcar + salto alto: o encharcar não abre nenhum dos bloqueios testados aqui.
-const ECO_SALTO: StringName = &"ancora_viva"
-## Eco de encharcar + avanço.
-const ECO_AVANCO: StringName = &"corte_de_corrente"
-## Eco de encharcar + ponte.
-const ECO_PONTE: StringName = &"mare_baixa"
 
 var _mundo: MundoTeralume
 var _t: TravessiaTeralume
@@ -52,10 +46,8 @@ func _quadros(n: int) -> void:
 		await get_tree().physics_frame
 
 
-func _equipar(id: StringName) -> void:
-	if not Jogo.estado.colecao.poderes_registrados.has(id):
-		Jogo.estado.colecao.poderes_registrados.append(id)
-	Jogo.definir_ecos([id] as Array[StringName])
+func _equipar(elemento: StringName) -> void:
+	Jogo.definir_chaves([elemento] as Array[StringName])
 	_mundo.ecos.ativo = 0
 	_mundo.ecos.recarga = 0.0
 
@@ -73,91 +65,53 @@ func _posicionar(de: Vector3, para: Vector2) -> void:
 	_mundo.explorador.yaw_camera = yaw
 
 
-## Usa o salto alto de fora do bloqueio, colado na face dele, mirando bem além (no lado de dentro), e devolve onde o
-## explorador parou (2,5 s depois).
-func _saltar_contra(b: Bloqueio, fora: Vector2, dentro: Vector2) -> Vector3:
-	_equipar(ECO_SALTO)
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	var rumo := (dentro - fora).normalized()
-	# Centro do explorador a 0,6 m da face de fora (a caixa tem tamanho.z de fundo, no rumo da passagem).
-	var de2 := c - rumo * (b.tamanho.z * 0.5 + 0.6)
-	_posicionar(_no_chao(de2), dentro)
-	await _quadros(6)
-	var alvo := Vector3(dentro.x, _mundo.altura_chao(dentro.x, dentro.y), dentro.y)
-	_mundo.ecos.usar_no_ponto(alvo, null)
-	await _quadros(150)
-	return _mundo.explorador.global_position
-
-
-## true se `p` ficou do lado de fora do bloqueio (o lado de `fora`).
-func _ficou_fora(b: Bloqueio, p: Vector3, fora: Vector2, dentro: Vector2) -> bool:
-	var rumo := (dentro - fora).normalized()
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	return (Vector2(p.x, p.z) - c).dot(rumo) < 0.0
-
-
 func _em_cima_da_ilhota(p: Vector3, ilhota: Vector3) -> bool:
 	return p.y > ilhota.y - 0.5 and Vector2(p.x, p.z).distance_to(Vector2(ilhota.x, ilhota.z)) < SegredosTeralume.ILHOTA_RAIO + 0.3
 
 
-func test_avanco_do_pier_nao_alcanca_a_ilhota() -> void:
-	# Arrange: na beira do píer, olhando para a ilhota.
-	_equipar(ECO_AVANCO)
+func test_sem_queimar_o_tronco_nao_ha_caminho_ate_a_ilhota() -> void:
+	# Arrange: na beira do píer, olhando para a ilhota, sem chave nenhuma.
+	var vazio: Array[StringName] = []
+	Jogo.definir_chaves(vazio)
 	var pier: Vector3 = _t.pontos_segredos["pier"]
 	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
+	_posicionar(Vector3(pier.x, pier.y + 0.05, pier.z), Vector2(ilhota.x, ilhota.z))
 	await _quadros(6)
-	# Act: avanço reto para o centro da ilhota.
-	_mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(120)
-	# Assert: não está em cima da ilhota (caiu na lagoa ou ficou no píer).
-	var p := _mundo.explorador.global_position
-	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("chegou na ilhota: %s" % p).is_false()
-
-
-func test_pular_e_avancar_no_ar_nao_alcanca_a_ilhota() -> void:
-	_equipar(ECO_AVANCO)
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
-	await _quadros(6)
-	_mundo.explorador.pulo_pedido = true
-	await _quadros(18)
-	var r := _mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(120)
-	var p := _mundo.explorador.global_position
-	assert_str(String(r)).is_equal(String(Ecos.PRECISA_CHAO))
-	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("chegou na ilhota: %s" % p).is_false()
-
-
-func test_a_ponte_leva_do_pier_a_ilhota_com_um_pulo_no_fim() -> void:
-	# Arrange
-	_equipar(ECO_PONTE)
-	var pier: Vector3 = _t.pontos_segredos["pier"]
-	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
-	var beira := Vector3(pier.x, pier.y + 0.05, pier.z - SegredosTeralume.PIER_RAIO + 0.4)
-	_posicionar(beira, Vector2(ilhota.x, ilhota.z))
-	await _quadros(6)
-	# Act: a ponte até a ilhota; anda pela ponte e, quando o degrau da ilhota para o explorador, pula.
-	var r := _mundo.ecos.usar_no_ponto(ilhota, null)
-	await _quadros(3)
+	# Act: corre e pula na beira do píer.
+	_mundo.explorador.correr = true
 	_mundo.explorador.direcao = Vector2(0, -1)
-	var antes := _mundo.explorador.global_position
-	for i in 300:
-		await get_tree().physics_frame
-		var agora := _mundo.explorador.global_position
-		if i > 20 and _mundo.explorador.is_on_floor() and Vector2(agora.x - antes.x, agora.z - antes.z).length() < 0.01:
+	for i in 160:
+		var z := _mundo.explorador.global_position.z
+		if z <= pier.z - SegredosTeralume.PIER_RAIO + 0.4 and _mundo.explorador.is_on_floor():
 			_mundo.explorador.pulo_pedido = true
-		antes = agora
+		await get_tree().physics_frame
+	_mundo.explorador.direcao = Vector2.ZERO
+	_mundo.explorador.correr = false
+	await _quadros(40)
+	# Assert: não chegou na ilhota.
+	var p := _mundo.explorador.global_position
+	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("chegou na ilhota: %s" % p).is_false()
+
+
+func test_queimar_o_tronco_vira_ponte_e_o_explorador_anda_ate_a_ilhota() -> void:
+	# Arrange
+	_equipar(&"brasa")
+	var b := _t.bloqueio(SegredosTeralume.ID_ILHOTA)
+	var pier: Vector3 = _t.pontos_segredos["pier"]
+	var ilhota: Vector3 = _t.pontos_segredos["ilhota"]
+	_posicionar(Vector3(pier.x, pier.y + 0.05, pier.z + 0.6), Vector2(ilhota.x, ilhota.z))
+	await _quadros(6)
+	# Act: queima a corda, espera o tronco cair e anda reto para a ilhota.
+	var r := _mundo.ecos.usar_no_ponto(b.centro(), b)
+	await get_tree().create_timer(1.6).timeout
+	_mundo.explorador.direcao = Vector2(0, -1)
+	await _quadros(260)
 	_mundo.explorador.direcao = Vector2.ZERO
 	await _quadros(30)
-	# Assert: a ponte saiu e o explorador está em cima da ilhota.
-	assert_str(String(r)).is_equal(String(Ecos.USADO))
+	# Assert: abriu e o explorador está em cima da ilhota.
+	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
 	var p := _mundo.explorador.global_position
-	assert_float(p.y).override_failure_message("não subiu: %s" % p).is_greater(ilhota.y - 0.3)
-	assert_float(Vector2(p.x, p.z).distance_to(Vector2(ilhota.x, ilhota.z))).is_less(SegredosTeralume.ILHOTA_RAIO)
+	assert_bool(_em_cima_da_ilhota(p, ilhota)).override_failure_message("não chegou: %s" % p).is_true()
 
 
 func test_ancia_nao_se_marca_do_pier_e_se_marca_de_perto() -> void:

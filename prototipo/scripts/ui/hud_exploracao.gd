@@ -13,10 +13,9 @@ extends Control
 ## Desconfiada / Alerta a até 30 m (o "?" amarelo enche como um anel; o "!" é vermelho), setas na borda para as que
 ## estão fora da tela (até 4, as mais perto), a barra de Fôlego embaixo (só abaixo de 100), a postura/ruído no canto
 ## inferior esquerdo (agachado / andando / correndo + "escondido") e a dica "Ela te viu!" ao entrar em Alerta.
-## Ecos e travessia (hud-exploracao.md, regra 1; travessia-e-bloqueios.md, regra 6; versão simples, a interface toda
-## será revista): no canto inferior direito o eco ativo grande e os outros menores, com a recarga de 3 s e as teclas;
-## sobre o bloqueio mirado (até 15 m) a marca dourada e o ícone do(s) efeito(s) que o abrem, verde se um eco
-## equipado serve e branco se nenhum serve; depois de um eco que não serve, o efeito certo por 2 s.
+## Chaves e travessia (travessia-e-bloqueios.md, regras 12 e UI Requirements; direção B de 2026-12-20): no canto
+## inferior direito só a chave ativa (ícone, verbo, "usar" e "trocar"), com a recarga de 3 s; sobre o bloqueio mirado
+## (até 15 m) o nome e o verbo da chave que o abre, verde se aprendida e branco se não; ao aprender, "Nova chave: X".
 ## Auge (tempo-e-clima.md, regra 10): sem dica escrita (pedido de 2026-12-20); a aura dourada e o "NO AUGE" da
 ## etiqueta da criatura marcada bastam.
 
@@ -99,32 +98,28 @@ var _dano_t := 99.0
 var _relogio_mundo: Object
 var _regiao_agora: Callable = Callable()
 
-## Ecos do scanner e os bloqueios (null = sem ecos nesta Região).
+## Chaves do scanner e os bloqueios (null = sem chaves nesta Região).
 var _ecos: Ecos
 var _travessia: Travessia
 ## Bloqueio que recebeu um eco que não serve e quanto tempo o efeito certo ainda fica na tela.
 var _certo: Bloqueio
 var _certo_t := 0.0
-## Glifos dos ecos: usar (sob a carta ativa) e trocar (ao lado do leque). Seguem a opacidade das cartas.
+## Glifos da chave: usar e trocar, embaixo do círculo. Seguem a opacidade da chave.
 var _glifo_usar: GlifoBotao
 var _glifo_trocar: GlifoBotao
-## Opacidade atual das cartas de eco (sobe ao trocar/usar/mirar um bloqueio; desce para fantasma).
+## Opacidade atual da chave ativa (sobe ao trocar/usar/mirar um bloqueio; desce para fantasma).
 var _alfa_ecos := 0.0
 ## Segundos até a marca se perder por distância (-1 = sem contagem).
 var _perda_restante := -1.0
 ## Segundos restantes dos detalhes dos ecos na tela e quanto eles ficam depois de trocar ou usar (s).
 var _detalhe_ecos_t := 0.0
 @export var tempo_detalhe_ecos := 4.0
-## Raio (px) do eco ativo e dos outros dois no canto inferior direito.
-@export var raio_eco := 40.0
-@export var raio_eco_menor := 24.0
 ## Nome do elemento no texto do eco ("ECO DE FOGO").
 ## Níveis de foco do HUD (design/ux/hud-regiao-conceitos.md, direção F + H): nítido só no que está em uso; contexto
 ## translúcido; o que não está em uso, fantasma.
 const ALFA_FOCO := 1.0
 const ALFA_CONTEXTO := 0.55
 const ALFA_FANTASMA := 0.2
-const NOMES_ELEMENTO := {&"brasa": "FOGO", &"mare": "ÁGUA", &"pedra": "PEDRA", &"tempestade": "VENTO"}
 
 
 func _ready() -> void:
@@ -188,7 +183,6 @@ func ligar_ecos(ecos: Ecos, travessia: Travessia) -> void:
 		ecos.efeito_certo.connect(_ao_efeito_certo)
 		ecos.sem_eco.connect(_ao_sem_eco)
 		ecos.em_recarga.connect(func() -> void: _bip(0.6))
-		ecos.precisa_chao.connect(_ao_precisar_chao)
 	if _glifo_usar == null:
 		_montar_glifos_ecos()
 		ecos.ativo_mudou.connect(func(_i: int) -> void: _detalhe_ecos_t = tempo_detalhe_ecos)
@@ -412,7 +406,7 @@ func _process(delta: float) -> void:
 	_detalhe_ecos_t = maxf(0.0, _detalhe_ecos_t - delta)
 	if _ecos != null:
 		var alvo_alfa: float = ALFA_FOCO if detalhes_ecos_visiveis() else ALFA_FANTASMA
-		if _ecos.equipados().is_empty():
+		if _ecos.chaves().is_empty():
 			alvo_alfa = 0.0
 		_alfa_ecos = move_toward(_alfa_ecos, alvo_alfa, delta * 3.0)
 	for i: int in range(_textos.size() - 1, -1, -1):
@@ -1073,7 +1067,7 @@ func _ao_usar_eco(poder: PoderDados, ponto: Vector3, resultado: StringName) -> v
 	_detalhe_ecos_t = tempo_detalhe_ecos
 	var el := StringName(poder.elemento_principal())
 	var cor: Color = Ecos.CORES.get(el, CINZA)
-	mostrar_texto_em("ECO DE %s" % NOMES_ELEMENTO.get(el, "ECO"), cor, 30, ponto + Vector3.UP * 1.2)
+	mostrar_texto_em(RegrasChaves.verbo(el).to_upper(), cor, 30, ponto + Vector3.UP * 1.2)
 	match resultado:
 		RegrasTravessia.ABRIU:
 			mostrar_aviso("CAMINHO ABERTO!", VERDE, 44, Vector2(0.5, 0.3), 1.8)
@@ -1091,18 +1085,22 @@ func _ao_efeito_certo(b: Bloqueio) -> void:
 	_certo_t = _ecos.ajustes.tempo_icone_certo if _ecos.ajustes else 2.0
 
 
-func _ao_precisar_chao() -> void:
-	mostrar_aviso("Este eco só sai com os pés no chão", CINZA, 26, Vector2(0.5, 0.78), 1.4)
-	_bip(0.5)
-
-
 func _ao_sem_eco() -> void:
-	mostrar_aviso("Sem eco: escaneie uma criatura para ganhar ecos", CINZA, 26, Vector2(0.5, 0.78), 1.6)
+	mostrar_aviso("Sem chave: escaneie uma criatura para aprender a do elemento dela", CINZA, 26, Vector2(0.5, 0.78), 1.6)
 	_bip(0.5)
 
 
-## Sobre o bloqueio mirado (ou o que acabou de receber um eco que não serve): a marca dourada e os ícones dos efeitos
-## que o abrem, verdes se um eco equipado serve, brancos se não (regra 6).
+## Chave nova (travessia-e-bloqueios.md, Game Feel): "Nova chave: Queimar" no meio da tela, na cor do elemento.
+func anunciar_chave(elemento: StringName) -> void:
+	var cor: Color = Ecos.CORES.get(elemento, Tema.OURO_CLARO)
+	mostrar_aviso("Nova chave: %s" % RegrasChaves.verbo(elemento), cor, 40, Vector2(0.5, 0.62), 3.0)
+	_detalhe_ecos_t = tempo_detalhe_ecos
+	_bip(1.4)
+
+
+## Sobre o bloqueio mirado (ou o que acabou de receber uma chave que não serve): o nome, a marca dourada e o verbo da
+## chave que o abre (regra 12): verde se a chave já foi aprendida, branco se ainda não; aprendida mas não ativa, diz
+## qual trocar.
 func _desenhar_bloqueio() -> void:
 	var b: Bloqueio = bloqueio_com_efeito_certo()
 	var destaque := b != null
@@ -1114,102 +1112,63 @@ func _desenhar_bloqueio() -> void:
 	if _olho.is_position_behind(p3):
 		return
 	var p: Vector2 = _olho.unproject_position(p3)
-	var efeitos := b.efeitos()
-	var serve := RegrasTravessia.algum_serve(b.dados, _ecos.efeitos_equipados())
-	var cor: Color = VERDE if serve else Color.WHITE
-	if destaque and not serve:
-		cor = Color(1.0, 0.9, 0.5)
+	var efeito: StringName = b.dados.efeito_principal
+	var aprendida := _ecos.efeitos_equipados().has(efeito)
+	var ativa := RegrasChaves.efeito(_ecos.elemento_ativo()) == efeito
+	var cor: Color = VERDE if aprendida else Color.WHITE
 	var r := 26.0
-	var nomes: Array[String] = []
-	var passo := r * 2.0 + 14.0
-	for i: int in efeitos.size():
-		var nome: String = RegrasTravessia.NOMES.get(efeitos[i], String(efeitos[i]))
-		if i > 0:
-			nome = "ou " + nome
-			if b.dados.usos_alternativa > 1 and efeitos[i] == b.dados.efeito_alternativo:
-				nome += " ×%d" % b.dados.usos_alternativa
-		nomes.append(nome)
-		passo = maxf(passo, _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0)
-	var x0 := p.x - passo * (efeitos.size() - 1) * 0.5
-	for i: int in efeitos.size():
-		var c := Vector2(x0 + passo * i, p.y)
-		draw_circle(c, r + 4.0, Color(Tema.CARVAO, 0.82))
-		draw_arc(c, r + 4.0, 0.0, TAU, 32, Bloqueio.COR_OURO, 3.0, true)
-		IconesTravessia.desenhar(self, c, r * 0.62, efeitos[i], cor)
-		_texto_centro(nomes[i], c + Vector2(0, r + 26.0), 18, cor)
+	draw_circle(p, r + 4.0, Color(Tema.CARVAO, 0.82))
+	draw_arc(p, r + 4.0, 0.0, TAU, 32, Bloqueio.COR_OURO, 3.0, true)
+	IconesTravessia.desenhar(self, p, r * 0.62, efeito, cor)
+	_texto_centro(RegrasChaves.verbo_do_efeito(efeito), p + Vector2(0, r + 26.0), 20, cor)
 	_texto_centro(b.dados.nome, Vector2(p.x, p.y - r - 14.0), 20, Bloqueio.COR_OURO)
-	if destaque:
-		_texto_centro("precisa de:", Vector2(p.x, p.y - r - 40.0), 20, Color(1.0, 0.9, 0.5))
+	if aprendida and not ativa:
+		var dica := "troque com %s" % NomesBotoes.nome(&"expl_eco_trocar", Entrada.dispositivo)
+		_texto_centro(dica, p + Vector2(0, r + 50.0), 17, Color(1.0, 0.9, 0.5) if destaque else Tema.TEXTO_SUAVE)
 
 
-## Ecos como três cartinhas em leque no canto inferior direito (direção F): fantasmas até trocar, usar ou mirar um
-## bloqueio; aí sobem, a ativa levantada com borda ciano, nome e usos acima; a recarga escurece a carta de cima para
-## baixo. Glifos de usar (sob a ativa) e trocar (ao lado).
+## Chave ativa no canto inferior direito (direção B, aprovada em 2026-12-20; travessia-e-bloqueios.md, UI
+## Requirements): um círculo com o ícone do elemento e o verbo ao lado; embaixo, o glifo de usar + "usar" e o de
+## trocar + "trocar". Sem as outras chaves, sem cartas, sem nome de habilidade. A recarga escurece o círculo de cima
+## para baixo. Fantasma até trocar, usar ou mirar um bloqueio.
 func _desenhar_ecos() -> void:
-	var lista := _ecos.equipados()
-	if lista.is_empty() or _alfa_ecos <= 0.01:
+	var el := _ecos.elemento_ativo()
+	if el == &"" or _alfa_ecos <= 0.01:
 		_mostrar_glifos_ecos(false)
 		return
 	var a: float = _alfa_ecos
-	var ativo := RegrasEcos.ativo_valido(_ecos.ativo, lista.size())
-	var carta := Vector2(66.0, 92.0)
-	var centro := Vector2(size.x - margem_canto - 140.0, size.y - margem_canto - carta.y * 0.5 - 20.0)
-	var ordem: Array[int] = []
-	for i: int in lista.size():
-		if i != ativo:
-			ordem.append(i)
-	ordem.append(ativo)
-	var rects := {}
-	for i: int in ordem:
-		var desloc: float = (float(i) - float(lista.size() - 1) * 0.5) * (carta.x * 0.86)
-		var giro: float = (float(i) - float(lista.size() - 1) * 0.5) * 0.12
-		var e_ativo: bool = i == ativo
-		var esc: float = 1.12 if e_ativo else 1.0
-		var c: Vector2 = centro + Vector2(desloc, (-14.0 if e_ativo else 3.0))
-		rects[i] = Rect2(c - carta * esc * 0.5, carta * esc)
-		_carta_eco(c, carta * esc, giro, lista[i], e_ativo, a)
-	var r_ativo: Rect2 = rects[ativo]
-	if a > 0.6:
-		var poder: PoderDados = lista[ativo]
-		var usos: PackedStringArray = []
-		for e: StringName in RegrasTravessia.efeitos_do_poder(poder):
-			usos.append(RegrasTravessia.NOMES.get(e, String(e)))
-		var x_dir: float = size.x - margem_canto
-		_texto_direita(poder.nome, Vector2(x_dir, r_ativo.position.y - 34.0), 21, Color(Tema.TEXTO, a))
-		_texto_direita(" · ".join(usos), Vector2(x_dir, r_ativo.position.y - 12.0), 16, Color(Tema.TEXTO_SUAVE, a))
-	_mostrar_glifos_ecos(true)
-	_glifo_usar.position = Vector2(r_ativo.get_center().x - _glifo_usar.size.x * 0.5, r_ativo.end.y + 4.0)
-	_glifo_trocar.position = Vector2(size.x - margem_canto - _glifo_trocar.size.x, centro.y - _glifo_trocar.size.y * 0.5)
-	_glifo_usar.modulate.a = a
-	_glifo_trocar.modulate.a = a
-
-
-## Uma carta de eco: moldura chanfrada azul-noite, borda dourada (ciano na ativa), ícone do uso de terreno, losango na
-## base e a varredura da recarga.
-func _carta_eco(c: Vector2, tam: Vector2, giro: float, poder: PoderDados, ativo: bool, a: float) -> void:
-	draw_set_transform(c, giro, Vector2.ONE)
-	var r := Rect2(-tam * 0.5, tam)
-	var borda: Color = ConstrutorTema.CIANO if ativo and a > 0.6 else Tema.OURO
-	draw_style_box(ConstrutorTema.caixa(Color(ConstrutorTema.AZUL_NOITE, 0.88 * a), Color(borda, 0.9 * a), 2,
-			ConstrutorTema.CANTO_CHIP + 2, Color(borda, 0.25 * a), 6 if ativo else 0), r)
-	var cor: Color = Ecos.CORES.get(StringName(poder.elemento_principal()), CINZA)
-	var efeitos := RegrasTravessia.efeitos_do_poder(poder)
-	var principal: StringName = efeitos[0] if not efeitos.is_empty() else &""
-	if efeitos.size() > 1:
-		# Os dois usos (playtest de 2026-12-13: o Bote na Fumaça mostrava só "quebrar" e o salto ficava escondido):
-		# o de terreno grande em cima, o de movimento menor embaixo.
-		IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.2), tam.x * 0.24, principal, Color(cor, a))
-		IconesTravessia.desenhar(self, Vector2(0.0, tam.y * 0.1), tam.x * 0.17, efeitos[1], Color(Tema.TEXTO, 0.9 * a))
-	else:
-		IconesTravessia.desenhar(self, Vector2(0.0, -tam.y * 0.12), tam.x * 0.28, principal, Color(cor, a))
-	_losango_contorno(Vector2(0.0, tam.y * 0.32), 5.5, Color(Tema.OURO, 0.9 * a), 2.0)
-	# A recarga é uma só para todos os ecos (regra 18): escurece todas as cartas, não só a ativa, para trocar de eco
-	# não parecer que libera o uso.
+	var raio := 34.0
+	var c := Vector2(size.x - margem_canto - raio, size.y - margem_canto - 50.0 - raio)
+	var cor_el: Color = Ecos.CORES.get(el, CINZA)
+	draw_circle(c, raio, Color(ConstrutorTema.AZUL_NOITE, 0.88 * a))
 	var f: float = _ecos.recarga_fracao()
 	if f < 1.0:
-		var h: float = r.size.y * (1.0 - f)
-		draw_rect(Rect2(r.position, Vector2(r.size.x, h)), Color(0, 0, 0, 0.55 * a))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# Varredura da recarga: um setor escuro que diminui no sentido horário.
+		var pts := PackedVector2Array([c])
+		var ini := -PI * 0.5 + TAU * f
+		for i: int in 33:
+			var ang := lerpf(ini, -PI * 0.5 + TAU, float(i) / 32.0)
+			pts.append(c + Vector2(cos(ang), sin(ang)) * raio)
+		draw_colored_polygon(pts, Color(0, 0, 0, 0.55 * a))
+	draw_arc(c, raio, 0.0, TAU, 48, Color(ConstrutorTema.CIANO, 0.95 * a), 3.0, true)
+	IconesTravessia.desenhar(self, c, raio * 0.55, RegrasChaves.efeito(el), Color(cor_el, a))
+	_texto_direita(RegrasChaves.verbo(el), Vector2(c.x - raio - 14.0, c.y + 9.0), 26, Color(Tema.TEXTO, a))
+	_mostrar_glifos_ecos(true)
+	var y_linha: float = c.y + raio + 12.0
+	var tam_txt := 17
+	var x: float = size.x - margem_canto
+	var largura_trocar: float = _fonte.get_string_size("trocar", HORIZONTAL_ALIGNMENT_LEFT, -1, tam_txt).x
+	x -= largura_trocar
+	_texto_lateral("trocar", Vector2(x, y_linha + _glifo_trocar.size.y * 0.5 + 6.0), tam_txt, Color(Tema.TEXTO_SUAVE, a))
+	x -= _glifo_trocar.size.x + 6.0
+	_glifo_trocar.position = Vector2(x, y_linha)
+	var largura_usar: float = _fonte.get_string_size("usar", HORIZONTAL_ALIGNMENT_LEFT, -1, tam_txt).x
+	x -= 18.0 + largura_usar
+	_texto_lateral("usar", Vector2(x, y_linha + _glifo_usar.size.y * 0.5 + 6.0), tam_txt, Color(Tema.TEXTO_SUAVE, a))
+	x -= _glifo_usar.size.x + 6.0
+	_glifo_usar.position = Vector2(x, y_linha)
+	_glifo_usar.modulate.a = a
+	_glifo_trocar.modulate.a = a
 
 
 func _texto_direita(texto: String, p: Vector2, tamanho: int, cor: Color) -> void:
@@ -1217,7 +1176,7 @@ func _texto_direita(texto: String, p: Vector2, tamanho: int, cor: Color) -> void
 	_texto_lateral(texto, Vector2(p.x - largura, p.y), tamanho, cor)
 
 
-## Glifos de usar e trocar o eco (guia de interface, regra 4: botão por glifo, não texto "[Q]").
+## Glifos de usar e trocar a chave (guia de interface, regra 4: botão por glifo, não texto "[Q]").
 func _montar_glifos_ecos() -> void:
 	_glifo_usar = GlifoBotao.criar(&"expl_eco", 30.0)
 	_glifo_trocar = GlifoBotao.criar(&"expl_eco_trocar", 30.0)

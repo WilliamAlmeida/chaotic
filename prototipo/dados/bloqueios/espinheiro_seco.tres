@@ -6,5 +6,3 @@
 script = ExtResource("1_bd")
 nome = "Espinheiro seco"
 efeito_principal = &"incendiar"
-efeito_alternativo = &"quebrar"
-usos_alternativa = 2

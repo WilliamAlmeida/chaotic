@@ -54,12 +54,12 @@ func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float, atraso := 0
 	return r
 
 
-## Habilidade de uma criatura selvagem executada em `ponto` (R13d; regra 12): aplica o uso de terreno como na luta.
-## O caminho aberto assim persiste igual; não há estímulo (A5).
-func aplicar_habilidade_de_criatura(poder: PoderDados, ponto: Vector3) -> Dictionary:
-	if poder == null:
+## Habilidade de uma criatura selvagem executada em `ponto` (R13d; regra 20): aplica a chave do elemento da espécie
+## dela, no raio da habilidade (mínimo 1 m). O caminho aberto assim persiste igual; não há estímulo (A5).
+func aplicar_habilidade_de_criatura(criatura: Criatura, poder: PoderDados, ponto: Vector3) -> Dictionary:
+	if poder == null or criatura == null:
 		return {}
-	return aplicar_efeito(poder.uso_terreno, ponto, maxf(poder.raio(), 1.0))
+	return aplicar_efeito(RegrasTravessia.efeito_da_especie(criatura.especie), ponto, maxf(poder.raio(), 1.0))
 
 
 ## Bloqueio sob a mira até `alcance` m do explorador: o mais perto do raio que passa a até raio_mira do centro.

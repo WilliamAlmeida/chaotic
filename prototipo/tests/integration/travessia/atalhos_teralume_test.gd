@@ -1,18 +1,11 @@
 extends GdUnitTestSuite
-## Atalhos fechados em Teralume (playtest de 2026-12-13; design/gdd/travessia-e-bloqueios.md, "Alturas e vãos
-## mínimos"): nenhum bloqueio que pede um efeito de terreno se vence pulando por cima com o salto alto; o salto alto e
-## o avanço só saem com os pés no chão (pular e usar no ar somava as alturas); o vão do andaime não se cruza com um
-## pulo correndo. A ilhota e a ruína foram com as Marés e as Dunas para as cenas próprias delas (atalhos_mares_test,
-## dunas_cena_test).
+## Atalhos em Teralume (design/gdd/travessia-e-bloqueios.md, regras 9 e 16; revisão de 2026-12-20, sem efeitos de
+## movimento): o vão do andaime não se cruza com um pulo correndo; Quebrar a pilastra da beira a derruba sobre o vão e
+## o explorador cruza andando; a chave sai do aparelho como um projétil e acende o selo no ponto. A ilhota e a ruína
+## foram com as Marés e as Dunas para as cenas próprias delas (atalhos_mares_test, dunas_cena_test).
 
 const CENA := "res://cenas/mundo/teralume.tscn"
 const PASSO := 1.0 / 60.0
-## Eco de encharcar + salto alto: o encharcar não abre nenhum dos bloqueios testados aqui.
-const ECO_SALTO: StringName = &"ancora_viva"
-## Eco de encharcar + avanço.
-const ECO_AVANCO: StringName = &"corte_de_corrente"
-## Eco de encharcar + ponte.
-const ECO_PONTE: StringName = &"mare_baixa"
 
 var _mundo: MundoTeralume
 var _t: TravessiaTeralume
@@ -54,10 +47,8 @@ func _quadros(n: int) -> void:
 		await get_tree().physics_frame
 
 
-func _equipar(id: StringName) -> void:
-	if not Jogo.estado.colecao.poderes_registrados.has(id):
-		Jogo.estado.colecao.poderes_registrados.append(id)
-	Jogo.definir_ecos([id] as Array[StringName])
+func _equipar(elemento: StringName) -> void:
+	Jogo.definir_chaves([elemento] as Array[StringName])
 	_mundo.ecos.ativo = 0
 	_mundo.ecos.recarga = 0.0
 
@@ -75,81 +66,11 @@ func _posicionar(de: Vector3, para: Vector2) -> void:
 	_mundo.explorador.yaw_camera = yaw
 
 
-## Usa o salto alto de fora do bloqueio, colado na face dele, mirando bem além (no lado de dentro), e devolve onde o
-## explorador parou (2,5 s depois).
-func _saltar_contra(b: Bloqueio, fora: Vector2, dentro: Vector2) -> Vector3:
-	_equipar(ECO_SALTO)
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	var rumo := (dentro - fora).normalized()
-	# Centro do explorador a 0,6 m da face de fora (a caixa tem tamanho.z de fundo, no rumo da passagem).
-	var de2 := c - rumo * (b.tamanho.z * 0.5 + 0.6)
-	_posicionar(_no_chao(de2), dentro)
-	await _quadros(6)
-	var alvo := Vector3(dentro.x, _mundo.altura_chao(dentro.x, dentro.y), dentro.y)
-	_mundo.ecos.usar_no_ponto(alvo, null)
-	await _quadros(150)
-	return _mundo.explorador.global_position
-
-
-## true se `p` ficou do lado de fora do bloqueio (o lado de `fora`).
-func _ficou_fora(b: Bloqueio, p: Vector3, fora: Vector2, dentro: Vector2) -> bool:
-	var rumo := (dentro - fora).normalized()
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	return (Vector2(p.x, p.z) - c).dot(rumo) < 0.0
-
-
-func _em_cima_da_ilhota(p: Vector3, ilhota: Vector3) -> bool:
-	return p.y > ilhota.y - 0.5 and Vector2(p.x, p.z).distance_to(Vector2(ilhota.x, ilhota.z)) < SegredosTeralume.ILHOTA_RAIO + 0.3
-
-
-func test_salto_alto_nao_passa_por_cima_do_espinheiro_da_grota() -> void:
-	# Arrange
-	var b := _t.bloqueio(TravessiaTeralume.ID_ESPINHEIRO)
-	var fora := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO + 5.0)
-	var dentro := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO - 5.0)
-	# Act
-	var p := await _saltar_contra(b, fora, dentro)
-	# Assert: continua fora e no chão (nem do outro lado, nem em cima do espinheiro).
-	assert_bool(b.aberto).is_false()
-	assert_bool(_ficou_fora(b, p, fora, dentro)).override_failure_message("passou: %s" % p).is_true()
-	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
-
-
-func test_salto_alto_nao_passa_por_cima_da_rocha_do_atalho() -> void:
-	var b := _t.bloqueio(TravessiaTeralume.ID_ROCHA)
-	var fora := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_FUNDO, TravessiaTeralume.GROTA_RAIO + 5.0)
-	var dentro := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_FUNDO, TravessiaTeralume.GROTA_RAIO - 5.0)
-	var p := await _saltar_contra(b, fora, dentro)
-	assert_bool(_ficou_fora(b, p, fora, dentro)).override_failure_message("passou: %s" % p).is_true()
-	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
-
-
-func test_salto_alto_no_ar_nao_sai_e_nao_soma_com_o_pulo() -> void:
-	# Arrange: chão plano perto da Clareira.
-	_equipar(ECO_SALTO)
-	var de := _no_chao(Vector2(6.0, -6.0))
-	_posicionar(de, Vector2(6.0, -16.0))
-	await _quadros(6)
-	var chao := _mundo.explorador.global_position.y
-	# Act: pula e, já no ar, usa o salto alto.
-	_mundo.explorador.pulo_pedido = true
-	await _quadros(12)
-	var r := _mundo.ecos.usar_no_ponto(Vector3(6.0, chao, -16.0), null)
-	var maximo := chao
-	for i in 120:
-		await get_tree().physics_frame
-		maximo = maxf(maximo, _mundo.explorador.global_position.y)
-	# Assert: não saiu (nem gastou a recarga) e a altura é só a do pulo.
-	assert_str(String(r)).is_equal(String(Ecos.PRECISA_CHAO))
-	assert_float(_mundo.ecos.recarga).is_equal(0.0)
-	assert_float(maximo - chao).is_less(AjustesExploracao.new().altura_pulo + 0.3)
-
-
 func test_pulo_correndo_nao_cruza_o_vao_do_andaime() -> void:
-	# Arrange: no meio do patamar, olhando para a plataforma.
+	# Arrange: no patamar, ao lado da pilastra em pé (ela fica no meio da beira), olhando para a plataforma.
 	var patamar: Vector3 = _t.pontos_segredos["patamar"]
 	var plataforma: Vector3 = _t.pontos_segredos["plataforma"]
-	_posicionar(Vector3(patamar.x, patamar.y + 0.05, patamar.z), Vector2(plataforma.x, plataforma.z))
+	_posicionar(Vector3(patamar.x + 1.7, patamar.y + 0.05, patamar.z), Vector2(plataforma.x + 1.7, plataforma.z))
 	await _quadros(6)
 	# Act: corre e pula na beira.
 	var beira_z := patamar.z - 2.5
@@ -167,23 +88,32 @@ func test_pulo_correndo_nao_cruza_o_vao_do_andaime() -> void:
 	assert_float(p.y).override_failure_message("cruzou: %s" % p).is_less(plataforma.y - 1.0)
 
 
-func test_avanco_cruza_o_vao_do_andaime() -> void:
-	_equipar(ECO_AVANCO)
+func test_pilastra_quebrada_vira_ponte_e_o_explorador_cruza_o_vao_andando() -> void:
+	# Arrange: na beira do patamar, com Quebrar.
+	_equipar(&"pedra")
+	var b := _t.bloqueio(SegredosTeralume.ID_VAO)
 	var patamar: Vector3 = _t.pontos_segredos["patamar"]
 	var plataforma: Vector3 = _t.pontos_segredos["plataforma"]
-	var beira := Vector3(patamar.x, patamar.y + 0.05, patamar.z - 2.5 + 0.4)
-	_posicionar(beira, Vector2(plataforma.x, plataforma.z))
+	_posicionar(Vector3(patamar.x, patamar.y + 0.05, patamar.z + 1.0), Vector2(plataforma.x, plataforma.z))
 	await _quadros(6)
-	_mundo.ecos.usar_no_ponto(plataforma, null)
-	await _quadros(90)
+	# Act: quebra a pilastra e anda reto para a plataforma.
+	var r := _mundo.ecos.usar_no_ponto(b.centro(), b)
+	await get_tree().create_timer(1.6).timeout
+	_mundo.explorador.direcao = Vector2(0, -1)
+	await _quadros(220)
+	_mundo.explorador.direcao = Vector2.ZERO
+	await _quadros(20)
+	# Assert: abriu e o explorador está em cima da plataforma.
 	var p := _mundo.explorador.global_position
+	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
 	assert_float(p.y).override_failure_message("não cruzou: %s" % p).is_greater(plataforma.y - 0.3)
+	assert_float(p.z).override_failure_message("não cruzou: %s" % p).is_less(patamar.z - 2.5 - SegredosTeralume.VAO_LARGURA)
 
 
 func test_eco_dispara_projetil_do_aparelho_e_acende_o_selo_no_ponto() -> void:
-	# Arrange: um eco de encharcar pronto, em chão plano (playtest de 2026-12-13: "os efeitos dos ecos estão feios";
-	# direção "1 + 3": projétil fantasma + selo de runas no chão).
-	_equipar(ECO_PONTE)
+	# Arrange: Molhar pronto, em chão plano (playtest de 2026-12-13: direção "1 + 3", projétil fantasma + selo de
+	# runas no chão).
+	_equipar(&"mare")
 	var de := _no_chao(Vector2(6.0, -6.0))
 	_posicionar(de, Vector2(6.0, -16.0))
 	await _quadros(6)

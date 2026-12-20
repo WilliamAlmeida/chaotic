@@ -21,5 +21,3 @@ preparo = 0.6
 empurrao = 8.0
 teleguiado = 70.0
 raio_teleguiado = 10.0
-efeito_movimento = &"investir"
-uso_terreno = &"quebrar"

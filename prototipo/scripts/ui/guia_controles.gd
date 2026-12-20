@@ -22,8 +22,8 @@ const LINHAS := {
 		["{expl_pular}", "Pular", &"pular"], ["{expl_agachar}", "Agachar (no capim alto, você fica escondido)", &"agachar"],
 		["{expl_mirar}", "Mirar o scanner", &"mira"], ["+ {expl_escanear}", "Escanear a criatura até MARCADA", &"escanear"],
 		["{expl_provocar} (segure e solte)", "Jogar a pedra para provocar; {expl_interagir} cancela", &"pedra"],
-		["{expl_eco}", "Usar o eco (segure: escolher entre todos)", &"eco"],
-		["{expl_eco_trocar}", "Trocar de eco (segure: escolher entre todos)", &"trocar"],
+		["{expl_eco}", "Usar a chave (Queimar, Quebrar, Soprar, Molhar)", &"eco"],
+		["{expl_eco_trocar}", "Trocar de chave", &"trocar"],
 		["{expl_interagir}", "Interagir", &"interagir"], ["{pausa}", "Pausa (o guia de controles fica lá)", &"pausa"],
 	],
 	&"luta": [

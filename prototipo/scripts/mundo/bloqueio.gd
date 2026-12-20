@@ -43,6 +43,12 @@ const COR_OURO := Color(1.0, 0.8, 0.28)
 @export var altura_plataforma := 0.0
 @export var alvo_plataforma := Vector3.ZERO
 
+## Pilastra rachada (peça de puzzle, travessia-e-bloqueios.md, regra 9): ponto (local) onde o topo dela encosta ao
+## tombar. Diferente de zero, o bloqueio é uma coluna em pé com base na origem; Quebrar a derruba e ela vira rampa
+## (colisão de terreno) da origem até aqui. A altura da coluna em pé é o comprimento da rampa.
+@export var rampa_ate := Vector3.ZERO
+## Coluna da pilastra (em pé: obstáculo; tombada: rampa de terreno). null nos outros tipos.
+var rampa: StaticBody3D
 ## Plataforma flutuante criada ao encher o poço (null sem ela).
 var plataforma: StaticBody3D
 
@@ -143,6 +149,14 @@ func _aplicar_aberto(animar: bool) -> void:
 	marca.visible = false
 	if altura_plataforma > 0.0 and plataforma == null:
 		_erguer_plataforma(animar)
+	if rampa != null:
+		_tombar_pilastra(animar)
+		if animar and dados != null and dados.id == &"tronco_corda":
+			_chamas()
+			_animar_abertura()
+		else:
+			visual.visible = false
+		return
 	if animar:
 		_animar_abertura()
 	else:
@@ -265,6 +279,8 @@ func _montar_visual() -> void:
 			_montar_cortina(Color(0.85, 0.9, 0.95, 0.55) if tipo == &"nevoa_densa" else Color(0.6, 0.85, 1.0, 0.35))
 		&"poco_seco":
 			_montar_poco()
+		&"pilastra_rachada", &"tronco_corda":
+			_montar_pilastra(g, tipo == &"tronco_corda")
 		_:
 			pass
 
@@ -381,6 +397,120 @@ func _montar_poco() -> void:
 	aro.height = 0.4
 	aro.material = _material(Color(0.45, 0.42, 0.38))
 	_parte(aro, Vector3(0, 0.2, 0), Vector3.ZERO)
+
+
+## Pilastra rachada: coluna de pedra em pé com base na origem, altura = comprimento da rampa, com rachaduras acesas
+## na base (o que Quebrar acerta). Tronco preso por corda (madeira = true): tronco em pé amarrado por uma corda seca
+## a uma estaca (o que Queimar acerta). É um StaticBody próprio (pivô na base), para tombar inteiro.
+func _montar_pilastra(g: RandomNumberGenerator, madeira := false) -> void:
+	var comprimento := rampa_ate.length()
+	if comprimento <= 0.1:
+		return
+	rampa = StaticBody3D.new()
+	rampa.name = "Pilastra"
+	rampa.collision_layer = Camadas.OBSTACULOS
+	rampa.collision_mask = 0
+	add_child(rampa)
+	var largura := 1.5
+	var espessura := 0.7
+	var forma_r := BoxShape3D.new()
+	forma_r.size = Vector3(largura, comprimento, espessura)
+	var cs := CollisionShape3D.new()
+	cs.shape = forma_r
+	# A coluna fica meia espessura para o lado do tombo: tombada, a face de cima passa pelo pivô (o chão na base), sem
+	# degrau na entrada da rampa.
+	var lado := Vector3(rampa_ate.x, 0.0, rampa_ate.z).normalized() * espessura * 0.5
+	cs.position = Vector3(0.0, comprimento * 0.5, 0.0) + lado
+	rampa.add_child(cs)
+	var pedra := StandardMaterial3D.new()
+	pedra.albedo_color = Color(0.45, 0.31, 0.19) if madeira else Color(0.62, 0.6, 0.55)
+	pedra.roughness = 0.95
+	var corpo_m := BoxMesh.new()
+	corpo_m.size = forma_r.size
+	corpo_m.material = pedra
+	var m := MeshInstance3D.new()
+	m.mesh = corpo_m
+	m.position = cs.position
+	# Gira a coluna para a espessura ficar no rumo do tombo (a face larga vira o piso da rampa).
+	var yaw := atan2(lado.x, lado.z)
+	cs.rotation.y = yaw
+	m.rotation.y = yaw
+	rampa.add_child(m)
+	# Capitel e base mais largos: lê como coluna de ruína, não como tábua.
+	for y: float in [0.25, comprimento - 0.25]:
+		var anel := BoxMesh.new()
+		anel.size = Vector3(largura + 0.35, 0.5, espessura + 0.3)
+		anel.material = pedra
+		var mi := MeshInstance3D.new()
+		mi.mesh = anel
+		mi.position = Vector3(0.0, y, 0.0) + lado
+		mi.rotation.y = yaw
+		rampa.add_child(mi)
+	if madeira:
+		_montar_corda(comprimento, largura)
+		return
+	var racha := _material(Color(1.0, 0.72, 0.3), 2.2)
+	for i: int in 6:
+		var b := BoxMesh.new()
+		b.size = Vector3(0.07, g.randf_range(0.4, 0.9), 0.05)
+		b.material = racha
+		var mi := MeshInstance3D.new()
+		mi.mesh = b
+		var face := -1.0 if i % 2 == 0 else 1.0
+		mi.position = lado + Basis(Vector3.UP, yaw) * Vector3(g.randf_range(-0.5, 0.5), g.randf_range(0.6, 1.6),
+				face * (espessura * 0.5 + 0.02))
+		mi.rotation = Vector3(0.0, yaw, g.randf_range(-0.7, 0.7))
+		rampa.add_child(mi)
+
+
+## Corda seca do tronco: um laço perto do topo e a corda esticada até uma estaca do lado oposto ao tombo (é ela que
+## segura o tronco em pé). Fica no `visual` do bloqueio, que some (queimando) ao abrir.
+func _montar_corda(comprimento: float, largura: float) -> void:
+	var corda := _material(Color(0.78, 0.66, 0.42))
+	var tras := -Vector3(rampa_ate.x, 0.0, rampa_ate.z).normalized()
+	var laco := TorusMesh.new()
+	laco.inner_radius = largura * 0.55
+	laco.outer_radius = largura * 0.55 + 0.12
+	laco.material = corda
+	_parte(laco, Vector3(0.0, comprimento * 0.8, 0.0), Vector3.ZERO)
+	var estaca_pos := tras * 3.0
+	var estaca := CylinderMesh.new()
+	estaca.top_radius = 0.12
+	estaca.bottom_radius = 0.16
+	estaca.height = 1.0
+	estaca.material = _material(Color(0.35, 0.24, 0.15))
+	_parte(estaca, estaca_pos + Vector3(0.0, 0.5, 0.0), Vector3.ZERO)
+	var de := Vector3(0.0, comprimento * 0.8, 0.0) + tras * (largura * 0.6)
+	var ate := estaca_pos + Vector3(0.0, 0.9, 0.0)
+	var fio := CylinderMesh.new()
+	fio.top_radius = 0.05
+	fio.bottom_radius = 0.05
+	fio.height = de.distance_to(ate)
+	fio.material = corda
+	var meio := (de + ate) * 0.5
+	var m := _parte(fio, meio, Vector3.ZERO)
+	m.quaternion = Quaternion(Vector3.UP, (ate - de).normalized())
+	m.set_meta(&"original", m.transform)
+
+
+## Pilastra quebrada: tomba girando na base até o topo encostar em rampa_ate (0,9 s ao abrir; direto na restauração)
+## e vira chão (camada de terreno) para subir andando.
+func _tombar_pilastra(animar: bool) -> void:
+	var final := Quaternion(Vector3.UP, rampa_ate.normalized())
+	rampa.collision_layer = Camadas.TERRENO
+	for f: Node in rampa.get_children():
+		if f is MeshInstance3D and (f as MeshInstance3D).mesh is BoxMesh:
+			var bm := (f as MeshInstance3D).mesh as BoxMesh
+			if bm.size.x < 0.1:
+				f.visible = false
+	if not animar:
+		rampa.quaternion = final
+		return
+	var inicio := rampa.quaternion
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void:
+		if is_instance_valid(rampa):
+			rampa.quaternion = inicio.slerp(final, t), 0.0, 1.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 ## Abrir: o espinheiro arde e some; a rocha estoura em pedaços; os outros somem num fade curto (< 0,5 s de reação,

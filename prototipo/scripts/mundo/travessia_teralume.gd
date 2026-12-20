@@ -19,7 +19,7 @@ extends Travessia
 const CENA_BLOQUEIO := preload("res://cenas/mundo/bloqueio.tscn")
 const ESPINHEIRO := preload("res://dados/bloqueios/espinheiro_seco.tres")
 const ROCHA := preload("res://dados/bloqueios/rocha_rachada.tres")
-const BORDA := preload("res://dados/bloqueios/borda_alta.tres")
+const PILASTRA := preload("res://dados/bloqueios/pilastra_rachada.tres")
 
 const ID_ESPINHEIRO: StringName = &"teralume:espinheiro_grota"
 const ID_ROCHA: StringName = &"teralume:rocha_atalho"
@@ -44,10 +44,13 @@ const BOCA_ALTURA := 3.2
 const ANG_ENTRADA := -47.1
 const ANG_FUNDO := 132.9
 ## Rochedo do mirante: direção e distância do centro, raio e altura da borda acima do chão do lado da subida (m).
+## A Pilastra do Mirante (Quebrar; travessia-e-bloqueios.md, regra 19) fica em pé a PILASTRA_RECUO m do pé da borda,
+## do lado da Grota; quebrada, tomba e o topo encosta na borda: a rampa sobe ~34° (o explorador sobe andando até 45°).
 const ANG_MESA := 43.0
 const DIST_MESA := 4.3
 const MESA_RAIO := 2.4
 const MESA_ALTURA := 3.0
+const PILASTRA_RECUO := 4.5
 
 var _grade: GradeAltura
 ## Pontos-chave dos segredos (SegredosTeralume.montar), para testes e capturas.
@@ -253,21 +256,27 @@ func _marco_mirante() -> void:
 	add_child(m)
 
 
+## Pilastra do Mirante (peça de puzzle): coluna em pé ao lado do rochedo; Quebrar a derruba e ela vira a rampa até o
+## topo (antes era a borda alta do salto alto, que saiu em 2026-12-20).
 func _borda_da_mesa() -> void:
 	var pe := pe_da_borda()
+	var fora := (GROTA - centro_mesa()).normalized()
+	var base := pe + fora * PILASTRA_RECUO
+	var chao := altura(base.x, base.y)
 	var b := CENA_BLOQUEIO.instantiate() as Bloqueio
 	b.name = "MiranteGrota"
-	b.dados = BORDA
+	b.dados = PILASTRA
 	b.id_bloqueio = ID_MIRANTE
 	b.solido = false
-	var chao := altura(pe.x, pe.y)
-	b.medida = topo_mesa() - chao
-	b.tamanho = Vector3(2.6, b.medida, 0.8)
+	# O topo encosta na quina da borda, um pouco acima dela: mais para dentro, a face da rampa passaria abaixo do topo
+	# na quina e o explorador bateria num degrau.
+	b.rampa_ate = Vector3(pe.x - base.x, topo_mesa() + 0.08 - chao, pe.y - base.y)
+	b.medida = topo_mesa() - altura(pe.x, pe.y)
+	b.tamanho = Vector3(1.6, b.rampa_ate.length(), 1.0)
 	b.raio_mira = 2.2
-	b.altura_marca = b.medida + 0.7
-	var fora := (GROTA - centro_mesa()).normalized()
-	b.position = Vector3(pe.x, chao, pe.y)
-	b.rotation.y = atan2(fora.x, fora.y)
+	b.altura_marca = 2.4
+	b.desvio_marca = Vector3(fora.x, 0.0, fora.y) * 1.2
+	b.position = Vector3(base.x, chao - 0.05, base.y)
 	add_child(b)
 
 

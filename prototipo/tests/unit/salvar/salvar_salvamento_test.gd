@@ -90,7 +90,7 @@ func test_campo_faltando_no_arquivo_fica_com_o_padrao() -> void:
 	var dados := _dados_completos()
 	dados.erase("periodo")
 	dados.erase("viradas")
-	(dados["colecao"] as Dictionary).erase("ecos")
+	(dados["colecao"] as Dictionary).erase("chaves")
 	_escrever(_arquivo(dados))
 	var s := Salvamento.new(_caminho)
 	var lido := s.carregar()
@@ -98,7 +98,7 @@ func test_campo_faltando_no_arquivo_fica_com_o_padrao() -> void:
 	var padrao := EstadoJogo.new()
 	assert_str(String(lido.periodo)).is_equal(String(padrao.periodo))
 	assert_int(lido.viradas).is_equal(padrao.viradas)
-	assert_array(lido.colecao.ecos).is_empty()
+	assert_array(lido.colecao.chaves).is_empty()
 	# O resto veio do arquivo.
 	assert_int(lido.colecao.scans.size()).is_equal(2)
 	assert_str(String(lido.ultimo_no)).is_equal("rocha")

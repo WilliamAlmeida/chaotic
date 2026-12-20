@@ -1,60 +1,44 @@
 extends GdUnitTestSuite
-## Dados de travessia (poderes-assinatura.md, regras 5–7 e A8; travessia-e-bloqueios.md, regra 1): toda habilidade
-## inata tem uso de terreno (e o de movimento, quando tem, é da lista fechada); as básicas da Rede não têm; o catálogo
-## de bloqueios tem os 7 tipos (névoa e vento separados) com o efeito principal de cada um.
+## Dados de travessia (travessia-e-bloqueios.md, regras 1, 8–9, 18–19; revisão de 2026-12-20): toda espécie ensina uma
+## das 4 chaves, cada chave tem ao menos uma espécie, o Bosque ensina Queimar e Quebrar antes da Grota e o catálogo
+## de bloqueios e peças tem uma chave por tipo.
 
 
-func test_toda_habilidade_inata_tem_uso_de_terreno_da_lista() -> void:
+func test_toda_especie_ensina_uma_chave() -> void:
 	var n := 0
-	for id: String in Dados.poderes:
-		var p: PoderDados = Dados.poderes[id]
-		if p.origem == &"rede":
-			continue
+	for id: String in Dados.monstros:
 		n += 1
-		assert_bool(RegrasTravessia.TERRENO.has(p.uso_terreno)).override_failure_message(
-				"%s sem uso de terreno válido (%s)" % [id, p.uso_terreno]).is_true()
-		assert_bool(p.efeito_movimento == RegrasTravessia.NENHUM or RegrasTravessia.MOVIMENTO.has(p.efeito_movimento)) \
-				.override_failure_message("%s com movimento inválido (%s)" % [id, p.efeito_movimento]).is_true()
-	assert_int(n).is_equal(30)
+		var el := RegrasChaves.elemento_da_especie(Dados.monstros[id])
+		assert_bool(RegrasChaves.ELEMENTOS.has(el)).override_failure_message("%s sem chave (%s)" % [id, el]).is_true()
+	assert_int(n).is_greater(0)
 
 
-func test_habilidades_da_rede_nao_tem_uso_de_travessia() -> void:
-	for id: String in Dados.poderes:
-		var p: PoderDados = Dados.poderes[id]
-		if p.origem != &"rede":
-			continue
-		assert_bool(RegrasEcos.serve_de_eco(p)).override_failure_message("%s da Rede com travessia" % id).is_false()
+func test_cada_chave_tem_ao_menos_uma_especie() -> void:
+	var achadas := {}
+	for id: String in Dados.monstros:
+		achadas[RegrasChaves.elemento_da_especie(Dados.monstros[id])] = true
+	for el: StringName in RegrasChaves.ELEMENTOS:
+		assert_bool(achadas.has(el)).override_failure_message("ninguém ensina %s" % el).is_true()
 
 
-func test_cada_efeito_tem_ao_menos_uma_habilidade() -> void:
-	var achados := {}
-	for id: String in Dados.poderes:
-		for e: StringName in RegrasTravessia.efeitos_do_poder(Dados.poderes[id]):
-			achados[e] = true
-	for e: StringName in RegrasTravessia.TERRENO + RegrasTravessia.MOVIMENTO:
-		assert_bool(achados.has(e)).override_failure_message("ninguém tem %s" % e).is_true()
+func test_bosque_ensina_queimar_e_quebrar_antes_da_grota() -> void:
+	# Regra 13 / AC 10: o Fumarel e o Craguil do Bosque dão a chave do espinheiro obrigatório (e a do mirante).
+	assert_str(String(RegrasChaves.elemento_da_especie(Dados.monstro(&"fumarel")))).is_equal("brasa")
+	assert_str(String(RegrasChaves.elemento_da_especie(Dados.monstro(&"craguil")))).is_equal("pedra")
 
 
-func test_bosque_tem_incendiar_e_quebrar_antes_da_grota() -> void:
-	# Regra 7 / AC 9: as espécies do Bosque (Fumarel, Craguil) dão a chave do espinheiro obrigatório.
-	var efeitos := {}
-	for especie: StringName in [&"fumarel", &"craguil"]:
-		for p: PoderDados in Dados.monstro(especie).poderes_assinatura:
-			for e: StringName in RegrasTravessia.efeitos_do_poder(p):
-				efeitos[e] = true
-	assert_bool(efeitos.has(&"incendiar")).is_true()
-	assert_bool(efeitos.has(&"quebrar")).is_true()
-	assert_bool(efeitos.has(&"saltar_alto")).is_true()
-
-
-func test_catalogo_de_bloqueios_do_gdd() -> void:
+func test_catalogo_de_bloqueios_e_pecas() -> void:
 	var esperado := {&"espinheiro_seco": &"incendiar", &"rocha_rachada": &"quebrar", &"poco_seco": &"encharcar",
-		&"borda_alta": &"saltar_alto", &"nevoa_densa": &"soprar", &"corrente_vento": &"soprar", &"vao": &"investir",
-		&"agua_funda": &"ponte"}
+		&"nevoa_densa": &"soprar", &"corrente_vento": &"soprar", &"pilastra_rachada": &"quebrar",
+		&"tronco_corda": &"incendiar"}
 	for id: StringName in esperado:
 		var d := load("res://dados/bloqueios/%s.tres" % id) as BloqueioDados
 		assert_object(d).is_not_null()
 		assert_str(String(d.efeito_principal)).is_equal(String(esperado[id]))
-	var espinheiro := load("res://dados/bloqueios/espinheiro_seco.tres") as BloqueioDados
-	assert_str(String(espinheiro.efeito_alternativo)).is_equal("quebrar")
-	assert_int(espinheiro.usos_alternativa).is_equal(2)
+		assert_str(String(d.efeito_alternativo)).override_failure_message("%s com alternativa" % id).is_equal("")
+		assert_bool(RegrasTravessia.TERRENO.has(d.efeito_principal)).is_true()
+
+
+func test_dados_de_movimento_sairam() -> void:
+	for id: String in ["borda_alta", "vao", "agua_funda"]:
+		assert_bool(ResourceLoader.exists("res://dados/bloqueios/%s.tres" % id)).is_false()

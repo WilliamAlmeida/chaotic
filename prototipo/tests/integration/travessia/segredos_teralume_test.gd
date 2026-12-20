@@ -42,17 +42,17 @@ func test_cada_segredo_tem_bloqueio_de_tipo_diferente_e_medidas_validas() -> voi
 	var tipos: Array[StringName] = []
 	# A névoa da fenda, a água funda da ilhota e o vento da ruína foram com as Cinzas, as Marés e as Dunas para as
 	# cenas próprias delas (cinzas_cena_test, mares_cena_test, dunas_cena_test).
-	for nome: String in ["VaoAndaime", "PocoAndaime"]:
+	for nome: String in ["PilastraAndaime", "PocoAndaime"]:
 		var b := _bloqueio(nome)
 		assert_object(b).override_failure_message(nome).is_not_null()
 		assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, aj)).override_failure_message(nome).is_true()
 		tipos.append(b.dados.id)
 	assert_int(tipos.size()).is_equal(2)
 	assert_str(String(tipos[0])).is_not_equal(String(tipos[1]))
-	# Plataformas acima do que o salto alto sobe.
-	assert_float(SegredosTeralume.ANDAIME_ALTURA).is_greater(aj.saltar_alto_altura)
-	assert_float(SegredosTeralume.MIRANTE_ALTURA).is_greater(aj.saltar_alto_altura)
-	assert_float(SegredosTeralume.VAO_LARGURA).is_less_equal(aj.investir_vao)
+	# Regra 16: o vão não se cruza com o pulo correndo, e o patamar e o mirante não se sobem pulando.
+	assert_float(SegredosTeralume.VAO_LARGURA).is_greater(aj.vao_sem_chave)
+	assert_float(SegredosTeralume.ANDAIME_ALTURA).is_greater(aj.escalada_sem_eco)
+	assert_float(0.9).is_less_equal(aj.escalada_sem_eco)  # a plataforma do poço para 0,9 m abaixo do mirante
 
 
 func test_poco_cheio_ergue_a_plataforma_ao_alcance_do_mirante() -> void:

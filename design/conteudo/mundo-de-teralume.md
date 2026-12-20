@@ -124,10 +124,11 @@ Um segredo por região, cada um aberto de um jeito diferente, para a exploraçã
 entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anciãs**. Regras que valem para todos:
 
 - **Ver o prêmio antes de alcançar**: a carta flutua e brilha sobre o pedestal; a anciã aparece do outro lado.
-- **Cada segredo pede uma chave diferente** e dura menos de 2 min com ela (revisão de 2026-12-20: 4 chaves por
+- **As 4 chaves aparecem nos segredos** (Soprar duas vezes, Quebrar duas) e cada um dura menos de 2 min com a chave certa (revisão de 2026-12-20: 4 chaves por
   elemento, sem efeitos de movimento; `travessia-e-bloqueios.md`).
-- **Cada segredo é uma peça de puzzle**, não um efeito no explorador: a chave muda o cenário (rampa, escada, comporta)
-  e o explorador chega andando e pulando.
+- **Cada segredo é uma peça de puzzle**, não um efeito no explorador: a chave muda o cenário (rampa, ponte,
+  plataforma, névoa aberta) e o explorador chega andando e pulando. Implementado em 2026-12-20 com as geometrias que já
+  existiam: a pilastra e o tronco tombam (`Bloqueio.rampa_ate`).
 - **Fora do caminho e espalhados**, longe dos Portais; sem marcador no objetivo (o verbo sobre a peça já diz a chave).
 - Valem as regras de `travessia-e-bloqueios.md`: sem beco sem saída; a chave vem de criatura escaneável na região ou
   antes; opcional pode pedir revisita.
@@ -135,10 +136,10 @@ entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anci�
 | Região | Lugar | Abre com | O que o torna diferente | Prêmio |
 |---|---|---|---|---|
 | Bosque | Mirante da Grota (já existia) | **Quebrar** a pilastra rachada ao pé do rochedo de 3 m: ela tomba e vira rampa | o primeiro; ensina que segredos existem e que a chave mexe no cenário | carta Bosque Sussurrante |
-| Encostas | Fenda da Fumaça | **Queimar** a corda que segura uma coluna de basalto: ela tomba sobre o vão de lava e vira ponte | o prêmio aparece do outro lado da lava | Braseonte ancião |
-| Costa | Rochedo do Farol | **Molhar** a trepadeira seca na face do rochedo: ela brota e vira escada | a poça funda do topo só se vê de cima | Abissarca anciã |
-| Dunas | Ruína meio enterrada | **Soprar** o cata-vento da ruína: ele gira e ergue a comporta de areia | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
-| Colmeia | Fissura do andaime | **Molhar** o poço seco (a plataforma boia até o andaime) e **Quebrar** a pilastra rachada lá em cima (tomba e vira ponte) | o único de dois passos; o Molhar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
+| Encostas | Fenda da Fumaça | **Soprar** a névoa densa que fecha o corredor (abre por 30 s) | corrida: a névoa volta em 30 s | Braseonte ancião |
+| Costa | Ilhota da anciã | **Queimar** a corda do tronco em pé na beira do píer: ele tomba sobre a água e vira ponte | o prêmio aparece do outro lado da água | Abissarca anciã |
+| Dunas | Ruína meio enterrada | **Soprar** a corrente de vento da porta (para de vez) | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
+| Colmeia | Fissura do andaime | **Quebrar** a pilastra rachada da beira do patamar (tomba sobre o vão e vira ponte) e **Molhar** o poço seco da plataforma (a plataforma boia até o mirante) | o único de dois passos; o Molhar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
 
 - **Marco de cenário**: pedestal com a carta flutuando; escanear o marco (mirar e segurar, como numa criatura)
   põe a carta no Acervo. Já escaneado, o pedestal fica apagado.

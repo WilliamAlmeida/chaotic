@@ -13,13 +13,11 @@ const NAO_SERVE: StringName = &"nao_serve"
 const JA_ABERTO: StringName = &"ja_aberto"
 
 const NENHUM: StringName = &"nenhum"
-## Efeitos de terreno (poderes-assinatura.md, regra 5) e de movimento (regra 6): listas fechadas.
-const TERRENO: Array[StringName] = [&"incendiar", &"quebrar", &"encharcar", &"erguer", &"soprar"]
-const MOVIMENTO: Array[StringName] = [&"investir", &"saltar_alto", &"planar", &"ponte"]
-## Nome curto de cada efeito para a HUD.
-const NOMES := {&"incendiar": "Incendiar", &"quebrar": "Quebrar", &"encharcar": "Encharcar", &"erguer": "Erguer",
-	&"soprar": "Soprar", &"investir": "Investir", &"saltar_alto": "Saltar alto", &"planar": "Planar",
-	&"ponte": "Ponte"}
+## Efeitos de terreno: um por chave (travessia-e-bloqueios.md, regra 1; revisão de 2026-12-20, sem efeitos de
+## movimento nem erguer). Os ids internos ficam; o jogador vê o verbo da chave (RegrasChaves.VERBO).
+const TERRENO: Array[StringName] = [&"incendiar", &"quebrar", &"encharcar", &"soprar"]
+## Nome curto de cada efeito para a HUD (o verbo da chave).
+const NOMES := {&"incendiar": "Queimar", &"quebrar": "Quebrar", &"encharcar": "Molhar", &"soprar": "Soprar"}
 
 
 ## Aplica `efeito` num bloqueio que já recebeu `usos_alt` usos da alternativa. Devolve {"resultado", "usos"}: o
@@ -52,56 +50,33 @@ static func algum_serve(dados: BloqueioDados, efeitos: Array[StringName]) -> boo
 	return false
 
 
-## Usos de travessia de uma habilidade: [uso_terreno, efeito_movimento] sem os &"nenhum".
-static func efeitos_do_poder(p: PoderDados) -> Array[StringName]:
-	var r: Array[StringName] = []
-	if p == null:
-		return r
-	if p.uso_terreno != NENHUM and p.uso_terreno != &"":
-		r.append(p.uso_terreno)
-	if p.efeito_movimento != NENHUM and p.efeito_movimento != &"":
-		r.append(p.efeito_movimento)
-	return r
+## Efeito de terreno que uma criatura aplica no mundo (regra 20): a chave do elemento principal da espécie dela.
+static func efeito_da_especie(m: MonstroDados) -> StringName:
+	return RegrasChaves.efeito(RegrasChaves.elemento_da_especie(m))
 
 
-## true para os efeitos de movimento que só saem com os pés no chão firme (salto alto e avanço): usados no ar, eles
-## somavam com o pulo e passavam por cima dos bloqueios (playtest de 2026-12-13; travessia-e-bloqueios.md, regra 4).
-static func movimento_pede_chao(efeito: StringName) -> bool:
-	return efeito == &"saltar_alto" or efeito == &"investir"
-
-
-## Alcance de um efeito (m) para a medida do bloqueio (alcance_travessia): investir cruza investir_vao; saltar_alto
-## sobe saltar_alto_altura; ponte cobre ponte_comprimento; erguer = pilar + o que se sobe sem eco. Outros: 0.
-static func alcance_do_efeito(efeito: StringName, aj: AjustesTravessia) -> float:
-	match efeito:
-		&"investir":
-			return aj.investir_vao
-		&"saltar_alto":
-			return aj.saltar_alto_altura
-		&"ponte":
-			return aj.ponte_comprimento
-		&"erguer":
-			return aj.pilar_altura + aj.escalada_sem_eco
+## O que se vence sem chave (m) na dimensão que a medida do bloqueio mede: altura = o que se sobe (escalada; o pulo
+## no protótipo); largura = o vão que o pulo correndo cruza. Sem dimensão: 0.
+static func alcance_sem_chave(dados: BloqueioDados, aj: AjustesTravessia) -> float:
+	if dados == null:
+		return 0.0
+	match dados.medida:
+		&"altura":
+			return aj.escalada_sem_eco
+		&"largura":
+			return aj.vao_sem_chave
 	return 0.0
 
 
-## bloqueio_valido para um efeito: medida_do_obstaculo ≤ alcance_do_efeito. Bloqueio sem medida: só o efeito servir.
-static func alcanca(dados: BloqueioDados, efeito: StringName, medida: float, aj: AjustesTravessia) -> bool:
-	if dados == null or not dados.efeitos().has(efeito):
-		return false
-	if dados.medida == &"":
-		return true
-	return medida <= alcance_do_efeito(efeito, aj) + 0.0001
-
-
-## Validação de alcance do level design (AC 8): todo efeito que abre o bloqueio alcança a medida dele.
+## Validação do level design (alcance_travessia; regra 16, "nada se vence sem a chave"): a medida do obstáculo passa
+## do que se vence sem chave. Bloqueio sem medida (espinheiro, rocha, névoa) é válido. O alcance da peça (a rampa ou a
+## ponte chegar do outro lado) é geometria: confere-se na cena (testes de integração da Travessia).
 static func bloqueio_valido(dados: BloqueioDados, medida: float, aj: AjustesTravessia) -> bool:
 	if dados == null:
 		return false
-	for e: StringName in dados.efeitos():
-		if not alcanca(dados, e, medida, aj):
-			return false
-	return true
+	if dados.medida == &"":
+		return true
+	return medida > alcance_sem_chave(dados, aj)
 
 
 ## Ponto do eco: o alvo da mira, preso ao alcance no plano (Edge Cases: além de 12 m, no limite).

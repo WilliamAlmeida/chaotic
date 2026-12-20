@@ -6,8 +6,6 @@ extends GdUnitTestSuite
 ## libera as Dunas como destino.
 
 const CENA := "res://cenas/mundo/dunas.tscn"
-## Eco de encharcar + salto alto: o encharcar não abre o vento da ruína.
-const ECO_SALTO: StringName = &"ancora_viva"
 
 var _mundo: MundoTeralume
 var _t: TravessiaTeralume
@@ -62,20 +60,6 @@ func _posicionar(de: Vector3, para: Vector2) -> void:
 	_mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, yaw), de))
 	_mundo.camera.iniciar_exploracao(_mundo.explorador, yaw)
 	_mundo.explorador.yaw_camera = yaw
-
-
-## Usa o salto alto em `de` mirando em `alvo` (x, z) e devolve onde o explorador parou (2,5 s depois).
-func _saltar(de: Vector2, alvo: Vector2) -> Vector3:
-	if not Jogo.estado.colecao.poderes_registrados.has(ECO_SALTO):
-		Jogo.estado.colecao.poderes_registrados.append(ECO_SALTO)
-	Jogo.definir_ecos([ECO_SALTO] as Array[StringName])
-	_mundo.ecos.ativo = 0
-	_mundo.ecos.recarga = 0.0
-	_posicionar(_no_chao(de), alvo)
-	await _quadros(6)
-	_mundo.ecos.usar_no_ponto(Vector3(alvo.x, _mundo.altura_chao(alvo.x, alvo.y), alvo.y), null)
-	await _quadros(150)
-	return _mundo.explorador.global_position
 
 
 ## Quantas instâncias tem a camada de enfeites `grupo` (nome do nó em Cenario/Enfeites).
@@ -182,22 +166,6 @@ func test_vento_da_ruina_e_valido_e_tem_o_id_das_dunas() -> void:
 	assert_str(String(b.id_bloqueio)).is_equal(String(SegredosTeralume.ID_RUINA))
 	assert_str(String(SegredosTeralume.ID_RUINA)).starts_with("dunas:")
 	assert_bool(RegrasTravessia.bloqueio_valido(b.dados, b.medida, AjustesTravessia.padrao())).is_true()
-
-
-func test_salto_alto_nao_passa_pela_porta_da_ruina_nem_pelos_muros() -> void:
-	var b := _t.get_node(^"VentoRuina") as Bloqueio
-	var porta: Vector3 = _t.pontos_segredos["ruina_porta"]
-	var fora := Vector2(porta.x - 2.0, porta.z)
-	var dentro := Vector2(porta.x + 8.0, porta.z)
-	# De fora, colado na face do vento (a caixa tem tamanho.z de fundo, no rumo da porta).
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	var rumo := (dentro - fora).normalized()
-	var p := await _saltar(c - rumo * (b.tamanho.z * 0.5 + 0.6), dentro)
-	assert_float((Vector2(p.x, p.z) - c).dot(rumo)).override_failure_message("passou pela porta: %s" % p).is_less(0.0)
-	# O muro do Sul, de fora, colado nele.
-	var sul := Vector2(GeografiaDunas.RUINA.x + SegredosTeralume.COMODO * 0.5, GeografiaDunas.RUINA.y - 1.6)
-	var q := await _saltar(sul, sul + Vector2(0.0, 8.0))
-	assert_float(q.z).override_failure_message("passou pelo muro: %s" % q).is_less(GeografiaDunas.RUINA.y)
 
 
 func test_marco_do_patio_da_a_carta_uma_vez() -> void:

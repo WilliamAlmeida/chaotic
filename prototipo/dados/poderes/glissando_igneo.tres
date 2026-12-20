@@ -23,5 +23,3 @@ empurrao = 4.0
 teleguiado = 60.0
 raio_teleguiado = 10.0
 atordoamento = 0.3
-efeito_movimento = &"investir"
-uso_terreno = &"incendiar"

@@ -81,6 +81,7 @@ poço para a plataforma subir).
    | Espinheiro seco | Queimar | queima; passagem livre (o capim em volta pega fogo, R13) | permanente |
    | Rocha rachada | Quebrar | explode; passagem livre | permanente |
    | Névoa densa | Soprar | abre por 30 s | temporária |
+   | Corrente de vento | Soprar | o vento para de vez; a porta fica livre | permanente |
 
    **Sem alternativas** (antes, o espinheiro aceitava quebrar ×2): uma chave por bloqueio deixa a pergunta "o que abre
    isto?" com uma resposta só.
@@ -96,6 +97,8 @@ poço para a plataforma subir).
    | Fogo no caminho (braseiro, lava rasa apagável) | Molhar | apaga; o chão fica passável | permanente |
    | Trepadeira seca | Molhar | brota e vira escada até uma borda | permanente |
 
+   **No protótipo (2026-12-20)** existem a pilastra, o tronco e o poço; cata-vento, braseiro e trepadeira são as
+   próximas peças, quando um puzzle pedir.
 10. **Combos** (um ou dois por região, nunca no caminho obrigatório do MVP):
     - **Vapor**: Molhar sobre um braseiro aceso solta uma coluna de vapor por 6 s que ergue o explorador até 5 m.
     - **Fogo espalhado**: Soprar sobre um fogo aceso o empurra 6 m na direção do sopro; queima o que for seco nesse
@@ -301,7 +304,6 @@ chave, a peça sobra).
 | Erguer (pilar) | quinto efeito de terreno, sobreposto a Quebrar no elemento Pedra | pilastra rachada (Quebrar) |
 | Encharcar e Incendiar (nomes) | — | Molhar e Queimar (verbos mais diretos) |
 | Borda alta, vão e água funda como bloqueios de eco | dependiam dos efeitos de movimento | viram medidas que peças resolvem (regra 9) |
-| Corrente de vento como bloqueio | — | cata-vento (Soprar) como peça |
 | Alternativas (espinheiro com quebrar ×2) | duas respostas para a mesma pergunta | uma chave por bloqueio |
 | "Só do chão firme" e alturas do salto alto | não há mais salto alto nem investida | regra 16 (nada se vence sem a chave) |
 

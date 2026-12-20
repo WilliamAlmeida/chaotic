@@ -1,8 +1,8 @@
 extends Node
-## Evidência dos ecos e da travessia no mundo de Teralume (travessia-e-bloqueios.md, hud-exploracao.md): o
-## Espinheiro da Grota fechado com o ícone branco (nenhum eco equipado serve), o mesmo com o ícone verde (o eco do
-## Fumarel equipado), o espinheiro ardendo logo depois do eco de incendiar pela mira, o caminho aberto para dentro da
-## Grota e o explorador no Mirante depois do saltar_alto. Grava ecos-*.webp.
+## Evidência das chaves e da travessia no mundo de Teralume (travessia-e-bloqueios.md, revisão de 2026-12-20): o
+## Espinheiro da Grota fechado com o verbo branco (só Soprar aprendida), o anúncio "Nova chave: Queimar" com o verbo
+## verde e a chave ativa no canto (direção B), o espinheiro ardendo logo depois de Queimar pela mira, o caminho aberto
+## para dentro da Grota, a pilastra do Mirante tombada em rampa e o explorador no topo. Grava chaves-*.webp.
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_ecos.tscn -- --saida=C:/caminho/production/qa/evidence
 
@@ -35,26 +35,32 @@ func _rodar() -> void:
 	var esp := t.bloqueio(TravessiaTeralume.ID_ESPINHEIRO)
 	var de := TravessiaTeralume.ponto_boca(TravessiaTeralume.ANG_ENTRADA, TravessiaTeralume.GROTA_RAIO + 7.0)
 
-	# 1) Ecos que não servem (Rasante: soprar/planar; Abalo de Placas fica de fora): ícone branco.
-	_equipar([&"rasante", &"concha_ecoante"] as Array[StringName])
+	# 1) Só Soprar aprendida: o verbo "Queimar" sobre o espinheiro fica branco.
+	Jogo.definir_chaves([&"tempestade"] as Array[StringName])
+	_mundo.ecos.ativo = 0
 	await _olhar_de(de, esp.centro())
+	_mundo.hud_exploracao._detalhe_ecos_t = 4.0
+	await _fisica(30)
 	print("1) alvo=", _mundo.ecos.alvo, " cor=", _mundo.hud_exploracao.cor_icone_bloqueio())
-	await _foto("ecos-01-fechado-icone-branco.png")
+	await _foto("chaves-01-fechado-verbo-branco.png")
 
-	# 2) O eco do Fumarel (Garra Cinzenta: incendiar) equipado e ativo: ícone verde.
-	_equipar([&"garra_cinzenta", &"bote_na_fumaca", &"rasante"] as Array[StringName])
-	await _fisica(10)
-	print("2) ativo=", _mundo.ecos.poder_ativo().nome, " cor=", _mundo.hud_exploracao.cor_icone_bloqueio())
-	await _foto("ecos-02-icone-verde.png")
+	# 2) Scan do Fumarel concluído: "Nova chave: Queimar", ela vira a ativa e o verbo fica verde.
+	var s := ScanDados.new()
+	s.especie_id = &"fumarel"
+	Jogo.registrar_scan(s)
+	await _fisica(40)
+	print("2) chaves=", Jogo.estado.colecao.chaves, " ativa=", _mundo.ecos.elemento_ativo(),
+			" cor=", _mundo.hud_exploracao.cor_icone_bloqueio())
+	await _foto("chaves-02-nova-chave-verbo-verde.png")
 
 	# 3) Usa o eco pela mira: o espinheiro arde.
 	var r := _mundo.ecos.usar()
 	# O projétil fantasma no ar, saindo do aparelho (direção "1 + 3" do playtest de 2026-12-13).
 	await _fisica(5)
-	await _foto("ecos-03a-disparo.png")
+	await _foto("chaves-03a-disparo.png")
 	await _fisica(15)
 	print("3) resultado=", r, " aberto=", esp.aberto)
-	await _foto("ecos-03-espinheiro-ardendo.png")
+	await _foto("chaves-03-espinheiro-ardendo.png")
 
 	# 4) O caminho aberto para dentro da Grota (a malha liga os dois lados).
 	await _fisica(120)
@@ -62,33 +68,41 @@ func _rodar() -> void:
 	await _olhar_de(perto, Vector3(TravessiaTeralume.GROTA.x, _mundo.altura_chao(TravessiaTeralume.GROTA.x,
 			TravessiaTeralume.GROTA.y) + 1.0, TravessiaTeralume.GROTA.y))
 	print("4) abertos=", Jogo.estado.bloqueios_abertos)
-	await _foto("ecos-04-caminho-aberto.png")
+	await _foto("chaves-04-caminho-aberto.png")
 
-	# 5) Dentro, o Bote na Fumaça (saltar_alto) leva ao Mirante.
-	_mundo.ecos.trocar_para(1)
+	# 5) Dentro, a pilastra do Mirante em pé (verbo Quebrar) e, com Quebrar, tombada em rampa até o topo.
+	var s2 := ScanDados.new()
+	s2.especie_id = &"craguil"
+	Jogo.registrar_scan(s2)
 	_mundo.ecos.recarga = 0.0
 	var pe := t.pe_da_borda()
 	var meio := t.centro_mesa()
-	await _olhar_de(pe + (pe - meio).normalized() * 1.0, Vector3(meio.x, t.topo_mesa(), meio.y))
-	var r2 := _mundo.ecos.usar_no_ponto(Vector3(meio.x, t.topo_mesa(), meio.y), t.bloqueio(TravessiaTeralume.ID_MIRANTE))
+	var fora := (TravessiaTeralume.GROTA - meio).normalized()
+	var base := pe + fora * TravessiaTeralume.PILASTRA_RECUO
+	var pilastra := t.bloqueio(TravessiaTeralume.ID_MIRANTE)
+	await _olhar_de(base + fora * 4.5 + Vector2(fora.y, -fora.x) * 2.5, pilastra.centro())
+	_mundo.camera.pitch = 0.1
+	await _fisica(20)
+	await _foto("chaves-05-pilastra-em-pe.png")
+	var r2 := _mundo.ecos.usar_no_ponto(pilastra.centro(), pilastra)
+	await _fisica(110)
+	# De lado, para ver a rampa inteira do chão até a borda do mirante.
+	var meio_rampa := (base + pe) * 0.5
+	await _olhar_de(meio_rampa + Vector2(fora.y, -fora.x) * 6.5, Vector3(meio_rampa.x, t.topo_mesa() * 0.5, meio_rampa.y))
+	_mundo.camera.pitch = -0.05
+	await _fisica(20)
+	await _foto("chaves-06-pilastra-rampa.png")
+	await _olhar_de(base + fora * 1.2, Vector3(meio.x, t.topo_mesa(), meio.y))
 	_mundo.explorador.direcao = Vector2(0, -1)
-	await _fisica(70)
+	await _fisica(210)
 	_mundo.explorador.direcao = Vector2.ZERO
 	await _fisica(30)
 	_mundo.camera.yaw += PI * 0.75
 	_mundo.camera.pitch = -0.2
 	await _fisica(20)
 	print("5) resultado=", r2, " y=", _mundo.explorador.global_position.y, " topo=", t.topo_mesa())
-	await _foto("ecos-05-mirante.png")
+	await _foto("chaves-07-mirante.png")
 	get_tree().quit()
-
-
-func _equipar(ids: Array[StringName]) -> void:
-	for id: StringName in ids:
-		if not Jogo.estado.colecao.poderes_registrados.has(id):
-			Jogo.estado.colecao.poderes_registrados.append(id)
-	Jogo.definir_ecos(ids)
-	_mundo.ecos.ativo = 0
 
 
 ## Período e clima do relógio (sem esperar o ciclo) e a luz sem a transição.

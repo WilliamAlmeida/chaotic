@@ -46,17 +46,6 @@ var _revelado := 0.0
 var _empurrado := 0.0
 var _ate_passo := 0.0
 var _no_chao := true
-## Efeitos de movimento dos ecos (poderes-assinatura.md, regra 6): avanço do investir (velocidade e tempo que falta)
-## e planar (tempo que falta; acaba ao tocar o chão).
-var _investida := Vector3.ZERO
-var _investida_t := 0.0
-var _planar_t := 0.0
-var _planar_queda := 2.2
-## No ar depois de um saltar_alto: sobe reto e, no alto, paira e avança até pousar.
-var _salto_eco := false
-var _salto_no_alto := false
-var _salto_avanco := Vector3.ZERO
-var _salto_pairar := 0.0
 ## Transparência do corpo por fonte (0 opaco, 1 invisível): a câmera perto demais e o escondido no capim
 ## (suavizado). O corpo usa a maior das duas (transparencia_combinada), uma não apaga a outra.
 var _t_camera := 0.0
@@ -122,40 +111,6 @@ func receber_golpe(dano: float, origem: Vector3) -> bool:
 	return true
 
 
-## Eco saltar_alto: pulo que alcança uma borda de `altura` m (a escalada normal vai até 1,8 m; travessia-e-bloqueios.md,
-## regra 4). Sobe reto; no alto, paira `pairar` s e se projeta para a frente (`direcao`, `avanco` m/s) para pousar
-## em cima da borda.
-func saltar_alto(altura: float, direcao: Vector3, avanco: float, pairar := 0.25) -> void:
-	_investida_t = 0.0
-	var plano := Vector3(direcao.x, 0.0, direcao.z)
-	_salto_avanco = plano.normalized() * avanco if plano.length() > 0.01 else Vector3.ZERO
-	_salto_pairar = pairar
-	_salto_no_alto = false
-	velocity.x = 0.0
-	velocity.z = 0.0
-	# Um pouco acima da borda para os pés passarem por cima.
-	velocity.y = RegrasMovimento.velocidade_pulo(altura + 0.35, ajustes.gravidade)
-	_salto_eco = true
-	agachado = false
-	pulou.emit()
-
-
-## Eco investir: avança `distancia` m em linha reta na `direcao`, sem cair (cruza vãos de até 4 m).
-func investir(direcao: Vector3, distancia: float, velocidade_investida: float) -> void:
-	var plano := Vector3(direcao.x, 0.0, direcao.z)
-	if plano.length() < 0.01 or velocidade_investida <= 0.0:
-		return
-	_investida = plano.normalized() * velocidade_investida
-	_investida_t = distancia / velocidade_investida
-	agachado = false
-
-
-## Eco planar: até tocar o chão (ou `duracao` s), a queda não passa de `queda_max` m/s (a queda com planar não fere).
-func planar(duracao: float, queda_max: float) -> void:
-	_planar_t = duracao
-	_planar_queda = queda_max
-
-
 ## Ponto do aparelho do scanner (a tela no pulso esquerdo), de onde saem o feixe do scan e o disparo do eco.
 func ponto_scanner() -> Vector3:
 	var tela := get_node_or_null(^"Malha/Quadril/Tronco/BracoEsq/Antebraco/Tela") as Node3D
@@ -166,28 +121,6 @@ func ponto_scanner() -> Vector3:
 func gesto_disparo() -> void:
 	if _malha != null and _malha.has_method(&"gesto_disparo"):
 		_malha.call(&"gesto_disparo")
-
-
-## true com os pés no chão firme: no chão e não em cima de uma estrutura de eco (ponte ou pilar). O salto alto e o
-## avanço só saem daqui (RegrasTravessia.movimento_pede_chao).
-func pisando_firme() -> bool:
-	if not is_on_floor():
-		return false
-	for i: int in get_slide_collision_count():
-		var col := get_slide_collision(i)
-		if col.get_normal().dot(up_direction) > 0.7 and col.get_collider() is EstruturaEco:
-			return false
-	return true
-
-
-## true durante o avanço do investir.
-func investindo() -> bool:
-	return _investida_t > 0.0
-
-
-## true enquanto plana.
-func planando() -> bool:
-	return _planar_t > 0.0
 
 
 ## Senta no assento `t` (origem no chão, sob o quadril; -Z = para onde olha) e guarda onde ficar ao levantar.
@@ -304,9 +237,6 @@ func teleportar(t: Transform3D) -> void:
 	sentado = false
 	_empurrado = 0.0
 	_revelado = 0.0
-	_investida_t = 0.0
-	_planar_t = 0.0
-	_salto_eco = false
 	reset_physics_interpolation()
 
 
@@ -329,7 +259,7 @@ func _physics_process(delta: float) -> void:
 	var dir3 := RegrasMovimento.direcao_mundo(comando, yaw_camera)
 	var plano := Vector2(dir3.x, dir3.z)
 	var alvo := plano.normalized() * v if plano.length() > 0.0 else Vector2.ZERO
-	if _empurrado <= 0.0 and not _salto_eco:
+	if _empurrado <= 0.0:
 		var h := RegrasMovimento.acelerar(Vector2(velocity.x, velocity.z), alvo, delta, ajustes.aceleracao,
 				ajustes.desaceleracao)
 		velocity.x = h.x
@@ -342,31 +272,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = maxf(velocity.y - ajustes.gravidade * delta, -ajustes.velocidade_queda_max)
 	pulo_pedido = false
-	if _investida_t > 0.0:
-		# Investir: velocidade fixa em linha reta, sem gravidade, até acabar a distância.
-		_investida_t -= delta
-		velocity.x = _investida.x
-		velocity.z = _investida.z
-		velocity.y = 0.0
-	if _planar_t > 0.0:
-		_planar_t -= delta
-		velocity.y = maxf(velocity.y, -_planar_queda)
-	if _salto_eco:
-		if not _salto_no_alto and velocity.y <= 0.0:
-			_salto_no_alto = true
-		if _salto_no_alto:
-			velocity.x = _salto_avanco.x
-			velocity.z = _salto_avanco.z
-			if _salto_pairar > 0.0:
-				_salto_pairar -= delta
-				velocity.y = maxf(velocity.y, -0.5)
-		else:
-			velocity.x = 0.0
-			velocity.z = 0.0
 	move_and_slide()
-	if is_on_floor() and velocity.y <= 0.0:
-		_planar_t = 0.0
-		_salto_eco = false
 	_publicar_ruido(delta)
 
 	# Mirando fica de frente para a mira e anda de lado (regra 3); senão vira para onde anda.

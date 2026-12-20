@@ -1,14 +1,13 @@
 extends GdUnitTestSuite
-## RegrasTravessia (design/gdd/travessia-e-bloqueios.md, regras 1–6, Formulas e Edge Cases; AC 1–3, 6–8): qual
-## efeito abre cada bloqueio, a alternativa cara, o que só atravessa, a validação de alcance, o ponto do eco e a cor
-## do ícone.
+## RegrasTravessia (design/gdd/travessia-e-bloqueios.md, revisão de 2026-12-20: regras 7–9, 16, Formulas e Edge
+## Cases; AC 3–4, 8–9): cada bloqueio abre com uma chave só (sem alternativa), a chave errada não serve, a validação
+## "nada se vence sem a chave", o ponto da chave e a cor do verbo.
 
 const ESPINHEIRO := preload("res://dados/bloqueios/espinheiro_seco.tres")
 const ROCHA := preload("res://dados/bloqueios/rocha_rachada.tres")
-const BORDA := preload("res://dados/bloqueios/borda_alta.tres")
-const VAO := preload("res://dados/bloqueios/vao.tres")
-const AGUA := preload("res://dados/bloqueios/agua_funda.tres")
 const NEVOA := preload("res://dados/bloqueios/nevoa_densa.tres")
+const PILASTRA := preload("res://dados/bloqueios/pilastra_rachada.tres")
+const TRONCO := preload("res://dados/bloqueios/tronco_corda.tres")
 
 var _aj: AjustesTravessia
 
@@ -17,41 +16,33 @@ func before_test() -> void:
 	_aj = AjustesTravessia.new()
 
 
-func test_espinheiro_com_incendiar_abre_no_primeiro_uso() -> void:
-	# AC 1
+func test_espinheiro_com_queimar_abre_no_primeiro_uso() -> void:
 	var r := RegrasTravessia.aplicar(ESPINHEIRO, &"incendiar", 0)
 	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.ABRIU))
 
 
-func test_espinheiro_com_quebrar_so_abre_no_segundo_uso() -> void:
-	# AC 2 e custo_alternativa (n_alt = 2).
-	var primeiro := RegrasTravessia.aplicar(ESPINHEIRO, &"quebrar", 0)
-	assert_str(String(primeiro["resultado"])).is_equal(String(RegrasTravessia.PARCIAL))
-	assert_int(int(primeiro["usos"])).is_equal(1)
-	var segundo := RegrasTravessia.aplicar(ESPINHEIRO, &"quebrar", int(primeiro["usos"]))
-	assert_str(String(segundo["resultado"])).is_equal(String(RegrasTravessia.ABRIU))
+func test_espinheiro_nao_tem_alternativa_quebrar_nao_serve() -> void:
+	# Regra 8: uma chave por bloqueio (antes, quebrar ×2 também abria).
+	var r := RegrasTravessia.aplicar(ESPINHEIRO, &"quebrar", 0)
+	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.NAO_SERVE))
+	assert_array(ESPINHEIRO.efeitos()).contains_exactly([&"incendiar"])
 
 
-func test_quebrar_e_depois_incendiar_abre_pelo_principal() -> void:
-	# Edge Case: 1 quebrar + 1 incendiar → o incendiar abre, independente do quebrar anterior.
-	var r := RegrasTravessia.aplicar(ESPINHEIRO, &"incendiar", 1)
-	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.ABRIU))
-
-
-func test_rocha_com_incendiar_nao_serve() -> void:
-	# AC 3
+func test_rocha_com_queimar_nao_serve() -> void:
+	# AC 4
 	var r := RegrasTravessia.aplicar(ROCHA, &"incendiar", 0)
 	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.NAO_SERVE))
-	assert_int(int(r["usos"])).is_equal(0)
 	assert_array(ROCHA.efeitos()).contains_exactly([&"quebrar"])
 
 
-func test_borda_alta_com_saltar_alto_atravessa_sem_abrir() -> void:
-	# Regra 4: efeitos de movimento só atravessam; o bloqueio continua lá.
-	var r := RegrasTravessia.aplicar(BORDA, &"saltar_alto", 0)
-	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.ATRAVESSA))
-	var alt := RegrasTravessia.aplicar(BORDA, &"erguer", 0)
-	assert_str(String(alt["resultado"])).is_equal(String(RegrasTravessia.ATRAVESSA))
+func test_pilastra_abre_com_quebrar_e_tronco_com_queimar() -> void:
+	# Regra 9: as peças que tombam.
+	assert_str(String(RegrasTravessia.aplicar(PILASTRA, &"quebrar", 0)["resultado"])) \
+			.is_equal(String(RegrasTravessia.ABRIU))
+	assert_str(String(RegrasTravessia.aplicar(TRONCO, &"incendiar", 0)["resultado"])) \
+			.is_equal(String(RegrasTravessia.ABRIU))
+	assert_str(String(RegrasTravessia.aplicar(TRONCO, &"quebrar", 0)["resultado"])) \
+			.is_equal(String(RegrasTravessia.NAO_SERVE))
 
 
 func test_efeito_vazio_nao_serve() -> void:
@@ -59,24 +50,18 @@ func test_efeito_vazio_nao_serve() -> void:
 	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.NAO_SERVE))
 
 
-func test_borda_de_3_5m_serve_saltar_alto_e_erguer_com_escalada_de_1_8() -> void:
-	# Exemplo do GDD (alcance_travessia): saltar_alto (4) serve; erguer (2 + 1,8 = 3,8) serve; sem eco, não.
-	_aj.escalada_sem_eco = 1.8
-	assert_bool(RegrasTravessia.alcanca(BORDA, &"saltar_alto", 3.5, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(BORDA, &"erguer", 3.5, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(BORDA, &"nenhum", 3.5, _aj)).is_false()
-	assert_bool(RegrasTravessia.bloqueio_valido(BORDA, 3.5, _aj)).is_true()
-	assert_bool(RegrasTravessia.bloqueio_valido(BORDA, 4.5, _aj)).is_false()
+func test_peca_so_e_valida_se_a_medida_passa_do_que_se_vence_sem_chave() -> void:
+	# Regra 16 / AC 9: borda de 3 m pede a pilastra (sobe-se 1,2 sem chave); borda de 1 m não. Vão de 5,2 m pede o
+	# tronco (o pulo correndo cruza 4,5); vão de 4 m não.
+	assert_bool(RegrasTravessia.bloqueio_valido(PILASTRA, 3.0, _aj)).is_true()
+	assert_bool(RegrasTravessia.bloqueio_valido(PILASTRA, 1.0, _aj)).is_false()
+	assert_bool(RegrasTravessia.bloqueio_valido(TRONCO, 5.2, _aj)).is_true()
+	assert_bool(RegrasTravessia.bloqueio_valido(TRONCO, 4.0, _aj)).is_false()
 
 
-func test_vao_de_6m_so_com_ponte() -> void:
-	# poderes-assinatura.md, alcance_movimento: investir cruza vãos até 5,5 m (playtest de 2026-12-13: o vão do
-	# andaime passou a 5,2 m, acima do pulo correndo); ponte até 8 m.
-	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 5.5, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(VAO, &"investir", 6.0, _aj)).is_false()
-	assert_bool(RegrasTravessia.alcanca(VAO, &"ponte", 6.0, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(AGUA, &"ponte", 8.0, _aj)).is_true()
-	assert_bool(RegrasTravessia.alcanca(AGUA, &"ponte", 9.0, _aj)).is_false()
+func test_bloqueio_sem_medida_e_sempre_valido() -> void:
+	assert_bool(RegrasTravessia.bloqueio_valido(ESPINHEIRO, 0.0, _aj)).is_true()
+	assert_bool(RegrasTravessia.bloqueio_valido(null, 0.0, _aj)).is_false()
 
 
 func test_nevoa_abre_por_30s_e_nao_e_permanente() -> void:
@@ -86,7 +71,7 @@ func test_nevoa_abre_por_30s_e_nao_e_permanente() -> void:
 	assert_str(String(r["resultado"])).is_equal(String(RegrasTravessia.ABRIU))
 
 
-func test_ponto_do_eco_fica_no_limite_de_12m() -> void:
+func test_ponto_da_chave_fica_no_limite_de_12m() -> void:
 	# Edge Case: além de 12 m, o efeito acontece no limite do alcance.
 	var p := RegrasTravessia.ponto_do_eco(Vector3.ZERO, Vector3(20, 1, 0), 12.0)
 	assert_float(Vector2(p.x, p.z).length()).is_equal_approx(12.0, 0.001)
@@ -94,24 +79,21 @@ func test_ponto_do_eco_fica_no_limite_de_12m() -> void:
 	assert_vector(perto).is_equal(Vector3(5, 0, 3))
 
 
-func test_icone_verde_com_eco_que_serve_e_branco_sem() -> void:
-	# AC 7: verde se um dos ecos equipados serve; branco se nenhum serve.
-	var servem: Array[StringName] = [&"soprar", &"incendiar"]
-	var nao_servem: Array[StringName] = [&"soprar", &"encharcar"]
-	assert_bool(RegrasTravessia.algum_serve(ESPINHEIRO, servem)).is_true()
-	assert_bool(RegrasTravessia.algum_serve(ESPINHEIRO, nao_servem)).is_false()
+func test_verbo_verde_com_a_chave_aprendida_e_branco_sem() -> void:
+	# AC 8: verde se a chave que abre já foi aprendida.
+	var aprendidas: Array[StringName] = [&"soprar", &"incendiar"]
+	var outras: Array[StringName] = [&"soprar", &"encharcar"]
+	assert_bool(RegrasTravessia.algum_serve(ESPINHEIRO, aprendidas)).is_true()
+	assert_bool(RegrasTravessia.algum_serve(ESPINHEIRO, outras)).is_false()
 	var vazio: Array[StringName] = []
 	assert_bool(RegrasTravessia.algum_serve(ESPINHEIRO, vazio)).is_false()
 
 
-func test_efeitos_do_poder_juntam_terreno_e_movimento() -> void:
-	var p := PoderDados.new()
-	p.uso_terreno = &"incendiar"
-	p.efeito_movimento = &"investir"
-	assert_array(RegrasTravessia.efeitos_do_poder(p)).contains_exactly([&"incendiar", &"investir"])
-	var basico := PoderDados.new()
-	assert_array(RegrasTravessia.efeitos_do_poder(basico)).is_empty()
-	assert_array(RegrasTravessia.efeitos_do_poder(null)).is_empty()
+func test_criatura_aplica_a_chave_do_proprio_elemento() -> void:
+	# Regra 20: o Fumarel (Brasa) queima; o Velamar (Maré) molha.
+	assert_str(String(RegrasTravessia.efeito_da_especie(Dados.monstro(&"fumarel")))).is_equal("incendiar")
+	assert_str(String(RegrasTravessia.efeito_da_especie(Dados.monstro(&"velamar")))).is_equal("encharcar")
+	assert_str(String(RegrasTravessia.efeito_da_especie(null))).is_equal("")
 
 
 func test_mira_acerta_o_bloqueio_na_frente_e_ignora_o_de_tras() -> void:
@@ -120,12 +102,3 @@ func test_mira_acerta_o_bloqueio_na_frente_e_ignora_o_de_tras() -> void:
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(0.5, 0, -8), 1.5)).is_equal_approx(8.0, 0.2)
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(0, 0, 8), 1.5)).is_less(0.0)
 	assert_float(RegrasTravessia.distancia_mira(o, d, Vector3(4, 0, -8), 1.5)).is_less(0.0)
-
-
-func test_salto_alto_e_investir_pedem_chao_e_planar_e_ponte_nao() -> void:
-	# Playtest de 2026-12-13: usados no ar, somavam com o pulo e passavam por cima dos bloqueios.
-	assert_bool(RegrasTravessia.movimento_pede_chao(&"saltar_alto")).is_true()
-	assert_bool(RegrasTravessia.movimento_pede_chao(&"investir")).is_true()
-	assert_bool(RegrasTravessia.movimento_pede_chao(&"planar")).is_false()
-	assert_bool(RegrasTravessia.movimento_pede_chao(&"ponte")).is_false()
-	assert_bool(RegrasTravessia.movimento_pede_chao(RegrasTravessia.NENHUM)).is_false()

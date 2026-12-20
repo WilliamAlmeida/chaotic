@@ -26,5 +26,3 @@ origem = &"nacarim"
 exclusiva = true
 clipe = &"clipe_050"
 recarga_base = 8.0
-efeito_movimento = &"saltar_alto"
-uso_terreno = &"soprar"

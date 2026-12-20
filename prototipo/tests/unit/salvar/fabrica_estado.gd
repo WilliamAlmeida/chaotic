@@ -31,7 +31,7 @@ static func completo() -> EstadoJogo:
 	e.colecao.scans.append(b)
 	e.colecao.poderes_registrados.assign([&"investida", &"sopro"])
 	e.colecao.equipamentos.assign([&"luva"])
-	e.colecao.ecos.assign([&"eco_1"])
+	e.colecao.chaves.assign([&"brasa"])
 	e.colecao.locais.assign([&"central_da_rede", &"dunas_vidro"])
 	var m := Montagem.new()
 	m.nome = "Formação A"

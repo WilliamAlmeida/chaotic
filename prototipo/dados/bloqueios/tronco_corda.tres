@@ -4,9 +4,6 @@
 
 [resource]
 script = ExtResource("1_bd")
-nome = "Vão"
-efeito_principal = &"investir"
-efeito_alternativo = &"ponte"
-abre = false
-permanente = false
+nome = "Tronco preso por corda"
+efeito_principal = &"incendiar"
 medida = &"largura"

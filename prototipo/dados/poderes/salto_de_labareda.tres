@@ -17,5 +17,3 @@ exclusiva = true
 clipe = &"clipe_040"
 recarga_base = 11.0
 atordoamento = 0.3
-efeito_movimento = &"saltar_alto"
-uso_terreno = &"incendiar"

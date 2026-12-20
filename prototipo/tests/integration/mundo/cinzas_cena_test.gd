@@ -6,8 +6,6 @@ extends GdUnitTestSuite
 
 const CENA := "res://cenas/mundo/cinzas.tscn"
 const PASSO := 1.0 / 60.0
-## Eco de encharcar + salto alto (o encharcar não abre a névoa).
-const ECO_SALTO: StringName = &"ancora_viva"
 
 var _mundo: MundoTeralume
 var _t: TravessiaTeralume
@@ -103,35 +101,6 @@ func test_nevoa_da_fenda_abre_com_soprar_e_volta_a_fechar() -> void:
 	assert_str(String(nevoa.receber_efeito(&"soprar"))).is_equal(String(RegrasTravessia.ABRIU))
 	nevoa.passo(31.0)
 	assert_bool(nevoa.aberto).is_false()
-
-
-func test_salto_alto_nao_passa_por_cima_da_nevoa_da_fenda() -> void:
-	# Arrange
-	var b := _t.get_node(^"NevoaFenda") as Bloqueio
-	b.fechar()
-	var fora := GeografiaCinzas.FENDA + Vector2(0.0, 5.0)
-	var dentro := GeografiaCinzas.FENDA + Vector2(0.0, -5.0)
-	if not Jogo.estado.colecao.poderes_registrados.has(ECO_SALTO):
-		Jogo.estado.colecao.poderes_registrados.append(ECO_SALTO)
-	Jogo.definir_ecos([ECO_SALTO] as Array[StringName])
-	_mundo.ecos.ativo = 0
-	_mundo.ecos.recarga = 0.0
-	var c := Vector2(b.global_position.x, b.global_position.z)
-	var rumo := (dentro - fora).normalized()
-	var de2 := c - rumo * (b.tamanho.z * 0.5 + 0.6)
-	var de := Vector3(de2.x, _mundo.altura_chao(de2.x, de2.y) + 0.05, de2.y)
-	var yaw := atan2(-rumo.x, -rumo.y)
-	_mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, yaw), de))
-	_mundo.camera.iniciar_exploracao(_mundo.explorador, yaw)
-	_mundo.explorador.yaw_camera = yaw
-	await _quadros(6)
-	# Act
-	_mundo.ecos.usar_no_ponto(Vector3(dentro.x, _mundo.altura_chao(dentro.x, dentro.y), dentro.y), null)
-	await _quadros(150)
-	# Assert: ficou do lado de fora e no chão.
-	var p := _mundo.explorador.global_position
-	assert_float((Vector2(p.x, p.z) - c).dot(rumo)).override_failure_message("passou: %s" % p).is_less(0.0)
-	assert_float(p.y - _mundo.altura_chao(p.x, p.z)).override_failure_message("ficou em cima: %s" % p).is_less(1.0)
 
 
 func test_save_antigo_troca_o_id_da_fenda() -> void:

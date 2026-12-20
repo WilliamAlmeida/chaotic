@@ -4,8 +4,6 @@
 
 [resource]
 script = ExtResource("1_bd")
-nome = "Água funda"
-efeito_principal = &"ponte"
-abre = false
-permanente = false
-medida = &"largura"
+nome = "Pilastra rachada"
+efeito_principal = &"quebrar"
+medida = &"altura"
