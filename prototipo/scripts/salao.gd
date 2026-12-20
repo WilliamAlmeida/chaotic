@@ -66,6 +66,8 @@ var _lutas := 0
 @onready var explorador: Explorador = $Explorador
 @onready var camera: CameraOrbita = $Camera
 @onready var _aviso: Label = %Aviso
+## Aviso de interagir no estilo único do jogo (DicaInteracao); o rótulo %Aviso fica escondido e guarda o texto.
+var _dica_aviso: DicaInteracao
 @onready var _mensagem: Label = %Mensagem
 @onready var _tempo_mensagem: Timer = %TempoMensagem
 
@@ -520,16 +522,23 @@ func _atualizar_aviso() -> void:
 	_destacar_estacao()
 	if _aviso == null:
 		return
-	var botao := NomesBotoes.nome(&"expl_interagir", Entrada.dispositivo)
 	var sentado: bool = explorador != null and explorador.sentado
-	_aviso.visible = estacao_proxima != &"" or assento_proximo >= 0 or sentado
+	var visivel := estacao_proxima != &"" or assento_proximo >= 0 or sentado
 	if sentado:
-		_aviso.text = "[%s]  Levantar" % botao
+		_aviso.text = "Levantar"
 	elif estacao_proxima != &"":
 		# Travada ou não, só a ação: o motivo da trava aparece ao apertar (mostrar_mensagem).
-		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
+		_aviso.text = NOMES.get(estacao_proxima, "")
 	elif assento_proximo >= 0:
-		_aviso.text = "[%s]  Sentar" % botao
+		_aviso.text = "Sentar"
+	# Mesmo estilo da conversa com os rivais (pedido de 2026-12-20): a tag do botão colada ao texto numa faixa escura.
+	if _dica_aviso == null:
+		_dica_aviso = DicaInteracao.criar(_aviso.get_parent())
+	_aviso.visible = false
+	if visivel:
+		_dica_aviso.mostrar(_aviso.text)
+	else:
+		_dica_aviso.esconder()
 
 
 ## Acende o anel e a linha de energia da estação ao alcance e apaga os das outras.

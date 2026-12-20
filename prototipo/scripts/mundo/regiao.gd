@@ -44,6 +44,7 @@ var contexto: Dictionary = {}
 ## de Teralume tem vários Nós e cuida deles (MundoTeralume).
 @onready var saida: Node3D = get_node_or_null(^"Saida") as Node3D
 @onready var _aviso: Label = $HUD/Aviso
+var _dica_aviso: DicaInteracao
 ## Chaves do scanner (componente opcional "Ecos" do Explorador) e os bloqueios da Região (nó opcional "Travessia"):
 ## travessia-e-bloqueios.md. Sem eles, a Região funciona como antes (Região cinza, sala do bestiário).
 @onready var ecos: Ecos = get_node_or_null(^"Explorador/Ecos") as Ecos
@@ -125,7 +126,7 @@ func voltar_ao_salao() -> void:
 
 ## Texto do aviso da Saída ("" quando escondido).
 func texto_aviso() -> String:
-	return _aviso.text if _aviso.visible else ""
+	return _aviso.text if _dica_aviso != null and _dica_aviso.visible else ""
 
 
 ## Chamado pelo Fluxo depois do add_child, antes do fade de entrada. ctx: {"id", "no"}.
@@ -468,6 +469,18 @@ func _ao_mudar_dispositivo(_tipo: StringName) -> void:
 
 
 func _atualizar_aviso() -> void:
-	_aviso.visible = perto_saida
-	var botao := "E" if Entrada.dispositivo == Entrada.TECLADO_MOUSE else "X"
-	_aviso.text = "[%s]  Voltar ao Salão" % botao
+	_mostrar_aviso("Voltar ao Salão", perto_saida)
+
+
+## Aviso de interagir no estilo único do jogo (DicaInteracao: a tag do botão colada ao texto sobre uma faixa escura,
+## como "Conversar com o Vigia do Santuário"; pedido de 2026-12-20). O rótulo antigo da cena fica escondido e guarda
+## só o texto (texto_aviso).
+func _mostrar_aviso(texto: String, visivel: bool) -> void:
+	if _dica_aviso == null:
+		_dica_aviso = DicaInteracao.criar(_aviso.get_parent())
+	_aviso.visible = false
+	_aviso.text = texto
+	if visivel:
+		_dica_aviso.mostrar(texto)
+	else:
+		_dica_aviso.esconder()
