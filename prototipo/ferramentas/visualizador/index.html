@@ -29,6 +29,9 @@
   button:hover { border-color: var(--ouro); }
   button.ativo { background: var(--ativo); border-color: var(--ouro); color: var(--ouro); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  .linha.seletor { flex-wrap: nowrap; }
+  .seletor select { flex: 1; min-width: 0; }
+  .seletor button { flex: none; min-width: 64px; }
   .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .linha { display: flex; gap: 6px; flex-wrap: wrap; }
   .linha > button { flex: 1; }
@@ -57,7 +60,11 @@
   <h1>Visualizador de criaturas</h1>
   <section>
     <h2>Modelo</h2>
-    <select id="modelo" aria-label="Modelo"></select>
+    <div class="linha seletor">
+      <button id="modeloAnterior" title="Modelo anterior (Page Up)" aria-label="Modelo anterior">◀</button>
+      <select id="modelo" aria-label="Modelo"></select>
+      <button id="modeloProximo" title="Próximo modelo (Page Down)" aria-label="Próximo modelo">▶</button>
+    </div>
     <p id="info"></p>
   </section>
   <section>
@@ -91,7 +98,7 @@
   <section>
     <h2>Atalhos</h2>
     <p id="atalhos" style="margin:0;color:var(--suave);font-size:12px">
-      <kbd>Espaço</kbd> tocar/pausar · <kbd>←</kbd> <kbd>→</kbd> quadro · <kbd>1</kbd>–<kbd>9</kbd> animação
+      <kbd>Espaço</kbd> tocar/pausar · <kbd>←</kbd> <kbd>→</kbd> quadro · <kbd>1</kbd>–<kbd>9</kbd> animação · <kbd>PgUp</kbd> <kbd>PgDn</kbd> modelo
     </p>
   </section>
 </aside>
@@ -214,7 +221,10 @@ async function carregar(modelo) {
     const mesmoModelo = carregado.caminho === modelo.caminho;
     caixa.getCenter(centro);
     tamanho = Math.max(...caixa.getSize(new THREE.Vector3()).toArray()) / 2;
-    const clipeAtual = mesmoModelo && acao ? acao.getClip().name : "";
+    // Ao trocar de modelo, continua na mesma animação; num clipe próprio de habilidade (clipe_NNN, que muda de
+    // número entre espécies), vai para o clipe de habilidade na mesma posição (1ª habilidade -> 1ª habilidade).
+    const clipeAnterior = acao ? acao.getClip().name : "";
+    const ordemAnterior = clipes.filter((c) => c.name.startsWith("clipe_")).findIndex((c) => c.name === clipeAnterior);
     misturador = new THREE.AnimationMixer(raiz);
     clipes = gltf.animations;
     // Clipes próprios de habilidade (clipe_001...): a dica do botão (tooltip) mostra o nome da habilidade vinculada.
@@ -229,7 +239,12 @@ async function carregar(modelo) {
       return botao;
     }));
     acao = null;
-    const inicial = clipes.findIndex((c) => c.name === (clipeAtual || "parado"));
+    let inicial = clipes.findIndex((c) => c.name === clipeAnterior);
+    if (inicial < 0 && ordemAnterior >= 0) {
+      const proprios = clipes.filter((c) => c.name.startsWith("clipe_"));
+      inicial = clipes.indexOf(proprios[Math.min(ordemAnterior, proprios.length - 1)]);
+    }
+    if (inicial < 0) inicial = clipes.findIndex((c) => c.name === "parado");
     if (clipes.length) escolherClipe(Math.max(0, inicial));
     el("info").textContent = `${numero(vertices, 0)} vértices · ${ossos} ossos · ${clipes.length} animações · ${numero(modelo.bytes / 1024, 0)} KB`;
     if (!mesmoModelo) vista("quartos"); // ao recarregar o mesmo modelo, mantém a câmera onde estava
@@ -250,7 +265,13 @@ async function atualizarLista(primeira = false) {
   lista = nova;
   if (mudouLista) {
     const atual = el("modelo").value;
-    el("modelo").replaceChildren(...lista.map((m) => new Option(`${m.nome}  (${m.caminho})`, m.caminho)));
+    // Só o nome (cabe entre os botões ◀ ▶); o caminho aparece quando dois modelos têm o mesmo nome.
+    const repetidos = new Set(lista.map((m) => m.nome).filter((n, i, t) => t.indexOf(n) !== i));
+    el("modelo").replaceChildren(...lista.map((m) => {
+      const opcao = new Option(repetidos.has(m.nome) ? `${m.nome} (${m.caminho})` : m.nome, m.caminho);
+      opcao.title = m.caminho;
+      return opcao;
+    }));
     if (lista.some((m) => m.caminho === atual)) el("modelo").value = atual;
   }
   if (!lista.length) { mostrarErro("Nenhum .glb em prototipo/modelos."); return; }
@@ -261,6 +282,14 @@ async function atualizarLista(primeira = false) {
 }
 
 el("modelo").addEventListener("change", () => atualizarLista());
+function trocarModelo(passo) {
+  if (!lista.length) return;
+  const i = lista.findIndex((m) => m.caminho === el("modelo").value);
+  el("modelo").value = lista[(i + passo + lista.length) % lista.length].caminho;
+  atualizarLista();
+}
+el("modeloAnterior").addEventListener("click", () => trocarModelo(-1));
+el("modeloProximo").addEventListener("click", () => trocarModelo(1));
 el("tocar").addEventListener("click", () => definirTocando(!tocando));
 el("anterior").addEventListener("click", () => { definirTocando(false); irPara(acao.time - QUADRO); });
 el("proximo").addEventListener("click", () => { definirTocando(false); irPara(acao.time + QUADRO); });
@@ -282,8 +311,9 @@ el("chao").addEventListener("change", (e) => { grade.visible = e.target.checked;
 el("girar").addEventListener("change", (e) => { controles.autoRotate = e.target.checked; });
 document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => vista(b.dataset.vista)));
 addEventListener("keydown", (e) => {
-  if (e.target instanceof HTMLSelectElement) return;
-  if (e.code === "Space") { e.preventDefault(); definirTocando(!tocando); }
+  if (e.target instanceof HTMLSelectElement && !e.code.startsWith("Page")) return;
+  if (e.code === "PageUp" || e.code === "PageDown") { e.preventDefault(); trocarModelo(e.code === "PageUp" ? -1 : 1); }
+  else if (e.code === "Space") { e.preventDefault(); definirTocando(!tocando); }
   else if (e.code === "ArrowLeft") { definirTocando(false); irPara(acao.time - QUADRO); }
   else if (e.code === "ArrowRight") { definirTocando(false); irPara(acao.time + QUADRO); }
   else if (/^Digit[1-9]$/.test(e.code)) escolherClipe(Number(e.code.slice(5)) - 1);
