@@ -497,10 +497,14 @@ func _ao_concluir_scan(s: ScanDados) -> void:
 	var especie: MonstroDados = Dados.monstro(s.especie_id)
 	if especie == null:
 		return
+	# Scan repetido de quem já tinha as assinaturas rende uma carta exclusiva da espécie (regra 11a).
+	var exclusiva := RegrasScan.exclusiva_a_ganhar(especie, Jogo.estado.colecao.poderes_registrados)
 	var ids: Array[StringName] = []
 	for p: PoderDados in especie.poderes_assinatura:
 		ids.append(StringName(p.id))
 	_equipar_ecos_novos(Jogo.registrar_poderes(ids))
+	if exclusiva != &"":
+		Jogo.registrar_poderes([exclusiva] as Array[StringName])
 
 
 func _aplicar_camadas() -> void:

@@ -12,6 +12,7 @@ enum Motivo {
 	ASSINATURA_PROPRIA,
 	CARTA_REPETIDA, ## o mesmo poder duas vezes no deck
 	PODER_NAO_REGISTRADO, ## poder que o jogador não tem
+	EXCLUSIVA_DE_OUTRA, ## carta exclusiva de outra espécie (só a dona a leva)
 }
 
 var motivos: Array[Motivo] = []
@@ -46,6 +47,7 @@ static func texto(motivo: Motivo) -> String:
 		Motivo.ASSINATURA_PROPRIA: return "O deck tem a habilidade inata da própria espécie"
 		Motivo.CARTA_REPETIDA: return "O deck tem uma carta repetida"
 		Motivo.PODER_NAO_REGISTRADO: return "O deck tem uma habilidade que você não tem"
+		Motivo.EXCLUSIVA_DE_OUTRA: return "O deck tem uma carta exclusiva de outra espécie"
 	return ""
 
 

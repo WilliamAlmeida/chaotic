@@ -95,6 +95,7 @@ static func validar(montagem: Montagem, colecao: Colecao, cat: CatalogoPasta) ->
 	var assinatura := false
 	var repetida := false
 	var nao_registrado := false
+	var de_outra := false
 	for id in montagem.poderes:
 		if vistos.has(id):
 			repetida = true
@@ -105,7 +106,10 @@ static func validar(montagem: Montagem, colecao: Colecao, cat: CatalogoPasta) ->
 		if p == null:
 			continue
 		custo += p.custo
-		if especie_id != &"" and p.origem == especie_id:
+		if p.exclusiva:
+			if especie_id != &"" and p.origem != especie_id:
+				de_outra = true
+		elif especie_id != &"" and p.origem == especie_id:
 			assinatura = true
 	if custo > cat.ajustes.orcamento_deck:
 		r.motivos.append(ResultadoValidacao.Motivo.ORCAMENTO)
@@ -115,7 +119,18 @@ static func validar(montagem: Montagem, colecao: Colecao, cat: CatalogoPasta) ->
 		r.motivos.append(ResultadoValidacao.Motivo.CARTA_REPETIDA)
 	if nao_registrado:
 		r.motivos.append(ResultadoValidacao.Motivo.PODER_NAO_REGISTRADO)
+	if de_outra:
+		r.motivos.append(ResultadoValidacao.Motivo.EXCLUSIVA_DE_OUTRA)
 	return r
+
+
+## O poder pode ir no deck da espécie `especie_id`: a assinatura dela não (já vai no LT/L3) e a exclusiva só nela.
+static func cabe_no_deck(p: PoderDados, especie_id: StringName) -> bool:
+	if p == null:
+		return false
+	if p.exclusiva:
+		return p.origem == especie_id
+	return p.origem != especie_id
 
 
 ## Só uma carta de cada espécie por luta (R7): a candidata só entra se a espécie ainda não foi escolhida.
@@ -154,7 +169,7 @@ static func sugerir(colecao: Colecao, especie_id: StringName, elementos: Array[S
 	var candidatos: Array[PoderDados] = []
 	for id in colecao.poderes_registrados:
 		var p: PoderDados = cat.poderes.get(String(id))
-		if p != null and p.origem != especie_id and not candidatos.has(p):
+		if p != null and Pasta.cabe_no_deck(p, especie_id) and not candidatos.has(p):
 			candidatos.append(p)
 	candidatos.sort_custom(func(a: PoderDados, b: PoderDados) -> bool:
 		var na: float = nota_poder(a, elementos)

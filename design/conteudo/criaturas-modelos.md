@@ -440,7 +440,7 @@ metade do clipe é o preparo, que o jogo estica ou encolhe para caber no tempo d
 arranca e o golpe de área acerta; a segunda metade é o golpe e a volta.
 
 **Piloto (2026-11-23):** Fumarel, Braseonte e Aerisca (001 a 006). **Depois, as outras 12** (007 a 030), no mesmo
-dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `clipe_031`.
+dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `clipe_033`.
 
 | Id | Habilidade | Criatura | O que o clipe faz |
 |---|---|---|---|
@@ -458,8 +458,8 @@ dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `cli
 | `clipe_012` | Pena Cadente | Cinzalar | Ergue as asas e as sacode, soltando brasas, e dá uma batida forte para a frente que lança a pena. |
 | `clipe_013` | Abalo de Placas | Craguil | Empina nas patas de trás com as da frente no alto e desaba as duas no chão, tremendo. |
 | `clipe_014` | Lasca Veloz | Craguil | Gira o tronco e leva a pata direita para trás; varre a pata para a frente arremessando a lasca. |
-| `clipe_015` | Areia Movediça | Dunamonte | Afunda os joelhos mexendo a areia com os dois braços em círculos e bate as duas mãos no chão. |
-| `clipe_016` | Duna Rolante | Dunamonte | Se enrola numa bola, rola duas voltas para a frente e se desenrola em pé. |
+| `clipe_015` | Areia Movediça | Dunamonte | Agacha erguendo os dois punhos acima da cabeça e afunda os punhos no chão à frente com o corpo todo; treme enquanto a areia afunda. |
+| `clipe_016` | Duna Rolante | Dunamonte | Ginga para trás, se enrola no casco, rola duas voltas e meia quicando e se desenrola com um tranco. |
 | `clipe_017` | Miragem Cortante | Miralume | Cruza as lâminas no peito girando como quem some, atravessa o ar rodopiando e reaparece num corte duplo. |
 | `clipe_018` | Reflexo Solar | Miralume | Vira de lado girando as lâminas no alto para juntar a luz e se volta apontando as duas para o alvo. |
 | `clipe_019` | Concha Ecoante | Nacarim | Fecha os véus e os braços como uma concha, encolhido, e se abre de uma vez soltando a onda. |
@@ -474,6 +474,8 @@ dia: todas as 30 habilidades inatas têm clipe próprio. Próximo id livre: `cli
 | `clipe_028` | Pilar Erguido | Talhuno | Agacha com as mãos no chão e arranca o pilar puxando os dois braços para o alto. |
 | `clipe_029` | Borrifo em Leque | Velamar | Torce o corpo com os braços abertos e gira uma volta inteira espalhando a água. |
 | `clipe_030` | Corte de Corrente | Velamar | Agacha de lado como quem surfa, desliza sem passos numa onda e corta com a nadadeira do braço direito. |
+| `clipe_031` | Pedra de Carapaça (proposta, sem carta) | Dunamonte | Leva a mão por cima do ombro até o casco, arranca uma placa e arremessa por cima da cabeça com um passo à frente. |
+| `clipe_032` | Queda de Duna (proposta, sem carta) | Dunamonte | Agacha fundo, sobe enrolado no casco e cai sentado com os punhos abertos. |
 
 Folhas de poses: `production/qa/evidence/clipes-habilidade-2026-11-23/`. Um teste automático
 (`tests/unit/dados/clipes_habilidade_test.gd`) confere que todo id gravado numa habilidade existe no modelo da

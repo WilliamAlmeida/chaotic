@@ -1646,6 +1646,11 @@ else:
 # primeira metade (t de 0 a 0,5) é o preparo, que o jogo encaixa no tempo do aviso: em t = 0,5 a investida ou o salto
 # arranca e o golpe de área acerta. A segunda metade é o golpe (investida, voo do salto) e a volta à pose de repouso.
 AJUDA = types.SimpleNamespace(**{nome: valor for nome, valor in list(globals().items()) if not nome.startswith("_")})
+# CLIPES_BASE (opcional) troca clipes do corpo pelos da espécie, com o mesmo nome e funcao(t, a), ANTES das revisões
+# de animacoes_vida (assim a derrota própria também ganha o cambaleio e o quique).
+for nome_base, (quadros_base, funcao_base) in getattr(especie, "CLIPES_BASE", {}).items():
+    ANIMACOES = [(n, quadros_base, lambda t, f=funcao_base: f(t, AJUDA)) if n == nome_base else (n, q, fn)
+        for n, q, fn in ANIMACOES]
 # Clipes de vida (recuo, vitória, esperas) e as revisões de andar, dano e derrota: animacoes_vida.py.
 ANIMACOES = animacoes_vida.aplicar(ANIMACOES, AJUDA, CORPO)
 for nome_clipe, (quadros_clipe, funcao_clipe) in getattr(especie, "CLIPES", {}).items():

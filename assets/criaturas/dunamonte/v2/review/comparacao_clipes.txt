@@ -1,0 +1,27 @@
+raiz antigo ['Esqueleto'] novo ['Esqueleto']
+nós antigo ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Toe.L', 'Foot.L', 'Shin.L', 'Thigh.L', 'Toe.R', 'Foot.R', 'Shin.R', 'Thigh.R', 'Hips', 'Dunamonte', 'Esqueleto']
+nós novo   ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Toe.L', 'Foot.L', 'Shin.L', 'Thigh.L', 'Toe.R', 'Foot.R', 'Shin.R', 'Thigh.R', 'Hips', 'Dunamonte', 'Esqueleto']
+matrizes de bind: diferença máx 7.14e-06
+andar           1.0000s -> 1.0000s  canais 57 -> 57  dif. máx valores 1.85e-06
+atacar          0.6000s -> 0.6000s  canais 57 -> 57  dif. máx valores 1.91e-06
+atordoado       1.0000s -> 1.0000s  canais 57 -> 57  dif. máx valores 1.91e-06
+cantar          1.2000s -> 1.2000s  canais 57 -> 57  dif. máx valores 1.91e-06
+clipe_015       1.2000s -> 1.2000s  canais 57 -> 57  dif. máx valores 1.91e-06
+clipe_016       1.0000s -> 1.0000s  canais 57 -> 57  dif. máx valores 1.91e-06
+clipe_031       0.9000s -> 0.9000s  canais 57 -> 57  dif. máx valores 1.91e-06
+clipe_032       1.2000s -> 1.2000s  canais 57 -> 57  dif. máx valores 1.91e-06
+conjurar        0.7000s -> 0.7000s  canais 57 -> 57  dif. máx valores 1.91e-06
+correr          0.6000s -> 0.6000s  canais 57 -> 57  dif. máx valores 1.91e-06
+dano            0.4000s -> 0.4000s  canais 57 -> 57  dif. máx valores 1.91e-06
+derrota         1.8000s -> 1.8000s  canais 57 -> 57  dif. máx valores 1.97e-06
+espera_olhar    4.0000s -> 4.0000s  canais 57 -> 57  dif. máx valores 1.91e-06
+espera_sacudir  4.0000s -> 4.0000s  canais 57 -> 57  dif. máx valores 1.91e-06
+esquiva         0.3000s -> 0.3000s  canais 57 -> 57  dif. máx valores 1.91e-06
+investida       0.4000s -> 0.4000s  canais 57 -> 57  dif. máx valores 1.85e-06
+parado          2.0000s -> 2.0000s  canais 57 -> 57  dif. máx valores 1.91e-06
+recuo           0.4667s -> 0.4667s  canais 57 -> 57  dif. máx valores 1.91e-06
+salto           0.8000s -> 0.8000s  canais 57 -> 57  dif. máx valores 1.91e-06
+vitoria         1.6000s -> 1.6000s  canais 57 -> 57  dif. máx valores 1.85e-06
+malhas antigo [{'nome': 'Dunamonte', 'tris': 8096, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 4110}]
+malhas novo   [{'nome': 'Dunamonte', 'tris': 11194, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 27000}]
+RESULTADO OK

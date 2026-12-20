@@ -65,16 +65,32 @@ func test_assinaturas_sao_da_propria_especie_e_recarregam_na_faixa() -> void:
 					aj.recarga_assinatura_min, aj.recarga_assinatura_max)
 
 
-## Poder com origem de especie tem de ser assinatura dessa especie (nada de assinatura orfa).
-func test_poder_com_origem_de_especie_e_assinatura_dela() -> void:
+## Poder com origem de especie tem de ser assinatura dessa especie ou carta exclusiva dela (nada de orfa); a
+## exclusiva leva o selo `exclusiva` e a assinatura não (poderes-assinatura.md, regra 11a).
+func test_poder_com_origem_de_especie_e_assinatura_ou_exclusiva_dela() -> void:
 	for p in Dados.catalogo.poderes:
 		if p.origem == &"rede" or p.origem == &"":
 			continue
 		var m := Dados.monstro(p.origem)
 		assert_object(m).override_failure_message("%s: origem %s nao existe" % [p.id, p.origem]).is_not_null()
-		if m != null:
+		if m == null:
+			continue
+		if p.exclusiva:
+			assert_bool(m.cartas_exclusivas.has(p)).override_failure_message(
+				"%s: exclusiva fora de cartas_exclusivas de %s" % [p.id, p.origem]).is_true()
+		else:
 			assert_bool(m.poderes_assinatura.has(p)).override_failure_message(
 				"%s nao e assinatura de %s" % [p.id, p.origem]).is_true()
+
+
+## Toda carta exclusiva declarada pela espécie é dela, tem o selo e está no catálogo.
+func test_cartas_exclusivas_sao_da_propria_especie_e_estao_no_catalogo() -> void:
+	for m in Dados.catalogo.monstros:
+		for p in m.cartas_exclusivas:
+			assert_bool(p.exclusiva and p.origem == m.id).override_failure_message(
+				"%s: exclusiva %s com origem %s" % [m.id, p.id, p.origem]).is_true()
+			assert_object(Dados.poder(StringName(p.id))).override_failure_message(
+				"%s fora do catalogo" % p.id).is_same(p)
 
 
 func test_pendentes_so_encolhem_e_existem_no_catalogo() -> void:

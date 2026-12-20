@@ -172,7 +172,8 @@ func no_deck(id: StringName) -> bool:
 ## Move um poder de um bloco para o outro (Disponíveis -> No deck ou o contrário). A habilidade inata da criatura
 ## escolhida não entra (ela já vai no E/F; playtest de 2026-12-19), mas sai, se já estava. Devolve se moveu.
 func mover_poder(id: StringName) -> bool:
-	if not montagem.poderes.has(id) and inata(cat.poderes.get(String(id))):
+	var p: PoderDados = cat.poderes.get(String(id))
+	if not montagem.poderes.has(id) and (inata(p) or exclusiva_de_outra(p)):
 		return false
 	alternar_poder(id)
 	return true
@@ -180,7 +181,12 @@ func mover_poder(id: StringName) -> bool:
 
 ## O poder é habilidade inata da criatura escolhida (não pode ir para o deck).
 func inata(p: PoderDados) -> bool:
-	return p != null and montagem.scan != null and p.origem == montagem.scan.especie_id
+	return p != null and montagem.scan != null and p.origem == montagem.scan.especie_id and not p.exclusiva
+
+
+## Carta exclusiva de outra espécie: não entra no deck da criatura escolhida.
+func exclusiva_de_outra(p: PoderDados) -> bool:
+	return p != null and p.exclusiva and montagem.scan != null and p.origem != montagem.scan.especie_id
 
 
 ## Põe ou tira um poder do deck.

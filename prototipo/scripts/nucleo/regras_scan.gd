@@ -65,6 +65,21 @@ static func completo(registrados: Array[PoderDados], assinaturas: Array[PoderDad
 	return true
 
 
+## Carta exclusiva que um scan concluído rende (poderes-assinatura.md, regra 11a): só quando o jogador JÁ tinha
+## todas as assinaturas da espécie antes deste scan (é um scan repetido); a primeira exclusiva que ele ainda não tem,
+## na ordem de MonstroDados.cartas_exclusivas. Devolve &"" quando não rende nenhuma.
+static func exclusiva_a_ganhar(especie: MonstroDados, registrados: Array[StringName]) -> StringName:
+	if especie == null or especie.poderes_assinatura.is_empty():
+		return &""
+	for p in especie.poderes_assinatura:
+		if not registrados.has(StringName(p.id)):
+			return &""
+	for p in especie.cartas_exclusivas:
+		if not registrados.has(StringName(p.id)):
+			return StringName(p.id)
+	return &""
+
+
 ## atributo_capturado = min(atributo_max, round(atributo_especie × fator_estado)); a Energia não tem teto.
 static func atributo_capturado(valor: int, fator: float, com_teto: bool, aj: AjustesScan) -> int:
 	var v := int(round(float(valor) * fator))

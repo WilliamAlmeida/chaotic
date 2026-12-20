@@ -192,3 +192,7 @@ assets/**/review/trabalho/
 
 # Scripts de construção dos modelos do Blender (a regra [Bb]uild/ acima os ignoraria)
 !assets/criaturas/**/build/
+
+# Portador de clipes do gerador antigo (malha velha + clipes): refeito por assets/criaturas/_comum/reanimar.sh
+assets/criaturas/*/clipes/*.glb
+assets/criaturas/*/v2/clipes/*.glb

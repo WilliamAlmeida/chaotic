@@ -35,6 +35,8 @@ extends Resource
 @export_group("Poderes e afinidades")
 ## 1 a 2 poderes de assinatura da espécie.
 @export var poderes_assinatura: Array[PoderDados] = []
+## Cartas exclusivas da espécie (PoderDados.exclusiva): vão no deck só desta espécie; ganhas uma por scan repetido.
+@export var cartas_exclusivas: Array[PoderDados] = []
 ## 1 a 2 períodos do dia favoritos (&"dia", &"noite"...).
 @export var periodos_favoritos: Array[StringName] = []
 ## 1 a 2 climas favoritos.

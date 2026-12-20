@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://dados/poderes/duna_rolante.tres" id="pa_1"]
 [ext_resource type="Resource" path="res://dados/poderes/areia_movedica.tres" id="pa_2"]
 [ext_resource type="Script" path="res://scripts/recursos/poder_dados.gd" id="pa_script"]
+[ext_resource type="Resource" path="res://dados/poderes/pedra_de_carapaca.tres" id="pe_1"]
+[ext_resource type="Resource" path="res://dados/poderes/queda_de_duna.tres" id="pe_2"]
 
 [resource]
 script = ExtResource("3_027xe")
@@ -29,6 +31,7 @@ passiva = "corpo_de_duna"
 passiva_nome = "Corpo de Duna"
 passiva_descricao = "Ao resistir a um empurrão, reduz parcialmente a recarga de uma carta de investida."
 poderes_assinatura = Array[ExtResource("pa_script")]([ExtResource("pa_1"), ExtResource("pa_2")])
+cartas_exclusivas = Array[ExtResource("pa_script")]([ExtResource("pe_1"), ExtResource("pe_2")])
 periodos_favoritos = Array[StringName]([&"entardecer"])
 climas_favoritos = Array[StringName]([&"calor", &"vento"])
 temperamento = &"territorial"

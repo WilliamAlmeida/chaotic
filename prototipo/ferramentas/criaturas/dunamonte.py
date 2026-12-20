@@ -117,40 +117,140 @@ def _agachar_b(a, k):
         "Shin.R": [(a.X, 85 * k)], "Foot.L": [(a.X, -35 * k)], "Foot.R": [(a.X, -35 * k)], "Hips_loc": (0, 0, -0.22 * k)}
 
 
-def clipe_015(t, a):
-    # Areia Movediça (área): afunda os joelhos e mexe a areia com os dois braços em círculos (0-0,5), bate as duas
-    # mãos no chão (0,5) e fica afundado até a areia assentar.
-    if t < 0.5:
-        k = a.suave(t / 0.25)
-        f = t / 0.5 * 2 * math.tau
-        return a.pesar(a.mescla(_agachar_b(a, 0.8), {
-            "Chest": [(a.X, 22), (a.Z, 10 * math.sin(f))], "Spine": [(a.Z, 6 * math.sin(f))],
-            "UpperArm.L": [(a.X, -50 + 20 * math.cos(f)), (a.Y, -30 - 20 * math.sin(f))],
-            "UpperArm.R": [(a.X, -50 + 20 * math.cos(f + math.pi)), (a.Y, 30 + 20 * math.sin(f + math.pi))],
-            "Forearm.L": [(a.X, -30)], "Forearm.R": [(a.X, -30)],
-        }), k)
-    bate = a.mescla(_agachar_b(a, 1.0), {
-        "Chest": [(a.X, 40)], "Head": [(a.X, -20)], "UpperArm.L": [(a.X, -30), (a.Y, -14)],
-        "UpperArm.R": [(a.X, -30), (a.Y, 14)], "Forearm.L": [(a.X, -6)], "Forearm.R": [(a.X, -6)],
-    })
-    return a.pesar(bate, 1 - a.suave((t - 0.62) / 0.38))
+def _curva(t, pontos):
+    """Valor em `t` numa curva por pontos (t, v), com passagem suave entre eles."""
+    if t <= pontos[0][0]:
+        return pontos[0][1]
+    for (t0, v0), (t1, v1) in zip(pontos, pontos[1:]):
+        if t <= t1:
+            k = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * k * k * (3 - 2 * k)
+    return pontos[-1][1]
 
 
-def clipe_016(t, a):
-    # Duna Rolante (investida): se enrola numa bola de areia (0-0,5), rola duas voltas para a frente (0,5-0,86) e se
-    # desenrola em pé (0,86-1).
-    bola = a.mescla(_agachar_b(a, 1.0), {
+def _bola(a, k=1.0):
+    """Enrolado no casco: joelhos no peito, tronco e cabeça dobrados, braços cruzados à frente."""
+    return a.pesar(a.mescla(_agachar_b(a, 1.0), {
         "Thigh.L": [(a.X, -95)], "Thigh.R": [(a.X, -95)], "Shin.L": [(a.X, 125)], "Shin.R": [(a.X, 125)],
         "Spine": [(a.X, 34)], "Chest": [(a.X, 38)], "Neck": [(a.X, 20)], "Head": [(a.X, 18)],
         "UpperArm.L": [(a.X, -50), (a.Y, 20)], "UpperArm.R": [(a.X, -50), (a.Y, -20)],
         "Forearm.L": [(a.X, -100)], "Forearm.R": [(a.X, -100)], "Hips_loc": (0, 0, -0.30),
+    }), k)
+
+
+def clipe_015(t, a):
+    # Areia Movediça (área): agacha erguendo os dois punhos bem acima da cabeça, com o tronco para trás (0-0,5);
+    # em 0,5 desce o corpo todo e afunda os punhos no chão à frente; o corpo treme enquanto a areia afunda e volta.
+    erguer = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.46, 1.0), (0.52, 0.0)])
+    bater = _curva(t, [(0.44, 0.0), (0.52, 1.0), (0.78, 1.0), (1.0, 0.0)])
+    tremor = 3.0 * math.sin(t * 90) * (1 - abs(t - 0.62) / 0.14) if 0.48 < t < 0.76 else 0.0
+    agacha = max(erguer * 0.5, bater)
+    pose = a.mescla(_agachar_b(a, 0.9 * agacha), {
+        "Spine": [(a.X, -8 * erguer + 22 * bater)], "Chest": [(a.X, -14 * erguer + 32 * bater + tremor)],
+        "Neck": [(a.X, 10 * erguer - 12 * bater)], "Head": [(a.X, -18 * erguer - 10 * bater)],
+        "UpperArm.L": [(a.X, -165 * erguer - 75 * bater), (a.Y, -12 * erguer - 18 * bater)],
+        "UpperArm.R": [(a.X, -165 * erguer - 75 * bater), (a.Y, 12 * erguer + 18 * bater)],
+        "Forearm.L": [(a.X, -35 * erguer - 8 * bater)], "Forearm.R": [(a.X, -35 * erguer - 8 * bater)],
+        "Hand.L": [(a.X, 25 * bater)], "Hand.R": [(a.X, 25 * bater)],
     })
+    return pose
+
+
+def clipe_016(t, a):
+    # Duna Rolante (investida): recua o peso e ginga para trás (0-0,2), mergulha e se enrola na bola (0,2-0,5),
+    # rola duas voltas e meia para a frente (0,5-0,86) quicando no chão, e se desenrola com um tranco (0,86-1).
+    if t < 0.2:
+        k = a.suave(t / 0.2)
+        return a.mescla(_agachar_b(a, 0.5 * k), {
+            "Spine": [(a.X, -10 * k)], "Chest": [(a.X, -12 * k)], "Head": [(a.X, -10 * k)],
+            "UpperArm.L": [(a.X, 35 * k), (a.Y, -10 * k)], "UpperArm.R": [(a.X, 35 * k), (a.Y, 10 * k)],
+            "Forearm.L": [(a.X, -40 * k)], "Forearm.R": [(a.X, -40 * k)],
+        })
     if t < 0.5:
-        return a.pesar(bola, a.suave(t / 0.4))
+        return _bola(a, a.suave((t - 0.2) / 0.25))
     if t < 0.86:
-        u = a.suave((t - 0.5) / 0.36)
-        return a.mescla(bola, {"Hips": [(a.X, 720 * u)]})
-    return a.pesar(bola, 1 - a.suave((t - 0.86) / 0.14))
+        u = (t - 0.5) / 0.36
+        quique = 0.10 * abs(math.sin(u * math.pi * 2.5))
+        bola = _bola(a)
+        # Rolando, o casco passa por baixo do corpo: a bacia fica mais alta para a bola não afundar no chão.
+        bola["Hips_loc"] = (0, 0, -0.30 + 0.20 * math.sin(min(u * 8, 1.0) * math.pi / 2) + quique)
+        return a.mescla(bola, {"Hips": [(a.X, 900 * a.suave(u))]})
+    u = (t - 0.86) / 0.14
+    k = 1 - a.suave(u)
+    tranco = math.sin(u * math.pi) * 0.6
+    return a.mescla(_bola(a, k), {"Chest": [(a.X, -14 * tranco)], "Head": [(a.X, -12 * tranco)],
+        "UpperArm.L": [(a.Y, -30 * tranco)], "UpperArm.R": [(a.Y, 30 * tranco)]})
 
 
-CLIPES = {"clipe_015": (36, clipe_015), "clipe_016": (30, clipe_016)}
+def clipe_031(t, a):
+    # Pedra de Carapaça (projétil): leva a mão direita por cima do ombro até o casco e arranca uma placa (0-0,5),
+    # gira o tronco e arremessa por cima da cabeça com um passo à frente (0,5), e volta.
+    armar = _curva(t, [(0.0, 0.0), (0.32, 1.0), (0.46, 1.0), (0.54, 0.0)])
+    lancar = _curva(t, [(0.44, 0.0), (0.56, 1.0), (0.72, 1.0), (1.0, 0.0)])
+    puxao = 6.0 * math.sin(min(max((t - 0.32) / 0.14, 0.0), 1.0) * math.pi)
+    return a.mescla(_agachar_b(a, 0.25 * armar + 0.35 * lancar), {
+        "Spine": [(a.Z, 18 * armar - 22 * lancar), (a.X, -6 * armar + 14 * lancar)],
+        "Chest": [(a.Z, 22 * armar - 28 * lancar), (a.X, -8 * armar + 16 * lancar + puxao)],
+        "Head": [(a.Z, -20 * armar + 18 * lancar)],
+        "UpperArm.R": [(a.X, -175 * armar - 70 * lancar), (a.Y, 25 * armar + 10 * lancar)],
+        "Forearm.R": [(a.X, -115 * armar - 5 * lancar)], "Hand.R": [(a.X, -30 * armar + 20 * lancar)],
+        "UpperArm.L": [(a.X, -55 * armar + 30 * lancar), (a.Y, -25 * armar - 20 * lancar)],
+        "Forearm.L": [(a.X, -40 * armar)],
+        "Thigh.L": [(a.X, -30 * lancar)], "Shin.L": [(a.X, 20 * lancar)],
+        "Thigh.R": [(a.X, 18 * lancar)],
+    })
+
+
+def clipe_032(t, a):
+    # Queda de Duna (salto): agacha fundo com os braços para trás (0-0,5), sobe enrolado no casco (0,5-0,8) e
+    # cai sentado com os punhos abertos, o tranco do impacto passando pelo corpo (0,8), e se levanta.
+    if t < 0.5:
+        k = a.suave(t / 0.42)
+        return a.mescla(_agachar_b(a, 1.0 * k), {
+            "Chest": [(a.X, 26 * k)], "Spine": [(a.X, 10 * k)], "Head": [(a.X, -20 * k)],
+            "UpperArm.L": [(a.X, 55 * k), (a.Y, -15 * k)], "UpperArm.R": [(a.X, 55 * k), (a.Y, 15 * k)],
+            "Forearm.L": [(a.X, -20 * k)], "Forearm.R": [(a.X, -20 * k)],
+        })
+    if t < 0.8:
+        return _bola(a, a.suave((t - 0.5) / 0.14))
+    u = (t - 0.8) / 0.2
+    impacto = 1 - a.suave(u)
+    onda = math.sin(u * math.pi * 3) * (1 - u) * 6
+    return a.mescla(_agachar_b(a, 1.0 * impacto), {
+        "Chest": [(a.X, 20 * impacto + onda)], "Head": [(a.X, -14 * impacto)],
+        "UpperArm.L": [(a.X, -60 * impacto), (a.Y, -55 * impacto)],
+        "UpperArm.R": [(a.X, -60 * impacto), (a.Y, 55 * impacto)],
+        "Forearm.L": [(a.X, -15 * impacto)], "Forearm.R": [(a.X, -15 * impacto)],
+    })
+
+
+def atacar(t, a):
+    # Golpe básico: ergue os dois punhos juntos acima da cabeça (0-0,4), martela para baixo e à frente com o
+    # tronco inteiro (0,4-0,55) e recolhe devagar, como um bicho pesado.
+    erguer = _curva(t, [(0.0, 0.0), (0.38, 1.0), (0.44, 1.0), (0.54, 0.0)])
+    bater = _curva(t, [(0.42, 0.0), (0.54, 1.0), (0.66, 1.0), (1.0, 0.0)])
+    return a.mescla(_agachar_b(a, 0.3 * erguer + 0.45 * bater), {
+        "Spine": [(a.X, -6 * erguer + 14 * bater)], "Chest": [(a.X, -12 * erguer + 26 * bater)],
+        "Head": [(a.X, -14 * erguer - 6 * bater)],
+        "UpperArm.L": [(a.X, -160 * erguer - 85 * bater), (a.Y, 14 * erguer + 10 * bater)],
+        "UpperArm.R": [(a.X, -160 * erguer - 85 * bater), (a.Y, -14 * erguer - 10 * bater)],
+        "Forearm.L": [(a.X, -60 * erguer - 20 * bater)], "Forearm.R": [(a.X, -60 * erguer - 20 * bater)],
+        "Thigh.L": [(a.X, -18 * bater)], "Thigh.R": [(a.X, 10 * bater)],
+    })
+
+
+def derrota(t, a):
+    # Derrota base (a revisão de animacoes_vida põe o cambaleio, a queda acelerada e o quique): se recolhe no casco
+    # e tomba de lado, braços e pernas guardados, sem membro apontando para cima.
+    k = min(t / 0.7, 1.0)
+    k = 1 - (1 - k) ** 3
+    bola = _bola(a, k)
+    # Braços colados ao corpo (sem abrir para o lado, senão o de cima aponta para o céu depois de tombar).
+    return a.mescla(bola, {"Hips": [(a.Y, 80 * k)], "UpperArm.L": [(a.Y, -32 * k), (a.X, 20 * k)],
+        "UpperArm.R": [(a.Y, 32 * k), (a.X, 20 * k)], "Hips_loc": (0, 0, -0.52 * k)})
+
+
+CLIPES = {"clipe_015": (36, clipe_015), "clipe_016": (30, clipe_016), "clipe_031": (27, clipe_031),
+    "clipe_032": (36, clipe_032)}
+# Substitui clipes do corpo "bipede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}

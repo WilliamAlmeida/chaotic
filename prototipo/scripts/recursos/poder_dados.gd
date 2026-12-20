@@ -18,6 +18,9 @@ const ARQUETIPOS := {"projetil": "Projétil", "area": "Área", "investida": "Inv
 @export var condicao: CondicaoDados
 ## Id da espécie dona (assinatura) ou &"rede" (carta comum).
 @export var origem: StringName = &"rede"
+## Carta exclusiva da espécie `origem` (poderes-assinatura.md, regra 11a): não é assinatura; é uma carta de deck que só
+## a própria espécie pode levar, ganha ao escanear de novo uma criatura cujas assinaturas o jogador já tem.
+@export var exclusiva := false
 ## Recarga base em segundos (0 = recarga padrão do deck).
 @export var recarga_base := 0.0
 ## Efeito deixado no terreno (Marco B); null por padrão.

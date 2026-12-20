@@ -301,7 +301,7 @@ func mover(id: StringName) -> void:
 	atualizar(id)
 
 
-## Balão sobre a ficha da habilidade inata que o jogador tentou pôr no deck.
+## Balão sobre a ficha da habilidade inata (ou exclusiva de outra espécie) que o jogador tentou pôr no deck.
 func _avisar_inata(p: PoderDados) -> void:
 	if p == null:
 		return
@@ -312,6 +312,11 @@ func _avisar_inata(p: PoderDados) -> void:
 	if alvo == null:
 		return
 	var m := estado.monstro_dados()
+	if estado.exclusiva_de_outra(p):
+		var dona := Dados.monstro(p.origem)
+		balao().mostrar("CARTA EXCLUSIVA", "%s é exclusiva de %s. Só essa criatura leva no deck." % [p.nome,
+			dona.nome if dona != null else "outra espécie"], alvo)
+		return
 	balao().mostrar("HABILIDADE INATA",
 		"%s já vem com %s na luta. Ela não entra no deck." % [p.nome, m.nome if m != null else "a criatura"], alvo)
 
@@ -381,11 +386,11 @@ func _montar_grades(foco_id: StringName = &"") -> void:
 		vazio.obrigatorio = no_deck.size() + i < estado.deck_min()
 		%BlocoDeck.add_child(vazio)
 	var livres := estado.poderes_livres()
-	# As inatas da criatura escolhida (cinza, não entram) vão para o fim dos disponíveis.
+	# As inatas da criatura escolhida e as exclusivas de outra espécie (cinza, não entram) vão para o fim.
 	var livres_ordem: Array[PoderDados] = []
 	var inatas: Array[PoderDados] = []
 	for p: PoderDados in livres:
-		(inatas if estado.inata(p) else livres_ordem).append(p)
+		(inatas if estado.inata(p) or estado.exclusiva_de_outra(p) else livres_ordem).append(p)
 	livres_ordem.append_array(inatas)
 	var mostrados := 0
 	for p: PoderDados in livres_ordem:
@@ -506,7 +511,7 @@ func _criar_ficha(p: PoderDados, no_deck: bool, elementos: Array, grade: Control
 	ficha.custom_minimum_size.x = LARGURA_CELULA
 	grade.add_child(ficha)
 	ficha.definir(p, no_deck, elementos, _recarga(p), _cantico)
-	ficha.bloqueada = estado.inata(p)
+	ficha.bloqueada = estado.inata(p) or estado.exclusiva_de_outra(p)
 	ficha.ativada.connect(func(f: FichaDeck) -> void: mover(StringName(f.poder.id)))
 	ficha.focada.connect(_detalhar_item)
 	ficha.mouse_exited.connect(_detalhar_foco)
