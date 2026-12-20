@@ -81,7 +81,7 @@ static func tag(acao: StringName) -> String:
 static func molde_texto(obj: StringName, e: Dictionary) -> String:
 	match obj:
 		IR_SAIDA:
-			return "Vá até a Saída"
+			return "Vá até o Portal"
 		ENCONTRAR:
 			return "Encontre uma criatura"
 		MARCAR:
@@ -128,8 +128,8 @@ static func molde_dica(obj: StringName, e: Dictionary) -> String:
 				return "Siga as setas de luz até a estação Desafiar e aperte %s." % interagir
 			return "Estação Desafiar e %s. Perdeu? Criaturas novas na Região reforçam o deck." % interagir
 		LIVRE:
-			return "Título conquistado! Revanches no Desafiar; a Saída leva às espécies que faltam."
+			return "Título conquistado! Revanches no Desafiar; o Portal leva às espécies que faltam."
 		PROCURAR:
 			var pronome := "ela" if String(e.get("oponente_artigo", "o")) == "a" else "ele"
-			return "Vá até a Saída e converse com %s lá; só depois %s aceita o desafio." % [pronome, pronome]
+			return "Vá até o Portal e converse com %s lá; só depois %s aceita o desafio." % [pronome, pronome]
 	return ""

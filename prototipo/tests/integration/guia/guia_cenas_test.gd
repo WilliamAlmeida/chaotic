@@ -104,7 +104,7 @@ func test_guia_no_salao_vai_da_saida_a_pasta_e_ao_desafio() -> void:
 	var guia := salao.get_node(^"HUD/GuiaObjetivos") as GuiaObjetivos
 	assert_object(guia).is_not_null()
 	guia.atualizar()
-	assert_str(guia.texto_objetivo()).is_equal("Vá até a Saída")
+	assert_str(guia.texto_objetivo()).is_equal("Vá até o Portal")
 	Jogo.registrar_scan(_carta())
 	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Abra o Acervo")

@@ -26,7 +26,7 @@ const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "
 	&"treino": "Sala de Treino"}
 ## Estações que só abrem depois do primeiro scan.
 const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
-## Aviso perto de uma estação travada e ao tentar usá-la.
+## Mensagem ao tentar usar uma estação travada (perto dela o aviso mostra só a ação).
 const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro (saia pelo Portal)"
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
@@ -525,9 +525,8 @@ func _atualizar_aviso() -> void:
 	_aviso.visible = estacao_proxima != &"" or assento_proximo >= 0 or sentado
 	if sentado:
 		_aviso.text = "[%s]  Levantar" % botao
-	elif estacao_proxima != &"" and not _liberada(estacao_proxima):
-		_aviso.text = "%s  •  %s" % [String(NOMES.get(estacao_proxima, "")), AVISO_TRAVADA]
 	elif estacao_proxima != &"":
+		# Travada ou não, só a ação: o motivo da trava aparece ao apertar (mostrar_mensagem).
 		_aviso.text = "[%s]  %s" % [botao, NOMES.get(estacao_proxima, "")]
 	elif assento_proximo >= 0:
 		_aviso.text = "[%s]  Sentar" % botao

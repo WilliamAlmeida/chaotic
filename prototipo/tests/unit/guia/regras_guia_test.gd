@@ -67,7 +67,7 @@ func test_marcar_outra_criatura_tem_prioridade_sobre_voltar_ao_no() -> void:
 
 func test_textos_dos_oito_objetivos_no_teclado() -> void:
 	var e := {"registrados": 1, "total": 2, "oponente": "Novato"}
-	assert_str(RegrasGuia.texto(RegrasGuia.IR_SAIDA, TECLADO, e)).is_equal("Vá até a Saída")
+	assert_str(RegrasGuia.texto(RegrasGuia.IR_SAIDA, TECLADO, e)).is_equal("Vá até o Portal")
 	assert_str(RegrasGuia.texto(RegrasGuia.ENCONTRAR, TECLADO, e)).is_equal("Encontre uma criatura")
 	assert_str(RegrasGuia.texto(RegrasGuia.MARCAR, TECLADO, e)).is_equal(
 			"Mire com botão direito e segure botão esquerdo para MARCAR")
