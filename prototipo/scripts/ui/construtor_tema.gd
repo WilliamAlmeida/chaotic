@@ -25,8 +25,12 @@ const FATIAS := {
 	"painel_ouro": Vector4(32, 32, 32, 32),
 	"painel_hud": Vector4(16, 16, 16, 16),
 	"dica": Vector4(16, 16, 16, 16),
-	"aba": Vector4(18, 8, 18, 8),
-	"aba_ativa": Vector4(20, 13, 20, 8),
+	"aba": Vector4(10, 8, 10, 8),
+	"aba_sobre": Vector4(10, 8, 10, 8),
+	"aba_ativa": Vector4(10, 8, 10, 10),
+	"aba_desligada": Vector4(10, 8, 10, 8),
+	"aba_trapezio": Vector4(18, 8, 18, 8),
+	"aba_trapezio_ativa": Vector4(20, 13, 20, 8),
 	"separador": Vector4(20, 0, 20, 0),
 }
 ## Modulação dos estados do botão sobre a moldura.
@@ -160,9 +164,17 @@ static func _botoes(t: Theme, fonte: Font) -> void:
 	# Aba (filtros feitos com botões): ativa = pressionada (toggle).
 	_variacao(t, &"Aba", &"Button")
 	var c_aba := Vector4(20, 6, 20, 6)
-	_estilos(t, &"Aba", moldura("aba", c_aba), moldura("aba", c_aba, COR_SOBRE), moldura("aba_ativa", c_aba),
-			moldura("aba", c_aba, COR_DESLIGADO), foco(CANTO_CHIP))
+	_estilos(t, &"Aba", moldura("aba", c_aba), moldura("aba_sobre", c_aba), moldura("aba_ativa", c_aba),
+			moldura("aba_desligada", c_aba, Color(1, 1, 1, 0.7)), foco(CANTO_CHIP))
 	t.set_stylebox(&"hover_pressed", &"Aba", moldura("aba_ativa", c_aba, COR_SOBRE))
+	# Aba em trapézio (a primeira versão do kit), guardada como variação própria para telas que pedirem esse formato.
+	_variacao(t, &"AbaTrapezio", &"Button")
+	_estilos(t, &"AbaTrapezio", moldura("aba_trapezio", c_aba), moldura("aba_trapezio", c_aba, COR_SOBRE),
+			moldura("aba_trapezio_ativa", c_aba), moldura("aba_trapezio", c_aba, COR_DESLIGADO), foco(CANTO_CHIP))
+	t.set_stylebox(&"hover_pressed", &"AbaTrapezio", moldura("aba_trapezio_ativa", c_aba, COR_SOBRE))
+	t.set_color(&"font_pressed_color", &"AbaTrapezio", OURO_CLARO)
+	t.set_color(&"font_hover_pressed_color", &"AbaTrapezio", OURO_CLARO)
+	t.set_font_size(&"font_size", &"AbaTrapezio", 18)
 	t.set_color(&"font_pressed_color", &"Aba", OURO_CLARO)
 	t.set_color(&"font_hover_pressed_color", &"Aba", OURO_CLARO)
 	t.set_font_size(&"font_size", &"Aba", 18)
@@ -258,7 +270,7 @@ static func _selecao(t: Theme, fonte: Font) -> void:
 	var c_aba := Vector4(20, 6, 20, 6)
 	var aba := moldura("aba", c_aba)
 	var aba_on := moldura("aba_ativa", c_aba)
-	var aba_h := moldura("aba", c_aba, COR_SOBRE)
+	var aba_h := moldura("aba_sobre", c_aba)
 	for tipo: StringName in [&"TabBar", &"TabContainer"]:
 		t.set_stylebox(&"tab_unselected", tipo, aba)
 		t.set_stylebox(&"tab_selected", tipo, aba_on)

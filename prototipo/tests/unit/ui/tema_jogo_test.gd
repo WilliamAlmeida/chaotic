@@ -31,7 +31,8 @@ func test_tipos_basicos_tem_estilo_e_foco() -> void:
 func test_variacoes_do_guia_existem() -> void:
 	var t := load(TEMA) as Theme
 	for par: Array in [[&"BotaoLutar", &"Button"], [&"BotaoSecundario", &"Button"], [&"BotaoPerigo", &"Button"],
-			[&"Aba", &"Button"], [&"PainelOuro", &"PanelContainer"], [&"PainelHUD", &"PanelContainer"],
+			[&"Aba", &"Button"], [&"AbaTrapezio", &"Button"], [&"PainelOuro", &"PanelContainer"],
+			[&"PainelHUD", &"PanelContainer"],
 			[&"TituloTela", &"Label"], [&"TituloPainel", &"Label"], [&"TextoSuave", &"Label"], [&"Numero", &"Label"]]:
 		assert_str(String(t.get_type_variation_base(par[0]))).override_failure_message(String(par[0])) \
 				.is_equal(String(par[1]))

@@ -197,3 +197,6 @@ assets/**/review/trabalho/
 assets/criaturas/*/clipes/*.glb
 assets/criaturas/*/v2/clipes/*.glb
 assets/criaturas/*/clipes/
+
+# Prints das interfaces (ferramentas/capturar_interfaces.ps1), regeneráveis
+prototipo/capturas/interfaces/

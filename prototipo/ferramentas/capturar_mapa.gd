@@ -1,13 +1,18 @@
 extends Node
 ## Evidência do mapa "Para onde?" (plano de regiões, E3, 2026-12-13): os cartões com a origem em destaque e um
 ## fechado em destaque. Grava mapa-para-onde-*.webp. Rodar sem --headless:
-##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_mapa.tscn
+##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_mapa.tscn [-- --saida=C:/pasta]
+## Sem --saida, grava em production/qa/evidence do repositório.
 
 var _pasta := ""
 
 
 func _ready() -> void:
 	_pasta = ProjectSettings.globalize_path("res://").path_join("../production/qa/evidence").simplify_path()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--saida="):
+			_pasta = arg.get_slice("=", 1)
+	DirAccess.make_dir_recursive_absolute(_pasta)
 	Jogo.novo_jogo(11)
 	var camada := CanvasLayer.new()
 	add_child(camada)
