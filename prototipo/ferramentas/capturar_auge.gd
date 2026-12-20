@@ -1,7 +1,7 @@
 extends Node
 ## Evidência da aura do auge (aura_auge.gd; tempo-e-clima.md, regra 10): no mundo de Teralume, põe uma criatura no
 ## período e no clima favoritos dela e salva auge-perto.webp (a ~9 m: coluna larga envolvendo a criatura, anel no
-## chão, faíscas e a dica do HUD na 1ª vez) e auge-longe.webp (a ~75 m: só o feixe alto e fino para achá-la).
+## chão e faíscas) e auge-longe.webp (a ~75 m: só o feixe alto e fino para achá-la).
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_auge.tscn -- --saida=C:/caminho/production/qa/evidence
 
@@ -20,7 +20,6 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	get_tree().create_timer(180.0).timeout.connect(func() -> void: get_tree().quit(1))
 	Jogo.novo_jogo(11)
-	HudExploracao.zerar_dica_auge()
 	_rodar()
 
 
@@ -44,10 +43,10 @@ func _rodar() -> void:
 		print("aura tamanho=%.2f raio_coluna=%.2f raio_anel=%.2f altura_criatura=%.2f" % [aura.tamanho,
 				aura.raio_coluna(), aura.raio_anel(), aura.altura_criatura])
 
-	# 1) Perto (~9 m): a coluna envolve a criatura, anel e faíscas; a dica do HUD aparece.
+	# 1) Perto (~9 m): a coluna envolve a criatura, anel e faíscas.
 	await _olhar_de(c, 9.0, 0.02)
 	await _fisica(90)
-	print("1) dica_auge=", HudExploracao.dica_auge_dada(), " textos=", _mundo.hud_exploracao.textos_visiveis())
+	print("1) textos=", _mundo.hud_exploracao.textos_visiveis())
 	await _foto("auge-perto.png")
 
 	# 2) Longe (~75 m): o modelo some, fica o feixe alto e fino.

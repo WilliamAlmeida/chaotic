@@ -57,9 +57,3 @@ func test_mede_o_modelo_do_pai_quando_sem_tamanho() -> void:
 	assert_float(a.tamanho).is_equal_approx(2.5, 0.01)
 	assert_float(a.altura_criatura).is_equal_approx(1.2, 0.01)
 	pai.free()
-
-
-func test_dica_do_auge_zera_e_comeca_nao_dada() -> void:
-	HudExploracao.zerar_dica_auge()
-	assert_bool(HudExploracao.dica_auge_dada()).is_false()
-	assert_str(HudExploracao.DICA_AUGE).contains("auge")

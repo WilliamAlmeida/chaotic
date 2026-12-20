@@ -161,7 +161,7 @@ func _lascas(ponto: Vector3) -> void:
 	if explorador == null or not explorador.is_inside_tree():
 		return
 	P.particulas(P.raiz(explorador.get_parent(), ponto, 0.6, "TicPedra"), ponto, {"quantidade": 5,
-		"cor": Color(0.85, 0.82, 0.76), "malha": &"seixo", "tamanho": 0.035, "vida": 0.3, "vel_min": 1.5,
+		"cor": Color(0.5, 0.46, 0.42), "malha": &"seixo", "tamanho": 0.04, "vida": 0.3, "vel_min": 1.5,
 		"vel_max": 3.0, "gravidade": Vector3(0, -9.8, 0)})
 
 

@@ -403,8 +403,8 @@ func _atualizar_regiao(forcar: bool) -> void:
 	var sub := "Terra de todos"
 	if b.faccao != null:
 		sub = b.faccao.nome if b.faccao.nome != b.nome else "Território da facção"
-	var clima_agora: StringName = relogio.clima(id) if relogio != null else b.clima_fixo
-	hud_exploracao.anunciar_regiao(b.nome, "%s  ·  %s" % [sub, RegrasTempo.NOMES_CLIMA.get(clima_agora, "")], b.cor_destaque)
+	# Sem o clima no subtítulo (pedido de 2026-12-20): o ícone do canto superior direito já mostra o clima.
+	hud_exploracao.anunciar_regiao(b.nome, sub, b.cor_destaque)
 
 
 ## Nó mais perto do Explorador (no plano): é para ele que o rastro de passos leva.

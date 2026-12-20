@@ -47,6 +47,14 @@ const LIMIAR_CHAO := 0.6
 const AMORTECIMENTO_QUIQUE := 0.35
 ## Depois de tantos quiques a pedra assenta onde estiver.
 const MAX_QUIQUES := 4
+## Giro da pedra no voo (rad/s).
+const GIRO_PEDRA := 9.0
+## Variações de seixo (a forma muda a cada arremesso, sem gerar malha nova toda vez).
+const VARIACOES_SEIXO := 4
+## Cor do seixo: base e topo (mais claro, como pedra pegando luz).
+const COR_SEIXO := Color(0.33, 0.32, 0.31)
+const COR_SEIXO_TOPO := Color(0.5, 0.48, 0.45)
+static var _seixos: Dictionary = {}
 ## Malha da última pedra arremessada (teste e depuração).
 var ultima_pedra: MeshInstance3D
 var _arco: MultiMeshInstance3D
@@ -153,21 +161,18 @@ func arremessar_para(alvo: Vector3) -> bool:
 	var destino: Vector3 = RegrasProvocacao.limitar_alvo(mao, alvo, ajustes.alcance_arremesso)
 	var v0: float = RegrasProvocacao.velocidade_inicial(ajustes.gravidade_pedra, ajustes.alcance_arremesso)
 	var vel: Vector3 = RegrasProvocacao.velocidade_lancamento(mao, destino, v0, ajustes.gravidade_pedra)
+	# Pedra de verdade (pedido de 2026-12-20: a esfera clara parecia bola de neve): seixo facetado, cinza com o
+	# topo mais claro, contorno do cenário, e girando no voo.
 	var no := MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = ajustes.raio_pedra
-	esfera.height = ajustes.raio_pedra * 2.0
-	no.mesh = esfera
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.94, 0.9, 0.82)
-	mat.emission_enabled = true
-	mat.emission = Color(0.6, 0.55, 0.4)
-	no.material_override = mat
+	no.mesh = _malha_seixo(arremessos, ajustes.raio_pedra)
+	no.material_override = FormasCenario.material(true, 0.0)
 	no.top_level = true
 	_pai.add_child(no)
 	ultima_pedra = no
 	no.global_position = mao
-	_pedras.append({"no": no, "pos": mao, "vel": vel, "origem": explorador.global_position, "vida": 6.0})
+	var eixo := Vector3(randf_range(-1.0, 1.0), randf_range(-0.3, 0.3), randf_range(-1.0, 1.0)).normalized()
+	_pedras.append({"no": no, "pos": mao, "vel": vel, "origem": explorador.global_position, "vida": 6.0,
+		"eixo": eixo if eixo != Vector3.ZERO else Vector3.RIGHT})
 	fase = Fase.ARREMESSANDO
 	_tempo = ajustes.pausa_arremesso
 	arremessos += 1
@@ -215,6 +220,7 @@ func avancar_pedras(delta: float) -> void:
 					no.global_position = ponto + normal * ajustes.raio_pedra
 					var tw: Tween = no.create_tween()
 					tw.tween_interval(ajustes.tempo_pedra_no_chao)
+					tw.tween_property(no, "scale", Vector3.ONE * 0.05, 0.35).set_ease(Tween.EASE_IN)
 					tw.tween_callback(no.queue_free)
 				continue
 			# Quica: reflete na superfície, perde força e se afasta um pouco dela para não grudar.
@@ -238,6 +244,7 @@ func avancar_pedras(delta: float) -> void:
 			p["vida"] = vida
 			if is_instance_valid(no):
 				no.global_position = nova
+				no.rotate(p["eixo"], GIRO_PEDRA * delta)
 
 
 ## Quantas pedras ainda estão no ar (voando ou quicando).
@@ -371,7 +378,21 @@ func _montar_mira() -> void:
 	_pai.add_child(_marca)
 
 
-## Poeira simples no ponto de queda: uma esfera clara que cresce e some.
+## Seixo facetado de baixo polígono (ConstrutorMalha), achatado e amassado; `n` escolhe uma das variações.
+static func _malha_seixo(n: int, raio: float) -> ArrayMesh:
+	var chave := "%d|%.3f" % [n % VARIACOES_SEIXO, raio]
+	if not _seixos.has(chave):
+		var g := RandomNumberGenerator.new()
+		g.seed = 7919 + n % VARIACOES_SEIXO
+		var c := ConstrutorMalha.new()
+		var raios := Vector3(raio * g.randf_range(1.1, 1.3), raio * g.randf_range(0.7, 0.85), raio * g.randf_range(0.9, 1.05))
+		c.esfera(ConstrutorMalha.t(Vector3.ZERO), raios, COR_SEIXO, 6, 4, 0.28, g, true, COR_SEIXO_TOPO)
+		_seixos[chave] = c.malha()
+	return _seixos[chave]
+
+
+## Poeira de terra no ponto de queda: um disco baixo, marrom, que abre e some (não uma bola clara, que lia como
+## neve se desmanchando).
 func _poeira(ponto: Vector3) -> void:
 	if not is_instance_valid(_pai) or not _pai.is_inside_tree():
 		return
@@ -383,14 +404,15 @@ func _poeira(ponto: Vector3) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.95, 0.92, 0.85, 0.7)
+	mat.albedo_color = Color(0.55, 0.47, 0.37, 0.45)
 	no.material_override = mat
 	no.top_level = true
 	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pai.add_child(no)
 	no.global_position = ponto
+	no.scale = Vector3(0.6, 0.25, 0.6)
 	var tw: Tween = no.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(no, "scale", Vector3.ONE * 3.2, 0.45)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.tween_property(no, "scale", Vector3(1.8, 0.5, 1.8), 0.4).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.4)
 	tw.chain().tween_callback(no.queue_free)

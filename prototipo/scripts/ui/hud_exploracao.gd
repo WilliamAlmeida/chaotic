@@ -17,8 +17,8 @@ extends Control
 ## será revista): no canto inferior direito o eco ativo grande e os outros menores, com a recarga de 3 s e as teclas;
 ## sobre o bloqueio mirado (até 15 m) a marca dourada e o ícone do(s) efeito(s) que o abrem, verde se um eco
 ## equipado serve e branco se nenhum serve; depois de um eco que não serve, o efeito certo por 2 s.
-## Auge (tempo-e-clima.md, regra 10): na 1ª vez na sessão em que uma criatura no auge (com a aura dourada) aparece na
-## tela, a dica DICA_AUGE explica o brilho.
+## Auge (tempo-e-clima.md, regra 10): sem dica escrita (pedido de 2026-12-20); a aura dourada e o "NO AUGE" da
+## etiqueta da criatura marcada bastam.
 
 ## Cores do guia de interface (design/ux/guia-de-interface.md): Vida, Ouro claro, Texto suave e Alerta.
 const VERDE := Color("#1ee891")
@@ -30,10 +30,7 @@ const VERMELHO := Color("#ff6a7a")
 ## Quanto (px) a reação da criatura ao te ver nasce acima do ícone "!" da percepção, para não ficar por baixo dele.
 const ACIMA_DO_ICONE := 46.0
 ## Dica mostrada uma vez por sessão quando a primeira criatura no auge aparece na tela.
-const DICA_AUGE := "Brilho dourado = criatura no auge: o scan sai mais forte"
 
-## true depois que a dica do auge apareceu (vale para a sessão inteira, entre Regiões e telas).
-static var _dica_auge_dada := false
 
 ## Escala dos textos flutuantes e avisos (o HUD limpo fala baixo: 0,6 dos tamanhos originais).
 @export var escala_textos := 0.6
@@ -44,11 +41,6 @@ static var _dica_auge_dada := false
 @export var margem_borda := 90.0
 ## Altura usada para o contorno da criatura (m, vezes a escala da espécie).
 @export var altura_criatura := 2.3
-## Dica do auge: até que distância da câmera (m) a criatura no auge conta como "vista", quanto tempo a dica fica (s) e
-## de quanto em quanto tempo (s) a tela é conferida.
-@export var alcance_dica_auge := 60.0
-@export var duracao_dica_auge := 5.0
-@export var intervalo_dica_auge := 0.25
 
 var _olho: Camera3D
 var _scan: Scan
@@ -67,7 +59,6 @@ var _fonte: Font
 var _fonte_titulo: Font
 var _relogio := 0.0
 var _criaturas: Array[Criatura] = []
-var _dica_auge_t := 0.0
 ## Pop dos ícones ?/! (juice): criatura -> [ícone atual, segundos desde que ele apareceu].
 var _icones: Dictionary = {}
 ## Bússola: [{"id", "nome", "no": Node3D}] (vazio = sem bússola).
@@ -384,41 +375,6 @@ func textos_visiveis() -> PackedStringArray:
 	return r
 
 
-## true se a dica do auge já apareceu nesta sessão.
-static func dica_auge_dada() -> bool:
-	return _dica_auge_dada
-
-
-## Volta a dica do auge para "não mostrada" (testes e capturas).
-static func zerar_dica_auge() -> void:
-	_dica_auge_dada = false
-
-
-## true se a criatura está no auge, em cena, na frente da câmera, dentro da tela e a até `alcance_dica_auge`.
-func auge_na_tela(c: Criatura) -> bool:
-	if _olho == null or not _olho.is_inside_tree() or not is_instance_valid(c) or not c.is_inside_tree():
-		return false
-	# A anciã conta como auge, mas a aura dela é prateada: a dica do brilho dourado não fala dela.
-	if c.estado_atual != RegrasCriatura.AUGE or c.fora_de_cena or c.ancia:
-		return false
-	var p: Vector3 = c.global_position + Vector3.UP
-	if _olho.global_position.distance_to(p) > alcance_dica_auge or _olho.is_position_behind(p):
-		return false
-	return _olho.get_viewport().get_visible_rect().has_point(_olho.unproject_position(p))
-
-
-## Mostra a dica do auge se ela ainda não saiu nesta sessão e alguma criatura no auge está na tela. true se mostrou.
-func conferir_dica_auge() -> bool:
-	if _dica_auge_dada:
-		return false
-	for c: Criatura in _criaturas:
-		if auge_na_tela(c):
-			_dica_auge_dada = true
-			mostrar_aviso(DICA_AUGE, Tema.OURO_CLARO, 30, Vector2(0.5, 0.15), duracao_dica_auge)
-			return true
-	return false
-
-
 ## Criatura com o contorno de marcada (null se nenhuma).
 func criatura_marcada() -> Criatura:
 	return _marcada if is_instance_valid(_marcada) else null
@@ -452,11 +408,7 @@ func _process(delta: float) -> void:
 	_regiao_t += delta
 	_dano_t += delta
 	_certo_t = maxf(0.0, _certo_t - delta)
-	_dica_auge_t -= delta
 	_atualizar_icones(delta)
-	if not _dica_auge_dada and _dica_auge_t <= 0.0:
-		_dica_auge_t = intervalo_dica_auge
-		conferir_dica_auge()
 	_detalhe_ecos_t = maxf(0.0, _detalhe_ecos_t - delta)
 	if _ecos != null:
 		var alvo_alfa: float = ALFA_FOCO if detalhes_ecos_visiveis() else ALFA_FANTASMA
@@ -846,7 +798,7 @@ func _texto_centro(texto: String, pos: Vector2, tamanho: int, cor: Color, contor
 	draw_string(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
 
 
-## Criatura marcada (direção F + H): anel fino em volta dela com o arco do progresso, e uma etiqueta em forma de
+## Criatura marcada (direção F + H): anel fino em volta dela e uma etiqueta em forma de
 ## carta presa por uma linha, com o nome e um losango por habilidade (cheio = registrada); embaixo, os favoritos (ou
 ## "no auge") e a contagem de perda da marca. Fora da tela: seta na borda.
 func _desenhar_marcada() -> void:
@@ -871,9 +823,8 @@ func _desenhar_marcada() -> void:
 	var pe: Vector2 = _olho.unproject_position(base3)
 	var raio: float = clampf(absf(pe.y - topo.y) * 0.72, 40.0, 170.0)
 	draw_arc(pos, raio, 0.0, TAU, 56, Color(cor, 0.85), 2.5, true)
-	var fr: float = float(_registrados) / float(maxi(1, _total))
-	if fr > 0.0:
-		draw_arc(pos, raio + 6.0, -PI * 0.5, -PI * 0.5 + TAU * fr, 56, ConstrutorTema.CIANO, 4.0, true)
+	# Sem arco ciano de progresso (pedido de 2026-12-20): os losangos da etiqueta já mostram as habilidades
+	# registradas.
 	# Etiqueta-carta à direita, presa por uma linha que sai do anel.
 	var ancora: Vector2 = pos + Vector2(cos(-0.35), sin(-0.35)) * raio
 	var largura_tag: float = 220.0
@@ -1036,41 +987,60 @@ func _desenhar_folego() -> void:
 	draw_arc(c, r, fim - (fim - ini) * f, fim, 24, cor, 5.5, true)
 
 
-## Furtividade no canto inferior esquerdo, sem caixa (direção F): folha + "escondido" ou a postura, e três
-## barrinhas de ruído; uma linha fina some para a direita. Só aparece agachado, escondido ou correndo.
+## Furtividade no canto inferior esquerdo (pedido de 2026-12-20: a versão solta, sem caixa, parecia inacabada):
+## um chip escuro do HUD com o ícone da postura (corrida, folha de escondido ou o Explorador agachado), a palavra
+## e o medidor de ruído em três barras que sobem como uma onda de som (verde, amarelo, vermelho). O chip abraça o
+## conteúdo, sem vão entre o ícone e as barras. Só aparece agachado, escondido ou correndo.
 func _desenhar_postura() -> void:
 	if not postura_visivel():
 		return
-	var base := Vector2(margem_canto, size.y - margem_canto)
 	var escondido: bool = _explorador.escondido()
-	var cor_t: Color = VERDE if escondido else Tema.TEXTO
-	var texto := "escondido" if escondido else texto_postura().to_lower()
-	# Correndo: o ícone no lugar da palavra (playtest 2026-12-12: texto de estado não é como um jogo mostra isso).
-	if not escondido and _explorador.ritmo == RegrasMovimento.Ritmo.CORRER:
-		texto = ""
-		draw_texture_rect(ICONE_CORRER, Rect2(base + Vector2(2.0, -40.0), Vector2(40.0, 40.0)), false,
-				Color(VERDE, 0.95))
-	if escondido:
-		var f := base + Vector2(12.0, -14.0)
-		draw_colored_polygon(PackedVector2Array([f + Vector2(-10, 9), f + Vector2(-6, -6), f + Vector2(10, -12),
-				f + Vector2(6, 4)]), Color(VERDE, 0.9))
-		draw_line(f + Vector2(-12, 12), f + Vector2(7, -9), Color(ConstrutorTema.CONTORNO, 0.8), 2.0, true)
-	_texto_lateral(texto, base + Vector2(34.0, -4.0), 24, Color(cor_t, 0.9))
-	# Layout estável: as barrinhas ficam sempre no mesmo x (o da palavra mais longa), não deslizam quando a palavra
-	# muda entre "escondido", "agachado" e o ícone de corrida.
-	var largura: float = 0.0
-	for palavra: String in ["escondido", "agachado", "andando", "parado"]:
-		largura = maxf(largura, _fonte.get_string_size(palavra, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x)
+	var correndo: bool = not escondido and _explorador.ritmo == RegrasMovimento.Ritmo.CORRER
+	var texto := "escondido" if escondido else ("correndo" if correndo else "agachado")
 	var nivel := RegrasMovimento.nivel_ruido(_explorador.ritmo, _explorador.ajustes)
 	var barras := 0
 	if nivel > 0.0:
 		barras = 1 if nivel < 0.3 else (2 if nivel < 0.8 else 3)
+	var tam := 22
+	var largura_txt: float = _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var icone := 30.0
+	var alto := 48.0
+	var largura: float = 14.0 + icone + 10.0 + largura_txt + 16.0 + 3.0 * 7.0 + 2.0 * 4.0 + 14.0
+	var caixa := Rect2(Vector2(margem_canto, size.y - margem_canto - alto), Vector2(largura, alto))
+	var cor_borda: Color = VERDE if escondido else (ConstrutorTema.ALERTA if barras == 3 else ConstrutorTema.OURO_ESCURO)
+	draw_style_box(_caixa_hud(cor_borda), caixa)
+	var meio_y: float = caixa.get_center().y
+	var c_icone := Vector2(caixa.position.x + 14.0 + icone * 0.5, meio_y)
+	var cor_icone: Color = VERDE if escondido else (ConstrutorTema.ALERTA if correndo else Tema.TEXTO)
+	if correndo:
+		draw_texture_rect(ICONE_CORRER, Rect2(c_icone - Vector2.ONE * icone * 0.5, Vector2.ONE * icone), false, cor_icone)
+	elif escondido:
+		var f := c_icone
+		draw_colored_polygon(PackedVector2Array([f + Vector2(-10, 9), f + Vector2(-6, -6), f + Vector2(10, -12),
+				f + Vector2(6, 4)]), cor_icone)
+		draw_line(f + Vector2(-12, 12), f + Vector2(7, -9), Color(ConstrutorTema.CONTORNO, 0.8), 2.0, true)
+	else:
+		_icone_agachado(c_icone, cor_icone)
+	var x_txt: float = c_icone.x + icone * 0.5 + 10.0
+	_texto_lateral(texto, Vector2(x_txt, meio_y + tam * 0.36), tam, Color(cor_icone if escondido else Tema.TEXTO, 0.95))
+	var cores: Array[Color] = [VERDE, AMARELO, ConstrutorTema.ALERTA]
+	var x_barra: float = x_txt + largura_txt + 16.0
 	for i: int in 3:
-		var cor: Color = ConstrutorTema.ALERTA if barras == 3 else VERDE
+		var h: float = 10.0 + i * 6.0
+		var r := Rect2(Vector2(x_barra + i * 11.0, meio_y + 11.0 - h), Vector2(7.0, h))
 		var acesa := i < barras
-		draw_rect(Rect2(base + Vector2(48.0 + largura + i * 10.0, -22.0), Vector2(6.0, 18.0)),
-				Color(cor, 0.9) if acesa else Color(1, 1, 1, 0.2))
-	_linha_fade(base + Vector2(0.0, 10.0), largura + 130.0, 1.0, Color(Tema.OURO, 0.7))
+		var cor: Color = cores[barras - 1] if acesa else Color(1, 1, 1, 0.18)
+		draw_style_box(ConstrutorTema.caixa(cor, cor, 0, 2), r)
+
+
+## Silhueta simples do Explorador agachado: cabeça, tronco curvado e pernas dobradas.
+func _icone_agachado(c: Vector2, cor: Color) -> void:
+	draw_circle(c + Vector2(3.0, -9.0), 4.5, cor)
+	draw_polyline(PackedVector2Array([c + Vector2(1.0, -3.5), c + Vector2(-4.0, 3.0)]), cor, 4.0, true)
+	draw_polyline(PackedVector2Array([c + Vector2(-4.0, 3.0), c + Vector2(4.0, 6.0), c + Vector2(2.0, 13.0)]), cor,
+			3.5, true)
+	draw_polyline(PackedVector2Array([c + Vector2(-4.0, 3.0), c + Vector2(-7.0, 13.0)]), cor, 3.5, true)
+	draw_polyline(PackedVector2Array([c + Vector2(0.0, -2.0), c + Vector2(6.0, 2.0)]), cor, 3.0, true)
 
 
 func _desenhar_texto(e: Dictionary) -> void:
