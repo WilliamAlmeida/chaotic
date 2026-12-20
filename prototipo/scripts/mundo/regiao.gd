@@ -133,7 +133,11 @@ func texto_aviso() -> String:
 func configurar(ctx: Dictionary) -> void:
 	contexto = ctx
 	_derrotado = false
-	posicionar_explorador(StringName(ctx.get("no", SPAWN_PADRAO)))
+	var no := StringName(ctx.get("no", SPAWN_PADRAO))
+	posicionar_explorador(no)
+	# Chegou pelo Portal (não por uma passagem vinda da região vizinha): o Explorador se materializa.
+	if passagem_por_id(no) == null:
+		MaterializarChegada.iniciar(self, explorador)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if Preferencias.mostrar_guia_automatico(RegrasGuia.REGIAO) and not Fluxo.cena_trocada.is_connected(_ao_chegar_guia):
 		Fluxo.cena_trocada.connect(_ao_chegar_guia, CONNECT_ONE_SHOT)

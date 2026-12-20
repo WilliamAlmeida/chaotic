@@ -48,6 +48,13 @@ static var _cache: AjustesTransformacao
 ## Brilho máximo da luz do clarão (OmniLight3D).
 @export var energia_luz_clarao := 6.0
 
+@export_group("Chegada pelo Portal")
+## O Explorador se materializa ao chegar numa região pelo Portal (MaterializarChegada; pedido de 2026-12-20): mesma
+## sequência da versão rápida (montagem de pixels e faixa revelando), com esta duração (s; 0 desliga).
+@export var duracao_chegada := 1.2
+## Azul digital do Portal (a grade da luta usa a cor da criatura; aqui é sempre esta).
+@export var cor_chegada := Color(0.3, 0.7, 1.0)
+
 @export_group("Câmera da abertura")
 ## Ângulo (graus) da câmera em volta da pessoa, contado a partir da frente dela.
 @export var angulo_camera := 38.0
