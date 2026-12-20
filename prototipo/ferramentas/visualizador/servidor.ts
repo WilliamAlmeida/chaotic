@@ -1,6 +1,7 @@
 // Visualizador de modelos GLB das criaturas (fora do jogo). Serve a página e os .glb de prototipo/modelos.
 //   bun prototipo/ferramentas/visualizador/servidor.ts        -> http://localhost:5180
 //   PORTA=5200 bun prototipo/ferramentas/visualizador/servidor.ts
+//   PORTA=8000 HOST=0.0.0.0 bun prototipo/ferramentas/visualizador/servidor.ts   (acesso pelo domínio do WSL)
 // A página recarrega o modelo sozinha quando o .glb muda (depois de rodar o gerador de novo).
 import { readdir, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
@@ -48,7 +49,8 @@ async function habilidades(): Promise<Record<string, Record<string, string>>> {
 
 const servidor = Bun.serve({
   port: PORTA,
-  hostname: "127.0.0.1",
+  // HOST=0.0.0.0 quando o acesso vem de um proxy fora do Windows (ex.: domínio pelo WSL); padrão só local.
+  hostname: process.env.HOST ?? "127.0.0.1",
   async fetch(pedido) {
     const url = new URL(pedido.url);
     if (url.pathname === "/") {
