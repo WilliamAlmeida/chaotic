@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8ppfja7cv0bl"
-path="res://.godot/imported/pirocanto_atlas_final.png-66edc7450b35fde826c8faa55215db8a.ctex"
+uid="uid://dhx51smb0aibr"
+path="res://.godot/imported/pirocanto_atlas_v2.png-00eb4b79b5419e59f12e75710319cc61.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "e22eff725cc2f5eeb6863925a92694eb"
+"md5": "87e89c19d3bf30aafa17a2ca02da16b3"
 }
 
 [deps]
 
-source_file="res://modelos/pirocanto/pirocanto_atlas_final.png"
-dest_files=["res://.godot/imported/pirocanto_atlas_final.png-66edc7450b35fde826c8faa55215db8a.ctex"]
+source_file="res://modelos/pirocanto/pirocanto_atlas_v2.png"
+dest_files=["res://.godot/imported/pirocanto_atlas_v2.png-00eb4b79b5419e59f12e75710319cc61.ctex"]
 
 [params]
 

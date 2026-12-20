@@ -1,0 +1,25 @@
+raiz antigo ['Esqueleto'] novo ['Esqueleto']
+nós antigo ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Pirocanto', 'Esqueleto']
+nós novo   ['Head', 'Neck', 'Hand.L', 'Forearm.L', 'UpperArm.L', 'Hand.R', 'Forearm.R', 'UpperArm.R', 'Chest', 'Spine', 'Tail5', 'Tail4', 'Tail3', 'Tail2', 'Tail1', 'Hips', 'Pirocanto', 'Esqueleto']
+matrizes de bind: diferença máx 5.36e-07
+andar           1.0000s -> 1.0000s  canais 48 -> 48  dif. máx valores 3.58e-07
+atacar          0.6000s -> 0.6000s  canais 48 -> 48  dif. máx valores 4.77e-07
+atordoado       1.0000s -> 1.0000s  canais 48 -> 48  dif. máx valores 4.77e-07
+cantar          1.2000s -> 1.2000s  canais 48 -> 48  dif. máx valores 4.77e-07
+clipe_021       1.2000s -> 1.2000s  canais 48 -> 48  dif. máx valores 4.77e-07
+clipe_022       0.8000s -> 0.8000s  canais 48 -> 48  dif. máx valores 4.77e-07
+conjurar        0.7000s -> 0.7000s  canais 48 -> 48  dif. máx valores 4.77e-07
+correr          0.6000s -> 0.6000s  canais 48 -> 48  dif. máx valores 3.58e-07
+dano            0.4000s -> 0.4000s  canais 48 -> 48  dif. máx valores 4.77e-07
+derrota         1.8000s -> 1.8000s  canais 48 -> 48  dif. máx valores 4.77e-07
+espera_olhar    4.0000s -> 4.0000s  canais 48 -> 48  dif. máx valores 4.17e-07
+espera_sacudir  4.0000s -> 4.0000s  canais 48 -> 48  dif. máx valores 4.77e-07
+esquiva         0.3000s -> 0.3000s  canais 48 -> 48  dif. máx valores 4.77e-07
+investida       0.4000s -> 0.4000s  canais 48 -> 48  dif. máx valores 4.77e-07
+parado          2.0000s -> 2.0000s  canais 48 -> 48  dif. máx valores 3.58e-07
+recuo           0.4667s -> 0.4667s  canais 48 -> 48  dif. máx valores 4.77e-07
+salto           0.8000s -> 0.8000s  canais 48 -> 48  dif. máx valores 4.77e-07
+vitoria         1.6000s -> 1.6000s  canais 48 -> 48  dif. máx valores 4.77e-07
+malhas antigo [{'nome': 'Pirocanto', 'tris': 11336, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'WEIGHTS_0'], 'verts': 5850}]
+malhas novo   [{'nome': 'Pirocanto', 'tris': 11872, 'atributos': ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TEXCOORD_0', 'WEIGHTS_0'], 'verts': 8893}]
+RESULTADO OK
