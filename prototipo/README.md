@@ -159,7 +159,7 @@ Ferramenta para testar criaturas e magias sem mexer no progresso. Abre pela esta
 
 - **Configuração**: seu monstro e o do oponente (qualquer um do catálogo, ignorando a coleção), deck com qualquer
   poder (3 a 8, sem orçamento), assinaturas da espécie em E/F ou trocadas por qualquer poder, qualquer Local,
-  oponente (boneco parado, boneco que só esquiva ou IA Novato) e os interruptores Energia infinita, Recargas
+  oponente (boneco parado, boneco que só esquiva, IA do Novato ou a IA da Campeã, mais difícil) e os interruptores Energia infinita, Recargas
   instantâneas e Câmera lenta (0,5×). **Entrar** abre a luta.
 - **Luta de treino** (`ConfigPartida.modo_treino`): sem rounds nem tempo; quem zera faz o round reiniciar.
   Não registra vitória nem muda a coleção. **R** (ou o botão Reiniciar) volta posições e Energia; **L** liga e

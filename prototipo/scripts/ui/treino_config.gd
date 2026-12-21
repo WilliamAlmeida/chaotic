@@ -23,12 +23,12 @@ const ABA_MUNDO: StringName = &"mundo"
 ## Etapas da luta de treino, na ordem da barra: [id, título].
 const ETAPAS := [[&"lutadores", "Lutadores"], [&"deck", "Deck"], [&"cenario", "Cenário"], [&"regras", "Regras"]]
 ## Nós de ColunaOpcoes de cada etapa que usa o painel de opções.
-const OPCOES_CENARIO: Array[String] = ["GradeLocais", "NomeLocal", "InfoLocal"]
+const OPCOES_CENARIO: Array[String] = ["LinhaCenario"]
 const OPCOES_REGRAS: Array[String] = ["TituloAssinaturas", "Trocar", "LinhaE", "LinhaF", "EspacoOponente",
 	"TituloOponente", "Comportamentos", "EspacoModificadores", "TituloModificadores", "EnergiaInfinita",
 	"RecargasInstantaneas", "CameraLenta"]
 ## Tamanho das miniaturas de Cenário na etapa Cenário (fotos grandes).
-const MINIATURA_GRANDE := Vector2(300.0, 172.0)
+const MINIATURA_GRANDE := Vector2(320.0, 250.0)
 const COR_VOCE := Color("#6fb6ff")
 const COR_OPONENTE := Color("#ff7a5c")
 ## Arquétipo de cada chip de filtro, na ordem dos botões ("" = todos).
@@ -371,6 +371,8 @@ func _montar_resumo() -> void:
 		c[id].reservar_alerta = true
 	for id: StringName in [&"voce", &"arena", &"oponente"]:
 		c[id].linhas_reservadas = 1
+	# Regras não tem arte: o texto começa logo abaixo do título (antes ficava embaixo, com um vão no meio).
+	c[&"regras"].texto_no_topo = true
 	# Foco: a faixa em cima, os quatro cartões embaixo, o rodapé por último.
 	var faixa: Array[Control] = [c[&"voce"], c[&"arena"], c[&"oponente"]]
 	var baixo: Array[Control] = [c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
@@ -395,13 +397,14 @@ func _atualizar_resumo() -> void:
 	var m: MonstroDados = Dados.monstro(config.monstro_id)
 	var o: MonstroDados = Dados.monstro(config.oponente_id)
 	for par: Array in [[c[&"voce"], m], [c[&"oponente"], o]]:
-		var cartao_m: CartaoArte = par[0]
 		var especie: MonstroDados = par[1]
-		var caminho := RetratoMonstro.caminho_assado(especie.id, "corpo") if especie != null else ""
-		cartao_m.definir(especie.nome if especie != null else "—",
-			PackedStringArray([_texto_elementos(especie)]) if especie != null else PackedStringArray(),
-			load(caminho) as Texture2D if caminho != "" and ResourceLoader.exists(caminho) else null,
-			CartaoArte.Modo.CONTER)
+		# Elementos como ícones (os mesmos do Acervo), não por extenso (pedido de 2026-12-20).
+		var cartao: CartaoArte = par[0]
+		cartao.icones = []
+		if especie != null:
+			for el: String in especie.elementos:
+				cartao.icones.append({"tipo": &"elemento", "chave": el, "texto": ""})
+		_arte_retrato(cartao, especie, especie.nome if especie != null else "—", PackedStringArray())
 	var loc: LocalDados = Dados.local(config.local_id)
 	c[&"arena"].definir(loc.nome if loc != null else "Nenhum Cenário",
 		PackedStringArray([_texto_local(loc).replace("\n", "  ·  ")]) if loc != null else PackedStringArray(),
@@ -412,7 +415,6 @@ func _atualizar_resumo() -> void:
 		linhas_inatas.append("%s   %s" % [["E", "F"][i] if i < 2 else "", inatas[i].nome])
 	var cartao_i: CartaoArte = c[&"inatas"]
 	cartao_i.leque.assign(inatas)
-	cartao_i.canto = "trocadas" if config.trocar_assinaturas else ""
 	cartao_i.definir("", linhas_inatas if not linhas_inatas.is_empty() else PackedStringArray(["Nenhuma"]), null,
 		CartaoArte.Modo.LEQUE)
 	var deck: Array[PoderDados] = []
@@ -426,10 +428,8 @@ func _atualizar_resumo() -> void:
 	cartao_d.definir("%d %s" % [deck.size(), "habilidade" if deck.size() == 1 else "habilidades"], PackedStringArray([]),
 		null, CartaoArte.Modo.LEQUE)
 	cartao_d.alerta = "Mínimo %d habilidades" % _aj.deck_treino_min if deck.size() < _aj.deck_treino_min else ""
-	var nomes_comportamento: Array[Node] = %Comportamentos.get_children()
-	var comp := (nomes_comportamento[int(config.comportamento)] as Button).text
-	c[&"comportamento"].definir(comp, PackedStringArray(["O que o oponente faz na luta."]), _imagem(o, "rosto"),
-		CartaoArte.Modo.CONTER)
+	_arte_retrato(c[&"comportamento"], o, ConfigTreino.NOMES_COMPORTAMENTO[int(config.comportamento)],
+		PackedStringArray(["O que o oponente faz na luta."]))
 	var regras := PackedStringArray()
 	if config.energia_infinita:
 		regras.append("Vida infinita")
@@ -444,19 +444,24 @@ func _atualizar_resumo() -> void:
 		else PackedStringArray(["Luta normal."]), null, CartaoArte.Modo.CONTER)
 
 
+## Cartão com o retrato pintado da criatura (ui/retratos/<id>.png) cobrindo a área da arte, no mesmo desenho do
+## cartão Criatura do Acervo; sem brilho atrás (pedido de 2026-12-20: antes era a imagem do modelo 3D com uma luz
+## redonda). Sem retrato pintado, a imagem do rosto gerada do modelo, contida e menor.
+func _arte_retrato(cartao_m: CartaoArte, m: MonstroDados, nome: String, linhas: PackedStringArray) -> void:
+	var retrato := ArteHud.retrato(m.id) if m != null else null
+	if retrato != null:
+		cartao_m.escala_arte = 1.0
+		cartao_m.definir(nome, linhas, retrato, CartaoArte.Modo.COBRIR)
+	else:
+		cartao_m.escala_arte = 0.7
+		cartao_m.definir(nome, linhas, _imagem(m, "rosto"), CartaoArte.Modo.CONTER)
+
+
 func _imagem(m: MonstroDados, enq: String) -> Texture2D:
 	if m == null:
 		return null
 	var caminho := RetratoMonstro.caminho_assado(m.id, enq)
 	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
-
-
-func _texto_elementos(m: MonstroDados) -> String:
-	var nomes := PackedStringArray()
-	for el: String in m.elementos:
-		if Regras.ELEMENTOS.has(el):
-			nomes.append(str(Regras.ELEMENTOS[el]["nome"]))
-	return " · ".join(nomes)
 
 
 ## Mostra no painel de opções só os itens da etapa (Cenário ou Regras); no Cenário, as fotos ficam grandes.
@@ -528,8 +533,10 @@ func _ligar_sinais() -> void:
 	%Trocar.alternado.connect(_ao_trocar)
 	%OpcaoE.item_selected.connect(_ao_assinatura.bind(0))
 	%OpcaoF.item_selected.connect(_ao_assinatura.bind(1))
+	# Oponente faz: uma opção por linha, com o nome do ConfigTreino (o mesmo do cartão do resumo e do log).
 	var comportamentos: Array[Node] = %Comportamentos.get_children()
 	for i in comportamentos.size():
+		(comportamentos[i] as Button).text = ConfigTreino.NOMES_COMPORTAMENTO[i]
 		(comportamentos[i] as Button).pressed.connect(_ao_comportamento.bind(i))
 	%EnergiaInfinita.alternado.connect(func(v: bool) -> void:
 		config.energia_infinita = v
@@ -547,7 +554,25 @@ func _ligar_sinais() -> void:
 	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
 		GlifoBotao.no_foco(b)
 	_montar_dicas_mundo()
+	_baixar_entrar()
 	%Entrar.pressed.connect(_ao_apertar_entrar)
+
+
+## Entrar na altura padrão, a mesma do Fechar (pedido de 2026-12-20): a moldura dourada do BotaoLutar tem margem
+## interna alta (botão grande da Preparação); aqui ela encolhe em cima e embaixo, mantendo o desce do apertado.
+func _baixar_entrar() -> void:
+	var entrar := %Entrar as Button
+	var alvo := entrar.custom_minimum_size.y
+	for estado: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed", &"focus"]:
+		var original := entrar.get_theme_stylebox(estado)
+		if original == null:
+			continue
+		var caixa := original.duplicate() as StyleBox
+		var texto := entrar.get_theme_font(&"font").get_height(entrar.get_theme_font_size(&"font_size"))
+		var excesso := maxf(0.0, (caixa.content_margin_top + caixa.content_margin_bottom + texto - alvo) * 0.5)
+		caixa.content_margin_top -= excesso
+		caixa.content_margin_bottom -= excesso
+		entrar.add_theme_stylebox_override(estado, caixa)
 
 
 ## Aba Mundo: as dicas usam glifos do Input Map em vez de teclas escritas à mão. A pausa vira glifo; o menu da sala
@@ -726,7 +751,7 @@ func _atualizar_local() -> void:
 		mini.selecionado = mini.local == escolhido
 	var mostrado: LocalDados = _local_em_foco if _local_em_foco != null else escolhido
 	%NomeLocal.text = mostrado.nome if mostrado != null else "Nenhum Cenário"
-	%InfoLocal.text = _texto_local(mostrado) if mostrado != null else ""
+	%InfoLocal.text = _detalhe_local(mostrado) if mostrado != null else ""
 
 
 func _atualizar_mundo() -> void:
@@ -777,6 +802,24 @@ func _assinaturas_de(m: MonstroDados) -> Array[PoderDados]:
 	if m != null:
 		lista.assign(m.poderes_assinatura.slice(0, 2))
 	return lista
+
+
+## Detalhe do Cenário no painel ao lado da grade, igual ao do Acervo (PainelDetalhe.mostrar_local): a descrição e as
+## regras em linhas curtas.
+func _detalhe_local(l: LocalDados) -> String:
+	var linhas := PackedStringArray()
+	if l.descricao != "":
+		linhas.append("[color=#a9b4c4]%s[/color]" % l.descricao)
+	var ouro := "[b][color=#e8b75a]%s:[/color][/b] %s"
+	linhas.append(ouro % ["Começa", "quem tiver mais %s" % str(Regras.ATRIBUTOS.get(l.iniciativa, l.iniciativa))])
+	var mods := PackedStringArray()
+	for el: String in l.modificadores:
+		mods.append("+%d de dano em %s" % [l.modificadores[el], EstiloPasta.bb_elemento(el)])
+	linhas.append(ouro % ["Bônus", ", ".join(mods) if not mods.is_empty() else "nenhum (neutro)"])
+	var perigos := PainelDetalhe.perigos_do_local(l)
+	if not perigos.is_empty():
+		linhas.append(ouro % ["Perigos", ", ".join(perigos)])
+	return "\n".join(linhas)
 
 
 ## Duas linhas: "Bônus: Brasa +5" e "Iniciativa: Força  ·  Vento".

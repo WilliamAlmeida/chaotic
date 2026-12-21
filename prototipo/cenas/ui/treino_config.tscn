@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/treino/interruptor.tscn" id="9_interruptor"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="10_cartao"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="11_etapas"]
+[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="12_icone"]
 
 [sub_resource type="ButtonGroup" id="grupo_abas"]
 
@@ -396,32 +397,77 @@ layout_mode = 2
 theme_type_variation = &"TituloSecao"
 text = "Cenário"
 
-[node name="GradeLocais" type="GridContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+[node name="LinhaCenario" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="GradeLocais" type="GridContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
 columns = 4
 
-[node name="NomeLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+[node name="DetalheLocal" type="PanelContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"PainelHUD"
+
+[node name="ColunaDetalhe" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CabecalhoDetalhe" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="IconeLocal" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe/CabecalhoDetalhe"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("12_icone")
+id = &"regiao"
+lado = 52
+
+[node name="TextosDetalhe" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe/CabecalhoDetalhe"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="RotuloLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe/CabecalhoDetalhe/TextosDetalhe"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+theme_override_fonts/font = ExtResource("5_exob")
+theme_override_font_sizes/font_size = 18
+text = "LOCAL"
+
+[node name="NomeLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe/CabecalhoDetalhe/TextosDetalhe"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
-theme_override_fonts/font = ExtResource("5_exob")
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"TituloPainel"
 text = "Cenário"
 clip_text = true
+text_overrun_behavior = 3
 
-[node name="InfoLocal" type="Label" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+[node name="SeparadorDetalhe" type="HSeparator" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.827451, 0.85882354, 0.9019608, 1)
-theme_override_constants/line_spacing = -2
-theme_override_fonts/font = ExtResource("4_exo")
-theme_override_font_sizes/font_size = 22
-autowrap_mode = 3
-max_lines_visible = 2
+
+[node name="InfoLocal" type="RichTextLabel" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/LinhaCenario/DetalheLocal/ColunaDetalhe"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/default_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/normal_font = ExtResource("4_exo")
+theme_override_fonts/bold_font = ExtResource("5_exob")
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="EspacoOponente" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 custom_minimum_size = Vector2(0, 4)
@@ -434,41 +480,43 @@ layout_mode = 2
 theme_type_variation = &"TituloSecao"
 text = "Oponente faz"
 
-[node name="Comportamentos" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
+[node name="Comportamentos" type="VBoxContainer" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Parado" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"Segmento"
 toggle_mode = true
 button_pressed = true
 button_group = SubResource("grupo_comportamento")
-text = "Boneco
-parado"
+text = "Parado"
 
 [node name="Esquiva" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"Segmento"
 toggle_mode = true
 button_group = SubResource("grupo_comportamento")
-text = "Só
-esquiva"
+text = "Esquiva"
 
 [node name="IA" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"Segmento"
 toggle_mode = true
 button_group = SubResource("grupo_comportamento")
-text = "IA do
-Novato"
+text = "IA"
+
+[node name="IADificil" type="Button" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes/Comportamentos"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"Segmento"
+toggle_mode = true
+button_group = SubResource("grupo_comportamento")
+text = "IADificil"
 
 [node name="EspacoModificadores" type="Control" parent="Margem/Coluna/Paginas/PaginaLuta/PainelOpcoes/ColunaOpcoes"]
 custom_minimum_size = Vector2(0, 4)
@@ -678,18 +726,28 @@ theme_override_font_sizes/font_size = 24
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="Fechar" type="Button" parent="Margem/Coluna/Rodape"]
+[node name="Botoes" type="HBoxContainer" parent="Margem/Coluna/Rodape"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Fechar" type="Button" parent="Margem/Coluna/Rodape/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 72)
+custom_minimum_size = Vector2(340, 60)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 24
 text = "Fechar"
 
-[node name="Entrar" type="Button" parent="Margem/Coluna/Rodape"]
+[node name="Entrar" type="Button" parent="Margem/Coluna/Rodape/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 80)
+custom_minimum_size = Vector2(340, 60)
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"BotaoLutar"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 28
 text = "ENTRAR"
+
+[node name="EspacoRodape" type="Control" parent="Margem/Coluna/Rodape"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2

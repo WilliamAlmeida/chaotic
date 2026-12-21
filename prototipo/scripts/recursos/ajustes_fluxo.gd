@@ -40,6 +40,11 @@ extends Resource
 @export var janela_erro_treino := 2.5
 ## Distância (m) em que o boneco que só esquiva reage a golpes e projéteis. Origem: estimativa do protótipo.
 @export var raio_reacao_boneco := 7.0
+## NPC (id em dados/npcs) cuja IA o oponente usa na opção "IA do Novato" do treino.
+@export var npc_ia_treino: StringName = &"novato"
+## NPC da opção de IA difícil do treino. Origem: pedido do dono (2026-12-20): uma IA mais difícil que a do
+## Novato; a da Campeã da Rede, o último degrau da escada (pensa mais rápido e tem o perfil mais completo).
+@export var npc_ia_dificil_treino: StringName = &"campeao"
 ## Arquivo do log do treino.
 @export var caminho_log_treino := "user://treino_log.txt"
 ## Linhas guardadas no painel do log (o arquivo guarda todas).

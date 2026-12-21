@@ -140,7 +140,7 @@ func test_opcoes_da_luta_mudam_a_config() -> void:
 	(_tela.get_node("%CameraLenta") as InterruptorTreino).alternar()
 	assert_bool(_tela.config.recargas_instantaneas).is_true()
 	assert_bool(_tela.config.camera_lenta).is_true()
-	# Oponente faz: três botões segmentados, um ligado por vez.
+	# Oponente faz: um botão por opção, um ligado por vez.
 	var botoes: Array[Node] = _tela.get_node("%Comportamentos").get_children()
 	assert_int(botoes.size()).is_equal(ConfigTreino.NOMES_COMPORTAMENTO.size())
 	(botoes[2] as Button).pressed.emit()
@@ -272,3 +272,55 @@ func test_resumo_abre_as_etapas_e_b_volta_ao_cartao() -> void:
 	_tela.cartao(&"arena").pressed.emit()
 	assert_str(String(_tela.etapa)).is_equal("cenario")
 	assert_float(_tela.miniaturas_local()[0].custom_minimum_size.x).is_equal(TreinoConfig.MINIATURA_GRANDE.x)
+
+
+func test_oponente_faz_em_lista_vertical_com_a_ia_dificil_no_resumo() -> void:
+	# Arrange: etapa Regras aberta, com o layout calculado.
+	_tela.abrir_etapa(&"regras")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var botoes: Array[Node] = _tela.get_node("%Comportamentos").get_children()
+	# Assert: uma opção embaixo da outra, com o texto numa linha só, e o D-pad desce de uma para a outra.
+	for i in range(1, botoes.size()):
+		var acima := botoes[i - 1] as Button
+		var abaixo := botoes[i] as Button
+		assert_float(abaixo.global_position.y).is_greater(acima.global_position.y)
+		assert_float(abaixo.global_position.x).is_equal(acima.global_position.x)
+		assert_object(acima.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(abaixo)
+		assert_str(abaixo.text).is_equal(ConfigTreino.NOMES_COMPORTAMENTO[i])
+	# Act: escolhe a IA difícil.
+	(botoes[ConfigTreino.Comportamento.IA_DIFICIL] as Button).pressed.emit()
+	# Assert: a config e o cartão do resumo mostram a escolha, com o nome inteiro.
+	assert_int(_tela.config.comportamento).is_equal(ConfigTreino.Comportamento.IA_DIFICIL)
+	assert_str(_tela.cartao(&"comportamento").nome).is_equal("IA da Campeã")
+	(botoes[ConfigTreino.Comportamento.IA] as Button).pressed.emit()
+	assert_str(_tela.cartao(&"comportamento").nome).is_equal("IA do Novato")
+
+
+func test_resumo_usa_os_retratos_e_regras_sem_vao() -> void:
+	# Arrange + Act: resumo com a config padrão.
+	var voce := _tela.cartao(&"voce")
+	var oponente := _tela.cartao(&"oponente")
+	# Assert: retrato pintado cobrindo a arte (sem a imagem do modelo com brilho), o "trocadas" saiu do cartão das
+	# habilidades inatas e o texto das Regras começa no topo.
+	assert_object(voce.arte).is_same(ArteHud.retrato(String(_tela.config.monstro_id)))
+	assert_int(voce.modo).is_equal(CartaoArte.Modo.COBRIR)
+	assert_object(oponente.arte).is_same(ArteHud.retrato(String(_tela.config.oponente_id)))
+	assert_object(_tela.cartao(&"comportamento").arte).is_same(oponente.arte)
+	(_tela.get_node("%Trocar") as InterruptorTreino).alternar()
+	assert_str(_tela.cartao(&"inatas").canto).is_empty()
+	assert_bool(_tela.cartao(&"regras").texto_no_topo).is_true()
+
+
+func test_fechar_e_entrar_tem_a_mesma_altura_e_ficam_no_centro() -> void:
+	# Arrange
+	await get_tree().process_frame
+	var fechar := _tela.get_node("%Fechar") as Button
+	var entrar := _tela.get_node("%Entrar") as Button
+	# Act
+	var centro_par := (fechar.global_position.x + entrar.global_position.x + entrar.size.x) * 0.5
+	# Assert: mesma altura e largura, lado a lado (Fechar à esquerda) e centrados na tela.
+	assert_float(fechar.size.y).is_equal(entrar.size.y)
+	assert_float(fechar.size.x).is_equal(entrar.size.x)
+	assert_float(fechar.global_position.x).is_less(entrar.global_position.x)
+	assert_float(centro_par).is_equal_approx(_tela.size.x * 0.5, 2.0)

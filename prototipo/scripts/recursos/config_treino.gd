@@ -3,9 +3,11 @@ extends Resource
 ## Escolhas da tela de configuração da Sala de Treino. Ignora a coleção e o orçamento: qualquer monstro,
 ## qualquer poder e qualquer Local do catálogo. montar_partida() transforma as escolhas na ConfigPartida da luta.
 
-enum Comportamento { PARADO, ESQUIVA, IA }
+## O que o oponente faz. IA_DIFICIL fica no fim para não mudar o número das opções já salvas.
+enum Comportamento { PARADO, ESQUIVA, IA, IA_DIFICIL }
 
-const NOMES_COMPORTAMENTO: Array[String] = ["Boneco parado", "Boneco que só esquiva", "IA (Novato)"]
+## Nome de cada opção, na ordem do enum (botões da etapa Regras, cartão do resumo e log do treino).
+const NOMES_COMPORTAMENTO: Array[String] = ["Boneco parado", "Só esquiva", "IA do Novato", "IA da Campeã"]
 
 @export var monstro_id: StringName = &""
 @export var oponente_id: StringName = &""
@@ -88,6 +90,20 @@ func montar_partida(semente: int) -> ConfigPartida:
 	opo.scan = ConfigLutador.scan_da_especie(opo.monstro)
 	opo.deck = Dados.deck_sugerido(opo.monstro)
 	partida.inimigo = opo
-	if comportamento == Comportamento.IA:
-		partida.npc = Dados.npc(&"novato")
+	partida.npc = npc_da_ia(Dados.ajustes(&"fluxo") as AjustesFluxo)
 	return partida
+
+
+## true se o oponente luta com uma IA (Novato ou a difícil).
+func usa_ia() -> bool:
+	return comportamento == Comportamento.IA or comportamento == Comportamento.IA_DIFICIL
+
+
+## NPC cuja IA o oponente usa (os ids ficam em `aj`); null nos bonecos.
+func npc_da_ia(aj: AjustesFluxo) -> NpcDados:
+	match comportamento:
+		Comportamento.IA:
+			return Dados.npc(aj.npc_ia_treino)
+		Comportamento.IA_DIFICIL:
+			return Dados.npc(aj.npc_ia_dificil_treino)
+	return null

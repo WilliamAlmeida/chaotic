@@ -1,7 +1,9 @@
 class_name MiniaturaLocalTreino
 extends Control
-## Miniatura clicável de um Local (cena miniatura_local.tscn): uma paisagem pequena pintada com as cores da
-## carta do Local (céu, horizonte e chão). A escolhida ganha moldura dourada.
+## Cartão clicável de um Local (cena miniatura_local.tscn), no padrão dos cartões do Acervo (CartaoArte): a foto da
+## arena (ou uma paisagem pintada com as cores da carta), o nome e a linha de ícones (bônus de elemento "+5" e o
+## atributo da iniciativa, SlotPasta.icones_local). O escolhido ganha a moldura verde e o visto; o foco do controle,
+## a borda ciano com brilho. Pequeno (menos de ALTURA_MIN_TEXTO de altura), mostra só a foto.
 
 ## Clique ou A/Enter: escolhe este Local.
 signal escolhido(local: LocalDados)
@@ -18,6 +20,11 @@ var selecionado := false:
 		queue_redraw()
 
 var _mouse := false
+
+## Altura (px) da faixa do nome e dos ícones embaixo da foto.
+const ALTURA_TEXTO := 78.0
+## Abaixo desta altura o cartão mostra só a foto.
+const ALTURA_MIN_TEXTO := 140.0
 
 
 func _ready() -> void:
@@ -59,15 +66,44 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if local == null:
 		return
-	var r := Rect2(Vector2.ZERO, size).grow(-2.0)
+	var r := Rect2(Vector2.ZERO, size)
+	var com_texto := size.y >= ALTURA_MIN_TEXTO
+	var realce := has_focus() or _mouse
+	var fundo := Color("#141b26") if not realce else Color("#1c2636")
+	draw_style_box(Tema.caixa(fundo, Color(0, 0, 0, 0), 0, 8), r)
+	var foto_r := r.grow(-8.0) if not com_texto else Rect2(8, 8, size.x - 16.0, size.y - 16.0 - ALTURA_TEXTO)
 	var foto := ArteLocal.textura(local)
 	if foto != null:
-		ArteLocal.cobrir(self, r, foto)
+		ArteLocal.cobrir(self, foto_r, foto)
 	else:
-		_paisagem(r)
-	if not selecionado and not _mouse and not has_focus():
-		draw_rect(r, Color(0.03, 0.05, 0.08, 0.3))
+		_paisagem(foto_r)
+	if not selecionado and not realce:
+		draw_rect(foto_r, Color(0.03, 0.05, 0.08, 0.25))
+	if com_texto:
+		var f := Tema.fonte("texto_negrito")
+		var y := foto_r.end.y + 34.0
+		Tema.texto(self, f, Vector2(16.0, y), local.nome, 24, Tema.TEXTO, size.x - 32.0)
+		_icones(Vector2(16.0, y + 32.0))
 	_borda(r)
+
+
+## Linha de ícones (como CartaoArte._desenhar_icones): elemento com o bônus e o atributo da iniciativa.
+func _icones(base: Vector2) -> void:
+	var raio := 13.0
+	var x := base.x
+	var f := Tema.fonte("texto_negrito")
+	for item: Dictionary in SlotPasta.icones_local(local):
+		var c := Vector2(x + raio, base.y - 7.0)
+		if item["tipo"] == &"elemento":
+			Icones.elemento(self, String(item["chave"]), c, raio)
+		else:
+			Icones.atributo(self, String(item["chave"]), c, raio)
+		x += raio * 2.0 + 6.0
+		var texto: String = item.get("texto", "")
+		if texto != "":
+			Tema.texto(self, f, Vector2(x, base.y), texto, 20, Tema.TEXTO_SUAVE)
+			x += f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		x += 16.0
 
 
 ## Paisagem pintada com as cores da carta (só para um Local sem foto da arena).
@@ -100,20 +136,21 @@ func _paisagem(r: Rect2) -> void:
 
 
 func _borda(r: Rect2) -> void:
-	var borda := Color(Tema.MEDIO, 1.0)
-	var largura := 2
+	# Mesmas cores do CartaoArte: verde no escolhido (com o visto), ciano com brilho no foco do controle.
+	var base := CartaoArte.VERDE_ESCOLHIDO if selecionado else Tema.OURO
+	var borda := Color(base, 0.45)
+	var largura := 3 if selecionado else 2
 	var brilho := Color(0, 0, 0, 0)
 	var tamanho_brilho := 0
 	if has_focus():
-		borda = Tema.OURO_CLARO
+		borda = ConstrutorTema.CIANO
 		largura = 4
-	elif selecionado:
-		borda = Tema.OURO
-		largura = 3
-		brilho = Color(Tema.OURO, 0.45)
+		brilho = Color(ConstrutorTema.CIANO, 0.45)
 		tamanho_brilho = 6
+	elif selecionado:
+		borda = base
 	elif _mouse:
-		borda = Tema.OURO_ESCURO.lightened(0.3)
-	draw_style_box(Tema.caixa(Color(0, 0, 0, 0), borda, largura, 6, brilho, tamanho_brilho, false), Rect2(Vector2.ZERO, size))
+		borda = base.lightened(0.3)
+	draw_style_box(Tema.caixa(Color(0, 0, 0, 0), borda, largura, 8, brilho, tamanho_brilho, false), r)
 	if selecionado:
-		Tema.visto(self, Vector2(size.x - 11.0, 11.0), 9.0, Color("#b8862b"))
+		Tema.visto(self, Vector2(size.x - 20.0, 20.0), 13.0, CartaoArte.VERDE_ESCOLHIDO)
