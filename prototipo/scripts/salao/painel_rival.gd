@@ -2,14 +2,15 @@ class_name PainelRival
 extends PanelContainer
 ## Painel do rival em foco na escada da Rede (plano de finalização v1, G1): a figura 3D viva dele (VistaDuelista) sobre
 ## um palco na cor da facção, o nome e o degrau, a situação, a criatura (retrato, nome e elementos), o Cenário, o estilo
-## (como luta e o que ajuda) e a fala. Desconhecido (ainda não encontrado na região, H1): figura em silhueta, criatura
+## (como luta e o que ajuda) e a fala, na moldura dourada do kit (PainelOuro) com títulos de seção com ícone.
+## Desconhecido (ainda não encontrado na região, H1): figura em silhueta, criatura
 ## e Cenário escondidos e, no lugar da fala, a pista de onde procurá-lo. Bloqueado (conhecido, falta um degrau): a
 ## figura aparece e a fala diz o que falta para destravar.
 ## Layout estável: tudo tem tamanho reservado, trocar de rival só troca textos e imagens.
 
-const LARGURA := 720.0
-const ALTURA_PALCO := 430.0
-const LARGURA_PALCO := 280.0
+const LARGURA := 760.0
+const ALTURA_PALCO := 560.0
+const LARGURA_PALCO := 300.0
 const TEXTO_SITUACAO := {
 	EscadaNpcs.Situacao.VENCIDO: "Vencido",
 	EscadaNpcs.Situacao.DISPONIVEL: "Disponível",
@@ -40,8 +41,7 @@ var _cor_criatura := Tema.MEDIO
 func _init() -> void:
 	custom_minimum_size = Vector2(LARGURA, 0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override(&"panel", EstiloPasta.painel(Color(0.05, 0.07, 0.11, 0.9), Color(Tema.OURO_ESCURO, 0.9),
-		2, 12, 18, 16))
+	theme_type_variation = &"PainelOuro"
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 12)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,7 +73,7 @@ func _init() -> void:
 	_situacao = _rotulo("", "texto_negrito", 21, Tema.OURO)
 	info.add_child(_situacao)
 	info.add_child(_espaco(10))
-	info.add_child(_rotulo("CRIATURA", "texto_negrito", 18, Tema.TEXTO_SUAVE))
+	info.add_child(EscadaRede.secao("CRIATURA", &"especie", 20, 24))
 	var bicho := HBoxContainer.new()
 	bicho.add_theme_constant_override(&"separation", 12)
 	bicho.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -100,17 +100,18 @@ func _init() -> void:
 	bicho.add_child(textos_bicho)
 	_nome_criatura = _rotulo("", "texto_negrito", 24, Tema.TEXTO)
 	textos_bicho.add_child(_nome_criatura)
+	# Elementos só como ícones (como no resto do jogo; o nome por extenso sobrava).
 	_elementos = ElementosPasta.new()
-	_elementos.tamanho_fonte = 19
-	_elementos.raio_icone = 12.0
+	_elementos.com_nome = false
+	_elementos.raio_icone = 15.0
 	_elementos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	textos_bicho.add_child(_elementos)
 	info.add_child(_espaco(6))
-	info.add_child(_rotulo("CENÁRIO", "texto_negrito", 18, Tema.TEXTO_SUAVE))
+	info.add_child(EscadaRede.secao("CENÁRIO", &"regiao", 20, 24))
 	_local = _rotulo("", "texto", 21, Tema.TEXTO)
 	info.add_child(_local)
 	info.add_child(_espaco(6))
-	info.add_child(_rotulo("COMO LUTA", "texto_negrito", 18, Tema.TEXTO_SUAVE))
+	info.add_child(EscadaRede.secao("COMO LUTA", &"punho", 20, 24))
 	_estilo = _rotulo("", "texto_negrito", 21, Tema.TEXTO)
 	info.add_child(_estilo)
 	_dica = _rotulo("", "texto", 19, Tema.TEXTO_SUAVE)

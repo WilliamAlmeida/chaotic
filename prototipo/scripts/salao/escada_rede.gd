@@ -5,7 +5,8 @@ extends Control
 ## lado, o painel do rival em foco (PainelRival: a figura 3D viva, a criatura, o estilo e a fala). Vencidos e
 ## disponíveis podem ser escolhidos; o rival ainda não encontrado na região aparece em silhueta, com a pista de onde
 ## procurá-lo (H1); o conhecido que espera um degrau anterior aparece com cadeado e o requisito (plano de
-## finalização v1, G1). Camada do Fluxo (ADR-0004), operável só com o controle (foco; B fecha). Layout estável: as
+## finalização v1, G1). Camada do Fluxo (ADR-0004), operável só com o controle (foco nas linhas; A desafia, B fecha);
+## no kit dourado: Desafiar e Voltar emoldurados com a tag dentro, sem foco (as linhas ficam com o foco). Layout estável: as
 ## linhas e o painel têm tamanho fixo; trocar o foco só troca o conteúdo do painel.
 
 ## O jogador escolheu um adversário destravado.
@@ -15,10 +16,10 @@ signal fechar_pedido
 
 const NIVEIS := {"novato": "Novato", "duelista": "Duelista", "mestre": "Mestre", "campeao": "Desafio final"}
 ## Altura (px) de cada linha: as 6 da escada e o painel do rival cabem em 1920×1080 com o título e a barra de botões.
-const ALTURA_LINHA := 92.0
+const ALTURA_LINHA := 116.0
 const LARGURA_LINHA := 880.0
 ## Lado (px) do retrato do rival em cada linha.
-const LADO_MINIATURA := 76.0
+const LADO_MINIATURA := 92.0
 const TEXTO_SITUACAO := {
 	EscadaNpcs.Situacao.VENCIDO: "Vencido",
 	EscadaNpcs.Situacao.DISPONIVEL: "Disponível",
@@ -34,6 +35,8 @@ var _conhecidos: Array[StringName] = []
 var _botoes: Array[Button] = []
 var _lista: VBoxContainer
 var _subtitulo: Label
+var _desafiar: Button
+var _voltar: Button
 ## Painel do rival em foco.
 var painel: PainelRival
 
@@ -46,33 +49,117 @@ func _ready() -> void:
 	add_to_group(Fluxo.GRUPO_FOCO)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var veu := ColorRect.new()
-	veu.color = Color(0.03, 0.05, 0.08, 0.8)
+	veu.color = Color(0.03, 0.05, 0.08, 0.86)
 	veu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(veu)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(centro)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override(&"panel", EstiloPasta.painel(Color(0.08, 0.11, 0.16, 0.97), Color(Tema.OURO, 0.8),
-		2, 14, 26, 20))
-	centro.add_child(caixa)
+	# Kit dourado, no padrão do Bestiário: cabeçalho (ícone, título, contador e Voltar com a tag B) e dois painéis
+	# dourados (a escada e o rival em foco), cada um com o título de seção dourado com ícone.
+	var margem := MarginContainer.new()
+	margem.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for lado: String in ["left", "right"]:
+		margem.add_theme_constant_override("margin_" + lado, 48)
+	for lado: String in ["top", "bottom"]:
+		margem.add_theme_constant_override("margin_" + lado, 28)
+	margem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margem)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override(&"separation", 12)
-	caixa.add_child(col)
-	col.add_child(_rotulo("ESCADA DA REDE", "titulo", 40, Tema.OURO_CLARO, HORIZONTAL_ALIGNMENT_CENTER))
-	_subtitulo = _rotulo("Escolha o adversário. Encontre cada rival na região dele e vença o anterior.", "texto", 20,
-		Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_CENTER)
-	col.add_child(_subtitulo)
+	col.add_theme_constant_override(&"separation", 14)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margem.add_child(col)
+	var cabecalho := HBoxContainer.new()
+	cabecalho.custom_minimum_size = Vector2(0, 68)
+	cabecalho.add_theme_constant_override(&"separation", 26)
+	cabecalho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(cabecalho)
+	var icone := Icone.criar(&"salao", 52)
+	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cabecalho.add_child(icone)
+	var titulo := Label.new()
+	titulo.text = "ESCADA DA REDE"
+	titulo.theme_type_variation = &"TituloTela"
+	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cabecalho.add_child(titulo)
+	_subtitulo = _rotulo("Encontre cada rival na região dele e vença o anterior.", "texto", 22, Tema.TEXTO_SUAVE)
+	_subtitulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(_subtitulo)
+	_voltar = Button.new()
+	_voltar.name = "Voltar"
+	_voltar.text = "Voltar"
+	_voltar.theme_type_variation = &"BotaoSecundario"
+	_voltar.custom_minimum_size = Vector2(240, 56)
+	_voltar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_voltar.focus_mode = Control.FOCUS_NONE
+	_voltar.pressed.connect(func() -> void: fechar_pedido.emit())
+	cabecalho.add_child(_voltar)
+	GlifoBotao.no_botao(_voltar, &"voltar")
+
 	var corpo := HBoxContainer.new()
-	corpo.add_theme_constant_override(&"separation", 22)
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_theme_constant_override(&"separation", 24)
+	corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(corpo)
+	var painel_lista := PanelContainer.new()
+	painel_lista.theme_type_variation = &"PainelOuro"
+	painel_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	painel_lista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corpo.add_child(painel_lista)
+	var col_lista := VBoxContainer.new()
+	col_lista.add_theme_constant_override(&"separation", 12)
+	col_lista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painel_lista.add_child(col_lista)
+	col_lista.add_child(secao("RIVAIS DA REDE", &"punho"))
 	_lista = VBoxContainer.new()
 	_lista.add_theme_constant_override(&"separation", 8)
 	_lista.custom_minimum_size = Vector2(LARGURA_LINHA, 0)
-	corpo.add_child(_lista)
+	_lista.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col_lista.add_child(_lista)
+
+	var col_rival := VBoxContainer.new()
+	col_rival.add_theme_constant_override(&"separation", 14)
+	col_rival.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corpo.add_child(col_rival)
 	painel = PainelRival.new()
-	corpo.add_child(painel)
-	col.add_child(BarraGlifos.criar([[&"confirmar", "Desafiar"], [&"voltar", "Voltar"]]))
+	painel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col_rival.add_child(painel)
+	_desafiar = Button.new()
+	_desafiar.name = "Desafiar"
+	_desafiar.text = "DESAFIAR"
+	_desafiar.theme_type_variation = &"BotaoOuro"
+	_desafiar.add_theme_font_size_override(&"font_size", 24)
+	_desafiar.custom_minimum_size = Vector2(0, 64)
+	_desafiar.focus_mode = Control.FOCUS_NONE
+	_desafiar.pressed.connect(func() -> void:
+		if painel.npc != null:
+			escolher(painel.npc))
+	col_rival.add_child(_desafiar)
+	GlifoBotao.no_botao(_desafiar, &"confirmar")
+
+
+## Título de seção do kit (ícone + texto dourado), o mesmo do Bestiário. Usado também pelo painel do rival.
+static func secao(texto: String, id_icone: StringName, tamanho := 26, lado := 32) -> HBoxContainer:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override(&"separation", 12)
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic := Icone.criar(id_icone, lado)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(ic)
+	var l := Label.new()
+	l.text = texto
+	l.theme_type_variation = &"TituloPainel"
+	l.add_theme_font_size_override(&"font_size", tamanho)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(l)
+	return linha
+
+
+## Botões do kit (testes): Desafiar e Voltar.
+func botao_desafiar() -> Button:
+	return _desafiar
+
+
+func botao_voltar() -> Button:
+	return _voltar
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,7 +182,7 @@ func mostrar(ordem: Array[NpcDados], vencidos: Array[StringName], atual: NpcDado
 		var b := _criar_linha(npc)
 		_lista.add_child(b)
 		_botoes.append(b)
-	_subtitulo.text = "Vencidos: %d de %d. Encontre cada rival na região dele e vença o anterior." % [
+	_subtitulo.text = "Vencidos: %d de %d  ·  Encontre cada rival na região dele e vença o anterior." % [
 		EscadaNpcs.quantos_vencidos(_ordem, _vencidos), _ordem.size()]
 	_indice_foco = maxi(0, _ordem.find(atual))
 	var foco := _botoes[_indice_foco] if not _botoes.is_empty() else null
@@ -221,6 +308,7 @@ func _criar_linha(npc: NpcDados) -> Button:
 func _mostrar_rival(npc: NpcDados, com_gesto: bool) -> void:
 	var sit := situacao(npc)
 	painel.mostrar(npc, sit, EscadaNpcs.requisito(npc, _ordem, _vencidos, _conhecidos))
+	_desafiar.disabled = not EscadaNpcs.destravado(npc, _ordem, _vencidos, _conhecidos)
 	if com_gesto and (sit == EscadaNpcs.Situacao.DISPONIVEL or sit == EscadaNpcs.Situacao.VENCIDO):
 		painel.vista.gesto()
 
