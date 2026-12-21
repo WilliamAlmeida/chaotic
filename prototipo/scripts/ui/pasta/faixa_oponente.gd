@@ -1,8 +1,9 @@
 class_name FaixaOponente
 extends PanelContainer
 ## Faixa do oponente no topo da Pré-luta (cena faixa_oponente.tscn): o retrato do rival (MiniaturaRival; plano de
-## finalização v1, G1) e o nome dele, a criatura (retrato já gerado, sem 3D) com os elementos, o formato da luta e os
-## dois Locais candidatos ao sorteio. O equipamento dele segue oculto.
+## finalização v1, G1) e o nome dele, a criatura (retrato já gerado, sem 3D) com os ícones dos elementos, o formato da
+## luta e o Cenário dele no sorteio ("O seu ou Caldeira Rubra": o do jogador já aparece no cartão Cenário; pedido de
+## 2026-12-20). A faixa tem a largura do conteúdo, encostada à direita. O equipamento dele segue oculto.
 
 var _monstro: MonstroDados
 
@@ -29,9 +30,9 @@ func mostrar(npc: NpcDados, monstro: MonstroDados, candidatos: Array[LocalDados]
 	var seu := candidatos[0].nome if candidatos.size() > 0 and candidatos[0] != null else "?"
 	var dele := candidatos[1].nome if candidatos.size() > 1 and candidatos[1] != null else "?"
 	if seu == dele:
-		%Candidatos.text = "%s (o mesmo dos dois)" % seu
+		%Candidatos.text = "%s, o mesmo dos dois" % dele
 	else:
-		%Candidatos.text = "%s (seu)  ou  %s (dele)" % [seu, dele]
+		%Candidatos.text = "O seu ou %s" % dele
 	%Moldura.queue_redraw()
 
 
@@ -40,7 +41,7 @@ func retrato() -> MiniaturaRival:
 	return %Rival as MiniaturaRival
 
 
-## Texto dos Locais candidatos (testes e capturas).
+## Texto do sorteio do Cenário ("O seu ou <Cenário dele>"; testes e capturas).
 func candidatos_texto() -> String:
 	return %Candidatos.text
 

@@ -1,6 +1,6 @@
 class_name DestaqueMonstro
 extends PanelContainer
-## O monstro em destaque da Tela da pasta (cena destaque_monstro.tscn): modelo 3D grande, nome, estado da carta,
+## O monstro em destaque da Tela da pasta (cena destaque_monstro.tscn): modelo 3D grande, nome, estado da carta (estrelas),
 ## elementos, os quatro atributos em barras com número, Vida, as habilidades inatas e a passiva.
 ## Quem troca a carta são os cartões de "Suas cartas" ao lado (as setas e a sombra no chão saíram em 2026-12-20:
 ## a criatura não fica apoiada no palco, e a troca não é por aqui); com o foco, A/Enter passa para a próxima. Sem carta de monstro, mostra só o aviso (bloquear).
@@ -14,11 +14,6 @@ signal focado
 
 ## Teclas das assinaturas por dispositivo (as mesmas da HUD da luta).
 const TECLAS_ASSINATURA := {&"teclado_mouse": ["E", "F"], &"controle": ["LT", "L3"]}
-const ESTADOS := {
-	&"auge": ["NO AUGE", Color("#ffe3a0")],
-	&"normal": ["NORMAL", Color("#c3cddb")],
-	&"ferida": ["FERIDA", Color("#ff8a78")],
-}
 const COR_ENERGIA := Color("#ff6b6b")
 
 ## Espécie mostrada (null com o painel bloqueado).
@@ -87,10 +82,9 @@ func mostrar(m: MonstroDados, scan: ScanDados, opcoes: Array[ScanDados], indice:
 	%Retrato3D.definir(m)
 	%Nome.text = m.nome
 	%Elementos.definir(m.elementos)
-	var estado: Array = ESTADOS.get(scan.estado, ESTADOS[&"normal"])
-	%Estado.text = str(estado[0])
-	%Estado.add_theme_color_override(&"font_color", estado[1])
-	# Layout estável: o selo guarda o lugar (alfa), para o Estado ao lado não andar.
+	# Estado em estrelas (1 ferida, 2 normal, 3 no auge), com o nome na tooltip.
+	%Estrelas.estado = scan.estado
+	# Layout estável: o selo guarda o lugar (alfa), para as estrelas embaixo não andarem.
 	%SeloNova.visible = true
 	%SeloNova.modulate.a = 1.0 if nova else 0.0
 	for chave: String in _barras:

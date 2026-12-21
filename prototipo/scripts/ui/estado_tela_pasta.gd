@@ -5,6 +5,9 @@ extends RefCounted
 ## devolve a montagem e o Salão a entrega ao Jogo (ADR-0002).
 
 enum Modo { ESTACAO, PRE_LUTA }
+## Por que um poder não pode entrar no deck agora. A tela impede passar do máximo de cartas e do orçamento (pedido
+## de 2026-12-20): o deck só fica acima desses limites se as regras mudarem depois (rebalanceamento).
+enum Bloqueio { NENHUM, INATA, EXCLUSIVA, DECK_CHEIO, ORCAMENTO }
 
 const DICA_VALIDA := "DICA: criaturas lutam, equipamentos as fortalecem e Cenários mudam o campo. Sugerir monta o deck."
 ## Dica da Pré-luta com a montagem pronta.
@@ -140,6 +143,10 @@ func escolher(tipo: StringName, id: StringName) -> void:
 func preparar_para_lutar() -> bool:
 	if montagem.scan == null or carta_monstro() == null:
 		return false
+	# Acima do máximo ou do orçamento (as regras mudaram): o jogador ajusta o próprio deck pela janela de ajuste,
+	# em vez de ver a Formação trocada sem aviso.
+	if acima_do_limite():
+		return false
 	if not montagem.poderes.is_empty() and validacao().ok():
 		return false
 	sugerir()
@@ -169,14 +176,71 @@ func no_deck(id: StringName) -> bool:
 	return montagem.poderes.has(id)
 
 
-## Move um poder de um bloco para o outro (Disponíveis -> No deck ou o contrário). A habilidade inata da criatura
-## escolhida não entra (ela já vai no E/F; playtest de 2026-12-19), mas sai, se já estava. Devolve se moveu.
+## Move um poder de um bloco para o outro (Disponíveis -> No deck ou o contrário). Sair do deck sempre pode; entrar
+## não pode se bloqueio_entrada() disser por quê (inata, exclusiva de outra, deck cheio ou acima do orçamento).
+## Devolve se moveu.
 func mover_poder(id: StringName) -> bool:
-	var p: PoderDados = cat.poderes.get(String(id))
-	if not montagem.poderes.has(id) and (inata(p) or exclusiva_de_outra(p)):
+	if bloqueio_entrada(id) != Bloqueio.NENHUM:
 		return false
 	alternar_poder(id)
 	return true
+
+
+## Por que o poder `id` não pode entrar no deck agora (um Bloqueio; NENHUM = pode, ou já está no deck e pode sair). A habilidade
+## inata da criatura escolhida não entra (ela já vai no E/F; playtest de 2026-12-19), nem a exclusiva de outra
+## espécie; e o deck nunca passa do máximo de cartas nem do orçamento de custo (pedido de 2026-12-20).
+func bloqueio_entrada(id: StringName) -> int:
+	if montagem.poderes.has(id):
+		return Bloqueio.NENHUM
+	var p: PoderDados = cat.poderes.get(String(id))
+	if exclusiva_de_outra(p):
+		return Bloqueio.EXCLUSIVA
+	if inata(p):
+		return Bloqueio.INATA
+	if montagem.poderes.size() >= deck_max():
+		return Bloqueio.DECK_CHEIO
+	if p != null and custo() + p.custo > orcamento():
+		return Bloqueio.ORCAMENTO
+	return Bloqueio.NENHUM
+
+
+## Limites que a Formação salva passou (máximo de cartas e orçamento), na ordem da validação. Pela tela isso não
+## acontece; só quando as regras mudam depois (rebalanceamento) e o deck salvo fica acima do novo limite.
+func limites_estourados() -> Array[ResultadoValidacao.Motivo]:
+	var lista: Array[ResultadoValidacao.Motivo] = []
+	if sem_monstro():
+		return lista
+	for motivo in validacao().motivos:
+		if motivo == ResultadoValidacao.Motivo.DECK_LONGO or motivo == ResultadoValidacao.Motivo.ORCAMENTO:
+			lista.append(motivo)
+	return lista
+
+
+## A Formação passou do máximo de cartas ou do orçamento: a tela pede o ajuste e não deixa sair até corrigir.
+func acima_do_limite() -> bool:
+	return not limites_estourados().is_empty()
+
+
+## O deck tem cartas de menos (abaixo do mínimo), com a criatura escolhida.
+func deck_curto() -> bool:
+	return not sem_monstro() and validacao().motivos.has(ResultadoValidacao.Motivo.DECK_CURTO)
+
+
+## O Sugerir consegue montar um deck com o mínimo de cartas (a coleção e o orçamento permitem).
+func sugerir_completa_o_deck() -> bool:
+	if montagem.scan == null:
+		return false
+	var m: MonstroDados = cat.monstros.get(String(montagem.scan.especie_id))
+	var elementos: Array[String] = []
+	if m != null:
+		elementos = m.elementos
+	return Pasta.sugerir(colecao, montagem.scan.especie_id, elementos, cat).size() >= deck_min()
+
+
+## No Acervo, o deck abaixo do mínimo prende a tela (pedido de 2026-12-20): a janela pede o ajuste ao tentar sair.
+## Só quando dá para completar com a coleção que o jogador tem; senão ele ficaria preso sem saída.
+func deck_curto_prende_a_saida() -> bool:
+	return modo == Modo.ESTACAO and deck_curto() and sugerir_completa_o_deck()
 
 
 ## O poder é habilidade inata da criatura escolhida (não pode ir para o deck).
@@ -189,7 +253,8 @@ func exclusiva_de_outra(p: PoderDados) -> bool:
 	return p != null and p.exclusiva and montagem.scan != null and p.origem != montagem.scan.especie_id
 
 
-## Põe ou tira um poder do deck.
+## Põe ou tira um poder do deck, sem conferir regra nenhuma (testes e ferramentas que simulam um save antigo); a
+## tela usa mover_poder.
 func alternar_poder(id: StringName) -> void:
 	if montagem.poderes.has(id):
 		montagem.poderes.erase(id)

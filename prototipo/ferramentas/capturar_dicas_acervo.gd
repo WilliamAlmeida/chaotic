@@ -1,5 +1,6 @@
 extends Node
-## Evidência da frente H5: o aviso (dica) do Acervo e da Preparação em todas as situações de texto.
+## Evidência da frente H5: o aviso (dica) do Acervo e da Preparação em todas as situações de texto (no deck curto do
+## Acervo, a janela do deck incompleto, que abre ao tentar sair).
 ## Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_dicas_acervo.tscn -- --pasta=C:/.../evidence --prefixo=v1-h5-dicas-antes
 ## Grava uma captura por situação e imprime, para cada uma, a altura da caixa e se o texto cabe.
@@ -32,7 +33,13 @@ func _ready() -> void:
 				if ficha.sem_bonus():
 					ficha.grab_focus()
 					break
+		if situacao == "acervo-deck-curto":
+			# Deck abaixo do mínimo: o aviso do hub some e a janela aparece quando o jogador tenta sair (Voltar/B).
+			tela.fechar()
 		await _quadros(6)
+		if tela.janela_limite().aberta():
+			print("%s: janela \"%s\" | %s" % [situacao, tela.janela_limite().titulo(),
+					tela.janela_limite().texto().replace("\n", " / ")])
 		var av := tela.aviso()
 		var lt := av.get_node("%Texto") as Label
 		print("%s: caixa=%s pos=%s linhas=%d visiveis=%d texto_h=%s | %s" % [situacao, av.size, av.global_position,

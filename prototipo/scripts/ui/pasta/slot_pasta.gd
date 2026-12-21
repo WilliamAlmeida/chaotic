@@ -86,6 +86,17 @@ static func icones_equipamento(e: EquipamentoDados) -> Array[Dictionary]:
 	return r
 
 
+## Ícones do Cenário para a linha de ícones dos cartões (CartaoArte.icones e a miniatura do treino): cada elemento
+## com bônus e o valor ("+5"), e o atributo que decide quem começa (a iniciativa), por último.
+static func icones_local(loc: LocalDados) -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	for el: String in loc.modificadores:
+		if Regras.ELEMENTOS.has(el):
+			r.append({"tipo": &"elemento", "chave": el, "texto": "%+d" % loc.modificadores[el]})
+	r.append({"tipo": &"atributo", "chave": loc.iniciativa, "texto": ""})
+	return r
+
+
 ## Efeito do Local em uma linha: "Iniciativa: Ânimo · +5 Brasa".
 static func resumo_local(loc: LocalDados) -> String:
 	var partes := PackedStringArray()

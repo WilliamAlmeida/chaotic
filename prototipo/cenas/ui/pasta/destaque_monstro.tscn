@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pasta/barra_atributo_pasta.gd" id="6_barra"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/tira_scans.gd" id="7_tira"]
 [ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="8_retrato"]
+[ext_resource type="Script" path="res://scripts/ui/estrelas/estrelas_estado.gd" id="20_estrelas"]
 
 [node name="DestaqueMonstro" type="PanelContainer"]
 custom_minimum_size = Vector2(600, 0)
@@ -71,14 +72,12 @@ theme_override_font_sizes/font_size = 22
 text = "CARTA NOVA"
 horizontal_alignment = 2
 
-[node name="Estado" type="Label" parent="Conteudo/Topo/Selos"]
+[node name="Estrelas" type="Control" parent="Conteudo/Topo/Selos"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 30)
 layout_mode = 2
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 24
-text = "NORMAL"
-horizontal_alignment = 2
+script = ExtResource("20_estrelas")
+raio = 13.0
 
 [node name="Meio" type="HBoxContainer" parent="Conteudo"]
 layout_mode = 2

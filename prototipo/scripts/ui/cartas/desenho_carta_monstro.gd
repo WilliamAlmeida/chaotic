@@ -2,10 +2,10 @@ class_name DesenhoCartaMonstro
 extends RefCounted
 ## Carta de monstro (280x420): nome, emblema da facção (ou as cargas de Cântico, com ele ligado), retrato 3D,
 ## Energia e elementos sobre a arte, os 4 atributos em número grande, a passiva e o rodapé. Com um scan
-## (CartaVisual.scan), os números são os da carta escaneada e um selo mostra o estado (normal, auge, ferida).
+## (CartaVisual.scan), os números são os da carta escaneada e um selo mostra o estado em estrelas (DesenhoEstrelas).
 
-const ESTADOS := {&"auge": ["NO AUGE", Color("#ffe3a0"), Color("#5a4410")], &"ferida": ["FERIDA", Color("#ffb0a0"), Color("#5a1a14")],
-	&"normal": ["NORMAL", Color("#d3dbe6"), Color("#1e2936")]}
+## Raio das estrelas do selo de estado (o selo fica com 32 px de altura).
+const RAIO_ESTRELA := 10.0
 ## Faixa dos atributos: 4 colunas; o número começa depois do ícone e precisa caber com 3 dígitos ("999").
 const LARGURA_COLUNA := 62
 const RECUO_NUMERO := 25
@@ -39,9 +39,8 @@ static func desenhar(c: CartaVisual) -> void:
 			c.draw_texture_rect(retrato.get_texture(), Rect2(arte.get_center() - Vector2(lado, lado) / 2.0, Vector2(lado, lado)), false)
 	var y_chip := arte.position.y + 6
 	if c.scan != null:
-		var e: Array = ESTADOS.get(c.scan.estado, ESTADOS[&"normal"])
-		PartesCarta.chip_texto(c, Vector2(arte.position.x + 6, y_chip), str(e[0]), e[1], Color(e[2], 0.92), e[1])
-		y_chip += 32
+		# Estado em estrelas (1 ferida, 2 normal, 3 no auge), no selo do canto da arte.
+		y_chip += DesenhoEstrelas.selo(c, Vector2(arte.position.x + 6, y_chip), c.scan.estado, RAIO_ESTRELA).size.y + 6
 	if m.voa:
 		PartesCarta.chip_texto(c, Vector2(arte.position.x + 6, y_chip), "VOA", clara)
 	var energia := c.scan.energia if c.scan != null and c.scan.energia > 0 else m.energia

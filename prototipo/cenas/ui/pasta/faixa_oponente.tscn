@@ -25,7 +25,7 @@ mouse_filter = 2
 script = ExtResource("7_miniatura")
 
 [node name="Quem" type="VBoxContainer" parent="Conteudo"]
-custom_minimum_size = Vector2(330, 0)
+custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -2
@@ -41,7 +41,7 @@ text = "OPONENTE"
 
 [node name="Nome" type="Label" parent="Conteudo/Quem"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 0)
+custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 text_overrun_behavior = 3
 mouse_filter = 2
@@ -54,7 +54,6 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Bicho" type="HBoxContainer" parent="Conteudo"]
-custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
@@ -83,7 +82,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Textos" type="VBoxContainer" parent="Conteudo/Bicho"]
-custom_minimum_size = Vector2(224, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -91,7 +90,7 @@ alignment = 1
 
 [node name="NomeMonstro" type="Label" parent="Conteudo/Bicho/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(224, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 text_overrun_behavior = 3
 mouse_filter = 2
@@ -106,7 +105,8 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("5_elementos")
 tamanho_fonte = 20
-raio_icone = 12.0
+raio_icone = 13.0
+com_nome = false
 
 [node name="Sep2" type="VSeparator" parent="Conteudo"]
 layout_mode = 2
@@ -141,7 +141,6 @@ mouse_filter = 2
 
 [node name="Local" type="VBoxContainer" parent="Conteudo"]
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
@@ -153,7 +152,6 @@ theme_override_colors/font_color = Color(0.7647059, 0.8039216, 0.85882354, 1)
 theme_override_fonts/font = ExtResource("4_exob")
 theme_override_font_sizes/font_size = 20
 text = "CENÁRIO SORTEADO"
-text_overrun_behavior = 3
 
 [node name="Candidatos" type="Label" parent="Conteudo/Local"]
 unique_name_in_owner = true
@@ -162,4 +160,3 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
 theme_override_fonts/font = ExtResource("3_exo")
 theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3

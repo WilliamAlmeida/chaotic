@@ -137,18 +137,21 @@ func test_pre_luta_bloqueada_mostra_o_motivo() -> void:
 	var capturadas: Array[ConfigPartida] = []
 	salao.iniciar_luta = func(c: ConfigPartida) -> void: capturadas.append(c)
 	var pre := salao.desafiar()
-	# Pronta: aviso verde ao lado do Lutar e a faixa do oponente com os dois Locais candidatos.
-	assert_int(pre.aviso().tipo()).is_equal(AvisoMontagem.Tipo.PRONTO)
+	# Pronta: sem aviso (o Lutar já diz; pedido de 2026-12-20) e a faixa do oponente só com o Cenário dele no sorteio
+	# (o do jogador já está no cartão Cenário).
+	assert_bool(pre.aviso().visible).is_false()
 	var faixa := pre.get_node("%Oponente") as FaixaOponente
 	assert_bool(faixa.visible).is_true()
-	for loc: LocalDados in pre.estado.candidatos_local():
-		assert_str(faixa.candidatos_texto()).contains(loc.nome)
+	assert_str(faixa.candidatos_texto()).contains(pre.estado.local_npc().nome)
+	if pre.estado.local_jogador() != pre.estado.local_npc():
+		assert_str(faixa.candidatos_texto()).not_contains(pre.estado.local_jogador().nome)
 	pre.estado.limpar()
 	pre.atualizar()
 	assert_bool(pre.lutar_habilitado()).is_false()
 	assert_bool((pre.get_node("%Lutar") as Button).disabled).is_true()
-	assert_str(pre.dica_texto()).contains(ResultadoValidacao.texto(ResultadoValidacao.Motivo.DECK_CURTO))
-	assert_int(pre.aviso().tipo()).is_equal(AvisoMontagem.Tipo.ERRO)
+	# Só o deck curto: o cartão Deck mostra em vermelho e o aviso não repete.
+	assert_bool(pre.aviso().visible).is_false()
+	assert_str((pre.get_node("%CartaoDeck") as CartaoArte).alerta).contains("Mínimo")
 	pre.lutar()
 	assert_int(capturadas.size()).is_equal(0)
 

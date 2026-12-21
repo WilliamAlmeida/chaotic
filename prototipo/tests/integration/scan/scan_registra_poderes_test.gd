@@ -101,4 +101,5 @@ func test_textos_flutuantes_de_marcada_registrado_e_fora_da_tela() -> void:
 	_c.global_position = na_frente
 	_c.poder_anunciado.emit(_c.especie.poderes_assinatura[0], _c)
 	assert_int(_regiao.scan.n_registrados()).is_equal(1)
-	assert_array(hud.textos_visiveis()).contains(["REGISTRADO: Lasca Veloz"])
+	# O registro é fala do Lume (pedido de 2026-12-20): nada de texto flutuante "REGISTRADO".
+	assert_array(hud.textos_visiveis()).not_contains(["REGISTRADO: Lasca Veloz"])

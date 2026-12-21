@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="16_cartao"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="17_etapas"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/hub_criatura.gd" id="18_hubcriatura"]
+[ext_resource type="PackedScene" path="res://cenas/ui/pasta/janela_limite.tscn" id="19_janela"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_deck"]
 content_margin_left = 20.0
@@ -97,10 +98,11 @@ text_overrun_behavior = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 410.0
+offset_left = 1848.0
 offset_top = 12.0
 offset_right = 1888.0
 offset_bottom = 110.0
+grow_horizontal = 0
 
 [node name="Corpo" type="HBoxContainer" parent="Palco"]
 unique_name_in_owner = true
@@ -371,20 +373,20 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 590.0
 offset_right = 1266.0
-offset_bottom = 640.0
+offset_bottom = 596.0
 mouse_filter = 2
 script = ExtResource("18_hubcriatura")
 
 [node name="ColunaHub" type="VBoxContainer" parent="Palco/Hub"]
 layout_mode = 0
-offset_left = 567.0
-offset_top = 652.0
-offset_right = 1271.0
-offset_bottom = 880.0
+offset_left = 584.0
+offset_top = 600.0
+offset_right = 1272.0
+offset_bottom = 824.0
 grow_vertical = 0
 mouse_filter = 2
 alignment = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 24
 
 [node name="Aviso" parent="Palco/Hub/ColunaHub" instance=ExtResource("11_aviso")]
 unique_name_in_owner = true
@@ -405,11 +407,10 @@ text = "Voltar"
 
 [node name="Lutar" type="Button" parent="Palco/Hub/ColunaHub/AcoesHub"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(300, 60)
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"BotaoLutar"
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "LUTAR"
 
 [node name="IndicadorDeck" type="Control" parent="Palco" node_paths=PackedStringArray("rolagem")]
@@ -435,3 +436,7 @@ offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("14_rolagem")
 rolagem = NodePath("../Corpo/PaginaOpcoes/RolagemOpcoes")
+
+[node name="JanelaLimite" parent="." instance=ExtResource("19_janela")]
+unique_name_in_owner = true
+layout_mode = 1

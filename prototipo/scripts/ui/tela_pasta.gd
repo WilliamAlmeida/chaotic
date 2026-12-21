@@ -9,6 +9,12 @@ extends Control
 ## Camada aberta pelo Salão via Fluxo.abrir_camada (ADR-0004); operável só com o controle (foco, ADR-0006):
 ## setas/D-pad movem o foco, A abre a etapa, escolhe a carta ou move o poder; B volta ao hub e, no hub, fecha.
 ## Na Pré-luta (subclasse PreLuta, modo PRE_LUTA) mostra também a faixa do oponente e o Lutar.
+## Limites do deck (pedido de 2026-12-20): a etapa Deck não deixa passar do máximo de cartas nem do orçamento (um balão
+## diz por quê). Se as regras mudarem e a Formação salva ficar acima, a JanelaLimite abre ao entrar e leva à etapa
+## Deck; até o deck voltar ao limite, a tela não deixa sair (Voltar, Formação, B, abas) e o Lutar fica bloqueado.
+## Deck incompleto (pedido de 2026-12-20): no Acervo, sair (Voltar ou B no hub) com o deck abaixo do mínimo abre a
+## mesma janela, que leva à etapa Deck ou completa o deck com o Sugerir; o aviso vermelho do hub não aparece (o
+## cartão Deck já mostra em vermelho). Não abre ao entrar: montar o deck aos poucos é normal; só a saída é barrada.
 
 ## Fechar (Voltar ou ui_cancel); a montagem editada vai junto para o Salão gravar no Jogo.
 signal fechar_pedido(montagem: Montagem)
@@ -54,6 +60,7 @@ var _topos: Dictionary[Control, Vector2] = {}
 @onready var _aviso: AvisoMontagem = %Aviso
 var _balao: BalaoAviso
 @onready var _filtro: FiltroColecao = %Filtro
+@onready var _janela: JanelaLimite = %JanelaLimite
 
 
 func _ready() -> void:
@@ -90,6 +97,9 @@ func _ready() -> void:
 	for b: Button in [%Lutar, %Voltar, %Pronto, %Sugerir, %Limpar]:
 		GlifoBotao.no_foco(b)
 	%Lutar.pressed.connect(lutar)
+	_compactar_lutar()
+	_janela.ajustar_pedido.connect(_ajustar_limite)
+	_janela.sugerir_pedido.connect(_sugerir_pela_janela)
 	Entrada.dispositivo_mudou.connect(_ao_mudar_dispositivo)
 	get_viewport().gui_focus_changed.connect(_ao_mudar_foco)
 
@@ -105,6 +115,17 @@ func _draw() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _janela.aberta():
+		# Com a janela de ajuste aberta, só ela responde: B vale o "Ajustar o deck"; o resto não passa para a tela.
+		if event.is_action_pressed(&"ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_ajustar_limite()
+			return
+		for acao: StringName in [&"interface_sugerir", &"interface_limpar", &"interface_montagem_ant",
+				&"interface_montagem_prox"]:
+			if event.is_action_pressed(acao):
+				get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		# Numa etapa, B volta ao hub; no hub, fecha a tela.
@@ -124,10 +145,80 @@ func _unhandled_input(event: InputEvent) -> void:
 		abrir_etapa(_etapas.vizinha(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1))
 
 
-## Mostra o estado (começa no hub) e dá o foco inicial.
+## Mostra o estado (começa no hub) e dá o foco inicial. Se a Formação passou do limite (rebalanceamento), abre a
+## janela de ajuste por cima.
 func abrir(p_estado: EstadoTelaPasta) -> void:
 	estado = p_estado
+	etapa = &""
+	_janela.fechar()
 	abrir_etapa(&"")
+	verificar_limites()
+
+
+## Confere a Formação contra os limites atuais do deck; acima deles, abre a janela de ajuste. Devolve se abriu.
+func verificar_limites() -> bool:
+	if estado == null or not estado.acima_do_limite():
+		return false
+	_janela.mostrar(_frases_limite())
+	return true
+
+
+## Janela de ajuste da Formação (testes e capturas).
+func janela_limite() -> JanelaLimite:
+	return _janela
+
+
+## O jogador pode sair da tela (ou da etapa Deck): a Formação está dentro do máximo de cartas e do orçamento.
+func pode_sair() -> bool:
+	return estado == null or not estado.acima_do_limite()
+
+
+## "Ajustar o deck" (ou B) na janela: fecha a janela e abre a etapa Deck.
+func _ajustar_limite() -> void:
+	_janela.fechar()
+	abrir_etapa(&"deck")
+
+
+## "Sugerir deck" na janela do deck incompleto: completa o deck e volta ao hub com o foco no Voltar (o cartão Deck
+## mostra o deck novo; entrar na etapa Deck continua a um A de distância).
+func _sugerir_pela_janela() -> void:
+	_janela.fechar()
+	estado.sugerir()
+	abrir_etapa(&"")
+	if is_inside_tree():
+		%Voltar.grab_focus()
+
+
+## Frases curtas do que passou do limite ("9 habilidades de no máximo 8.", "Custo 22 de no máximo 20.").
+func _frases_limite() -> PackedStringArray:
+	var frases := PackedStringArray()
+	for motivo in estado.limites_estourados():
+		if motivo == ResultadoValidacao.Motivo.DECK_LONGO:
+			frases.append("%d habilidades de no máximo %d." % [estado.montagem.poderes.size(), estado.deck_max()])
+		else:
+			frases.append("Custo %d de no máximo %d." % [estado.custo(), estado.orcamento()])
+	return frases
+
+
+## Balão sobre `alvo` dizendo por que ainda não dá para sair (Formação acima do limite).
+func _avisar_limite(alvo: Control) -> void:
+	balao().mostrar("AJUSTE O DECK", "A Formação passou do limite: %s Tire habilidades do deck para sair."
+		% " ".join(_frases_limite()), alvo)
+
+
+## O Lutar na altura do Voltar (pedido de 2026-12-20: os dois com a altura padrão dos botões, lado a lado): a moldura
+## grande do BotaoLutar reserva muito respiro em cima e embaixo; aqui o respiro do texto diminui, a moldura fica.
+func _compactar_lutar() -> void:
+	var lutar := %Lutar as Button
+	for estado_botao: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed", &"focus"]:
+		var caixa := lutar.get_theme_stylebox(estado_botao)
+		if caixa == null:
+			continue
+		var copia := caixa.duplicate() as StyleBox
+		var desce := 2.0 if estado_botao in [&"pressed", &"hover_pressed"] else 0.0
+		copia.content_margin_top = 4.0 + desce
+		copia.content_margin_bottom = 4.0 - desce
+		lutar.add_theme_stylebox_override(estado_botao, copia)
 
 
 ## Mostra `botao` ou só guarda o lugar dele (alfa 0, sem foco nem clique): o layout não muda.
@@ -140,6 +231,11 @@ func _reservar(botao: Button, mostrar: bool) -> void:
 
 ## Abre a etapa `id` (&"" = o hub), refaz a tela e põe o foco no primeiro item dela.
 func abrir_etapa(id: StringName) -> void:
+	# Acima do limite, a etapa Deck só fecha depois do ajuste (Formação, B, LB/RB e as abas ficam presos aqui).
+	if etapa == &"deck" and id != &"deck" and not pode_sair():
+		_etapas.marcar(etapa)
+		_avisar_limite(%Pronto)
+		return
 	var anterior := etapa
 	etapa = id
 	_etapas.marcar(id)
@@ -167,6 +263,9 @@ func abrir_etapa(id: StringName) -> void:
 ## cartão da Criatura); numa etapa, o primeiro item dela.
 func foco_inicial(veio_de: StringName = &"") -> void:
 	if estado == null:
+		return
+	if _janela.aberta():
+		_janela.foco_inicial()
 		return
 	match etapa:
 		&"":
@@ -199,7 +298,15 @@ func foco_inicial(veio_de: StringName = &"") -> void:
 				%Sugerir.grab_focus()
 
 
+## Fecha a tela (Voltar ou B no hub); acima do limite do deck, não fecha e diz por quê; no Acervo com o deck abaixo
+## do mínimo, abre a janela do deck incompleto.
 func fechar() -> void:
+	if not pode_sair():
+		_avisar_limite(%Voltar if etapa == &"" else %Pronto)
+		return
+	if estado != null and estado.deck_curto_prende_a_saida():
+		_janela.mostrar_incompleto(estado.montagem.poderes.size(), estado.deck_min(), true)
+		return
 	fechar_pedido.emit(estado.montagem)
 
 
@@ -286,21 +393,22 @@ func atualizar(foco_id: StringName = &"") -> void:
 	_detalhar_foco()
 
 
-## Move o poder entre o deck e a coleção e mantém o foco nele. A habilidade inata da criatura escolhida não
-## entra: um balão sobre a ficha diz por quê.
+## Move o poder entre o deck e a coleção e mantém o foco nele. O que não pode entrar (habilidade inata, exclusiva
+## de outra espécie, deck cheio ou acima do orçamento) não entra: um balão sobre a ficha diz por quê.
 func mover(id: StringName) -> void:
 	var estava := estado.no_deck(id)
 	var p := Dados.poder(id)
+	var bloqueio := estado.bloqueio_entrada(id)
 	if not estado.mover_poder(id):
-		_avisar_inata(p)
+		_avisar_bloqueio(p, bloqueio)
 		return
 	if p != null and estado.no_deck(id) != estava:
 		(carta_saiu if estava else carta_entrou).emit(p)
 	atualizar(id)
 
 
-## Balão sobre a ficha da habilidade inata (ou exclusiva de outra espécie) que o jogador tentou pôr no deck.
-func _avisar_inata(p: PoderDados) -> void:
+## Balão sobre a ficha que o jogador tentou pôr no deck, com o motivo do bloqueio (EstadoTelaPasta.Bloqueio).
+func _avisar_bloqueio(p: PoderDados, bloqueio: int) -> void:
 	if p == null:
 		return
 	var alvo: Control = null
@@ -310,13 +418,20 @@ func _avisar_inata(p: PoderDados) -> void:
 	if alvo == null:
 		return
 	var m := estado.monstro_dados()
-	if estado.exclusiva_de_outra(p):
-		var dona := Dados.monstro(p.origem)
-		balao().mostrar("CARTA EXCLUSIVA", "%s é exclusiva de %s. Só essa criatura leva no deck." % [p.nome,
-			dona.nome if dona != null else "outra espécie"], alvo)
-		return
-	balao().mostrar("HABILIDADE INATA",
-		"%s já vem com %s na luta. Ela não entra no deck." % [p.nome, m.nome if m != null else "a criatura"], alvo)
+	match bloqueio:
+		EstadoTelaPasta.Bloqueio.EXCLUSIVA:
+			var dona := Dados.monstro(p.origem)
+			balao().mostrar("CARTA EXCLUSIVA", "%s é exclusiva de %s. Só essa criatura leva no deck." % [p.nome,
+				dona.nome if dona != null else "outra espécie"], alvo)
+		EstadoTelaPasta.Bloqueio.INATA:
+			balao().mostrar("HABILIDADE INATA", "%s já vem com %s na luta. Ela não entra no deck."
+				% [p.nome, m.nome if m != null else "a criatura"], alvo)
+		EstadoTelaPasta.Bloqueio.DECK_CHEIO:
+			balao().mostrar("DECK CHEIO", "O deck já tem %d de no máximo %d habilidades. Tire uma para pôr %s."
+				% [estado.montagem.poderes.size(), estado.deck_max(), p.nome], alvo)
+		EstadoTelaPasta.Bloqueio.ORCAMENTO:
+			balao().mostrar("PASSA DO ORÇAMENTO", "Com %s, o custo iria a %d de no máximo %d. Tire uma habilidade do deck antes."
+				% [p.nome, estado.custo() + p.custo, estado.orcamento()], alvo)
 
 
 ## Balão de aviso da tela (criado na primeira vez).
@@ -526,7 +641,14 @@ func _fichas(grade: Control) -> Array[FichaDeck]:
 
 
 ## Aviso ao lado das ações: o que falta (vermelho), pronto para lutar (verde) ou a dica da tela.
+## Na Preparação (pedido de 2026-12-20), o aviso some quando não diz nada novo: pronta para lutar (o botão Lutar já
+## diz) ou só problemas de tamanho/custo do deck (o cartão Deck já mostra em vermelho e o Lutar fica desabilitado).
+## No Acervo, a dica fica; o vermelho some quando só repete o cartão Deck (a janela explica ao tentar sair).
 func _mostrar_aviso(pre: bool) -> void:
+	var com_problema := not estado.motivos_frases().is_empty()
+	_aviso.visible = not ((pre or com_problema) and _aviso_redundante())
+	if not _aviso.visible:
+		return
 	var frases := estado.motivos_frases()
 	if not frases.is_empty():
 		var titulo := "FALTA PARA LUTAR" if pre else "AJUSTE A MONTAGEM"
@@ -538,6 +660,18 @@ func _mostrar_aviso(pre: bool) -> void:
 	else:
 		var dica := estado.dica().trim_prefix("DICA: ")
 		_aviso.mostrar(AvisoMontagem.Tipo.DICA, "DICA", dica.left(1).to_upper() + dica.substr(1))
+
+
+## true quando o aviso da Preparação repetiria o que a tela já mostra: nenhum problema, ou só os do cartão Deck.
+func _aviso_redundante() -> bool:
+	if estado.sem_monstro():
+		return false
+	var deck: Array[ResultadoValidacao.Motivo] = [ResultadoValidacao.Motivo.DECK_CURTO,
+			ResultadoValidacao.Motivo.DECK_LONGO, ResultadoValidacao.Motivo.ORCAMENTO]
+	for m in estado.validacao().motivos:
+		if not deck.has(m):
+			return false
+	return true
 
 
 ## "SUA COLEÇÃO · 3 monstros · 20 poderes · 4 equipamentos · 3 Locais" (cabeçalho da estação Pasta).
@@ -588,12 +722,16 @@ func _mostrar_hub() -> void:
 	var total := estado.opcoes_monstro().size()
 	criatura.canto = "%d de %d" % [estado.indice_monstro() + 1, total] if total > 1 and m != null else ""
 	if m != null and scan != null:
-		var estado_carta: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
-		_arte_criatura(criatura, m, m.nome, PackedStringArray([str(estado_carta[0]).capitalize(),
-			_elementos_texto(m)]))
+		# Elementos como ícones (pedido de 2026-12-20), os mesmos do cabeçalho da criatura e do bônus das habilidades;
+		# o estado da carta em estrelas, na linha de baixo.
+		criatura.icones = _icones_elementos(m)
+		criatura.estrelas = scan.estado
+		_arte_criatura(criatura, m, m.nome, PackedStringArray())
 		criatura.alerta = ""
-		%HubCriatura.mostrar(m, "%s  ·  %s" % [str(estado_carta[0]).capitalize(), _elementos_texto(m)])
+		%HubCriatura.mostrar(m)
 	else:
+		criatura.icones = []
+		criatura.estrelas = &""
 		criatura.definir("Nenhuma criatura", PackedStringArray(["Escaneie uma na Região."]), null,
 			CartaoArte.Modo.CONTER)
 		criatura.alerta = "Falta escolher" if not estado.sem_monstro() else ""
@@ -626,8 +764,10 @@ func _mostrar_hub() -> void:
 		PackedStringArray(["Custo %d de %d" % [estado.custo(), estado.orcamento()]]), null, CartaoArte.Modo.LEQUE)
 	var fora := no_deck.size() < estado.deck_min() or no_deck.size() > estado.deck_max() \
 		or estado.custo() > estado.orcamento()
+	# "Máximo" e "orçamento" só aparecem se as regras mudarem depois (a etapa Deck não deixa passar deles).
 	cartao_deck.alerta = "Mínimo %d habilidades" % estado.deck_min() if no_deck.size() < estado.deck_min() \
-		else ("Acima do orçamento" if fora else "")
+		else ("Máximo %d habilidades" % estado.deck_max() if no_deck.size() > estado.deck_max() \
+		else ("Acima do orçamento" if fora else ""))
 
 
 ## Grade de escolha da etapa Equipamento ou Cenário: um cartão por carta da coleção; a escolhida acesa.
@@ -651,6 +791,8 @@ func _montar_opcoes(tipo: StringName) -> void:
 			var loc: LocalDados = estado.cat.locais.get(String(id))
 			if loc == null:
 				continue
+			# Bônus de elemento ("+5") e o atributo da iniciativa em ícones, como na Sala de Treino.
+			cartao.icones = SlotPasta.icones_local(loc)
 			cartao.definir(loc.nome, PackedStringArray(), ArteLocal.textura(loc))
 		else:
 			var eq: EquipamentoDados = estado.cat.equipamentos.get(String(id))
@@ -680,10 +822,14 @@ func _montar_criaturas(grade: GridContainer) -> void:
 		var cartao := CartaoArte.new()
 		cartao.custom_minimum_size = CARTAO_OPCAO
 		grade.add_child(cartao)
-		var rotulo: Array = DestaqueMonstro.ESTADOS.get(scan.estado, DestaqueMonstro.ESTADOS[&"normal"])
-		cartao.cor = rotulo[1]
-		_arte_criatura(cartao, m, m.nome, PackedStringArray(["%s  ·  %s" % [str(rotulo[0]).capitalize(),
-			_elementos_texto(m)], "Atributos somados: %d" % EstadoTelaPasta.forca_total(scan)]))
+		cartao.cor = DesenhoEstrelas.cor(scan.estado)
+		# Elementos como ícones e os atributos somados como punho + número (pedido de 2026-12-20: menos texto).
+		var icones := _icones_elementos(m)
+		icones.append({"tipo": &"icone", "chave": &"punho", "texto": str(EstadoTelaPasta.forca_total(scan))})
+		cartao.icones = icones
+		cartao.linhas_reservadas = 2
+		cartao.estrelas = scan.estado
+		_arte_criatura(cartao, m, m.nome, PackedStringArray())
 		cartao.selecionado = i == atual
 		cartao.set_meta(&"indice", i)
 		cartao.pressed.connect(func() -> void:
@@ -736,12 +882,13 @@ func _imagem_criatura(m: MonstroDados, enq: String) -> Texture2D:
 	return load(caminho) as Texture2D if ResourceLoader.exists(caminho) else null
 
 
-func _elementos_texto(m: MonstroDados) -> String:
-	var nomes := PackedStringArray()
+## Linha de ícones (CartaoArte.icones) com os elementos da espécie.
+func _icones_elementos(m: MonstroDados) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
 	for el: String in m.elementos:
 		if Regras.ELEMENTOS.has(el):
-			nomes.append(str(Regras.ELEMENTOS[el]["nome"]))
-	return " · ".join(nomes)
+			lista.append({"tipo": &"elemento", "chave": el})
+	return lista
 
 
 ## Mostra no painel de detalhe a carta de `item` (ficha de poder, painel do monstro ou slot); sem carta, o resumo.
