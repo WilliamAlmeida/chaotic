@@ -110,8 +110,8 @@ func test_novo_jogo_com_save_pede_confirmacao_e_substitui_o_save() -> void:
 	var tela := await _abrir_main()
 	_apertar(tela, "NovoJogo")
 	assert_bool(tela.confirmacao_aberta()).is_true()
-	# O foco abre no Começar jogo novo (a tag do A fica nele e a do B no Voltar).
-	assert_str(tela.botao_focado().name).is_equal("Confirmar")
+	# O foco abre no Voltar: apagar o progresso pede mover o foco de propósito.
+	assert_str(tela.botao_focado().name).is_equal("Voltar")
 	_apertar(tela, "Voltar")
 	assert_bool(tela.confirmacao_aberta()).is_false()
 	_apertar(tela, "NovoJogo")

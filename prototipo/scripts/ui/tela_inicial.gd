@@ -24,9 +24,10 @@ signal sair_pedido
 @onready var _confirmacao: Control = %Confirmacao
 @onready var _confirmar: Button = %Confirmar
 @onready var _voltar: Button = %Voltar
+@onready var _veu: Control = $Veu
 
-## Tempo (ms) em que o A/Enter fica sem efeito logo depois de abrir a confirmação: o foco abre no "Começar jogo
-## novo", e um A apertado duas vezes sem querer (o do "Novo jogo" e mais um) não pode apagar o progresso.
+## Tempo (ms) em que o A/Enter fica sem efeito logo depois de abrir a confirmação. O foco já abre no Voltar (pedido
+## de 2026-12-20), e a carência ainda segura um A repetido que, com o foco movido, apagaria o progresso.
 const CARENCIA_CONFIRMAR_MS := 400
 
 ## Ícone permanente de cada botão do menu (regra de posição em Icone): mesmo ícone, mesma função em todas as telas.
@@ -134,29 +135,33 @@ func _ao_novo_jogo() -> void:
 	if not _tem_save:
 		novo_jogo_pedido.emit()
 		return
-	# O painel do menu some junto (não sobra moldura vazia) e o foco do controle não escapa da janela.
+	# O painel do menu some junto (não sobra moldura vazia) e o foco do controle não escapa da janela. O véu degradê
+	# da esquerda também some: o escurecer da janela cobre a tela inteira por igual (pedido de 2026-12-20).
 	_moldura.visible = false
+	_veu.visible = false
 	_confirmacao.visible = true
 	_aberta_em = Time.get_ticks_msec()
-	_confirmar.grab_focus()
+	# Foco no Voltar: apagar o progresso pede mover o foco de propósito.
+	_voltar.grab_focus()
 
 
 func _fechar_confirmacao() -> void:
 	_confirmacao.visible = false
 	_moldura.visible = true
+	_veu.visible = true
 	if _continuar.visible:
 		_continuar.grab_focus()
 	else:
 		_novo_jogo.grab_focus()
 
 
-## Foco no botão certo do momento: Começar jogo novo na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
+## Foco no botão certo do momento: Voltar na confirmação; senão Continuar (ou Novo jogo, sem jogo salvo)
 ## (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
 	if _opcoes.aberto():
 		_opcoes.foco_inicial()
 	elif _confirmacao.visible:
-		_confirmar.grab_focus()
+		_voltar.grab_focus()
 	elif _continuar.visible:
 		_continuar.grab_focus()
 	else:

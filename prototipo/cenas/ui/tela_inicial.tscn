@@ -141,7 +141,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.6)
+color = Color(0.02, 0.03, 0.05, 0.78)
 
 [node name="Centro" type="CenterContainer" parent="Confirmacao"]
 layout_mode = 1
@@ -161,33 +161,32 @@ theme_override_constants/separation = 18
 [node name="TituloJanela" type="Label" parent="Confirmacao/Centro/Janela/Caixa"]
 layout_mode = 2
 theme_type_variation = &"TituloPainel"
-text = "Novo jogo"
+text = "Apagar o jogo salvo?"
 
 [node name="Pergunta" type="Label" parent="Confirmacao/Centro/Janela/Caixa"]
 custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Já existe um jogo salvo. Um jogo novo substitui esse progresso assim que o jogo salvar. Começar mesmo assim?"
+text = "Começar um jogo novo apaga o progresso salvo. Isso não pode ser desfeito."
 autowrap_mode = 3
 
-[node name="Acoes" type="HBoxContainer" parent="Confirmacao/Centro/Janela/Caixa"]
+[node name="Acoes" type="VBoxContainer" parent="Confirmacao/Centro/Janela/Caixa"]
 layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 2
-
-[node name="Voltar" type="Button" parent="Confirmacao/Centro/Janela/Caixa/Acoes"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 52)
-layout_mode = 2
-theme_type_variation = &"BotaoSecundario"
-text = "Voltar"
+theme_override_constants/separation = 12
 
 [node name="Confirmar" type="Button" parent="Confirmacao/Centro/Janela/Caixa/Acoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 52)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_type_variation = &"BotaoPerigo"
 text = "Começar jogo novo"
+
+[node name="Voltar" type="Button" parent="Confirmacao/Centro/Janela/Caixa/Acoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_type_variation = &"BotaoSecundario"
+text = "Voltar"
 
 [node name="PainelOpcoes" parent="." instance=ExtResource("7")]
 unique_name_in_owner = true
