@@ -15,6 +15,8 @@ var _ativa: StringName = &""
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 10)
+	# Abas no centro da tela (pedido de 2026-12-20).
+	alignment = BoxContainer.ALIGNMENT_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -36,10 +38,11 @@ func definir(hub: String, etapas: Array) -> void:
 	marcar(_ativa)
 
 
-## Glifo de LB/RB (Q/E no teclado) nas pontas, um pouco mais largo que o padrão (playtest de 2026-12-19).
+## Glifo de LB/RB (Q/E no teclado) nas pontas, na mesma tag dos botões (mesmo desenho das tags Esc e Enter, sem largura extra; altura 34 para a letra sozinha ler bem;
+## pedido de 2026-12-20), centrado na altura das abas.
 func _glifo(acao: StringName) -> GlifoBotao:
 	var g := GlifoBotao.criar(acao, 34.0)
-	g.largura_minima = 48.0
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return g
 
 

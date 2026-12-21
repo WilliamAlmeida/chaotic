@@ -176,4 +176,5 @@ func _ao_concluir(scan: ScanDados) -> void:
 		_pintar(l, Tema.OURO, Tema.TEXTO_ESCURO)
 	_cor_barra(Tema.OURO)
 	barra.value = 1.0
-	status.text = "CARTA NOVA: %s (%s)" % [_nome_especie, scan.estado]
+	# O estado aparece em estrelas na carta e no aviso da HUD; aqui só o nome.
+	status.text = "CARTA NOVA: %s" % _nome_especie

@@ -2,7 +2,7 @@ class_name HudExploracao
 extends Control
 ## Feedback do scan e da provocação NO MUNDO (playtest do Marco A, 2026-11-21: "não dá para saber quando ele vai
 ## usar"; hud-exploracao.md). Camada 2D sobre a cena, que só reage a sinais (Scan, Criatura) e projeta a posição das
-## criaturas pela câmera: textos flutuantes ("MARCADA!", "REGISTRADO: nome", "fora da tela: não contou"),
+## criaturas pela câmera: textos flutuantes ("MARCADA!", "fora da tela: não contou"),
 ## colchetes e contador na criatura marcada, seta na borda quando ela sai da tela, "!" quando uma criatura vai
 ## usar um poder, um flash e um bip curtos. Não consome entrada e não escreve em nada do jogo.
 ## No mundo de Teralume (MundoTeralume) também mostra a faixa com o nome da região ao entrar numa nova e a bússola
@@ -16,8 +16,8 @@ extends Control
 ## Chaves e travessia (travessia-e-bloqueios.md, regras 12 e UI Requirements; direção B de 2026-12-20): no canto
 ## inferior direito só a chave ativa (ícone, verbo, "usar" e "trocar"), com a recarga de 3 s; sobre o bloqueio mirado
 ## (até 15 m) o nome e o verbo da chave que o abre, verde se aprendida e branco se não; ao aprender, "Nova chave: X".
-## Auge (tempo-e-clima.md, regra 10): sem dica escrita (pedido de 2026-12-20); a aura dourada e o "NO AUGE" da
-## etiqueta da criatura marcada bastam.
+## Auge (tempo-e-clima.md, regra 10): sem dica escrita (pedido de 2026-12-20); a aura dourada e as três estrelas
+## douradas da etiqueta da criatura marcada bastam (o estado é mostrado em estrelas: RegrasEstadoCarta).
 
 ## Cores do guia de interface (design/ux/guia-de-interface.md): Vida, Ouro claro, Texto suave e Alerta.
 const VERDE := Color("#1ee891")
@@ -26,6 +26,9 @@ const ICONE_CORRER: Texture2D = preload("res://ui/hud_exploracao/correr.png")
 const AMARELO := Color("#ffd24d")
 const CINZA := Color(0.86, 0.88, 0.92)
 const VERMELHO := Color("#ff6a7a")
+## Raio das estrelas da HUD (aviso de carta repetida e etiqueta da criatura marcada no auge).
+const RAIO_ESTRELA_AVISO := 11.0
+const RAIO_ESTRELA_ETIQUETA := 8.0
 ## Quanto (px) a reação da criatura ao te ver nasce acima do ícone "!" da percepção, para não ficar por baixo dele.
 const ACIMA_DO_ICONE := 46.0
 ## Dica mostrada uma vez por sessão quando a primeira criatura no auge aparece na tela.
@@ -107,6 +110,10 @@ var _certo_t := 0.0
 ## Glifos da chave: usar e trocar, embaixo do círculo. Seguem a opacidade da chave.
 var _glifo_usar: GlifoBotao
 var _glifo_trocar: GlifoBotao
+## Dicas embaixo da tela ao mirar um bloqueio (padrão DicaInteracao: tag colada ao verbo): "[usar] Queimar" quando a
+## chave ativa abre o bloqueio, "[trocar] Trocar para Queimar" quando a chave certa foi aprendida mas não está ativa.
+var _dica_usar: DicaInteracao
+var _dica_trocar: DicaInteracao
 ## Opacidade atual da chave ativa (sobe ao trocar/usar/mirar um bloqueio; desce para fantasma).
 var _alfa_ecos := 0.0
 ## Segundos até a marca se perder por distância (-1 = sem contagem).
@@ -365,8 +372,17 @@ func _item_bussola(lista: Array[Dictionary], rotulo: String, angulo: float, tipo
 func textos_visiveis() -> PackedStringArray:
 	var r := PackedStringArray()
 	for e: Dictionary in _textos:
-		r.append(String(e["texto"]))
+		if not e.has("estados"):
+			r.append(String(e["texto"]))
 	return r
+
+
+## Estados da espécie que o aviso de carta repetida mostra como "já tem" (testes); vazio sem esse aviso.
+func estados_no_aviso() -> Array:
+	for e: Dictionary in _textos:
+		if e.has("estados"):
+			return e["estados"]
+	return []
 
 
 ## Criatura com o contorno de marcada (null se nenhuma).
@@ -389,6 +405,17 @@ func mostrar_texto(texto: String, cor: Color, tamanho: int, c: Criatura, acima :
 	var pos: Vector3 = c.global_position if is_instance_valid(c) and c.is_inside_tree() else Vector3.ZERO
 	_textos.append({"texto": texto, "cor": cor, "tam": tamanho, "criatura": c, "pos": pos, "fixo": false,
 			"tela": Vector2.ZERO, "t": 0.0, "dur": duracao_texto, "desvio": acima})
+
+
+## Os três estados da espécie em estrelas, presos num ponto da tela (carta repetida): cheias = o jogador já tem a
+## carta nesse estado; só contorno = falta escanear nesse estado.
+func _aviso_estados(especie_id: StringName, tela: Vector2, duracao: float) -> void:
+	var scans: Array[ScanDados] = []
+	if Jogo.estado != null:
+		scans = Jogo.estado.colecao.scans
+	_textos.append({"texto": "", "cor": Tema.TEXTO, "tam": 30, "criatura": null, "pos": Vector3.ZERO, "fixo": true,
+			"tela": tela, "t": 0.0, "dur": duracao, "desvio": 0.0,
+			"estados": RegrasEstadoCarta.estados_da_especie(scans, especie_id)})
 
 
 ## Aviso preso num ponto da tela (fração da largura e da altura), para o momento da carta nova.
@@ -422,6 +449,7 @@ func _process(delta: float) -> void:
 			_preparando.erase(c)
 		else:
 			_preparando[c] = resto
+	_atualizar_dica_bloqueio()
 	queue_redraw()
 
 
@@ -437,7 +465,8 @@ func _ao_marcar(c: Criatura, total: int) -> void:
 func _ao_registrar(poder: PoderDados, registrados: int, total: int) -> void:
 	_registrados = registrados
 	_total = total
-	mostrar_texto("REGISTRADO: %s" % poder.nome, VERDE, 42, _criatura_do_scan())
+	# O aviso do registro é fala do Lume (OuvinteCompanheiro, gatilho "registro"; pedido de 2026-12-20), não texto
+	# flutuante: aqui fica só o flash e o bip.
 	_piscar(VERDE)
 	_bip(1.35)
 
@@ -479,8 +508,9 @@ func _avisar_conclusao(s: ScanDados) -> void:
 	var nome: String = especie.nome if especie != null else String(s.especie_id)
 	if Jogo.ultimo_repetido == s:
 		mostrar_aviso("VOCÊ JÁ TEM ESTA CARTA: %s" % nome, Tema.TEXTO, 52, Vector2(0.5, 0.36), 4.0)
-		mostrar_aviso("Escaneie em outro estado (ferida, normal ou no auge) para uma carta diferente.",
-			Tema.TEXTO_SUAVE, 30, Vector2(0.5, 0.43), 4.0)
+		mostrar_aviso("Escaneie em outro estado para uma carta diferente.", Tema.TEXTO_SUAVE, 30, Vector2(0.5, 0.43),
+			4.0)
+		_aviso_estados(s.especie_id, Vector2(0.5, 0.48), 4.0)
 		_bip(1.0)
 		return
 	var melhor: bool = Jogo.estado != null and Pasta.versao_melhor(Jogo.estado.colecao, s)
@@ -500,21 +530,11 @@ func _ao_mudar_percepcao(c: Criatura, estado: StringName) -> void:
 		RegrasPercepcao.ALERTA:
 			# Reação curta em cima da criatura, só a intenção (playtest de 2026-12-19: a frase longa no topo, no meio
 			# da reação, ninguém lia). O "!" sobre a cabeça já diz que ela te viu.
-			mostrar_texto(_intencao_alerta(c), VERMELHO, 40, c, ACIMA_DO_ICONE)
+			# A intenção (seguir, fugir, atacar) é fala do Lume (OuvinteCompanheiro.gatilho_intencao; pedido de
+			# 2026-12-20): aqui fica só o "!" e o bip.
 			_bip(0.7)
 		RegrasPercepcao.PROCURANDO:
 			mostrar_texto("perdeu você de vista...", AMARELO, 30, c)
-
-
-## O que a criatura vai fazer ao te ver, em poucas palavras, pelo temperamento.
-func _intencao_alerta(c: Criatura) -> String:
-	var t := RegrasCriatura.temperamento_efetivo(c.especie.temperamento if c.especie else &"", c.ferida)
-	match t:
-		RegrasCriatura.ARISCA:
-			return "vai fugir!"
-		RegrasCriatura.TERRITORIAL:
-			return "vai atacar!"
-	return "vai te seguir"
 
 
 func _ao_sair_de_cena(c: Criatura) -> void:
@@ -794,7 +814,7 @@ func _texto_centro(texto: String, pos: Vector2, tamanho: int, cor: Color, contor
 
 ## Criatura marcada (direção F + H): anel fino em volta dela e uma etiqueta em forma de
 ## carta presa por uma linha, com o nome e um losango por habilidade (cheio = registrada); embaixo, os favoritos (ou
-## "no auge") e a contagem de perda da marca. Fora da tela: seta na borda.
+## as três estrelas do auge) e a contagem de perda da marca. Fora da tela: seta na borda.
 func _desenhar_marcada() -> void:
 	var escala: float = _marcada.especie.escala if _marcada.especie != null else 1.0
 	var altura: float = altura_criatura * escala
@@ -854,15 +874,14 @@ func _desenhar_marcada() -> void:
 
 
 ## Favoritos da marcada no canto direito da etiqueta: um ponto por favorito (verde = vale agora, cinza = falta);
-## "NO AUGE" dourado quando os dois valem.
+## três estrelas douradas (no auge) quando os dois valem.
 func _desenhar_favoritos(direita: Vector2) -> void:
 	var favs := favoritos_marcada()
 	if favs.is_empty():
 		return
 	if _marcada != null and _marcada.estado_atual == RegrasCriatura.AUGE:
-		var t := "NO AUGE"
-		var l: float = _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		_texto_lateral(t, Vector2(direita.x - l, direita.y + 6.0), 16, Tema.OURO_CLARO)
+		var l := DesenhoEstrelas.largura(RAIO_ESTRELA_ETIQUETA)
+		DesenhoEstrelas.desenhar(self, Vector2(direita.x - l, direita.y), RegrasCriatura.AUGE, RAIO_ESTRELA_ETIQUETA)
 		return
 	for i: int in favs.size():
 		var vale: bool = favs[favs.size() - 1 - i]["vale"]
@@ -1058,7 +1077,26 @@ func _desenhar_texto(e: Dictionary) -> void:
 		pos.y -= subida_texto * k + float(e["desvio"])
 	var alfa: float = 1.0 if k < 0.7 else 1.0 - (k - 0.7) / 0.3
 	var cor: Color = e["cor"]
+	if e.has("estados"):
+		_desenhar_estados(e["estados"], pos, alfa)
+		return
 	_texto_centro(String(e["texto"]), pos, int(float(e["tam"]) * escala_textos), Color(cor, alfa), 6)
+
+
+## Fileira dos três estados (1, 2 e 3 estrelas) centrada em `centro`: o estado que o jogador já tem em cheio, o que
+## falta só no contorno.
+func _desenhar_estados(tem: Array, centro: Vector2, alfa: float) -> void:
+	var raio := RAIO_ESTRELA_AVISO
+	var vao := raio * 2.2
+	var total := -vao
+	for estado: StringName in RegrasEstadoCarta.ORDEM:
+		total += DesenhoEstrelas.largura(raio, RegrasEstadoCarta.estrelas(estado)) + vao
+	var x := centro.x - total * 0.5
+	for estado: StringName in RegrasEstadoCarta.ORDEM:
+		var n := RegrasEstadoCarta.estrelas(estado)
+		DesenhoEstrelas.fileira(self, Vector2(x, centro.y - raio * 0.6), n, raio,
+				Color(DesenhoEstrelas.cor(estado), alfa), tem.has(estado))
+		x += DesenhoEstrelas.largura(raio, n) + vao
 
 
 # --- Ecos e bloqueios -------------------------------------------------------------------------------------------
@@ -1099,14 +1137,11 @@ func anunciar_chave(elemento: StringName) -> void:
 
 
 ## Sobre o bloqueio mirado (ou o que acabou de receber uma chave que não serve): o nome, a marca dourada e o verbo da
-## chave que o abre (regra 12): verde se a chave já foi aprendida, branco se ainda não; aprendida mas não ativa, diz
-## qual trocar.
+## chave que o abre (regra 12): verde se a chave já foi aprendida, branco se ainda não. O que apertar (usar ou trocar)
+## fica na dica embaixo da tela (_atualizar_dica_bloqueio), não sobre o bloqueio.
 func _desenhar_bloqueio() -> void:
-	var b: Bloqueio = bloqueio_com_efeito_certo()
-	var destaque := b != null
+	var b := _bloqueio_em_foco()
 	if b == null:
-		b = _ecos.alvo
-	if not is_instance_valid(b) or not b.is_inside_tree() or b.dados == null:
 		return
 	var p3: Vector3 = b.global_position + Vector3.UP * (b.altura_marca + 0.9)
 	if _olho.is_position_behind(p3):
@@ -1114,7 +1149,6 @@ func _desenhar_bloqueio() -> void:
 	var p: Vector2 = _olho.unproject_position(p3)
 	var efeito: StringName = b.dados.efeito_principal
 	var aprendida := _ecos.efeitos_equipados().has(efeito)
-	var ativa := RegrasChaves.efeito(_ecos.elemento_ativo()) == efeito
 	var cor: Color = VERDE if aprendida else Color.WHITE
 	var r := 26.0
 	draw_circle(p, r + 4.0, Color(Tema.CARVAO, 0.82))
@@ -1122,9 +1156,53 @@ func _desenhar_bloqueio() -> void:
 	IconesTravessia.desenhar(self, p, r * 0.62, efeito, cor)
 	_texto_centro(RegrasChaves.verbo_do_efeito(efeito), p + Vector2(0, r + 26.0), 20, cor)
 	_texto_centro(b.dados.nome, Vector2(p.x, p.y - r - 14.0), 20, Bloqueio.COR_OURO)
-	if aprendida and not ativa:
-		var dica := "troque com %s" % NomesBotoes.nome(&"expl_eco_trocar", Entrada.dispositivo)
-		_texto_centro(dica, p + Vector2(0, r + 50.0), 17, Color(1.0, 0.9, 0.5) if destaque else Tema.TEXTO_SUAVE)
+
+
+## Bloqueio mirado (ou o que acabou de receber a chave errada), ou null.
+func _bloqueio_em_foco() -> Bloqueio:
+	if _ecos == null:
+		return null
+	var b: Bloqueio = bloqueio_com_efeito_certo()
+	if b == null:
+		b = _ecos.alvo
+	if not is_instance_valid(b) or not b.is_inside_tree() or b.dados == null:
+		return null
+	return b
+
+
+## Dica embaixo da tela para o bloqueio em foco (pedido de 2026-12-20, no lugar do "troque com roda do mouse" sobre o
+## bloqueio): "[usar] Queimar" se a chave ativa abre; "[trocar] Trocar para Queimar" se a certa foi aprendida mas
+## não está ativa; nada se ainda não foi aprendida (o verbo branco sobre o bloqueio já diz qual falta). A tag troca
+## sozinha entre teclado e controle (GlifoBotao).
+func _atualizar_dica_bloqueio() -> void:
+	if _dica_usar == null:
+		return
+	var b := _bloqueio_em_foco()
+	var texto_usar := ""
+	var texto_trocar := ""
+	if b != null:
+		var efeito: StringName = b.dados.efeito_principal
+		var verbo := RegrasChaves.verbo_do_efeito(efeito)
+		if RegrasChaves.efeito(_ecos.elemento_ativo()) == efeito:
+			texto_usar = verbo
+		elif _ecos.efeitos_equipados().has(efeito):
+			texto_trocar = "Trocar para %s" % verbo
+	_mostrar_dica(_dica_usar, texto_usar)
+	_mostrar_dica(_dica_trocar, texto_trocar)
+
+
+func _mostrar_dica(d: DicaInteracao, texto: String) -> void:
+	if texto == "":
+		d.esconder()
+	elif d.texto() != texto:
+		d.mostrar(texto)
+
+
+## Texto da dica de bloqueio visível embaixo da tela ("" sem dica). Para testes.
+func texto_dica_bloqueio() -> String:
+	if _dica_usar == null:
+		return ""
+	return _dica_usar.texto() if _dica_usar.visible else _dica_trocar.texto()
 
 
 ## Chave ativa no canto inferior direito (direção B, aprovada em 2026-12-20; travessia-e-bloqueios.md, UI
@@ -1183,6 +1261,10 @@ func _montar_glifos_ecos() -> void:
 	for g: GlifoBotao in [_glifo_usar, _glifo_trocar]:
 		g.visible = false
 		add_child(g)
+	_dica_usar = DicaInteracao.criar(self, &"expl_eco")
+	_dica_usar.name = "DicaUsarChave"
+	_dica_trocar = DicaInteracao.criar(self, &"expl_eco_trocar")
+	_dica_trocar.name = "DicaTrocarChave"
 
 
 func _mostrar_glifos_ecos(sim: bool) -> void:

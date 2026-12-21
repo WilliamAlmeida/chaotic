@@ -115,7 +115,7 @@ func _ready() -> void:
 		controle.camera = camera
 		jogador.add_child(controle)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not config.modo_treino or (config.treino != null and config.treino.comportamento == ConfigTreino.Comportamento.IA):
+	if not config.modo_treino or (config.treino != null and config.treino.usa_ia()):
 		_criar_ia(inimigo, Sorteio.gerador(config.semente, &"ia_b"), config.npc)
 
 	hud.configurar(jogador, inimigo, config.local)

@@ -46,7 +46,7 @@ func test_tela_inicial_b_fecha_a_confirmacao_de_novo_jogo() -> void:
 	tela.novo_jogo_pedido.connect(func() -> void: pedidos.append(1))
 	(tela.get_node("%NovoJogo") as Button).pressed.emit()
 	assert_bool(tela.confirmacao_aberta()).is_true()
-	assert_object(_foco()).is_same(tela.get_node("%Confirmar"))
+	assert_object(_foco()).is_same(tela.get_node("%Voltar"))
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_bool(tela.confirmacao_aberta()).is_false()
 	assert_object(_foco()).is_same(tela.get_node("%Continuar"))
@@ -168,7 +168,8 @@ func test_pasta_espaco_vazio_nao_tem_foco_nem_clique_e_b_volta() -> void:
 		assert_int(vazio.focus_mode).is_equal(Control.FOCUS_NONE)
 		assert_int(vazio.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 	# Uma ficha sai do deck para haver disponíveis embaixo.
-	tela.mover(StringName(tela.fichas_deck()[0].poder.id))
+	var tirada := StringName(tela.fichas_deck()[0].poder.id)
+	tela.mover(tirada)
 	await _layout()
 	var deck := tela.fichas_deck()
 	assert_bool(deck.is_empty()).is_false()
@@ -181,6 +182,15 @@ func test_pasta_espaco_vazio_nao_tem_foco_nem_clique_e_b_volta() -> void:
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_str(String(tela.etapa)).is_equal("")
 	assert_array(fechou).is_empty()
+	# Com o deck abaixo do mínimo, B no hub abre a janela do deck incompleto em vez de fechar.
+	if tela.estado.deck_curto_prende_a_saida():
+		tela._unhandled_input(_acao(&"ui_cancel"))
+		assert_bool(tela.janela_limite().aberta()).is_true()
+		assert_array(fechou).is_empty()
+		tela.janela_limite().fechar()
+		tela.abrir_etapa(&"deck")
+		tela.mover(tirada)
+		tela.abrir_etapa(&"")
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(fechou).has_size(1)
 

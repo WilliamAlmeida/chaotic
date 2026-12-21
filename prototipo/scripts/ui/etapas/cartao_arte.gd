@@ -8,6 +8,8 @@ extends Button
 
 enum Modo { COBRIR, CONTER, LEQUE }
 
+## Raio das estrelas do estado (linha `estrelas`).
+const RAIO_ESTRELA := 11.0
 ## Borda do cartão escolhido (verde do visto).
 const VERDE_ESCOLHIDO := Color("#3fc46a")
 
@@ -39,13 +41,23 @@ var alerta := ""
 ## interface). 0 e false = só o que tem.
 var linhas_reservadas := 0
 var reservar_alerta := false
-## Linha de ícones logo embaixo do nome, antes das `linhas` (bônus do equipamento): [{tipo: &"atributo" ou
-## &"elemento", chave, texto}]. Vazio = sem a linha.
+## Linha de ícones logo embaixo do nome, antes das `linhas` (bônus do equipamento, elementos da criatura): [{tipo:
+## &"atributo", &"elemento" ou &"icone" (id da biblioteca DesenhosIcone), chave, texto}]. Vazio = sem a linha.
 var icones: Array[Dictionary] = []
+## Estado da carta de criatura em estrelas, numa linha própria depois dos ícones (&"" = sem a linha); passar o mouse
+## nas estrelas mostra o nome do estado.
+var estrelas: StringName = &"":
+	set(v):
+		estrelas = v
+		queue_redraw()
 ## Fração da área que a arte ocupa no modo CONTER (1 = toda; o cartão da Criatura usa menos, sem "zoom" demais).
 var escala_arte := 1.0
+## Cartão só de texto (sem arte): o nome e as linhas começam logo abaixo do título, em vez de embaixo, depois da
+## área vazia da arte (cartão Regras do resumo do treino).
+var texto_no_topo := false
 
 var _mouse := false
+var _area_estrelas := Rect2()
 
 static var _usadas: Dictionary = {}
 
@@ -92,6 +104,13 @@ func _ready() -> void:
 		add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 
 
+## Tooltip: o nome do estado sobre as estrelas; no resto do cartão, a tooltip normal.
+func _get_tooltip(at_position: Vector2) -> String:
+	if estrelas != &"" and _area_estrelas.has_point(at_position):
+		return RegrasEstadoCarta.nome(estrelas)
+	return tooltip_text
+
+
 ## Preenche o cartão de uma vez e redesenha.
 func definir(p_nome: String, p_linhas: PackedStringArray, p_arte: Texture2D, p_modo := Modo.COBRIR) -> void:
 	nome = p_nome
@@ -129,10 +148,14 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_RIGHT)
 		topo = 64.0
 	# Área da arte: o que sobra acima do texto (nome + linhas).
-	var n_linhas := maxi(linhas.size() + (1 if not icones.is_empty() else 0), linhas_reservadas)
+	var n_linhas := maxi(linhas.size() + (1 if not icones.is_empty() else 0) + (1 if estrelas != &"" else 0),
+		linhas_reservadas)
 	var altura_texto := 46.0 + 28.0 * n_linhas + (28.0 if alerta != "" or reservar_alerta else 0.0)
 	var area := Rect2(16.0, topo, size.x - 32.0, maxf(40.0, size.y - topo - altura_texto - 16.0))
-	_desenhar_arte(area)
+	if texto_no_topo:
+		area.size.y = 0.0
+	else:
+		_desenhar_arte(area)
 	var y := area.end.y + 38.0
 	if nome != "":
 		Tema.texto(self, f_negrito, Vector2(22.0, y), nome, 26, Tema.TEXTO, size.x - 44.0, HORIZONTAL_ALIGNMENT_LEFT,
@@ -140,6 +163,13 @@ func _draw() -> void:
 	if not icones.is_empty():
 		y += 30.0
 		_desenhar_icones(Vector2(22.0, y))
+	_area_estrelas = Rect2()
+	if estrelas != &"":
+		y += 28.0
+		var esquerda := Vector2(22.0, y - 7.0)
+		DesenhoEstrelas.desenhar(self, esquerda, estrelas, RAIO_ESTRELA)
+		_area_estrelas = Rect2(esquerda - Vector2(4.0, RAIO_ESTRELA + 4.0),
+			Vector2(DesenhoEstrelas.largura(RAIO_ESTRELA) + 8.0, RAIO_ESTRELA * 2.0 + 8.0))
 	for l in linhas:
 		y += 28.0
 		Tema.texto(self, f_texto, Vector2(22.0, y), l, 20, Tema.TEXTO_SUAVE, size.x - 44.0)
@@ -159,6 +189,9 @@ func _desenhar_icones(base: Vector2) -> void:
 		var c := Vector2(x + raio, base.y - 7.0)
 		if item.get("tipo") == &"elemento":
 			Icones.elemento(self, String(item["chave"]), c, raio)
+		elif item.get("tipo") == &"icone":
+			# Ícone da biblioteca (DesenhosIcone), sem chip: ex. o punho dos atributos somados.
+			Icone.desenhar(self, StringName(item["chave"]), c, raio * 2.0)
 		else:
 			Icones.atributo(self, String(item["chave"]), c, raio)
 		x += raio * 2.0 + 6.0

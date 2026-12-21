@@ -1,7 +1,7 @@
 class_name BibliotecaAcoes
 extends RefCounted
 ## Ícones das ações do Guia de controles: mover, girar a câmera, correr, pular, agachar, interagir, pausa, escanear,
-## pedra, eco, trocar de eco, ataque, cartas, cântico, equipamento, esquivar e travar a câmera. Formato das operações
+## pedra, eco, trocar de eco, ataque, punho (atributos somados da carta de criatura), cartas, cântico, equipamento, esquivar e travar a câmera. Formato das operações
 ## em BibliotecaMenus.
 
 
@@ -71,6 +71,16 @@ static func definir() -> Dictionary:
 			["l", [-0.35, 0.35, -0.78, 0.78], "d", 0.22],
 			["l", [-0.62, -0.12, 0.12, 0.62], "a", 0.24],
 			["c", -0.82, 0.82, 0.14, "a"],
+		],
+		# Punho fechado (os atributos somados da carta de criatura): pulso, costas da mão, quatro dedos e o polegar.
+		&"punho": [
+			["p", [-0.4, 0.5, 0.4, 0.5, 0.36, 0.98, -0.36, 0.98], "d"],
+			["p", [-0.72, -0.3, 0.72, -0.3, 0.72, 0.32, 0.5, 0.62, -0.5, 0.62, -0.72, 0.32], "a"],
+			["l", [-0.53, -0.62, -0.53, -0.12], "a", 0.32],
+			["l", [-0.18, -0.7, -0.18, -0.12], "a", 0.32],
+			["l", [0.18, -0.7, 0.18, -0.12], "a", 0.32],
+			["l", [0.53, -0.62, 0.53, -0.12], "a", 0.32],
+			["l", [-0.6, 0.14, 0.22, 0.14], "c", 0.3],
 		],
 		&"cartas": [
 			["p", FormasIcone.retangulo(-0.2, 0.05, 1.0, 1.4, -14.0), "d"],

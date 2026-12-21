@@ -102,13 +102,18 @@ func _ready() -> void:
 		filtradas[0].grab_focus()
 	await _quadros(20)
 	await _foto("pasta-filtro-area")
-	# Custo estourado: troca os baratos por caros até passar do orçamento.
+	# Custo estourado: pela tela não dá mais (a etapa Deck barra o que passa do orçamento); simula um save antigo
+	# acima do limite (rebalanceamento) e captura a janela de ajuste que a tela abre ao entrar.
 	tela.filtro().escolher("")
+	tela.abrir_etapa(&"")
 	_estourar_custo(tela.estado)
-	tela.atualizar()
-	(tela.get_node("%Sugerir") as Button).grab_focus()
+	tela.abrir(tela.estado)
 	await _quadros(30)
 	await _foto("pasta-custo-estourado")
+	# "Ajustar o deck": vai direto para a etapa Deck, com o custo em vermelho.
+	tela.janela_limite().botao().pressed.emit()
+	await _quadros(30)
+	await _foto("pasta-custo-estourado-deck")
 	get_tree().quit()
 
 
@@ -169,7 +174,9 @@ func _estourar_custo(estado: EstadoTelaPasta) -> void:
 	for p: PoderDados in caros:
 		if estado.montagem.poderes.size() >= estado.deck_max() - 1:
 			break
-		estado.mover_poder(StringName(p.id))
+		if estado.inata(p) or estado.exclusiva_de_outra(p):
+			continue
+		estado.alternar_poder(StringName(p.id))
 
 
 func _quadros(n: int) -> void:
