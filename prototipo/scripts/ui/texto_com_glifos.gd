@@ -6,8 +6,9 @@ extends HFlowContainer
 ## tag ("{expl_agachar}:") vira uma peça só (tag e pontuação juntas, sem quebrar entre elas).
 ## Uso: TextoComGlifos.criar(22, Tema.fonte("texto"), Tema.TEXTO) e depois `molde = "Aperte {expl_pular} para pular."`
 
-## Altura da tag em relação ao tamanho da fonte.
-const ALTURA_GLIFO := 1.3
+## Altura da tag em relação ao tamanho da fonte (1,3 deixava a letra da tecla pequena demais na dica do objetivo;
+## pedido de 2026-12-20).
+const ALTURA_GLIFO := 1.6
 
 ## Frase com {acao} do Input Map. Trocar o molde refaz as peças.
 var molde := "":

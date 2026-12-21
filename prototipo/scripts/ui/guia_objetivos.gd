@@ -246,15 +246,22 @@ func _draw() -> void:
 
 
 ## Faixa escura e suave atrás do objetivo, que some para a direita e para baixo: separa o texto do céu e das árvores
-## sem virar uma caixa.
+## sem virar uma caixa. Encostada no topo e na esquerda da tela (pedido de 2026-12-20): sem borda dura nesses lados,
+## o único fim visível é o degradê da direita.
 func _desenhar_faixa(r: Rect2, a: float) -> void:
-	var faixa := Rect2(r.position - Vector2(46.0, 10.0), r.size + Vector2(46.0 + 120.0, 22.0))
+	# Corpo cheio até um pouco abaixo do texto; daí some para a direita e para baixo (degradê de baixo: pedido de
+	# 2026-12-20, sem borda dura em nenhum lado).
+	var fim := r.end + Vector2(120.0, 6.0)
+	var meio := fim.x * 0.55
+	var base := fim.y + 26.0
 	var cor := Color(ConstrutorTema.CARVAO, 0.5 * a)
-	var transparente := Color(ConstrutorTema.CARVAO, 0.0)
-	var meio := faixa.position.x + faixa.size.x * 0.55
-	draw_polygon(PackedVector2Array([faixa.position, Vector2(meio, faixa.position.y), Vector2(meio, faixa.end.y),
-			Vector2(faixa.position.x, faixa.end.y)]), PackedColorArray([cor, cor, cor, cor]))
-	draw_polygon(PackedVector2Array([Vector2(meio, faixa.position.y), Vector2(faixa.end.x, faixa.position.y),
-			Vector2(faixa.end.x, faixa.end.y), Vector2(meio, faixa.end.y)]),
-			PackedColorArray([cor, transparente, transparente, cor]))
+	var nada := Color(ConstrutorTema.CARVAO, 0.0)
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(meio, 0), Vector2(meio, fim.y), Vector2(0, fim.y)]),
+			PackedColorArray([cor, cor, cor, cor]))
+	draw_polygon(PackedVector2Array([Vector2(meio, 0), Vector2(fim.x, 0), Vector2(fim.x, fim.y), Vector2(meio, fim.y)]),
+			PackedColorArray([cor, nada, nada, cor]))
+	draw_polygon(PackedVector2Array([Vector2(0, fim.y), Vector2(meio, fim.y), Vector2(meio, base), Vector2(0, base)]),
+			PackedColorArray([cor, cor, nada, nada]))
+	draw_polygon(PackedVector2Array([Vector2(meio, fim.y), Vector2(fim.x, fim.y), Vector2(fim.x, base),
+			Vector2(meio, base)]), PackedColorArray([cor, nada, nada, nada]))
 
