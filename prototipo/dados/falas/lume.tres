@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CatalogoFalas" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="CatalogoFalas" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/recursos/fala_dados.gd" id="1_fala"]
 [ext_resource type="Script" path="res://scripts/recursos/catalogo_falas.gd" id="2_catalogo"]
@@ -59,12 +59,52 @@ urgente = false
 intervalo = 0.0
 uma_vez = false
 
+[sub_resource type="Resource" id="F_estrelas"]
+script = ExtResource("1_fala")
+gatilho = &"estrelas"
+textos = PackedStringArray("As estrelas da carta mostram o estado da criatura: uma é ferida, duas é normal, três é no auge.")
+urgente = false
+intervalo = 0.0
+uma_vez = true
+
 [sub_resource type="Resource" id="F_alerta"]
 script = ExtResource("1_fala")
 gatilho = &"alerta"
 textos = PackedStringArray("Ela te viu! Abaixe e se afaste.", "Alerta! Sai do campo de visão dela.")
 urgente = true
 intervalo = 20.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_registro"]
+script = ExtResource("1_fala")
+gatilho = &"registro"
+textos = PackedStringArray("Registrei a habilidade {poder}!", "Habilidade registrada: {poder}.", "Peguei essa: {poder}!")
+urgente = true
+intervalo = 0.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_seguir"]
+script = ExtResource("1_fala")
+gatilho = &"seguir"
+textos = PackedStringArray("Ela te viu e vai te seguir. Está curiosa, não brava.", "Te notou! Ela vai te seguir de perto.")
+urgente = false
+intervalo = 60.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_fugir"]
+script = ExtResource("1_fala")
+gatilho = &"fugir"
+textos = PackedStringArray("Ela te viu e vai fugir. Chegue mais devagar.", "Assustou! Essa foge fácil.", "Vai correr! Fique abaixado da próxima vez.")
+urgente = false
+intervalo = 60.0
+uma_vez = false
+
+[sub_resource type="Resource" id="F_atacar"]
+script = ExtResource("1_fala")
+gatilho = &"atacar"
+textos = PackedStringArray("Cuidado, ela vai atacar!", "Essa defende o território. Afaste-se!", "Ela não gostou de você. Vai vir pra cima!")
+urgente = false
+intervalo = 60.0
 uma_vez = false
 
 [sub_resource type="Resource" id="F_golpeado"]
@@ -101,4 +141,4 @@ uma_vez = false
 
 [resource]
 script = ExtResource("2_catalogo")
-falas = Array[ExtResource("1_fala")]([SubResource("F_chegada"), SubResource("F_regiao"), SubResource("F_especie_nova"), SubResource("F_auge"), SubResource("F_ferida"), SubResource("F_carta"), SubResource("F_carta_auge"), SubResource("F_alerta"), SubResource("F_golpeado"), SubResource("F_noite"), SubResource("F_amanhecer"), SubResource("F_clima")])
+falas = Array[ExtResource("1_fala")]([SubResource("F_chegada"), SubResource("F_regiao"), SubResource("F_especie_nova"), SubResource("F_auge"), SubResource("F_ferida"), SubResource("F_carta"), SubResource("F_carta_auge"), SubResource("F_estrelas"), SubResource("F_alerta"), SubResource("F_seguir"), SubResource("F_fugir"), SubResource("F_atacar"), SubResource("F_registro"), SubResource("F_golpeado"), SubResource("F_noite"), SubResource("F_amanhecer"), SubResource("F_clima")])

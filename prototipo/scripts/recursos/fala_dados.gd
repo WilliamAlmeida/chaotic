@@ -2,7 +2,7 @@ class_name FalaDados
 extends Resource
 ## Uma fala do companheiro (design/conteudo/narrativa-exploracao.md): o gatilho que a dispara, os textos em rodízio,
 ## a prioridade e o intervalo antes de poder repetir. Os textos aceitam marcas trocadas na hora: {especie},
-## {regiao}, {clima}.
+## {regiao}, {clima}, {poder}.
 
 ## Evento do mundo que dispara a fala (ex.: &"especie_nova"; lista em OuvinteCompanheiro.GATILHOS).
 @export var gatilho: StringName = &""

@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Catálogo do Lume (dados/falas/lume.tres): uma fala para cada gatilho do ouvinte, textos curtos e só marcas
 ## conhecidas.
 
-const MARCAS := ["{especie}", "{regiao}", "{clima}"]
+const MARCAS := ["{especie}", "{regiao}", "{clima}", "{poder}"]
 ## Uma ou duas linhas no balão (narrativa-exploracao.md, "Regras do Lume").
 const LIMITE_LETRAS := 110
 

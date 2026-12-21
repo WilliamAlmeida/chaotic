@@ -10,12 +10,15 @@ signal falou(gatilho: StringName, texto: String)
 
 ## Todos os gatilhos que este ouvinte usa (o catálogo precisa ter uma fala para cada um).
 const GATILHOS: Array[StringName] = [&"chegada", &"regiao", &"especie_nova", &"auge", &"ferida", &"carta",
-	&"carta_auge", &"alerta", &"golpeado", &"noite", &"amanhecer", &"clima"]
+	&"carta_auge", &"estrelas", &"alerta", &"seguir", &"fugir", &"atacar", &"registro", &"golpeado", &"noite", &"amanhecer", &"clima"]
 const CATALOGO := "res://dados/falas/lume.tres"
 const CENA_BALAO := preload("res://cenas/ui/balao_companheiro.tscn")
 const CENA_LUME := preload("res://cenas/mundo/companheiro.tscn")
 ## Segundos depois de entrar no mundo até a fala de chegada.
 const ATRASO_CHEGADA := 1.5
+## Segundos depois de uma carta nova até a explicação das estrelas do estado (fala de "uma vez"; precisa passar do
+## intervalo mínimo entre falas do RitmoFalas, senão ela fica para a próxima carta).
+const ATRASO_ESTRELAS := 9.0
 
 ## Liga o balão e o Lume também em headless (testes).
 static var forcar := false
@@ -27,6 +30,7 @@ var regiao: Regiao
 
 var _agora := 0.0
 var _chegada := -1.0
+var _estrelas := -1.0
 
 
 ## Cria o ouvinte como filho de `p_regiao`, o balão em `hud` e o Lume no mundo, e liga os sinais. Em headless (sem
@@ -52,6 +56,7 @@ func ligar(p_regiao: Regiao) -> void:
 	regiao = p_regiao
 	_conectar(regiao.scan.enquadramento_mudou, _ao_enquadrar)
 	_conectar(regiao.scan.carta_concluida, _ao_concluir)
+	_conectar(regiao.scan.poder_registrado, _ao_registrar)
 	_conectar(regiao.explorador.golpeado, func(_dano: float, _origem: Vector3) -> void: dizer(&"golpeado"))
 	for no in regiao.criaturas.get_children():
 		var c := no as Criatura
@@ -83,6 +88,9 @@ func _process(delta: float) -> void:
 	if _chegada >= 0.0 and _agora >= _chegada:
 		_chegada = -1.0
 		dizer(&"chegada")
+	if _estrelas >= 0.0 and _agora >= _estrelas:
+		_estrelas = -1.0
+		dizer(&"estrelas")
 
 
 func _conectar(sinal: Signal, metodo: Callable) -> void:
@@ -105,11 +113,38 @@ func _ao_concluir(scan: ScanDados) -> void:
 	var m := Dados.monstro(scan.especie_id)
 	var nome := m.nome if m != null else "a criatura"
 	dizer(&"carta_auge" if scan.estado == RegrasCriatura.AUGE else &"carta", {"especie": nome})
+	# Depois da carta, uma vez: o que as estrelas do estado querem dizer (a carta acabou de mostrá-las).
+	_estrelas = _agora + ATRASO_ESTRELAS
 
 
-func _ao_perceber(_c: Criatura, estado: StringName) -> void:
-	if estado == RegrasPercepcao.ALERTA:
-		dizer(&"alerta")
+## Uma habilidade da criatura marcada foi registrada: o Lume avisa (no lugar do texto flutuante "REGISTRADO: ...";
+## pedido de 2026-12-20). A fala é urgente no catálogo, então passa pelo intervalo mínimo entre falas.
+func _ao_registrar(poder: PoderDados, _registrados: int, _total: int) -> void:
+	if poder != null:
+		dizer(&"registro", {"poder": poder.nome})
+
+
+## Criatura te viu: o Lume diz a intenção dela (seguir, fugir ou atacar), no lugar dos textos flutuantes "vai te
+## seguir", "vai fugir!" e "vai atacar!" (pedido de 2026-12-20). Não é toda vez: cada fala tem intervalo próprio no
+## catálogo (60 s) e não fura o ritmo das outras, para não ficar repetitivo; sem a fala, o "!" sobre a criatura
+## basta.
+func _ao_perceber(c: Criatura, estado: StringName) -> void:
+	if estado != RegrasPercepcao.ALERTA:
+		return
+	dizer(OuvinteCompanheiro.gatilho_intencao(c))
+
+
+## Gatilho da fala de quando a criatura te vê, pelo temperamento efetivo: &"fugir" (arisca), &"atacar"
+## (territorial) ou &"seguir" (o resto). Sem criatura: &"alerta".
+static func gatilho_intencao(c: Criatura) -> StringName:
+	if c == null or c.especie == null:
+		return &"alerta"
+	match RegrasCriatura.temperamento_efetivo(c.especie.temperamento, c.ferida):
+		RegrasCriatura.ARISCA:
+			return &"fugir"
+		RegrasCriatura.TERRITORIAL:
+			return &"atacar"
+	return &"seguir"
 
 
 func _ao_mudar_regiao(bioma: BiomaDados) -> void:
