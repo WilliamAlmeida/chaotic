@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="5_elementos"]
 [ext_resource type="Script" path="res://scripts/ui/bestiario/barra_atributo_bestiario.gd" id="6_barra"]
 [ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="7_retrato"]
+[ext_resource type="Script" path="res://scripts/ui/estrelas/estrelas_estado.gd" id="20_estrelas"]
 
 [node name="PainelEspecie" type="PanelContainer"]
 custom_minimum_size = Vector2(920, 880)
@@ -70,6 +71,17 @@ theme_override_fonts/font = ExtResource("2_cinzel")
 theme_override_font_sizes/font_size = 24
 text = "NORMAL"
 horizontal_alignment = 2
+
+[node name="Estrelas" type="Control" parent="Conteudo/Topo/Selos/Estado"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("20_estrelas")
+raio = 13.0
 
 [node name="Cartas" type="Label" parent="Conteudo/Topo/Selos"]
 unique_name_in_owner = true

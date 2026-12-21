@@ -176,9 +176,3 @@ func test_lista_texto_junta_com_virgula_e_e() -> void:
 	assert_str(RegrasBestiario.lista_texto([&"noite", &"dia", &"amanhecer"], nomes)).is_equal("Noite, Dia e Amanhecer")
 	assert_str(RegrasBestiario.lista_texto([&"noite", &"dia"], nomes, true)).is_equal("Noite e dia")
 	assert_str(RegrasBestiario.lista_texto([], nomes)).is_equal("—")
-
-
-func test_texto_estado_conhece_os_tres_estados() -> void:
-	assert_str(RegrasBestiario.texto_estado(&"auge")).is_equal("NO AUGE")
-	assert_str(RegrasBestiario.texto_estado(&"ferida")).is_equal("FERIDA")
-	assert_str(RegrasBestiario.texto_estado(&"qualquer")).is_equal("NORMAL")

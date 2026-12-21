@@ -10,7 +10,6 @@ extends PanelContainer
 const COR_SILHUETA := Color(0.02, 0.03, 0.05, 0.96)
 const COR_VISTO := Color("#4fd27a")
 const COR_DESCONHECIDO := Color("#7f8da0")
-const COR_ESTADO := {&"auge": Color("#ffe3a0"), &"normal": Color("#c3cddb"), &"ferida": Color("#ff8a78")}
 const COR_VIDA := Color("#ff6b6b")
 ## Linhas da faixa "onde e quando" e da faixa de habilidades (alturas das áreas desenhadas).
 const ALTURA_LINHA := 38.0
@@ -50,8 +49,13 @@ func mostrar(e: EntradaBestiario, nomes_regioes: Dictionary = {}) -> void:
 	%Nome.text = m.nome if vista else "???"
 	%Elementos.definir(m.elementos if vista else [])
 	var estado := e.melhor.estado if vista else &""
-	%Estado.text = RegrasBestiario.texto_estado(estado) if vista else "NÃO ESCANEADA"
-	%Estado.add_theme_color_override(&"font_color", COR_ESTADO.get(estado, COR_DESCONHECIDO))
+	# Estado da melhor carta em estrelas (tooltip com o nome); sem carta, só o texto "NÃO ESCANEADA".
+	# Layout estável: o rótulo guarda sempre o mesmo tamanho; escaneada, ele fica transparente e as estrelas (filhas
+	# dele) aparecem no lugar.
+	%Estado.text = "NÃO ESCANEADA"
+	%Estado.self_modulate.a = 0.0 if vista else 1.0
+	%Estado.add_theme_color_override(&"font_color", COR_DESCONHECIDO)
+	%Estrelas.estado = estado
 	%Cartas.text = ("%d %s" % [e.cartas, "carta" if e.cartas == 1 else "cartas"]) if vista else "Sem cartas"
 	# Palco: modelo 3D só para a espécie escaneada em foco; a não escaneada é uma silhueta de imagem leve.
 	%Imagem.visible = vista

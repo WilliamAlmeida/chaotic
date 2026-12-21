@@ -17,8 +17,8 @@ const ANCIAS := {
 const ORDEM_FACCOES: Array[StringName] = [&"cinzas", &"mares", &"rocha", &"areia"]
 ## Região de cada facção (a pista de quem ainda não foi escaneado).
 const REGIAO_DA_FACCAO := {&"cinzas": &"cinzas", &"mares": &"mares", &"rocha": &"rocha", &"areia": &"dunas"}
-## Nome mostrado do estado da carta e a ordem de valor (empate na soma de atributos).
-const NOMES_ESTADO := {&"auge": "NO AUGE", &"normal": "NORMAL", &"ferida": "FERIDA"}
+## Ordem de valor do estado da carta (empate na soma de atributos). O estado é mostrado em estrelas:
+## RegrasEstadoCarta.
 const VALOR_ESTADO := {&"ferida": 0, &"normal": 1, &"auge": 2}
 ## Quantas habilidades inatas cada espécie mostra.
 const MAX_HABILIDADES := 2
@@ -141,11 +141,6 @@ static func lista_texto(ids: Array, nomes: Dictionary, minusculas := false, vazi
 		return vazio
 	var texto := itens[0] if itens.size() == 1 else ", ".join(itens.slice(0, itens.size() - 1)) + " e " + itens[itens.size() - 1]
 	return texto.left(1).to_upper() + texto.substr(1) if minusculas else texto
-
-
-## Nome do estado da carta ("NO AUGE", "NORMAL", "FERIDA").
-static func texto_estado(estado: StringName) -> String:
-	return str(NOMES_ESTADO.get(estado, NOMES_ESTADO[&"normal"]))
 
 
 ## "7 de 15" (contadores).
