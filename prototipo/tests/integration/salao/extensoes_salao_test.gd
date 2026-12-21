@@ -1,0 +1,175 @@
+extends GdUnitTestSuite
+## Extensões do Salão além da Arena (greybox; production/planos/salao-expandido.md): o Observatório do Portal (terraço
+## 3 m acima, com escada), o Anexo de Treino e o Claustro do Acervo. Para cada uma: o Explorador anda do átrio até a
+## plataforma sem cair, as muretas da ponte (e da escada) e a borda seguram quem anda para fora, e a estação dela
+## acende de perto e abre a tela certa (Mapa → "Para onde?", Tatame → Sala de Treino, Consulta → Bestiário).
+
+## Abaixo disto (m) o Explorador caiu do Salão. Quem cai volta à chegada, então cada teste também confere onde ele
+## parou.
+const ALTURA_QUEDA := -0.5
+## [nó em Extensoes, raio da plataforma (m), altura do piso (m), id da estação] (iguais a EXTENSOES e às estações de
+## ferramentas/gerar_salao.py).
+const EXTENSOES: Array[Array] = [
+	["Observatorio", 7.5, 3.0, &"mapa"],
+	["AnexoTreino", 9.0, 0.0, &"tatame"],
+	["ClaustroAcervo", 9.0, 0.0, &"consulta"],
+]
+
+var _raiz: Node
+
+
+func before_test() -> void:
+	Jogo.novo_jogo(42)
+	_raiz = Node.new()
+	var cena_atual := Node.new()
+	var interface := CanvasLayer.new()
+	var pausa := CanvasLayer.new()
+	pausa.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	var transicao := CanvasLayer.new()
+	transicao.process_mode = Node.PROCESS_MODE_ALWAYS
+	for n: Node in [cena_atual, interface, pausa, transicao]:
+		_raiz.add_child(n)
+	add_child(_raiz)
+	Fluxo.registrar_moldura(cena_atual, interface, pausa, transicao)
+	Fluxo.fades_zero = true
+
+
+func after_test() -> void:
+	Fluxo.limpar_moldura()
+	Fluxo.fades_zero = false
+	_raiz.free()
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Jogo.novo_jogo(0)
+
+
+## Salão pelo Fluxo, com o comando do Explorador vindo do teste. `com_scan`: uma carta escaneada (destrava o Tatame).
+func _ir_ao_salao(com_scan: bool = true) -> Salao:
+	if com_scan:
+		var s := ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel"))
+		s.data_scan = 10
+		s.nova = false
+		Jogo.registrar_scan(s)
+		Jogo.consumir_cartas_novas()
+	Fluxo.ir_para_salao()
+	for i in 600:
+		await get_tree().process_frame
+		if Fluxo.etapa == Fluxo.Etapa.OCIOSO:
+			break
+	await get_tree().process_frame
+	var salao := Fluxo.cena() as Salao
+	salao.fechar_camada()
+	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	await _fisica(5)
+	return salao
+
+
+func _fisica(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _extensao(salao: Salao, nome: String) -> Node3D:
+	return salao.get_node("Extensoes/" + nome) as Node3D
+
+
+## Rumo do átrio para a extensão, no plano.
+func _eixo(ext: Node3D) -> Vector3:
+	return Vector3(ext.global_position.x, 0.0, ext.global_position.z).normalized()
+
+
+## Distância (m, no plano) de `p` ao centro da extensão.
+func _no_plano(p: Vector3, ext: Node3D) -> float:
+	return Vector2(p.x - ext.global_position.x, p.z - ext.global_position.z).length()
+
+
+## Põe o Explorador em `de` e o faz correr no rumo `rumo` (no plano XZ) por `quadros` quadros.
+func _correr(salao: Salao, de: Vector3, rumo: Vector3, quadros: int) -> Explorador:
+	var e := salao.explorador
+	e.teleportar(Transform3D(Basis.IDENTITY, de))
+	await _fisica(10)
+	e.yaw_camera = atan2(-rumo.x, -rumo.z)
+	e.direcao = Vector2(0.0, -1.0)
+	e.correr = true
+	await _fisica(quadros)
+	e.zerar_comando()
+	await _fisica(5)
+	return e
+
+
+func test_anda_do_atrio_ate_cada_extensao_sem_cair() -> void:
+	var salao := await _ir_ao_salao()
+	for dados: Array in EXTENSOES:
+		var ext := _extensao(salao, dados[0])
+		var raio: float = dados[1]
+		var altura: float = dados[2]
+		var e := await _correr(salao, _eixo(ext) * 12.5, _eixo(ext), 360)
+		assert_float(_no_plano(e.global_position, ext)).override_failure_message(
+				"%s: parou fora da plataforma em %s" % [dados[0], e.global_position]).is_less(raio)
+		assert_float(e.global_position.y).override_failure_message(
+				"%s: não subiu até o piso (y = %.2f)" % [dados[0], e.global_position.y]).is_greater(altura - 0.3)
+
+
+func test_muretas_da_ponte_e_da_escada_seguram_quem_anda_de_lado() -> void:
+	var salao := await _ir_ao_salao()
+	for dados: Array in EXTENSOES:
+		var ext := _extensao(salao, dados[0])
+		var eixo := _eixo(ext)
+		var lado := eixo.cross(Vector3.UP)
+		var centro := ext.global_position.length()
+		var raio: float = dados[1]
+		var altura: float = dados[2]
+		# Meio da ponte; na extensão alta, também o meio da escada (o Explorador cai sobre a rampa).
+		var pontos: Array[Vector3] = [eixo * (centro - raio - 3.0)]
+		if altura > 0.0:
+			pontos = [eixo * 15.5, eixo * (centro - raio - 1.6) + Vector3.UP * (altura * 0.5 + 0.6)]
+		for p: Vector3 in pontos:
+			for sinal: float in [1.0, -1.0]:
+				var e := await _correr(salao, p, lado * sinal, 90)
+				assert_float(e.global_position.y).is_greater(ALTURA_QUEDA)
+				assert_float(absf(e.global_position.dot(lado))).override_failure_message(
+						"%s: escapou pela lateral em %s" % [dados[0], e.global_position]).is_less(2.1)
+
+
+func test_borda_de_cada_extensao_segura_quem_anda_para_fora() -> void:
+	var salao := await _ir_ao_salao()
+	for dados: Array in EXTENSOES:
+		var ext := _extensao(salao, dados[0])
+		var raio: float = dados[1]
+		var altura: float = dados[2]
+		var eixo := _eixo(ext)
+		var lado := eixo.cross(Vector3.UP)
+		# Do meio da plataforma (um pouco para a ponte, fora das peças do centro) para o fundo e para os lados.
+		var de := ext.global_position - eixo * 4.5 + Vector3.UP * (altura + 0.2)
+		for rumo: Vector3 in [lado, -lado, (lado + eixo).normalized(), (-lado + eixo).normalized()]:
+			var e := await _correr(salao, de, rumo, 150)
+			assert_float(e.global_position.y).is_greater(altura - 0.3)
+			assert_float(_no_plano(e.global_position, ext)).override_failure_message(
+					"%s: passou da borda em %s" % [dados[0], e.global_position]).is_less(raio)
+
+
+func test_estacao_de_cada_extensao_acende_e_abre_a_tela_certa() -> void:
+	var salao := await _ir_ao_salao()
+	var esperado := {&"mapa": MapaDestinos, &"tatame": TreinoConfig, &"consulta": TelaBestiario}
+	for dados: Array in EXTENSOES:
+		var id: StringName = dados[3]
+		var ext := _extensao(salao, dados[0])
+		var estacao := ext.get_node(NodePath(String(id).capitalize())) as Node3D
+		# Na frente da estação (do lado da ponte).
+		salao.explorador.teleportar(Transform3D(Basis.IDENTITY, estacao.global_position - _eixo(ext) * 1.6
+				+ Vector3.UP * 0.2))
+		await _fisica(10)
+		assert_str(String(salao.estacao_proxima)).is_equal(String(id))
+		var tela := salao.interagir(id)
+		assert_object(tela).override_failure_message("%s: não abriu nada" % id).is_not_null()
+		assert_bool(is_instance_of(tela, esperado[id])).override_failure_message(
+				"%s: abriu %s" % [id, tela]).is_true()
+		salao.fechar_camada()
+		await _fisica(3)
+
+
+func test_tatame_fica_travado_antes_do_primeiro_scan() -> void:
+	var salao := await _ir_ao_salao(false)
+	assert_object(salao.interagir(&"tatame")).is_null()
+	assert_str(salao.mensagem_visivel()).is_equal(Salao.AVISO_TRAVADA)
+	assert_object(salao.interagir(&"consulta")).is_not_null()

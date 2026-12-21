@@ -1,18 +1,22 @@
 class_name BasesRivais
 extends Node3D
 ## Bases dos seis rivais no Salão (cena bases_rivais.tscn; plano de finalização v1, G1): um semicírculo de pedestais
-## atrás do portão do Desafiar, em volta do centro do portão, do 1º degrau (à esquerda de quem atravessa o portão) ao
-## último (à direita), cada um mais alto que o anterior. Cada base (BaseRival) mostra o rival e o estado dele na escada
-## (Jogo.estado.npcs_vencidos e npcs_conhecidos). Chegar na frente de uma base destravada faz o rival reagir e mostra a
-## dica; o botão de interagir pede o desafio (`desafio_pedido`, o Salão abre a Pré-luta). Bloqueada, o aviso diz o que
-## falta: vencer o anterior ou, para o rival ainda não encontrado (silhueta escura, H1), onde procurá-lo.
-## Posições no espaço da estação Desafiar (os marcadores LugarN da cena).
+## no miradouro da Arena de Desafios (production/planos/salao-expandido.md), do 1º degrau (à esquerda de quem chega
+## pela ponte) ao último (à direita), cada um mais alto que o anterior. Cada base (BaseRival) mostra o rival e o
+## estado dele na escada (Jogo.estado.npcs_vencidos e npcs_conhecidos). Chegar na frente de uma base destravada faz
+## o rival reagir e mostra a dica; o botão de interagir pede o desafio (`desafio_pedido`, o Salão abre a Pré-luta).
+## Bloqueada, o aviso diz o que falta: vencer o anterior ou, para o rival ainda não encontrado (silhueta escura, H1),
+## onde procurá-lo.
+## Posições no espaço do marcador Bases da Arena (os marcadores LugarN da cena; +Z aponta para a ponte). Sem a
+## Arena, o semicírculo fica atrás do portão da estação Desafiar, como antes.
 
 ## O jogador pediu para desafiar o rival desta base (destravado).
 signal desafio_pedido(npc: NpcDados)
 
 const CENA := "res://cenas/salao/bases_rivais.tscn"
 const CENA_BASE := "res://cenas/salao/base_rival.tscn"
+## Onde o semicírculo das bases fica no Salão; o segundo é o lugar antigo, para um Salão sem a Arena.
+const LUGARES: Array[NodePath] = [^"Extensoes/ArenaDesafios/Bases", ^"Estacoes/Desafiar"]
 
 ## Distância (m, no plano) do ponto na frente da base em que ela fica "ao alcance".
 @export var raio_interacao := 1.25
@@ -25,14 +29,16 @@ var _salao: Salao
 var _dica: DicaInteracao
 
 
-## Cria as bases no Salão, alinhadas à estação Desafiar, e já mostra a escada atual. Devolve a peça.
+## Cria as bases no Salão, no miradouro da Arena de Desafios, e já mostra a escada atual. Devolve a peça.
 static func criar(salao: Salao) -> BasesRivais:
 	var b := (load(CENA) as PackedScene).instantiate() as BasesRivais
 	b._salao = salao
 	salao.add_child(b)
-	var desafiar := salao.get_node_or_null(^"Estacoes/Desafiar") as Node3D
-	if desafiar != null:
-		b.global_transform = desafiar.global_transform
+	for caminho in LUGARES:
+		var lugar := salao.get_node_or_null(caminho) as Node3D
+		if lugar != null:
+			b.global_transform = lugar.global_transform
+			break
 	if Jogo.estado != null:
 		b.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos)
 	return b

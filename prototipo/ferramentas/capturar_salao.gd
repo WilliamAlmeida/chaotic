@@ -3,8 +3,10 @@ extends Node
 ## um close de cada estação com o Explorador ao lado (anel aceso e aviso "[E]"), a vista aérea do átrio e o
 ## Explorador de frente, de costas, correndo e mirando. Grava salao-v2-*.webp. Rodar sem --headless:
 ##   godot --path prototipo res://ferramentas/capturar_salao.tscn -- --saida=C:/caminho/production/qa/evidence
-## Sem --saida, grava em production/qa/evidence do repositório. --so=chegada,estacoes,aerea,explorador,desempenho
-## limita as capturas; --so=volta grava 12 quadros girando a câmera 360° no ponto de chegada.
+## Sem --saida, grava em production/qa/evidence do repositório. --so=chegada,estacoes,aerea,arena,extensoes,
+## explorador,desempenho limita as capturas; --so=volta grava 12 quadros girando a câmera 360° no ponto de chegada. A parte
+## `arena` grava salao-arena-*.webp: a ponte e o miradouro da Arena de Desafios pela câmera do jogador e de cima;
+## `extensoes` grava salao-ext-*.webp: o mesmo para o Observatório, o Anexo de Treino e o Claustro, e o Salão de cima.
 
 ## Estação, sufixo do arquivo, distância à frente (m), desvio lateral (m), altura do chão ali (m),
 ## giro da câmera em relação ao rumo do Explorador (rad) e inclinação da câmera (rad).
@@ -13,6 +15,13 @@ const CLOSES: Array[Array] = [
 	["Desafiar", "03-desafiar", 2.2, -1.0, 0.0, 0.45, -0.06],
 	["Treino", "04-treino", 2.1, 1.0, 0.0, -0.5, -0.14],
 	["Saida", "05-saida", 2.2, -0.9, 0.42, 0.3, 0.02],
+]
+
+## Extensões além da Arena: nó em Extensoes, sufixo dos arquivos (salao-ext-<sufixo>-*.webp) e altura do piso (m).
+const EXTENSOES: Array[Array] = [
+	["Observatorio", "observatorio", 3.0],
+	["AnexoTreino", "anexo-treino", 0.0],
+	["ClaustroAcervo", "claustro-acervo", 0.0],
 ]
 
 var _pasta: String = ""
@@ -75,6 +84,13 @@ func _rodar() -> void:
 			print(c[0], ": estacao_proxima = ", _salao.estacao_proxima)
 			await _foto("salao-v2-%s.png" % c[1])
 
+	if _quer("arena"):
+		await _capturar_arena()
+	if _quer("extensoes"):
+		for ext: Array in EXTENSOES:
+			await _capturar_extensao(ext[0], ext[1], ext[2])
+		await _aerea_completa()
+
 	_salao.explorador.teleportar(inicio)
 	_salao.camera.yaw = 0.0
 	_salao.camera.pitch = -0.25
@@ -121,6 +137,70 @@ func _rodar() -> void:
 		await _de(p + Vector3(2.4, 1.0, -2.2), p + Vector3(0.0, 0.7, 0.0), 1)
 		await _foto("salao-v2-11-explorador-agachado.png")
 	get_tree().quit()
+
+
+## Arena de Desafios (greybox): pela câmera do jogador no portão do Desafiar, no meio da ponte e dentro do
+## miradouro olhando as bases; depois de cima (sem HUD), o Salão inteiro e a Arena de perto.
+func _capturar_arena() -> void:
+	var arena := _salao.get_node(^"Extensoes/ArenaDesafios") as Node3D
+	var centro := arena.global_position
+	var para_arena := Vector3(centro.x, 0.0, centro.z).normalized()
+	var rumo: float = atan2(-para_arena.x, -para_arena.z)
+	_salao.camera.camera.make_current()
+	for passo: Array in [[6.0, "01-portao"], [20.0, "02-ponte"], [centro.length() - 6.5, "03-miradouro"]]:
+		var pos: Vector3 = para_arena * float(passo[0])
+		_salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), pos))
+		_salao.camera.yaw = rumo
+		_salao.camera.pitch = -0.18
+		await _fisica(70)
+		print("arena ", passo[1], ": explorador em ", _salao.explorador.global_position.snapped(Vector3.ONE * 0.01),
+				", base perto = ", _salao.bases_rivais.base_proxima)
+		await _foto("salao-arena-%s.png" % passo[1])
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = false
+	_livre.fov = 55.0
+	var lado := para_arena.cross(Vector3.UP)
+	await _de(centro * 0.42 + lado * 44.0 + Vector3.UP * 34.0, centro * 0.42)
+	await _foto("salao-arena-04-aerea.png")
+	await _de(centro - para_arena * 14.0 - lado * 11.0 + Vector3.UP * 12.0, centro + para_arena * 1.0)
+	await _foto("salao-arena-05-de-cima.png")
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = true
+
+
+## Uma extensão (greybox): pela câmera do jogador no meio da ponte e já dentro da plataforma, olhando o fundo;
+## depois de cima, sem HUD.
+func _capturar_extensao(nome: String, sufixo: String, altura: float) -> void:
+	var ext := _salao.get_node("Extensoes/" + nome) as Node3D
+	var centro := ext.global_position
+	var eixo := Vector3(centro.x, 0.0, centro.z).normalized()
+	var rumo: float = atan2(-eixo.x, -eixo.z)
+	var dist := Vector2(centro.x, centro.z).length()
+	# Volta para a câmera do jogador (a vista aérea anterior deixou a câmera livre ativa).
+	_salao.camera.camera.make_current()
+	for passo: Array in [[15.6, 0.0, "01-ponte"], [dist - 5.0, altura, "02-dentro"]]:
+		_salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), eixo * float(passo[0])
+				+ Vector3.UP * (float(passo[1]) + 0.1)))
+		_salao.camera.yaw = rumo
+		_salao.camera.pitch = -0.16
+		await _fisica(70)
+		print("ext ", nome, " ", passo[2], ": explorador em ", _salao.explorador.global_position.snapped(Vector3.ONE * 0.01),
+				", estação perto = ", _salao.estacao_proxima)
+		await _foto("salao-ext-%s-%s.png" % [sufixo, passo[2]])
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = false
+	_livre.fov = 55.0
+	var lado := eixo.cross(Vector3.UP)
+	await _de(centro - eixo * 15.0 - lado * 11.0 + Vector3.UP * (13.0 + altura), centro + eixo * 1.0
+			+ Vector3.UP * altura)
+	await _foto("salao-ext-%s-03-de-cima.png" % sufixo)
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = true
+
+
+## O Salão inteiro de cima: o átrio e as quatro extensões.
+func _aerea_completa() -> void:
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = false
+	_livre.fov = 60.0
+	await _de(Vector3(0.0, 78.0, 52.0), Vector3(0.0, 0.0, -8.0))
+	await _foto("salao-ext-00-aerea-completa.png")
+	(_salao.get_node(^"HUD") as CanvasLayer).visible = true
 
 
 ## Observação de custo na vista da chegada: chamadas de desenho e tempo médio de quadro sem V-Sync.

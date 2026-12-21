@@ -9,23 +9,33 @@ extends Node3D
 ## Jogo novo (playtest de 2026-12-19): Acervo, Desafiar e Treino ficam apagados e travados até o primeiro scan; só a
 ## Saída funciona, e chegar perto de uma estação travada diz o que falta. (O atalho F2 da Sala de Treino não passa
 ## pela estação e continua abrindo.)
+## Extensões (greybox, production/planos/salao-expandido.md): pontes levam do átrio à Arena de Desafios (bases dos
+## rivais), ao Observatório (estação Mapa: o "Para onde?"), ao Anexo de Treino (estação Tatame: a Sala de Treino) e ao
+## Claustro do Acervo (estação Consulta: o Bestiário). As estações delas são EstacaoSalao dentro de Extensoes.
 
 const ESTACAO_PASTA: StringName = &"pasta"
 const ESTACAO_DESAFIAR: StringName = &"desafiar"
 const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
+## Estações das extensões: a mesa do mapa (Observatório), o painel do Anexo de Treino e o púlpito do Claustro.
+const ESTACAO_MAPA: StringName = &"mapa"
+const ESTACAO_TATAME: StringName = &"tatame"
+const ESTACAO_CONSULTA: StringName = &"consulta"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
 ## Camada de escolha do adversário (escada da Rede).
 const CENA_ESCADA := "res://cenas/ui/escada_rede.tscn"
 ## Mapa "Para onde?" (fluxo-de-cenas.md, regra 5a; plano de regiões, E3).
 const CENA_MAPA := "res://cenas/ui/mapa_destinos.tscn"
+## Bestiário (estação Consulta do Claustro do Acervo).
+const CENA_BESTIARIO := "res://cenas/ui/bestiario/bestiario.tscn"
 ## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
-	&"treino": "Sala de Treino"}
+	&"treino": "Sala de Treino", &"mapa": "Ver o mapa de Teralume", &"tatame": "Sala de Treino",
+	&"consulta": "Abrir o Bestiário"}
 ## Estações que só abrem depois do primeiro scan.
-const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
+const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino", &"tatame"]
 ## Mensagem ao tentar usar uma estação travada (perto dela o aviso mostra só a ação).
 const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 
@@ -55,7 +65,7 @@ var guia: GuiaObjetivos
 var rastro: RastroPassos
 ## Lições "faça para aprender" (TutorLicoes).
 var tutor: TutorLicoes
-## Bases dos seis rivais atrás do portão do Desafiar (plano de finalização v1, G1).
+## Bases dos seis rivais no miradouro da Arena de Desafios (plano de finalização v1, G1; salao-expandido.md).
 var bases_rivais: BasesRivais
 
 var _camada: Control
@@ -78,6 +88,12 @@ func _ready() -> void:
 		(corpo as StaticBody3D).collision_mask = 0
 	for filho in $Estacoes.get_children():
 		_estacoes.append(filho as Node3D)
+	# Estações das extensões (dentro das cenas delas, por isso owned = false).
+	var extensoes := get_node_or_null(^"Extensoes")
+	if extensoes != null:
+		for no in extensoes.find_children("*", "Node3D", true, false):
+			if no is EstacaoSalao:
+				_estacoes.append(no as Node3D)
 	_montar_holograma()
 	_montar_assentos()
 	_travar_estacoes()
@@ -252,9 +268,23 @@ func interagir(estacao: StringName) -> Node:
 			return abrir_desafio()
 		ESTACAO_SAIDA:
 			return sair()
-		ESTACAO_TREINO:
+		ESTACAO_TREINO, ESTACAO_TATAME:
 			return abrir_treino()
+		ESTACAO_MAPA:
+			return abrir_mapa(RegrasViagem.regiao_do_no(Jogo.estado.ultimo_no))
+		ESTACAO_CONSULTA:
+			return abrir_bestiario()
 	return null
+
+
+## Estação Consulta (Claustro do Acervo): o Bestiário, só leitura; B ou Voltar fecham.
+func abrir_bestiario() -> TelaBestiario:
+	var tela := _abrir(CENA_BESTIARIO) as TelaBestiario
+	if tela == null:
+		return null
+	tela.fechado.connect(fechar_camada)
+	tela.abrir()
+	return tela
 
 
 ## Estação Treino (e F2): a tela de configuração da Sala de Treino, com as últimas escolhas.
@@ -357,7 +387,8 @@ func sair() -> Control:
 	return null
 
 
-## Mapa "Para onde?" com a origem em destaque.
+## Mapa "Para onde?" com a origem em destaque (origem fora do mapa: a região inicial). Abre pela Saída, com 2+
+## destinos liberados, ou a qualquer hora pela mesa do Observatório.
 func abrir_mapa(origem: StringName) -> MapaDestinos:
 	var tela := _abrir(CENA_MAPA) as MapaDestinos
 	if tela == null:
