@@ -54,7 +54,7 @@ func mostrar(p_npc: NpcDados, falas: PackedStringArray = PackedStringArray()) ->
 		else PackedStringArray([p_npc.fala_apresentacao]))
 	_retrato.definir(p_npc, MiniaturaRival.Estado.NEUTRO)
 	_nome.text = p_npc.nome
-	var nivel := String(EscadaRede.NIVEIS.get(p_npc.nivel, p_npc.nivel))
+	var nivel := String(EscadaNpcs.NIVEIS.get(p_npc.nivel, p_npc.nivel))
 	var onde := p_npc.acampamento.nome_regiao() if p_npc.acampamento != null else "Salão"
 	_sub.text = "Degrau %d  ·  %s  ·  %s" % [p_npc.posicao_escada, nivel, onde]
 	indice = 0

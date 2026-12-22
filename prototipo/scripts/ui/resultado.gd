@@ -311,7 +311,7 @@ func _mostrar_fala(npc: NpcDados) -> void:
 	%MolduraRetrato.queue_redraw()
 
 
-## Linha do adversário destravado, no estilo das linhas da escada da Rede (EscadaRede._criar_linha).
+## Linha do adversário destravado.
 func _montar_novo_adversario(npc: NpcDados) -> void:
 	var caixa: PanelContainer = %NovoAdversario
 	for filho in caixa.get_children():
@@ -344,7 +344,7 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
 	textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(textos)
-	var nivel := String(EscadaRede.NIVEIS.get(npc.nivel, npc.nivel))
+	var nivel := String(EscadaNpcs.NIVEIS.get(npc.nivel, npc.nivel))
 	textos.add_child(_rotulo("%s  ·  %s" % [npc.nome, nivel], "texto_negrito", 26, Tema.TEXTO))
 	var especie := Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
 	var detalhe := "%s  ·  %s" % [especie.nome if especie != null else "?",

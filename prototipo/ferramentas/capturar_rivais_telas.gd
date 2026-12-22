@@ -42,16 +42,20 @@ func _ready() -> void:
 	var ordem := Dados.npcs_em_ordem()
 
 	if _quer("escada"):
-		var escada := salao.abrir_escada()
+		var escada := (load("res://cenas/ui/rivais/tela_rivais.tscn") as PackedScene).instantiate() as TelaRivais
+		var camada_rivais := CanvasLayer.new()
+		add_child(camada_rivais)
+		camada_rivais.add_child(escada)
+		escada.abrir()
 		await _quadros(50)
 		await _foto("escada-andarilha.png")
-		escada.botao(Dados.npc(&"vigia")).grab_focus()
+		escada.escolher(ordem.find(Dados.npc(&"vigia")))
 		await _quadros(30)
 		await _foto("escada-bloqueado.png")
-		escada.botao(Dados.npc(&"novato")).grab_focus()
+		escada.escolher(ordem.find(Dados.npc(&"novato")))
 		await _quadros(45)
 		await _foto("escada-vencido-gesto.png")
-		salao.fechar_camada()
+		camada_rivais.free()
 		await _quadros(5)
 
 	if _quer("preparacao"):

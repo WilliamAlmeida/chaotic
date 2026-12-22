@@ -6,7 +6,7 @@ extends Resource
 ## Artigo do nome nos textos ("Vença o Novato da Rede").
 @export_enum("o", "a") var artigo := "o"
 @export var aparencia := ""
-## Nível mostrado na escada e no Resultado (EscadaRede.NIVEIS). "campeao" = o último degrau (o final do jogo).
+## Nível mostrado na escada e no Resultado (EscadaNpcs.NIVEIS). "campeao" = o último degrau (o final do jogo).
 @export_enum("novato", "duelista", "mestre", "campeao") var nivel := "novato"
 ## Como luta e, depois do ":", o que ajuda contra ele (a DicaRevanche mostra na derrota).
 @export var estilo := ""

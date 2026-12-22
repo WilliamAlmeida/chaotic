@@ -34,13 +34,17 @@ func _ready() -> void:
 	var ordem := Dados.npcs_em_ordem()
 
 	# 1. Escada com seis rivais: Novato e Duelista vencidos, Andarilha disponível.
-	var escada := salao.interagir(Salao.ESTACAO_DESAFIAR) as EscadaRede
+	var escada := (load("res://cenas/ui/rivais/tela_rivais.tscn") as PackedScene).instantiate() as TelaRivais
+	var camada_rivais := CanvasLayer.new()
+	add_child(camada_rivais)
+	camada_rivais.add_child(escada)
+	escada.abrir()
 	await _quadros(30)
 	await _foto("v1-f1-escada-seis-rivais.png")
-	escada.botao(ordem[ordem.size() - 1]).grab_focus()
-	await _quadros(10)
+	escada.escolher(ordem.size() - 1)
+	await _quadros(50)
 	await _foto("v1-f1-escada-campea-bloqueada.png")
-	salao.fechar_camada()
+	camada_rivais.free()
 
 	# 2. Escada inteira vencida e a tela final (no controle).
 	for npc in ordem:

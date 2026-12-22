@@ -109,7 +109,7 @@ func test_pausa_no_salao_e_na_luta_de_treino_todo_botao_tem_icone() -> void:
 	menu.mostrar_salvar(true)
 	menu.abrir(&"luta", true)
 	await _quadros()
-	assert_int(_conferir_icones(menu, menu.painel_opcoes())).is_equal(8)
+	assert_int(_conferir_icones(menu, menu.painel_opcoes())).is_equal(9)
 	menu.abrir(&"salao", false)
 	await _quadros()
 	_conferir_icones(menu, menu.painel_opcoes())

@@ -5,6 +5,10 @@ extends PanelContainer
 ## de interface, regras 4 e 9). Sem a tag quando não há o que fazer com o botão (só o aviso). Nunca pega foco nem
 ## clique. Usada pelas bases dos rivais no Salão e pelos acampamentos dos rivais nas regiões (H1).
 
+## Faixa da dica, em px a partir da borda de baixo da tela: topo e base. Quem fica logo acima (TutorLicoes) parte do TOPO.
+const TOPO := 160.0
+const BASE := 100.0
+
 var _texto: Label
 var _glifo: GlifoBotao
 
@@ -46,8 +50,8 @@ func _montar(acao: StringName) -> void:
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_top = -160
-	offset_bottom = -100
+	offset_top = -TOPO
+	offset_bottom = -BASE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var linha := HBoxContainer.new()
 	linha.alignment = BoxContainer.ALIGNMENT_CENTER

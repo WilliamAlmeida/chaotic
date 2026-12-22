@@ -93,9 +93,6 @@ func _salao() -> void:
 	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
 	await _quadros(30)
 	await _foto("v1-h1-salao-guia-procurar.png")
-	salao.abrir_desafio()
-	await _quadros(50)
-	await _foto("v1-h1-salao-desafiar-pista.png")
 
 
 func _quer(parte: String) -> bool:
@@ -164,18 +161,18 @@ func _escada() -> void:
 	fundo.color = Color("#2a3446")
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	camada.add_child(fundo)
-	var tela := (load("res://cenas/ui/escada_rede.tscn") as PackedScene).instantiate() as EscadaRede
+	var tela := (load("res://cenas/ui/rivais/tela_rivais.tscn") as PackedScene).instantiate() as TelaRivais
 	camada.add_child(tela)
 	var ordem := Dados.npcs_em_ordem()
 	var vencidos: Array[StringName] = [&"novato"]
 	var conhecidos: Array[StringName] = [&"duelista", &"andarilha"]
-	tela.mostrar(ordem, vencidos, Dados.npc(&"duelista"), conhecidos)
+	tela.abrir(vencidos, conhecidos)
 	await _quadros(50)
 	await _foto("v1-h1-escada-conhecido.png")
-	tela.botao(Dados.npc(&"vigia")).grab_focus()
+	tela.escolher(ordem.find(Dados.npc(&"vigia")))
 	await _quadros(40)
 	await _foto("v1-h1-escada-desconhecido.png")
-	tela.botao(Dados.npc(&"andarilha")).grab_focus()
+	tela.escolher(ordem.find(Dados.npc(&"andarilha")))
 	await _quadros(40)
 	await _foto("v1-h1-escada-conhecido-bloqueado.png")
 	camada.queue_free()

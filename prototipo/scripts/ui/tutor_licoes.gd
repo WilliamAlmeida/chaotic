@@ -12,6 +12,9 @@ signal aprendida(id: StringName)
 ## Liga as lições também em headless (testes do tutor; o jogo em headless é teste/simulação e não mostra lições).
 static var forcar := false
 
+## Respiro (px) entre a lição e a dica de interação, que fica logo abaixo.
+const RESPIRO := 24.0
+
 ## &"regiao" ou &"salao".
 var cena: StringName = &"regiao"
 ## Raiz da cena, com estado_licoes() -> Dictionary.
@@ -177,11 +180,14 @@ func _montar() -> void:
 	_painel.add_theme_stylebox_override(&"panel", estilo)
 	_painel.anchor_left = 0.5
 	_painel.anchor_right = 0.5
-	# No terço de baixo, abaixo da faixa da região (0,7) e acima da barra de Fôlego.
+	# No terço de baixo, abaixo da faixa da região (0,7) e acima da dica de interação (DicaInteracao). Presa à borda de
+	# baixo, como a dica: o respiro entre as duas é o mesmo em qualquer formato de janela.
 	# Layout estável: a base fica presa e a caixa cresce só para cima (com 1 ou 2 linhas, o "✓" ou a troca de
 	# dispositivo, ela não se recentraliza).
-	_painel.anchor_top = 0.86
-	_painel.anchor_bottom = 0.86
+	_painel.anchor_top = 1.0
+	_painel.anchor_bottom = 1.0
+	_painel.offset_top = -(DicaInteracao.TOPO + RESPIRO)
+	_painel.offset_bottom = _painel.offset_top
 	_painel.offset_left = -340
 	_painel.offset_right = 340
 	_painel.grow_vertical = Control.GROW_DIRECTION_BEGIN

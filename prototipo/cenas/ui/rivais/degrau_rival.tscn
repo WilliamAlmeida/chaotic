@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e1"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e2"]
+
+[sub_resource type="BoxMesh" id="s1"]
+size = Vector3(0.8424, 0.09, 0.04)
+
+[sub_resource type="BoxMesh" id="s2"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="MultiMesh" id="s3"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s2")
+buffer = PackedFloat32Array(1.62, 0, 0, 0, 0, 0.16, 0, -0.08, 0, 0, 2.1, 0, 0.10654, 0.10654, 0.27384, 1, 1.62, 0, 0, 0, 0, 5, 0, -2.71, 0, 0, 2.02, 0, 0.02452, 0.02452, 0.07829, 1, 1.0044, 0, 0, 0, 0, 0.46, 0, -0.6, 0, 0, 0.04, 1.02, 0.02721, 0.03007, 0.07829, 1)
+
+[sub_resource type="ShaderMaterial" id="s4"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="s5"]
+render_priority = 0
+next_pass = SubResource("s4")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+
+[sub_resource type="MultiMesh" id="s6"]
+transform_format = 1
+use_colors = true
+instance_count = 4
+mesh = SubResource("s2")
+buffer = PackedFloat32Array(1.63, 0, 0, 0, 0, 0.05, 0, -0.185, 0, 0, 2.13, 0, 0.93311, 0.53824, 0.08898, 1, 1.63, 0, 0, 0, 0, 0.03, 0, -1, 0, 0, 2.04, 0, 0.02721, 0.03007, 0.07829, 1, 1.63, 0, 0, 0, 0, 0.03, 0, -1.8, 0, 0, 2.04, 0, 0.02721, 0.03007, 0.07829, 1, 1.63, 0, 0, 0, 0, 0.03, 0, -2.6, 0, 0, 2.04, 0, 0.02721, 0.03007, 0.07829, 1)
+
+[sub_resource type="ShaderMaterial" id="s7"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+
+[node name="DegrauRival" type="Node3D"]
+
+[node name="Faixa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 1.05)
+mesh = SubResource("s1")
+cast_shadow = 0
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s3")
+material_override = SubResource("s5")
+
+[node name="LoteCaixas2" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s6")
+material_override = SubResource("s7")
+cast_shadow = 0

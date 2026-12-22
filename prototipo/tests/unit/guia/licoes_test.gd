@@ -135,3 +135,32 @@ func test_catalogo_do_jogo_carrega_e_cita_so_acoes_que_existem() -> void:
 	for l: LicaoDados in cat.licoes:
 		for r: StringName in l.requer:
 			assert_bool(ids.has(r)).override_failure_message("lição %s requer %s" % [l.id, r]).is_true()
+
+
+## A lição e a dica de interação aparecem juntas (ex.: "Use WASD para andar" na frente de um rival): nunca encostam,
+## em qualquer formato de janela, com a lição de uma ou de duas linhas.
+func test_licao_nao_encosta_na_dica_de_interacao() -> void:
+	for tela: Vector2 in [Vector2(1920, 1080), Vector2(1920, 1374), Vector2(2560, 1080)]:
+		for texto: String in ["Use {expl_agachar} para andar.", "Agache com {expl_agachar} e chegue perto da criatura. ".repeat(2)]:
+			var hud := Control.new()
+			hud.size = tela
+			add_child(hud)
+			auto_free(hud)
+			var l := _licao(&"a", [&"expl_agachar"] as Array[StringName])
+			l.texto = texto
+			var cat := CatalogoLicoes.new()
+			cat.licoes = [l]
+			var fonte := FonteFalsa.new()
+			auto_free(fonte)
+			var t := TutorLicoes.criar(&"regiao", fonte, cat)
+			t.usar_entrada = false
+			hud.add_child(t)
+			t.set_process(false)
+			var dica := DicaInteracao.criar(hud)
+			dica.mostrar("Desafiar Novato da Rede")
+			t.passo(0.6)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_object(t.atual).is_same(l)
+			var folga := dica.get_global_rect().position.y - t._painel.get_global_rect().end.y
+			assert_float(folga).override_failure_message("%s: folga de %.1f px" % [tela, folga]).is_greater_equal(16.0)

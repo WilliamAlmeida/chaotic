@@ -194,9 +194,22 @@ func ir_para_regiao(id: StringName, no: StringName = &"") -> void:
 	_transitar(REGIAO, _ajustes().cena_da_regiao(id), {"id": id, "no": no})
 
 
-## ctx {"abrir_treino": true} abre a tela da Sala de Treino ao chegar.
+## ctx {"abrir_treino": true} chega no Anexo de Treino com a tela da Sala de Treino aberta; {"rival": id do NPC} chega na
+## frente dele, na Arena; {} chega no átrio.
 func ir_para_salao(ctx: Dictionary = {}) -> void:
 	_transitar(SALAO, _ajustes().cena_salao, ctx)
+
+
+## Volta de uma luta para o Salão, no lugar de onde se saiu: na frente do rival, ou no painel do treino (pedido do
+## William de 2026-12-22: sem andar tudo de novo até a Arena).
+func voltar_da_luta() -> void:
+	var ctx := {}
+	if tipo_atual == LUTA and _ultima_config != null:
+		if _ultima_config.modo_treino:
+			ctx = {"abrir_treino": true}
+		elif _ultima_config.npc != null:
+			ctx = {"rival": StringName(_ultima_config.npc.id)}
+	ir_para_salao(ctx)
 
 
 ## Atalho global (F2, ação abrir_treino): a tela da Sala de Treino no Salão (vai até lá se preciso).
@@ -462,7 +475,7 @@ func _limpar_camadas() -> void:
 
 func _on_voltar_salao() -> void:
 	retomar()
-	ir_para_salao()
+	voltar_da_luta()
 
 
 func _on_voltar_treino() -> void:
@@ -592,7 +605,7 @@ func _abrir_resultado(resultado: ResultadoLuta) -> void:
 		return
 	var tela := abrir_camada(load(_ajustes().cena_resultado) as PackedScene) as TelaResultado
 	tela.revanche_pedida.connect(revanche)
-	tela.voltar_pedido.connect(ir_para_salao)
+	tela.voltar_pedido.connect(voltar_da_luta)
 	tela.mostrar(resultado)
 
 

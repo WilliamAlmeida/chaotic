@@ -23,6 +23,7 @@ const FATIAS := {
 	"botao_lutar": Vector4(36, 34, 36, 34),
 	"painel": Vector4(16, 16, 16, 16),
 	"painel_ouro": Vector4(32, 32, 32, 32),
+	"painel_verde": Vector4(32, 32, 32, 32),
 	"painel_hud": Vector4(16, 16, 16, 16),
 	"dica": Vector4(16, 16, 16, 16),
 	"aba": Vector4(10, 8, 10, 8),
@@ -218,6 +219,9 @@ static func _paineis(t: Theme) -> void:
 	t.set_stylebox(&"panel", &"Panel", painel)
 	_variacao(t, &"PainelOuro", &"PanelContainer")
 	t.set_stylebox(&"panel", &"PainelOuro", moldura("painel_ouro", Vector4(30, 26, 30, 26)))
+	# O mesmo painel em verde: o que já foi vencido (tela Rivais).
+	_variacao(t, &"PainelVerde", &"PanelContainer")
+	t.set_stylebox(&"panel", &"PainelVerde", moldura("painel_verde", Vector4(30, 26, 30, 26)))
 	_variacao(t, &"PainelHUD", &"PanelContainer")
 	t.set_stylebox(&"panel", &"PainelHUD", moldura("painel_hud", Vector4(14, 10, 14, 10)))
 	# Dica (tooltip).

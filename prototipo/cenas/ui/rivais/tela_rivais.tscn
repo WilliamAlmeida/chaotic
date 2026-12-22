@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/rivais/tela_rivais.gd" id="1_mapa"]
+[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="2_icone"]
+[ext_resource type="PackedScene" path="res://cenas/ui/rivais/palco_rivais.tscn" id="3_roda"]
+[ext_resource type="Script" path="res://scripts/ui/rivais/painel_rival.gd" id="5_painel"]
+[ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="6_elem"]
+
+[node name="TelaRivais" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mapa")
+
+[node name="Janela" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="Visao" type="SubViewport" parent="Janela"]
+unique_name_in_owner = true
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Palco" parent="Janela/Visao" instance=ExtResource("3_roda")]
+unique_name_in_owner = true
+
+[node name="Cabecalho" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 48.0
+offset_top = 28.0
+offset_right = -48.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="IconeTitulo" type="Control" parent="Cabecalho"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_icone")
+id = &"rival"
+lado = 52
+
+[node name="Titulo" type="Label" parent="Cabecalho"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"TituloTela"
+text = "RIVAIS"
+vertical_alignment = 1
+
+[node name="Voltar" type="Button" parent="Cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"BotaoSecundario"
+text = "Voltar"
+
+[node name="Painel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -568.0
+offset_top = 116.0
+offset_right = -48.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"PainelOuro"
+
+[node name="Rival" type="VBoxContainer" parent="Painel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+script = ExtResource("5_painel")
+
+[node name="NomeRival" type="Label" parent="Painel/Rival"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TituloPainel"
+theme_override_font_sizes/font_size = 28
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Degrau" type="Label" parent="Painel/Rival"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TextoSuave"
+theme_override_font_sizes/font_size = 20
+
+[node name="SecaoCriatura" type="HBoxContainer" parent="Painel/Rival"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icone" type="Control" parent="Painel/Rival/SecaoCriatura"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_icone")
+id = &"especie"
+lado = 26
+
+[node name="Texto" type="Label" parent="Painel/Rival/SecaoCriatura"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+theme_override_font_sizes/font_size = 20
+text = "CRIATURA"
+
+[node name="Bicho" type="HBoxContainer" parent="Painel/Rival"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Retrato" type="Control" parent="Painel/Rival/Bicho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Textos" type="VBoxContainer" parent="Painel/Rival/Bicho"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="Criatura" type="Label" parent="Painel/Rival/Bicho/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 27
+
+[node name="Elementos" type="Control" parent="Painel/Rival/Bicho/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_elem")
+
+[node name="SecaoCenario" type="HBoxContainer" parent="Painel/Rival"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icone" type="Control" parent="Painel/Rival/SecaoCenario"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_icone")
+id = &"regiao"
+lado = 26
+
+[node name="Texto" type="Label" parent="Painel/Rival/SecaoCenario"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+theme_override_font_sizes/font_size = 20
+text = "CENÁRIO"
+
+[node name="Cenario" type="Control" parent="Painel/Rival"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SecaoLuta" type="HBoxContainer" parent="Painel/Rival"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icone" type="Control" parent="Painel/Rival/SecaoLuta"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_icone")
+id = &"punho"
+lado = 26
+
+[node name="Texto" type="Label" parent="Painel/Rival/SecaoLuta"]
+layout_mode = 2
+theme_type_variation = &"TituloPainel"
+theme_override_font_sizes/font_size = 20
+text = "COMO LUTA"
+
+[node name="Estilo" type="Label" parent="Painel/Rival"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
+
+[node name="Dica" type="Label" parent="Painel/Rival"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TextoSuave"
+theme_override_font_sizes/font_size = 20
+custom_minimum_size = Vector2(0, 84)
+max_lines_visible = 3
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="Espaco" type="Control" parent="Painel/Rival"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Fala" type="Label" parent="Painel/Rival"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 21
+custom_minimum_size = Vector2(0, 92)
+horizontal_alignment = 1
+vertical_alignment = 1
+max_lines_visible = 3
+autowrap_mode = 3
+text_overrun_behavior = 3

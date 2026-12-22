@@ -209,3 +209,20 @@ func test_setas_de_luz_passam_pelo_portao_ate_cada_estacao() -> void:
 					"%s: seta fora da ponte em %s" % [dados[0], p]).is_less(2.0)
 			assert_float(p.y).is_between(-0.1, float(dados[2]) + 0.3)
 		assert_int(na_ponte).is_greater(5)
+
+
+func test_volta_da_luta_chega_no_rival_ou_no_painel_de_treino() -> void:
+	var salao := await _ir_ao_salao()
+	var inicio := (salao.get_node(^"Spawns/Inicio") as Node3D).global_position
+	assert_float(salao.explorador.global_position.distance_to(inicio)).is_less(0.5)
+	for npc: NpcDados in Dados.npcs_em_ordem():
+		salao.configurar({"rival": StringName(npc.id)})
+		await _fisica(10)
+		var base := salao.bases_rivais.base(npc)
+		assert_float(_no_plano(salao.explorador.global_position, base)).is_between(1.0, 1.7)
+		# De frente para o rival (o Explorador olha para -Z).
+		var olhar := -salao.explorador.global_basis.z
+		assert_float(olhar.dot((base.global_position - salao.explorador.global_position).normalized())).is_greater(0.7)
+	salao.configurar({"abrir_treino": true})
+	await _fisica(10)
+	assert_str(String(salao.estacao_proxima)).is_equal("treino")

@@ -24,6 +24,7 @@ signal log_treino_pedido
 @onready var _guia: Button = %Guia
 @onready var _opcoes_botao: Button = %Opcoes
 @onready var _bestiario: Button = %Bestiario
+@onready var _rivais: Button = %Rivais
 @onready var _opcoes: PainelOpcoes = %PainelOpcoes
 @onready var _caixa: Control = %Conteudo
 @onready var _local: Label = %Local
@@ -39,15 +40,17 @@ signal log_treino_pedido
 ## função (ir ao Salão), então o mesmo ícone. Os botões de voltar não têm ícone (pedido de 2026-12-20).
 const ICONES_BOTOES := {
 	&"ReiniciarTreino": &"reiniciar", &"LogTreino": &"registro", &"Opcoes": &"opcoes",
-	&"Bestiario": &"bestiario", &"Guia": &"guia", &"VoltarSalao": &"salao",
+	&"Bestiario": &"bestiario", &"Rivais": &"rival", &"Guia": &"guia", &"VoltarSalao": &"salao",
 	&"SalvarSair": &"salvar", &"Sair": &"sair",
 }
 
 const CENA_BESTIARIO: PackedScene = preload("res://cenas/ui/bestiario/bestiario.tscn")
+const CENA_RIVAIS: PackedScene = preload("res://cenas/ui/rivais/tela_rivais.tscn")
 
 var _tipo_cena: StringName = &"salao"
 var _guia_aberto: GuiaControles
 var _bestiario_aberto: TelaBestiario
+var _rivais_aberta: TelaRivais
 
 const NOMES_LOCAL := {&"salao": "Salão da Rede", &"regiao": "Região", &"luta": "Luta"}
 
@@ -63,6 +66,7 @@ func _ready() -> void:
 	_salvar_sair.pressed.connect(salvar_sair_pedido.emit)
 	_guia.pressed.connect(abrir_guia)
 	_bestiario.pressed.connect(abrir_bestiario)
+	_rivais.pressed.connect(abrir_rivais)
 	_opcoes_botao.pressed.connect(abrir_opcoes)
 	_opcoes.fechado.connect(_fechar_opcoes)
 	# B retoma o jogo: a tag do B fica no Continuar. O A aparece no botão com o foco, em todos os botões do menu
@@ -89,8 +93,9 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 	_voltar_salao.visible = tipo_cena != &"salao"
 	_voltar_treino.visible = treino
 	_reiniciar_treino.visible = treino and _tipo_cena == &"luta"
-	# O Bestiário é consulta de exploração: fora da luta e do treino.
+	# O Bestiário e os Rivais são consulta de exploração: fora da luta e do treino.
 	_bestiario.visible = not treino and _tipo_cena != &"luta"
+	_rivais.visible = _bestiario.visible
 	_log_treino.visible = treino and _tipo_cena == &"luta"
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_local.text = "Sala de Treino" if treino else NOMES_LOCAL.get(_tipo_cena, "")
@@ -126,6 +131,23 @@ func bestiario_aberto() -> TelaBestiario:
 	return _bestiario_aberto if is_instance_valid(_bestiario_aberto) else null
 
 
+## Abre a tela Rivais por cima do menu (B ou o botão Voltar dela devolvem ao menu).
+func abrir_rivais() -> TelaRivais:
+	if is_instance_valid(_rivais_aberta):
+		return _rivais_aberta
+	_rivais_aberta = CENA_RIVAIS.instantiate() as TelaRivais
+	_rivais_aberta.fechado.connect(_fechar_rivais)
+	_caixa.visible = false
+	add_child(_rivais_aberta)
+	_rivais_aberta.abrir()
+	return _rivais_aberta
+
+
+## Tela Rivais aberta sobre a Pausa (ou null).
+func rivais_aberta() -> TelaRivais:
+	return _rivais_aberta if is_instance_valid(_rivais_aberta) else null
+
+
 ## Guia de controles aberto sobre a Pausa (ou null).
 func guia_aberto() -> GuiaControles:
 	return _guia_aberto if is_instance_valid(_guia_aberto) else null
@@ -157,6 +179,15 @@ func _fechar_bestiario() -> void:
 	_bestiario_aberto = null
 	_caixa.visible = true
 	_bestiario.grab_focus()
+
+
+func _fechar_rivais() -> void:
+	if is_instance_valid(_rivais_aberta):
+		remove_child(_rivais_aberta)
+		_rivais_aberta.queue_free()
+	_rivais_aberta = null
+	_caixa.visible = true
+	_rivais.grab_focus()
 
 
 func _fechar_guia() -> void:
@@ -204,5 +235,7 @@ func foco_inicial() -> void:
 		_guia_aberto.foco_inicial()
 	elif is_instance_valid(_bestiario_aberto):
 		_bestiario_aberto.foco_inicial()
+	elif is_instance_valid(_rivais_aberta):
+		pass # a tela Rivais não tem foco: o direcional vale para ela toda
 	else:
 		_continuar.grab_focus()

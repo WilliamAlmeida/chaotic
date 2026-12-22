@@ -21,6 +21,8 @@ const PLACA := Color(0.11, 0.11, 0.19)
 ## Altura (m) do topo do pedestal do 1º degrau e quanto cada degrau sobe.
 @export var altura_base := 0.34
 @export var altura_degrau := 0.1
+## Altura (m) do selo acima do topo do pedestal, numa figura de altura 1 (chapéu e cabelo passam de 1,9).
+@export var altura_selo := 2.34
 ## Distância (m) à frente da base onde o jogador fica para interagir.
 @export var distancia_frente := 1.35
 
@@ -115,7 +117,7 @@ func _aplicar_estado() -> void:
 	_luz.visible = disponivel
 	_luz.position = Vector3(0, altura + 1.5, -0.9)
 	_selo.visible = true
-	_selo.position.y = altura + 2.05 * (figura.visual.altura if figura != null else 1.0)
+	_selo.position.y = altura + altura_selo * (figura.visual.altura if figura != null else 1.0)
 	_selo_malha.mesh = _malha_selo(estado)
 	var cor_texto := Color(1, 0.92, 0.7) if not bloqueado else Color(0.62, 0.68, 0.8)
 	_numero.modulate = OURO if not bloqueado else Color(0.5, 0.56, 0.68)

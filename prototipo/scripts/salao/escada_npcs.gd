@@ -12,6 +12,9 @@ extends RefCounted
 
 enum Situacao { BLOQUEADO, DISPONIVEL, VENCIDO, DESCONHECIDO }
 
+## Nome mostrado de cada nível (NpcDados.nivel).
+const NIVEIS := {"novato": "Novato", "duelista": "Duelista", "mestre": "Mestre", "campeao": "Desafio final"}
+
 
 ## Situação do NPC na escada: vencido; desconhecido (ainda não encontrado na região); disponível (pode desafiar) ou
 ## bloqueado (conhecido, mas falta vencer um anterior).
@@ -130,7 +133,7 @@ static func proximo(ordem: Array[NpcDados], vencidos: Array[StringName]) -> NpcD
 	return ordem[ordem.size() - 1] if not ordem.is_empty() else null
 
 
-## Adversário da estação Desafiar: o escolhido, se está destravado; senão o próximo da escada, se já é conhecido;
+## Adversário de agora: o escolhido, se está destravado; senão o próximo da escada, se já é conhecido;
 ## senão o último destravado (revanche, enquanto o próximo não é encontrado na região).
 static func adversario(ordem: Array[NpcDados], vencidos: Array[StringName], escolhido: StringName,
 		conhecidos: Variant = null) -> NpcDados:

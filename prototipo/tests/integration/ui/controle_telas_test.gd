@@ -81,13 +81,15 @@ func test_menu_pausa_b_retoma_o_jogo() -> void:
 	menu._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(pedidos).has_size(1)
 	await _layout()
-	# Para baixo, o Continuar leva a Opções, Opções ao Bestiário (na Região e no Salão), ele ao Guia de controles e
-	# o Guia a Voltar ao Salão (o ajuste de som, câmera, tela e efeitos fica no painel Opções).
+	# Para baixo, o Continuar leva a Opções, Opções ao Bestiário e ele aos Rivais (na Região e no Salão), daí ao Guia
+	# de controles e o Guia a Voltar ao Salão (o ajuste de som, câmera, tela e efeitos fica no painel Opções).
 	var opcoes: Control = (menu.get_node("%Continuar") as Control).find_valid_focus_neighbor(SIDE_BOTTOM)
 	assert_object(opcoes).is_same(menu.get_node("%Opcoes"))
 	var bestiario: Control = opcoes.find_valid_focus_neighbor(SIDE_BOTTOM)
 	assert_object(bestiario).is_same(menu.get_node("%Bestiario"))
-	var guia: Control = bestiario.find_valid_focus_neighbor(SIDE_BOTTOM)
+	var rivais: Control = bestiario.find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_object(rivais).is_same(menu.get_node("%Rivais"))
+	var guia: Control = rivais.find_valid_focus_neighbor(SIDE_BOTTOM)
 	assert_object(guia).is_same(menu.get_node("%Guia"))
 	assert_object(guia.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(menu.get_node("%VoltarSalao"))
 
@@ -348,20 +350,6 @@ func test_escolha_no_d_pad_da_a_volta_e_b_cancela() -> void:
 	escolha.escolhido.connect(func(a: StringName) -> void: acoes.append(a))
 	escolha._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(acoes).contains_exactly([EscolhaNo.CANCELAR])
-
-
-func test_escada_rede_foco_inicial_d_pad_e_b_fecha() -> void:
-	var escada := _abrir("res://cenas/ui/escada_rede.tscn") as EscadaRede
-	var ordem := Dados.npcs_em_ordem()
-	escada.mostrar(ordem, [] as Array[StringName], ordem[0])
-	await get_tree().process_frame
-	assert_object(_foco()).is_same(escada.botao(ordem[0]))
-	if ordem.size() > 1:
-		assert_object(escada.botao(ordem[0]).find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(escada.botao(ordem[1]))
-	var fechou: Array[int] = []
-	escada.fechar_pedido.connect(func() -> void: fechou.append(1))
-	escada._unhandled_input(_acao(&"ui_cancel"))
-	assert_array(fechou).has_size(1)
 
 
 func test_painel_carta_nova_a_avanca_e_b_fecha() -> void:

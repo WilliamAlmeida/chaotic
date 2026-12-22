@@ -1,6 +1,6 @@
 class_name BibliotecaMenus
 extends RefCounted
-## Ícones dos botões de menu: continuar, novo jogo, opções, sair, voltar, ok, bestiário, guia de controles, salvar,
+## Ícones dos botões de menu: continuar, novo jogo, opções, sair, voltar, ok, bestiário, rival (uma pessoa), guia de controles, salvar,
 ## reiniciar, registro e Salão. Operações (ver DesenhosIcone): ["p", pontos, cor] polígono; ["l", pontos, cor, largura]
 ## traço; ["c", x, y, r, cor] círculo; ["o", x, y, r, cor, largura] anel; ["a", x, y, r, graus0, graus1, cor, largura]
 ## arco. Cores: "a" principal (ouro), "b" acento (ciano), "c" claro, "d" neutro (aço).
@@ -29,6 +29,11 @@ static func definir() -> Dictionary:
 		],
 		&"ok": [
 			["l", [-0.75, 0.05, -0.2, 0.62, 0.82, -0.62], "a", 0.3],
+		],
+		&"rival": [
+			["p", [-0.92, 0.96, -0.86, 0.5, -0.56, 0.22, -0.2, 0.12, 0.2, 0.12, 0.56, 0.22, 0.86, 0.5, 0.92, 0.96], "a"],
+			["p", [-0.24, 0.12, 0.24, 0.12, 0.0, 0.56], "c"],
+			["c", 0.0, -0.42, 0.48, "a"],
 		],
 		&"bestiario": [
 			["p", [-0.72, -0.95, 0.72, -0.95, 0.72, 0.95, -0.72, 0.95], "a"],

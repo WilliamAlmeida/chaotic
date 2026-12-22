@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Do começo ao fim (plano de finalização v1, F1): jogo novo -> carta -> Acervo -> vencer os seis rivais da escada em
-## ordem pelo Salão (Desafiar, escada, Pré-luta, luta de verdade com o rival nocauteado a cada round, Resultado,
+## ordem pelo Salão (rival na Arena, Pré-luta, luta de verdade com o rival nocauteado a cada round, Resultado,
 ## Voltar ao Salão) -> a tela "Campeão da Rede" aparece uma vez, com as estatísticas certas -> o save e o load
 ## preservam o final visto e o progresso. Usa um caminho de teste em user:// (nunca o save real).
 
@@ -73,13 +73,11 @@ func _limpar_camadas(salao: Salao) -> void:
 		salao.fechar_camada()
 
 
-## Do Salão: abre o Desafiar (direto na Pré-luta ou pela escada), luta contra `npc` e volta ao Salão vencedor.
+## Do Salão: fala com o rival na Arena, luta contra `npc` e volta ao Salão vencedor.
 func _vencer(salao: Salao, npc: NpcDados) -> ResultadoLuta:
-	var camada := salao.interagir(Salao.ESTACAO_DESAFIAR)
-	var escada := camada as EscadaRede
-	if escada != null:
-		assert_int(escada.situacao(npc)).override_failure_message(npc.id).is_equal(EscadaNpcs.Situacao.DISPONIVEL)
-		escada.escolher(npc)
+	var base := salao.bases_rivais.base(npc)
+	assert_int(base.estado).override_failure_message(npc.id).is_equal(MiniaturaRival.Estado.DISPONIVEL)
+	salao.bases_rivais.interagir(base)
 	var pre := salao.camada_aberta() as PreLuta
 	assert_object(pre).override_failure_message("sem Pré-luta contra " + npc.id).is_not_null()
 	assert_object(pre.estado.npc).is_same(npc)
@@ -105,6 +103,11 @@ func _vencer(salao: Salao, npc: NpcDados) -> ResultadoLuta:
 	assert_object(tela).is_not_null()
 	tela.voltar_pedido.emit()
 	await _esperar_ocioso()
+	# Volta na frente do rival, na Arena, e não no átrio.
+	var volta := Fluxo.cena() as Salao
+	var frente := volta.bases_rivais.base(npc).ponto_frente()
+	assert_float(Vector2(volta.explorador.global_position.x - frente.x, volta.explorador.global_position.z - frente.z)
+			.length()).override_failure_message("não voltou para " + npc.id).is_less(0.5)
 	return resultados[0]
 
 
@@ -130,6 +133,7 @@ func test_jogo_novo_ate_o_final_e_save(timeout := 600000) -> void:
 	for i in ordem.size():
 		# H1: antes de desafiar, o jogador encontra o rival na região dele e conversa (aqui, direto no estado).
 		EscadaNpcs.marcar_conhecido(Jogo.estado.npcs_conhecidos, ordem[i])
+		salao.bases_rivais.mostrar(ordem, Jogo.estado.npcs_vencidos)
 		var r: ResultadoLuta = await _vencer(salao, ordem[i])
 		assert_bool(r.vitoria_jogador).is_true()
 		assert_bool(r.primeira_vitoria).is_true()

@@ -24,11 +24,13 @@ núcleo e as extensões. O núcleo não tem estações: só quatro portões, um 
 - **Portões**: todas as pontes ganham o portão do Desafiar (véu, braseiros, emblema, placa), cada um com a sua cor:
   Desafiar (espadas), Portal (redemoinho), Treino (alvo), Acervo (leque de cartas). Função `portao()` do gerador.
 - **Arena**: o holograma fica no meio das bases e mostra a criatura do rival de quem se chega perto (rival ainda não
-  encontrado: marcador vazio). Desafia-se **falando com o rival**, não com o projetor. A tela da escada da Rede
-  (`EscadaRede`) ficou sem entrada no Salão; decidir se sai do projeto.
+  encontrado: marcador vazio). Desafia-se **falando com o rival**, não com o projetor. A tela antiga da escada
+  (`EscadaRede`) saiu; a lista dos rivais virou consulta na Pausa (`tela-rivais.md`).
 - **Mesa do Portal**: bacia com o redemoinho do Portal deitado e Teralume em miniatura girando em cima.
 - **Claustro**: o altar com o fichário e as cartas girando no centro; o livro simples do Bestiário no canto.
 - **Chegada** em z = 10,5 (era 5,5), para os quatro portões caberem na primeira vista. O do Acervo aparece de lado.
+- **Volta da luta**: quem sai de uma luta (pelo Resultado ou pela Pausa) reaparece na frente do rival, na Arena; do
+  treino, no painel do Anexo com a tela aberta (`Fluxo.voltar_da_luta`, `Salao.configurar`).
 - **Setas de luz** passam pelos portões e pontes (`CaminhoExtensoes`, marcadores `Caminho/P*` de cada extensão).
 
 ## Decisões (2026-12-20)

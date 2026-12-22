@@ -19,8 +19,6 @@ const ESTACAO_TREINO: StringName = &"treino"
 const ESTACAO_CONSULTA: StringName = &"consulta"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
-## Camada de escolha do adversário (escada da Rede).
-const CENA_ESCADA := "res://cenas/ui/escada_rede.tscn"
 ## Mapa "Para onde?" (fluxo-de-cenas.md, regra 5a; plano de regiões, E3).
 const CENA_MAPA := "res://cenas/ui/mapa_destinos.tscn"
 ## Bestiário (estação Consulta do Claustro do Acervo).
@@ -42,6 +40,9 @@ const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 @export var raio_interacao := 2.6
 ## Distância (m, no plano) do meio de um portão em que a linha de energia dele acende.
 @export var raio_portao := 3.5
+## Volta de uma luta: distância (m) do painel de treino e giro (graus) da câmera em volta de quem chega no rival.
+@export var distancia_painel := 1.7
+@export var giro_camera_rival := 38.0
 ## Distância (m, no plano) do assento de um banco para poder sentar.
 @export var raio_assento := 1.3
 ## Duração (s) da mensagem "Escaneie uma criatura primeiro".
@@ -165,12 +166,34 @@ func ponto_objetivo() -> Node3D:
 	return null
 
 
-## Chamado pelo Fluxo depois do add_child. ctx: {} ou {"regiao": id}.
+## Chamado pelo Fluxo depois do add_child. ctx: {}, {"regiao": id}, {"rival": id do NPC} ou {"abrir_treino": true}.
 func configurar(ctx: Dictionary) -> void:
 	contexto = ctx
+	_chegar_no_lugar()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if not Fluxo.cena_trocada.is_connected(_ao_chegar):
 		Fluxo.cena_trocada.connect(_ao_chegar, CONNECT_ONE_SHOT)
+
+
+## Volta de uma luta: põe o Explorador na frente do rival, ou do painel de treino, já olhando para ele. Sem um dos
+## dois no contexto, fica o ponto de chegada do átrio.
+func _chegar_no_lugar() -> void:
+	var alvo: Node3D = null
+	var lugar := Vector3.ZERO
+	if contexto.has("rival"):
+		var base := bases_rivais.base(Dados.npc(contexto["rival"]))
+		if base != null:
+			alvo = base
+			lugar = base.ponto_frente()
+	elif contexto.get("abrir_treino", false):
+		alvo = estacao(ESTACAO_TREINO)
+		lugar = alvo.global_position + alvo.global_basis.z * distancia_painel
+	if alvo == null:
+		return
+	var rumo := atan2(lugar.x - alvo.global_position.x, lugar.z - alvo.global_position.z)
+	explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), lugar))
+	# De lado, para o projetor do meio da Arena não ficar entre a câmera e o rival.
+	camera.iniciar_exploracao(explorador, rumo + (deg_to_rad(giro_camera_rival) if alvo is BaseRival else 0.0))
 
 
 ## Chamado pelo Fluxo ao sair (as camadas o Fluxo limpa).
@@ -289,7 +312,7 @@ func interagir(id: StringName) -> Node:
 		ESTACAO_PASTA:
 			return abrir_pasta()
 		ESTACAO_DESAFIAR:
-			return abrir_desafio()
+			return desafiar()
 		ESTACAO_SAIDA:
 			return sair()
 		ESTACAO_TREINO:
@@ -332,41 +355,6 @@ func abrir_pasta() -> TelaPasta:
 	return tela
 
 
-## Desafio sem escolher o rival numa base (hoje nada no Salão chama: desafia-se falando com os rivais da Arena; as
-## capturas e os testes da escada usam): sem carta de monstro avisa (fluxo AC 18); com um só adversário destravado vai direto à
-## Pré-luta; com mais de um, ou com o próximo degrau ainda não encontrado na região (H1: a escada mostra a pista de
-## onde procurá-lo), abre a escada da Rede.
-func abrir_desafio() -> Control:
-	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
-		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
-		return null
-	if EscadaNpcs.destravados(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos).size() > 1 or _proximo_a_procurar() != null:
-		return abrir_escada()
-	return desafiar()
-
-
-## Escada da Rede: lista os NPCs (bloqueados com cadeado e requisito); escolher um abre a Pré-luta contra ele.
-func abrir_escada() -> EscadaRede:
-	var tela := _abrir(CENA_ESCADA) as EscadaRede
-	if tela == null:
-		return null
-	tela.fechar_pedido.connect(fechar_camada)
-	tela.escolhido.connect(_ao_escolher_adversario)
-	var procurar := _proximo_a_procurar()
-	tela.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, procurar if procurar != null else oponente())
-	return tela
-
-
-## Próximo degrau da escada ainda não encontrado na região dele (H1; null se ele já é conhecido ou a escada acabou).
-func _proximo_a_procurar() -> NpcDados:
-	var ordem := Dados.npcs_em_ordem()
-	var vencidos: Array[StringName] = Jogo.estado.npcs_vencidos
-	if EscadaNpcs.completa(ordem, vencidos):
-		return null
-	var p := EscadaNpcs.proximo(ordem, vencidos)
-	return p if p != null and not EscadaNpcs.conhecido(p, ordem, vencidos) else null
-
-
 ## Desafiar: sem carta de monstro não abre e avisa (fluxo AC 18); senão abre a Pré-luta contra `npc`
 ## (padrão: o oponente atual da escada).
 func desafiar(npc: NpcDados = null) -> PreLuta:
@@ -379,15 +367,14 @@ func desafiar(npc: NpcDados = null) -> PreLuta:
 	pre.rng = Sorteio.gerador(Jogo.estado.semente_mundo + _lutas, &"pre_luta")
 	_lutas += 1
 	pre.carta_vista.connect(Jogo.marcar_vista)
-	# Aberta por uma escolha na escada (npc dado): fechar volta para a escada, não para o Salão.
-	pre.fechar_pedido.connect(_ao_fechar_pre_luta.bind(npc != null))
+	pre.fechar_pedido.connect(_ao_fechar_pasta)
 	pre.lutar_pedido.connect(_ao_lutar)
 	pre.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual(),
 		EstadoTelaPasta.Modo.PRE_LUTA, npc if npc != null else oponente()))
 	return pre
 
 
-## Oponente do Desafiar: o escolhido na escada, se destravado; senão o próximo da escada (jogo novo: o Novato).
+## Oponente de agora: o último escolhido na Arena, se destravado; senão o próximo da escada (jogo novo: o Novato).
 func oponente() -> NpcDados:
 	return EscadaNpcs.adversario(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos, Jogo.estado.adversario_escolhido)
 
@@ -533,14 +520,6 @@ func _ao_abrir_bestiario(especie_id: StringName) -> void:
 	Fluxo.ir_para_treino_mundo(especie_id)
 
 
-## Escolha na escada: guarda o adversário, troca o holograma e abre a Pré-luta contra ele.
-func _ao_escolher_adversario(npc: NpcDados) -> void:
-	Jogo.escolher_adversario(StringName(npc.id))
-	fechar_camada()
-	_montar_holograma()
-	desafiar(npc)
-
-
 ## Base de um rival no Salão (BasesRivais): escolhe o adversário e abre a Pré-luta contra ele (fechar volta ao Salão).
 func _ao_desafiar_base(npc: NpcDados) -> void:
 	if not _liberada(ESTACAO_DESAFIAR):
@@ -554,14 +533,6 @@ func _ao_desafiar_base(npc: NpcDados) -> void:
 func _ao_fechar_pasta(montagem: Montagem) -> void:
 	Jogo.salvar_montagem(montagem)
 	fechar_camada()
-
-
-## Fechar a Pré-luta (B): guarda a montagem; se ela veio da escada, a escada abre de novo (auditoria de controle de
-## 2026-12-13: o B levava direto ao Salão).
-func _ao_fechar_pre_luta(montagem: Montagem, da_escada: bool) -> void:
-	_ao_fechar_pasta(montagem)
-	if da_escada:
-		abrir_escada()
 
 
 func _ao_lutar(config: ConfigPartida, montagem: Montagem) -> void:
