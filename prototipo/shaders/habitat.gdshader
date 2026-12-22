@@ -5,6 +5,8 @@ shader_type canvas_item;
 uniform sampler2D habitat : source_color, filter_linear, repeat_disable;
 uniform float visivel : hint_range(0.0, 1.0) = 1.0;
 uniform float desconhecida : hint_range(0.0, 1.0) = 0.0;
+// Cor da luz sobre a cena (branco = como ela é).
+uniform vec4 tinta : source_color = vec4(1.0);
 uniform vec4 fundo : source_color = vec4(0.035, 0.05, 0.085, 1.0);
 // Fração da largura em que cada lado escuro termina.
 uniform float fim_esquerda = 0.5;
@@ -30,6 +32,7 @@ void fragment() {
 	float nevoa = exp(-length((UV - vec2(0.605, 0.47)) * vec2(1.7778, 1.0)) * 2.6);
 	cinza += vec3(0.24, 0.34, 0.52) * nevoa * (1.0 - vulto);
 	c = mix(c, cinza, desconhecida);
+	c *= tinta.rgb;
 	float borda = smoothstep(0.75, 1.05, UV.y) * 0.45 + smoothstep(0.12, -0.05, UV.y) * 0.3;
 	c = mix(c, fundo.rgb, clamp(max(lado * 0.86, borda), 0.0, 1.0));
 	COLOR = vec4(mix(fundo.rgb, c, visivel), COLOR.a);

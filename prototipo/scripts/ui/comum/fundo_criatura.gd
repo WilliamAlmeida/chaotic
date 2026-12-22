@@ -26,7 +26,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not FundoTitulo.ligado():
 		return
-	_palco = LadoConfronto.new()
+	_palco = _criar_palco()
 	_palco.sentido = -1.0
 	_palco.virada = virada
 	_palco.fracao = fracao
@@ -40,6 +40,11 @@ func _ready() -> void:
 	# Janela maior ou tela cheia: a interface só muda de escala (o tamanho dela aqui é o mesmo), a imagem 3D não pode.
 	get_tree().root.size_changed.connect(_redimensionar)
 	_redimensionar()
+
+
+## O palco 3D deste fundo (a tela Final usa um próprio).
+func _criar_palco() -> LadoConfronto:
+	return LadoConfronto.new()
 
 
 func _exit_tree() -> void:

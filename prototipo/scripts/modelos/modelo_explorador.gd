@@ -78,6 +78,19 @@ func _physics_process(delta: float) -> void:
 	animar(delta, local, _corpo.is_on_floor() or no_banco, mirando, abaixado, no_banco)
 
 
+## Pose de campeão (tela Final), no lugar de `animar`: parado, com o braço direito ao alto e o punho batendo no ar, a
+## outra mão na cintura e um quique leve.
+func festejar(delta: float) -> void:
+	animar(delta, Vector3.ZERO)
+	var soco := absf(sin(_t * 2.6))
+	_quadril.position.y += 0.03 * soco
+	_braco_dir.rotation = Vector3(2.75 + 0.2 * soco, 0.0, 0.18)
+	_antebraco_dir.rotation.x = 0.5 - 0.4 * soco
+	_braco_esq.rotation = Vector3(-0.25, 0.0, -0.75)
+	_antebraco_esq.rotation = Vector3(0.5, 0.0, 1.35)
+	_cabeca.rotation.x = 0.1
+
+
 ## Dispara o gesto do eco (Explorador.gesto_disparo).
 func gesto_disparo() -> void:
 	_disparo = 1.0

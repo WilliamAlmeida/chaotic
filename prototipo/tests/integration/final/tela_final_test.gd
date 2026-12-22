@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Tela "Campeão da Rede" (plano de finalização v1, F1): mostra as estatísticas e os créditos, abre com foco no botão,
-## fecha com A ou B (uma vez), e o Salão a abre uma única vez depois da vitória sobre o último degrau.
+## fecha com A ou B (uma vez), os créditos abrem e voltam no mesmo lugar, e o Salão a abre uma única vez depois da vitória sobre o último degrau.
 
 var _raiz: Node
 var _interface: CanvasLayer
@@ -81,11 +81,26 @@ func test_foco_no_botao_e_b_fecha_uma_vez() -> void:
 	tela.mostrar({})
 	await get_tree().process_frame
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(tela.botao())
-	assert_object(tela.botao().get_node_or_null(^"Glifo")).is_not_null()
+	assert_object(tela.botao().get_node_or_null(^"GlifoFoco")).is_not_null()
 	var fechou: Array[int] = []
 	tela.fechado.connect(func() -> void: fechou.append(1))
 	tela._unhandled_input(_acao(&"ui_cancel"))
 	tela.botao().pressed.emit()
+	assert_array(fechou).has_size(1)
+
+
+func test_creditos_trocam_com_os_numeros_e_b_volta_antes_de_fechar() -> void:
+	var tela: TelaFinal = await _abrir_tela()
+	tela.mostrar({})
+	var fechou: Array[int] = []
+	tela.fechado.connect(func() -> void: fechou.append(1))
+	(tela.get_node("%VerCreditos") as Button).pressed.emit()
+	assert_bool(tela.creditos_abertos()).is_true()
+	assert_bool((tela.get_node("%Linhas") as Control).visible).is_false()
+	tela._unhandled_input(_acao(&"ui_cancel"))
+	assert_bool(tela.creditos_abertos()).is_false()
+	assert_array(fechou).is_empty()
+	tela._unhandled_input(_acao(&"ui_cancel"))
 	assert_array(fechou).has_size(1)
 
 
