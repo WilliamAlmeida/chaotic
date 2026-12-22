@@ -151,6 +151,8 @@ extends Resource
 ## Banners da introdução (s): Local, iniciativa (a cada round) e equipamentos. Origem: protótipo.
 @export var intro_local := 2.2
 @export var intro_iniciativa := 2.0
+## Aviso (s) de que a arena mudou, no começo das rodadas 2 e 3 (EstadoRodada).
+@export var intro_mudanca_arena := 1.6
 @export var intro_equipamentos := 1.6
 ## Abaixo desta altura (m) o lutador sofreu ring-out (vale junto com a ZonaQueda da arena, R20).
 @export var altura_limite_queda := -10.0

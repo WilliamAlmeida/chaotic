@@ -79,6 +79,21 @@ primeira vez dá ao jogador o Cenário dele (R9).
 - **Armadilhas** entram no mesmo sorteio e nas mesmas regras de justiça; voltam prontas a cada rodada. Quem é arremessado
   acima de 2 m não sofre a água nem se esconde no capim lá embaixo. A esquiva protege do gêiser, do pilar, do choque e do puxão do redemoinho.
 
+**Estados por rodada** *(implementado em 2026-12-22; `estado_rodada.gd`, dados em `dados/arrumacoes/`)* — versão da regra 12
+sem penhascos, espinhos nem fogo no capim, que ainda não existem:
+
+| Cenário | Rodada 2 | Rodada 3 |
+|---|---|---|
+| Bosque Sussurrante | 2 névoas entram | a névoa sai e o capim cresce (raio × 1,4) |
+| Terraço das Marés | água × 1,35 | água × 1,75; jatos disparam sozinhos (9 s) |
+| Caldeira Rubra | lava × 1,3 | lava × 1,3; gêiseres disparam sozinhos (7 s) |
+| Pedreira Viva | pilares rachados (metade da resistência) | rachados e caem sozinhos (9 s), para o meio da arena |
+| Dunas de Vidro | névoa de areia × 1,35 | rajadas no dobro do ritmo; redemoinhos disparam sozinhos (10 s) |
+| Jardim dos Condutores | água × 1,4 | água × 1,4; torres disparam sozinhas (9 s) |
+
+- Pátio e Central não mudam. O crescimento nunca chega ao começo dos lutadores; a rodada refeita (R15) repete o estado.
+- Um aviso ("A maré subiu!", 1,6 s) abre a rodada. As armadilhas sozinhas disparam uma de cada vez, com o aviso normal delas.
+
 **Estado inicial** (`tempo-e-clima.md`, regra 12)
 
 6. A arena **começa** no período e no clima gravados na carta de Cenário (luz, céu, partículas). Cartas sem traços

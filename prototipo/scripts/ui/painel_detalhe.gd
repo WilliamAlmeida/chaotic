@@ -138,6 +138,9 @@ func mostrar_local(loc: LocalDados, legenda: String) -> void:
 	var surpresas := PainelDetalhe.surpresas_do_local(loc)
 	if not surpresas.is_empty():
 		linhas.append(_linha("Surpresa", ", ".join(surpresas)))
+	var mudancas := PainelDetalhe.mudancas_do_local(loc)
+	if not mudancas.is_empty():
+		linhas.append(_linha("Rodadas", ", ".join(mudancas)))
 	if legenda != "":
 		linhas.append("[color=%s]%s[/color]" % [COR_SUAVE, legenda])
 	_corpo(linhas)
@@ -191,6 +194,15 @@ static func surpresas_do_local(loc: LocalDados) -> PackedStringArray:
 		for peca: PecaArrumacao in loc.arrumacao.armadilhas:
 			surpresas.append(str(como.get(peca.forma, peca.forma)))
 	return surpresas
+
+
+## Como a arena muda na 2ª e na 3ª rodada, em palavras de jogador.
+static func mudancas_do_local(loc: LocalDados) -> PackedStringArray:
+	var mudancas := PackedStringArray()
+	if loc.arrumacao != null:
+		for i: int in loc.arrumacao.rodadas.size():
+			mudancas.append("%dª: %s" % [i + 2, loc.arrumacao.rodadas[i].titulo.trim_suffix("!").to_lower()])
+	return mudancas
 
 
 func _cabecalho(novo_assunto: StringName, recurso: Resource, rotulo: String, nome: String) -> void:

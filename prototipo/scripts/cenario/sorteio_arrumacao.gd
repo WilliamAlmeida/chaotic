@@ -25,7 +25,8 @@ const TENTATIVAS_PLANO := 40
 
 
 ## Plano da arena: {"obstaculos": [{posicao: Vector2, raio, altura, estilo, giro}], "perigos": [{tipo, posicao: Vector2,
-## raio, semente}], "armadilhas": [{forma, posicao: Vector2, raio}]}. Vazio ({}) se não couber (dados impossíveis): a arena fica como está na cena.
+## raio, semente}], "armadilhas": [{forma, posicao: Vector2, raio}], "extras": [perigos de cada
+## ArrumacaoDados.rodadas]}. Vazio ({}) se não couber (dados impossíveis): a arena fica como está na cena.
 static func sortear(dados: ArrumacaoDados, rng: RandomNumberGenerator) -> Dictionary:
 	for _i: int in TENTATIVAS_PLANO:
 		var plano := _tentar(dados, rng)
@@ -49,6 +50,17 @@ static func _tentar(dados: ArrumacaoDados, rng: RandomNumberGenerator) -> Dictio
 	if not _espalhar(plano, "obstaculos", rng.randi_range(dados.quantidade_obstaculos.x, dados.quantidade_obstaculos.y),
 			func() -> Dictionary: return _obstaculo(dados.obstaculos, rng), rng):
 		return {}
+	# Perigos de cada rodada: respeitam os outros perigos, mas podem cobrir obstáculos e armadilhas (é névoa, capim).
+	var extras: Array = []
+	for estado: EstadoRodada in dados.rodadas:
+		var so_perigos := {"obstaculos": [], "perigos": (plano["perigos"] as Array).duplicate(), "armadilhas": []}
+		var antes: int = so_perigos["perigos"].size()
+		for peca: PecaArrumacao in estado.perigos_extras:
+			if not _espalhar(so_perigos, "perigos", rng.randi_range(peca.quantidade.x, peca.quantidade.y),
+					func() -> Dictionary: return _perigo(peca, rng), rng):
+				return {}
+		extras.append((so_perigos["perigos"] as Array).slice(antes))
+	plano["extras"] = extras
 	return plano
 
 

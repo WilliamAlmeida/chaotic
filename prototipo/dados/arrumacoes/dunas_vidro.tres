@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
 [ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+[ext_resource type="Script" path="res://scripts/recursos/estado_rodada.gd" id="3_rod"]
 
 [sub_resource type="Resource" id="cristal"]
 script = ExtResource("1_peca")
@@ -36,9 +37,26 @@ forma = "redemoinho"
 raio = Vector2(2.4, 2.4)
 quantidade = Vector2i(1, 2)
 
+[sub_resource type="Resource" id="rodada_2"]
+script = ExtResource("3_rod")
+titulo = "Tempestade de areia!"
+escala_perigos = Dictionary[String, float]({
+"nevoa": 1.35
+})
+particulas = "areia"
+
+[sub_resource type="Resource" id="rodada_3"]
+script = ExtResource("3_rod")
+titulo = "Ventania!"
+armadilhas_sozinhas = 10.0
+vento = true
+mult_intervalo_vento = 0.5
+particulas = "areia"
+
 [resource]
 script = ExtResource("2_arr")
 quantidade_obstaculos = Vector2i(4, 7)
 obstaculos = Array[ExtResource("1_peca")]([SubResource("cristal"), SubResource("rocha"), SubResource("coluna_quebrada")])
 perigos = Array[ExtResource("1_peca")]([SubResource("nevoa")])
 armadilhas = Array[ExtResource("1_peca")]([SubResource("redemoinho")])
+rodadas = Array[ExtResource("3_rod")]([SubResource("rodada_2"), SubResource("rodada_3")])

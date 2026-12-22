@@ -8,6 +8,8 @@ extends Obstaculo
 signal cedeu
 
 var _cedendo := false
+## Inclinação (rad) em repouso: torto = por um fio (rodada em que os pilares racham).
+var _torto := 0.0
 
 
 func danificar(dano: float) -> void:
@@ -20,9 +22,15 @@ func danificar(dano: float) -> void:
 		return
 	# Cada golpe o faz balançar.
 	_novo_tween()
-	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), 0.0, 0.07, 0.06)
-	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), 0.07, -0.05, 0.1)
-	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), -0.05, 0.0, 0.12)
+	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), _torto, _torto + 0.07, 0.06)
+	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), _torto + 0.07, _torto - 0.05, 0.1)
+	_tween.tween_method(_inclinar.bind(Vector3.RIGHT), _torto - 0.05, _torto, 0.12)
+
+
+## Entorta o visual (a colisão continua em pé).
+func entortar(angulo: float) -> void:
+	_torto = angulo
+	_inclinar(angulo, Vector3.RIGHT)
 
 
 ## Aviso: começa a pender na direção da queda.

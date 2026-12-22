@@ -10,3 +10,12 @@ extends Resource
 @export var perigos: Array[PecaArrumacao] = []
 ## Surpresas que os lutadores acionam (Armadilha.criar).
 @export var armadilhas: Array[PecaArrumacao] = []
+## Como a arena muda da 2ª rodada em diante (vazio = não muda).
+@export var rodadas: Array[EstadoRodada] = []
+
+
+## Estado da arena na rodada `numero` (1 em diante); null = como começou. Depois da última, repete a última.
+func rodada(numero: int) -> EstadoRodada:
+	if numero < 2 or rodadas.is_empty():
+		return null
+	return rodadas[mini(numero - 2, rodadas.size() - 1)]

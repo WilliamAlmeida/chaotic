@@ -81,6 +81,7 @@ func _ready() -> void:
 	arena = config.local.carregar_arena().instantiate()
 	# Arrumação da luta: gerador próprio, para não mudar o sorteio dos outros domínios (ADR-0005).
 	if config.local.arrumacao != null:
+		arena.arrumacao = config.local.arrumacao
 		arena.arrumar(SorteioArrumacao.sortear(config.local.arrumacao, Sorteio.gerador(config.semente, &"arrumacao")))
 	add_child(arena)
 	move_child(arena, 0)
@@ -209,10 +210,12 @@ func _physics_process(delta: float) -> void:
 		# Capim alto e névoa escondem quem não está atacando.
 		l.escondido = perigo in ["mato", "nevoa"] and l.acao_atual() == "" and not l.cantando() and not l.no_alto()
 	arena.processar_armadilhas(delta, [jogador, inimigo])
-	if config.local.vento:
+	var estado := arena.estado_rodada
+	if config.local.vento or (estado != null and estado.vento):
 		_vento_t -= delta
 		if _vento_t <= 0.0:
-			_vento_t = _rng_arena.randf_range(ajustes.vento_intervalo_min, ajustes.vento_intervalo_max)
+			_vento_t = _rng_arena.randf_range(ajustes.vento_intervalo_min, ajustes.vento_intervalo_max) \
+				* (estado.mult_intervalo_vento if estado != null else 1.0)
 			var ang := _rng_arena.randf() * TAU
 			var dir := Vector3(cos(ang), 0.0, sin(ang))
 			jogador.empurrar(dir * ajustes.vento_impulso)
@@ -245,6 +248,10 @@ func _comecar_round(primeiro: bool) -> void:
 		await TransformacaoEntrada.esperar_abertura(self, ajustes.intro_local)
 	else:
 		TransformacaoEntrada.reentrar(self)
+		# A arena mudou (EstadoRodada): avisa antes da iniciativa, enquanto o cenário cresce.
+		if arena.estado_rodada != null and arena.estado_rodada.titulo != "":
+			hud.banner(arena.estado_rodada.titulo, ajustes.intro_mudanca_arena)
+			await _esperar(ajustes.intro_mudanca_arena)
 
 	# Iniciativa: definida pelo Local, como no card game. Empate favorece o jogador ativo.
 	var attr := config.local.iniciativa
@@ -343,6 +350,7 @@ func _entre_rounds(texto: String) -> void:
 		return
 	jogador.preparar_round(_inicio_a)
 	inimigo.preparar_round(_inicio_b)
+	arena.aplicar_rodada(round_atual)
 	arena.reiniciar_armadilhas()
 	tempo = 0.0
 	hud.tempo_restante = ajustes.duracao_round

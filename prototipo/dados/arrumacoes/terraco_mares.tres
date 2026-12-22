@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
 [ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+[ext_resource type="Script" path="res://scripts/recursos/estado_rodada.gd" id="3_rod"]
 
 [sub_resource type="Resource" id="coluna_coral"]
 script = ExtResource("1_peca")
@@ -49,9 +50,27 @@ forma = "jato_agua"
 raio = Vector2(1.5, 1.5)
 quantidade = Vector2i(1, 2)
 
+[sub_resource type="Resource" id="rodada_2"]
+script = ExtResource("3_rod")
+titulo = "A maré subiu!"
+escala_perigos = Dictionary[String, float]({
+"agua": 1.35
+})
+particulas = "maresia"
+
+[sub_resource type="Resource" id="rodada_3"]
+script = ExtResource("3_rod")
+titulo = "Maré alta!"
+escala_perigos = Dictionary[String, float]({
+"agua": 1.75
+})
+armadilhas_sozinhas = 9.0
+particulas = "maresia"
+
 [resource]
 script = ExtResource("2_arr")
 quantidade_obstaculos = Vector2i(4, 8)
 obstaculos = Array[ExtResource("1_peca")]([SubResource("coluna_coral"), SubResource("coral"), SubResource("coluna_quebrada"), SubResource("rocha")])
 perigos = Array[ExtResource("1_peca")]([SubResource("agua"), SubResource("nevoa")])
 armadilhas = Array[ExtResource("1_peca")]([SubResource("jato_agua")])
+rodadas = Array[ExtResource("3_rod")]([SubResource("rodada_2"), SubResource("rodada_3")])

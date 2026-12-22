@@ -11,6 +11,19 @@ var _perigos: Array[Perigo] = []
 var _armadilhas: Array[Armadilha] = []
 ## Tempos e forças das armadilhas; a Batalha define com os ajustes da luta.
 var ajustes_armadilhas := AjustesCombate.new()
+## O que muda a cada rodada (null = nada); a Batalha define antes de pôr a arena na árvore.
+var arrumacao: ArrumacaoDados
+## Estado da rodada atual (null = como começou).
+var estado_rodada: EstadoRodada
+## Raio de cada perigo da arrumação na 1ª rodada.
+var _raios_base: Dictionary[Perigo, float] = {}
+## Perigos que só valem na rodada atual, e os sorteados para cada uma.
+var _extras: Array[Perigo] = []
+var _extras_por_rodada: Array = []
+var _particulas_rodada: Node3D
+## Tempo (s) até a próxima armadilha disparar sozinha e qual é a vez.
+var _sozinha_t := 0.0
+var _sozinha_i := 0
 
 
 func _ready() -> void:
@@ -23,6 +36,7 @@ func _ready() -> void:
 	for no in $Perigos.get_children():
 		if no is Perigo:
 			_perigos.append(no)
+			_raios_base[no as Perigo] = (no as Perigo).raio
 	# Só existe quando a arrumação sorteada tem armadilhas (arrumar).
 	if has_node(^"Armadilhas"):
 		for no in $Armadilhas.get_children():
@@ -37,6 +51,7 @@ func _ready() -> void:
 func arrumar(plano: Dictionary) -> void:
 	if plano.is_empty():
 		return
+	_extras_por_rodada = plano.get("extras", [])
 	var pai_o := $Obstaculos
 	var pai_p := $Perigos
 	var modelo_o: Obstaculo = null
@@ -90,6 +105,55 @@ func arrumar(plano: Dictionary) -> void:
 		pai_a.add_child(a)
 
 
+## Põe a arena no estado da rodada `numero`: perigos crescem ou voltam, entram e saem os extras. Chame antes de
+## reiniciar_armadilhas(). A mesma rodada (refeita) dá sempre o mesmo resultado.
+func aplicar_rodada(numero: int) -> void:
+	estado_rodada = arrumacao.rodada(numero) if arrumacao != null else null
+	for p: Perigo in _raios_base:
+		if is_instance_valid(p):
+			var fator: float = estado_rodada.escala_perigos.get(p.tipo, 1.0) if estado_rodada != null else 1.0
+			p.crescer(_raios_base[p] * fator)
+	for p: Perigo in _extras:
+		remover_perigo(p)
+	_extras.clear()
+	if is_instance_valid(_particulas_rodada):
+		_particulas_rodada.queue_free()
+	_particulas_rodada = null
+	_sozinha_i = 0
+	_sozinha_t = 0.0
+	if estado_rodada == null:
+		return
+	_sozinha_t = estado_rodada.armadilhas_sozinhas
+	var qual := arrumacao.rodadas.find(estado_rodada)
+	if qual < _extras_por_rodada.size():
+		for item: Dictionary in _extras_por_rodada[qual]:
+			_por_extra(item)
+	if estado_rodada.particulas != "" and DisplayServer.get_name() != "headless":
+		var particulas := (load("res://cenas/cenario/particulas_ambiente.tscn") as PackedScene).instantiate() as ParticulasAmbiente
+		particulas.tema = estado_rodada.particulas
+		add_child(particulas)
+		_particulas_rodada = particulas
+
+
+## Vai para o fim da lista: onde dois perigos se cobrem, vale o da arena.
+func _por_extra(item: Dictionary) -> void:
+	var p := Perigo.new()
+	p.tipo = item["tipo"]
+	p.raio = item["raio"]
+	p.semente = item["semente"]
+	if not _perigos.is_empty():
+		p.cor_nevoa = _perigos[0].cor_nevoa
+	_colocar(p, item["posicao"], 0.0)
+	$Perigos.add_child(p)
+	_perigos.append(p)
+	_extras.append(p)
+
+
+## Fator da resistência dos pilares instáveis nesta rodada.
+func mult_resistencia() -> float:
+	return estado_rodada.mult_resistencia if estado_rodada != null else 1.0
+
+
 func _colocar(no: Node3D, pos: Vector2, giro: float) -> void:
 	no.transform = Transform3D(Basis(Vector3.UP, giro), Vector3(pos.x, 0.0, pos.y))
 
@@ -115,6 +179,13 @@ func armadilhas() -> Array[Armadilha]:
 func processar_armadilhas(delta: float, lutadores: Array[Lutador]) -> void:
 	for a: Armadilha in _armadilhas:
 		a.processar(delta, lutadores, ajustes_armadilhas)
+	if estado_rodada == null or estado_rodada.armadilhas_sozinhas <= 0.0 or _armadilhas.is_empty():
+		return
+	_sozinha_t -= delta
+	if _sozinha_t <= 0.0:
+		_sozinha_t = estado_rodada.armadilhas_sozinhas
+		_armadilhas[_sozinha_i % _armadilhas.size()].disparar(ajustes_armadilhas)
+		_sozinha_i += 1
 
 
 func reiniciar_armadilhas() -> void:

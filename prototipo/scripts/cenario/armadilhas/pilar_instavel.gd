@@ -8,6 +8,8 @@ extends Armadilha
 const RAIO_CORPO := 0.8
 const ALTURA := 5.2
 const ALTURA_TOCO := 1.0
+## Inclinação (rad) de quando está rachado (EstadoRodada.mult_resistencia menor que 1).
+const INCLINACAO_RACHADO := 0.13
 ## Meia largura (m) da faixa atingida.
 const MEIA_FAIXA := 0.95
 ## Acima desta altura (m) a queda não pega ninguém.
@@ -73,6 +75,13 @@ func processar(delta: float, lutadores: Array[Lutador], ajustes: AjustesCombate)
 	_ir(Fase.RECARGA)
 
 
+## Sozinho, cai para o meio da arena.
+func disparar(_ajustes: AjustesCombate) -> void:
+	if fase_de_pe() and is_instance_valid(_pilar):
+		_ultimo_golpe = Vector3.INF
+		_pilar.danificar(INF)
+
+
 func ameaca(pos: Vector3) -> bool:
 	return estado in [Fase.AVISO, Fase.ATIVA] and na_faixa(pos)
 
@@ -119,7 +128,10 @@ func _erguer() -> void:
 	_pilar = PilarSolto.new()
 	_configurar(_pilar, "pilar_rachado", ALTURA)
 	_pilar.cedeu.connect(func() -> void: _cedeu = true)
-	_pilar.vida = _arena.ajustes_armadilhas.pilar_resistencia
+	_pilar.vida = _arena.ajustes_armadilhas.pilar_resistencia * _arena.mult_resistencia()
+	if _arena.mult_resistencia() < 1.0:
+		# Cada um para o seu lado, pela posição.
+		_pilar.entortar(INCLINACAO_RACHADO * (1.0 if global_position.x >= 0.0 else -1.0))
 
 
 func _deixar_toco() -> void:

@@ -822,6 +822,9 @@ func _detalhe_local(l: LocalDados) -> String:
 	var surpresas := PainelDetalhe.surpresas_do_local(l)
 	if not surpresas.is_empty():
 		linhas.append(ouro % ["Surpresa", ", ".join(surpresas)])
+	var mudancas := PainelDetalhe.mudancas_do_local(l)
+	if not mudancas.is_empty():
+		linhas.append(ouro % ["Rodadas", ", ".join(mudancas)])
 	return "\n".join(linhas)
 
 

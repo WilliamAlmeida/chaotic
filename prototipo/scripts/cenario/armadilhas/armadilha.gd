@@ -85,6 +85,11 @@ func golpe(_pos: Vector3, _raio_golpe: float, _ajustes: AjustesCombate) -> void:
 	pass
 
 
+## Dispara sozinha (EstadoRodada.armadilhas_sozinhas), como se um golpe a acertasse no meio. Só se estiver pronta.
+func disparar(ajustes: AjustesCombate) -> void:
+	golpe(global_position, 0.0, ajustes)
+
+
 ## true se agora faz mal ficar neste ponto (a IA desvia).
 func ameaca(_pos: Vector3) -> bool:
 	return false

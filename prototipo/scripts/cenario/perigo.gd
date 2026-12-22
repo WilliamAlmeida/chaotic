@@ -37,6 +37,7 @@ var ativo := true:
 		visible = valor
 
 var _montado := false
+var _tween_raio: Tween
 
 
 func _ready() -> void:
@@ -47,6 +48,22 @@ func _ready() -> void:
 
 func contem(pos: Vector3) -> bool:
 	return ativo and Vector2(global_position.x, global_position.z).distance_to(Vector2(pos.x, pos.z)) <= raio
+
+
+## Muda o raio durante a luta (EstadoRodada): a regra vale na hora; o visual cresce ou encolhe em `tempo` s.
+func crescer(novo_raio: float, tempo := 1.2) -> void:
+	if is_equal_approx(novo_raio, raio):
+		return
+	var de := raio / novo_raio
+	raio = novo_raio
+	if _tween_raio:
+		_tween_raio.kill()
+	scale = Vector3.ONE
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	scale = Vector3.ONE * de
+	_tween_raio = create_tween()
+	_tween_raio.tween_property(self, "scale", Vector3.ONE, tempo).set_trans(Tween.TRANS_SINE)
 
 
 func esconde() -> bool:
