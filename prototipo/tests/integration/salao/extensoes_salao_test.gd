@@ -12,9 +12,11 @@ const ALTURA_QUEDA := -0.5
 ## ferramentas/gerar_salao.py).
 const EXTENSOES: Array[Array] = [
 	["Observatorio", 7.5, 3.0, &"saida"],
-	["AnexoTreino", 9.0, 0.0, &"treino"],
+	["AnexoTreino", 8.5, 0.0, &"treino"],
 	["ClaustroAcervo", 9.0, 0.0, &"pasta"],
 ]
+## Extensões de piso quadrado: nelas o raio é a metade do lado (QUADRADAS em gerar_salao.py).
+const QUADRADAS: Array[String] = ["AnexoTreino"]
 
 var _raiz: Node
 
@@ -84,6 +86,15 @@ func _no_plano(p: Vector3, ext: Node3D) -> float:
 	return Vector2(p.x - ext.global_position.x, p.z - ext.global_position.z).length()
 
 
+## Quanto (m) `p` está do centro da extensão rumo à borda: no piso quadrado vale o eixo mais distante (o canto fica
+## além do raio e ainda é piso); no redondo, a distância.
+func _rumo_a_borda(p: Vector3, ext: Node3D) -> float:
+	if not QUADRADAS.has(String(ext.name)):
+		return _no_plano(p, ext)
+	var l := ext.global_transform.affine_inverse() * p
+	return maxf(absf(l.x), absf(l.z))
+
+
 ## Põe o Explorador em `de` e o faz correr no rumo `rumo` (no plano XZ) por `quadros` quadros.
 func _correr(salao: Salao, de: Vector3, rumo: Vector3, quadros: int) -> Explorador:
 	var e := salao.explorador
@@ -145,7 +156,7 @@ func test_borda_de_cada_extensao_segura_quem_anda_para_fora() -> void:
 		for rumo: Vector3 in [lado, -lado, (lado + eixo).normalized(), (-lado + eixo).normalized()]:
 			var e := await _correr(salao, de, rumo, 150)
 			assert_float(e.global_position.y).is_greater(altura - 0.3)
-			assert_float(_no_plano(e.global_position, ext)).override_failure_message(
+			assert_float(_rumo_a_borda(e.global_position, ext)).override_failure_message(
 					"%s: passou da borda em %s" % [dados[0], e.global_position]).is_less(raio)
 
 
