@@ -231,12 +231,11 @@ func test_b_e_o_botao_voltar_fecham() -> void:
 	assert_array(pedidos).has_size(2)
 
 
-func test_voltar_tem_a_tag_do_b_dentro_e_os_cartoes_nao_tem_tag_de_a() -> void:
+func test_voltar_sem_tag_fixa_do_b_e_os_cartoes_nao_tem_tag_de_a() -> void:
 	var tela := _abrir()
 	await _layout()
-	var glifo := tela.botao_voltar().get_node_or_null("Glifo") as GlifoBotao
-	assert_object(glifo).is_not_null()
-	assert_str(String(glifo.acao)).is_equal("voltar")
+	# Sem a tag fixa do B/Esc (pedido de 2026-12-22); o B continua fechando (teste acima).
+	assert_object(tela.botao_voltar().get_node_or_null("Glifo")).is_null()
 	# Nenhum cartão tem filho de glifo; e o A num cartão não faz nada (nem fecha nem troca o detalhe).
 	for c: CartaoEspecie in tela.cartoes():
 		assert_int(c.get_child_count()).is_equal(0)

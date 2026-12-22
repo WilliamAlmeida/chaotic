@@ -41,8 +41,8 @@ func _ready() -> void:
 	_tela_cheia.apertado.connect(alternar_tela_cheia)
 	_efeitos_tela.apertado.connect(alternar_efeitos_tela)
 	_voltar.pressed.connect(fechar)
-	# Tags (padrão do GlifoBotao): o B fixo no Voltar; o A aparece no botão com o foco.
-	GlifoBotao.no_botao(_voltar, &"voltar")
+	# Tags (padrão do GlifoBotao): o A aparece no botão com o foco. Sem a tag fixa do B/Esc no Voltar (pedido de
+	# 2026-12-22): quem abre as Opções já sabe que o B/Esc fecha.
 	for b: Node in find_children("*", "Button", true, false):
 		GlifoBotao.no_foco(b as Button)
 	# O foco dá a volta: de cima do primeiro item vai ao Voltar e de baixo do Voltar, ao primeiro.

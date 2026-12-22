@@ -33,8 +33,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_voltar.pressed.connect(fechar)
-	# B fixo no Voltar (o B sempre fecha); o A aperta o botão com o foco, e a tag dele vai junto.
-	GlifoBotao.no_botao(_voltar, &"voltar")
+	# Sem a tag fixa do B/Esc no Voltar (pedido de 2026-12-22): quem abre o Bestiário já sabe que o B/Esc fecha. O A
+	# aperta o botão com o foco, e a tag dele vai junto.
 	GlifoBotao.no_foco(_voltar)
 	# Trilho da barra de progresso visível sobre o fundo escuro (o preenchimento vem do tema).
 	(%Barra as ProgressBar).add_theme_stylebox_override(&"background", Tema.caixa(Color("#0a0f17"), Color(Tema.MEDIO, 0.9), 1, 6))

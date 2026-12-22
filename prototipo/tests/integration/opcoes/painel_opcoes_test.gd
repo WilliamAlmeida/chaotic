@@ -197,11 +197,11 @@ func test_so_botoes_que_fazem_algo_com_o_a_recebem_foco() -> void:
 		assert_int((rotulo as Label).focus_mode).is_equal(Control.FOCUS_NONE)
 
 
-func test_botoes_mostram_a_tag_do_a_so_com_foco_e_o_voltar_a_do_b() -> void:
+func test_botoes_mostram_a_tag_do_a_so_com_foco_e_o_voltar_sem_a_do_b() -> void:
 	_painel.abrir()
 	await _layout()
 	var voltar := _painel.botao_voltar()
-	assert_object(voltar.get_node_or_null(^"Glifo")).is_not_null()
+	assert_object(voltar.get_node_or_null(^"Glifo")).is_null()
 	var inv := _painel.botao_inverter_y()
 	var tag := inv.get_node(^"GlifoFoco") as Control
 	assert_bool(tag.visible).is_false()
