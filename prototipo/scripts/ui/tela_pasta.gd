@@ -1,7 +1,8 @@
 class_name TelaPasta
 extends Control
 ## Tela da pasta (tela-da-pasta.md), em etapas (design/ux/acervo-treino-conceitos.md, direção B + A):
-## - Hub "Formação": a criatura no centro (HubCriatura) e quatro cartões (Criatura, Equipamento, Cenário,
+## - Hub "Formação": a criatura escolhida no Cenário escolhido, em 3D ao fundo (FundoCriatura; tela cheia, conceito em
+##   docs/gui-conceito/telas-novas/acervo.webp, 2026-12-22), e quatro cartões sem moldura (Criatura, Equipamento, Cenário,
 ##   Deck) com o resumo de cada escolha; o aviso do que falta, Voltar e Lutar embaixo. Cada cartão abre a etapa.
 ## - Etapas (barra no topo; LB/RB trocam): Criatura (DestaqueMonstro com a tira das cartas), Equipamento e
 ##   Cenário (grade de cartões para escolher) e Deck (marcadores, custo, a grade do deck com os espaços vazios e
@@ -50,6 +51,15 @@ var _vistas: Array[ScanDados] = []
 var _cantico := false
 ## Topo e base originais (offset) da barra de etapas, do corpo e do hub, para o ajuste do cabeçalho.
 var _topos: Dictionary[Control, Vector2] = {}
+## Cartões do hub do Acervo (posição no Hub e lado da tela); a Preparação arruma os dela.
+const CARTOES_ACERVO := {
+	&"criatura": [Vector2(28.0, 40.0), -1], &"equipamento": [Vector2(28.0, 448.0), -1],
+	&"local": [Vector2(1368.0, 40.0), 1], &"deck": [Vector2(1368.0, 448.0), 1],
+}
+const TAMANHO_CARTAO_ACERVO := Vector2(460.0, 388.0)
+## Lados escuros do fundo: no hub, só atrás dos cartões (px no Palco); numa etapa, a tela toda (frações).
+const LADOS_HUB := Vector2(576.0, 1344.0)
+const LADOS_ETAPA := Vector2(1.2, -0.2)
 
 @onready var _monstro: DestaqueMonstro = %Monstro
 @onready var _etapas: BarraEtapas = %Etapas
@@ -386,10 +396,14 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Oponente.visible = pre
 	# Sem o resumo "SEU ACERVO · ..." no topo (playtest de 2026-12-19): os cartões já dizem o que há.
 	%ResumoColecao.visible = false
+	%FundoFormacao.visible = not pre
+	%TituloFaixa.visible = not pre
+	%Titulo.visible = pre
 	if pre:
 		_mostrar_oponente()
 	else:
 		%ResumoColecao.text = _texto_colecao()
+		_mostrar_fundo()
 	_detalhar_foco()
 
 
@@ -686,6 +700,25 @@ func _texto_colecao() -> String:
 	return "  ·  ".join(partes)
 
 
+## Acervo em tela cheia: a criatura e o Cenário da Formação ao fundo e os cartões do hub encostados nos lados.
+func _mostrar_fundo() -> void:
+	for id: StringName in CARTOES_ACERVO:
+		var c := _cartoes[id]
+		c.lado_leve = CARTOES_ACERVO[id][1]
+		c.position = CARTOES_ACERVO[id][0]
+		c.size = TAMANHO_CARTAO_ACERVO
+	# Aviso e Voltar terminam na altura dos cartões de baixo.
+	($Palco/Hub/ColunaHub as Control).offset_bottom = CARTOES_ACERVO[&"deck"][0].y + TAMANHO_CARTAO_ACERVO.y
+	var local := estado.local_jogador()
+	if local == null:
+		local = Dados.local(&"central_da_rede")
+	%FundoFormacao.mostrar_em(local, estado.monstro_dados())
+	var lados := LADOS_ETAPA
+	if etapa == &"":
+		lados = (LADOS_HUB + Vector2.ONE * ($Palco as Control).position.x) / maxf(size.x, 1.0)
+	%FundoFormacao.escurecer_lados(lados.x, lados.y)
+
+
 func _mostrar_oponente() -> void:
 	var especie: MonstroDados = null
 	if estado.npc != null and estado.npc.monstro != null:
@@ -728,14 +761,12 @@ func _mostrar_hub() -> void:
 		criatura.estrelas = scan.estado
 		_arte_criatura(criatura, m, m.nome, PackedStringArray())
 		criatura.alerta = ""
-		%HubCriatura.mostrar(m)
 	else:
 		criatura.icones = []
 		criatura.estrelas = &""
 		criatura.definir("Nenhuma criatura", PackedStringArray(["Escaneie uma na Região."]), null,
 			CartaoArte.Modo.CONTER)
 		criatura.alerta = "Falta escolher" if not estado.sem_monstro() else ""
-		%HubCriatura.mostrar(null, "Sem carta de criatura")
 	var eq := estado.equipamento_dados()
 	var cartao_eq: CartaoArte = _cartoes[&"equipamento"]
 	cartao_eq.canto = "%d de %d" % [estado.posicao(&"equipamento") + 1, estado.total(&"equipamento")] \

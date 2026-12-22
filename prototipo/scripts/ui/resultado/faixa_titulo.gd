@@ -8,10 +8,12 @@ const AZUL := [Color("#22365f"), Color("#101b35")]
 const VINHO := [Color("#7a1c2a"), Color("#3f0c16")]
 const PRATA := Color("#d9a9a4")
 
-## Pontos no espaço da faixa (base 1010 x 470): lâmina da frente, aba de trás e chapa clara de cima.
-const FRENTE: Array[Vector2] = [Vector2(-80, 215), Vector2(958, 24), Vector2(902, 196), Vector2(-80, 372)]
+## Pontos no espaço da faixa (base 1010 x 470): lâmina da frente, aba de trás e chapa clara de cima. As duas maiores
+## seguem muito além da borda esquerda, para a faixa não começar cortada nas telas ultralargas.
+const FRENTE: Array[Vector2] = [Vector2(-1500, 476), Vector2(958, 24), Vector2(902, 196), Vector2(-1500, 626)]
 const ABA: Array[Vector2] = [Vector2(880, 62), Vector2(1005, 40), Vector2(952, 112), Vector2(992, 178), Vector2(850, 206)]
-const CHAPA: Array[Vector2] = [Vector2(-80, 200), Vector2(950, 0), Vector2(944, 60), Vector2(-80, 398)]
+const CHAPA: Array[Vector2] = [Vector2(-1500, 461), Vector2(-80, 200), Vector2(950, 0), Vector2(944, 60),
+		Vector2(-80, 398), Vector2(-1500, 652)]
 
 var vitoria := true:
 	set(v):
@@ -23,7 +25,7 @@ func _draw() -> void:
 	var cores: Array = AZUL if vitoria else VINHO
 	var filete := Tema.OURO if vitoria else PRATA
 	draw_colored_polygon(PackedVector2Array(CHAPA), filete.darkened(0.35))
-	draw_polyline(PackedVector2Array([CHAPA[0], CHAPA[1]]), filete.lightened(0.25), 2.0, true)
+	draw_polyline(PackedVector2Array([CHAPA[0], CHAPA[1], CHAPA[2]]), filete.lightened(0.25), 2.0, true)
 	_lamina(ABA, (cores[0] as Color).darkened(0.2), (cores[1] as Color).darkened(0.2), filete.darkened(0.15))
 	# Sombra da lâmina da frente sobre a aba.
 	draw_colored_polygon(PackedVector2Array([FRENTE[1], FRENTE[1] + Vector2(16, 12), FRENTE[2] + Vector2(16, 12), FRENTE[2]]),

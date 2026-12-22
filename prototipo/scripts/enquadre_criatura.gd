@@ -53,6 +53,22 @@ static func medir(modelo: ModeloMonstro, direcao: Vector3, clipe: StringName) ->
 	return e
 
 
+## Enquadra o modelo 3D de um RetratoMonstro (com forcar_modelo) para ele encher a imagem: `fracao` da largura e da
+## altura, virado `virada` rad. Devolve a altura (0 a 1) em que ele pisa.
+static func no_retrato(retrato: RetratoMonstro, virada: float, fov: float, fracao: Vector2) -> float:
+	var pivo := retrato.get_node(^"Pivo") as Node3D
+	var modelo := pivo.get_child(pivo.get_child_count() - 1) as ModeloMonstro
+	pivo.rotation.y = virada
+	var direcao := Vector3.FORWARD
+	var e := EnquadreCriatura.medir(modelo, direcao, &"parado")
+	var d := e.distancia(fov, fracao, float(retrato.size.x) / maxf(retrato.size.y, 1.0))
+	var camera := retrato.get_node(^"Camera") as Camera3D
+	camera.fov = fov
+	camera.position = e.centro + direcao * d + Vector3.UP * d * 0.14
+	camera.look_at(e.centro, Vector3.UP)
+	return camera.unproject_position(modelo.global_position).y / retrato.size.y
+
+
 ## Distância da câmera (campo vertical `fov`, em graus) para a criatura ocupar no máximo a fração `fracao` (largura,
 ## altura) de uma tela de proporção `aspecto`. Conta a partir da parte do corpo mais perto da lente, que cresce mais.
 func distancia(fov: float, fracao: Vector2, aspecto: float) -> float:

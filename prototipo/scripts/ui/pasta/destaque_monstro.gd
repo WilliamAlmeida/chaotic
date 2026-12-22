@@ -25,6 +25,9 @@ var _hover := false
 var _assinaturas: Array[PoderDados] = []
 var _elementos: Array = []
 
+## Tamanho (px) da imagem 3D da criatura, na proporção do quadro.
+const TAMANHO_RETRATO := Vector2i(572, 1096)
+
 @onready var _barras: Dictionary = {
 	"agilidade": %Agilidade, "forca": %Forca, "mente": %Mente, "animo": %Animo,
 }
@@ -37,6 +40,12 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Imagem.texture = %Retrato3D.get_texture()
+	# A criatura em 3D enchendo o quadro alto (antes, a imagem pronta ficava pequena no meio); só com o painel à vista.
+	if FundoTitulo.ligado():
+		%Retrato3D.forcar_modelo = true
+		%Retrato3D.balancar = false
+		%Retrato3D.size = TAMANHO_RETRATO
+		%Retrato3D.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
 	%Palco.draw.connect(_desenhar_palco)
 	%Emblema.draw.connect(_desenhar_emblema)
 	%Energia.draw.connect(_desenhar_energia)
@@ -79,7 +88,10 @@ func mostrar(m: MonstroDados, scan: ScanDados, opcoes: Array[ScanDados], indice:
 	_elementos = elementos
 	%Conteudo.visible = true
 	%Bloqueio.visible = false
+	var nova_especie: bool = %Retrato3D.monstro != m
 	%Retrato3D.definir(m)
+	if nova_especie and FundoTitulo.ligado():
+		EnquadreCriatura.no_retrato(%Retrato3D, -0.5, 22.0, Vector2(0.9, 0.7))
 	%Nome.text = m.nome
 	%Elementos.definir(m.elementos)
 	# Estado em estrelas (1 ferida, 2 normal, 3 no auge), com o nome na tooltip.

@@ -61,6 +61,13 @@ var compacto := false:
 		compacto = v
 		queue_redraw()
 
+## Cartão sem moldura (Acervo em tela cheia): fundo escuro que nasce na borda da tela e some para o meio dela; o foco
+## acende os filetes dourados. 0 = cartão normal; -1 = encostado à esquerda da tela; 1 = à direita.
+var lado_leve := 0:
+	set(v):
+		lado_leve = v
+		queue_redraw()
+
 var _mouse := false
 var _area_estrelas := Rect2()
 
@@ -132,7 +139,10 @@ func _draw() -> void:
 	var base: Color = VERDE_ESCOLHIDO if selecionado else cor
 	var borda: Color = base.lightened(0.35) if has_focus() else (base if ativo or selecionado else Color(base, 0.45))
 	# Sem brilho de sombra: dentro de uma rolagem ele sai cortado de um lado só.
-	draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16), r)
+	if lado_leve != 0:
+		_desenhar_fundo_leve(ativo)
+	else:
+		draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16), r)
 	if compacto:
 		_desenhar_compacto(ativo)
 		return
@@ -186,6 +196,26 @@ func _draw() -> void:
 		Tema.texto(self, f_negrito, Vector2(22.0, y), alerta, 20, Tema.VERMELHO.lightened(0.3), size.x - 44.0)
 	if selecionado:
 		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0, VERDE_ESCOLHIDO.darkened(0.15))
+
+
+func _desenhar_fundo_leve(ativo: bool) -> void:
+	var x := get_global_transform_with_canvas().origin.x
+	var borda_tela := -x if lado_leve < 0 else get_viewport_rect().size.x - x
+	var fim := size.x + 40.0 if lado_leve < 0 else -40.0
+	_degrade(borda_tela, fim, 0.0, size.y, Color("#1b3159", 0.92) if ativo else Color("#0b1220", 0.82))
+	var filete := Color(Tema.OURO_CLARO, 1.0) if has_focus() else Color(Tema.OURO, 0.9 if ativo else 0.4)
+	var grossura := 4.0 if has_focus() else 2.0
+	for y: float in [0.0, size.y - grossura]:
+		_degrade(borda_tela, fim, y, grossura, filete)
+
+
+## Faixa cheia da borda da tela (`de`) até perto do fim do cartão e que some até `ate`.
+func _degrade(de: float, ate: float, y: float, altura: float, c: Color) -> void:
+	var meio := ate - signf(ate - de) * size.x * 0.45
+	var some := Color(c, 0.0)
+	draw_rect(Rect2(minf(de, meio), y, absf(meio - de), altura), c)
+	draw_polygon(PackedVector2Array([Vector2(meio, y), Vector2(ate, y), Vector2(ate, y + altura), Vector2(meio, y + altura)]),
+			PackedColorArray([c, some, some, c]))
 
 
 ## Conteúdo do cartão compacto. O alerta toma o lugar do nome: é o que o jogador precisa ver primeiro.

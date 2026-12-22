@@ -53,8 +53,8 @@ func mostrar(m: MonstroDados) -> void:
 	_retrato.definir(m)
 	var pivo := _retrato.get_node(^"Pivo") as Node3D
 	_modelo = pivo.get_child(pivo.get_child_count() - 1) as ModeloMonstro
-	pivo.rotation.y = VIRADA
-	_enquadrar()
+	_pes = clampf(EnquadreCriatura.no_retrato(_retrato, VIRADA, FOV, FRACAO), 0.5, 0.97)
+	queue_redraw()
 	if _revelacao != null:
 		_revelacao.kill()
 	_definir_revelar(0.0)
@@ -64,18 +64,6 @@ func mostrar(m: MonstroDados) -> void:
 
 func _definir_revelar(v: float) -> void:
 	(_imagem.material as ShaderMaterial).set_shader_parameter(&"revelar", v)
-
-
-func _enquadrar() -> void:
-	var direcao := Vector3.FORWARD
-	var e := EnquadreCriatura.medir(_modelo, direcao, &"parado")
-	var d := e.distancia(FOV, FRACAO, 1.0)
-	var camera := _retrato.get_node(^"Camera") as Camera3D
-	camera.fov = FOV
-	camera.position = e.centro + direcao * d + Vector3.UP * d * 0.14
-	camera.look_at(e.centro, Vector3.UP)
-	_pes = clampf(camera.unproject_position(_modelo.global_position).y / RESOLUCAO, 0.5, 0.97)
-	queue_redraw()
 
 
 func _process(delta: float) -> void:

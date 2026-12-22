@@ -18,6 +18,8 @@ const ANGULOS := 16
 const FOLGA := 1.4
 const ALCANCE_CAMERA := 8.0
 const ALCANCE_FUNDO := 4.0
+## Altura (m) da base iluminada.
+const ALTURA_BASE := 0.16
 
 ## 1 = lado esquerdo (a criatura olha para a direita da tela); -1 = lado direito.
 var sentido := 1.0
@@ -27,6 +29,8 @@ var virada := 0.75
 var fracao := Vector2(0.56, 0.43)
 ## Centro da criatura na textura (-1 a 1).
 var na_tela := Vector2(-0.24, 0.12)
+## Base redonda iluminada debaixo da criatura (Acervo).
+var pedestal := false
 
 var _local: LocalDados
 var _monstro: MonstroDados
@@ -36,9 +40,13 @@ var _arena: Arena
 var _modelo: ModeloMonstro
 var _camera := Camera3D.new()
 var _centro := Vector3.ZERO
+## Onde a criatura pisa.
+var _chao := Vector3.ZERO
+var _montado := false
 var _direcao := Vector3.BACK
 var _distancia := 6.0
 var _t := 0.0
+var _base: Node3D
 ## Caminhos das cenas que ainda estão carregando.
 var _pedidos: Array[String] = []
 
@@ -66,6 +74,10 @@ func definir(local: LocalDados, monstro: MonstroDados, silhueta := false) -> voi
 	if _modelo != null:
 		_modelo.queue_free()
 		_modelo = null
+	if _base != null:
+		_base.queue_free()
+		_base = null
+	_montado = false
 	_local = local
 	_monstro = monstro
 	_pedidos.clear()
@@ -85,9 +97,9 @@ func mostra_local(local: LocalDados) -> bool:
 	return _arena != null and local == _local
 
 
-## A criatura já está no palco.
+## A arena (e a criatura, se há uma) já está no palco.
 func montado() -> bool:
-	return _modelo != null
+	return _montado
 
 
 func _pedir(caminho: String) -> void:
@@ -101,10 +113,11 @@ func _process(delta: float) -> void:
 		if ResourceLoader.load_threaded_get_status(caminho) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			_pedidos.erase(caminho)
 			_montar_arena(ResourceLoader.load_threaded_get(caminho) as PackedScene)
-	if _pedidos.is_empty() and _arena != null and _modelo == null and _monstro != null:
-		_montar_criatura()
+	if _pedidos.is_empty() and _arena != null and not _montado:
+		_montar_palco()
 	if _modelo != null:
 		_modelo.animar_mundo(Vector3.ZERO, "")
+	if _montado:
 		_posicionar()
 
 
@@ -115,18 +128,21 @@ func _montar_arena(cena: PackedScene) -> void:
 	add_child(_arena)
 
 
-func _montar_criatura() -> void:
+func _montar_palco() -> void:
 	var lugar := lugar_livre(_arena.resumo())
 	var ponto: Vector2 = lugar["ponto"]
 	var direcao: Vector2 = lugar["direcao"]
 	_direcao = Vector3(direcao.x, 0.0, direcao.y)
-	_modelo = _monstro.cena.instantiate() as ModeloMonstro
-	_modelo.escala_base = _monstro.escala
-	add_child(_modelo)
-	_modelo.basis = Basis.looking_at(_direcao, Vector3.UP).rotated(Vector3.UP, virada * sentido)
-	_modelo.position = Vector3(ponto.x, 0.0, ponto.y)
-	if _silhueta:
-		_escurecer()
+	_montado = true
+	_chao = Vector3(ponto.x, 0.0, ponto.y)
+	if _monstro != null:
+		_modelo = _monstro.cena.instantiate() as ModeloMonstro
+		_modelo.escala_base = _monstro.escala
+		add_child(_modelo)
+		_modelo.basis = Basis.looking_at(_direcao, Vector3.UP).rotated(Vector3.UP, virada * sentido)
+		_modelo.position = _chao + Vector3.UP * (ALTURA_BASE if pedestal else 0.0)
+		if _silhueta:
+			_escurecer()
 	_enquadrar()
 	_camera.make_current()
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -143,12 +159,53 @@ func _escurecer() -> void:
 
 
 func _enquadrar() -> void:
-	if _modelo == null:
+	if not _montado:
 		return
-	var e := EnquadreCriatura.medir(_modelo, _direcao, &"parado")
-	_centro = e.centro
-	_distancia = e.distancia(FOV, fracao, float(size.x) / maxf(size.y, 1.0))
+	var raio := 1.4
+	if _modelo != null:
+		var e := EnquadreCriatura.medir(_modelo, _direcao, &"parado")
+		_centro = e.centro
+		_distancia = e.distancia(FOV, fracao, float(size.x) / maxf(size.y, 1.0))
+		raio = clampf(e.tamanho.x * 0.62, 1.1, 3.0)
+	else:
+		# Sem criatura: só o lugar (e a base vazia), na distância de uma criatura média.
+		_centro = _chao + Vector3.UP * 1.1
+		_distancia = 8.0
+	if pedestal and _base == null:
+		_montar_base(raio)
 	_posicionar()
+
+
+## Disco escuro com dois anéis dourados acesos, da largura da criatura.
+func _montar_base(raio: float) -> void:
+	_base = Node3D.new()
+	_base.position = _chao
+	add_child(_base)
+	var disco := CylinderMesh.new()
+	disco.top_radius = raio
+	disco.bottom_radius = raio * 1.06
+	disco.height = ALTURA_BASE
+	_adicionar_peca(disco, ALTURA_BASE * 0.5, Color("#16233d"), false)
+	for r: float in [0.97, 0.74]:
+		var anel := TorusMesh.new()
+		anel.outer_radius = raio * r
+		anel.inner_radius = raio * r - (0.05 if r > 0.9 else 0.025)
+		anel.rings = 64
+		anel.ring_segments = 6
+		_adicionar_peca(anel, ALTURA_BASE, Tema.OURO.lightened(0.15) if r > 0.9 else Tema.OURO, true)
+
+
+func _adicionar_peca(malha: Mesh, y: float, cor: Color, acesa: bool) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = cor
+	mat.disable_fog = true
+	if acesa:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var no := MeshInstance3D.new()
+	no.mesh = malha
+	no.material_override = mat
+	no.position.y = y
+	_base.add_child(no)
 
 
 ## Câmera na frente da criatura, com a lente deslocada para ela cair em `na_tela`; balança bem devagar.

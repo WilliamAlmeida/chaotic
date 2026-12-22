@@ -31,7 +31,6 @@ func _ready() -> void:
 		c.position = Vector2(20.0 + i * (CARTAO.x + VAO), TOPO_CARTOES)
 		c.size = CARTAO
 		i += 1
-	%HubCriatura.visible = false
 	%RetratoOponente.draw.connect(_desenhar_retrato)
 	%Barra.draw.connect(_desenhar_barra)
 	_arrumar_acoes()
@@ -74,8 +73,6 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Confronto.visible = no_hub
 	for no: CanvasItem in [%Titulo, %Subtitulo, %Etapas, %Oponente]:
 		no.visible = not no_hub
-	# O modelo do hub do Acervo não aparece aqui: para de ser desenhado.
-	%HubCriatura.mostrar(null)
 	if no_hub:
 		_mostrar_confronto()
 

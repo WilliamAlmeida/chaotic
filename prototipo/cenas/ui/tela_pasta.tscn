@@ -15,7 +15,9 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/colecao_vazia.tscn" id="15_vazia"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="16_cartao"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="17_etapas"]
-[ext_resource type="Script" path="res://scripts/ui/pasta/hub_criatura.gd" id="18_hubcriatura"]
+[ext_resource type="Script" path="res://scripts/ui/comum/fundo_criatura.gd" id="18_fundo"]
+[ext_resource type="Shader" path="res://shaders/habitat.gdshader" id="20_shader"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="21_titulo"]
 [ext_resource type="PackedScene" path="res://cenas/ui/pasta/janela_limite.tscn" id="19_janela"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_deck"]
@@ -35,6 +37,14 @@ corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 anti_aliasing = true
 
+[sub_resource type="ShaderMaterial" id="mat_fundo"]
+resource_local_to_scene = true
+shader = ExtResource("20_shader")
+shader_parameter/visivel = 0.0
+shader_parameter/desconhecida = 0.0
+shader_parameter/fim_esquerda = 0.3
+shader_parameter/inicio_direita = 0.7
+
 [node name="TelaPasta" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -43,6 +53,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="FundoFormacao" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("mat_fundo")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("18_fundo")
+fracao = Vector2(0.32, 0.48)
+na_tela = Vector2(0, 0.13)
+virada = 0.5
+pedestal = true
 
 [node name="Palco" type="Control" parent="."]
 layout_mode = 1
@@ -68,6 +93,17 @@ theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
 theme_override_fonts/font = ExtResource("2_cinzel")
 theme_override_font_sizes/font_size = 48
 text = "ACERVO"
+
+[node name="TituloFaixa" type="Control" parent="Palco"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_top = -8.0
+offset_right = 404.0
+offset_bottom = 180.0
+script = ExtResource("21_titulo")
+texto = "ACERVO"
+escala = 0.4
 
 [node name="Subtitulo" type="Label" parent="Palco"]
 unique_name_in_owner = true
@@ -367,15 +403,6 @@ offset_top = 424.0
 offset_right = 1816.0
 offset_bottom = 824.0
 script = ExtResource("16_cartao")
-
-[node name="HubCriatura" type="Control" parent="Palco/Hub"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 590.0
-offset_right = 1266.0
-offset_bottom = 596.0
-mouse_filter = 2
-script = ExtResource("18_hubcriatura")
 
 [node name="ColunaHub" type="VBoxContainer" parent="Palco/Hub"]
 layout_mode = 0
