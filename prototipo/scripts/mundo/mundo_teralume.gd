@@ -272,6 +272,11 @@ func altura_chao(x: float, z: float) -> float:
 	return terreno.grade.altura_em(x, z)
 
 
+func _assentar_chegada(t: Transform3D) -> Transform3D:
+	t.origin.y = altura_chao(t.origin.x, t.origin.z) + 0.05
+	return t
+
+
 ## Relógio injetado nas criaturas (auge pelo período e clima da região delas).
 func _relogio_das_criaturas() -> Object:
 	if relogio == null:

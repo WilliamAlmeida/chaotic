@@ -221,13 +221,19 @@ func ponto_spawn(no: StringName) -> Marker3D:
 func posicionar_explorador(no: StringName) -> void:
 	var passagem := passagem_por_id(no)
 	if passagem != null:
-		var t := passagem.transformacao_chegada()
+		var t := _assentar_chegada(passagem.transformacao_chegada())
 		explorador.teleportar(t)
 		camera.iniciar_exploracao(explorador, t.basis.get_euler().y)
 		return
 	var m := ponto_spawn(no)
 	explorador.teleportar(m.global_transform)
 	camera.iniciar_exploracao(explorador, m.global_rotation.y)
+
+
+## Chegada de uma passagem posta em cima do chão (a passagem fica meio metro enterrada, e o chão sobe para dentro).
+## Aqui, sem relevo conhecido, fica como veio; o mundo de Teralume e as regiões usam a altura do terreno.
+func _assentar_chegada(t: Transform3D) -> Transform3D:
+	return t
 
 
 ## Passagem desta região com o id dado (null se não há).
