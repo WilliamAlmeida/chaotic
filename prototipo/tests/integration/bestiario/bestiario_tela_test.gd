@@ -324,3 +324,28 @@ func test_so_existe_um_3d_vivo_e_so_para_a_escaneada_em_foco() -> void:
 	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_ALWAYS)
 	tela.fechar()
 	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
+
+
+func test_painel_da_especie_nao_muda_de_tamanho_ao_trocar_de_especie() -> void:
+	# Pedido de 2026-12-22: com só o Craguil escaneado, passar do vizinho não escaneado para ele mudava a altura do
+	# painel (o texto da descrição e da passiva empurrava). O bloco de texto agora tem altura fixa e rola.
+	var tela := _abrir(_todas())
+	get_window().size = Vector2i(1280, 720)
+	await _layout()
+	var tamanho := Vector2.ZERO
+	for c: CartaoEspecie in tela.cartoes():
+		c.grab_focus()
+		await _layout()
+		if tamanho == Vector2.ZERO:
+			tamanho = tela.painel().size
+		assert_vector(tela.painel().size).override_failure_message("o painel mudou de tamanho em %s" % c.name) \
+				.is_equal(tamanho)
+	var so_craguil := _abrir(_colecao([&"craguil"]))
+	await _layout()
+	var antes := Vector2.ZERO
+	for c: CartaoEspecie in so_craguil.cartoes():
+		c.grab_focus()
+		await _layout()
+		if antes == Vector2.ZERO:
+			antes = so_craguil.painel().size
+		assert_vector(so_craguil.painel().size).is_equal(antes)

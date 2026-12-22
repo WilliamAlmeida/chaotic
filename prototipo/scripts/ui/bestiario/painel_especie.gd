@@ -73,6 +73,10 @@ func mostrar(e: EntradaBestiario, nomes_regioes: Dictionary = {}) -> void:
 	if vista and m.passiva_nome != "":
 		passiva = "%s: %s" % [m.passiva_nome, m.passiva_descricao]
 	%Passiva.text = passiva if vista else ""
+	%Passiva.visible = %Passiva.text != ""
+	# O bloco de texto tem altura fixa (pedido de 2026-12-22: trocar de espécie mudava o tamanho do painel); texto
+	# maior rola, e cada espécie começa do topo.
+	(%Rolagem as ScrollContainer).scroll_vertical = 0
 	%Palco.queue_redraw()
 	%Emblema.queue_redraw()
 	%Vida.queue_redraw()
