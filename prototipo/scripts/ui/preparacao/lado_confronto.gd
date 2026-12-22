@@ -1,16 +1,14 @@
 class_name LadoConfronto
 extends SubViewport
-## Um lado do confronto da Preparação: a arena do Cenário daquele lado com a criatura dele em pé, de três quartos,
-## virada para o meio da tela. Mundo 3D próprio; as cenas são carregadas em segundo plano para a tela abrir sem travar.
+## Um lado do confronto da Preparação (e o habitat do Bestiário): a arena de um Cenário com uma criatura em pé, de três
+## quartos, virada para o meio da tela. Mundo 3D próprio; as cenas são carregadas em segundo plano para a tela abrir sem travar.
 
 ## A arena e a criatura pedidas por último já estão à vista.
 signal pronto
 
 const FOV := 34.0
-## Quanto a criatura vira para o meio da tela (rad; 0 = de frente para a câmera).
-const VIRADA := 0.75
-## Parte do lado que a criatura pode ocupar (largura, altura).
-const FRACAO := Vector2(0.56, 0.43)
+## Preto puro: o fundo do Bestiário reconhece o vulto por ele (shaders/habitat.gdshader).
+const COR_SILHUETA := Color.BLACK
 ## Altura (m) da câmera acima do centro da criatura, em fração da distância.
 const SUBIDA := 0.1
 ## Distâncias ao centro da arena e quantos ângulos são tentados até achar um lugar sem obstáculo.
@@ -23,11 +21,17 @@ const ALCANCE_FUNDO := 4.0
 
 ## 1 = lado esquerdo (a criatura olha para a direita da tela); -1 = lado direito.
 var sentido := 1.0
+## Quanto a criatura vira para o meio da tela (rad; 0 = de frente para a câmera).
+var virada := 0.75
+## Parte da imagem que a criatura pode ocupar (largura, altura).
+var fracao := Vector2(0.56, 0.43)
 ## Centro da criatura na textura (-1 a 1).
 var na_tela := Vector2(-0.24, 0.12)
 
 var _local: LocalDados
 var _monstro: MonstroDados
+## Só o vulto escuro da criatura (espécie ainda não escaneada).
+var _silhueta := false
 var _arena: Arena
 var _modelo: ModeloMonstro
 var _camera := Camera3D.new()
@@ -52,9 +56,10 @@ func _ready() -> void:
 
 
 ## Mostra `monstro` na arena de `local`. Só refaz o que mudou.
-func definir(local: LocalDados, monstro: MonstroDados) -> void:
-	if local == _local and monstro == _monstro:
+func definir(local: LocalDados, monstro: MonstroDados, silhueta := false) -> void:
+	if mostra(local, monstro, silhueta):
 		return
+	_silhueta = silhueta
 	if local != _local and _arena != null:
 		_arena.queue_free()
 		_arena = null
@@ -68,6 +73,16 @@ func definir(local: LocalDados, monstro: MonstroDados) -> void:
 		_pedir(local.cena_arena)
 	if monstro != null and monstro.cena == null:
 		_monstro = null
+
+
+## true se já é isso que está (ou vai estar) no palco.
+func mostra(local: LocalDados, monstro: MonstroDados, silhueta := false) -> bool:
+	return local == _local and monstro == _monstro and silhueta == _silhueta
+
+
+## true se a arena à vista é a de `local`.
+func mostra_local(local: LocalDados) -> bool:
+	return _arena != null and local == _local
 
 
 ## A criatura já está no palco.
@@ -108,12 +123,23 @@ func _montar_criatura() -> void:
 	_modelo = _monstro.cena.instantiate() as ModeloMonstro
 	_modelo.escala_base = _monstro.escala
 	add_child(_modelo)
-	_modelo.basis = Basis.looking_at(_direcao, Vector3.UP).rotated(Vector3.UP, VIRADA * sentido)
+	_modelo.basis = Basis.looking_at(_direcao, Vector3.UP).rotated(Vector3.UP, virada * sentido)
 	_modelo.position = Vector3(ponto.x, 0.0, ponto.y)
+	if _silhueta:
+		_escurecer()
 	_enquadrar()
 	_camera.make_current()
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	pronto.emit()
+
+
+func _escurecer() -> void:
+	var vulto := StandardMaterial3D.new()
+	vulto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	vulto.albedo_color = COR_SILHUETA
+	vulto.disable_fog = true
+	for malha: Node in _modelo.find_children("*", "GeometryInstance3D", true, false):
+		(malha as GeometryInstance3D).material_override = vulto
 
 
 func _enquadrar() -> void:
@@ -121,7 +147,7 @@ func _enquadrar() -> void:
 		return
 	var e := EnquadreCriatura.medir(_modelo, _direcao, &"parado")
 	_centro = e.centro
-	_distancia = e.distancia(FOV, FRACAO, float(size.x) / maxf(size.y, 1.0))
+	_distancia = e.distancia(FOV, fracao, float(size.x) / maxf(size.y, 1.0))
 	_posicionar()
 
 

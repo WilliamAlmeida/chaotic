@@ -3,6 +3,8 @@ extends Control
 ## Bestiário (cena bestiario.tscn; plano de finalização v1, F3): as 15 espécies de Teralume numa grade, o contador
 ## "x de 15" e as anciãs, o detalhe da espécie em foco e quantas já foram escaneadas em cada região. Só leitura:
 ## lê a coleção (`Jogo.estado.colecao`) e as anciãs escaneadas; não grava nada.
+## Tela cheia (docs/gui-conceito/telas-novas/bestiario.webp, 2026-12-22): a espécie em foco aparece grande no lugar onde
+## vive (HabitatEspecie), entre a grade e a coluna com os dados.
 ## Camada do Fluxo (ADR-0004), operável só com o controle: o D-pad anda pela grade (as pontas dão a volta) e o detalhe
 ## acompanha o foco; descendo da última linha chega no Voltar; B fecha (a tag do B fica dentro do botão Voltar).
 ## O A não faz nada nos cartões (só leitura), então não há dica de A ali.
@@ -25,6 +27,7 @@ var _pendente: Array = []
 
 @onready var _grade: GridContainer = %Grade
 @onready var _painel: PainelEspecie = %Painel
+@onready var _habitat: HabitatEspecie = %Habitat
 @onready var _voltar: Button = %Voltar
 
 
@@ -69,7 +72,7 @@ func abrir(colecao: Colecao = null, ancias: Array[StringName] = [], especie_foco
 
 ## Fecha (o mesmo que B/Esc ou o botão Voltar): pausa o 3D do detalhe e avisa.
 func fechar() -> void:
-	_painel.parar()
+	_habitat.parar()
 	fechado.emit()
 
 
@@ -116,6 +119,11 @@ func painel() -> PainelEspecie:
 	return _painel
 
 
+## Fundo 3D com a espécie em foco.
+func habitat() -> HabitatEspecie:
+	return _habitat
+
+
 ## Botão Voltar.
 func botao_voltar() -> Button:
 	return _voltar
@@ -148,7 +156,6 @@ func _montar_grade() -> void:
 		var c: CartaoEspecie = modelo.instantiate()
 		_grade.add_child(c)
 		c.usar_mouse = usar_mouse
-		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		c.definir(_entradas[i])
 		c.focado.connect(_ao_focar.bind(i))
 		_cartoes.append(c)
@@ -234,6 +241,7 @@ func _mostrar(i: int) -> void:
 		return
 	_indice = i
 	_painel.mostrar(_entradas[i], _nomes_regioes())
+	_habitat.mostrar(_entradas[i])
 
 
 func _ao_focar(_entrada: EntradaBestiario, i: int) -> void:

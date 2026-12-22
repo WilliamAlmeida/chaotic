@@ -29,6 +29,8 @@ func _ready() -> void:
 		mat.set_shader_parameter("entrada_" + nome, 0.0)
 		lado.pronto.connect(_entrar.bind("entrada_" + nome))
 	resized.connect(_redimensionar)
+	# Janela maior ou tela cheia: a interface só muda de escala (o tamanho dela aqui é o mesmo), a imagem 3D não pode.
+	get_tree().root.size_changed.connect(_redimensionar)
 	visibility_changed.connect(_ao_mudar_visibilidade)
 	_redimensionar()
 	_ao_mudar_visibilidade()

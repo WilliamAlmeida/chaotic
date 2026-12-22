@@ -18,7 +18,7 @@ func _ready() -> void:
 		if arg.begins_with("--saida=") or arg.begins_with("--pasta="):
 			_pasta = arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(_pasta)
-	get_tree().create_timer(240.0).timeout.connect(func() -> void: get_tree().quit(1))
+	get_tree().create_timer(110.0).timeout.connect(func() -> void: get_tree().quit(1))
 	_tela = CENA.instantiate()
 	_tela.usar_mouse = false
 	add_child(_tela)
@@ -47,7 +47,7 @@ func _estado(nome: String, dispositivo: StringName, resolucao: String, abrir: Ca
 	Entrada.dispositivo = dispositivo
 	Entrada.dispositivo_mudou.emit(dispositivo)
 	abrir.call()
-	await _quadros(18)
+	await _quadros(110)
 	# O ponteiro do mouse de quem roda a captura não pode trocar o dispositivo nem o foco.
 	Entrada.dispositivo = dispositivo
 	Entrada.dispositivo_mudou.emit(dispositivo)

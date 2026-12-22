@@ -6,49 +6,33 @@
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="4_exob"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="5_elementos"]
 [ext_resource type="Script" path="res://scripts/ui/bestiario/barra_atributo_bestiario.gd" id="6_barra"]
-[ext_resource type="PackedScene" path="res://cenas/ui/retrato_monstro.tscn" id="7_retrato"]
 [ext_resource type="Script" path="res://scripts/ui/estrelas/estrelas_estado.gd" id="20_estrelas"]
 
+[sub_resource type="StyleBoxEmpty" id="vazia"]
+
 [node name="PainelEspecie" type="PanelContainer"]
-custom_minimum_size = Vector2(920, 880)
-theme_type_variation = &"PainelOuro"
+custom_minimum_size = Vector2(480, 890)
+theme_override_styles/panel = SubResource("vazia")
 script = ExtResource("1_painel")
 
 [node name="Conteudo" type="VBoxContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Topo" type="HBoxContainer" parent="Conteudo"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Emblema" type="Control" parent="Conteudo/Topo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-size_flags_vertical = 4
 mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="Nomes" type="VBoxContainer" parent="Conteudo/Topo"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Nome" type="Label" parent="Conteudo/Topo/Nomes"]
+[node name="Nome" type="Label" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
 theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 56
 text = "Nome"
 text_overrun_behavior = 3
 
-[node name="Elementos" type="Control" parent="Conteudo/Topo/Nomes"]
+[node name="Elementos" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
@@ -56,23 +40,22 @@ size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("5_elementos")
 
-[node name="Selos" type="VBoxContainer" parent="Conteudo/Topo"]
-custom_minimum_size = Vector2(250, 0)
+[node name="Selos" type="HBoxContainer" parent="Conteudo"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
-alignment = 1
+theme_override_constants/separation = 12
 
-[node name="Estado" type="Label" parent="Conteudo/Topo/Selos"]
+[node name="Estado" type="Label" parent="Conteudo/Selos"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 24
-text = "NORMAL"
-horizontal_alignment = 2
+theme_override_fonts/font = ExtResource("4_exob")
+theme_override_font_sizes/font_size = 22
+text = "NÃO ESCANEADA"
 
-[node name="Estrelas" type="Control" parent="Conteudo/Topo/Selos/Estado"]
+[node name="Estrelas" type="Control" parent="Conteudo/Selos/Estado"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -81,130 +64,66 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("20_estrelas")
-raio = 13.0
+raio = 14.0
+a_direita = false
 
-[node name="Cartas" type="Label" parent="Conteudo/Topo/Selos"]
+[node name="Cartas" type="Label" parent="Conteudo/Selos"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.6627451, 0.7058824, 0.76862746, 1)
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
 theme_override_fonts/font = ExtResource("3_exo")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "1 carta"
 horizontal_alignment = 2
 
-[node name="Meio" type="HBoxContainer" parent="Conteudo"]
-custom_minimum_size = Vector2(0, 380)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 24
-
-[node name="Palco" type="Control" parent="Conteudo/Meio"]
+[node name="Agilidade" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-clip_contents = true
-custom_minimum_size = Vector2(380, 380)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Silhueta" type="TextureRect" parent="Conteudo/Meio/Palco"]
-unique_name_in_owner = true
-modulate = Color(0.02, 0.03, 0.05, 0.96)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -10.0
-offset_right = 10.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Imagem" type="TextureRect" parent="Conteudo/Meio/Palco"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -10.0
-offset_right = 10.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Retrato3D" parent="Conteudo/Meio/Palco" instance=ExtResource("7_retrato")]
-unique_name_in_owner = true
-size = Vector2i(512, 512)
-forcar_modelo = true
-
-[node name="Coluna" type="VBoxContainer" parent="Conteudo/Meio"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="TituloCarta" type="Label" parent="Conteudo/Meio/Coluna"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
-theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 24
-text = "MELHOR CARTA"
-
-[node name="Agilidade" type="Control" parent="Conteudo/Meio/Coluna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "agilidade"
 
-[node name="Forca" type="Control" parent="Conteudo/Meio/Coluna"]
+[node name="Forca" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "forca"
 
-[node name="Mente" type="Control" parent="Conteudo/Meio/Coluna"]
+[node name="Mente" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "mente"
 
-[node name="Animo" type="Control" parent="Conteudo/Meio/Coluna"]
+[node name="Animo" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 1
 script = ExtResource("6_barra")
 chave = "animo"
 
-[node name="Vida" type="Control" parent="Conteudo/Meio/Coluna"]
+[node name="Vida" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 mouse_filter = 1
 
 [node name="Info" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 142)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Habilidades" type="Control" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 112)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 mouse_filter = 2
 
@@ -214,6 +133,7 @@ custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_styles/panel = SubResource("vazia")
 
 [node name="Rolagem" type="ScrollContainer" parent="Conteudo/Textos"]
 unique_name_in_owner = true

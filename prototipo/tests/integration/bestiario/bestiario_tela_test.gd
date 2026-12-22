@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Bestiário (plano de finalização v1, F3): a tela aberta com coleção de fábrica nos três estados (jogo novo, parcial e
 ## completa), operada só com o controle (D-pad, B), com o detalhe acompanhando o foco e o layout estável. Também confere
-## que a tela é só leitura (não mexe no jogo) e que só a espécie em foco tem 3D vivo.
+## que a tela é só leitura (não mexe no jogo) e que o habitat ao fundo acompanha a espécie em foco.
 
 const CENA := "res://cenas/ui/bestiario/bestiario.tscn"
 const ANCIAS_TODAS: Array[StringName] = [&"Cinzas_Braseonte_Ancio", &"Mares_Abissarca_Ancia"]
@@ -263,7 +263,7 @@ func test_painel_nao_muda_de_tamanho_nem_de_lugar_entre_especies() -> void:
 	var tela := _abrir(_colecao([&"fumarel", &"velamar"] as Array[StringName]), [] as Array[StringName], &"fumarel")
 	await _layout()
 	var painel := tela.painel()
-	var nos := ["%Palco", "%Info", "%Habilidades", "%Textos", "%Agilidade", "%Vida"]
+	var nos := ["%Nome", "%Info", "%Habilidades", "%Textos", "%Agilidade", "%Vida"]
 	var referencia := {}
 	for n: String in nos:
 		var c := painel.get_node(n) as Control
@@ -308,21 +308,25 @@ func _procurar_fontes_pequenas(no: Node, achados: Array[String]) -> void:
 		_procurar_fontes_pequenas(filho, achados)
 
 
-# --- Desempenho: 3D só na espécie em foco ---------------------------------------------------------------------
+# --- Habitat ao fundo ------------------------------------------------------------------------------------------
 
-func test_so_existe_um_3d_vivo_e_so_para_a_escaneada_em_foco() -> void:
+func test_habitat_segue_o_foco_e_esconde_a_nao_escaneada() -> void:
+	# A espécie em foco aparece na região dela; sem scan, só o vulto. Fechar desliga o 3D.
 	var tela := _abrir(_colecao([&"fumarel"] as Array[StringName]), [] as Array[StringName], &"fumarel")
 	await _layout()
-	var viewports: Array[Node] = tela.find_children("*", "SubViewport", true, false)
-	assert_int(viewports.size()).is_equal(1)
-	var vp := viewports[0] as SubViewport
-	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_ALWAYS)
-	tela.cartao(&"craguil").grab_focus()
-	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
-	tela.cartao(&"fumarel").grab_focus()
-	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_ALWAYS)
+	assert_dict(tela.habitat().pedido()).is_equal({"especie": &"fumarel", "silhueta": false, "local": "caldeira_rubra"})
+	tela.cartao(&"velamar").grab_focus()
+	assert_dict(tela.habitat().pedido()).is_equal({"especie": &"velamar", "silhueta": true, "local": "terraco_mares"})
+	assert_bool(tela.habitat().ativo()).is_true()
 	tela.fechar()
-	assert_int(vp.render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
+	assert_bool(tela.habitat().ativo()).is_false()
+
+
+func test_toda_regiao_tem_um_cenario_para_o_habitat() -> void:
+	for id: StringName in RegrasViagem.REGIOES:
+		assert_bool(HabitatEspecie.LOCAL_DA_REGIAO.has(id)).override_failure_message(String(id)).is_true()
+		assert_bool(ResourceLoader.exists("res://dados/locais/%s.tres" % HabitatEspecie.LOCAL_DA_REGIAO.get(id, ""))) \
+				.is_true()
 
 
 func test_painel_da_especie_nao_muda_de_tamanho_ao_trocar_de_especie() -> void:

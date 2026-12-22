@@ -6,6 +6,8 @@ extends RefCounted
 ## Os ossos ficam dentro do corpo: quanto a medida cresce para contar pele, chifres e fumaça.
 const FOLGA_CORPO := 1.25
 const DISTANCIA_MIN := 3.0
+## Mede um vértice da malha a cada tantos (a silhueta não precisa de todos).
+const PASSO_VERTICES := 5
 
 ## Centro da criatura no mundo.
 var centro := Vector3.ZERO
@@ -15,15 +17,11 @@ var tamanho := Vector2.ONE
 var a_frente := 0.0
 
 
-## Mede `modelo` (na árvore, já virado) visto por uma câmera na direção `direcao` (da criatura para a câmera). Sem
-## esqueleto, vale a caixa das malhas.
+## Mede `modelo` (na árvore, já virado) visto por uma câmera na direção `direcao` (da criatura para a câmera): os
+## ossos ao longo do clipe mais a silhueta das malhas em pé (cabeças largas, cascos e chifres passam muito dos ossos).
 static func medir(modelo: ModeloMonstro, direcao: Vector3, clipe: StringName) -> EnquadreCriatura:
 	var e := EnquadreCriatura.new()
 	var pontos := modelo.pontos_do_clipe(clipe)
-	var caixa := HubCriatura.caixa_das_malhas(modelo, modelo)
-	if pontos.is_empty():
-		for i in 8:
-			pontos.append(caixa.get_endpoint(i))
 	var lado := Vector3.UP.cross(direcao)
 	var origem := modelo.global_position
 	var menor := Vector2.INF
@@ -34,11 +32,21 @@ static func medir(modelo: ModeloMonstro, direcao: Vector3, clipe: StringName) ->
 		e.a_frente = maxf(e.a_frente, relativo.dot(direcao))
 		menor = menor.min(q)
 		maior = maior.max(q)
-	var folga := (maior - menor) * (FOLGA_CORPO - 1.0) * 0.5
-	menor -= folga
-	maior += folga
-	# Cascos e chifres altos passam muito dos ossos: vale também o topo das malhas em pé.
-	maior.y = maxf(maior.y, (modelo.global_transform * caixa.end).y - origem.y)
+	if not pontos.is_empty():
+		var folga := (maior - menor) * (FOLGA_CORPO - 1.0) * 0.5
+		menor -= folga
+		maior += folga
+	for no: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		if malha.mesh == null or not malha.visible:
+			continue
+		for i in malha.mesh.get_surface_count():
+			var vertices: PackedVector3Array = malha.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			for k in range(0, vertices.size(), PASSO_VERTICES):
+				var relativo := malha.global_transform * vertices[k] - origem
+				var q := Vector2(relativo.dot(lado), relativo.y)
+				menor = menor.min(q)
+				maior = maior.max(q)
 	var meio := (menor + maior) * 0.5
 	e.centro = origem + lado * meio.x + Vector3.UP * meio.y
 	e.tamanho = maior - menor
