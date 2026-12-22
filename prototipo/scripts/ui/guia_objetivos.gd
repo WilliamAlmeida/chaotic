@@ -9,6 +9,9 @@ extends Control
 ## Quantas cartas o jogador tinha na última vez que abriu a Pasta (memória da sessão, entre cenas).
 static var pasta_vista_cartas := 0
 
+## Grupo do guia em cena (a Pausa lê o objetivo por ele).
+const GRUPO: StringName = &"guia_objetivos"
+
 ## Qual cena: RegrasGuia.REGIAO ou RegrasGuia.SALAO.
 @export var cena: StringName = RegrasGuia.REGIAO
 
@@ -54,6 +57,7 @@ static func criar(p_cena: StringName, p_fonte: Node) -> GuiaObjetivos:
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_montar()

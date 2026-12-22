@@ -84,14 +84,18 @@ func test_tela_inicial_com_opcoes_nao_pede_confirmacao_nem_emite_pedidos() -> vo
 	assert_bool(tela.confirmacao_aberta()).is_false()
 
 
-func test_pausa_tem_o_botao_opcoes_e_a_tag_do_b_no_continuar() -> void:
+func test_pausa_tem_o_botao_opcoes_e_so_a_tag_do_a_no_item_em_foco() -> void:
 	var menu := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
 	menu.abrir(&"salao")
 	await get_tree().process_frame
 	assert_str((menu.get_node("%Opcoes") as Button).text).is_equal("Opções")
-	var tag := (menu.get_node("%Continuar") as Button).get_node_or_null(^"Glifo") as GlifoBotao
-	assert_object(tag).is_not_null()
-	assert_str(String(tag.acao)).is_equal("voltar")
+	# Menu em lista (2026-12-22): sem a tag fixa do Esc/B; só a do Enter/A, no item com o foco.
+	assert_object((menu.get_node("%Continuar") as Button).get_node_or_null(^"Glifo")).is_null()
+	assert_bool((menu.get_node("%Continuar/GlifoFoco") as Control).visible).is_true()
+	assert_bool((menu.get_node("%Opcoes/GlifoFoco") as Control).visible).is_false()
+	(menu.get_node("%Opcoes") as Button).grab_focus()
+	assert_bool((menu.get_node("%Continuar/GlifoFoco") as Control).visible).is_false()
+	assert_bool((menu.get_node("%Opcoes/GlifoFoco") as Control).visible).is_true()
 	# Sem a barra de dicas "Confirmar / Voltar ao jogo" da versão antiga.
 	assert_object(menu.get_node_or_null(^"Barra")).is_null()
 
@@ -107,7 +111,7 @@ func test_pausa_mantem_tudo_o_que_a_coluna_ajustes_tinha() -> void:
 
 
 func test_botao_novo_na_pausa_ganha_a_tag_do_a_sem_mexer_no_codigo() -> void:
-	# Contrato de extensão (o Bestiário entra assim): um Button filho de Botoes na cena já recebe a tag do A.
+	# Contrato de extensão (o Bestiário entra assim): um ItemMenu filho de Botoes na cena já recebe a tag do A.
 	var menu := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
 	for b: Button in [menu.get_node("%Opcoes"), menu.get_node("%Guia"), menu.get_node("%Sair"),
 			menu.get_node("%VoltarSalao")]:

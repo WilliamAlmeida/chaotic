@@ -2,7 +2,21 @@
 
 [ext_resource type="Script" path="res://scripts/ui/painel_carta_nova.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="2_cinzel"]
+[ext_resource type="Theme" path="res://ui/tema.tres" id="3_tema"]
 [ext_resource type="PackedScene" path="res://cenas/ui/carta.tscn" id="4_carta"]
+[ext_resource type="Shader" path="res://shaders/resultado_veu.gdshader" id="5_veu"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="6_titulo"]
+[ext_resource type="Script" path="res://scripts/ui/comum/raios_luz.gd" id="7_raios"]
+[ext_resource type="Script" path="res://scripts/ui/carta_nova/criatura_holograma.gd" id="8_holo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="9_exob"]
+
+[sub_resource type="ShaderMaterial" id="mat_veu"]
+resource_local_to_scene = true
+shader = ExtResource("5_veu")
+shader_parameter/tinta = Color(0.8, 0.86, 1, 1)
+shader_parameter/saturacao = 0.95
+shader_parameter/brilho = 0.62
+shader_parameter/desfoque = 3.2
 
 [node name="PainelCartaNova" type="Control"]
 layout_mode = 3
@@ -11,71 +25,151 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3_tema")
 script = ExtResource("1_script")
 
 [node name="Veu" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("mat_veu")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.08, 0.78)
 
-[node name="Caixa" type="PanelContainer" parent="."]
+[node name="Quadro" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 14
 anchor_top = 0.5
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -420.0
-offset_top = -390.0
-offset_right = 420.0
-offset_bottom = 390.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_top = -540.0
+offset_bottom = 540.0
+mouse_filter = 2
 
-[node name="Lista" type="VBoxContainer" parent="Caixa"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
+[node name="Titulo" type="Control" parent="Quadro"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 50.0
+offset_right = 960.0
+offset_bottom = 496.0
+script = ExtResource("6_titulo")
+texto = "NOVA CARTA"
+escala = 0.95
 
-[node name="Titulo" type="Label" parent="Caixa/Lista"]
+[node name="Textos" type="VBoxContainer" parent="Quadro"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 130.0
+offset_top = 440.0
+offset_right = 860.0
+offset_bottom = 760.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Rotulo" type="Label" parent="Quadro/Textos"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_cinzel")
-theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("9_exob")
+theme_override_font_sizes/font_size = 28
+text = "CRIATURA ESCANEADA"
+
+[node name="Nome" type="Label" parent="Quadro/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
-text = "NOVA CARTA ESCANEADA"
-horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.8)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 84
+text = "Craguil"
 
-[node name="Carta" parent="Caixa/Lista" instance=ExtResource("4_carta")]
+[node name="Estrelas" type="Control" parent="Quadro/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 480)
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="Espaco" type="Control" parent="Caixa/Lista"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Botoes" type="HBoxContainer" parent="Caixa/Lista"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 18
-
-[node name="Fechar" type="Button" parent="Caixa/Lista/Botoes"]
+[node name="Contagem" type="Label" parent="Quadro/Textos"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("9_exob")
+theme_override_font_sizes/font_size = 28
+text = "1 de 3"
+
+[node name="Holograma" type="Control" parent="Quadro"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -650.0
+offset_top = 250.0
+offset_right = -10.0
+offset_bottom = 890.0
+grow_horizontal = 0
+script = ExtResource("8_holo")
+
+[node name="Raios" type="Control" parent="Quadro"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1050.0
+offset_top = 200.0
+offset_right = -650.0
+offset_bottom = 800.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("7_raios")
+
+[node name="Carta" parent="Quadro" instance=ExtResource("4_carta")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 600)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1050.0
+offset_top = 200.0
+offset_right = -650.0
+offset_bottom = 800.0
+grow_horizontal = 0
+rotation = 0.0698132
+
+[node name="Botoes" type="HBoxContainer" parent="Quadro"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -590.0
+offset_top = -130.0
+offset_right = 590.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Fechar" type="Button" parent="Quadro/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 76)
+layout_mode = 2
+theme_type_variation = &"BotaoOuro"
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 30
 text = "Fechar"
 
-[node name="FecharTudo" type="Button" parent="Caixa/Lista/Botoes"]
+[node name="FecharTudo" type="Button" parent="Quadro/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 60)
+custom_minimum_size = Vector2(480, 76)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("2_cinzel")
+theme_override_font_sizes/font_size = 30
 text = "Fechar tudo"

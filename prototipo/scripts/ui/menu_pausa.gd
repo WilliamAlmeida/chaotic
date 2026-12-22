@@ -3,11 +3,11 @@ extends Control
 ## Menu da Pausa (CamadaPausa). Navegável só com controle: o primeiro botão recebe o foco ao abrir; B (ui_cancel)
 ## retoma o jogo, como o Continuar. Uma janela aberta por cima (ex.: o guia de controles) trata o ui_cancel antes e
 ## o marca como tratado: aí B fecha só ela.
-## Visual pelo guia de interface (design/ux/guia-de-interface.md): título e menu à esquerda num painel de ouro, a tag
-## do A dentro do botão com o foco e a do B no Continuar (sem barra de dicas). Os ajustes (som, câmera, tela e efeitos)
-## ficam no painel Opções (PainelOpcoes), o mesmo da tela inicial. Para um botão novo no menu (ex.: Bestiário),
-## basta um Button filho de Botoes na cena: a tag do A entra sozinha; o ícone vem de ICONES_BOTOES (um botão sem
-## entrada ali cai no ícone padrão e avisa); ligue o `pressed` aqui.
+## Visual (docs/gui-conceito/telas-novas/pausa.webp, 2026-12-22): tela cheia sobre o jogo parado, com o lado esquerdo
+## desfocado e escuro, o título na faixa diagonal e o menu em lista sem molduras nem ícones (ItemMenu); a tag do
+## Enter/A só no item com o foco. A câmera da cena desloca a lente para o personagem ficar à direita da lista, e o canto
+## de baixo mostra o objetivo do Guia de objetivos. Os ajustes ficam no painel Opções, o mesmo da tela inicial. Para um
+## item novo, basta um ItemMenu filho de Botoes na cena; ligue o `pressed` aqui.
 
 signal continuar_pedido
 signal voltar_salao_pedido
@@ -36,18 +36,23 @@ signal log_treino_pedido
 @onready var _salvar_sair: Button = %SalvarSair
 @onready var _aviso: Label = %AvisoSalvar
 
-## Ícone permanente de cada botão (regra de posição em Icone). "Voltar ao Salão" e "Sair para o Salão" são a mesma
-## função (ir ao Salão), então o mesmo ícone. Os botões de voltar não têm ícone (pedido de 2026-12-20).
-const ICONES_BOTOES := {
-	&"ReiniciarTreino": &"reiniciar", &"LogTreino": &"registro", &"Opcoes": &"opcoes",
-	&"Bestiario": &"bestiario", &"Rivais": &"rival", &"Guia": &"guia", &"VoltarSalao": &"salao",
-	&"SalvarSair": &"salvar", &"Sair": &"sair",
-}
+## Quanto a lente da câmera anda para a esquerda (m), o que leva o personagem para a direita da tela.
+const DESLOCAR_CAMERA := 1.5
+const DURACAO_ENTRADA := 0.35
+const DURACAO_VOLTA := 0.2
+const META_H_OFFSET: StringName = &"h_offset_da_pausa"
+const META_VOLTA: StringName = &"volta_da_pausa"
+## Entrada da lista: cada item desliza da esquerda um pouco depois do de cima.
+const DESLIZE_ITEM := 90.0
+const ATRASO_ITEM := 0.03
 
 const CENA_BESTIARIO: PackedScene = preload("res://cenas/ui/bestiario/bestiario.tscn")
 const CENA_RIVAIS: PackedScene = preload("res://cenas/ui/rivais/tela_rivais.tscn")
 
 var _tipo_cena: StringName = &"salao"
+## Câmera deslocada enquanto a Pausa está aberta e o deslocamento que ela tinha.
+var _camera: Camera3D
+var _h_offset_antes := 0.0
 var _guia_aberto: GuiaControles
 var _bestiario_aberto: TelaBestiario
 var _rivais_aberta: TelaRivais
@@ -69,14 +74,56 @@ func _ready() -> void:
 	_rivais.pressed.connect(abrir_rivais)
 	_opcoes_botao.pressed.connect(abrir_opcoes)
 	_opcoes.fechado.connect(_fechar_opcoes)
-	# B retoma o jogo: a tag do B fica no Continuar. O A aparece no botão com o foco, em todos os botões do menu
-	# (os dentro do painel Opções têm as próprias tags).
-	GlifoBotao.no_botao(_continuar, &"voltar")
-	for b: Node in find_children("*", "Button", true, false):
-		if not _opcoes.is_ancestor_of(b):
-			if ICONES_BOTOES.has(b.name):
-				Icone.no_botao(b as Button, ICONES_BOTOES[b.name])
-			GlifoBotao.no_foco(b as Button)
+	_entrar()
+
+
+func _exit_tree() -> void:
+	# A lente volta deslizando; o valor de origem fica guardado na câmera até lá, para uma Pausa reaberta no meio da
+	# volta não tomar o valor de passagem por original.
+	if is_instance_valid(_camera) and _camera.is_inside_tree():
+		var camera := _camera
+		var volta := camera.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		volta.tween_property(camera, ^"h_offset", _h_offset_antes, DURACAO_VOLTA)
+		volta.tween_callback(func() -> void: camera.remove_meta(META_H_OFFSET))
+		camera.set_meta(META_VOLTA, volta)
+
+
+## O véu escurece, a lente desliza e os itens da lista entram um depois do outro.
+func _entrar() -> void:
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	%Fundo.modulate.a = 0.0
+	tw.tween_property(%Fundo, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6)
+	%Objetivo.modulate.a = 0.0
+	tw.tween_property(%Objetivo, ^"modulate:a", 1.0, DURACAO_ENTRADA).set_delay(0.15)
+	_camera = get_viewport().get_camera_3d()
+	if _camera != null:
+		if _camera.has_meta(META_VOLTA):
+			(_camera.get_meta(META_VOLTA) as Tween).kill()
+			_camera.remove_meta(META_VOLTA)
+		_h_offset_antes = _camera.get_meta(META_H_OFFSET, _camera.h_offset)
+		_camera.set_meta(META_H_OFFSET, _h_offset_antes)
+		tw.tween_property(_camera, ^"h_offset", _h_offset_antes - DESLOCAR_CAMERA, DURACAO_ENTRADA)
+
+
+## Os itens à vista deslizam da esquerda, em sequência (depois do layout, que define a posição de cada um).
+func _entrar_itens() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var i := 0
+	for item: Control in %Botoes.get_children():
+		if not item.visible:
+			continue
+		item.position.x = -DESLIZE_ITEM
+		tw.tween_property(item, ^"position:x", 0.0, DURACAO_ENTRADA).set_delay(i * ATRASO_ITEM)
+		i += 1
+
+
+## Objetivo do Guia de objetivos da cena ("" = sem guia: luta e treino).
+func _texto_objetivo() -> String:
+	var guia := get_tree().get_first_node_in_group(GuiaObjetivos.GRUPO) as GuiaObjetivos
+	return guia.texto_objetivo() if guia != null else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -99,7 +146,11 @@ func abrir(tipo_cena: StringName, treino := false) -> void:
 	_log_treino.visible = treino and _tipo_cena == &"luta"
 	_voltar_salao.text = "Sair para o Salão" if treino else "Voltar ao Salão"
 	_local.text = "Sala de Treino" if treino else NOMES_LOCAL.get(_tipo_cena, "")
+	var objetivo := "" if treino or _tipo_cena == &"luta" else _texto_objetivo()
+	%TextoObjetivo.text = objetivo
+	%Objetivo.visible = objetivo != ""
 	_continuar.grab_focus()
+	_entrar_itens()
 
 
 ## Abre o guia de controles da cena atual por cima do menu (o botão Voltar do guia devolve ao menu).

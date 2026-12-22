@@ -1,8 +1,25 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/ui/veu_titulo.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/resultado_veu.gdshader" id="2"]
 [ext_resource type="PackedScene" path="res://cenas/ui/opcoes/painel_opcoes.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/comum/item_menu.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/resultado/faixa_esmaecida.gd" id="6"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="7"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="8"]
+
+[sub_resource type="ShaderMaterial" id="mat_veu"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/tinta = Color(0.86, 0.9, 1, 1)
+shader_parameter/saturacao = 0.9
+shader_parameter/brilho = 0.8
+shader_parameter/desfoque = 2.6
+
+[sub_resource type="StyleBoxEmpty" id="caixa_objetivo"]
+content_margin_top = 12.0
+content_margin_bottom = 12.0
 
 [node name="MenuPausa" type="Control"]
 layout_mode = 3
@@ -12,142 +29,190 @@ anchor_bottom = 1.0
 script = ExtResource("1")
 
 [node name="Fundo" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("mat_veu")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.05882353, 0.08627451, 0.1254902, 0.55)
 
-[node name="Veu" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2")
-
-[node name="Conteudo" type="VBoxContainer" parent="."]
+[node name="Conteudo" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 14
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 110.0
-offset_top = 90.0
-offset_right = -110.0
-offset_bottom = -110.0
-theme_override_constants/separation = 14
+anchor_bottom = 0.5
+offset_top = -540.0
+offset_bottom = 540.0
+mouse_filter = 2
 
-[node name="Titulo" type="Label" parent="Conteudo"]
-layout_mode = 2
-theme_type_variation = &"TituloTela"
-theme_override_font_sizes/font_size = 64
-text = "PAUSA"
+[node name="Titulo" type="Control" parent="Conteudo"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 858.0
+offset_bottom = 430.0
+script = ExtResource("4")
+texto = "PAUSA"
+escala = 0.85
 
 [node name="Local" type="Label" parent="Conteudo"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TextoSuave"
+layout_mode = 0
+offset_left = 130.0
+offset_top = 372.0
+offset_right = 800.0
+offset_bottom = 412.0
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 26
 text = "Salão da Rede"
 
-[node name="Espaco" type="Control" parent="Conteudo"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-
-[node name="Paineis" type="HBoxContainer" parent="Conteudo"]
-layout_mode = 2
-theme_override_constants/separation = 30
-
-[node name="Moldura" type="PanelContainer" parent="Conteudo/Paineis"]
-custom_minimum_size = Vector2(420, 0)
-layout_mode = 2
-size_flags_vertical = 0
-theme_type_variation = &"PainelOuro"
-
-[node name="Botoes" type="VBoxContainer" parent="Conteudo/Paineis/Moldura"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Continuar" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Botoes" type="VBoxContainer" parent="Conteudo"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_type_variation = &"BotaoOuro"
-theme_override_font_sizes/font_size = 22
-text = "Continuar"
+layout_mode = 0
+offset_left = 130.0
+offset_top = 434.0
+offset_right = 730.0
+offset_bottom = 980.0
+mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="ReiniciarTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Continuar" type="Button" parent="Conteudo/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 56)
+layout_mode = 2
+text = "Continuar"
+script = ExtResource("5")
+
+[node name="ReiniciarTreino" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Reiniciar a luta"
+script = ExtResource("5")
 
-[node name="LogTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="LogTreino" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Mostrar/ocultar log"
+script = ExtResource("5")
 
-[node name="Opcoes" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Opcoes" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Opções"
+script = ExtResource("5")
 
-[node name="Bestiario" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Bestiario" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Bestiário"
+script = ExtResource("5")
 
-[node name="Rivais" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Rivais" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Rivais"
+script = ExtResource("5")
 
-[node name="Guia" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Guia" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Guia de controles"
+script = ExtResource("5")
 
-[node name="VoltarTreino" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="VoltarTreino" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Voltar à configuração"
+script = ExtResource("5")
 
-[node name="VoltarSalao" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="VoltarSalao" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Voltar ao Salão"
+script = ExtResource("5")
 
-[node name="SalvarSair" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="SalvarSair" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
 text = "Salvar e sair"
+script = ExtResource("5")
 
-[node name="Sair" type="Button" parent="Conteudo/Paineis/Moldura/Botoes"]
+[node name="Sair" type="Button" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
-theme_type_variation = &"BotaoPerigo"
 text = "Sair do jogo"
+script = ExtResource("5")
+perigo = true
 
-[node name="AvisoSalvar" type="Label" parent="Conteudo"]
+[node name="AvisoSalvar" type="Label" parent="Conteudo/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
+
+[node name="Objetivo" type="PanelContainer" parent="Conteudo"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -860.0
+offset_top = -152.0
+offset_right = -60.0
+offset_bottom = -56.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("caixa_objetivo")
+script = ExtResource("6")
+recuo = 60.0
+espelhada = true
+
+[node name="Textos" type="VBoxContainer" parent="Conteudo/Objetivo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="RotuloObjetivo" type="Label" parent="Conteudo/Objetivo/Textos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 22
+text = "OBJETIVO"
+horizontal_alignment = 2
+
+[node name="TextoObjetivo" type="Label" parent="Conteudo/Objetivo/Textos"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
 
 [node name="PainelOpcoes" parent="." instance=ExtResource("3")]
 unique_name_in_owner = true

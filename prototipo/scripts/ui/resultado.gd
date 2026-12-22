@@ -264,7 +264,7 @@ func _aplicar_cores() -> void:
 	veu.set_shader_parameter(&"tinta", Color("#fff0d6") if _vitoria else Color("#b9c6dc"))
 	veu.set_shader_parameter(&"saturacao", 1.0 if _vitoria else 0.35)
 	veu.set_shader_parameter(&"brilho", 0.82 if _vitoria else 0.62)
-	%Brasas.texture = _brilho()
+	%Brasas.texture = brilho()
 	%Brasas.color = Color("#ffb347") if _vitoria else Color("#c8553d")
 	%Brasas.amount = 46 if _vitoria else 16
 	%Fala.filete = Tema.OURO if _vitoria else COR_DERROTA
@@ -357,11 +357,11 @@ func _desenhar_brilho_carta() -> void:
 	var c: Vector2 = %CartaGanha.size / 2.0
 	var respiro := 0.85 + 0.15 * sin(_t * VELOCIDADE_PULSO)
 	var tamanho: Vector2 = %CartaGanha.size * Vector2(2.6, 1.9)
-	%CartaGanha.draw_texture_rect(_brilho(), Rect2(c - tamanho / 2.0, tamanho), false, Color(Tema.OURO, 0.8 * respiro))
+	%CartaGanha.draw_texture_rect(brilho(), Rect2(c - tamanho / 2.0, tamanho), false, Color(Tema.OURO, 0.8 * respiro))
 
 
 ## Textura radial branca que some do centro para a borda com queda suave (sem degraus).
-static func _brilho() -> GradientTexture2D:
+static func brilho() -> GradientTexture2D:
 	if _textura_brilho != null:
 		return _textura_brilho
 	var g := Gradient.new()
@@ -390,7 +390,7 @@ func _desenhar_marcas(ci: Control, do_jogador: bool) -> void:
 		var c := Vector2(ci.size.x / 2.0 + (i - (_rounds_para_vencer - 1) / 2.0) * PASSO_MARCA, ci.size.y / 2.0)
 		if ordem < vencidas:
 			var t := Vector2.ONE * RAIO_MARCA * 4.0
-			ci.draw_texture_rect(_brilho(), Rect2(c - t / 2.0, t), false, Color(cor, 0.55))
+			ci.draw_texture_rect(brilho(), Rect2(c - t / 2.0, t), false, Color(cor, 0.55))
 			_losango(ci, c, RAIO_MARCA, cor.darkened(0.25), cor.lightened(0.45))
 			_losango(ci, c, RAIO_MARCA * 0.62, cor.lightened(0.3), Color(cor, 0.0))
 		else:

@@ -104,27 +104,13 @@ func test_tela_inicial_todo_botao_do_menu_tem_icone_e_a_confirmacao_nao() -> voi
 	assert_str(tela.get_node("%Sair/Icone").id).is_equal("sair")
 
 
-func test_pausa_no_salao_e_na_luta_de_treino_todo_botao_tem_icone() -> void:
+func test_pausa_e_uma_lista_sem_icones() -> void:
+	# Menu em lista (2026-12-22): só texto, com a tag do Enter/A no item em foco.
 	var menu := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
-	menu.mostrar_salvar(true)
-	menu.abrir(&"luta", true)
-	await _quadros()
-	assert_int(_conferir_icones(menu, menu.painel_opcoes())).is_equal(9)
 	menu.abrir(&"salao", false)
 	await _quadros()
-	_conferir_icones(menu, menu.painel_opcoes())
-
-
-func test_mesmo_icone_mesma_funcao_nas_telas() -> void:
-	var inicial := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
-	var pausa := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
-	await _quadros()
-	for par in [[&"%Opcoes", &"opcoes"], [&"%Sair", &"sair"]]:
-		assert_str(inicial.get_node(NodePath(par[0])).get_node("Icone").id).is_equal(String(par[1]))
-		assert_str(pausa.get_node(NodePath(par[0])).get_node("Icone").id).is_equal(String(par[1]))
-	# "Voltar ao Salão" e "Sair para o Salão" são a mesma função: o mesmo ícone.
-	pausa.abrir(&"luta", true)
-	assert_str(pausa.get_node("%VoltarSalao/Icone").id).is_equal("salao")
+	for b: Node in menu.get_node("%Botoes").find_children("*", "Button", true, false):
+		assert_object(b.get_node_or_null(^"Icone")).override_failure_message(String(b.name)).is_null()
 
 
 func test_opcoes_secoes_e_linhas_tem_icone_e_o_voltar_nao() -> void:
@@ -181,20 +167,19 @@ func test_guia_de_controles_tem_icone_no_titulo_e_nas_acoes_e_o_botao_so_a_tag()
 
 
 func test_tag_e_icone_convivem_no_teclado_e_no_controle_nos_menus() -> void:
-	var pausa := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
-	pausa.mostrar_salvar(true)
-	pausa.abrir(&"luta", true)
+	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
+	tela.configurar(true, "Save de teste")
 	for d in [Entrada.TECLADO_MOUSE, Entrada.CONTROLE, Entrada.TECLADO_MOUSE]:
 		_disp(d)
 		await _quadros(4)
-		for b: Node in pausa.find_children("*", "Button", true, false):
-			if not pausa.painel_opcoes().is_ancestor_of(b):
+		for b: Node in tela.find_children("*", "Button", true, false):
+			if not tela.painel_opcoes().is_ancestor_of(b):
 				_conferir_ordem(b as Button)
 		# O botão com o foco mostra a tag do A: continua depois do ícone e antes do texto.
-		(pausa.get_node("%Sair") as Button).grab_focus()
+		(tela.get_node("%Sair") as Button).grab_focus()
 		await _quadros(3)
-		_conferir_ordem(pausa.get_node("%Sair"))
-		_conferir_ordem(pausa.get_node("%Continuar"))
+		_conferir_ordem(tela.get_node("%Sair"))
+		_conferir_ordem(tela.get_node("%Continuar"))
 
 
 func test_largura_dos_paineis_nao_muda_entre_teclado_e_controle() -> void:
