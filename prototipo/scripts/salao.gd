@@ -192,8 +192,16 @@ func _chegar_no_lugar() -> void:
 		return
 	var rumo := atan2(lugar.x - alvo.global_position.x, lugar.z - alvo.global_position.z)
 	explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), lugar))
-	# De lado, para o projetor do meio da Arena não ficar entre a câmera e o rival.
-	camera.iniciar_exploracao(explorador, rumo + (deg_to_rad(giro_camera_rival) if alvo is BaseRival else 0.0))
+	camera.iniciar_exploracao(explorador, rumo + (_giro_da_volta(rumo) if alvo is BaseRival else 0.0))
+
+
+## Giro (rad) da câmera na frente de um rival: de lado, para o projetor do meio da Arena não ficar entre os dois, e
+## sempre para o lado da ponte, que é o aberto do semicírculo (do outro, ela pararia em cima de outro rival).
+func _giro_da_volta(rumo: float) -> float:
+	var giro := deg_to_rad(giro_camera_rival)
+	var ponte := bases_rivais.global_basis.z
+	var para_a_ponte := func(g: float) -> float: return Vector3(sin(rumo + g), 0.0, cos(rumo + g)).dot(ponte)
+	return giro if para_a_ponte.call(giro) >= para_a_ponte.call(-giro) else -giro
 
 
 ## Chamado pelo Fluxo ao sair (as camadas o Fluxo limpa).

@@ -223,6 +223,11 @@ func test_volta_da_luta_chega_no_rival_ou_no_painel_de_treino() -> void:
 		# De frente para o rival (o Explorador olha para -Z).
 		var olhar := -salao.explorador.global_basis.z
 		assert_float(olhar.dot((base.global_position - salao.explorador.global_position).normalized())).is_greater(0.7)
+		# Nenhum rival em cima da câmera (o Vigia tapava o canto da tela na volta para o Novato).
+		for outra in salao.bases_rivais.bases():
+			var perto := _no_plano(salao.get_viewport().get_camera_3d().global_position, outra)
+			assert_float(perto).override_failure_message("volta para %s: %s a %.1f m da câmera" % [npc.nome, outra.npc.nome,
+					perto]).is_greater(2.5)
 	salao.configurar({"abrir_treino": true})
 	await _fisica(10)
 	assert_str(String(salao.estacao_proxima)).is_equal("treino")
