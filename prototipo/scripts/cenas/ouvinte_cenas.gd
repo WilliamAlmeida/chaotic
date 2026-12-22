@@ -1,7 +1,7 @@
 class_name OuvinteCenas
 extends Node
 ## Decide quando cada cena de câmera toca no mundo (design/conteudo/historia-e-cenas.md): a primeira chegada a uma
-## região (cena "chegada_<região>") e a primeira conversa com um rival ("encontro_<id>"). Só pede a cena ao DiretorCena
+## região, pelo Portal, por uma passagem ou andando (cena "chegada_<região>"), e a primeira conversa com um rival ("encontro_<id>"). Só pede a cena ao DiretorCena
 ## e grava que ela já foi vista. Sem arquivo da cena, o jogo segue como sempre.
 
 ## A cena de chegada mandou o Leitor aparecer (a MaterializarChegada espera por isto).
@@ -22,6 +22,8 @@ var mundo: MundoTeralume
 var diretor: DiretorCena
 
 var _chegada: CenaDados
+## Cena da região em que o Leitor entrou andando, à espera de um momento calmo.
+var _pendente: CenaDados
 
 
 static func criar(p_mundo: MundoTeralume) -> OuvinteCenas:
@@ -29,6 +31,8 @@ static func criar(p_mundo: MundoTeralume) -> OuvinteCenas:
 	o.name = "OuvinteCenas"
 	o.mundo = p_mundo
 	p_mundo.add_child(o)
+	# Antes do OuvinteCompanheiro se ligar: a cena cala a fala solta dele sobre a mesma região.
+	p_mundo.regiao_mudou.connect(o._ao_mudar_regiao)
 	if p_mundo.rivais != null:
 		p_mundo.rivais.conversa_aberta.connect(o._ao_conversar)
 	return o
@@ -36,19 +40,25 @@ static func criar(p_mundo: MundoTeralume) -> OuvinteCenas:
 
 ## Sem tela, em simulação ou aberta por uma ferramenta (que fotografa o jogo normal): nenhuma cena toca.
 func sem_tela() -> bool:
+	return OuvinteCenas.sem_tela_em(mundo)
+
+
+## O mesmo, para qualquer cena do jogo (`dona`).
+static func sem_tela_em(dona: Node) -> bool:
 	if forcar:
 		return false
-	var raiz := get_tree().current_scene
-	return DisplayServer.get_name() == "headless" or Fluxo.em_simulacao() or Fluxo.cena() != mundo \
+	var raiz := dona.get_tree().current_scene
+	return DisplayServer.get_name() == "headless" or Fluxo.em_simulacao() or Fluxo.cena() != dona \
 		or (raiz != null and raiz.scene_file_path.begins_with("res://ferramentas/"))
 
 
-## Vê se a chegada pelo Portal `no` tem cena para tocar agora (chamar antes de Regiao.configurar).
+## Vê se a chegada por `no` (Portal ou passagem) tem cena para tocar agora (chamar antes de Regiao.configurar).
 func preparar_chegada(no: StringName) -> bool:
 	_chegada = null
-	if mundo.passagem_por_id(no) != null or Jogo.estado == null:
+	if Jogo.estado == null:
 		return false
-	var p := mundo.ponto_spawn(no).global_position
+	var passagem := mundo.passagem_por_id(no)
+	var p := passagem.transformacao_chegada().origin if passagem != null else mundo.ponto_spawn(no).global_position
 	var regiao: StringName = mundo.terreno.geografia.regiao_em(p.x, p.z)["id"]
 	var c := CenaDados.do_id(StringName("chegada_%s" % regiao))
 	if RegrasCena.deve_tocar(c, Jogo.estado.cenas_vistas, sem_tela()):
@@ -69,6 +79,42 @@ func tocar_chegada() -> void:
 	_comecar_chegada.call_deferred()
 
 
+## Entrou numa região sem troca de cena (o Bosque e a Colmeia são o mesmo mundo).
+func _ao_mudar_regiao(_bioma: BiomaDados) -> void:
+	_pendente = null
+	if com_chegada() or Jogo.estado == null:
+		return
+	var c := CenaDados.do_id(StringName("chegada_%s" % mundo.regiao_atual))
+	if RegrasCena.deve_tocar(c, Jogo.estado.cenas_vistas, sem_tela()):
+		_pendente = c
+		_tentar_a_pe()
+
+
+func _process(_delta: float) -> void:
+	if _pendente != null:
+		_tentar_a_pe()
+
+
+func _tentar_a_pe() -> void:
+	if not momento_calmo():
+		return
+	_chegada = _pendente
+	_pendente = null
+	tocar_chegada()
+
+
+## true quando tirar o controle não atrapalha: Leitor livre e no chão, sem mirar nem escanear, sem criatura de olho nele.
+func momento_calmo() -> bool:
+	if not Entrada.em(Entrada.Contexto.EXPLORACAO) or Fluxo.etapa != Fluxo.Etapa.OCIOSO or is_instance_valid(diretor):
+		return false
+	if not mundo.explorador.is_on_floor() or mundo.provocacao.mirando() or is_instance_valid(mundo.scan.marcada):
+		return false
+	for c in mundo.lista_criaturas():
+		if is_instance_valid(c) and c.percepcao != null and c.percepcao.estado() != RegrasPercepcao.CALMA:
+			return false
+	return true
+
+
 func _comecar_chegada() -> void:
 	if not mundo.is_inside_tree():
 		return
@@ -78,7 +124,7 @@ func _comecar_chegada() -> void:
 		var ponto := xf * PALCO_LUME
 		mundo.ouvinte_lume.lume.ir_ao_palco(ponto, ponto - xf.basis.z * 4.0, true)
 	var cena := _chegada
-	diretor = DiretorCena.tocar(mundo, cena, _alvos(null, cena))
+	diretor = DiretorCena.tocar(PalcoMundo.do_mundo(mundo), cena, _alvos(null, cena))
 	diretor.evento.connect(_ao_evento)
 	diretor.terminada.connect(_ao_terminar_chegada, CONNECT_ONE_SHOT)
 
@@ -108,7 +154,7 @@ func _ao_conversar(npc: NpcDados) -> void:
 	mundo.explorador.zerar_comando()
 	if mundo.ouvinte_lume != null:
 		mundo.ouvinte_lume.lume.ir_ao_palco(mundo.explorador.global_transform * PALCO_ENCONTRO, a.global_position)
-	diretor = DiretorCena.acompanhar(mundo, cena, _alvos(a, cena), mundo.rivais.conversa)
+	diretor = DiretorCena.acompanhar(PalcoMundo.do_mundo(mundo), cena, _alvos(a, cena), mundo.rivais.conversa)
 	diretor.terminada.connect(_ao_terminar_encontro.bind(cena), CONNECT_ONE_SHOT)
 
 

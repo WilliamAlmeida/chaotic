@@ -2,13 +2,13 @@
 """Vozes e bases sonoras das cenas de câmera (design/conteudo/historia-e-cenas.md).
 
   python prototipo/ferramentas/gerar_vozes.py --gravar [ids]   chama os serviços e guarda a voz crua
-  python prototipo/ferramentas/gerar_vozes.py                  mixa as cruas e monta as bases das cenas
-  python prototipo/ferramentas/gerar_vozes.py --conferir       transcreve o que foi mixado (Deepgram)
+  python prototipo/ferramentas/gerar_vozes.py [ids]            mixa as cruas e monta as bases das cenas
+  python prototipo/ferramentas/gerar_vozes.py --conferir [ids] transcreve o que foi mixado (Deepgram)
 
 Crua: prototipo/audio/fontes_fish/vozes/<idioma>/ (pasta ignorada pelo Godot). Mixada: prototipo/audio/vozes/<idioma>/.
 INGLÊS: preencher FALAS["en"] com os mesmos ids e rodar com --idioma=en; o jogo escolhe a pasta pelo idioma e cai no
-português quando a fala não existe. A voz do Lume (Fish) fala inglês com o mesmo timbre; a do Vigia (Deepgram) precisa
-de uma voz inglesa parecida.
+português quando a fala não existe. A voz do Lume (Fish) fala inglês com o mesmo timbre; as dos rivais (Deepgram)
+precisam de vozes inglesas parecidas, em VOZES["en"].
 
 CHAVES: lidas de ~/.claude/secrets/ (fishaudio.key e deepgram.key); nunca entram no repositório.
 LICENÇA: o Lume usa o modelo gratuito do Fish Audio (s3-pro-free), liberado para teste e protótipo. Antes de vender o
@@ -35,7 +35,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 FONTES = RAIZ / "audio" / "fontes_fish"
 SR = g.SR
 VOZ_LUME = "8d476990e4774722b020803945dc8679"  # pública, neutra, sem ser de famoso ou personagem
-VOZ_VIGIA = {"pt": "flux-miguel-pt"}
+# Rival -> voz da Deepgram. O começo do id da fala (antes do último "_") diz de quem ela é.
+VOZES = {
+    "pt": {"novato": "flux-mateus-pt", "duelista": "flux-marcia-pt", "andarilha": "flux-bianca-pt",
+           "vigia": "flux-miguel-pt", "mestre": "flux-renato-pt", "campeao": "flux-marta-pt"},
+    "en": {},
+}
 
 FALAS = {
     "pt": {
@@ -47,9 +52,49 @@ FALAS = {
         "vigia_2": "E esse brilho aí do seu lado... Faz tempo que a Rede não manda um Leitor.",
         "vigia_3": "Sou eu quem escolhe quem sobe até o Mestre das Marés.",
         "vigia_4": "Quando estiver pronto, me desafie no Salão. Chegue perto, se conseguir.",
+        "lume_cinzas_1": "Estas são as Encostas de Cinza. A montanha ainda respira.",
+        "lume_cinzas_2": "Eu já tive medo deste lugar. Ou foi a criatura que eu era?",
+        "lume_cinzas_3": "Cuidado com o chão que brilha. Vamos, Leitor.",
+        "lume_mares_1": "Esta é a Costa das Marés. O farol continua de pé, esperando alguém.",
+        "lume_mares_2": "A maré sempre volta. O que a Rede esqueceu, não.",
+        "lume_mares_3": "Vamos ler o que a água ainda guarda.",
+        "lume_dunas_1": "Este é o Mar de Dunas. Nada aqui fica no lugar por muito tempo.",
+        "lume_dunas_2": "Aqueles ossos já foram alguém enorme. A Rede não sabe mais quem.",
+        "lume_dunas_3": "Fica perto, Leitor. O vento apaga as pegadas.",
+        "lume_rocha_1": "Esta é a Colmeia de Rocha. Cada pedra segura a que vem depois.",
+        "lume_rocha_2": "Tem um eco aqui dentro... Parece a minha voz.",
+        "lume_rocha_3": "Pisa com calma, Leitor. Aqui até o chão escuta.",
+        "novato_1": "Ei! Você também chegou agora? É a minha primeira temporada na Rede!",
+        "novato_2": "Dizem que vencer com um Eco grava ele de vez. Eu ainda não gravei nenhum...",
+        "novato_3": "Então vem! Primeiro você, depois a escada inteira. Se eu ganhar, claro.",
+        "duelista_1": "Parado aí. Ninguém atravessa a Colmeia sem que a pedra avise.",
+        "duelista_2": "Três temporadas na Rede, e ainda venho polir as braçadeiras aqui. A rocha ensina a esperar.",
+        "duelista_3": "Cada luta nossa ficava gravada na Rede. As desta temporada já sumiram.",
+        "duelista_4": "Me procure no Salão. E leia o chão, não a mim: lá o aviso não espera.",
+        "lume_duelista_fim": "Registros novos, sumindo... Isso não é velhice, Leitor.",
+        "andarilha_1": "Achou meu rastro? Amanhã o vento já apagou.",
+        "andarilha_2": "Outro dia vi uma arena onde só havia areia. No dia seguinte, não estava mais lá.",
+        "andarilha_3": "Eu não paro quieta. Nem aqui, nem na arena.",
+        "andarilha_4": "Quer me acertar? Espere eu pousar. Vou estar no Salão, se a areia deixar.",
+        "lume_andarilha_fim": "Uma arena que ninguém construiu... Não gosto disso.",
+        "mestre_1": "Você deixou pegadas na areia molhada. A maré vai apagar, mas eu já li todas.",
+        "mestre_2": "Ninguém lembra da minha última derrota. Nem eu.",
+        "mestre_3": "Essa luz que anda com você também perdeu alguma coisa. Dá para ver.",
+        "mestre_4": "Quando o Vigia deixar você passar, me procure no Salão. Escolha bem onde pisa.",
+        "lume_mestre_fim": "Se ninguém lembra de quem venceu... para onde essa pessoa foi?",
+        "campeao_1": "Subiu tudo isso só para me ver? Gosto de quem não tem medo de calor.",
+        "campeao_2": "Seis marcas na braçadeira. Uma para cada degrau que eu já defendi.",
+        "campeao_3": "Se eu largar o título, o Núcleo fica sem defesa. Então eu não largo.",
+        "campeao_4": "Vença os outros cinco e eu espero você no Salão. Lá, cada golpe meu avisa pouco.",
+        "lume_campeao_fim": "Defesa contra o quê? Ela não quis dizer.",
     },
     "en": {},
 }
+
+
+def quem(id_):
+    """Dono da fala: "lume" ou o id do rival."""
+    return "lume" if id_.startswith("lume") else id_.rsplit("_", 1)[0]
 
 
 def _chave(nome):
@@ -66,13 +111,13 @@ def gravar(idioma, ids):
     for id_, texto in FALAS[idioma].items():
         if ids and id_ not in ids:
             continue
-        if id_.startswith("lume"):
+        if quem(id_) == "lume":
             b = _post("https://api.fish.audio/v1/tts", json.dumps({
                 "text": texto, "reference_id": VOZ_LUME, "format": "mp3", "mp3_bitrate": 192, "temperature": 0.7}).encode(),
                 {"Authorization": "Bearer " + _chave("fishaudio.key"), "Content-Type": "application/json",
                  "model": "s3-pro-free"})
         else:
-            b = _post(f"https://api.deepgram.com/v2/speak?model={VOZ_VIGIA[idioma]}&mip_opt_out=true",
+            b = _post(f"https://api.deepgram.com/v2/speak?model={VOZES[idioma][quem(id_)]}&mip_opt_out=true",
                       json.dumps({"text": texto}).encode(),
                       {"Authorization": "Token " + _chave("deepgram.key"), "Content-Type": "application/json"})
         destino = FONTES / "vozes" / idioma / f"{id_}.mp3"
@@ -81,8 +126,10 @@ def gravar(idioma, ids):
         print("gravada", id_, len(b))
 
 
-def conferir(idioma):
+def conferir(idioma, ids):
     for id_, texto in FALAS[idioma].items():
+        if ids and id_ not in ids:
+            continue
         b = _post("https://api.deepgram.com/v1/listen?model=nova-3&mip_opt_out=true&language="
                   + ("pt-BR" if idioma == "pt" else idioma),
                   (RAIZ / "audio" / "vozes" / idioma / f"{id_}.ogg").read_bytes(),
@@ -146,10 +193,27 @@ def mixar_lume(crua):
     return estereo(x, so_cauda(fonte, "lume_e", 1.0, 7500.0, 0.018), so_cauda(fonte, "lume_d", 1.1, 7000.0, 0.026), 0.17)
 
 
-def mixar_vigia(crua):
-    """Ao ar livre: grave cheio e só um pouco de espaço."""
-    x = aparar(ler(crua, "highpass=f=75,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3000:t=q:w=1:g=1.5"))
-    return estereo(x, so_cauda(x, "vigia_e", 0.5, 3500.0, 0.03), so_cauda(x, "vigia_d", 0.55, 3200.0, 0.037), 0.07)
+# Rival -> (tom em semitons, filtro, rt60 do espaço, abafo do espaço (Hz), quanto de espaço). O lugar aparece na
+# cauda: pedra perto, mar aberto e mole, areia quase seca, salão grande.
+MIXAGEM = {
+    "novato": (1.0, "highpass=f=110,equalizer=f=3200:t=q:w=1:g=2", 1.1, 5000.0, 0.10),
+    "duelista": (-1.0, "highpass=f=80,equalizer=f=220:t=q:w=1:g=2,equalizer=f=2800:t=q:w=1:g=1.5", 0.9, 4200.0, 0.13),
+    # O lenço no rosto: um pouco menos de agudo, sem perder as consoantes.
+    "andarilha": (0.0, "highpass=f=100,highshelf=f=6500:g=-4,equalizer=f=2500:t=q:w=1:g=2", 0.35, 3000.0, 0.05),
+    "vigia": (0.0, "highpass=f=75,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3000:t=q:w=1:g=1.5", 0.5, 3500.0, 0.07),
+    "mestre": (-1.0, "highpass=f=65,equalizer=f=150:t=q:w=1:g=2,equalizer=f=3000:t=q:w=1:g=2", 1.2, 2600.0, 0.09),
+    "campeao": (-1.5, "highpass=f=80,equalizer=f=200:t=q:w=1:g=2.5,equalizer=f=3000:t=q:w=1:g=2", 0.8, 3000.0, 0.09),
+}
+
+
+def mixar_rival(crua, rival):
+    """Voz natural do rival, no tom dele e com o espaço do lugar onde ele fica."""
+    tom, filtro, rt60, abafo, molhado = MIXAGEM[rival]
+    r = 2 ** (tom / 12)
+    muda = f"aresample={SR},asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}," if tom else ""
+    x = aparar(ler(crua, muda + filtro))
+    return estereo(x, so_cauda(x, rival + "_e", rt60, abafo, 0.03),
+                   so_cauda(x, rival + "_d", rt60 * 1.1, abafo * 0.92, 0.037), molhado)
 
 
 def acorde(freqs, dur, ataque, solta, rng):
@@ -192,8 +256,60 @@ def base_bosque(dur=17.0):
     return estereo(y, so_cauda(y, "be", 1.8, 5000, .02), so_cauda(y, "bd", 1.9, 4800, .03), 0.35)
 
 
+def base(nome, dur, camas, acordes, sinos, espaco=(1.6, 4000), molhado=0.32, razao=3.5):
+    """Base de uma cena: camas de natureza (arquivo, início, ganho, corte), acordes (notas, duração, ataque, solta, em,
+    ganho) e notas soltas (em, frequência, ganho)."""
+    rng = g.rng_de(nome)
+    y = np.zeros(g.N(dur))
+    for arq, ini, ganho, corte in camas:
+        y += natureza(arq, dur, ini, ganho, corte)
+    for notas, d, ataque, solta, em, ganho in acordes:
+        por(y, acorde(notas, d, ataque, solta, rng), em, ganho)
+    for em, f, v in sinos:
+        por(y, g.norma_rms(g.sino_fm(f, 2.8, razao, 1.3)), em, 0.24 * v)
+    rt, abafo = espaco
+    return estereo(y, so_cauda(y, nome + "_e", rt, abafo, .02), so_cauda(y, nome + "_d", rt * 1.06, abafo * .95, .03), molhado)
+
+
+def base_cinzas():
+    """Fogo baixo, graves que sobem como a montanha respirando e sinos escuros."""
+    return base("cena_cinzas", 17.0, [("fogo5.mp3", 1.0, .30, 5000), ("vento5.mp3", 2.0, .20, 900)],
+                [([55.0, 82.4, 164.8], 8.0, 3.0, 3.5, 0.0, .42), ([51.9, 103.8, 155.6, 207.7], 6.5, 2.5, 3.0, 5.2, .36),
+                 ([55.0, 110.0, 164.8, 246.9], 7.0, 2.5, 4.0, 9.6, .38)],
+                [(1.4, 329.6, .7), (3.2, 311.1, .5), (6.4, 415.3, .5), (10.2, 493.9, .6), (11.4, 659.3, .4)],
+                (1.5, 2800), razao=1.41)
+
+
+def base_mares():
+    """Ondas, acordes abertos e um sino de boia ao longe."""
+    return base("cena_mares", 17.0, [("ondas4.mp3", 1.0, .40, 6500)],
+                [([130.8, 196.0, 293.7, 329.6], 8.0, 3.0, 3.5, 0.0, .32), ([110.0, 164.8, 246.9, 392.0], 6.5, 2.5, 3.0, 5.2, .30),
+                 ([87.3, 174.6, 261.6, 392.0], 7.0, 2.5, 4.0, 9.6, .34)],
+                [(1.0, 523.3, .7), (4.0, 523.3, .5), (7.0, 659.3, .45), (10.0, 784.0, .5), (10.7, 987.8, .4), (12.6, 1046.5, .3)],
+                (2.2, 4200), .38)
+
+
+def base_dunas():
+    """Vento seco e notas espaçadas numa escala aberta: muito lugar e quase ninguém."""
+    return base("cena_dunas", 17.0, [("vento5.mp3", 4.0, .36, 3200), ("vento2.mp3", 3.0, .18, 1400)],
+                [([73.4, 146.8, 220.0], 8.5, 3.0, 4.0, 0.0, .34), ([77.8, 155.6, 233.1], 6.0, 2.5, 3.0, 5.6, .28),
+                 ([73.4, 146.8, 220.0, 293.7], 7.0, 2.5, 4.0, 9.8, .36)],
+                [(1.2, 587.3, .6), (2.0, 622.3, .45), (2.8, 440.0, .5), (7.4, 392.0, .5), (10.4, 587.3, .5), (11.3, 880.0, .35)],
+                (2.0, 3600), .36, 2.0)
+
+
+def base_rocha():
+    """Pedra e cristal: um grave parado, notas de vidro que respondem umas às outras e muita cauda."""
+    return base("cena_rocha", 17.0, [("vento2.mp3", 1.0, .20, 800)],
+                [([65.4, 98.0, 196.0], 8.0, 3.0, 3.5, 0.0, .40), ([69.3, 138.6, 207.7, 277.2], 6.5, 2.5, 3.0, 5.2, .32),
+                 ([65.4, 130.8, 196.0, 311.1], 7.0, 2.5, 4.0, 9.6, .36)],
+                [(1.0, 784.0, .6), (1.6, 1568.0, .3), (3.4, 932.3, .5), (4.0, 1864.7, .25), (6.2, 1108.7, .5), (6.8, 2217.5, .25),
+                 (10.0, 1244.5, .5), (10.6, 1568.0, .4), (11.2, 1960.0, .3)],
+                (3.0, 5200), .5)
+
+
 def base_encontro(dur=15.0):
-    """Encontro com o Vigia: vento alto, um grave contido e duas notas de cobre."""
+    """Encontro com um rival ao ar livre: vento alto, um grave contido e duas notas de cobre."""
     rng = g.rng_de("cena_encontro")
     y = natureza("vento2.mp3", dur, 8.0, 0.34, 2200)
     por(y, acorde([73.4, 110.0, 146.8], 9.0, 2.0, 4.0, rng), 0.0, 0.42)
@@ -203,6 +319,37 @@ def base_encontro(dur=15.0):
     return estereo(y, so_cauda(y, "ee", 1.4, 3500, .02), so_cauda(y, "ed", 1.5, 3300, .03), 0.3)
 
 
+def base_encontro_mares():
+    """O Mestre: ondas e um acorde que não resolve."""
+    return base("cena_encontro_mares", 16.0, [("ondas4.mp3", 5.0, .36, 4500)],
+                [([65.4, 98.0, 155.6], 9.0, 2.0, 4.0, 0.0, .40), ([58.3, 116.5, 174.6, 220.0], 8.5, 2.5, 4.5, 7.0, .34)],
+                [(0.6, 311.1, .8), (1.8, 233.1, .6), (7.2, 349.2, .6), (8.6, 311.1, .5)], (1.8, 3000), .34, 1.41)
+
+
+def base_encontro_cinzas():
+    """A Campeã: braseiro e uma quinta grave e firme."""
+    return base("cena_encontro_cinzas", 16.0, [("fogo5.mp3", 4.0, .30, 5000)],
+                [([55.0, 82.4, 110.0], 9.0, 1.5, 4.0, 0.0, .48), ([65.4, 98.0, 130.8, 164.8], 8.5, 2.5, 4.5, 7.0, .40)],
+                [(0.5, 220.0, .9), (1.3, 329.6, .7), (7.0, 261.6, .7), (7.8, 392.0, .6)], (1.4, 3000), .3, 1.41)
+
+
+def base_encontro_salao():
+    """O Novato: acorde claro e notas que sobem, sem vento (é dentro do Salão)."""
+    return base("cena_encontro_salao", 13.0, [],
+                [([130.8, 196.0, 261.6, 329.6], 7.5, 1.2, 3.5, 0.0, .34), ([174.6, 220.0, 261.6, 392.0], 7.0, 2.0, 4.0, 5.6, .32)],
+                [(0.4, 523.3, .6), (0.7, 659.3, .55), (1.0, 784.0, .55), (5.8, 698.5, .45), (6.1, 880.0, .45), (6.4, 1046.5, .4)],
+                (1.6, 5200), .3)
+
+
+# Som de cena -> (como fazer, volume em LUFS).
+BASES = {
+    "cena_bosque": (base_bosque, -24), "cena_cinzas": (base_cinzas, -24), "cena_mares": (base_mares, -24),
+    "cena_dunas": (base_dunas, -24), "cena_rocha": (base_rocha, -24), "cena_encontro": (base_encontro, -25),
+    "cena_encontro_mares": (base_encontro_mares, -25), "cena_encontro_cinzas": (base_encontro_cinzas, -25),
+    "cena_encontro_salao": (base_encontro_salao, -25),
+}
+
+
 def main():
     idioma = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--idioma=")), "pt")
     ids = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -210,16 +357,21 @@ def main():
         gravar(idioma, ids)
         return
     if "--conferir" in sys.argv:
-        conferir(idioma)
+        conferir(idioma, ids)
         return
     for id_ in FALAS[idioma]:
+        if ids and id_ not in ids:
+            continue
         crua = FONTES / "vozes" / idioma / f"{id_}.mp3"
-        salvar(mixar_lume(crua) if id_.startswith("lume") else mixar_vigia(crua),
+        dono = quem(id_)
+        salvar(mixar_lume(crua) if dono == "lume" else mixar_rival(crua, dono),
                RAIZ / "audio" / "vozes" / idioma / f"{id_}.ogg", -17)
         print("mixada", id_)
-    salvar(base_bosque(), RAIZ / "audio" / "sfx" / "cena_bosque.ogg", -24)
-    salvar(base_encontro(), RAIZ / "audio" / "sfx" / "cena_encontro.ogg", -25)
-    print("bases prontas")
+    for nome, (fazer, lufs) in BASES.items():
+        if ids and nome not in ids:
+            continue
+        salvar(fazer(), RAIZ / "audio" / "sfx" / f"{nome}.ogg", lufs)
+        print("base", nome)
 
 
 if __name__ == "__main__":

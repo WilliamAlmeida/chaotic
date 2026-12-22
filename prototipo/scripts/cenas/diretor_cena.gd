@@ -14,9 +14,11 @@ signal terminada(completa: bool)
 const VOLTA_CONVERSA := 0.8
 ## A lente nunca passa abaixo do chão mais isto (m).
 const FOLGA_CHAO := 0.35
+## Distância (m) que a lente guarda do obstáculo que ficaria entre ela e o alvo.
+const FOLGA_OBSTACULO := 0.3
 
 var cena: CenaDados
-var mundo: MundoTeralume
+var palco: PalcoCena
 ## Alvos: {nome: Callable que devolve [pé (Vector3), rumo (rad)]}.
 var alvos: Dictionary = {}
 var camera: Camera3D
@@ -35,18 +37,18 @@ var _camada_solta: CanvasLayer
 
 
 ## Toca a cena inteira no tempo dela.
-static func tocar(p_mundo: MundoTeralume, p_cena: CenaDados, p_alvos: Dictionary) -> DiretorCena:
+static func tocar(p_palco: PalcoCena, p_cena: CenaDados, p_alvos: Dictionary) -> DiretorCena:
 	var d := DiretorCena.new()
-	d._preparar(p_mundo, p_cena, p_alvos)
+	d._preparar(p_palco, p_cena, p_alvos)
 	return d
 
 
 ## Acompanha uma conversa já aberta: o plano N vale para a fala N; acaba junto com ela.
-static func acompanhar(p_mundo: MundoTeralume, p_cena: CenaDados, p_alvos: Dictionary,
+static func acompanhar(p_palco: PalcoCena, p_cena: CenaDados, p_alvos: Dictionary,
 		conversa: ConversaRival) -> DiretorCena:
 	var d := DiretorCena.new()
 	d._conversa = conversa
-	d._preparar(p_mundo, p_cena, p_alvos)
+	d._preparar(p_palco, p_cena, p_alvos)
 	return d
 
 
@@ -75,7 +77,7 @@ func pular() -> void:
 	encerrar(false)
 
 
-## Devolve a imagem, o controle e o mundo. Pode ser chamado mais de uma vez.
+## Devolve a imagem, o controle e o palco. Pode ser chamado mais de uma vez.
 func encerrar(completa: bool) -> void:
 	if _fechado:
 		return
@@ -85,12 +87,12 @@ func encerrar(completa: bool) -> void:
 	queue_free()
 
 
-func _preparar(p_mundo: MundoTeralume, p_cena: CenaDados, p_alvos: Dictionary) -> void:
+func _preparar(p_palco: PalcoCena, p_cena: CenaDados, p_alvos: Dictionary) -> void:
 	name = "DiretorCena"
-	mundo = p_mundo
+	palco = p_palco
 	cena = p_cena
 	alvos = p_alvos
-	mundo.add_child(self)
+	palco.raiz.add_child(self)
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(camera)
@@ -117,13 +119,14 @@ func _process(delta: float) -> void:
 	if _fechado:
 		return
 	_t += delta
-	if mundo.ouvinte_lume != null:
-		mundo.ouvinte_lume.lume.falar_com_voz(voz.playing and _fala_do_lume(), voz.energia())
+	var lume := palco.lume()
+	if lume != null:
+		lume.falar_com_voz(voz.playing and _fala_do_lume(), voz.energia())
 	if _voltando >= 0.0:
 		_voltando += delta / VOLTA_CONVERSA
 		var u := RegrasCena.suave(_voltando)
-		camera.global_transform = _de_volta.interpolate_with(mundo.camera.camera.global_transform, u)
-		camera.fov = lerpf(_fov_volta, mundo.camera.camera.fov, u)
+		camera.global_transform = _de_volta.interpolate_with(palco.camera.camera.global_transform, u)
+		camera.fov = lerpf(_fov_volta, palco.camera.camera.fov, u)
 		if _voltando >= 1.0:
 			encerrar(true)
 		return
@@ -145,8 +148,9 @@ func _ir_para(i: int) -> void:
 	var p := cena.planos[_indice]
 	_dur = RegrasCena.duracao(p, voz.falar(p.fala))
 	faixa.legendar(p.fala)
-	if mundo.ouvinte_lume != null:
-		mundo.ouvinte_lume.lume.mostrar(p.expressao_lume)
+	var lume := palco.lume()
+	if lume != null:
+		lume.mostrar(p.expressao_lume)
 	if p.evento != &"":
 		evento.emit(p.evento)
 	_enquadrar()
@@ -158,21 +162,36 @@ func _enquadrar() -> void:
 	var a := _alvo(p.alvo)
 	var b := _alvo(p.alvo_fim) if p.alvo_fim != &"" else a
 	var x := RegrasCena.enquadrar(p, u, a[0], a[1], b[0], b[1])
-	x.origin.y = maxf(x.origin.y, mundo.altura_chao(x.origin.x, x.origin.z) + FOLGA_CHAO)
+	x.origin = _desviar(p, x.origin, a[0].lerp(b[0], RegrasCena.suave(u)))
+	x.origin.y = maxf(x.origin.y, palco.altura_chao(x.origin.x, x.origin.z) + FOLGA_CHAO)
 	var fov := lerpf(p.fov.x, p.fov.y, RegrasCena.suave(u))
 	var f := RegrasCena.fusao(p, u)
 	if f > 0.0:
-		x = x.interpolate_with(mundo.camera.camera.global_transform, f)
-		fov = lerpf(fov, mundo.camera.camera.fov, f)
+		x = x.interpolate_with(palco.camera.camera.global_transform, f)
+		fov = lerpf(fov, palco.camera.camera.fov, f)
 	camera.global_transform = x
 	camera.fov = fov
+
+
+## Lente do lado de cá de uma parede, pedra ou árvore entre ela e o alvo: quem chega a pé pode estar em qualquer lugar.
+## O marco fica de fora: ele é longe e grande, e o próprio corpo dele barraria a lente.
+func _desviar(p: PlanoDados, lente: Vector3, pe: Vector3) -> Vector3:
+	if p.alvo == &"marco" or not palco.raiz.is_inside_tree():
+		return lente
+	var de := pe + Vector3.UP * maxf(p.olhar.x, 0.0)
+	var raio := PhysicsRayQueryParameters3D.create(de, lente, Camadas.TERRENO | Camadas.OBSTACULOS)
+	var bateu := palco.raiz.get_world_3d().direct_space_state.intersect_ray(raio)
+	if bateu.is_empty():
+		return lente
+	var d := maxf(de.distance_to(bateu["position"]) - FOLGA_OBSTACULO, 0.4)
+	return de + (lente - de).normalized() * d
 
 
 func _alvo(nome: StringName) -> Array:
 	if alvos.has(nome):
 		return (alvos[nome] as Callable).call()
 	push_warning("DiretorCena: a cena '%s' pede o alvo '%s', que não existe aqui." % [cena.id, nome])
-	return [mundo.explorador.global_position, mundo.explorador.global_rotation.y]
+	return [palco.explorador.global_position, palco.explorador.global_rotation.y]
 
 
 func _fala_do_lume() -> bool:
@@ -201,35 +220,20 @@ func _abrir_faixa() -> void:
 	_camada_solta.add_child(faixa)
 
 
-## Liga (ou desfaz) a proteção: criaturas voltam à rotina e não percebem nem acertam; relógio parado; HUD escondida.
+## Com a conversa dentro do próprio HUD (sem a moldura do Fluxo), ele não pode sumir.
 func _proteger(ligar: bool) -> void:
-	for c in mundo.lista_criaturas():
-		if is_instance_valid(c) and c.percepcao != null:
-			c.percepcao.suspensa = ligar
-			if ligar:
-				c.percepcao.medidor.zerar()
-				c.cerebro.voltar_a_rotina()
-	mundo.explorador.protegido = ligar
-	if mundo.relogio != null:
-		if ligar:
-			mundo.relogio.pausar()
-		else:
-			mundo.relogio.retomar()
-	if mundo.ouvinte_lume != null:
-		mundo.ouvinte_lume.mudo = ligar
-	var hud := mundo.get_node_or_null(^"HUD") as CanvasLayer
-	if hud != null and (_conversa == null or _conversa.get_parent() != hud):
-		hud.visible = not ligar
+	palco.proteger(ligar, _conversa == null or _conversa.get_parent() != palco.hud)
 
 
 func _devolver() -> void:
 	voz.stop()
-	if is_instance_valid(mundo):
+	if palco.valido():
 		_proteger(false)
-		if mundo.ouvinte_lume != null:
-			mundo.ouvinte_lume.lume.sair_do_palco()
-			mundo.ouvinte_lume.lume.mostrar(FiguraLume.Expressao.NEUTRO)
-		if mundo.is_inside_tree():
-			mundo.camera.camera.make_current()
+		var lume := palco.lume()
+		if lume != null:
+			lume.sair_do_palco()
+			lume.mostrar(FiguraLume.Expressao.NEUTRO)
+		if palco.raiz.is_inside_tree():
+			palco.camera.camera.make_current()
 	if _camada_solta == null and is_instance_valid(faixa):
 		Fluxo.fechar_camada(faixa)

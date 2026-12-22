@@ -1299,6 +1299,90 @@ intervalo_min = 0.0
 prioridade = 3
 laco = false
 
+[sub_resource type="Resource" id="e_cena_cinzas"]
+script = ExtResource("2")
+id = &"cena_cinzas"
+arquivos = PackedStringArray("res://audio/sfx/cena_cinzas.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_mares"]
+script = ExtResource("2")
+id = &"cena_mares"
+arquivos = PackedStringArray("res://audio/sfx/cena_mares.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_dunas"]
+script = ExtResource("2")
+id = &"cena_dunas"
+arquivos = PackedStringArray("res://audio/sfx/cena_dunas.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_rocha"]
+script = ExtResource("2")
+id = &"cena_rocha"
+arquivos = PackedStringArray("res://audio/sfx/cena_rocha.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_encontro_mares"]
+script = ExtResource("2")
+id = &"cena_encontro_mares"
+arquivos = PackedStringArray("res://audio/sfx/cena_encontro_mares.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_encontro_cinzas"]
+script = ExtResource("2")
+id = &"cena_encontro_cinzas"
+arquivos = PackedStringArray("res://audio/sfx/cena_encontro_cinzas.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
+[sub_resource type="Resource" id="e_cena_encontro_salao"]
+script = ExtResource("2")
+id = &"cena_encontro_salao"
+arquivos = PackedStringArray("res://audio/sfx/cena_encontro_salao.ogg")
+volume_db = 0.0
+variacao_tom = 0.0
+variacao_volume_db = 0.0
+barramento = &"Ambiente"
+intervalo_min = 0.0
+prioridade = 3
+laco = false
+
 [resource]
 script = ExtResource("1")
-entradas = Array[ExtResource("2")]([SubResource("e_ui_foco"), SubResource("e_ui_clique"), SubResource("e_ui_voltar"), SubResource("e_ui_erro"), SubResource("e_ui_abrir"), SubResource("e_ui_fechar"), SubResource("e_ui_deck_entra"), SubResource("e_ui_deck_sai"), SubResource("e_ui_lutar"), SubResource("e_ui_carta_nova"), SubResource("e_passo_grama"), SubResource("e_passo_pedra"), SubResource("e_passo_areia"), SubResource("e_passo_agua"), SubResource("e_pulo"), SubResource("e_aterrissagem"), SubResource("e_pedra_arremesso"), SubResource("e_pedra_impacto"), SubResource("e_scan_marcando"), SubResource("e_scan_concluido"), SubResource("e_scan_perdida"), SubResource("e_poder_registrado"), SubResource("e_criatura_desconfiada"), SubResource("e_criatura_alerta"), SubResource("e_portal_no"), SubResource("e_no_entrar"), SubResource("e_luta_round_inicio"), SubResource("e_golpe_basico"), SubResource("e_impacto_leve"), SubResource("e_impacto_pesado"), SubResource("e_impacto_critico"), SubResource("e_esquiva"), SubResource("e_escudo_absorve"), SubResource("e_atordoado"), SubResource("e_empurrao"), SubResource("e_ring_out"), SubResource("e_ko"), SubResource("e_energia_baixa"), SubResource("e_recarga_pronta"), SubResource("e_round_fim"), SubResource("e_luta_vitoria"), SubResource("e_luta_derrota"), SubResource("e_aviso_golpe"), SubResource("e_luta_transformacao"), SubResource("e_luta_transformacao_rapida"), SubResource("e_amb_chuva"), SubResource("e_amb_vento_areia"), SubResource("e_amb_calor"), SubResource("e_amb_nevoa"), SubResource("e_amb_dia"), SubResource("e_amb_noite"), SubResource("e_amb_mar"), SubResource("e_amb_lava"), SubResource("e_periodo_amanhecer"), SubResource("e_periodo_dia"), SubResource("e_periodo_entardecer"), SubResource("e_periodo_noite"), SubResource("e_clima_muda"), SubResource("e_descanso_no"), SubResource("e_criatura_auge"), SubResource("e_lancar_projetil_brasa"), SubResource("e_impacto_projetil_brasa"), SubResource("e_lancar_projetil_mare"), SubResource("e_impacto_projetil_mare"), SubResource("e_lancar_projetil_pedra"), SubResource("e_impacto_projetil_pedra"), SubResource("e_lancar_projetil_tempestade"), SubResource("e_impacto_projetil_tempestade"), SubResource("e_lancar_projetil_neutro"), SubResource("e_impacto_projetil_neutro"), SubResource("e_lancar_area_brasa"), SubResource("e_impacto_area_brasa"), SubResource("e_lancar_area_mare"), SubResource("e_impacto_area_mare"), SubResource("e_lancar_area_pedra"), SubResource("e_impacto_area_pedra"), SubResource("e_lancar_area_tempestade"), SubResource("e_impacto_area_tempestade"), SubResource("e_lancar_area_neutro"), SubResource("e_impacto_area_neutro"), SubResource("e_lancar_investida_brasa"), SubResource("e_impacto_investida_brasa"), SubResource("e_lancar_investida_mare"), SubResource("e_impacto_investida_mare"), SubResource("e_lancar_investida_pedra"), SubResource("e_impacto_investida_pedra"), SubResource("e_lancar_investida_tempestade"), SubResource("e_impacto_investida_tempestade"), SubResource("e_lancar_investida_neutro"), SubResource("e_impacto_investida_neutro"), SubResource("e_lancar_salto_brasa"), SubResource("e_impacto_salto_brasa"), SubResource("e_lancar_salto_mare"), SubResource("e_impacto_salto_mare"), SubResource("e_lancar_salto_pedra"), SubResource("e_impacto_salto_pedra"), SubResource("e_lancar_salto_tempestade"), SubResource("e_impacto_salto_tempestade"), SubResource("e_lancar_salto_neutro"), SubResource("e_impacto_salto_neutro"), SubResource("e_musica_salao"), SubResource("e_musica_mundo"), SubResource("e_musica_mundo_noite"), SubResource("e_musica_luta"), SubResource("e_musica_vitoria"), SubResource("e_musica_derrota"), SubResource("e_cena_bosque"), SubResource("e_cena_encontro")])
+entradas = Array[ExtResource("2")]([SubResource("e_ui_foco"), SubResource("e_ui_clique"), SubResource("e_ui_voltar"), SubResource("e_ui_erro"), SubResource("e_ui_abrir"), SubResource("e_ui_fechar"), SubResource("e_ui_deck_entra"), SubResource("e_ui_deck_sai"), SubResource("e_ui_lutar"), SubResource("e_ui_carta_nova"), SubResource("e_passo_grama"), SubResource("e_passo_pedra"), SubResource("e_passo_areia"), SubResource("e_passo_agua"), SubResource("e_pulo"), SubResource("e_aterrissagem"), SubResource("e_pedra_arremesso"), SubResource("e_pedra_impacto"), SubResource("e_scan_marcando"), SubResource("e_scan_concluido"), SubResource("e_scan_perdida"), SubResource("e_poder_registrado"), SubResource("e_criatura_desconfiada"), SubResource("e_criatura_alerta"), SubResource("e_portal_no"), SubResource("e_no_entrar"), SubResource("e_luta_round_inicio"), SubResource("e_golpe_basico"), SubResource("e_impacto_leve"), SubResource("e_impacto_pesado"), SubResource("e_impacto_critico"), SubResource("e_esquiva"), SubResource("e_escudo_absorve"), SubResource("e_atordoado"), SubResource("e_empurrao"), SubResource("e_ring_out"), SubResource("e_ko"), SubResource("e_energia_baixa"), SubResource("e_recarga_pronta"), SubResource("e_round_fim"), SubResource("e_luta_vitoria"), SubResource("e_luta_derrota"), SubResource("e_aviso_golpe"), SubResource("e_luta_transformacao"), SubResource("e_luta_transformacao_rapida"), SubResource("e_amb_chuva"), SubResource("e_amb_vento_areia"), SubResource("e_amb_calor"), SubResource("e_amb_nevoa"), SubResource("e_amb_dia"), SubResource("e_amb_noite"), SubResource("e_amb_mar"), SubResource("e_amb_lava"), SubResource("e_periodo_amanhecer"), SubResource("e_periodo_dia"), SubResource("e_periodo_entardecer"), SubResource("e_periodo_noite"), SubResource("e_clima_muda"), SubResource("e_descanso_no"), SubResource("e_criatura_auge"), SubResource("e_lancar_projetil_brasa"), SubResource("e_impacto_projetil_brasa"), SubResource("e_lancar_projetil_mare"), SubResource("e_impacto_projetil_mare"), SubResource("e_lancar_projetil_pedra"), SubResource("e_impacto_projetil_pedra"), SubResource("e_lancar_projetil_tempestade"), SubResource("e_impacto_projetil_tempestade"), SubResource("e_lancar_projetil_neutro"), SubResource("e_impacto_projetil_neutro"), SubResource("e_lancar_area_brasa"), SubResource("e_impacto_area_brasa"), SubResource("e_lancar_area_mare"), SubResource("e_impacto_area_mare"), SubResource("e_lancar_area_pedra"), SubResource("e_impacto_area_pedra"), SubResource("e_lancar_area_tempestade"), SubResource("e_impacto_area_tempestade"), SubResource("e_lancar_area_neutro"), SubResource("e_impacto_area_neutro"), SubResource("e_lancar_investida_brasa"), SubResource("e_impacto_investida_brasa"), SubResource("e_lancar_investida_mare"), SubResource("e_impacto_investida_mare"), SubResource("e_lancar_investida_pedra"), SubResource("e_impacto_investida_pedra"), SubResource("e_lancar_investida_tempestade"), SubResource("e_impacto_investida_tempestade"), SubResource("e_lancar_investida_neutro"), SubResource("e_impacto_investida_neutro"), SubResource("e_lancar_salto_brasa"), SubResource("e_impacto_salto_brasa"), SubResource("e_lancar_salto_mare"), SubResource("e_impacto_salto_mare"), SubResource("e_lancar_salto_pedra"), SubResource("e_impacto_salto_pedra"), SubResource("e_lancar_salto_tempestade"), SubResource("e_impacto_salto_tempestade"), SubResource("e_lancar_salto_neutro"), SubResource("e_impacto_salto_neutro"), SubResource("e_musica_salao"), SubResource("e_musica_mundo"), SubResource("e_musica_mundo_noite"), SubResource("e_musica_luta"), SubResource("e_musica_vitoria"), SubResource("e_musica_derrota"), SubResource("e_cena_bosque"), SubResource("e_cena_encontro"), SubResource("e_cena_cinzas"), SubResource("e_cena_mares"), SubResource("e_cena_dunas"), SubResource("e_cena_rocha"), SubResource("e_cena_encontro_mares"), SubResource("e_cena_encontro_cinzas"), SubResource("e_cena_encontro_salao")])

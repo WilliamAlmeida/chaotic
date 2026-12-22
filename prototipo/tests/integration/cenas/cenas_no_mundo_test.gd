@@ -82,3 +82,34 @@ func test_encontro_com_o_vigia_acompanha_a_conversa() -> void:
 	d._process(DiretorCena.VOLTA_CONVERSA + 0.1)
 	_conferir_devolvido()
 	assert_array(Jogo.estado.cenas_vistas).contains([&"encontro_vigia"])
+
+
+func test_entrar_na_colmeia_andando_toca_a_chegada_dela() -> void:
+	Jogo.marcar_cena_vista(&"chegada_bosque")
+	_mundo.configurar({"no": Jogo.NO_INICIAL})
+	await get_tree().process_frame
+	assert_object(_mundo.cenas.diretor).is_null()
+	var p := Dados.npc(&"duelista").acampamento.posicao
+	_mundo.explorador.teleportar(Transform3D(Basis(), Vector3(p.x, _mundo.altura_chao(p.x, p.y) + 0.05, p.y)))
+	for i in 30:
+		await get_tree().physics_frame
+	var d := _mundo.cenas.diretor
+	assert_object(d).is_not_null()
+	assert_str(String(d.cena.id)).is_equal("chegada_rocha")
+	d.pular()
+	_conferir_devolvido()
+	assert_array(Jogo.estado.cenas_vistas).contains([&"chegada_rocha"])
+
+
+func test_a_pe_a_cena_espera_o_momento_calmo() -> void:
+	Jogo.marcar_cena_vista(&"chegada_bosque")
+	_mundo.configurar({"no": Jogo.NO_INICIAL})
+	for i in 10:
+		await get_tree().physics_frame
+	assert_bool(_mundo.cenas.momento_calmo()).is_true()
+	Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	assert_bool(_mundo.cenas.momento_calmo()).is_false()
+	Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
+	var c := _mundo.lista_criaturas()[0]
+	c.percepcao.medidor.estado = RegrasPercepcao.ALERTA
+	assert_bool(_mundo.cenas.momento_calmo()).is_false()

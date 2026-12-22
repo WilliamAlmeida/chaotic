@@ -9,4 +9,4 @@ preposicao = "na"
 posicao = Vector2(-67, 8)
 olhar_para = Vector2(-40, 10)
 objetos = Array[StringName]([&"estandarte", &"blocos"])
-falas = PackedStringArray("Parado aí. Ninguém atravessa a Colmeia sem que a pedra avise.", "Três temporadas na Rede, e ainda venho polir as braçadeiras aqui. A rocha ensina a esperar.", "Quer subir na escada? Comece lendo o chão, não a mim.", "Me procure no Salão. Lá o aviso no chão não fica esperando você.")
+falas = PackedStringArray("Parado aí. Ninguém atravessa a Colmeia sem que a pedra avise.", "Três temporadas na Rede, e ainda venho polir as braçadeiras aqui. A rocha ensina a esperar.", "Cada luta nossa ficava gravada na Rede. As desta temporada já sumiram.", "Me procure no Salão. E leia o chão, não a mim: lá o aviso não espera.")

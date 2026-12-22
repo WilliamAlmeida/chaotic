@@ -9,4 +9,4 @@ preposicao = "nas"
 posicao = Vector2(34, 41)
 olhar_para = Vector2(18, 82)
 objetos = Array[StringName]([&"estandarte", &"braseiro"])
-falas = PackedStringArray("Subiu até as Cinzas só para me ver? Gosto de quem não tem medo de calor.", "Seis marcas na braçadeira. Uma para cada degrau que eu já defendi.", "Vença os outros cinco e eu espero você no Salão. Lá, cada golpe meu avisa pouco.")
+falas = PackedStringArray("Subiu tudo isso só para me ver? Gosto de quem não tem medo de calor.", "Seis marcas na braçadeira. Uma para cada degrau que eu já defendi.", "Se eu largar o título, o Núcleo fica sem defesa. Então eu não largo.", "Vença os outros cinco e eu espero você no Salão. Lá, cada golpe meu avisa pouco.")

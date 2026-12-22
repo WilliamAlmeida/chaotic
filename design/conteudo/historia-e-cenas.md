@@ -1,8 +1,8 @@
 # História e cenas de câmera
 
 > Rascunho de conteúdo (2026-12-22), a pedido do William. A base da história foi
-> decidida (ver "Decisões"). **Etapa 1 feita** (protótipo: chegada ao Bosque e encontro com o Vigia), à espera do teste do
-> William; o resto ainda é proposta. A lore de fundo continua em `docs/design-teralume.md`; o Leitor e o Lume, em
+> decidida (ver "Decisões"). **Etapas 1 e 2 feitas** (as 5 chegadas e os 6 encontros), à espera do teste do William; o
+> resto ainda é proposta. A lore de fundo continua em `docs/design-teralume.md`; o Leitor e o Lume, em
 > `narrativa-exploracao.md`. As regras do sistema de cenas só viram GDD depois do protótipo.
 
 ## Como a história está hoje
@@ -90,7 +90,15 @@ a furtividade. Fica uma faixa com o nome da espécie, sem parar o jogo.
 | `DiretorCena` | `scripts/cenas/diretor_cena.gd` | Passa os planos, protege o jogador e devolve a câmera sem salto |
 | `FaixaCena` | `scripts/cenas/faixa_cena.gd` | Faixas pretas, legenda e o "Segure para pular" |
 | `VozCena` | `scripts/cenas/voz_cena.gd` | Toca a voz e diz o volume dela (o Lume acompanha com os olhos) |
-| `OuvinteCenas` | `scripts/cenas/ouvinte_cenas.gd` | Escuta o jogo e pede a cena certa |
+| `OuvinteCenas` | `scripts/cenas/ouvinte_cenas.gd` | Escuta o mundo e pede a cena certa |
+| `EncontroSalao` | `scripts/cenas/encontro_salao.gd` | O mesmo para o Novato, no primeiro desafio dentro do Salão |
+| `PalcoCena` e `PalcoMundo` | `scripts/cenas/palco_{cena,mundo}.gd` | O que o diretor precisa do lugar (Leitor, câmera, chão, HUD, Lume, criaturas) |
+
+**Primeira chegada quase sempre é a pé.** Só o Bosque começa pelo Portal: as outras regiões viram destino dele depois do
+1º scan lá. A cena toca pelo Portal, pela passagem e, na Colmeia (mesmo mapa do Bosque), ao entrar andando. A pé, ela
+espera um momento calmo: no chão, sem mirar nem escanear, e sem criatura desconfiada.
+
+**A lente desvia de paredes.** Se uma pedra ou árvore ficaria entre ela e o alvo, ela chega mais perto.
 
 **Um plano só, em vez de quatro tipos.** Cada plano diz o alvo (`marco`, `jogador`, `rival`, `lume`, `dupla`) e de quanto
 a quanto vão ângulo, distância e altura. Sobrevoo, aproximação, volta e dupla são combinações disso.
@@ -108,7 +116,9 @@ a quanto vão ângulo, distância e altura. Sobrevoo, aproximação, volta e dup
 - **Modelo:** `ConstrutorLume` (malhas) e `FiguraLume` (rosto e animação). Casca de cristal quebrada de um lado, uma orelha
   inteira e outra só em arame, estilhaços e anel partido. Cinco expressões: neutro, falando, feliz, preocupado e dormindo.
 - **Voz (escolhida pelo William, 2026-12-22):** neutra e leve, do Fish Audio, para não dizer de que criatura ele veio. Mixagem: 2,5 semitons acima, mais ar, uma
-  sombra uma oitava acima e uma cauda curta e clara. Vigia: voz "Miguel" da Deepgram, com um pouco de espaço aberto.
+  sombra uma oitava acima e uma cauda curta e clara.
+- **Vozes dos rivais** (Deepgram, uma para cada): Novato = Mateus, Duelista = Marcia, Andarilha = Bianca (abafada pelo lenço),
+  Vigia = Miguel, Mestre = Renato, Campeã = Marta. O tom e o eco do lugar de cada um estão em `MIXAGEM`, no `gerar_vozes.py`.
 - **Mixagem no jogo:** barramento "Voz", dentro de Efeitos. Enquanto alguém fala, a música e o ambiente baixam sozinhos.
 - **Ferramenta:** `prototipo/ferramentas/gerar_vozes.py` (gravar, mixar e conferir por transcrição).
 
@@ -116,7 +126,7 @@ a quanto vão ângulo, distância e altura. Sobrevoo, aproximação, volta e dup
 
 - [ ] **Inglês (pedido do William para a versão final):** gravar as mesmas falas em inglês. Os ids não mudam: preencher
   `FALAS["en"]` no `gerar_vozes.py`; o jogo já procura `audio/vozes/<idioma>/` e cai no português. As legendas também
-  precisam de tradução. O Lume pode manter a mesma voz; o Vigia precisa de uma voz inglesa parecida.
+  precisam de tradução. O Lume pode manter a mesma voz; os seis rivais precisam de vozes inglesas parecidas.
 - [ ] **Licença antes de vender:** o modelo gratuito do Fish é para teste e protótipo. Pôr crédito na API, conferir os
   direitos da voz e regravar. Vale também para os sons em `audio/fontes_fish/`.
 
@@ -126,12 +136,26 @@ Hoje a primeira chegada a uma região já junta materialização, nome da regiã
 Salão tem fila parecida: final, guia ou carta nova. A cena entra **antes** de tudo isso, e o resto espera ela
 acabar. Na região isso está feito (`Regiao.sinal_chegada`); no Salão, fica para a etapa 3.
 
+## Falas novas dos encontros (etapa 2)
+
+Cada rival ganhou uma pista da história, e o Lume comenta depois. Nenhuma depende da ordem em que o jogador os encontra.
+
+| Rival | Pista nova | Lume, depois |
+|---|---|---|
+| Novato | Vencer com um Eco grava ele de vez | (abre a Pré-luta) |
+| Duelista | As lutas desta temporada já sumiram da Rede | "Registros novos, sumindo... Isso não é velhice, Leitor." |
+| Andarilha | Viu uma arena onde só havia areia | "Uma arena que ninguém construiu... Não gosto disso." |
+| Mestre | O Lume também perdeu alguma coisa | "Se ninguém lembra de quem venceu... para onde essa pessoa foi?" |
+| Campeã | Sem ela, o Núcleo fica sem defesa | "Defesa contra o quê? Ela não quis dizer." |
+
+O Novato fala com quem ainda não o venceu, antes da primeira luta.
+
 ## Ordem de construção
 
 | Etapa | Entrega | O que o playtest responde |
 |---|---|---|
 | **1. Protótipo** (feito, falta jogar) | Chegada ao Bosque e encontro com o Vigia (mesma região), com as peças mínimas e o save | O ritmo está bom? Dá vontade de pular? |
-| **2. Regiões e rivais** | As outras 4 chegadas e os outros 5 encontros | Cada lugar e cada rival tem cara própria? |
+| **2. Regiões e rivais** (feito, falta jogar) | As outras 4 chegadas e os outros 5 encontros | Cada lugar e cada rival tem cara própria? |
 | **3. Começo e Núcleo** | Prólogo, despertar do Núcleo e as luzes da escada | Quem joga pela primeira vez entende quem é e o que faz? |
 | **4. Virada e final** | Revelação do Vigia, final novo e falas revistas dos rivais | A história fecha? |
 | **5. Acabamento** | Primeira criatura, segredos, sons e um lugar para rever cenas | Falta ou sobra cena? |

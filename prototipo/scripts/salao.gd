@@ -70,6 +70,8 @@ var rastro: RastroPassos
 var tutor: TutorLicoes
 ## Bases dos seis rivais no miradouro da Arena de Desafios (plano de finalização v1, G1; salao-expandido.md).
 var bases_rivais: BasesRivais
+## Conversa com o rival que fica no Salão, no primeiro desafio (cenas de câmera).
+var encontro: EncontroSalao
 
 var _camada: Control
 var _sentado_ant := false
@@ -128,6 +130,8 @@ func _ready() -> void:
 	bases_rivais = BasesRivais.criar(self)
 	bases_rivais.desafio_pedido.connect(_ao_desafiar_base)
 	bases_rivais.base_mudou.connect(_ao_mudar_base)
+	encontro = EncontroSalao.criar(self)
+	encontro.acabou.connect(_ao_acabar_encontro)
 
 
 ## Estado para as lições (TutorLicoes): perto de algo para interagir e andando.
@@ -536,7 +540,39 @@ func _ao_desafiar_base(npc: NpcDados) -> void:
 		return
 	Jogo.escolher_adversario(StringName(npc.id))
 	_montar_holograma()
-	desafiar()
+	if not encontro.tentar(npc):
+		desafiar()
+
+
+## Depois da conversa do primeiro desafio, a Pré-luta abre sozinha (menos para quem saiu no meio).
+func _ao_acabar_encontro(_npc: NpcDados, completa: bool) -> void:
+	if completa:
+		desafiar()
+
+
+## Conversa com um rival aqui no Salão, com as falas dadas; fecha sozinha no fim. null com outra tela aberta.
+func abrir_conversa(npc: NpcDados, falas: PackedStringArray, texto_fim: String) -> ConversaRival:
+	if is_instance_valid(_camada):
+		return null
+	var conversa := (load(RivaisNaRegiao.CENA_CONVERSA) as PackedScene).instantiate() as ConversaRival
+	conversa.texto_fim = texto_fim
+	if not Fluxo.abrir_camada_no(conversa):
+		$HUD.add_child(conversa)
+		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
+	_camada = conversa
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	estacao_proxima = &""
+	_atualizar_aviso()
+	conversa.mostrar(npc, falas)
+	conversa.terminada.connect(_ao_fechar_conversa, CONNECT_ONE_SHOT)
+	return conversa
+
+
+func _ao_fechar_conversa(_npc: NpcDados, _completa: bool) -> void:
+	if _camada.get_parent() == $HUD:
+		_camada.queue_free()
+		Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
+	fechar_camada()
 
 
 func _ao_fechar_pasta(montagem: Montagem) -> void:

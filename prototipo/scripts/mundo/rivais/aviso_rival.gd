@@ -1,8 +1,7 @@
 class_name AvisoRival
 extends PanelContainer
-## Aviso de rival novo na escada, depois da 1ª conversa no acampamento (plano de finalização v1, H1): uma faixa escura
-## suave no terço de cima da tela, no mesmo estilo da dica de interação (guia de interface, regra 9), com o retrato do
-## rival, "NA SUA ESCADA: <rival>" e o que falta para desafiá-lo. Aparece, fica o tempo de ler e some sozinho. Nunca
+## Aviso de rival novo na escada, depois da 1ª conversa no acampamento (plano de finalização v1, H1): um painel do
+## kit dourado no terço de cima da tela, como a caixa da conversa (ConversaRival), com o retrato emoldurado do rival, "NA SUA ESCADA: <rival>" e o que falta para desafiá-lo. Aparece, fica o tempo de ler e some sozinho. Nunca
 ## pega foco nem clique.
 
 ## Segundos inteiro na tela (fora o aparecer e o sumir).
@@ -47,23 +46,29 @@ func texto() -> String:
 
 
 func _montar() -> void:
-	add_theme_stylebox_override(&"panel", EstiloPasta.painel(Color(0.03, 0.04, 0.08, 0.7), Color(Tema.OURO_ESCURO, 0.7),
-		2, 12, 22, 12))
+	add_theme_stylebox_override(&"panel", ConstrutorTema.moldura("painel_ouro", Vector4(32, 26, 44, 26)))
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	offset_top = 190
 	offset_bottom = 190
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override(&"separation", 18)
+	linha.add_theme_constant_override(&"separation", 24)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(linha)
 	_retrato = MiniaturaRival.new()
 	_retrato.com_selo = false
-	_retrato.custom_minimum_size = Vector2(76, 76)
+	_retrato.borda = 4
+	_retrato.custom_minimum_size = Vector2(104, 104)
 	_retrato.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(_retrato)
+	var moldura := Panel.new()
+	moldura.add_theme_stylebox_override(&"panel", ConstrutorTema.moldura("painel", Vector4.ZERO))
+	(moldura.get_theme_stylebox(&"panel") as StyleBoxTexture).draw_center = false
+	moldura.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_retrato.add_child(moldura)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override(&"separation", 2)
@@ -71,6 +76,9 @@ func _montar() -> void:
 	linha.add_child(col)
 	_titulo = _rotulo("titulo", 32, Tema.OURO_CLARO, 8)
 	col.add_child(_titulo)
+	var filete := HSeparator.new()
+	filete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(filete)
 	_sub = _rotulo("texto_negrito", 24, Tema.TEXTO, 6)
 	col.add_child(_sub)
 	visible = false

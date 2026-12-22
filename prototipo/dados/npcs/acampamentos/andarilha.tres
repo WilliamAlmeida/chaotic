@@ -9,4 +9,4 @@ preposicao = "no"
 posicao = Vector2(-94, -20)
 olhar_para = Vector2(-104, 2)
 objetos = Array[StringName]([&"estandarte", &"biruta"])
-falas = PackedStringArray("Achou meu rastro? Amanhã o vento já apagou.", "Eu não paro quieta. Nem aqui, nem na arena.", "Quer me acertar? Espere eu pousar. Vou estar no Salão, se a areia deixar.")
+falas = PackedStringArray("Achou meu rastro? Amanhã o vento já apagou.", "Outro dia vi uma arena onde só havia areia. No dia seguinte, não estava mais lá.", "Eu não paro quieta. Nem aqui, nem na arena.", "Quer me acertar? Espere eu pousar. Vou estar no Salão, se a areia deixar.")

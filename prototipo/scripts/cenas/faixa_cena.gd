@@ -1,6 +1,7 @@
 class_name FaixaCena
 extends Control
-## Moldura das cenas de câmera: faixas pretas em cima e embaixo, a legenda com o nome de quem fala e o aviso de pular.
+## Moldura das cenas de câmera: faixas pretas em cima e embaixo, a legenda com o nome de quem fala, dentro da
+## faixa de baixo para não cobrir a imagem, e o aviso de pular.
 ## Camada do Fluxo (o contexto vira INTERFACE: o Leitor não anda). A passa a fala; segurar B pula a cena inteira.
 
 signal avancar_pedido
@@ -9,6 +10,8 @@ signal pular_pedido
 ## Altura das faixas (fração da tela) e tempo para entrarem (s).
 const ALTURA := 0.115
 const ENTRADA := 0.45
+## Largura (px) da legenda: a fala mais comprida quebra em duas linhas antes do aviso de pular.
+const LARGURA_LEGENDA := 1320.0
 ## Segundos segurando B/Esc para pular.
 const SEGURAR := 0.6
 
@@ -84,15 +87,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _montar_legenda() -> void:
 	_legenda = VBoxContainer.new()
-	_legenda.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_legenda.anchor_top = 0.72
-	_legenda.anchor_bottom = 1.0 - ALTURA - 0.015
-	_legenda.alignment = BoxContainer.ALIGNMENT_END
-	_legenda.add_theme_constant_override(&"separation", 2)
+	_legenda.anchor_left = 0.5
+	_legenda.anchor_right = 0.5
+	_legenda.offset_left = -LARGURA_LEGENDA * 0.5
+	_legenda.offset_right = LARGURA_LEGENDA * 0.5
+	_legenda.anchor_top = 1.0 - ALTURA
+	_legenda.anchor_bottom = 1.0
+	_legenda.alignment = BoxContainer.ALIGNMENT_CENTER
+	_legenda.add_theme_constant_override(&"separation", -2)
 	_legenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_legenda)
-	_nome = _rotulo("texto_negrito", 24, BalaoCompanheiro.COR)
-	_texto = _rotulo("texto_negrito", 32, Tema.PERGAMINHO)
+	_nome = _rotulo("texto_negrito", 22, BalaoCompanheiro.COR)
+	_texto = _rotulo("texto_negrito", 30, Tema.PERGAMINHO)
+	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto.add_theme_constant_override(&"line_spacing", -4)
 	_legenda.visible = false
 
 

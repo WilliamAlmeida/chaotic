@@ -1,13 +1,25 @@
 extends Node
-## Evidência das cenas de câmera (design/conteudo/historia-e-cenas.md): joga pelo Fluxo a chegada ao Bosque e o encontro
-## com o Vigia e salva quadros de cada plano (cena-chegada-*.webp, cena-vigia-*.webp). Usa um save e preferências de
-## teste. Rodar sem --headless:
-##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --saida=C:/pasta
-## Vídeo com som (sem fotos, cada fala do Vigia espera a voz acabar):
+## Evidência das cenas de câmera (design/conteudo/historia-e-cenas.md): joga pelo Fluxo a chegada a uma região e o
+## encontro com o rival dela (ou o Novato, no Salão) e salva quadros de cada plano. Usa preferências de teste e não grava
+## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
+##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
+## --cena: bosque (padrão), cinzas, mares, dunas, rocha ou novato. As três do meio chegam pela passagem e a Colmeia
+## chega andando, como no jogo.
+## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
 ##   godot --path prototipo --write-movie C:/pasta/cenas.avi --fixed-fps 30 res://ferramentas/capturar_cenas.tscn -- --video
+
+## Região -> [cena, chegada, rival].
+const LUGARES := {
+	"bosque": [&"teralume", &"central", &"vigia"],
+	"cinzas": [&"cinzas", &"sul_bosque", &"campeao"],
+	"mares": [&"mares", &"norte_bosque", &"mestre"],
+	"dunas": [&"dunas", &"oeste_bosque", &"andarilha"],
+	"rocha": [&"teralume", &"central", &"duelista"],
+}
 
 var _pasta := ""
 var _video := false
+var _cena := "bosque"
 
 
 func _ready() -> void:
@@ -16,12 +28,14 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--saida="):
 			_pasta = arg.get_slice("=", 1)
+		elif arg.begins_with("--cena="):
+			_cena = arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(_pasta)
 	get_tree().create_timer(85.0).timeout.connect(func() -> void: get_tree().quit(1))
 	OuvinteCenas.forcar = true
 	# Mexer no mouse, no teclado ou no controle durante a gravação não muda a cena.
 	get_viewport().set_disable_input(true)
-	Preferencias.caminho = "user://captura_cenas.cfg"
+	Preferencias.caminho = "user://captura_cenas_%s.cfg" % _cena
 	Preferencias.recarregar()
 	for id: StringName in [&"mover", &"camera", &"pular", &"correr", &"interagir", &"agachar"]:
 		Preferencias.marcar_licao(id)
@@ -29,40 +43,82 @@ func _ready() -> void:
 	await Fluxo.cena_trocada
 	Jogo.novo_jogo(11)
 	Preferencias.marcar_guia_visto(RegrasGuia.REGIAO)
-	Fluxo.ir_para_regiao(&"teralume", &"central")
-	await Fluxo.cena_trocada
+	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
+	if _cena == "novato":
+		await _novato()
+	else:
+		await _regiao()
+	print("vistas: ", Jogo.estado.cenas_vistas, " contexto: ", Entrada.contexto)
+	get_tree().quit()
+
+
+func _regiao() -> void:
+	var lugar: Array = LUGARES[_cena]
+	if _cena == "rocha":
+		Jogo.marcar_cena_vista(&"chegada_bosque")
+	Fluxo.ir_para_regiao(lugar[0], lugar[1])
+	await get_tree().create_timer(0.3).timeout
+	while Fluxo.etapa != Fluxo.Etapa.OCIOSO:
+		await get_tree().process_frame
 	var mundo := Fluxo.cena() as MundoTeralume
 	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	await _fotografar(mundo, "cena-chegada", [0.0, 0.5, 0.95])
+	if _cena == "rocha":
+		var p := Vector3(-52.0, 0.0, 3.0)
+		p.y = mundo.altura_chao(p.x, p.z) + 0.05
+		mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, PI * 0.5), p))
+		mundo.camera.iniciar_exploracao(mundo.explorador, PI * 0.5)
+		while not is_instance_valid(mundo.cenas.diretor):
+			mundo.explorador.global_position.x -= 0.08
+			await get_tree().physics_frame
+		print("a pé: a cena começou em ", mundo.explorador.global_position)
+	await _fotografar(mundo.cenas, "cena-%s" % _cena, [0.0, 0.5, 0.95])
 	await _segundos(1.2)
-	await _foto("cena-chegada-fim")
+	await _foto("cena-%s-fim" % _cena)
 	print("vistas: ", Jogo.estado.cenas_vistas, " contexto: ", Entrada.contexto, " HUD: ", mundo.get_node(^"HUD").visible)
-	var a := mundo.rivais.acampamentos[0]
-	for c in mundo.rivais.acampamentos:
-		if c.npc.id == "vigia":
-			a = c
+	var a := mundo.rivais.acampamento(Dados.npc(lugar[2]))
 	var p := a.global_transform * Vector3(0, 0, -2.6)
 	p.y = mundo.altura_chao(p.x, p.z) + 0.05
 	mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, a.global_rotation.y + PI), p))
 	mundo.camera.iniciar_exploracao(mundo.explorador, a.global_rotation.y + PI)
 	await _segundos(1.0)
-	mundo.rivais.abrir_conversa(a)
-	for i in mundo.rivais.conversa.total():
-		await _segundos(mundo.cenas.diretor._dur + 0.4 if _video else 2.2)
-		await _foto("cena-vigia-%d" % (i + 1))
-		mundo.rivais.conversa.avancar()
-		if is_instance_valid(mundo.rivais.conversa) and mundo.rivais.conversa.indice == i:
-			mundo.rivais.conversa.avancar()
+	await _conversar(mundo.rivais.abrir_conversa(a), mundo.cenas, "cena-%s" % lugar[2])
+
+
+func _novato() -> void:
+	var salao := Fluxo.cena() as Salao
+	var npc := Dados.npc(&"novato")
+	salao.contexto = {"rival": npc.id}
+	salao._chegar_no_lugar()
+	await _segundos(1.0)
+	if not salao.encontro.tentar(npc):
+		push_error("o encontro não começou")
+		return
+	await _conversar(salao._camada as ConversaRival, salao.encontro, "cena-novato")
+	print("camada depois: ", salao.camada_aberta())
+
+
+## Passa as falas da conversa, com um quadro de cada plano. `dono` tem o `diretor`.
+func _conversar(conversa: ConversaRival, dono: Node, nome: String) -> void:
+	for i in conversa.total():
+		await _segundos((dono.get(&"diretor") as DiretorCena)._dur + 0.4 if _video else 2.4)
+		await _foto("%s-%d" % [nome, i + 1])
+		if not _video:
+			# E o fim do plano, onde a lente está mais perto.
+			var d := dono.get(&"diretor") as DiretorCena
+			while d._t < d._dur:
+				await get_tree().process_frame
+			await _foto("%s-%d-ultimo" % [nome, i + 1])
+		conversa.avancar()
+		if is_instance_valid(conversa) and not conversa.is_queued_for_deletion() and conversa.indice == i:
+			conversa.avancar()
 	await _segundos(6.0 if _video else 1.6)
-	await _foto("cena-vigia-fim")
-	print("vistas: ", Jogo.estado.cenas_vistas, " contexto: ", Entrada.contexto)
-	get_tree().quit()
+	await _foto("%s-fim" % nome)
 
 
 ## Quadros de cada plano da cena que está tocando, nas frações dadas.
-func _fotografar(mundo: MundoTeralume, nome: String, fracoes: Array) -> void:
-	var d := mundo.cenas.diretor
+func _fotografar(dono: Node, nome: String, fracoes: Array) -> void:
+	var d := dono.get(&"diretor") as DiretorCena
 	while is_instance_valid(d) and not d.is_queued_for_deletion():
 		var i := d.plano_atual()
 		for f: float in fracoes:

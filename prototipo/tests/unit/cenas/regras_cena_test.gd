@@ -72,13 +72,23 @@ func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
 		for f in falas:
 			if f != null and f.voz != &"":
 				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
-	assert_int(n).is_greater_equal(2)
+	assert_int(n).is_equal(11)
+
+
+func test_toda_regiao_tem_cena_de_chegada_que_materializa_o_leitor() -> void:
+	for id: StringName in RegrasViagem.REGIOES:
+		var c := CenaDados.do_id(StringName("chegada_%s" % id))
+		assert_object(c).override_failure_message(String(id)).is_not_null()
+		assert_bool(c.planos.any(func(p: PlanoDados) -> bool: return p.evento == &"materializar")) \
+			.override_failure_message(String(id)).is_true()
 
 
 func test_encontro_tem_um_plano_por_fala_com_o_mesmo_texto() -> void:
 	for npc in Dados.npcs_em_ordem():
 		var c := CenaDados.do_id(StringName("encontro_%s" % npc.id))
-		if c == null:
+		assert_object(c).override_failure_message(npc.id).is_not_null()
+		# O Novato fica no Salão: as falas dele só existem na cena.
+		if npc.acampamento == null:
 			continue
 		assert_int(c.planos.size()).is_equal(npc.acampamento.falas.size())
 		for i in c.planos.size():

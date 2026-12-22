@@ -5,6 +5,8 @@ extends PanelContainer
 
 ## Cor do companheiro (retrato, nome e borda).
 const COR := Color("#7fe8ff")
+## Tamanho do rosto em relação ao desenho original.
+const ESCALA_ROSTO := 1.25
 ## Letras por segundo ao escrever.
 const LETRAS_POR_SEGUNDO := 45.0
 ## Tempo na tela depois de escrito: base + por letra (s).
@@ -60,7 +62,9 @@ func _pulsar(valor: float) -> void:
 ## outra em arame, rosto claro e dois olhos; acende quando começa a falar.
 func _desenhar_retrato() -> void:
 	var ci: Control = %Retrato
-	var c := ci.size / 2.0 + Vector2(0, 5)
+	var meio := ci.size / 2.0
+	var c := Vector2(0, 5)
+	ci.draw_set_transform(meio, 0.0, Vector2.ONE * ESCALA_ROSTO)
 	for i in 3:
 		ci.draw_circle(c, 25.0 - i * 4.0 + _brilho * 3.0, Color(COR, 0.06 + i * 0.04 + _brilho * 0.1), true, -1.0, true)
 	var casca := Color("#58cfe8").lightened(_brilho * 0.2)
@@ -82,7 +86,8 @@ func _desenhar_retrato() -> void:
 	for q: Vector3 in [Vector3(17, -5, 4), Vector3(19, 4, 3), Vector3(15, 11, 3.5)]:
 		ci.draw_rect(Rect2(c + Vector2(q.x, q.y), Vector2(q.z, q.z)), casca)
 	for lado: float in [-1.0, 1.0]:
-		ci.draw_set_transform(c + Vector2(4.2 * lado + 0.5, 0.5), 0.0, Vector2(1.0, 1.55 + _brilho * 0.3))
+		ci.draw_set_transform(meio + (c + Vector2(4.2 * lado + 0.5, 0.5)) * ESCALA_ROSTO, 0.0,
+			Vector2(1.0, 1.55 + _brilho * 0.3) * ESCALA_ROSTO)
 		ci.draw_circle(Vector2.ZERO, 2.1, Color("#14506e"), true, -1.0, true)
 		ci.draw_circle(Vector2(0.5, -0.6), 0.7, Color.WHITE, true, -1.0, true)
 	ci.draw_set_transform(Vector2.ZERO)
