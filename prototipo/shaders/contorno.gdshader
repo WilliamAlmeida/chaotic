@@ -7,6 +7,11 @@ render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled;
 uniform vec4 cor_contorno : source_color = vec4(0.07, 0.04, 0.1, 1.0);
 uniform float espessura_px = 2.2;
 
+#ifdef DISSOLVER
+// Variante montada por FormasCenario.material_dissolvido(): 0 = inteira, 1 = sumiu.
+uniform float dissolver : hint_range(0.0, 1.0) = 0.0;
+#endif
+
 #include "res://shaders/onda_fumaca.gdshaderinc"
 
 void vertex() {
@@ -27,5 +32,11 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef DISSOLVER
+	// Pontilhado fino de tela (interleaved gradient noise): a peça se desfaz aos poucos sem virar transparente.
+	if (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) < dissolver) {
+		discard;
+	}
+#endif
 	ALBEDO = cor_contorno.rgb;
 }

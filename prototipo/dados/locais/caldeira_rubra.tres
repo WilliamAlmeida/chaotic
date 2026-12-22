@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_rkfa5"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/caldeira_rubra.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_rkfa5")
 nome = "Caldeira Rubra"
 descricao = "Arena circular aberta dentro de uma antiga cratera parcialmente estabilizada."
 cena_arena = "res://cenas/arenas/caldeira_rubra.tscn"
+arrumacao = ExtResource("3_arrumacao")
 modificadores = Dictionary[String, int]({
 "brasa": 5
 })

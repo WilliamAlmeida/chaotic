@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArrumacaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
+[ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+
+[sub_resource type="Resource" id="bobina"]
+script = ExtResource("1_peca")
+forma = "bobina"
+raio = Vector2(0.6, 0.7)
+altura = Vector2(3.6, 4.6)
+peso = 4
+
+[sub_resource type="Resource" id="pilone"]
+script = ExtResource("1_peca")
+forma = "pilone"
+raio = Vector2(0.7, 0.9)
+altura = Vector2(2.4, 3.2)
+peso = 2
+
+[sub_resource type="Resource" id="bloco"]
+script = ExtResource("1_peca")
+forma = "bloco"
+raio = Vector2(1, 1.3)
+altura = Vector2(1.5, 2.2)
+peso = 1
+
+[sub_resource type="Resource" id="agua"]
+script = ExtResource("1_peca")
+forma = "agua"
+raio = Vector2(1.4, 2.2)
+quantidade = Vector2i(1, 3)
+
+[sub_resource type="Resource" id="torre_choque"]
+script = ExtResource("1_peca")
+forma = "torre_choque"
+raio = Vector2(2.5, 2.5)
+quantidade = Vector2i(1, 2)
+
+[resource]
+script = ExtResource("2_arr")
+quantidade_obstaculos = Vector2i(4, 7)
+obstaculos = Array[ExtResource("1_peca")]([SubResource("bobina"), SubResource("pilone"), SubResource("bloco")])
+perigos = Array[ExtResource("1_peca")]([SubResource("agua")])
+armadilhas = Array[ExtResource("1_peca")]([SubResource("torre_choque")])

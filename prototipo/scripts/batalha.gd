@@ -18,6 +18,8 @@ const CENA_LUTADOR := preload("res://cenas/lutador.tscn")
 const LADO_A := 0
 const LADO_B := 1
 const EMPATE := -1
+## Altura (m) acima da qual só chega quem foi arremessado (o pulo normal sobe 1,7 m).
+const ALTURA_ARREMESSO := 2.0
 
 ## Defina antes de adicionar à árvore.
 var config: ConfigPartida
@@ -77,6 +79,9 @@ var caminho_log_treino := "-"
 
 func _ready() -> void:
 	arena = config.local.carregar_arena().instantiate()
+	# Arrumação da luta: gerador próprio, para não mudar o sorteio dos outros domínios (ADR-0005).
+	if config.local.arrumacao != null:
+		arena.arrumar(SorteioArrumacao.sortear(config.local.arrumacao, Sorteio.gerador(config.semente, &"arrumacao")))
 	add_child(arena)
 	move_child(arena, 0)
 
@@ -84,6 +89,7 @@ func _ready() -> void:
 		ajustes = Dados.ajustes(&"combate") as AjustesCombate
 	if juice == null:
 		juice = AjustesJuice.padrao()
+	arena.ajustes_armadilhas = ajustes
 	_rng_combate = Sorteio.gerador(config.semente, &"combate")
 	_rng_arena = Sorteio.gerador(config.semente, &"arena")
 	# O lado A é instanciado antes do B (ordem de física estável).
@@ -193,12 +199,16 @@ func _physics_process(delta: float) -> void:
 		if not l.vivo():
 			continue
 		var perigo := arena.perigo_em(l.global_position)
+		# Arremessado para o alto (mais que o pulo normal): a água e o capim lá embaixo não contam.
+		if not l.dados.voa and l.global_position.y > ALTURA_ARREMESSO:
+			perigo = ""
 		# Quem voa passa por cima de lava e água.
 		l.mult_velocidade_ambiente = 0.55 if perigo == "agua" and not l.dados.voa else 1.0
 		if perigo == "lava" and l.is_on_floor() and not l.dados.voa:
 			l.receber_dano_ambiente(ajustes.dano_lava_por_segundo * delta)
 		# Capim alto e névoa escondem quem não está atacando.
 		l.escondido = perigo in ["mato", "nevoa"] and l.acao_atual() == "" and not l.cantando() and not l.no_alto()
+	arena.processar_armadilhas(delta, [jogador, inimigo])
 	if config.local.vento:
 		_vento_t -= delta
 		if _vento_t <= 0.0:
@@ -333,6 +343,7 @@ func _entre_rounds(texto: String) -> void:
 		return
 	jogador.preparar_round(_inicio_a)
 	inimigo.preparar_round(_inicio_b)
+	arena.reiniciar_armadilhas()
 	tempo = 0.0
 	hud.tempo_restante = ajustes.duracao_round
 	_comecar_round(false)
@@ -553,6 +564,7 @@ func reiniciar_treino() -> void:
 		p.queue_free()
 	jogador.preparar_round(_inicio_a)
 	inimigo.preparar_round(_inicio_b)
+	arena.reiniciar_armadilhas()
 	jogador.iniciar_round(0.0)
 	inimigo.iniciar_round(0.0)
 	tempo = 0.0

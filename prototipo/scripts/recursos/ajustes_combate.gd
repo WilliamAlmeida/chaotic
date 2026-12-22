@@ -63,6 +63,48 @@ extends Resource
 @export var empurrao_base := 3.0
 @export var escala_empurrao := 3.0
 
+@export_group("Armadilhas da arena")
+## Cogumelo-mola: velocidade para cima (m/s; 15 sobe uns 4,7 m) e tempo murcho (s).
+@export var cogumelo_lancamento := 15.0
+@export var cogumelo_recarga := 2.5
+## Gêiser: aviso (s), duração do jato (s), velocidade para cima (m/s), atordoamento (s) e recarga (s).
+## Origem: arenas-e-locais-vivos.md, regras 9 e 10.
+@export var geiser_aviso := 0.5
+@export var geiser_duracao := 2.0
+@export var geiser_lancamento := 13.0
+@export var geiser_atordoar := 0.8
+@export var geiser_recarga := 10.0
+## Pilar instável: dano que aguenta, aviso (s), tempo de queda (s), comprimento da faixa (m), dano e atordoamento (s).
+@export var pilar_resistencia := 40.0
+@export var pilar_aviso := 0.5
+@export var pilar_queda := 0.3
+@export var pilar_alcance := 6.0
+@export var pilar_dano := 25.0
+@export var pilar_atordoar := 1.0
+## Redemoinho: aviso (s), duração (s), alcance do puxão (m), puxão na borda e no centro (m/s), raio do miolo (m), arremesso
+## para cima e para o lado (m/s), atordoamento (s) e recarga (s). Origem: estimativa; conferir em playtest.
+@export var redemoinho_aviso := 0.5
+@export var redemoinho_duracao := 4.0
+@export var redemoinho_alcance := 5.5
+@export var redemoinho_puxao_borda := 2.0
+@export var redemoinho_puxao_centro := 5.5
+@export var redemoinho_miolo := 0.9
+@export var redemoinho_lancamento := 9.0
+@export var redemoinho_arremesso := 14.0
+@export var redemoinho_atordoar := 0.5
+@export var redemoinho_recarga := 10.0
+## Jato de água: aviso (s), duração (s), altura em que segura (m; acima de 3,2 conta como "no alto") e recarga (s).
+@export var jato_aviso := 0.5
+@export var jato_duracao := 2.5
+@export var jato_altura := 3.8
+@export var jato_recarga := 8.0
+## Torre de choque: aviso (s), duração da descarga (s), alcance (m), dano e recarga (s). Origem: arenas-e-locais-vivos.md, regra 9.
+@export var torre_aviso := 0.5
+@export var torre_duracao := 0.35
+@export var torre_alcance := 4.0
+@export var torre_dano := 18.0
+@export var torre_recarga := 8.0
+
 @export_group("Esquiva")
 ## Invulnerabilidade da esquiva (s). Origem: playtest do Marco A (0,3 s era curto demais para um humano).
 @export var esquiva_invulneravel := 0.5

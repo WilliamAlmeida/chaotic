@@ -135,6 +135,9 @@ func mostrar_local(loc: LocalDados, legenda: String) -> void:
 	var perigos := PainelDetalhe.perigos_do_local(loc)
 	if not perigos.is_empty():
 		linhas.append(_linha("Perigos", ", ".join(perigos)))
+	var surpresas := PainelDetalhe.surpresas_do_local(loc)
+	if not surpresas.is_empty():
+		linhas.append(_linha("Surpresa", ", ".join(surpresas)))
 	if legenda != "":
 		linhas.append("[color=%s]%s[/color]" % [COR_SUAVE, legenda])
 	_corpo(linhas)
@@ -173,6 +176,21 @@ static func perigos_do_local(loc: LocalDados) -> PackedStringArray:
 	if loc.vento:
 		perigos.append("vento")
 	return perigos
+
+
+## Armadilhas que a arena pode ter e como usar, em palavras de jogador.
+static func surpresas_do_local(loc: LocalDados) -> PackedStringArray:
+	var como := {"cogumelo_mola": "cogumelo vermelho (pise para pular alto)",
+		"geiser": "gêiser (acerte-o com projétil ou golpe de área)",
+		"pilar_instavel": "pilar rachado (derrube-o a golpes em cima do rival)",
+		"redemoinho": "redemoinho (acerte a cova de areia e ele puxa quem estiver perto)",
+		"jato_agua": "jato de água (pise na bacia de conchas e ele ergue você)",
+		"torre_choque": "torre amarela (acerte-a e ela dá choque em volta e nas poças)"}
+	var surpresas := PackedStringArray()
+	if loc.arrumacao != null:
+		for peca: PecaArrumacao in loc.arrumacao.armadilhas:
+			surpresas.append(str(como.get(peca.forma, peca.forma)))
+	return surpresas
 
 
 func _cabecalho(novo_assunto: StringName, recurso: Resource, rotulo: String, nome: String) -> void:

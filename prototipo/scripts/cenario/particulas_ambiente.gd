@@ -34,12 +34,17 @@ func _configurar() -> void:
 	var padrao := Color.WHITE
 	match tema:
 		"brasas":
-			padrao = Color(1.0, 0.55, 0.14)
+			padrao = Color(1.0, 0.68, 0.22)
 			_caixa(0.6, 0.4)
+			# Riscos finos virados para onde sobem, no estilo das fagulhas da poça de lava (ParticulasPoca).
+			_malha_caixa(Vector3(0.035, 0.26, 0.035))
+			_sumir_perto()
 			_movimento(Vector3.UP, 30.0, 1.0, 2.8, Vector3(0.3, 0.5, 0.0), 6.0)
-			_tamanho(1.2, 2.8, true)
-			tangential_accel_min = -0.6
-			tangential_accel_max = 0.6
+			_tamanho(0.6, 1.4, true)
+			particle_flag_align_y = true
+			tangential_accel_min = -0.9
+			tangential_accel_max = 0.9
+			color_ramp = _rampa_brasa()
 		"cinzas":
 			padrao = Color(0.55, 0.5, 0.5, 0.8)
 			_caixa(9.0, 1.0)
@@ -158,3 +163,21 @@ func _malha_caixa(tamanho: Vector3) -> void:
 	caixa.size = tamanho
 	caixa.material = mesh.surface_get_material(0)
 	mesh = caixa
+
+
+## Apaga as partículas coladas na câmera, que virariam um borrão grande na tela.
+func _sumir_perto() -> void:
+	var material := (mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	material.distance_fade_min_distance = 1.0
+	material.distance_fade_max_distance = 3.5
+	(mesh as PrimitiveMesh).material = material
+
+
+## Brasa: nasce clara, esfria para o vermelho e se apaga (multiplica a cor do tema).
+func _rampa_brasa() -> Gradient:
+	var rampa := Gradient.new()
+	rampa.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+	rampa.set_color(1, Color(0.8, 0.25, 0.2, 0.0))
+	rampa.add_point(0.5, Color(1.0, 0.7, 0.5, 1.0))
+	return rampa

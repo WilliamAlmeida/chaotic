@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Arte da carta de Local (ArteLocal): cada um dos 12 estilos de obstáculo tem silhueta própria (nenhum cai no
+## Arte da carta de Local (ArteLocal): cada um dos 16 estilos de obstáculo tem silhueta própria (nenhum cai no
 ## desenho da rocha) e cada um dos 8 Locais tem uma paisagem de fundo diferente.
 
 const BASE := Vector2(100, 200)
@@ -20,8 +20,8 @@ func _assinatura(estilo: String) -> String:
 	return "/".join(partes)
 
 
-func test_os_12_estilos_sao_conhecidos_e_tem_forma() -> void:
-	assert_int(FormasCenario.ESTILOS_OBSTACULO.size()).is_equal(12)
+func test_os_16_estilos_sao_conhecidos_e_tem_forma() -> void:
+	assert_int(FormasCenario.ESTILOS_OBSTACULO.size()).is_equal(16)
 	for estilo in FormasCenario.ESTILOS_OBSTACULO:
 		assert_bool(ArteLocal.estilo_conhecido(estilo)).override_failure_message("estilo %s sem silhueta" % estilo).is_true()
 		assert_array(ArteLocal.forma_obstaculo(estilo, BASE, MEIA_LARGURA, ALTURA, CHAO)).is_not_empty()
@@ -33,7 +33,7 @@ func test_cada_estilo_tem_silhueta_distinta() -> void:
 		var a := _assinatura(estilo)
 		assert_bool(vistas.has(a)).override_failure_message("%s repete a silhueta de %s" % [estilo, vistas.get(a, "")]).is_false()
 		vistas[a] = estilo
-	assert_int(vistas.size()).is_equal(12)
+	assert_int(vistas.size()).is_equal(16)
 
 
 func test_estilo_desconhecido_cai_na_rocha() -> void:

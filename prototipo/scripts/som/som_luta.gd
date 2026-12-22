@@ -33,6 +33,8 @@ func _ready() -> void:
 		l.atordoamento_aplicado.connect(_ao_atordoado.bind(l))
 		l.derrotado.connect(_ao_derrotado)
 		_esquivando[l] = false
+	for a: Armadilha in batalha.arena.armadilhas():
+		a.mudou.connect(_ao_armadilha.bind(a))
 	batalha.round_iniciado.connect(_ao_round_iniciado)
 	batalha.round_terminou.connect(_ao_round_terminou)
 	_guardar_recargas()
@@ -125,6 +127,29 @@ func _ao_empurrado(impulso: float, l: Lutador) -> void:
 func _ao_atordoado(segundos: float, l: Lutador) -> void:
 	if segundos > 0.0:
 		Som.tocar(&"atordoado", l.global_position)
+
+
+func _ao_armadilha(estado: Armadilha.Fase, a: Armadilha) -> void:
+	if a is CogumeloMola and estado == Armadilha.Fase.RECARGA:
+		Som.tocar(&"pulo", a.global_position, 0.0, 3.0)
+	elif a is Geiser and estado == Armadilha.Fase.AVISO:
+		Som.tocar(&"aviso_golpe", a.global_position)
+	elif a is Geiser and estado == Armadilha.Fase.ATIVA:
+		Som.tocar(&"impacto_area_brasa", a.global_position)
+	elif a is Redemoinho and estado == Armadilha.Fase.AVISO:
+		Som.tocar(&"aviso_golpe", a.global_position)
+	elif a is Redemoinho and estado == Armadilha.Fase.ATIVA:
+		Som.tocar(&"lancar_area_tempestade", a.global_position)
+	elif a is TorreChoque and estado == Armadilha.Fase.AVISO:
+		Som.tocar(&"aviso_golpe", a.global_position)
+	elif a is TorreChoque and estado == Armadilha.Fase.ATIVA:
+		Som.tocar(&"impacto_area_tempestade", a.global_position)
+	elif a is JatoAgua and estado == Armadilha.Fase.ATIVA:
+		Som.tocar(&"impacto_area_mare", a.global_position)
+	elif a is PilarInstavel and estado == Armadilha.Fase.AVISO:
+		Som.tocar(&"aviso_golpe", a.global_position)
+	elif a is PilarInstavel and estado == Armadilha.Fase.RECARGA:
+		Som.tocar(&"impacto_area_pedra", a.global_position)
 
 
 func _ao_derrotado(l: Lutador) -> void:

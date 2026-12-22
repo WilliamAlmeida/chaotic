@@ -67,6 +67,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	if _arena:
+		_arena.golpe_passou(global_position, raio)
 		var obstaculo := _arena.obstaculo_em(global_position)
 		if obstaculo:
 			obstaculo.danificar(ataque.dano_base * 1.5)

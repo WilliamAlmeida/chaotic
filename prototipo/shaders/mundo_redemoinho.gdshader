@@ -8,6 +8,8 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform vec4 cor : source_color = vec4(0.78, 0.58, 0.38, 1.0);
 uniform float opacidade : hint_range(0.0, 1.0) = 0.8;
 uniform float giro = 6.5;
+// 1 = engrossa e afina devagar (paisagem); 0 = sempre cheio (o redemoinho das arenas).
+uniform float pulsa : hint_range(0.0, 1.0) = 1.0;
 
 varying float altura;
 varying float volta;
@@ -30,6 +32,7 @@ void fragment() {
 	float pontas = smoothstep(0.0, 0.18, altura) * (1.0 - smoothstep(0.6, 1.0, altura));
 	// Engrossa e afina devagar (cada um no seu tempo): não é um objeto fixo da paisagem.
 	float vive = 0.45 + 0.55 * smoothstep(-0.9, -0.2, sin(TIME * 0.11 + fase * 2.0));
+	vive = mix(1.0, vive, pulsa);
 	ALBEDO = cor.rgb;
 	ALPHA = opacidade * riscos * pontas * vive;
 }

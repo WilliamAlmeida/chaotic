@@ -2,7 +2,7 @@ class_name ArteLocal
 extends RefCounted
 ## Arte procedural da carta de Local: o céu e a paisagem de fundo (LocalDados.paisagem), a arena vista de
 ## cima em perspectiva com os perigos (lava, água, mato, névoa) e os obstáculos com a silhueta de cada um dos
-## 12 estilos de Obstaculo (FormasCenario.ESTILOS_OBSTACULO), nas posições de LocalDados.resumo_arena().
+## 16 estilos de Obstaculo (FormasCenario.ESTILOS_OBSTACULO), nas posições de LocalDados.resumo_arena().
 ## As silhuetas são dados (forma_obstaculo devolve polígonos), para o teste conferir que cada estilo é único.
 
 ## Raio (m) da arena que cabe na elipse da carta.
@@ -350,7 +350,7 @@ static func perigo(ci: CanvasItem, tipo: String, c: Vector2, rx: float, ry: floa
 # Obstáculos
 # =====================================================================
 
-## O estilo tem silhueta própria (os 12 de Obstaculo); os outros caem na rocha.
+## O estilo tem silhueta própria (os 16 de Obstaculo); os outros caem na rocha.
 static func estilo_conhecido(estilo: String) -> bool:
 	return FormasCenario.ESTILOS_OBSTACULO.has(estilo)
 
@@ -456,6 +456,33 @@ static func forma_obstaculo(estilo: String, base: Vector2, l: float, h: float, c
 			f.append(_p(base, l, h, [[-0.55, 0.82], [0.55, 0.82], [0.9, 0.9], [0.9, 1.0], [-0.9, 1.0], [-0.9, 0.9]], cor.lightened(0.15)))
 			for bolha: Array in [[-0.55, 0.3, "#f07a6a"], [0.6, 0.5, "#ffb070"], [-0.5, 0.68, "#ff8fa0"], [0.4, 0.2, "#f07a6a"]]:
 				f.append(_circulo(base + Vector2(float(bolha[0]) * l, -float(bolha[1]) * h), maxf(1.5, l * 0.3), Color(str(bolha[2]))))
+		"cogumelo":
+			var chapeu := Color("#2a9ea8")
+			f.append(_p(base, l, h, [[-0.5, 0], [0.5, 0], [0.36, 0.62], [-0.36, 0.62]], Color("#e6dbbd")))
+			f.append(_p(base, l, h, [[-1.0, 0.56], [1.0, 0.56], [0.95, 0.74], [0.55, 0.94], [0, 1.0], [-0.55, 0.94], [-0.95, 0.74]], chapeu))
+			for pinta: Array in [[-0.5, 0.76], [0.08, 0.88], [0.55, 0.72]]:
+				f.append(_circulo(base + Vector2(float(pinta[0]) * l, -float(pinta[1]) * h), maxf(1.0, l * 0.14), Color("#fff6e0"), false))
+		"toco":
+			var cor := Color("#6b4426")
+			f.append(_p(base, l, h, [[-1.0, 0], [1.0, 0], [0.78, 0.45], [0.74, 0.9], [-0.74, 0.9], [-0.78, 0.45]], cor))
+			f.append(_elipse_pts(base + Vector2(0, -h * 0.9), l * 0.74, h * 0.1, Color("#dbb075")))
+			f.append(_circulo(base + Vector2(-l * 0.6, -h * 0.25), l * 0.26, Color("#4f8a3a")))
+		"pilar_rachado":
+			var cor := Color("#b8ad98").lerp(chao, 0.2)
+			f.append(_p(base, l, h, [[-0.95, 0], [0.95, 0], [0.95, 0.1], [-0.95, 0.1]], cor.darkened(0.2)))
+			for k in 3:
+				var y := 0.1 + 0.26 * k
+				var fora := 0.07 if k % 2 == 0 else -0.07
+				f.append(_p(base, l, h, [[fora - 0.6, y], [fora + 0.6, y], [fora + 0.6, y + 0.21], [fora - 0.6, y + 0.21]], cor))
+				f.append(_p(base, l, h, [[-0.5, y + 0.21], [0.5, y + 0.21], [0.5, y + 0.26], [-0.5, y + 0.26]], Color("#ffc23c"), false))
+			f.append(_p(base, l, h, [[-0.9, 0.88], [0.9, 0.88], [0.9, 1.0], [-0.9, 1.0]], cor.lightened(0.15)))
+		"torre_choque":
+			var roxo := Color("#4a3672")
+			f.append(_p(base, l, h, [[-1.0, 0], [1.0, 0], [0.9, 0.12], [-0.9, 0.12]], roxo.darkened(0.3)))
+			f.append(_p(base, l, h, [[-0.75, 0.12], [0.75, 0.12], [0.45, 0.86], [-0.45, 0.86]], roxo))
+			f.append(_p(base, l, h, [[-0.69, 0.27], [0.69, 0.27], [0.63, 0.42], [-0.63, 0.42]], Color("#ffd83a"), false))
+			f.append(_p(base, l, h, [[-0.57, 0.57], [0.57, 0.57], [0.51, 0.72], [-0.51, 0.72]], Color("#ffd83a"), false))
+			f.append(_circulo(base + Vector2(0, -h * 0.98), maxf(2.0, l * 0.6), Color("#fff0a0")))
 		_:
 			f.append(_p(base, l, h, [[-1.0, 0], [-0.95, 0.4], [-0.5, 0.85], [0.15, 1.0], [0.75, 0.65], [1.0, 0]], pedra))
 			f.append(_p(base, l, h, [[-0.5, 0.85], [0.15, 1.0], [0.1, 0.55], [-0.45, 0.45]], pedra.lightened(0.25), false))

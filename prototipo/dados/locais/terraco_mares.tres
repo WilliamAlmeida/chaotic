@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_wlu6t"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/terraco_mares.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_wlu6t")
 nome = "Terraço das Marés"
 descricao = "Plataforma costeira com canais rasos e bancos de névoa marinha onde dá para sumir."
 cena_arena = "res://cenas/arenas/terraco_mares.tscn"
+arrumacao = ExtResource("3_arrumacao")
 iniciativa = "mente"
 modificadores = Dictionary[String, int]({
 "mare": 5

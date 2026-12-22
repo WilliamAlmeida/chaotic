@@ -31,14 +31,17 @@ const CICLO := 4.6
 const ANDA := 3.2
 ## Rapidez (1/s) com que o corpo vira para a nova direção.
 const VIRAR := 5.0
-## Cobertura: o que fica entre a câmera e as criaturas (ou o centro da roda) esmaece até sumir, e volta quando a
-## câmera passa. Folga (m) em volta da caixa de cada peça, altura (m) do peito das criaturas, maior lado (m) de uma
-## peça que ainda esmaece (chão e céu ficam de fora), intervalo (s) da checagem e rapidez (1/s) do esmaecer.
-const FOLGA_CAIXA := 0.35
+## Cobertura: o que fica entre a câmera e o caminho das criaturas se dissolve aos poucos e volta quando a câmera passa.
+## Conta o círculo inteiro (PONTOS_RODA pontos), não onde cada criatura está: assim a peça some no máximo uma vez por
+## passagem da câmera, em vez de piscar conforme elas andam. Folga (m) em volta da caixa de cada peça (dá tempo de
+## dissolver antes de tampar), altura (m) do peito das criaturas, maior lado (m) de uma peça que ainda dissolve (chão e
+## céu ficam de fora), intervalo (s) da checagem e rapidez (1/s) do dissolver.
+const FOLGA_CAIXA := 0.6
 const ALTURA_PEITO := 1.1
+const PONTOS_RODA := 16
 const LADO_MAXIMO := 22.0
 const INTERVALO_COBERTURA := 0.1
-const RAPIDEZ_ESMAECER := 3.0
+const RAPIDEZ_DISSOLVER := 1.0
 
 ## Semente do sorteio (-1 = aleatório; as capturas fixam).
 var semente := -1
@@ -54,9 +57,13 @@ var _angulo := 0.0
 var _roda := PI
 ## Tempo (s) desde o início, para o ciclo anda/para.
 var _relogio := 0.0
-## Peças da arena que podem tampar a cena e o quanto cada uma deve estar transparente (0 a 1).
+## Peças da arena que podem tampar a cena, o quanto cada uma deve estar dissolvida (0 ou 1) e o quanto está (0 a 1).
 var _pecas: Array[GeometryInstance3D] = []
-var _alvo_transparencia: Dictionary = {}
+var _alvo_dissolver: Dictionary[GeometryInstance3D, float] = {}
+var _dissolvido: Dictionary[GeometryInstance3D, float] = {}
+## Material normal de cada peça e a cópia que dissolve (só fica na peça enquanto ela não está inteira).
+var _mat_normal: Dictionary[GeometryInstance3D, Material] = {}
+var _mat_dissolver: Dictionary[GeometryInstance3D, ShaderMaterial] = {}
 var _tempo_cobertura := 0.0
 
 
@@ -86,7 +93,7 @@ func _ready() -> void:
 	if arena != null:
 		var no := arena.instantiate()
 		vp.add_child(no)
-		_pecas = pecas_da_arena(no)
+		_preparar_pecas(no)
 		if no.has_method(&"resumo"):
 			var c := FundoTitulo.circulo_da_roda(no.call(&"resumo"))
 			_centro = c["centro"]
@@ -98,8 +105,7 @@ func _ready() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 50.0
 	vp.add_child(_camera)
-	_angulo = g.randf() * TAU
-	_posicionar()
+	definir_angulo(g.randf() * TAU)
 
 
 func _criatura(vp: SubViewport, id: StringName) -> void:
@@ -118,7 +124,7 @@ func _process(delta: float) -> void:
 	_angulo += GIRO * delta
 	_posicionar()
 	_rodear(delta)
-	_esmaecer_cobertura(delta)
+	_dissolver_cobertura(delta)
 
 
 ## Anda as criaturas pelo círculo, uma do lado oposto da outra, como quem estuda o rival: andam viradas para onde
@@ -186,9 +192,15 @@ static func _caminho_livre(centro: Vector2, r: float, outros: Array[Dictionary])
 	return true
 
 
-## As peças visíveis da arena que podem entrar na frente da câmera (tudo menos partículas).
+## As peças visíveis da arena que podem entrar na frente da câmera (tudo menos partículas, capim alto e
+## relâmpagos). O capim fica de fora porque as criaturas rodeiam a moita; o relâmpago, porque a Tempestade é que manda
+## na visibilidade dele.
 static func pecas_da_arena(raiz: Node) -> Array[GeometryInstance3D]:
 	var lista: Array[GeometryInstance3D] = []
+	if raiz is Perigo and (raiz as Perigo).tipo == "mato":
+		return lista
+	if raiz is Tempestade:
+		return lista
 	for filho: Node in raiz.get_children():
 		var g := filho as GeometryInstance3D
 		if g != null and not (g is GPUParticles3D) and not (g is CPUParticles3D):
@@ -197,25 +209,54 @@ static func pecas_da_arena(raiz: Node) -> Array[GeometryInstance3D]:
 	return lista
 
 
-## Esmaece as peças que cruzam a linha da câmera até alguma criatura ou o centro; devolve ao normal as outras.
-func _esmaecer_cobertura(delta: float) -> void:
-	_tempo_cobertura += delta
-	if _tempo_cobertura >= INTERVALO_COBERTURA and _camera != null:
-		_tempo_cobertura = 0.0
-		var alvos: Array[Vector3] = [Vector3(_centro.x, ALTURA_PEITO, _centro.y)]
-		for m: Node3D in _modelos:
-			alvos.append(m.position + Vector3(0.0, ALTURA_PEITO, 0.0))
-		for g: GeometryInstance3D in _pecas:
-			var caixa := g.global_transform * g.get_aabb()
-			var tampa := caixa.size.length() > 0.0 and maxf(caixa.size.x, caixa.size.z) <= LADO_MAXIMO \
-					and FundoTitulo.tampa_a_vista(_camera.position, alvos, caixa, FOLGA_CAIXA)
-			_alvo_transparencia[g] = 1.0 if tampa else 0.0
-	for g: GeometryInstance3D in _alvo_transparencia:
-		var alvo: float = _alvo_transparencia[g]
-		if is_equal_approx(g.transparency, alvo):
+## Guarda as peças que sabem dissolver, com o material normal e a cópia que dissolve.
+func _preparar_pecas(arena: Node) -> void:
+	for g: GeometryInstance3D in pecas_da_arena(arena):
+		var mat := FormasCenario.material_dissolvido(g.material_override)
+		if mat == null:
 			continue
-		g.transparency = move_toward(g.transparency, alvo, RAPIDEZ_ESMAECER * delta)
-		g.visible = g.transparency < 0.99
+		_pecas.append(g)
+		_mat_normal[g] = g.material_override
+		_mat_dissolver[g] = mat
+		_dissolvido[g] = 0.0
+
+
+## Pontos que têm de ficar à vista: o centro da roda e o caminho das criaturas, na altura do peito.
+static func pontos_da_roda(centro: Vector2, raio: float) -> Array[Vector3]:
+	var pontos: Array[Vector3] = [Vector3(centro.x, ALTURA_PEITO, centro.y)]
+	for i: int in PONTOS_RODA:
+		var a := TAU * i / PONTOS_RODA
+		pontos.append(Vector3(centro.x + cos(a) * raio, ALTURA_PEITO, centro.y + sin(a) * raio))
+	return pontos
+
+
+## Dissolve aos poucos as peças que cruzam a linha da câmera até a roda; devolve ao normal as outras.
+func _dissolver_cobertura(delta: float) -> void:
+	_tempo_cobertura += delta
+	if _tempo_cobertura >= INTERVALO_COBERTURA:
+		_tempo_cobertura = 0.0
+		_checar_cobertura()
+	for g: GeometryInstance3D in _alvo_dissolver:
+		if _dissolvido[g] != _alvo_dissolver[g]:
+			_aplicar(g, move_toward(_dissolvido[g], _alvo_dissolver[g], RAPIDEZ_DISSOLVER * delta))
+
+
+func _checar_cobertura() -> void:
+	if _camera == null:
+		return
+	var alvos := pontos_da_roda(_centro, _raio)
+	for g: GeometryInstance3D in _pecas:
+		var caixa := g.global_transform * g.get_aabb()
+		var tampa := caixa.size.length() > 0.0 and maxf(caixa.size.x, caixa.size.z) <= LADO_MAXIMO \
+				and FundoTitulo.tampa_a_vista(_camera.position, alvos, caixa, FOLGA_CAIXA)
+		_alvo_dissolver[g] = 1.0 if tampa else 0.0
+
+
+func _aplicar(g: GeometryInstance3D, quanto: float) -> void:
+	_dissolvido[g] = quanto
+	g.material_override = _mat_normal[g] if quanto <= 0.0 else _mat_dissolver[g]
+	FormasCenario.dissolver(_mat_dissolver[g], smoothstep(0.0, 1.0, quanto))
+	g.visible = quanto < 1.0
 
 
 ## true se a caixa (com `folga`) envolve a câmera ou cruza o segmento dela até algum dos alvos. Alvo dentro da caixa não conta
@@ -232,10 +273,14 @@ static func tampa_a_vista(camera: Vector3, alvos: Array[Vector3], caixa: AABB, f
 	return false
 
 
-## Põe a câmera num ângulo (rad) da volta; as capturas usam para varrer os 360°.
+## Põe a câmera num ângulo (rad) da volta, com o que tampa a cena já dissolvido (sem transição); a abertura e as
+## capturas usam.
 func definir_angulo(a: float) -> void:
 	_angulo = a
 	_posicionar()
+	_checar_cobertura()
+	for g: GeometryInstance3D in _alvo_dissolver:
+		_aplicar(g, _alvo_dissolver[g])
 
 
 func _posicionar() -> void:

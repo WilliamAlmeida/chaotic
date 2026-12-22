@@ -65,6 +65,20 @@ primeira vez dá ao jogador o Cenário dele (R9).
 5. **Vento** *(implementado)*: a cada 6–9 s, uma rajada empurra os dois lutadores na mesma direção (16 m/s); com a
    queda, só sopra quando os dois estão a mais de 3 m de um trecho aberto (`combate-na-rede.md`).
 
+**Arrumação sorteada** *(implementado em 2026-12-22; `sorteio_arrumacao.gd`, dados em `dados/arrumacoes/`)*
+
+- A cada luta, a posição, o tamanho, o tipo e a **quantidade** de obstáculos (4–8) e de perigos são sorteados com a semente
+  da luta (a mesma semente repete a mesma arena). A arrumação vale a luta inteira; a Revanche sorteia outra.
+- Os **tipos de perigo** são sempre os da carta de Cenário; só mudam quantidade, tamanho e lugar. A arte da carta mostra um
+  exemplo de arrumação (o da cena).
+- **Justiça**: cada peça tem um par do mesmo tipo e tamanho no ponto oposto da arena, com desvio de até 1,2 m; a peça sem par
+  fica na faixa do meio (até 1 m), à mesma distância dos dois lutadores.
+- **Espaço livre**: 3 m em volta do começo de cada lutador e 2,4 m de passagem entre obstáculos.
+- A **Central da Rede** (neutra, Sala de Treino) não varia.
+
+- **Armadilhas** entram no mesmo sorteio e nas mesmas regras de justiça; voltam prontas a cada rodada. Quem é arremessado
+  acima de 2 m não sofre a água nem se esconde no capim lá embaixo. A esquiva protege do gêiser, do pilar, do choque e do puxão do redemoinho.
+
 **Estado inicial** (`tempo-e-clima.md`, regra 12)
 
 6. A arena **começa** no período e no clima gravados na carta de Cenário (luz, céu, partículas). Cartas sem traços
@@ -101,10 +115,13 @@ primeira vez dá ao jogador o Cenário dele (R9).
 9. **Armadilhas** são elementos da arena marcados em dourado que **um lutador aciona acertando-os**:
    | Armadilha | Aciona com | Efeito | Recarga |
    |---|---|---|---|
-   | Gêiser | qualquer golpe de área ou projétil; ou encharcar | jato de 2 s no raio de 2,5 m: arremessa para cima (atordoa 0,8 s) | 10 s |
-   | Pilar instável | 40 de dano acumulado; ou quebrar | cai numa linha de 6 m: 25 de dano e atordoa 1 s | uso único (vira escombro / cobertura baixa) |
+   | Cogumelo-mola *(implementado: Bosque, 1–3)* | pisar nele (quem voa não aciona) | arremessa ~4,7 m para cima, sem dano nem atordoamento | 2,5 s |
+   | Gêiser *(implementado: Caldeira, 1–2; falta "encharcar")* | qualquer golpe de área ou projétil; ou encharcar | jato de 2 s no raio de 2,5 m: arremessa para cima (atordoa 0,8 s) | 10 s |
+   | Jato de água *(implementado: Terraço, 1–2)* | pisar na bacia (quem voa não aciona); golpe de área ou projétil | ergue e **sustenta** a 3,8 m quem estiver em cima por 2,5 s: conta como "no alto" (só projéteis alcançam) e dá para atacar; sair da coluna derruba; sem dano nem atordoamento | 8 s |
+   | Redemoinho *(implementado: Dunas, 1–2)* | golpe de área ou projétil na cova | puxa quem estiver a até 5,5 m por 4 s (2 m/s na borda, 5,5 m/s no centro); quem chega ao miolo é cuspido para o outro lado e atordoa 0,5 s; sem dano | 10 s |
+   | Pilar instável *(implementado: Pedreira, 1–3; falta "quebrar")* | 40 de dano acumulado; ou quebrar | cai **para longe do último golpe**, numa linha de 6 m: 25 de dano e atordoa 1 s | uso único por rodada (vira toco / cobertura baixa; volta de pé na rodada seguinte) |
    | Espinhos | golpe de salto sobre a placa; ou erguer | campo de espinhos 4 s no raio de 3 m: 6 de dano por segundo | 12 s |
-   | Condutor | ataque de Tempestade; ou soprar | descarga em quem estiver a até 4 m dele: 18 de dano | 8 s |
+   | Condutor / torre de choque *(implementado: Jardim, 1–2; falta "soprar")* | qualquer golpe de área ou projétil (não só Tempestade, para todo deck poder usar); ou soprar | descarga em quem estiver a até 4 m dele: 18 de dano; a **água conduz**: a poça que ela alcança dá choque inteira em quem está com os pés nela | 8 s |
 10. **Aviso**: toda armadilha mostra um aviso no chão de **0,5 s** antes do efeito (pilar *Leitura no Grande*). Quem
     acionou também é atingido se estiver no raio.
 11. **As armadilhas não escolhem lado**: são do lugar. Usar o lugar contra o oponente é tática (pilar

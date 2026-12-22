@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ArrumacaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
+[ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+
+[sub_resource type="Resource" id="cristal"]
+script = ExtResource("1_peca")
+forma = "cristal"
+raio = Vector2(0.7, 1.2)
+altura = Vector2(1.8, 3.2)
+peso = 4
+
+[sub_resource type="Resource" id="rocha"]
+script = ExtResource("1_peca")
+forma = "rocha"
+raio = Vector2(0.9, 1.4)
+altura = Vector2(1.4, 2.2)
+peso = 2
+
+[sub_resource type="Resource" id="coluna_quebrada"]
+script = ExtResource("1_peca")
+forma = "coluna_quebrada"
+raio = Vector2(0.7, 0.9)
+altura = Vector2(2.2, 3)
+peso = 2
+
+[sub_resource type="Resource" id="nevoa"]
+script = ExtResource("1_peca")
+forma = "nevoa"
+raio = Vector2(2.6, 3.3)
+quantidade = Vector2i(2, 3)
+
+[sub_resource type="Resource" id="redemoinho"]
+script = ExtResource("1_peca")
+forma = "redemoinho"
+raio = Vector2(2.4, 2.4)
+quantidade = Vector2i(1, 2)
+
+[resource]
+script = ExtResource("2_arr")
+quantidade_obstaculos = Vector2i(4, 7)
+obstaculos = Array[ExtResource("1_peca")]([SubResource("cristal"), SubResource("rocha"), SubResource("coluna_quebrada")])
+perigos = Array[ExtResource("1_peca")]([SubResource("nevoa")])
+armadilhas = Array[ExtResource("1_peca")]([SubResource("redemoinho")])

@@ -6,6 +6,8 @@ extends Resource
 @export_multiline var descricao := ""
 ## Caminho da cena da arena (raiz Arena): chão, céu, luz, obstáculos e perigos.
 @export_file("*.tscn") var cena_arena: String = ""
+## O que varia na arena a cada luta (SorteioArrumacao); null = sempre como na cena.
+@export var arrumacao: ArrumacaoDados
 @export_enum("agilidade", "forca", "mente", "animo") var iniciativa := "forca"
 ## Dano extra para ataques do elemento (o atacante precisa ter o elemento).
 @export var modificadores: Dictionary[String, int] = {}

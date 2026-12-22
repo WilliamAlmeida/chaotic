@@ -9,8 +9,16 @@ uniform float opacidade : hint_range(0.0, 1.0) = 0.5;
 // Quanto maior, mais a borda some (tufo menor e mais macio).
 uniform float maciez : hint_range(0.5, 6.0) = 2.0;
 
+#ifdef DISSOLVER
+// Variante montada por FormasCenario.material_dissolvido(): 0 = inteira, 1 = sumiu.
+uniform float dissolver : hint_range(0.0, 1.0) = 0.0;
+#endif
+
 void fragment() {
 	float frente = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	ALBEDO = cor.rgb;
 	ALPHA = pow(frente, maciez) * opacidade;
+#ifdef DISSOLVER
+	ALPHA *= 1.0 - dissolver;
+#endif
 }

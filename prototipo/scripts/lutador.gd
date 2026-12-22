@@ -35,6 +35,8 @@ const JANELA_COMBO := 2.5
 const ALTURA_VOO := 1.6
 const ALTURA_VOO_ALTO := 4.6
 const DURACAO_SUBIDA := 2.2
+## Rapidez máxima (m/s) com que o jato de água leva até a altura dele.
+const VELOCIDADE_SUSTENTO := 9.0
 const CENA_PROJETIL := preload("res://cenas/projetil.tscn")
 
 ## Cartas deste lutador. Defina antes de adicionar à árvore (ou use configurar).
@@ -112,6 +114,14 @@ var faccao: FaccaoDados:
 		return dados.faccao
 
 var _empurrao := Vector3.ZERO
+## Velocidade para cima que sobra de um arremesso (só quem voa; os outros usam velocity.y).
+var _lancamento := 0.0
+## Puxão das armadilhas neste tick (arrastar).
+var _arrasto := Vector3.ZERO
+## Altura (m) em que algo o segura neste tick (sustentar); 0 = nada.
+var _sustento := 0.0
+## Estava sustentado no último tick (o jato de água conta como estar no alto).
+var _sustentado := false
 var _combo_t := 0.0
 var _subida_t := 0.0
 var _dano_ambiente := 0.0
@@ -263,9 +273,9 @@ func poder_atual() -> PoderDados:
 func subindo() -> bool:
 	return _subida_t > 0.0
 
-## Voando alto: fora do alcance de golpes de área, investidas e golpe básico.
+## Voando alto ou em cima do jato de água: fora do alcance de golpes de área, investidas e golpe básico.
 func no_alto() -> bool:
-	return dados.voa and global_position.y > 3.2
+	return (dados.voa or _sustentado) and global_position.y > 3.2
 
 func centro() -> Vector3:
 	return global_position + Vector3(0, 1.1 * escala, 0)
@@ -317,6 +327,10 @@ func preparar_round(inicio: Transform3D) -> void:
 	if _estados.atual != livre:
 		_estados.ir(&"Livre")
 	velocity = Vector3.ZERO
+	_lancamento = 0.0
+	_arrasto = Vector3.ZERO
+	_sustento = 0.0
+	_sustentado = false
 	_empurrao = Vector3.ZERO
 	direcao_movimento = Vector3.ZERO
 	invulneravel_t = 0.0
@@ -378,8 +392,8 @@ func _physics_process(delta: float) -> void:
 
 	_empurrao = _empurrao.move_toward(Vector3.ZERO, 28.0 * delta)
 	if _estados.atual.usa_fisica:
-		velocity.x = horizontal.x + _empurrao.x
-		velocity.z = horizontal.z + _empurrao.z
+		velocity.x = horizontal.x + _empurrao.x + _arrasto.x
+		velocity.z = horizontal.z + _empurrao.z + _arrasto.z
 		_aplicar_vertical(delta)
 		# Pouso (só apresentação: o modelo achata pela velocidade de queda; AjustesJuice).
 		var no_ar := not is_on_floor()
@@ -387,6 +401,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if no_ar and is_on_floor() and not dados.voa:
 			_modelo.pousar(queda)
+	_arrasto = Vector3.ZERO
 	_limitar_arena()
 	_modelo.animar(delta, self, horizontal)
 	_modelo.deformar(delta, self)
@@ -418,9 +433,15 @@ func _atualizar_timers(delta: float) -> void:
 
 
 func _aplicar_vertical(delta: float) -> void:
-	if dados.voa:
+	_sustentado = _sustento > 0.0
+	if _sustentado:
+		velocity.y = clampf((_sustento - global_position.y) * 5.0, -VELOCIDADE_SUSTENTO, VELOCIDADE_SUSTENTO)
+		_sustento = 0.0
+		_lancamento = 0.0
+	elif dados.voa:
 		var altura := ALTURA_VOO_ALTO if _subida_t > 0.0 else ALTURA_VOO
-		velocity.y = (altura - global_position.y) * 5.0
+		velocity.y = (altura - global_position.y) * 5.0 + _lancamento
+		_lancamento = move_toward(_lancamento, 0.0, GRAVIDADE * delta)
 	elif not is_on_floor():
 		velocity.y -= GRAVIDADE * delta
 
@@ -704,6 +725,17 @@ func receber_dano_ambiente(valor: float) -> void:
 	_energia.perder(valor)
 
 
+## Dano de uma vez só vindo de uma armadilha da arena: passa pelo escudo e aparece como um golpe.
+func receber_dano_armadilha(valor: float, cor: Color) -> void:
+	if not vivo():
+		return
+	var final := absorver_escudo(valor)
+	receber_dano(final)
+	notificar_atingido(final, false, cor)
+	if final > 0.0:
+		mostrar_texto("%d" % roundi(final), Color(1.0, 0.95, 0.9))
+
+
 func atordoar(duracao: float) -> void:
 	if duracao <= 0.0 or not vivo():
 		return
@@ -734,6 +766,32 @@ func empurrar(vetor: Vector3) -> void:
 ## Impulso próprio (ativo de movimento do equipamento): soma ao empurrão sem o fator de Força nem passivas.
 func impulsionar(vetor: Vector3) -> void:
 	_empurrao += Vector3(vetor.x, 0.0, vetor.z)
+
+
+## Puxão contínuo deste tick (redemoinho): soma ao andar; quem puxa chama de novo a cada tick.
+func arrastar(velocidade: Vector3) -> void:
+	_arrasto += Vector3(velocidade.x, 0.0, velocidade.z)
+
+
+## Segura no ar à `altura` (m) neste tick (jato de água); quem segura chama de novo a cada tick.
+func sustentar(altura: float) -> void:
+	if not _sustentado:
+		_interromper_cantico("arremessado")
+	_sustento = altura
+
+
+## Falso no meio de um golpe de salto, que move o lutador por conta própria.
+func pode_ser_lancado() -> bool:
+	return _estados.atual.usa_fisica
+
+
+## Arremessa para cima a `velocidade` m/s (armadilhas da arena). Quem voa sobe e volta à altura de voo.
+func lancar(velocidade: float) -> void:
+	_interromper_cantico("arremessado")
+	if dados.voa:
+		_lancamento = velocidade
+	else:
+		velocity.y = velocidade
 
 
 ## Sala de Treino: a Energia nunca esgota (volta ao máximo quando zeraria).

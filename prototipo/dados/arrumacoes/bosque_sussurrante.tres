@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ArrumacaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
+[ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+
+[sub_resource type="Resource" id="arvore"]
+script = ExtResource("1_peca")
+forma = "arvore"
+raio = Vector2(0.7, 0.9)
+altura = Vector2(4.5, 6)
+peso = 4
+
+[sub_resource type="Resource" id="tronco"]
+script = ExtResource("1_peca")
+forma = "tronco"
+raio = Vector2(0.7, 0.9)
+altura = Vector2(3.5, 5)
+peso = 2
+
+[sub_resource type="Resource" id="cogumelo"]
+script = ExtResource("1_peca")
+forma = "cogumelo"
+raio = Vector2(1.1, 1.5)
+altura = Vector2(2.2, 3.2)
+peso = 3
+
+[sub_resource type="Resource" id="toco"]
+script = ExtResource("1_peca")
+forma = "toco"
+raio = Vector2(1, 1.4)
+altura = Vector2(1.1, 1.5)
+peso = 2
+
+[sub_resource type="Resource" id="mato"]
+script = ExtResource("1_peca")
+forma = "mato"
+raio = Vector2(2.2, 3.2)
+quantidade = Vector2i(2, 3)
+
+[sub_resource type="Resource" id="agua"]
+script = ExtResource("1_peca")
+forma = "agua"
+raio = Vector2(1.5, 2.2)
+quantidade = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="cogumelo_mola"]
+script = ExtResource("1_peca")
+forma = "cogumelo_mola"
+raio = Vector2(1.2, 1.4)
+quantidade = Vector2i(1, 3)
+
+[resource]
+script = ExtResource("2_arr")
+quantidade_obstaculos = Vector2i(5, 8)
+obstaculos = Array[ExtResource("1_peca")]([SubResource("arvore"), SubResource("tronco"), SubResource("cogumelo"), SubResource("toco")])
+perigos = Array[ExtResource("1_peca")]([SubResource("mato"), SubResource("agua")])
+armadilhas = Array[ExtResource("1_peca")]([SubResource("cogumelo_mola")])

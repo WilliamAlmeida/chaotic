@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_xpyri"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/dunas_vidro.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_xpyri")
 nome = "Dunas de Vidro"
 descricao = "Planície de areia vitrificada cortada por correntes violentas e nuvens de poeira que escondem os duelistas."
 cena_arena = "res://cenas/arenas/dunas_vidro.tscn"
+arrumacao = ExtResource("3_arrumacao")
 iniciativa = "agilidade"
 modificadores = Dictionary[String, int]({
 "pedra": 3,

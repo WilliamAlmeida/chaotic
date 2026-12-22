@@ -7,6 +7,8 @@ extends RefCounted
 ## Tudo fica em cache: a mesma forma com as mesmas cores e semente é montada uma vez só.
 ## Placeholders até os modelos definitivos (Blender/Hunyuan3D/Tripo) entrarem.
 
+## Balanço da brisa no capim alto das arenas (m na ponta por m de altura da folha).
+const FORCA_BRISA := 0.09
 const SHADER_TOON := preload("res://shaders/cenario_toon.gdshader")
 const SHADER_LIQUIDO := preload("res://shaders/cenario_liquido.gdshader")
 const SHADER_NEVOA := preload("res://shaders/cenario_nevoa.gdshader")
@@ -27,11 +29,13 @@ const FORMAS: PackedStringArray = [
 ## Estilos de `obstaculo()`.
 const ESTILOS_OBSTACULO: PackedStringArray = [
 	"rocha", "pilar", "arvore", "cristal", "coluna_quebrada", "tronco", "coral", "bobina", "bloco",
-	"basalto", "pilone", "coluna_coral",
+	"basalto", "pilone", "coluna_coral", "cogumelo", "toco", "pilar_rachado", "torre_choque",
 ]
 
 static var _malhas: Dictionary = {}
 static var _materiais: Dictionary = {}
+## Shader do cenário -> a variante dele que dissolve (material_dissolvido).
+static var _shaders_dissolver: Dictionary = {}
 
 
 ## Material de cel shading por cor de vértice (com contorno opcional). Compartilhado por chave.
@@ -47,6 +51,48 @@ static func material(contorno := true, forca_emissao := 2.0, cor_sombra := SOMBR
 			mat.next_pass = Efeitos.material_contorno()
 		_materiais[chave] = mat
 	return _materiais[chave]
+
+
+## Material do capim alto das arenas: o do cenário, sem contorno, com as folhas balançando ao vento
+## (cenario_toon.gdshader, grupo "vento"). `altura`: altura (m) da folha na malha.
+static func material_capim(altura: float) -> ShaderMaterial:
+	var chave := "capim|%.2f" % altura
+	if not _materiais.has(chave):
+		var mat := material(false).duplicate() as ShaderMaterial
+		mat.set_shader_parameter("forca_vento", FORCA_BRISA)
+		mat.set_shader_parameter("altura_vento", altura)
+		_materiais[chave] = mat
+	return _materiais[chave]
+
+
+## Cópia de um material do cenário (com o contorno) que sabe se desfazer: o parâmetro "dissolver" vai de 0 (inteira)
+## a 1 (sumiu); mude com dissolver(). O GL Compatibility ignora GeometryInstance3D.transparency, por isso a dissolução
+## é do shader. A variante é à parte (#define) para o `discard` não pesar em quem nunca some.
+## null se algum passo do material não tiver a variante.
+static func material_dissolvido(original: Material) -> ShaderMaterial:
+	var base := original as ShaderMaterial
+	if base == null or base.shader == null or not base.shader.code.contains("#ifdef DISSOLVER"):
+		return null
+	if not _shaders_dissolver.has(base.shader):
+		var variante := Shader.new()
+		variante.code = base.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define DISSOLVER")
+		_shaders_dissolver[base.shader] = variante
+	var mat := base.duplicate() as ShaderMaterial
+	mat.shader = _shaders_dissolver[base.shader]
+	if base.next_pass != null:
+		var passo := material_dissolvido(base.next_pass)
+		if passo == null:
+			return null
+		mat.next_pass = passo
+	return mat
+
+
+## Muda o quanto um material de material_dissolvido() está desfeito (0 a 1), junto com o contorno.
+static func dissolver(mat: ShaderMaterial, quanto: float) -> void:
+	var passo := mat
+	while passo != null:
+		passo.set_shader_parameter("dissolver", quanto)
+		passo = passo.next_pass as ShaderMaterial
 
 
 ## Material de líquido animado ("lava" ou "agua"). `raio_borda` > 0 desenha a beirada da poça.
@@ -177,6 +223,10 @@ static func obstaculo(estilo: String, raio: float, altura: float, cor: Color, co
 		"basalto": _obst_basalto(c, raio, altura, cor, g)
 		"pilone": _obst_pilone(c, raio, altura, cor, d if d.a > 0.0 else Color(0.4, 0.9, 1.0))
 		"coluna_coral": _obst_coluna_coral(c, raio, altura, cor, d if d.a > 0.0 else Color(0.95, 0.5, 0.45), g)
+		"cogumelo": _obst_cogumelo(c, raio, altura, d if d.a > 0.0 else Color(0.16, 0.62, 0.66), g)
+		"pilar_rachado": _obst_pilar_rachado(c, raio, altura, d if d.a > 0.0 else cor.lightened(0.25), g)
+		"torre_choque": _obst_torre_choque(c, raio, altura, cor, d if d.a > 0.0 else Color(1.0, 0.86, 0.2))
+		"toco": _obst_toco(c, raio, altura, Color(0.42, 0.28, 0.17), d if d.a > 0.0 else Color(0.3, 0.5, 0.25), g)
 		_: _obst_rocha(c, raio, altura, cor, g)
 	var resultado := c.malha()
 	_malhas[chave] = resultado
@@ -799,6 +849,58 @@ static func _obst_coral(c: ConstrutorMalha, r: float, h: float, cor: Color, cora
 			coral.darkened(0.2), false, coral)
 		c.esfera(_t(topo), Vector3(r * 0.2, r * 0.2, r * 0.2), coral.lightened(0.3), 5, 3)
 	c.tubo(tr, PackedVector3Array([Vector3(0, h * 0.4, 0), Vector3(0, h * 0.75, 0), Vector3(r * 0.05, h * 0.98, 0)]), r * 0.3, r * 0.14, 6, coral.darkened(0.2), false, coral)
+
+
+## Cogumelo gigante: pé grosso e chapéu da largura da colisão, com pintas claras.
+static func _obst_cogumelo(c: ConstrutorMalha, r: float, h: float, chapeu: Color, g: RandomNumberGenerator) -> void:
+	var pe := Color(0.9, 0.86, 0.74)
+	c.revolucao(_t(Vector3.ZERO), PackedVector2Array([Vector2(r * 0.62, -0.05), Vector2(r * 0.46, h * 0.25), Vector2(r * 0.4, h * 0.6)]), 9,
+		PackedColorArray([pe.darkened(0.25), pe.darkened(0.08), pe]))
+	c.revolucao(_t(Vector3.ZERO), PackedVector2Array([Vector2(r * 0.34, h * 0.6), Vector2(r * 0.96, h * 0.56), Vector2(r, h * 0.66),
+		Vector2(r * 0.78, h * 0.86), Vector2(r * 0.4, h * 0.97), Vector2(0.0, h)]), 11,
+		PackedColorArray([pe.darkened(0.15), pe.darkened(0.3), chapeu.darkened(0.2), chapeu, chapeu.lightened(0.12), chapeu.lightened(0.16)]))
+	for i in 6:
+		var ang := TAU * i / 6.0 + g.randf_range(-0.2, 0.2)
+		c.esfera(_t(Vector3(cos(ang) * r * 0.68, h * 0.88, sin(ang) * r * 0.68)), Vector3(r * 0.13, h * 0.03, r * 0.13), pe.lightened(0.3), 6, 3)
+
+
+## Pilar instável: tambores de pedra desalinhados, com frestas que brilham em dourado (dá para derrubar).
+static func _obst_pilar_rachado(c: ConstrutorMalha, r: float, h: float, cor: Color, g: RandomNumberGenerator) -> void:
+	c.prisma(_t(Vector3(0, -0.05, 0)), r, r * 0.95, 0.4, 8, cor.darkened(0.3), true, cor.darkened(0.15))
+	var tambores := 4
+	var alto := (h - 0.35 - 0.45) / tambores
+	for i in tambores:
+		var y := 0.35 + alto * i
+		var fora := Vector3(g.randf_range(-0.07, 0.07) * r, y, g.randf_range(-0.07, 0.07) * r)
+		c.prisma(_t(fora, Vector3(0, g.randf() * TAU, 0)), r * 0.76, r * 0.72, alto - 0.12, 9, cor.darkened(0.12), true, cor)
+		c.prisma(_t(Vector3(0, y + alto - 0.13, 0)), r * 0.62, r * 0.62, 0.14, 9, Color(1.0, 0.72, 0.2), false, SEM_COR, 0.7)
+	c.prisma(_t(Vector3(0, h - 0.45, 0)), r * 0.72, r * 0.98, 0.25, 8, cor, true)
+	c.prisma(_t(Vector3(0, h - 0.2, 0)), r * 0.98, r * 0.95, 0.2, 8, cor.lightened(0.08), true)
+
+
+## Torre de choque: corpo escuro que afina, com faixas de aviso amarelas e um garfo no topo (a esfera é da armadilha).
+static func _obst_torre_choque(c: ConstrutorMalha, r: float, h: float, cor: Color, aviso: Color) -> void:
+	c.prisma(_t(Vector3(0, -0.05, 0)), r, r * 0.92, 0.5, 6, cor.darkened(0.35), true, cor.darkened(0.15))
+	var faixas := 5
+	var alto := (h - 0.45 - 0.35) / faixas
+	for i in faixas:
+		var r0 := lerpf(r * 0.8, r * 0.46, float(i) / faixas)
+		var r1 := lerpf(r * 0.8, r * 0.46, float(i + 1) / faixas)
+		var amarela := i % 2 == 1
+		c.prisma(_t(Vector3(0, 0.45 + alto * i, 0)), r0, r1, alto, 6, aviso.darkened(0.15) if amarela else cor.darkened(0.1), true,
+			aviso if amarela else cor.lightened(0.1), 0.35 if amarela else 0.0)
+	c.prisma(_t(Vector3(0, h - 0.35, 0)), r * 0.5, r * 0.85, 0.33, 6, cor.lightened(0.15), true)
+
+
+## Toco largo de árvore cortada, com raízes e musgo: cobertura baixa.
+static func _obst_toco(c: ConstrutorMalha, r: float, h: float, tronco: Color, musgo: Color, g: RandomNumberGenerator) -> void:
+	c.prisma(_t(Vector3(0, -0.05, 0)), r * 0.98, r * 0.76, h * 0.45, 9, tronco.darkened(0.28), false, tronco.darkened(0.08))
+	c.prisma(_t(Vector3(0, h * 0.4 - 0.02, 0)), r * 0.77, r * 0.72, h * 0.6, 9, tronco.darkened(0.08), false, tronco)
+	c.prisma(_t(Vector3(0, h - 0.06, 0)), r * 0.62, r * 0.6, 0.06, 9, Color(0.78, 0.6, 0.38), false, Color(0.86, 0.69, 0.46))
+	for i in 3:
+		var ang := TAU * i / 3.0 + g.randf_range(-0.4, 0.4)
+		c.esfera(_t(Vector3(cos(ang) * r * 0.74, h * g.randf_range(0.2, 0.55), sin(ang) * r * 0.74)), Vector3(r * 0.24, h * 0.1, r * 0.24),
+			musgo.darkened(0.3), 6, 3, 0.1, g, false, musgo)
 
 
 static func _obst_bobina(c: ConstrutorMalha, r: float, h: float, cor: Color, brilho: Color) -> void:

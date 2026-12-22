@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ArrumacaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/peca_arrumacao.gd" id="1_peca"]
+[ext_resource type="Script" path="res://scripts/recursos/arrumacao_dados.gd" id="2_arr"]
+
+[sub_resource type="Resource" id="coluna_coral"]
+script = ExtResource("1_peca")
+forma = "coluna_coral"
+raio = Vector2(0.7, 0.9)
+altura = Vector2(3, 4)
+peso = 3
+
+[sub_resource type="Resource" id="coral"]
+script = ExtResource("1_peca")
+forma = "coral"
+raio = Vector2(0.9, 1.3)
+altura = Vector2(2, 2.8)
+peso = 3
+
+[sub_resource type="Resource" id="coluna_quebrada"]
+script = ExtResource("1_peca")
+forma = "coluna_quebrada"
+raio = Vector2(0.8, 1)
+altura = Vector2(2.4, 3.4)
+peso = 2
+
+[sub_resource type="Resource" id="rocha"]
+script = ExtResource("1_peca")
+forma = "rocha"
+raio = Vector2(1, 1.5)
+altura = Vector2(1.4, 2)
+peso = 1
+
+[sub_resource type="Resource" id="agua"]
+script = ExtResource("1_peca")
+forma = "agua"
+raio = Vector2(1.8, 2.8)
+quantidade = Vector2i(1, 3)
+
+[sub_resource type="Resource" id="nevoa"]
+script = ExtResource("1_peca")
+forma = "nevoa"
+raio = Vector2(2.6, 3.2)
+quantidade = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="jato_agua"]
+script = ExtResource("1_peca")
+forma = "jato_agua"
+raio = Vector2(1.5, 1.5)
+quantidade = Vector2i(1, 2)
+
+[resource]
+script = ExtResource("2_arr")
+quantidade_obstaculos = Vector2i(4, 8)
+obstaculos = Array[ExtResource("1_peca")]([SubResource("coluna_coral"), SubResource("coral"), SubResource("coluna_quebrada"), SubResource("rocha")])
+perigos = Array[ExtResource("1_peca")]([SubResource("agua"), SubResource("nevoa")])
+armadilhas = Array[ExtResource("1_peca")]([SubResource("jato_agua")])

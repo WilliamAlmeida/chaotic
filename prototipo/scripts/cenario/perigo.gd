@@ -6,6 +6,10 @@ extends Node3D
 ## Quem voa passa por cima de lava e água.
 ## O visual é só leitura: a área que vale é sempre o círculo de `raio` (contem()).
 
+## Folha do capim alto na malha: altura (m) e onde ficam as divisões (fração da altura).
+const ALTURA_FOLHA := 1.75
+const GOMOS_FOLHA: Array[float] = [0.0, 0.4, 0.75, 1.0]
+
 @export_enum("lava", "agua", "mato", "nevoa") var tipo := "lava":
 	set(valor):
 		tipo = valor
@@ -113,49 +117,8 @@ func _montar_poca() -> void:
 		luz.omni_range = raio * 2.6
 		luz.position.y = 1.0
 		add_child(luz)
-	_montar_bolhas(Color(1.0, 0.62, 0.15) if lava else Color(0.85, 0.96, 1.0), lava)
-
-
-## Fagulhas subindo da lava / respingos da água (CPUParticles3D: o renderer é GL Compatibility).
-func _montar_bolhas(cor: Color, sobe: bool) -> void:
-	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
-		return
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.vertex_color_use_as_albedo = true
-	var gota := SphereMesh.new()
-	gota.radius = 0.06
-	gota.height = 0.12
-	gota.radial_segments = 6
-	gota.rings = 3
-	gota.material = material
-	var p := CPUParticles3D.new()
-	p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	p.mesh = gota
-	p.amount = int(raio * 7.0)
-	p.lifetime = 1.6 if sobe else 0.9
-	p.preprocess = p.lifetime
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
-	p.emission_ring_axis = Vector3.UP
-	p.emission_ring_height = 0.05
-	p.emission_ring_radius = raio * 0.85
-	p.emission_ring_inner_radius = 0.0
-	p.direction = Vector3.UP
-	p.spread = 25.0
-	p.initial_velocity_min = 0.8 if sobe else 1.4
-	p.initial_velocity_max = 2.2 if sobe else 2.4
-	p.gravity = Vector3(0.0, 0.4 if sobe else -6.0, 0.0)
-	p.scale_amount_min = 0.7
-	p.scale_amount_max = 1.6
-	p.color = cor
-	var rampa := Gradient.new()
-	rampa.set_color(0, Color(1, 1, 1, 1))
-	rampa.set_color(1, Color(1, 1, 1, 0))
-	p.color_ramp = rampa
-	p.position.y = 0.1
-	_sem_sombra(p)
-	add_child(p)
+	if not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
+		ParticulasPoca.montar(self, tipo, raio)
 
 
 ## Capim alto: base escura, folhas em gradiente num único MultiMesh e um aro de tufos baixos na beirada.
@@ -173,7 +136,14 @@ func _montar_mato() -> void:
 	add_child(mb)
 
 	var folha := ConstrutorMalha.new()
-	folha.prisma(Transform3D.IDENTITY, 0.11, 0.0, 1.75, 4, Color("#2f6a26"), true, Color("#8fd05a"))
+	# Em três gomos, para a folha se curvar ao vento em vez de só tombar.
+	var cor_pe := Color("#2f6a26")
+	var cor_ponta := Color("#8fd05a")
+	for k: int in GOMOS_FOLHA.size() - 1:
+		var de := GOMOS_FOLHA[k]
+		var ate := GOMOS_FOLHA[k + 1]
+		folha.prisma(Transform3D(Basis.IDENTITY, Vector3(0.0, ALTURA_FOLHA * de, 0.0)), 0.11 * (1.0 - de), 0.11 * (1.0 - ate),
+			ALTURA_FOLHA * (ate - de), 4, cor_pe.lerp(cor_ponta, de), true, cor_pe.lerp(cor_ponta, ate))
 	var gerador := _gerador()
 	var total := int(raio * raio * 4.0)
 	var aro := int(raio * 10.0)
@@ -189,13 +159,13 @@ func _montar_mato() -> void:
 		var largura := gerador.randf_range(0.08, 0.14)
 		var altura := gerador.randf_range(0.5, 0.9) if no_aro else gerador.randf_range(1.4, 2.1)
 		var inclinacao := Vector3(gerador.randf_range(-0.2, 0.2), gerador.randf() * TAU, gerador.randf_range(-0.2, 0.2))
-		var base_folha := Basis.from_euler(inclinacao) * Basis.from_scale(Vector3(largura / 0.11, altura / 1.75, largura / 0.11))
+		var base_folha := Basis.from_euler(inclinacao) * Basis.from_scale(Vector3(largura / 0.11, altura / ALTURA_FOLHA, largura / 0.11))
 		multi.set_instance_transform(i, Transform3D(base_folha, Vector3(cos(ang) * r, 0.0, sin(ang) * r)))
 		var tom := gerador.randf_range(0.72, 1.0)
 		multi.set_instance_color(i, Color(tom, tom, tom * gerador.randf_range(0.75, 1.0)))
 	var mm := MultiMeshInstance3D.new()
 	mm.multimesh = multi
-	mm.material_override = FormasCenario.material(false)
+	mm.material_override = FormasCenario.material_capim(ALTURA_FOLHA)
 	_sem_sombra(mm)
 	add_child(mm)
 

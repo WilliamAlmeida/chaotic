@@ -16,7 +16,7 @@ signal destruido(obstaculo: Obstaculo)
 		altura = valor
 		_montar()
 @export_enum("rocha", "pilar", "arvore", "cristal", "coluna_quebrada", "tronco", "coral", "bobina", "bloco", "basalto",
-		"pilone", "coluna_coral") var estilo := "rocha":
+		"pilone", "coluna_coral", "cogumelo", "toco", "pilar_rachado", "torre_choque") var estilo := "rocha":
 	set(valor):
 		estilo = valor
 		_montar()

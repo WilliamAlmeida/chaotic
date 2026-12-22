@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_i155h"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/pedreira_viva.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_i155h")
 nome = "Pedreira Viva"
 descricao = "Campo mineral cercado por blocos elevados e colunas naturais de pedra."
 cena_arena = "res://cenas/arenas/pedreira_viva.tscn"
+arrumacao = ExtResource("3_arrumacao")
 modificadores = Dictionary[String, int]({
 "pedra": 5
 })

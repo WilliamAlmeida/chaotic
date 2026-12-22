@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_or6rk"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/patio_primeiro_eco.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_or6rk")
 nome = "Pátio do Primeiro Eco"
 descricao = "Arena histórica da Rede projetada para duelos equilibrados sem domínio elemental evidente."
 cena_arena = "res://cenas/arenas/patio_primeiro_eco.tscn"
+arrumacao = ExtResource("3_arrumacao")
 iniciativa = "animo"
 cor_chao = Color(0.44705883, 0.44313726, 0.42745098, 1)
 cor_ceu_topo = Color(0.3372549, 0.40392157, 0.49803922, 1)

@@ -97,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		var futuro := lutador.global_position + mov.normalized() * 1.8
 		if arena.perigo_em(futuro) == "lava":
 			mov = Vector3(-mov.z, 0.0, mov.x)
+	mov = _evitar_armadilha(mov)
 	lutador.direcao_movimento = mov.normalized() if mov.length() > 0.1 else Vector3.ZERO
 
 
@@ -162,6 +163,22 @@ func _evitar_borda(mov: Vector3) -> Vector3:
 	return mov + (para_centro * 1.5 + tangente) * peso
 
 
+## Não entra num gêiser ou redemoinho que avisa ou age, nem embaixo de um pilar que tomba ou perto
+## de uma torre que vai dar choque. Quem lê avisos (Duelista e Mestre) também sai de dentro dele.
+func _evitar_armadilha(mov: Vector3) -> Vector3:
+	if arena == null or arena.armadilhas().is_empty():
+		return mov
+	var aqui := lutador.global_position
+	var dentro := arena.armadilha_ameaca(aqui)
+	if dentro != null:
+		if not perfil.le_aviso:
+			return mov
+		return dentro.fuga(aqui)
+	if mov.length() > 0.1 and arena.armadilha_ameaca(aqui + mov.normalized() * 1.8) != null:
+		return Vector3(-mov.z, 0.0, mov.x)
+	return mov
+
+
 func _alcance_desejado() -> float:
 	var melhor := -1.0
 	var custo_melhor := -1
@@ -210,8 +227,17 @@ func _decidir(dist: float) -> void:
 	# Terreno (regra 16): com a chance do nível, procura um perigo perto do alvo para empurrá-lo nele.
 	# Chance 0 não consome o gerador (a IA sem perfil segue igual).
 	_dir_perigo = Vector3.ZERO
+	var surpresa: Armadilha = null
+	var no_tiro: Armadilha = null
 	if perfil.chance_terreno > 0.0 and Sorteio.chance(perfil.chance_terreno, rng):
 		_dir_perigo = direcao_perigo_do_alvo()
+		# Gêiser ou redemoinho pronto perto do alvo, com a IA fora dele: vale mais o golpe de área que o aciona.
+		if arena != null:
+			surpresa = arena.armadilha_pronta_em(alvo.global_position)
+			if surpresa != null and surpresa.distancia(lutador.global_position) <= surpresa.alcance():
+				surpresa = null
+			# Pilar instável ou torre de choque no caminho do tiro, com o alvo ao alcance: atirar nela pega o alvo.
+			no_tiro = arena.armadilha_no_tiro(lutador.global_position, alvo.global_position)
 	var para_alvo := alvo.global_position - lutador.global_position
 	para_alvo.y = 0.0
 	para_alvo = para_alvo.normalized()
@@ -230,8 +256,8 @@ func _decidir(dist: float) -> void:
 			continue
 		if dist > _alcance(atk) or not _util_contra_alvo(atk):
 			continue
-		# Não atira em pilar: precisa de linha de visão.
-		if atk.arquetipo == "projetil" and arena and not arena.linha_livre(lutador.centro(), alvo.centro()):
+		# Não atira em pilar: precisa de linha de visão (menos na armadilha que pegaria o alvo).
+		if atk.arquetipo == "projetil" and arena and no_tiro == null and not arena.linha_livre(lutador.centro(), alvo.centro()):
 			continue
 		var nota := atk.custo + rng.randf() * 2.0
 		if atk.condicao and atk.condicao.avaliar(lutador, alvo):
@@ -239,6 +265,11 @@ func _decidir(dist: float) -> void:
 		if i >= MaoCartas.TAMANHO:
 			nota += perfil.peso_assinatura
 		if _dir_perigo != Vector3.ZERO and empurra(atk) and para_alvo.dot(_dir_perigo) > 0.5:
+			nota += perfil.peso_empurrar_perigo
+		if no_tiro != null and atk.arquetipo == "projetil":
+			nota += perfil.peso_empurrar_perigo
+		if surpresa != null and atk.arquetipo in ["area", "salto"] \
+				and surpresa.distancia(alvo.global_position) <= atk.raio() + surpresa.distancia_de_golpe():
 			nota += perfil.peso_empurrar_perigo
 		if alvo.cantando():
 			nota += 4.0

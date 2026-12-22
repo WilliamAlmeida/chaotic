@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/recursos/local_dados.gd" id="2_h54n7"]
 
+[ext_resource type="Resource" path="res://dados/arrumacoes/jardim_condutores.tres" id="3_arrumacao"]
+
 [resource]
 script = ExtResource("2_h54n7")
 nome = "Jardim dos Condutores"
 descricao = "Antiga instalação da Rede onde pilares metálicos atraem descargas atmosféricas."
 cena_arena = "res://cenas/arenas/jardim_condutores.tscn"
+arrumacao = ExtResource("3_arrumacao")
 iniciativa = "mente"
 modificadores = Dictionary[String, int]({
 "tempestade": 5
