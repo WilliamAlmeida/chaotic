@@ -53,6 +53,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animacoes_vida  # noqa: E402 (depende do sys.path acima)
+import passada  # noqa: E402
 
 ESPECIE, SAIDA = sys.argv[-2], sys.argv[-1]
 especie = importlib.import_module(ESPECIE)
@@ -1662,6 +1663,14 @@ for nome_clipe, (quadros_clipe, funcao_clipe) in getattr(especie, "CLIPES", {}).
         ANIMACOES[nomes.index(nome_clipe)] = novo
     else:
         ANIMACOES.append(novo)
+# PASSADA (opcional): refaz as pernas do andar e do correr para as patas acompanharem o chão (passada.py).
+for nome_passo, ciclo in getattr(especie, "PASSADA", {}).items():
+    ANIMACOES = [(n, ciclo.quadros, lambda t, fn=fn, c=ciclo: passada.refazer(AJUDA, fn(t), c, t)) if n == nome_passo
+        else (n, q, fn) for n, q, fn in ANIMACOES]
+# AJUSTAR_POSE (opcional): funcao(nome, t, pose, a) -> pose, aplicada por último a todos os clipes da espécie (ex.: a
+# postura do Fumarel, cujo modelo do jogo tem as patas de trás abertas).
+if hasattr(especie, "AJUSTAR_POSE"):
+    ANIMACOES = [(n, q, lambda t, n=n, fn=fn: especie.AJUSTAR_POSE(n, t, fn(t), AJUDA)) for n, q, fn in ANIMACOES]
 cena.render.fps = FPS
 for nome, quadros, funcao in ANIMACOES:
     criar_acao(nome, quadros, funcao)

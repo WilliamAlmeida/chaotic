@@ -14,6 +14,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Braseonte"
 CORPO = "gorila"
 
@@ -316,3 +318,10 @@ CLIPES = {"clipe_003": (30, clipe_003), "clipe_004": (36, clipe_004), "clipe_037
     "clipe_038": (36, clipe_038)}
 # Substitui clipes do corpo "gorila" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py braseonte para a cena.
+PASSADA = {
+    "andar": Ciclo(0.74, 0.5, {"L": 0.25, "TR": 0.25, "R": 0.75, "TL": 0.75},
+        quadros=24, alto=0.750, desce=0.07, balanco=0.02, altura=0.14, dedos=0.06, giro=28, giro_braco=10),
+    "correr": Ciclo(0.9, 0.25, {"TL": 0.905, "TR": 0.965, "L": 0.305, "R": 0.365},
+        quadros=20, alto=0.250, desce=0.1, balanco=0.06, altura=0.22, dedos=0.06, giro=36, giro_braco=14),
+}

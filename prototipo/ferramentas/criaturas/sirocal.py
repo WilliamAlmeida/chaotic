@@ -13,6 +13,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Sirocal"
 CORPO = "raptor"
 
@@ -355,3 +357,10 @@ CLIPES = {"clipe_025": (24, clipe_025), "clipe_026": (30, clipe_026), "clipe_055
     "clipe_056": (36, clipe_056)}
 # Substitui clipes do corpo "raptor" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py sirocal para a cena.
+PASSADA = {
+    "andar": Ciclo(0.78, 0.5, {"TR": 0.25, "TL": 0.75},
+        quadros=24, alto=0.500, desce=0.04, balanco=0.02, altura=0.18, giro=34),
+    "correr": Ciclo(1.08, 0.22, {"TR": 0.25, "TL": 0.75},
+        quadros=20, alto=0.610, desce=0.06, balanco=0.05, altura=0.3, giro=46),
+}

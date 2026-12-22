@@ -25,6 +25,19 @@ const INTERVALO_ESPERA := Vector2(6.0, 12.0)
 @export var arvore: AnimationTree
 @export var animacoes: AnimationPlayer
 
+@export_group("Passada")
+## Velocidade (m/s) em que as patas do clipe "andar" acompanham o chão com o clipe no ritmo normal
+## e o modelo na escala 1 (escala_base multiplica).
+@export var velocidade_andar := 3.5
+## O mesmo para o clipe "correr".
+@export var velocidade_correr := 8.0
+## A partir desta velocidade (m/s) troca o andar pela corrida, na luta e no mundo.
+@export var limiar_correr := 4.0
+## Menor e maior ritmo do clipe "andar" (fora deles as patas escorregam, mas o clipe não fica lento nem frenético).
+@export var ritmo_andar := Vector2(0.7, 1.5)
+## O mesmo para o clipe "correr".
+@export var ritmo_correr := Vector2(0.8, 1.4)
+
 var _atual := "parado"
 var _acao_t_anterior := 0.0
 var _dano_t := 0.0
@@ -146,28 +159,34 @@ func animar(delta: float, l: Lutador, horizontal: Vector3) -> void:
 		_tocar(reacao, _atual != reacao)
 	else:
 		var v := Vector2(horizontal.x, horizontal.z).length()
-		if v > 5.5:
-			_tocar("correr", false, clampf(v / 8.0, 0.8, 1.4))
-		elif v > 0.5:
-			_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
+		if v > 0.5:
+			_locomover(v)
 		else:
 			_parado(delta)
 	_acao_t_anterior = 0.0
 
 
 ## Animação no mundo (criatura selvagem, sem Lutador): acao = clipe próprio da habilidade em curso (PoderDados.clipe)
-## ou o arquétipo dela, ou "" para andar/parado pela velocidade horizontal.
+## ou o arquétipo dela, ou "" para correr/andar/parado pela velocidade horizontal.
 func animar_mundo(horizontal: Vector3, acao: String) -> void:
 	if acao != "":
 		_tocar(acao if animacoes.has_animation(acao) else String(ANIMACAO_DA_ACAO.get(acao, "conjurar")))
 		return
 	var v := Vector2(horizontal.x, horizontal.z).length()
 	if v > 0.5:
-		_tocar("andar", false, clampf(v / 3.5, 0.7, 1.5))
+		_locomover(v)
 	elif _dono_sono != null and _dono_sono.call(&"dormindo"):
 		_tocar("parado")
 	else:
 		_parado(get_physics_process_delta_time())
+
+
+## Anda ou corre conforme a velocidade `v` (m/s), no ritmo em que as patas acompanham o chão.
+func _locomover(v: float) -> void:
+	if v > limiar_correr:
+		_tocar("correr", false, clampf(v / (velocidade_correr * escala_base), ritmo_correr.x, ritmo_correr.y))
+	else:
+		_tocar("andar", false, clampf(v / (velocidade_andar * escala_base), ritmo_andar.x, ritmo_andar.y))
 
 
 ## Parado: de tempos em tempos toca uma variação de espera inteira (olhar em volta, sacudir...) e volta ao parado.

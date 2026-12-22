@@ -11,6 +11,8 @@ import math
 
 from mathutils import Vector
 
+from passada import _giro, _junta, _suave, resolver
+
 NOME = "Fumarel"
 
 # Paleta (sRGB). O cinza é a cor do Fumarel de primitivas; a brasa vem da cor_detalhe dele.
@@ -429,34 +431,12 @@ _PERNAS = {
     "TL": (("Hips", "Thigh.L", "Shin.L", "Foot.L", "Toe.L"), 1.0),
     "TR": (("Hips", "Thigh.R", "Shin.R", "Foot.R", "Toe.R"), -1.0),
 }
-_EX, _EY = Vector((1.0, 0.0, 0.0)), Vector((0.0, 1.0, 0.0))
-
-
-def _suave(k):
-    k = max(0.0, min(1.0, k))
-    return k * k * (3 - 2 * k)
+_EX = Vector((1.0, 0.0, 0.0))
 
 
 def _janela(t, inicio, fim, borda):
     """0 fora de [inicio, fim], 1 dentro, com subida e descida suaves de `borda`."""
     return _curva(t, [(inicio, 0.0), (inicio + borda, 1.0), (fim - borda, 1.0), (fim, 0.0)])
-
-
-def _giro(lista):
-    """Quaternion de uma lista [(eixo, graus)], na mesma ordem do gerador (o primeiro da lista gira primeiro)."""
-    from mathutils import Quaternion
-    q = Quaternion()
-    for eixo, graus in lista:
-        q = Quaternion(Vector(eixo).normalized(), math.radians(graus)) @ q
-    return q
-
-
-def _junta(pai, q, cabeca, loc=(0.0, 0.0, 0.0)):
-    """Transformação (giro, deslocamento) do osso no espaço do esqueleto: gira em torno da própria cabeça e herda a
-    do pai."""
-    qp, tp = pai
-    t = cabeca + Vector(loc) - q @ cabeca
-    return qp @ q, qp @ t + tp
 
 
 def _tronco(pose):
@@ -465,37 +445,6 @@ def _tronco(pose):
     lombo = _junta(bacia, _giro(pose.get("Spine", [])), _CABECA["Spine"])
     peito = _junta(lombo, _giro(pose.get("Chest", [])), _CABECA["Chest"])
     return {"Hips": bacia, "Chest": peito}
-
-
-def _angulo(v):
-    """Ângulo no plano yz, no sentido do giro positivo em X (de y para z)."""
-    return math.atan2(v[1], v[0])
-
-
-def _normal(ang):
-    return (ang + math.pi) % math.tau - math.pi
-
-
-def _ik2(r1, r2, alvo):
-    """Dois ossos no plano yz. r1: ponta do 1º osso em repouso; r2: ponta do 2º; alvo: onde a ponta do 2º deve ir
-    (tudo relativo à raiz, só y e z). Devolve os giros em X (radianos) do 1º e do 2º osso, dobrando para o mesmo lado
-    do repouso. Fora do alcance, estica na direção do alvo."""
-    a1 = (r1.y, r1.z)
-    a2 = (r2.y - r1.y, r2.z - r1.z)
-    l1, l2 = math.hypot(*a1), math.hypot(*a2)
-    d = max(1e-6, math.hypot(*alvo))
-    d2 = min(max(d, abs(l1 - l2) + 1e-4), (l1 + l2) * 0.9995)
-    ty, tz = alvo[0] * d2 / d, alvo[1] * d2 / d
-    alfa = math.acos(max(-1.0, min(1.0, (l1 * l1 + d2 * d2 - l2 * l2) / (2 * l1 * d2))))
-    base = math.atan2(tz, ty)
-    lado = r2.y * a1[1] - r2.z * a1[0]  # de que lado da reta raiz-ponta fica a dobra no repouso
-    for sinal in (1.0, -1.0):
-        ey, ez = l1 * math.cos(base + sinal * alfa), l1 * math.sin(base + sinal * alfa)
-        if (ty * ez - tz * ey) * lado > 0:
-            break
-    g1 = _normal(_angulo((ey, ez)) - _angulo(a1))
-    g2 = _normal(_angulo((ty - ey, tz - ez)) - _angulo(a2) - g1)
-    return g1, g2
 
 
 def _queda_frente(inclinar):
@@ -533,68 +482,101 @@ def _pernas(a, pose, alvos=None):
             ponta = apoio
         else:
             ponta = apoio + inc @ (_CABECA[o3] - apoio_rep)  # jarrete, com o pé girando em torno da bola do pé
-        raiz = _CABECA[o1]
-        v = qp.inverted() @ (ponta - tp) - raiz
-        r1, r2 = _CABECA[o2] - raiz, _CABECA[o3] - raiz  # cotovelo/joelho e pulso/jarrete
-        # O giro em X mantém x; um giro em Y depois põe o plano da pata no x do alvo.
-        uz = -math.sqrt(max(1e-6, v.x * v.x + v.z * v.z - r2.x * r2.x))
-        abre = _normal(math.atan2(v.x, v.z) - math.atan2(r2.x, uz))
-        g1, g2 = _ik2(r1, r2, (v.y, uz))
-        q1 = Quaternion(_EY, abre) @ Quaternion(_EX, g1)
-        q2 = Quaternion(_EX, g2)
-        q3 = (qp @ q1 @ q2).inverted() @ inc  # a pata fica na inclinação pedida, no mundo
-        eixo, ang = q3.to_axis_angle()
-        saida[o1] = [(a.X, math.degrees(g1)), (a.Y, math.degrees(abre))]
-        saida[o2] = [(a.X, math.degrees(g2))]
-        saida[o3] = [(eixo, math.degrees(ang))] if abs(ang) > 1e-6 else []
+        saida.update(resolver(a, _CABECA, mundo[pai], (o1, o2, o3), ponta, inc))
         if not frente:
             saida[ossos[4]] = [(a.X, -inclinar)]  # dedos rentes ao chão
     return saida
 
 
-def _passada(fase, passo, altura, apoio=0.5):
-    """Uma pata no ciclo da passada: (dy, dz, no_ar). Pousa na frente (dy = -passo/2) com fase = π/2, recua em
-    velocidade constante enquanto apoia (o corpo passa por cima dela, sem a pata escorregar aos trancos) e volta pelo
-    ar até a frente, subindo `altura`."""
-    u = ((fase - math.pi / 2) / math.tau) % 1.0
+# Postura: o modelo do jogo nasceu com as patas de trás abertas (dedos em x ±0,45, as da frente em ±0,21) e agachado;
+# de costas parecia de pernas arqueadas. ajustar_pose corrige todos os clipes na geração: junta as patas de trás e
+# ergue o corpo, sem mexer na malha nem no esqueleto.
+FECHAR_TRAS = 0.14  # m que cada pata de trás vai para dentro
+ERGUER_CORPO = 0.03  # m que o corpo sobe (as pernas esticam; as patas ficam onde estavam)
+
+
+def ajustar_pose(nome, t, pose, a):
+    """Gancho do gerador (AJUSTAR_POSE): devolve a pose do clipe com a postura corrigida. As patas mantêm a altura e a
+    inclinação que tinham no clipe. Andar e correr já nascem com a postura certa. Na derrota a correção some
+    enquanto ele tomba (deitado de lado, fechar as patas as enfiaria no chão)."""
+    if nome in ("andar", "correr"):
+        return pose
+    k = 1.0 - _suave(t / 0.35) if nome == "derrota" else 1.0
+    if k <= 0.0:
+        return pose
+    antes = _tronco(pose)
+    loc = pose.get("Hips_loc", (0.0, 0.0, 0.0))
+    saida = {**pose, "Hips_loc": (loc[0], loc[1], loc[2] + ERGUER_CORPO * k)}
+    depois = _tronco(saida)
+    for ossos, s in _PERNAS.values():
+        o1, o2, o3 = ossos[1:4]
+        frente = len(ossos) == 4
+        m = antes[ossos[0]]
+        for osso in (o1, o2, o3):
+            m = _junta(m, _giro(pose.get(osso, [])), _CABECA[osso])
+        q, d = m
+        ponta = q @ _CABECA[o3] + d  # pulso ou jarrete, no mundo
+        if not frente:
+            ponta.x -= s * FECHAR_TRAS * k
+        saida.update(resolver(a, _CABECA, depois[ossos[0]], (o1, o2, o3), ponta, q))
+    return saida
+
+
+def _passada(u, passo, apoio, altura, giro, frente, centro=0.0):
+    """Uma pata no ciclo (u de 0 a 1; pousa em u = 0): (dy, dz, inclinar). No apoio (u < `apoio`) recua `passo` metros
+    em velocidade constante, presa ao chão, e no fim rola para a ponta dos dedos (`giro` graus); depois volta pelo ar,
+    dobrada, subindo `altura`. O chão corre a passo / (apoio x duração do clipe): é a velocidade natural do clipe, que a
+    cena do monstro informa ao jogo (velocidade_andar e velocidade_correr do ModeloGlb)."""
+    u %= 1.0
     if u < apoio:
-        return -passo / 2 + passo * u / apoio, 0.0, 0.0
-    v = (u - apoio) / (1 - apoio)
-    ar = math.sin(math.pi * v)
-    return passo / 2 - passo * _suave(v), altura * ar, ar
+        k = u / apoio
+        dy, dz, inc = centro - passo / 2 + passo * k, 0.0, giro * _suave((k - 0.45) / 0.55)
+    else:
+        v = (u - apoio) / (1 - apoio)
+        dy, dz = centro + passo / 2 - passo * _suave(v), altura * math.sin(math.pi * v)
+        inc = _curva(v, [(0.0, giro), (0.35, giro * 1.25), (0.85, 0.0), (1.0, 0.0)])
+    if frente:
+        # A ponta dos dedos é que fica no chão: ao dobrar o pulso, ele vai para a frente.
+        c, s = math.cos(math.radians(inc)), math.sin(math.radians(inc))
+        ponta = _SOLA_FRENTE[0]
+        dy += ponta.y - (ponta.y * c - ponta.z * s)
+    return dy, dz, inc
 
 
 def andar(t, a):
-    # Trote lento (pares diagonais juntos), como o andar comum: a coluna ondula e a cabeça balança. Cada pata pousa
-    # na frente, recua presa ao chão e volta pelo ar com o pulso dobrado. A revisão de animacoes_vida soma o rolar da
-    # bacia (as coxas compensam) e a cauda atrasada.
+    # Trote de felino: pares diagonais juntos, passada longa com um instante no ar entre os pares. Ombros e ancas rolam em
+    # sentidos opostos, a coluna ondula, a cabeça fica firme e a cauda vem atrasada. Já traz os extras de peso.
     f = t * math.tau
     s = math.sin(f)
-    tronco = {"Spine": [(a.Z, 4 * s)], "Chest": [(a.Z, -5 * s)], "Hips_loc": (0, 0, 0.012 * abs(math.cos(f)))}
+    alto = math.cos(2 * (f - 0.46 * math.tau))  # 1 no ar entre os pares
+    tronco = {"Hips": [(a.Y, 3 * s), (a.Z, 4 * math.cos(f))], "Spine": [(a.Z, -5 * math.cos(f))],
+        "Chest": [(a.Y, -5 * s), (a.X, -1.5 * alto), (a.Z, -2 * math.cos(f))],
+        "Hips_loc": (0, 0, -0.06 + 0.022 * alto)}
     alvos = {}
-    for chave, fase in (("L", f), ("R", f + math.pi), ("TR", f + 0.4), ("TL", f + math.pi + 0.4)):
+    for chave, inicio in (("L", 0.0), ("TR", 0.0), ("R", 0.5), ("TL", 0.5)):
         frente = chave in ("L", "R")
-        dy, dz, ar = _passada(fase, 0.34 if frente else 0.32, 0.07 if frente else 0.06)
-        alvos[chave] = (0.02 if frente else 0.0, dy, dz, (24 if frente else 16) * ar)  # frente um pouco aberta
-    return a.mescla(tronco, _pernas(a, tronco, alvos), {"Neck": [(a.X, 2 * math.sin(2 * f))], "Head": [(a.Z, 2 * s)]},
-        a.cauda(f, 12, 8))
+        dy, dz, inc = _passada(t - inicio, 0.60, 0.42, 0.13 if frente else 0.10, 34 if frente else 28, frente)
+        alvos[chave] = (0.0 if frente else -FECHAR_TRAS, dy, dz, inc)
+    return a.mescla(tronco, _pernas(a, tronco, alvos), {"Neck": [(a.X, 4 + 2 * alto), (a.Y, 2 * s)],
+        "Head": [(a.X, -4 - 1.5 * alto), (a.Z, 3 * math.cos(f))]}, a.cauda(f - 1.2, 14, 16))
 
 
 def correr(t, a):
-    # Galope: as patas da frente quase juntas, as de trás meio ciclo depois; a coluna arqueia e estica. As patas da
-    # frente pisam um pouco abertas (nunca mais juntas que no repouso, sem cruzar) e cada pata empurra o chão presa a
-    # ele; no ar, as da frente dobram o pulso e as de trás erguem o calcanhar.
+    # Galope de felino: as de trás empurram (0-0,29), voo esticado, as da frente apoiam (0,40-0,70) e voo encolhido, com
+    # as de trás passando por baixo do peito. A coluna estica no 1º voo e arqueia no 2º.
     f = t * math.tau
-    s = math.sin(f)
-    tronco = {"Hips": [(a.X, 5 * s)], "Spine": [(a.X, -9 * s)], "Chest": [(a.X, 4 * s)],
-        "Hips_loc": (0, 0, 0.05 * abs(s) - 0.06)}
+    estica = math.cos(f - 0.345 * math.tau)  # 1 esticado, -1 encolhido
+    alto = math.cos(2 * (f - 0.345 * math.tau))  # 1 nos dois voos
+    tronco = {"Hips": [(a.X, 8 * estica)], "Spine": [(a.X, -18 * estica)], "Chest": [(a.X, 4 * estica)],
+        "Hips_loc": (0, 0, -0.07 + 0.06 * alto)}
     alvos = {}
-    for chave, fase in (("L", f), ("R", f + 0.5), ("TL", f + math.pi), ("TR", f + math.pi + 0.5)):
+    for chave, inicio in (("TL", 0.0), ("TR", 0.07), ("L", 0.40), ("R", 0.48)):
         frente = chave in ("L", "R")
-        dy, dz, ar = _passada(fase, 0.44 if frente else 0.48, 0.14 if frente else 0.12, 0.4)
-        alvos[chave] = (0.03 if frente else 0.0, dy, dz, (40 if frente else 24) * ar)
-    return a.mescla(tronco, _pernas(a, tronco, alvos), {"Neck": [(a.X, 10 - 5 * s)], "Head": [(a.X, -8)]},
-        a.cauda(f, 6, 12))
+        dy, dz, inc = _passada(t - inicio, 0.80, 0.22, 0.16 if frente else 0.20, 36 if frente else 40, frente,
+            -0.05 if frente else -0.02)
+        alvos[chave] = (0.02 if frente else -FECHAR_TRAS + 0.02, dy, dz, inc)
+    return a.mescla(tronco, _pernas(a, tronco, alvos), {"Neck": [(a.X, 12 + 5 * estica)],
+        "Head": [(a.X, -10 + estica)]}, a.cauda(f, 5, 34 + 12 * estica))
 
 
 def investida(t, a):
@@ -689,9 +671,11 @@ def espera_sacudir(t, a):
 
 
 CLIPES = {"clipe_001": (30, clipe_001), "clipe_002": (36, clipe_002), "clipe_045": (27, clipe_045),
-    "clipe_046": (36, clipe_046), "espera_sacudir": (120, espera_sacudir)}
-# Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique; o
-# andar ganha o rolar da bacia). Mesmo número de quadros dos clipes comuns.
-CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota), "andar": (30, andar), "correr": (16, correr),
+    "clipe_046": (36, clipe_046), "espera_sacudir": (120, espera_sacudir), "andar": (20, andar)}
+# Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique). O
+# andar fica em CLIPES, já pronto: a revisão comum giraria o peito e as patas escorregariam.
+CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota), "correr": (20, correr),
     "investida": (12, investida), "salto": (27, salto), "esquiva": (9, esquiva), "cantar": (36, cantar),
     "atordoado": (30, atordoado)}
+# Correção de postura aplicada a todos os clipes (gancho do gerador).
+AJUSTAR_POSE = ajustar_pose

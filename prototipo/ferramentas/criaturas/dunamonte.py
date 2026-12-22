@@ -7,6 +7,8 @@ de pé), corpo arredondado sem arestas e placas curvas sobrepostas como escamas.
 """
 import math
 
+from passada import Ciclo
+
 
 NOME = "Dunamonte"
 CORPO = "bipede"
@@ -254,3 +256,10 @@ CLIPES = {"clipe_015": (36, clipe_015), "clipe_016": (30, clipe_016), "clipe_031
     "clipe_032": (36, clipe_032)}
 # Substitui clipes do corpo "bipede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py dunamonte para a cena.
+PASSADA = {
+    "andar": Ciclo(0.58, 0.52, {"TR": 0.25, "TL": 0.75},
+        quadros=24, alto=0.510, desce=0.06, balanco=0.02, altura=0.11, giro=32),
+    "correr": Ciclo(0.7, 0.27, {"TR": 0.25, "TL": 0.75},
+        quadros=20, alto=0.635, desce=0.09, balanco=0.04, altura=0.18, giro=44),
+}

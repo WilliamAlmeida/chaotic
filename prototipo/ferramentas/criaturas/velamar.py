@@ -15,6 +15,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Velamar"
 CORPO = "bipede"
 
@@ -396,3 +398,10 @@ CLIPES = {"clipe_029": (30, clipe_029), "clipe_030": (30, clipe_030), "clipe_059
     "clipe_060": (36, clipe_060)}
 # Substitui clipes do corpo "bipede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py velamar para a cena.
+PASSADA = {
+    "andar": Ciclo(0.74, 0.52, {"TR": 0.25, "TL": 0.75},
+        quadros=24, alto=0.510, desce=0.04, balanco=0.02, altura=0.14, giro=34),
+    "correr": Ciclo(1.0, 0.25, {"TR": 0.25, "TL": 0.75},
+        quadros=20, alto=0.625, desce=0.07, balanco=0.05, altura=0.26, giro=48),
+}

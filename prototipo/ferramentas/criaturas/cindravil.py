@@ -13,6 +13,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Cindravil"
 
 # Paleta (sRGB). O vermelho-laranja é a cor do Cindravil de primitivas (MonstroDados.cor).
@@ -349,3 +351,10 @@ CLIPES = {"clipe_009": (30, clipe_009), "clipe_010": (30, clipe_010), "clipe_039
     "clipe_040": (30, clipe_040)}
 # Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py cindravil para a cena.
+PASSADA = {
+    "andar": Ciclo(0.54, 0.46, {"L": 0.25, "TR": 0.25, "R": 0.75, "TL": 0.75},
+        quadros=24, alto=0.730, desce=0.05, balanco=0.015, altura=0.11, dedos=0.18, giro=28, giro_braco=26),
+    "correr": Ciclo(0.66, 0.2, {"TL": 0.905, "TR": 0.975, "L": 0.305, "R": 0.385},
+        quadros=20, alto=0.250, desce=0.06, balanco=0.04, altura=0.15, dedos=0.18, giro=38, giro_braco=34),
+}

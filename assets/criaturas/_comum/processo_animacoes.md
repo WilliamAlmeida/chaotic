@@ -29,6 +29,13 @@ das chaves; os modelos novos do Blender reaproveitam os mesmos clipes):
   número de quadros do clipe comum.
 - Ajuda em `a`: `a.X/a.Y/a.Z` (eixos), `a.mescla`, `a.pesar`, `a.suave`; `"Hips_loc"` desloca o corpo (em
   unidades de altura). Eixos: X negativo leva o membro para a frente; no tronco, X positivo inclina para a frente.
+- `AJUSTAR_POSE = funcao(nome, t, pose, a)` (opcional): correção de postura aplicada por último a **todos** os clipes
+  (Fumarel: junta as patas de trás e ergue o corpo). Mudou a função, refaça todos os clipes.
+- **Passada** (andar e correr): a pata em apoio recua em velocidade constante, senão a criatura parece arrastada.
+  Cada espécie com pernas declara `PASSADA = {"andar": Ciclo(...), "correr": Ciclo(...)}` (`passada.py`), que refaz as
+  pernas por cima do clipe do corpo; o Fumarel tem os dois clipes próprios. Mudou o `Ciclo`: rode
+  `reanimar.sh <id> andar,correr` e depois, no WSL, `~/.venvs/bpy/bin/python passada.py <id>`, que grava a velocidade
+  natural na cena (`ModeloGlb`, grupo "Passada"). `tests/unit/modelos/passada_test.gd` mede as 9 criaturas com pernas.
 - Ids novos: registrar em `design/conteudo/criaturas-modelos.md` ("Clipes de habilidade") e avançar o
   "Próximo id livre".
 

@@ -10,6 +10,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Craguil"
 
 # Paleta (sRGB). O arenito é a cor do Craguil de primitivas (MonstroDados.cor); o âmbar, a cor_detalhe dele.
@@ -295,3 +297,10 @@ CLIPES = {"clipe_013": (30, clipe_013), "clipe_014": (24, clipe_014), "clipe_043
     "clipe_044": (36, clipe_044)}
 # Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py craguil para a cena.
+PASSADA = {
+    "andar": Ciclo(0.58, 0.48, {"L": 0.25, "TR": 0.25, "R": 0.75, "TL": 0.75},
+        quadros=24, alto=0.740, desce=0.06, balanco=0.015, altura=0.1, dedos=0.16, giro=26, giro_braco=26),
+    "correr": Ciclo(0.7, 0.21, {"TL": 0.905, "TR": 0.975, "L": 0.305, "R": 0.385},
+        quadros=20, alto=0.250, desce=0.08, balanco=0.045, altura=0.15, dedos=0.16, giro=36, giro_braco=34),
+}

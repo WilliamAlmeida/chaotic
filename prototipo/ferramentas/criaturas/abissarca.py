@@ -12,6 +12,8 @@ import math
 
 from mathutils import Vector
 
+from passada import Ciclo
+
 NOME = "Abissarca"
 
 # Paleta (sRGB). O azul é a cor da Abissarca de primitivas; a borda turquesa, a cor_detalhe dela.
@@ -404,3 +406,10 @@ CLIPES = {"clipe_007": (36, clipe_007), "clipe_008": (30, clipe_008), "clipe_033
     "clipe_034": (30, clipe_034)}
 # Substitui clipes do corpo "quadrupede" antes das revisões de animacoes_vida (a derrota ganha cambaleio e quique).
 CLIPES_BASE = {"atacar": (18, atacar), "derrota": (36, derrota)}
+# Pernas do andar e do correr, presas ao chão (passada.py). Mudou aqui: rode passada.py abissarca para a cena.
+PASSADA = {
+    "andar": Ciclo(0.46, 0.5, {"L": 0.25, "TR": 0.25, "R": 0.75, "TL": 0.75},
+        quadros=24, alto=0.750, desce=0.07, balanco=0.012, altura=0.09, dedos=0.17, giro=24, giro_braco=24),
+    "correr": Ciclo(0.52, 0.24, {"TL": 0.905, "TR": 0.975, "L": 0.305, "R": 0.385},
+        quadros=20, alto=0.250, desce=0.09, balanco=0.035, altura=0.12, dedos=0.17, giro=32, giro_braco=30),
+}
