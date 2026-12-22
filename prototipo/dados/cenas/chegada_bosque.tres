@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="fala_1"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Este é o Bosque Sussurrante. A Rede já soube o nome de cada árvore daqui."
+voz = &"lume_bosque_1"
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 5.0
+angulo = Vector2(14, -10)
+distancia = Vector2(17, 40)
+altura = Vector2(2.2, 11)
+olhar = Vector2(21, 15)
+fov = Vector2(72, 58)
+fala = SubResource("fala_1")
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Hoje ela quase não lembra de nada... Nem de mim."
+voz = &"lume_bosque_2"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"lume"
+duracao = 3.4
+angulo = Vector2(-36, -14)
+distancia = Vector2(1.5, 0.95)
+altura = Vector2(0.16, 0.06)
+olhar = Vector2(0.02, 0.02)
+lateral = Vector2(-0.16, -0.12)
+fov = Vector2(40, 38)
+expressao_lume = 3
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="fala_3"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Vem comigo, Leitor. Vamos ajudar ela a lembrar."
+voz = &"lume_bosque_3"
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"jogador"
+duracao = 4.2
+angulo = Vector2(-32, -165)
+distancia = Vector2(3.6, 4.6)
+altura = Vector2(1.3, 2.3)
+olhar = Vector2(1.15, 1.4)
+fov = Vector2(48, 60)
+devolver = 0.4
+expressao_lume = 2
+evento = &"materializar"
+fala = SubResource("fala_3")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"chegada_bosque"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3")])
+som = &"cena_bosque"
+marco = Vector2(-26, -20)

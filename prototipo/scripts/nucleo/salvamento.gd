@@ -22,7 +22,9 @@ const FORMATO := "ecos-de-aetheris/salvamento"
 ## esses campos em silêncio e regravar o save sem eles (o final voltaria a aparecer e o tempo zeraria).
 ## v3 (plano de finalização v1, H1): o estado ganhou `npcs_conhecidos` (rivais encontrados nas regiões). A migração
 ## dá como conhecido quem o save já tinha vencido.
-const VERSAO := 3
+## v4 (cenas de câmera): o estado ganhou `cenas_vistas`. A migração dá como vistas as cenas de quem já jogava: a chegada
+## ao Bosque e o encontro com cada rival conhecido.
+const VERSAO := 4
 
 ## Arquivo do slot.
 var caminho: String
@@ -48,6 +50,7 @@ func _init(p_caminho: String = CAMINHO_PADRAO) -> void:
 	caminho = p_caminho
 	migracoes[1] = migrar_1_para_2
 	migracoes[2] = migrar_2_para_3
+	migracoes[3] = migrar_3_para_4
 
 
 ## v1 -> v2: grava no estado os campos novos com o valor de quem nunca viu o final nem contou o tempo. Campos que o
@@ -78,6 +81,25 @@ static func migrar_2_para_3(dados: Dictionary) -> Dictionary:
 			if id is String and not conhecidos.has(id):
 				conhecidos.append(id)
 	estado["npcs_conhecidos"] = conhecidos
+	return dados
+
+
+## v3 -> v4: um jogo antigo com alguma criatura escaneada ou rival conhecido já passou pelo Bosque; e quem já conversou
+## com um rival não vê o encontro com ele de novo. Um jogo antigo que não saiu do Salão vê tudo.
+static func migrar_3_para_4(dados: Dictionary) -> Dictionary:
+	var estado: Variant = dados.get("estado")
+	if not estado is Dictionary or (estado as Dictionary).has("cenas_vistas"):
+		return dados
+	var vistas: Array = []
+	var conhecidos: Variant = (estado as Dictionary).get("npcs_conhecidos")
+	if conhecidos is Array:
+		for id: Variant in conhecidos:
+			vistas.append("encontro_%s" % id)
+	var colecao: Variant = (estado as Dictionary).get("colecao")
+	var scans: Variant = (colecao as Dictionary).get("scans") if colecao is Dictionary else null
+	if not vistas.is_empty() or (scans is Array and not (scans as Array).is_empty()):
+		vistas.append("chegada_bosque")
+	estado["cenas_vistas"] = vistas
 	return dados
 
 

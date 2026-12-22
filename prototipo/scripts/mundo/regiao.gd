@@ -137,10 +137,20 @@ func configurar(ctx: Dictionary) -> void:
 	posicionar_explorador(no)
 	# Chegou pelo Portal (não por uma passagem vinda da região vizinha): o Explorador se materializa.
 	if passagem_por_id(no) == null:
-		MaterializarChegada.iniciar(self, explorador)
+		MaterializarChegada.iniciar(self, explorador, sinal_materializar())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if Preferencias.mostrar_guia_automatico(RegrasGuia.REGIAO) and not Fluxo.cena_trocada.is_connected(_ao_chegar_guia):
-		Fluxo.cena_trocada.connect(_ao_chegar_guia, CONNECT_ONE_SHOT)
+	if Preferencias.mostrar_guia_automatico(RegrasGuia.REGIAO) and not sinal_chegada().is_connected(_ao_chegar_guia):
+		sinal_chegada().connect(_ao_chegar_guia, CONNECT_ONE_SHOT)
+
+
+## Quando a chegada acabou e o jogador já está no controle (o guia de controles espera por ele).
+func sinal_chegada() -> Signal:
+	return Fluxo.cena_trocada
+
+
+## Quando o Explorador se materializa (vazio = no fim do fade).
+func sinal_materializar() -> Signal:
+	return Signal()
 
 
 func _ao_chegar_guia(tipo: StringName) -> void:

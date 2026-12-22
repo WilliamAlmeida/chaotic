@@ -12,6 +12,8 @@ var ajustes: AjustesPercepcao
 var medidor: MedidorAlerta
 ## O explorador estava visível para a criatura no último tick.
 var vendo := false
+## true durante uma cena de câmera (DiretorCena): não vê nem ouve.
+var suspensa := false
 ## Linha de visão (de, ate) -> bool. Vazio = raycast no mundo da criatura (terreno e obstáculos).
 var linha_visao: Callable = Callable()
 
@@ -42,7 +44,7 @@ func alcance_visao() -> float:
 
 ## Um tick dos sentidos (visão, proximidade e os ruídos acumulados).
 func tick(dt: float) -> void:
-	if alvo == null or not is_instance_valid(alvo) or criatura == null or not criatura.is_inside_tree():
+	if suspensa or alvo == null or not is_instance_valid(alvo) or criatura == null or not criatura.is_inside_tree():
 		vendo = false
 		return
 	var pos := criatura.global_position
@@ -78,7 +80,7 @@ func fora_do_territorio() -> bool:
 
 ## Um evento de ruído do explorador (regra 4): soma ao medidor no próximo tick. Não precisa de linha de visão.
 func ouvir(posicao: Vector3, raio: float) -> void:
-	if criatura == null or not criatura.is_inside_tree():
+	if suspensa or criatura == null or not criatura.is_inside_tree():
 		return
 	var clima := _clima()
 	var raio_ef := RegrasPercepcao.raio_efetivo(raio, clima, _favorito_clima(clima), _dormindo(), ajustes)

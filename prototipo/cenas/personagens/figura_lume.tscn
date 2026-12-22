@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/personagens/figura_lume.gd" id="1_figura"]
+
+[node name="FiguraLume" type="Node3D"]
+script = ExtResource("1_figura")

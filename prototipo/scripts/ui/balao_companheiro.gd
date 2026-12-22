@@ -56,11 +56,33 @@ func _pulsar(valor: float) -> void:
 	%Retrato.queue_redraw()
 
 
-## Retrato do Lume: um núcleo de luz com halo, que acende quando começa a falar.
+## Retrato do Lume (o mesmo desenho da FiguraLume, em 2D): casca facetada quebrada de um lado, uma orelha inteira e
+## outra em arame, rosto claro e dois olhos; acende quando começa a falar.
 func _desenhar_retrato() -> void:
 	var ci: Control = %Retrato
-	var c := ci.size / 2.0
-	for i in 4:
-		ci.draw_circle(c, 24.0 - i * 4.0 + _brilho * 3.0, Color(COR, 0.08 + i * 0.05 + _brilho * 0.1), true, -1.0, true)
-	ci.draw_circle(c, 9.0 + _brilho * 2.0, Color(1, 1, 1, 0.95), true, -1.0, true)
-	ci.draw_arc(c, 17.0, 0.0, TAU, 32, Color(COR, 0.8), 2.0, true)
+	var c := ci.size / 2.0 + Vector2(0, 5)
+	for i in 3:
+		ci.draw_circle(c, 25.0 - i * 4.0 + _brilho * 3.0, Color(COR, 0.06 + i * 0.04 + _brilho * 0.1), true, -1.0, true)
+	var casca := Color("#58cfe8").lightened(_brilho * 0.2)
+	var traco := Color("#0d2a42")
+	var inteira := PackedVector2Array([c + Vector2(-5, -11), c + Vector2(-16, -17), c + Vector2(-15, -28), c + Vector2(-6, -19)])
+	ci.draw_colored_polygon(inteira, casca)
+	ci.draw_polyline(PackedVector2Array([inteira[0], inteira[1], inteira[2], inteira[3], inteira[0]]), traco, 1.5, true)
+	var arame := PackedVector2Array([c + Vector2(5, -11), c + Vector2(16, -17), c + Vector2(15, -28), c + Vector2(6, -19),
+		c + Vector2(5, -11), c + Vector2(15, -28)])
+	ci.draw_polyline(arame, Color("#a8f1ff"), 1.2, true)
+	var corpo := PackedVector2Array()
+	for i in 10:
+		var a := TAU * i / 10.0 + 0.3
+		corpo.append(c + Vector2(cos(a), sin(a)) * 15.0)
+	ci.draw_colored_polygon(corpo, casca)
+	corpo.append(corpo[0])
+	ci.draw_polyline(corpo, traco, 1.5, true)
+	ci.draw_circle(c + Vector2(0.5, 1), 11.0, Color("#e6fbff"), true, -1.0, true)
+	for q: Vector3 in [Vector3(17, -5, 4), Vector3(19, 4, 3), Vector3(15, 11, 3.5)]:
+		ci.draw_rect(Rect2(c + Vector2(q.x, q.y), Vector2(q.z, q.z)), casca)
+	for lado: float in [-1.0, 1.0]:
+		ci.draw_set_transform(c + Vector2(4.2 * lado + 0.5, 0.5), 0.0, Vector2(1.0, 1.55 + _brilho * 0.3))
+		ci.draw_circle(Vector2.ZERO, 2.1, Color("#14506e"), true, -1.0, true)
+		ci.draw_circle(Vector2(0.5, -0.6), 0.7, Color.WHITE, true, -1.0, true)
+	ci.draw_set_transform(Vector2.ZERO)

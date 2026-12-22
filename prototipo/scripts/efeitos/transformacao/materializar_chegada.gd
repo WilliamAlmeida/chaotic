@@ -14,8 +14,9 @@ var _decorrido := 0.0
 var _correndo := false
 
 
-## Começa o efeito no `explorador` (filho `Malha` é o boneco) como filho de `pai`; null quando não roda.
-static func iniciar(pai: Node, explorador: Node3D) -> MaterializarChegada:
+## Começa o efeito no `explorador` (filho `Malha` é o boneco) como filho de `pai`; null quando não roda. Com `quando`,
+## segura o primeiro instante até esse sinal (a cena de câmera da chegada decide a hora).
+static func iniciar(pai: Node, explorador: Node3D, quando := Signal()) -> MaterializarChegada:
 	var aj := AjustesTransformacao.padrao()
 	if aj.duracao_chegada <= 0.0 or DisplayServer.get_name() == "headless" or Fluxo.em_simulacao():
 		return null
@@ -29,7 +30,10 @@ static func iniciar(pai: Node, explorador: Node3D) -> MaterializarChegada:
 	m._efeito = TransformacaoLutador.criar(explorador, modelo, null, aj.cor_chegada, aj)
 	m.add_child(m._efeito)
 	m._efeito.aplicar(RegrasTransformacao.estado(0.0, RegrasTransformacao.Modo.RAPIDA, aj))
-	if Fluxo.etapa != Fluxo.Etapa.OCIOSO:
+	if not quando.is_null():
+		m._efeito.visible = false
+		quando.connect(m._comecar, CONNECT_ONE_SHOT)
+	elif Fluxo.etapa != Fluxo.Etapa.OCIOSO:
 		Fluxo.cena_trocada.connect(m._comecar.unbind(1), CONNECT_ONE_SHOT)
 	else:
 		m._comecar()
@@ -43,6 +47,8 @@ func ativo() -> bool:
 
 func _comecar() -> void:
 	_correndo = true
+	if is_instance_valid(_efeito):
+		_efeito.visible = true
 
 
 func _process(delta: float) -> void:

@@ -24,6 +24,8 @@ const ATRASO_ESTRELAS := 9.0
 static var forcar := false
 
 var ritmo: RitmoFalas
+## true durante uma cena de câmera: as falas do mundo esperam (nem contam como ditas).
+var mudo := false
 var balao: BalaoCompanheiro
 var lume: Companheiro
 var regiao: Regiao
@@ -31,6 +33,7 @@ var regiao: Regiao
 var _agora := 0.0
 var _chegada := -1.0
 var _estrelas := -1.0
+var _voz: VozCena
 
 
 ## Cria o ouvinte como filho de `p_regiao`, o balão em `hud` e o Lume no mundo, e liga os sinais. Em headless (sem
@@ -72,6 +75,8 @@ func ligar(p_regiao: Regiao) -> void:
 
 ## Pede a fala do `gatilho`; se o ritmo deixar, mostra. Devolve o texto dito ("" = calado).
 func dizer(gatilho: StringName, marcas: Dictionary = {}) -> String:
+	if mudo:
+		return ""
 	var texto := ritmo.pedir(gatilho, _agora, marcas)
 	if texto == "":
 		return ""
@@ -83,7 +88,27 @@ func dizer(gatilho: StringName, marcas: Dictionary = {}) -> String:
 	return texto
 
 
+## A cena de chegada já disse o que a fala de chegada diria.
+func pular_chegada() -> void:
+	_chegada = -1.0
+
+
+## Fala com voz gravada, no balão, fora do ritmo das outras (o fim de uma cena de câmera).
+func dizer_com_voz(fala: FalaCenaDados) -> void:
+	if balao != null:
+		balao.mostrar(fala.texto)
+	if lume != null:
+		lume.falar()
+	if _voz == null:
+		_voz = VozCena.new()
+		add_child(_voz)
+	_voz.falar(fala)
+	falou.emit(&"cena", fala.texto)
+
+
 func _process(delta: float) -> void:
+	if _voz != null and lume != null and not mudo:
+		lume.falar_com_voz(_voz.playing, _voz.energia())
 	_agora += delta
 	if _chegada >= 0.0 and _agora >= _chegada:
 		_chegada = -1.0

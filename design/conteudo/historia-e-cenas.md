@@ -1,0 +1,149 @@
+# História e cenas de câmera
+
+> Rascunho de conteúdo (2026-12-22), a pedido do William. A base da história foi
+> decidida (ver "Decisões"). **Etapa 1 feita** (protótipo: chegada ao Bosque e encontro com o Vigia), à espera do teste do
+> William; o resto ainda é proposta. A lore de fundo continua em `docs/design-teralume.md`; o Leitor e o Lume, em
+> `narrativa-exploracao.md`. As regras do sistema de cenas só viram GDD depois do protótipo.
+
+## Como a história está hoje
+
+| Parte | Situação no jogo |
+|---|---|
+| Quem é o jogador (o Leitor) e por que escaneia | O motivo só aparece em falas soltas do Lume; a palavra "Leitor" não está em nenhum texto do jogo |
+| Começo | Novo jogo abre o Salão e o guia de controles, sem apresentação |
+| Escada dos 6 rivais | Tem encontro na região, conversa e falas de vitória e derrota |
+| Ligação entre escanear e lutar | Não existe: o Lume fala em salvar a Rede, a escada fala em título |
+| Final | Fecha só o título ("Campeão da Rede"); a Rede que esquecia não é mais citada |
+| Coro do Horizonte Partido (a ameaça) | Só no papel |
+| Falas de primeira vez do Lume | Repetem a cada sessão: o save não guarda o que já foi dito |
+
+Pontas a acertar: a lore põe o Clã das Cinzas no oeste e o mapa põe as Encostas no norte (**vale o mapa**); e
+ninguém diz o que o Lume é.
+
+## A ligação entre escanear e lutar (decidida)
+
+**Escanear lê o Eco; vencer com ele na Rede grava de vez.** Cada degrau da escada vencido acende uma das 6 luzes do
+Núcleo, no centro do Salão. Assim, a escada passa a ser o jeito de consertar a Rede, e o progresso fica visível no
+lugar por onde o jogador sempre passa.
+
+A virada: os registros não estão se apagando de velhos. **Alguém do outro lado está levando.** A pista já está no
+jogo, na fala do Mestre das Marés: "Ninguém lembra da minha última derrota. Nem eu." Quem o venceu foi apagado.
+
+## Linha do tempo da história
+
+As regiões podem ser visitadas em qualquer ordem. Por isso a história principal anda pela **escada**, e as cenas de
+região não dependem umas das outras.
+
+| Ato | Momento do jogo | O que o jogador descobre |
+|---|---|---|
+| **Prólogo** | Novo jogo, no Salão | O Núcleo está quase apagado. O Lume acorda e chama você de Leitor |
+| **1. A Rede esquece** | Primeira chegada a uma região | O mundo ainda está vivo; quem esqueceu foi a Rede |
+| | Primeira carta, de volta ao Salão | O Núcleo desperta e os portões do Salão abrem |
+| | Vence o Novato (degrau 1) | Primeira luz: vencer com um Eco grava o registro de vez |
+| **2. Os que guardam** | Duelista da Pedreira (2, Colmeia) | A Colmeia perdeu registros recentes, não só os antigos |
+| | Andarilha das Dunas (3, Dunas) | Ela viu uma arena aparecer onde nunca houve uma |
+| | Vigia do Santuário (4, Bosque) | **Virada:** alguém está levando os registros |
+| **3. O que falta** | Mestre das Marés (5, Costa) | A derrota de que ninguém lembra foi contra alguém apagado |
+| | Campeã da Rede (6, Cinzas) | Ela segura o título para o Núcleo não ficar sem defesa |
+| **Final** | Vence a Campeã | As 6 luzes acendem. Surge uma sétima, que ninguém gravou |
+| **Depois** | Jogo livre | O gancho do Coro fica aberto para uma continuação |
+
+O Lume é um **registro incompleto**, e não sabe de qual criatura (decidido). Isso dá motivo para ele acompanhar você e
+abre uma revelação para a continuação.
+
+## Os três tamanhos de cena
+
+| Tamanho | Duração | Uso | Quantas |
+|---|---|---|---|
+| **Apresentação** | 3 a 6 s; chegada a região, até 15 s com narração | A câmera mostra o lugar e volta. Sem conversa | 15 |
+| **Encontro** | 8 a 25 s, no ritmo do jogador | Rosto do rival, plano dos dois, falas na caixa que já existe | 6 |
+| **História** | 20 a 45 s | Vários planos, falas do Lume, música própria | 4 |
+
+**Apresentações (15):** chegada a cada região (5), primeira criatura do jogo (1), prêmio de cada segredo (5) e luz do
+Núcleo nos degraus 1, 2, 3 e 5 (4).
+
+**Encontros (6):** o Novato no Salão e os outros cinco no acampamento de cada um.
+
+**História (4):** prólogo, despertar do Núcleo, revelação do Vigia (degrau 4) e final (degrau 6).
+
+**Espécie nova não ganha corte de câmera.** São 15, e o jogador costuma estar escondido: tirar o controle ali quebra
+a furtividade. Fica uma faixa com o nome da espécie, sem parar o jogo.
+
+## Regras das cenas
+
+1. Toca **uma vez por save**.
+2. **Sempre dá para pular**: A passa a fala; segurar B pula a cena inteira. Pular tem o mesmo resultado de assistir.
+3. Durante a cena, nenhuma criatura percebe nem acerta o jogador, e o relógio do mundo para. As criaturas seguem
+   se mexendo, para o lugar parecer vivo.
+4. A cena começa e termina na câmera do jogador, sem salto.
+5. Faixas pretas em cima e embaixo; o HUD some.
+6. Nunca duas cenas seguidas: se duas dispararem juntas, a de história vem primeiro e a outra espera a próxima chance.
+7. Sem vibração do controle.
+8. Não roda em simulação nem nos testes sem tela, como a transformação da luta.
+
+## Sistema: peças pequenas (como ficou no protótipo)
+
+| Peça | Arquivo | Faz só isto |
+|---|---|---|
+| Cena, plano e fala (dados) | `scripts/recursos/{cena,plano,fala_cena}_dados.gd` + `dados/cenas/<id>.tres` | A lista de planos, com texto e voz |
+| `RegrasCena` | `scripts/cenas/regras_cena.gd` | Se a cena toca, onde a lente fica e qual voz usar. Testável |
+| `DiretorCena` | `scripts/cenas/diretor_cena.gd` | Passa os planos, protege o jogador e devolve a câmera sem salto |
+| `FaixaCena` | `scripts/cenas/faixa_cena.gd` | Faixas pretas, legenda e o "Segure para pular" |
+| `VozCena` | `scripts/cenas/voz_cena.gd` | Toca a voz e diz o volume dela (o Lume acompanha com os olhos) |
+| `OuvinteCenas` | `scripts/cenas/ouvinte_cenas.gd` | Escuta o jogo e pede a cena certa |
+
+**Um plano só, em vez de quatro tipos.** Cada plano diz o alvo (`marco`, `jogador`, `rival`, `lume`, `dupla`) e de quanto
+a quanto vão ângulo, distância e altura. Sobrevoo, aproximação, volta e dupla são combinações disso.
+
+**Encontros seguem a conversa.** Cada fala da caixa que já existia troca o plano; quem manda no ritmo é o jogador.
+
+**Cena nova sem código:** criar `dados/cenas/chegada_<região>.tres` ou `encontro_<rival>.tres`. O jogo acha pelo nome.
+
+**Save:** `cenas_vistas` no `EstadoJogo` (versão 4). Quem já conhecia um rival ou já tinha cartas não revê essas cenas.
+
+## O Lume: modelo e voz
+
+- **Conceito** (Gemini, 2026-12-22): `docs/gui-conceito/lume/`. Escolhido o **A**, que não lembra nenhuma espécie do jogo;
+  a raposa (B) entregaria o Fumarel e a ave (C), a Aerisca.
+- **Modelo:** `ConstrutorLume` (malhas) e `FiguraLume` (rosto e animação). Casca de cristal quebrada de um lado, uma orelha
+  inteira e outra só em arame, estilhaços e anel partido. Cinco expressões: neutro, falando, feliz, preocupado e dormindo.
+- **Voz (escolhida pelo William, 2026-12-22):** neutra e leve, do Fish Audio, para não dizer de que criatura ele veio. Mixagem: 2,5 semitons acima, mais ar, uma
+  sombra uma oitava acima e uma cauda curta e clara. Vigia: voz "Miguel" da Deepgram, com um pouco de espaço aberto.
+- **Mixagem no jogo:** barramento "Voz", dentro de Efeitos. Enquanto alguém fala, a música e o ambiente baixam sozinhos.
+- **Ferramenta:** `prototipo/ferramentas/gerar_vozes.py` (gravar, mixar e conferir por transcrição).
+
+### Pendências de voz
+
+- [ ] **Inglês (pedido do William para a versão final):** gravar as mesmas falas em inglês. Os ids não mudam: preencher
+  `FALAS["en"]` no `gerar_vozes.py`; o jogo já procura `audio/vozes/<idioma>/` e cai no português. As legendas também
+  precisam de tradução. O Lume pode manter a mesma voz; o Vigia precisa de uma voz inglesa parecida.
+- [ ] **Licença antes de vender:** o modelo gratuito do Fish é para teste e protótipo. Pôr crédito na API, conferir os
+  direitos da voz e regravar. Vale também para os sons em `audio/fontes_fish/`.
+
+### Ponto mais delicado: a fila da chegada
+
+Hoje a primeira chegada a uma região já junta materialização, nome da região, guia de controles e fala do Lume. O
+Salão tem fila parecida: final, guia ou carta nova. A cena entra **antes** de tudo isso, e o resto espera ela
+acabar. Na região isso está feito (`Regiao.sinal_chegada`); no Salão, fica para a etapa 3.
+
+## Ordem de construção
+
+| Etapa | Entrega | O que o playtest responde |
+|---|---|---|
+| **1. Protótipo** (feito, falta jogar) | Chegada ao Bosque e encontro com o Vigia (mesma região), com as peças mínimas e o save | O ritmo está bom? Dá vontade de pular? |
+| **2. Regiões e rivais** | As outras 4 chegadas e os outros 5 encontros | Cada lugar e cada rival tem cara própria? |
+| **3. Começo e Núcleo** | Prólogo, despertar do Núcleo e as luzes da escada | Quem joga pela primeira vez entende quem é e o que faz? |
+| **4. Virada e final** | Revelação do Vigia, final novo e falas revistas dos rivais | A história fecha? |
+| **5. Acabamento** | Primeira criatura, segredos, sons e um lugar para rever cenas | Falta ou sobra cena? |
+
+Cada etapa só começa depois de o William jogar e aprovar a anterior. Nenhuma pede modelo 3D novo: usam as regiões,
+os rivais, as criaturas e o Núcleo que já existem.
+
+## Decisões
+
+| Pergunta | Decisão |
+|---|---|
+| A escada passa a consertar a Rede? | **Sim** (William, 2026-12-22) |
+| O Coro aparece nesta versão? | **Só como sinal no final**; criatura e luta ficam para uma continuação (William, 2026-12-22) |
+| O que é o Lume? | **Um registro incompleto**, que não sabe de qual criatura veio (William, 2026-12-22) |
+| Vozes? | **Sim, em português agora e em inglês na versão final**; o Lume narra (William, 2026-12-22) |

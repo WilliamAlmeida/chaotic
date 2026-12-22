@@ -4,6 +4,22 @@
 resource_name = "Abafo"
 cutoff_hz = 20500.0
 
+[sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_musica"]
+resource_name = "AbaixaNaVoz"
+threshold = -34.0
+ratio = 5.0
+attack_us = 40000.0
+release_ms = 600.0
+sidechain = &"Voz"
+
+[sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_ambiente"]
+resource_name = "AbaixaNaVoz"
+threshold = -34.0
+ratio = 2.5
+attack_us = 40000.0
+release_ms = 600.0
+sidechain = &"Voz"
+
 [resource]
 bus/1/name = &"Musica"
 bus/1/solo = false
@@ -13,6 +29,8 @@ bus/1/volume_db = 0.0
 bus/1/send = &"Master"
 bus/1/effect/0/effect = SubResource("AudioEffectLowPassFilter_abafo")
 bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("AudioEffectCompressor_musica")
+bus/1/effect/1/enabled = true
 bus/2/name = &"Efeitos"
 bus/2/solo = false
 bus/2/mute = false
@@ -31,3 +49,11 @@ bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = 0.0
 bus/4/send = &"Efeitos"
+bus/4/effect/0/effect = SubResource("AudioEffectCompressor_ambiente")
+bus/4/effect/0/enabled = true
+bus/5/name = &"Voz"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Efeitos"

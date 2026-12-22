@@ -1,0 +1,92 @@
+extends GdUnitTestSuite
+## RegrasCena e os dados das cenas de câmera (design/conteudo/historia-e-cenas.md).
+
+
+func _plano(duracao := 3.0) -> PlanoDados:
+	var p := PlanoDados.new()
+	p.duracao = duracao
+	p.distancia = Vector2(4, 2)
+	p.altura = Vector2(1.5, 1.5)
+	p.olhar = Vector2(1.5, 1.5)
+	return p
+
+
+func _cena() -> CenaDados:
+	var c := CenaDados.new()
+	c.id = &"teste"
+	c.planos = [_plano()] as Array[PlanoDados]
+	return c
+
+
+func test_toca_uma_vez_por_save_e_nunca_sem_tela() -> void:
+	var nenhuma: Array[StringName] = []
+	assert_bool(RegrasCena.deve_tocar(_cena(), nenhuma, false)).is_true()
+	assert_bool(RegrasCena.deve_tocar(_cena(), [&"teste"] as Array[StringName], false)).is_false()
+	assert_bool(RegrasCena.deve_tocar(_cena(), nenhuma, true)).is_false()
+	assert_bool(RegrasCena.deve_tocar(null, nenhuma, false)).is_false()
+
+
+func test_plano_espera_a_voz_acabar() -> void:
+	assert_float(RegrasCena.duracao(_plano(3.0), 0.0)).is_equal(3.0)
+	assert_float(RegrasCena.duracao(_plano(3.0), 5.0)).is_equal_approx(5.0 + RegrasCena.RESPIRO, 0.001)
+
+
+func test_de_frente_a_lente_fica_na_frente_do_alvo_e_olha_para_ele() -> void:
+	# rumo 0 = alvo olhando para -Z: a lente vai para -Z e aponta para +Z.
+	var x := RegrasCena.enquadrar(_plano(), 0.0, Vector3.ZERO, 0.0, Vector3.ZERO, 0.0)
+	assert_vector(x.origin).is_equal_approx(Vector3(0, 1.5, -4), Vector3.ONE * 0.001)
+	assert_vector(-x.basis.z).is_equal_approx(Vector3(0, 0, 1), Vector3.ONE * 0.001)
+	var fim := RegrasCena.enquadrar(_plano(), 1.0, Vector3.ZERO, 0.0, Vector3.ZERO, 0.0)
+	assert_vector(fim.origin).is_equal_approx(Vector3(0, 1.5, -2), Vector3.ONE * 0.001)
+
+
+func test_fusao_so_no_fim_e_so_com_devolver() -> void:
+	var p := _plano()
+	assert_float(RegrasCena.fusao(p, 1.0)).is_equal(0.0)
+	p.devolver = 0.4
+	assert_float(RegrasCena.fusao(p, 0.5)).is_equal(0.0)
+	assert_float(RegrasCena.fusao(p, 1.0)).is_equal(1.0)
+
+
+func test_voz_cai_no_portugues_quando_falta_o_idioma() -> void:
+	assert_str(RegrasCena.caminho_voz(&"lume_bosque_1", "xx")).is_equal("res://audio/vozes/pt/lume_bosque_1.ogg")
+	assert_str(RegrasCena.caminho_voz(&"nao_existe", "pt_BR")).is_empty()
+	assert_str(RegrasCena.caminho_voz(&"", "pt_BR")).is_empty()
+
+
+func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
+	var n := 0
+	for arquivo in DirAccess.get_files_at(CenaDados.PASTA):
+		if arquivo.get_extension() != "tres":
+			continue
+		n += 1
+		var c := load(CenaDados.PASTA + arquivo) as CenaDados
+		assert_str(String(c.id)).is_equal(arquivo.get_basename())
+		assert_bool(c.planos.is_empty()).is_false()
+		if c.som != &"":
+			assert_bool(Som.tem(c.som)).is_true()
+		var falas: Array[FalaCenaDados] = []
+		for p in c.planos:
+			falas.append(p.fala)
+		falas.append(c.fala_depois)
+		for f in falas:
+			if f != null and f.voz != &"":
+				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
+	assert_int(n).is_greater_equal(2)
+
+
+func test_encontro_tem_um_plano_por_fala_com_o_mesmo_texto() -> void:
+	for npc in Dados.npcs_em_ordem():
+		var c := CenaDados.do_id(StringName("encontro_%s" % npc.id))
+		if c == null:
+			continue
+		assert_int(c.planos.size()).is_equal(npc.acampamento.falas.size())
+		for i in c.planos.size():
+			assert_str(c.planos[i].fala.texto).is_equal(npc.acampamento.falas[i])
+
+
+func test_migracao_3_para_4_marca_so_o_que_o_jogador_ja_viveu() -> void:
+	var novo := Salvamento.migrar_3_para_4({"estado": {"npcs_conhecidos": [], "colecao": {"scans": []}}})
+	assert_array(novo["estado"]["cenas_vistas"]).is_empty()
+	var antigo := Salvamento.migrar_3_para_4({"estado": {"npcs_conhecidos": ["vigia"], "colecao": {"scans": []}}})
+	assert_array(antigo["estado"]["cenas_vistas"]).contains_exactly(["encontro_vigia", "chegada_bosque"])

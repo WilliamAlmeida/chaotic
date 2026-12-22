@@ -56,6 +56,9 @@ var _materiais_transparentes: Dictionary[MeshInstance3D, StandardMaterial3D] = {
 ## Onde o Explorador fica de pé ao levantar do banco.
 var _ao_levantar := Transform3D.IDENTITY
 
+## true durante uma cena de câmera (DiretorCena): nenhum golpe pega.
+var protegido := false
+
 @onready var _malha: Node3D = $Malha
 
 
@@ -97,7 +100,7 @@ func parado() -> bool:
 ## Golpe de uma criatura (ia-de-criatura.md, regra 12): tira Fôlego e empurra para longe de `origem`. Recusado na
 ## janela de 1,0 s (A5). Devolve true se foi aceito.
 func receber_golpe(dano: float, origem: Vector3) -> bool:
-	if folego == null or not folego.golpe(dano):
+	if protegido or folego == null or not folego.golpe(dano):
 		return false
 	var fora := global_position - origem
 	fora.y = 0.0

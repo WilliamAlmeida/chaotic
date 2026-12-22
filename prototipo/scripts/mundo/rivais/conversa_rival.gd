@@ -9,6 +9,9 @@ extends Control
 ## A conversa acabou (`completa` = o jogador viu todas as falas; false = saiu com B antes).
 signal terminada(npc: NpcDados, completa: bool)
 
+## Uma fala começou a ser escrita (a cena de câmera troca de plano junto).
+signal fala_mudou(indice: int)
+
 const LARGURA := 1240.0
 const ALTURA := 270.0
 const LADO_RETRATO := 210.0
@@ -119,6 +122,7 @@ func _escrever() -> void:
 	_tween = create_tween()
 	_tween.tween_property(_texto, ^"visible_ratio", 1.0, maxf(0.15, fala.length() / LETRAS_POR_SEGUNDO))
 	foco_inicial.call_deferred()
+	fala_mudou.emit(indice)
 
 
 func _montar() -> void:

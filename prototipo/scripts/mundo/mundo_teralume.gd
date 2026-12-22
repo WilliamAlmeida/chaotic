@@ -59,6 +59,8 @@ var relogio: RelogioMundo
 var ouvinte_lume: OuvinteCompanheiro
 ## Acampamentos dos rivais desta cena e a conversa com eles (plano de finalização v1, H1).
 var rivais: RivaisNaRegiao
+## Cenas de câmera deste mundo (chegada e encontros).
+var cenas: OuvinteCenas
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -225,8 +227,11 @@ func voltar_ao_salao() -> void:
 
 ## Chamado pelo Fluxo depois do add_child: chega pelo Nó do contexto (o último usado).
 func configurar(ctx: Dictionary) -> void:
-	super.configurar(ctx)
 	var no := StringName(ctx.get("no", SPAWN_PADRAO))
+	if cenas == null:
+		cenas = OuvinteCenas.criar(self)
+	cenas.preparar_chegada(no)
+	super.configurar(ctx)
 	_ultimo_no_usado = no if nos.has(no) else _no_padrao()
 	clima.ajustar_agora()
 	_atualizar_regiao(true)
@@ -235,6 +240,24 @@ func configurar(ctx: Dictionary) -> void:
 		ouvinte_lume = OuvinteCompanheiro.criar(self, $HUD)
 	else:
 		ouvinte_lume.ligar(self)
+	if cenas.com_chegada():
+		cenas.tocar_chegada()
+
+
+## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).
+func sinal_chegada() -> Signal:
+	return cenas.chegada_terminada if cenas != null and cenas.com_chegada() else super.sinal_chegada()
+
+
+func sinal_materializar() -> Signal:
+	return cenas.leitor_aparece if cenas != null and cenas.com_chegada() else super.sinal_materializar()
+
+
+## Mostra de novo a faixa com o nome da região (a cena de chegada escondia o HUD quando ela passou).
+func anunciar_regiao_atual() -> void:
+	var b := Dados.regiao(regiao_atual)
+	if b != null:
+		_anunciar(b)
 
 
 ## Nó de volta quando o contexto não traz um Nó desta cena (chegada por passagem): o central ou o único da cena.
@@ -400,6 +423,10 @@ func _atualizar_regiao(forcar: bool) -> void:
 		return
 	if mudou or forcar:
 		regiao_mudou.emit(b)
+	_anunciar(b)
+
+
+func _anunciar(b: BiomaDados) -> void:
 	var sub := "Terra de todos"
 	if b.faccao != null:
 		sub = b.faccao.nome if b.faccao.nome != b.nome else "Território da facção"

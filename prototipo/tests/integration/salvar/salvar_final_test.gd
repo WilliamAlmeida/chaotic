@@ -69,7 +69,7 @@ func test_save_v1_regravado_vira_a_versao_atual_com_os_campos_novos() -> void:
 	var gravado := _ler()
 	assert_int(int(gravado["versao"])).is_equal(Salvamento.VERSAO)
 	# v3 desde a H1 (rivais conhecidos): o save v1 passa pelas duas migrações.
-	assert_int(Salvamento.VERSAO).is_equal(3)
+	assert_int(Salvamento.VERSAO).is_equal(4)
 	assert_bool((gravado["estado"] as Dictionary).get("final_visto")).is_false()
 	assert_array((gravado["estado"] as Dictionary).get("npcs_conhecidos")).contains_exactly(
 		["novato", "duelista", "mestre"])

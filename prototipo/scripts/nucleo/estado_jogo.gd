@@ -38,6 +38,12 @@ extends Resource
 @export var final_visto: bool = false
 
 
+@export_group("Cenas de câmera")
+## Ids das cenas já vistas neste save (CenaDados.id): cada uma toca uma vez só. Save v3 não tem o campo: a migração
+## 3 -> 4 marca as dos lugares e rivais que o jogador já conhecia.
+@export var cenas_vistas: Array[StringName] = []
+
+
 @export_group("Estatísticas")
 ## Tempo de jogo (s) somado pela autoload Jogo a cada quadro fora da Pausa (a tela inicial não conta: o estado dela é
 ## trocado no Novo jogo e no Continuar). Save v1 não tem o campo: começa em 0.
