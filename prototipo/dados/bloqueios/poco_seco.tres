@@ -6,3 +6,5 @@
 script = ExtResource("1_bd")
 nome = "Poço seco"
 efeito_principal = &"encharcar"
+permanente = false
+duracao_aberto = 6.0

@@ -139,10 +139,11 @@ entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anci�
 | Encostas | Fenda da Fumaça | **Soprar** a névoa densa que fecha o corredor (abre por 30 s) | corrida: a névoa volta em 30 s | Braseonte ancião |
 | Costa | Ilhota da anciã | **Queimar** a corda do tronco em pé na beira do píer: ele tomba sobre a água e vira ponte | o prêmio aparece do outro lado da água | Abissarca anciã |
 | Dunas | Ruína meio enterrada | **Soprar** a corrente de vento da porta (para de vez) | explorar dois cômodos depois de abrir | carta Pátio do Primeiro Eco |
-| Colmeia | Fissura do andaime | **Quebrar** a pilastra rachada da beira do patamar (tomba sobre o vão e vira ponte) e **Molhar** o poço seco da plataforma (a plataforma boia até o mirante) | o único de dois passos; o Molhar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
+| Colmeia | Fissura do andaime | **Quebrar** a pilastra rachada da beira do patamar (tomba sobre o vão e vira ponte) e **Molhar** o poço seco da plataforma (a plataforma sobe até o mirante; vazia por 6 s, desce, e Molhar a ergue de novo) | o único de dois passos; o Molhar vem do Velamar do Bosque (revisita) | carta Jardim dos Condutores |
 
 - **Marco de cenário**: pedestal com a carta flutuando; escanear o marco (mirar e segurar, como numa criatura)
-  põe a carta no Acervo. Já escaneado, o pedestal fica apagado.
+  põe a carta no Acervo. Já escaneado, o pedestal fica apagado. Os marcos do Jardim e do Bosque
+  só se escaneiam do alto (mirante ou laje erguida): de baixo a carta se vê, mas o rótulo pede para subir.
 - **Anciã**: espécie que já existe, maior, com aura prateada (diferente do dourado do auge); conta sempre como no
   auge (a carta sai forte a qualquer hora), enxerga mais longe e não renasce depois de escaneada.
 - A Dunas de Vidro fica para depois.

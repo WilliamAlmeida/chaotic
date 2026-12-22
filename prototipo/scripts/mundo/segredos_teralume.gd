@@ -15,7 +15,7 @@ extends RefCounted
 ## - Colmeia, Fissura do andaime: rampa até um patamar a 4,6 m e vão de 5,2 m (o pulo correndo não cruza) até a
 ##   plataforma; na beira do patamar, uma pilastra rachada: Quebrar a derruba sobre o vão (ponte). Na plataforma, um
 ##   poço seco: Molhar enche e ergue a plataforma flutuante a 0,9 m do mirante de 5 m com o marco do Jardim dos
-##   Condutores (o Molhar vem do Velamar do Bosque: revisita).
+##   Condutores (o Molhar vem do Velamar do Bosque: revisita). Vazia por 6 s, ela desce; Molhar de novo a ergue.
 ## Alturas e vãos mínimos (travessia-e-bloqueios.md): bloqueio de passagem fechado até um arco, verga ou pedra que vai
 ## até o topo dos paredões; paredões acima do salto alto; vãos acima do pulo correndo.
 ## As alturas usam a grade do terreno (TravessiaTeralume.altura).
@@ -257,7 +257,7 @@ func _rampa(nome: String, de: Vector2, ate: Vector2, topo: float, largura: float
 
 
 func _bloqueio(nome: String, id: StringName, dados: BloqueioDados, pos: Vector3, yaw: float, tam: Vector3,
-		solido: bool, medida := 0.0) -> Bloqueio:
+		solido: bool, medida := 0.0, altura_plataforma := 0.0, alvo_plataforma := Vector3.ZERO) -> Bloqueio:
 	var b := CENA_BLOQUEIO.instantiate() as Bloqueio
 	b.name = nome
 	b.dados = dados
@@ -267,6 +267,8 @@ func _bloqueio(nome: String, id: StringName, dados: BloqueioDados, pos: Vector3,
 	b.medida = medida
 	b.raio_mira = maxf(2.0, tam.x * 0.6)
 	b.altura_marca = tam.y + 0.9
+	b.altura_plataforma = altura_plataforma
+	b.alvo_plataforma = alvo_plataforma
 	b.position = pos
 	b.rotation.y = yaw
 	_t.add_child(b)
@@ -294,10 +296,11 @@ func _peca_tombar(nome: String, id: StringName, dados: BloqueioDados, base: Vect
 	return b
 
 
-func _marco(nome: String, local_id: StringName, pos: Vector3) -> MarcoCenario:
+func _marco(nome: String, local_id: StringName, pos: Vector3, desnivel_max := 0.0) -> MarcoCenario:
 	var m := MarcoCenario.new()
 	m.name = nome
 	m.local = Dados.local(local_id)
+	m.desnivel_max = desnivel_max
 	m.position = pos
 	_t.add_child(m)
 	return m
@@ -513,13 +516,12 @@ func _andaime() -> Dictionary:
 	var encosta := Vector3(plataforma.x, topo + 0.05, plataforma.y + 5.0 - 0.8)
 	_peca_tombar("PilastraAndaime", ID_VAO, PILASTRA, Vector3(base.x, topo, base.y), encosta, VAO_LARGURA)
 	# Poço seco na plataforma: encharcar enche e ergue a plataforma flutuante até 0,9 m abaixo do mirante (sobe-se
-	# pulando, 1,2 m).
+	# pulando, 1,2 m). Cada Molhar vale uma subida: quem cai do mirante molha de novo.
 	var poco := plataforma + Vector2(0.0, 1.0)
-	var b := _bloqueio("PocoAndaime", ID_POCO, POCO, Vector3(poco.x, topo, poco.y), 0.0, Vector3(3.0, 0.4, 3.0),
-			false)
-	b.altura_plataforma = MIRANTE_ALTURA - 0.9
-	b.alvo_plataforma = Vector3(0.0, 0.0, -2.0)
+	_bloqueio("PocoAndaime", ID_POCO, POCO, Vector3(poco.x, topo, poco.y), 0.0, Vector3(3.0, 0.4, 3.0),
+			false, 0.0, MIRANTE_ALTURA - 0.9, Vector3(0.0, 0.0, -2.0))
 	var marco := Vector3(mirante.x, topo + MIRANTE_ALTURA, mirante.y)
-	_marco("MarcoJardim", &"jardim_condutores", marco)
+	# Só se escaneia do mirante ou da laje no alto (0,9 m abaixo), nunca do piso: senão o Molhar seria pulado.
+	_marco("MarcoJardim", &"jardim_condutores", marco, 1.5)
 	return {"andaime_rampa": Vector3(patamar.x + 14.0, chao, patamar.y), "patamar": Vector3(patamar.x, topo, patamar.y),
 		"plataforma": Vector3(plataforma.x, topo, plataforma.y), "marco_jardim": marco}

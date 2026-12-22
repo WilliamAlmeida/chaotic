@@ -67,10 +67,79 @@ func test_poco_cheio_ergue_a_plataforma_ao_alcance_do_mirante() -> void:
 	# com folga (playtest de 2026-12-13: a 1,6 m, o pulo de 1,2 m não subia).
 	assert_str(String(r)).is_equal(String(RegrasTravessia.ABRIU))
 	assert_object(poco.plataforma).is_not_null()
-	var topo_plataforma := poco.plataforma.global_position.y + 0.25
+	var topo_plataforma := _topo_laje(poco)
 	var topo_mirante: float = (_t.pontos_segredos["marco_jardim"] as Vector3).y
 	assert_float(topo_mirante - topo_plataforma).is_between(0.3, AjustesTravessia.padrao().escalada_sem_eco - 0.15)
-	assert_bool(Jogo.estado.bloqueios_abertos.has(SegredosTeralume.ID_POCO)).is_true()
+	# Não fica gravado: um save com o poço aberto volta com a laje embaixo.
+	assert_bool(Jogo.estado.bloqueios_abertos.has(SegredosTeralume.ID_POCO)).is_false()
+	poco.fechar()
+	await _fisica(240)
+
+
+## Regra 14 (sem beco sem saída; playtest de 2026-12-22): quem cai do mirante sobe de novo molhando o poço.
+func test_quem_cai_do_mirante_molha_de_novo_e_volta_a_subir() -> void:
+	# Arrange
+	var poco := _bloqueio("PocoAndaime")
+	var e := _mundo.explorador
+	var chao: float = (_t.pontos_segredos["plataforma"] as Vector3).y
+	var laje := poco.plataforma.global_position
+	e.teleportar(Transform3D(Basis.IDENTITY, Vector3(laje.x, chao + 0.3, laje.z)))
+	await _fisica(20)
+	for vez in 2:
+		# Act: molhar em cima da laje leva o explorador até o alto, e ela espera enquanto ele fica nela.
+		assert_str(String(poco.receber_efeito(&"encharcar"))).is_equal(String(RegrasTravessia.ABRIU))
+		await _fisica(120)
+		poco.passo(poco.dados.duracao_aberto * 2.0)
+		await _fisica(10)
+		# Assert
+		assert_float(e.global_position.y - chao).is_greater(4.0)
+		assert_bool(poco.aberto).is_true()
+		# Act: cai para debaixo da laje; o poço seca, mas ela não desce em cima dele.
+		e.teleportar(Transform3D(Basis.IDENTITY, Vector3(laje.x, chao + 0.05, laje.z)))
+		await _fisica(10)
+		poco.passo(poco.dados.duracao_aberto)
+		await _fisica(200)
+		assert_bool(poco.aberto).is_false()
+		assert_float(_topo_laje(poco) - chao).is_greater(1.7)
+		assert_float(e.global_position.y - chao).is_greater(-0.1)
+		# Act: sai de baixo, a laje pousa; ele sobe nela de novo.
+		e.teleportar(Transform3D(Basis.IDENTITY, Vector3(laje.x, chao + 0.05, laje.z + 4.0)))
+		await _fisica(200)
+		assert_float(_topo_laje(poco) - chao).is_equal_approx(Bloqueio.LAJE_POUSADA, 0.02)
+		e.teleportar(Transform3D(Basis.IDENTITY, Vector3(laje.x, chao + 0.3, laje.z)))
+		await _fisica(20)
+
+
+## O marco do Jardim se vê de baixo, mas só se escaneia do alto (2026-12-22): o puzzle do poço não se pula.
+func test_marco_do_jardim_so_se_escaneia_do_alto() -> void:
+	var marco := _t.get_node(^"MarcoJardim") as MarcoCenario
+	var piso: float = (_t.pontos_segredos["plataforma"] as Vector3).y
+	assert_bool(marco.altura_serve(piso)).is_false()
+	assert_bool(marco.altura_serve(piso + AjustesTravessia.padrao().escalada_sem_eco)).is_false()
+	assert_bool(marco.altura_serve(piso + _bloqueio("PocoAndaime").altura_plataforma)).is_true()
+	assert_bool(marco.altura_serve(piso + SegredosTeralume.MIRANTE_ALTURA)).is_true()
+
+
+## O marco do Bosque também só se escaneia do topo: nenhum chão de onde o scan alcança fica na altura dele.
+func test_marco_do_bosque_so_se_escaneia_do_topo() -> void:
+	var marco := _t.get_node(^"MarcoBosque") as MarcoCenario
+	assert_bool(marco.altura_serve(_t.topo_mesa())).is_true()
+	var c := marco.global_position
+	for raio: float in [3.5, 5.0, 7.0, 9.0, 11.0, 13.0, 15.0]:
+		for k: int in 24:
+			var p := Vector2(c.x, c.z) + Vector2.from_angle(TAU * k / 24.0) * raio
+			var y := _mundo.altura_chao(p.x, p.y)
+			assert_bool(marco.altura_serve(y)).override_failure_message(
+					"raio %.1f ponto %d: chão %.2f m abaixo do marco" % [raio, k, c.y - y]).is_false()
+
+
+func _topo_laje(poco: Bloqueio) -> float:
+	return poco.plataforma.global_position.y + Bloqueio.LAJE_TAMANHO.y * 0.5
+
+
+func _fisica(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
 
 
 func test_marco_da_a_carta_uma_vez() -> void:

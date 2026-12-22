@@ -7,6 +7,9 @@ extends Node3D
 
 signal escaneado(local: LocalDados)
 
+## Distância (m) até onde o nome aparece.
+const ROTULO_ALCANCE := 14.0
+
 ## Carta de Cenário que o marco dá.
 @export var local: LocalDados
 ## Segundos de scan contínuo para ganhar a carta.
@@ -14,6 +17,9 @@ signal escaneado(local: LocalDados)
 ## Distância máxima (m) e ângulo máximo (graus) entre o raio do visor e o marco.
 @export var alcance := 16.0
 @export var angulo_visor := 7.0
+## Quanto (m) o explorador pode estar abaixo do pé do marco para escanear; 0 = sem limite. Para o marco no alto de um
+## puzzle: a carta se vê de baixo, mas só se escaneia de cima.
+@export var desnivel_max := 0.0
 ## false = não lê Input (testes chamam passo()).
 var usar_entrada := true
 ## Progresso do scan (0..1).
@@ -54,9 +60,20 @@ func _physics_process(delta: float) -> void:
 	if not usar_entrada or _regiao == null or ganho():
 		return
 	var mirando := _regiao.explorador != null and _regiao.explorador.mirando
-	var escaneando := mirando and Input.is_action_pressed(&"expl_escanear") \
+	var tentando := mirando and Input.is_action_pressed(&"expl_escanear") \
 			and Entrada.em(Entrada.Contexto.EXPLORACAO) and no_visor()
-	passo(delta, escaneando)
+	var na_altura := altura_serve(_regiao.explorador.global_position.y)
+	passo(delta, tentando and na_altura)
+	var avisar := tentando and not na_altura
+	# O aviso aparece de qualquer distância de scan; o nome, só de perto.
+	_rotulo.visibility_range_end = 0.0 if avisar else ROTULO_ALCANCE
+	if avisar:
+		_rotulo.text = "%s\nSuba até a carta para escanear" % _titulo()
+
+
+## true se um explorador com os pés na altura `y` (global) pode escanear o marco (desnivel_max).
+func altura_serve(y: float) -> bool:
+	return desnivel_max <= 0.0 or global_position.y - y <= desnivel_max
 
 
 ## Avança o scan: enchendo enquanto `escaneando`, esvaziando rápido fora dele. Concluído, ganha a carta.
@@ -181,5 +198,5 @@ func _montar() -> void:
 	_rotulo.pixel_size = 0.008
 	_rotulo.position.y = 3.3
 	# O nome só aparece perto (de longe, a carta brilhando já chama; o texto não briga com a marca do bloqueio).
-	_rotulo.visibility_range_end = 14.0
+	_rotulo.visibility_range_end = ROTULO_ALCANCE
 	add_child(_rotulo)

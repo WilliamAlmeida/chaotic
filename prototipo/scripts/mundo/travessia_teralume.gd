@@ -250,6 +250,8 @@ func _marco_mirante() -> void:
 	var m := MarcoCenario.new()
 	m.name = "MarcoBosque"
 	m.local = Dados.local(&"bosque_sussurrante")
+	# Só se escaneia do topo, nunca do chão da Grota: senão a pilastra seria pulada.
+	m.desnivel_max = 1.0
 	var c := centro_mesa()
 	var fora := (c - GROTA).normalized() * 0.6
 	m.position = Vector3(c.x + fora.x, topo_mesa(), c.y + fora.y)

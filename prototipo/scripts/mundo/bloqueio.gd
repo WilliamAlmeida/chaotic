@@ -17,6 +17,11 @@ signal efeito_recebido(bloqueio: Bloqueio, efeito: StringName, resultado: String
 
 const GRUPO: StringName = &"bloqueios"
 const COR_OURO := Color(1.0, 0.8, 0.28)
+## Laje flutuante do poço (m): tamanho, altura do topo pousada no chão, tempo de subida (s) e velocidade de descida (m/s).
+const LAJE_TAMANHO := Vector3(2.4, 0.5, 2.4)
+const LAJE_POUSADA := 0.2
+const LAJE_SUBIDA := 1.2
+const LAJE_DESCIDA := 1.5
 
 ## Tipo do catálogo (dados/bloqueios/*.tres).
 @export var dados: BloqueioDados
@@ -39,7 +44,8 @@ const COR_OURO := Color(1.0, 0.8, 0.28)
 ## dele, do lado de quem chega (-Z é o lado de fora nos bloqueios de passagem).
 @export var desvio_marca := Vector3.ZERO
 ## Poço seco: altura (m) do topo da plataforma flutuante quando o poço enche (0 = sem plataforma) e o desvio (local)
-## do centro dela em relação ao poço (travessia-e-bloqueios.md: "o poço enche e vira plataforma flutuante").
+## do centro dela em relação ao poço. Cada Molhar vale uma subida: sem ninguém em cima por duracao_aberto s, o poço
+## seca e ela desce (travessia-e-bloqueios.md, regras 9 e 14).
 @export var altura_plataforma := 0.0
 @export var alvo_plataforma := Vector3.ZERO
 
@@ -49,8 +55,12 @@ const COR_OURO := Color(1.0, 0.8, 0.28)
 @export var rampa_ate := Vector3.ZERO
 ## Coluna da pilastra (em pé: obstáculo; tombada: rampa de terreno). null nos outros tipos.
 var rampa: StaticBody3D
-## Plataforma flutuante criada ao encher o poço (null sem ela).
-var plataforma: StaticBody3D
+## Plataforma flutuante do poço (null nos outros tipos).
+var plataforma: AnimatableBody3D
+var _agua: MeshInstance3D
+## Altura (local) do topo da laje agora e se ela deve estar no alto.
+var _topo_laje := 0.0
+var _laje_no_alto := false
 
 var aberto := false
 ## Usos da alternativa já recebidos (espinheiro com quebrar: abre no 2º).
@@ -88,6 +98,8 @@ func _ready() -> void:
 	link.enabled = false
 	marca.position = Vector3(desvio_marca.x, altura_marca, desvio_marca.z)
 	_montar_visual()
+	if altura_plataforma > 0.0:
+		_criar_plataforma()
 	if aberto:
 		_aplicar_aberto(false)
 
@@ -147,8 +159,9 @@ func _aplicar_aberto(animar: bool) -> void:
 	corpo.collision_layer = 0
 	link.enabled = true
 	marca.visible = false
-	if altura_plataforma > 0.0 and plataforma == null:
-		_erguer_plataforma(animar)
+	if plataforma != null:
+		_laje_no_alto = true
+		_agua.visible = true
 	if rampa != null:
 		_tombar_pilastra(animar)
 		if animar and dados != null and dados.id == &"tronco_corda":
@@ -163,10 +176,9 @@ func _aplicar_aberto(animar: bool) -> void:
 		visual.visible = false
 
 
-## Poço cheio: água no poço e a plataforma flutuante subindo até altura_plataforma (1,2 s ao abrir; direto na
-## restauração da gravação).
-func _erguer_plataforma(animar: bool) -> void:
-	var agua := MeshInstance3D.new()
+## Laje flutuante do poço: existe desde o começo, pousada no chão, e só sobe com o poço cheio (Molhar).
+func _criar_plataforma() -> void:
+	_agua = MeshInstance3D.new()
 	var disco := CylinderMesh.new()
 	disco.top_radius = tamanho.x * 0.45
 	disco.bottom_radius = tamanho.x * 0.45
@@ -175,15 +187,17 @@ func _erguer_plataforma(animar: bool) -> void:
 	ma.albedo_color = Color(0.25, 0.55, 0.85, 0.8)
 	ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	disco.material = ma
-	agua.mesh = disco
-	agua.position.y = 0.32
-	add_child(agua)
-	plataforma = StaticBody3D.new()
+	_agua.mesh = disco
+	_agua.position.y = 0.32
+	_agua.visible = false
+	add_child(_agua)
+	# AnimatableBody3D: leva quem está em cima ao subir e ao descer.
+	plataforma = AnimatableBody3D.new()
 	plataforma.name = "Plataforma"
 	plataforma.collision_layer = Camadas.TERRENO
 	plataforma.collision_mask = 0
 	var forma_p := BoxShape3D.new()
-	forma_p.size = Vector3(2.4, 0.5, 2.4)
+	forma_p.size = LAJE_TAMANHO
 	var cs := CollisionShape3D.new()
 	cs.shape = forma_p
 	plataforma.add_child(cs)
@@ -199,13 +213,39 @@ func _erguer_plataforma(animar: bool) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = malha
 	plataforma.add_child(m)
+	_topo_laje = LAJE_POUSADA
+	plataforma.position = _posicao_laje()
 	add_child(plataforma)
-	var final := alvo_plataforma + Vector3(0.0, altura_plataforma - 0.25, 0.0)
-	if animar:
-		plataforma.position = alvo_plataforma + Vector3(0.0, 0.1, 0.0)
-		create_tween().tween_property(plataforma, "position", final, 1.2).set_trans(Tween.TRANS_SINE)
-	else:
-		plataforma.position = final
+
+
+func _posicao_laje() -> Vector3:
+	return alvo_plataforma + Vector3(0.0, _topo_laje - LAJE_TAMANHO.y * 0.5, 0.0)
+
+
+## Um passo da laje: sobe com o poço cheio e desce com ele seco. Descendo, espera quem estiver embaixo sair, para não
+## prensar ninguém no chão.
+func _mover_laje(delta: float) -> void:
+	var destino := altura_plataforma if _laje_no_alto else LAJE_POUSADA
+	if is_equal_approx(_topo_laje, destino):
+		return
+	if not _laje_no_alto and _alguem_na_laje(LAJE_POUSADA + 0.05, _topo_laje - LAJE_TAMANHO.y):
+		return
+	var velocidade := altura_plataforma / LAJE_SUBIDA if _laje_no_alto else LAJE_DESCIDA
+	_topo_laje = move_toward(_topo_laje, destino, velocidade * delta)
+	plataforma.position = _posicao_laje()
+
+
+## true se há um ator ou criatura na área da laje entre as alturas `de` e `ate` (locais).
+func _alguem_na_laje(de: float, ate: float) -> bool:
+	if ate - de < 0.05 or not is_inside_tree():
+		return false
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(LAJE_TAMANHO.x, ate - de, LAJE_TAMANHO.z)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = caixa
+	q.transform = global_transform * Transform3D(Basis.IDENTITY, alvo_plataforma + Vector3(0.0, (de + ate) * 0.5, 0.0))
+	q.collision_mask = Camadas.ATORES | Camadas.CRIATURAS
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 ## Fecha de novo (temporário no fim do tempo).
@@ -220,6 +260,9 @@ func fechar() -> void:
 	link.enabled = false
 	marca.visible = true
 	visual.visible = true
+	if plataforma != null:
+		_laje_no_alto = false
+		_agua.visible = false
 	for m: StandardMaterial3D in _materiais:
 		m.albedo_color = m.get_meta(&"cor", m.albedo_color)
 		m.emission_enabled = m.get_meta(&"emite", m.emission_enabled)
@@ -245,16 +288,25 @@ func _ajustar_link() -> void:
 	_link_ajustado = true
 
 
-## Um passo do tempo de um temporário (o _process chama; os testes podem chamar direto).
+## Um passo do tempo de um temporário (o _physics_process chama; os testes podem chamar direto). Com alguém em cima da
+## laje do poço, o tempo recomeça: ela só desce depois que a pessoa sai.
 func passo(delta: float) -> void:
 	if aberto and tempo_aberto > 0.0:
+		if plataforma != null and _alguem_na_laje(_topo_laje - 0.05, _topo_laje + 0.6):
+			tempo_aberto = dados.duracao_aberto
+			return
 		tempo_aberto -= delta
 		if tempo_aberto <= 0.0:
 			fechar()
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	passo(delta)
+	if plataforma != null:
+		_mover_laje(delta)
+
+
+func _process(delta: float) -> void:
 	if link.enabled and not _link_ajustado:
 		_ajustar_link()
 	_giro += delta

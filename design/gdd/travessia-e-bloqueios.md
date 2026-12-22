@@ -92,7 +92,7 @@ poço para a plataforma subir).
    |---|---|---|---|
    | Pilastra rachada | Quebrar | tomba e vira **rampa** até uma borda, ou **ponte** sobre um vão | permanente |
    | Tronco preso por corda | Queimar | a corda queima e o tronco cai sobre o vão, virando ponte | permanente |
-   | Poço seco | Molhar | enche; a **plataforma** dentro dele boia até a borda | permanente |
+   | Poço seco | Molhar | enche; a **plataforma** ao lado dele sobe até a borda. Vazia por 6 s, desce; Molhar de novo a ergue (playtest de 2026-12-22: quem caía não voltava) | temporária |
    | Cata-vento | Soprar | gira e aciona um mecanismo ligado a ele (comporta, elevador de cesto) | permanente |
    | Fogo no caminho (braseiro, lava rasa apagável) | Molhar | apaga; o chão fica passável | permanente |
    | Trepadeira seca | Molhar | brota e vira escada até uma borda | permanente |
@@ -107,8 +107,8 @@ poço para a plataforma subir).
 **Persistência e pistas**
 
 11. **Persistência** (decisão de 2026-11-15, mantida): o que abre de vez fica assim para sempre (salvo em
-    `EstadoJogo.bloqueios_abertos` com id único no mundo, na hora em que abre). A névoa (30 s) e o vapor (6 s) são
-    temporários. O capim queimado em volta e as armadilhas naturais de uso único voltam quando a região recarrega (R13,
+    `EstadoJogo.bloqueios_abertos` com id único no mundo, na hora em que abre). A névoa (30 s), o vapor (6 s) e a
+    plataforma do poço (6 s vazia) são temporários. O capim queimado em volta e as armadilhas naturais de uso único voltam quando a região recarrega (R13,
     A3).
 12. **Pistas**: todo bloqueio e toda peça tem a **marca dourada** de acionável e um visual que diz o material (seco,
     rachado, vazio, emperrado). Mirando (até 15 m), aparece o **verbo** que serve ("Queimar"); verde se a chave já foi
@@ -280,7 +280,7 @@ chave, a peça sobra).
    por 2 s.
 5. **GIVEN** uma pilastra rachada ao pé de uma borda de 3,5 m, **WHEN** o explorador usa Quebrar nela, **THEN** ela
    tomba como rampa e o explorador sobe andando.
-6. **GIVEN** um poço seco, **WHEN** o explorador usa Molhar nele, **THEN** a plataforma boia até a borda e fica lá.
+6. **GIVEN** um poço seco, **WHEN** o explorador usa Molhar nele, **THEN** a plataforma sobe até a borda e espera enquanto há alguém nela; vazia por 6 s, desce, e outro Molhar a ergue de novo.
 7. **GIVEN** um espinheiro queimado, **WHEN** o jogador vai ao Salão e volta, **THEN** continua queimado.
 8. **GIVEN** o jogador mirando um bloqueio, **WHEN** a chave dele foi aprendida, **THEN** o verbo aparece verde; senão,
    branco.
