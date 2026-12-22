@@ -67,7 +67,7 @@ núcleo e as extensões. O núcleo não tem estações: só quatro portões, um 
 ## Próximas
 
 1. William joga as quatro em greybox e aprova ou pede ajuste de tamanho, caminho e lugar.
-2. Refazer a tela "Para onde?" (o William não gostou da atual; estudo no Gemini em andamento).
+2. ~~Refazer a tela "Para onde?"~~ Feito em 2026-12-22: `tela-para-onde.md`.
 3. Acabamento visual das extensões aprovadas (braseiros acesos, cascatas de energia, arcos, telescópio de verdade).
 
 ## Cuidados

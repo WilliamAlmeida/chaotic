@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="BiomaDados" format=3]
 
+[ext_resource type="PackedScene" path="res://cenas/salao/ilhas/bosque.tscn" id="ilha_mapa"]
 [ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
+ilha = ExtResource("ilha_mapa")
 nome = "Bosque Sussurrante"
 no_id = &"central"
 nome_no = "Portal da Clareira"

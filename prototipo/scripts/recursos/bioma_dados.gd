@@ -22,6 +22,8 @@ const NOMES_CLIMA := {&"limpo": "céu limpo", &"chuva": "chuva fina", &"nevoa": 
 @export var nome_no := ""
 ## Cor da faixa do nome da região no HUD.
 @export var cor_destaque := Color(0.9, 0.9, 0.9)
+## Ilha da região na tela "Para onde?" (cenas/salao/ilhas/; ferramentas/gerar_ilhas_mapa.py).
+@export var ilha: PackedScene
 
 @export_group("Chão")
 ## Cor do chão baixo, do chão alto e das encostas íngremes (o terreno mistura as cores nas faixas de transição).

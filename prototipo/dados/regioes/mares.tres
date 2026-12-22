@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="BiomaDados" format=3]
 
+[ext_resource type="PackedScene" path="res://cenas/salao/ilhas/mares.tscn" id="ilha_mapa"]
 [ext_resource type="Script" path="res://scripts/recursos/bioma_dados.gd" id="1"]
 [ext_resource type="Resource" path="res://dados/faccoes/mares.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
+ilha = ExtResource("ilha_mapa")
 nome = "Costa das Marés"
 faccao = ExtResource("2")
 no_id = &"mares"

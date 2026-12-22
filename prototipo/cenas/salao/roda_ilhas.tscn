@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/salao/roda_ilhas.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/salao_ceu.gdshader" id="e2"]
+[ext_resource type="PackedScene" path="res://cenas/salao/ilhas/portal.tscn" id="e3"]
+[ext_resource type="Shader" path="res://shaders/salao_particula.gdshader" id="e4"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e5"]
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("e2")
+
+[sub_resource type="Sky" id="s2"]
+sky_material = SubResource("s1")
+radiance_size = 1
+
+[sub_resource type="Environment" id="s3"]
+background_mode = 2
+sky = SubResource("s2")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.52, 0.88, 1)
+ambient_light_energy = 0.42
+reflected_light_source = 1
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.45
+
+[sub_resource type="ShaderMaterial" id="s4"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.7, 0.92, 1, 1)
+shader_parameter/perto_some = 1
+shader_parameter/perto_inteira = 3
+
+[sub_resource type="QuadMesh" id="s5"]
+material = SubResource("s4")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Gradient" id="s6"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="TorusMesh" id="s7"]
+inner_radius = 1.1
+outer_radius = 1.16
+rings = 56
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="s8"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(0.248, 0.522, 0.55, 1)
+shader_parameter/emissao = Color(0.45, 0.95, 1, 1)
+shader_parameter/forca_emissao = 1
+
+[sub_resource type="TorusMesh" id="s9"]
+inner_radius = 1.22
+outer_radius = 1.24
+rings = 56
+ring_segments = 6
+
+[node name="RodaIlhas" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("s3")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915, 0.42625, -0.3838, 0, 0.66913, 0.74314, 0.57358, -0.60875, 0.54812, 0, 14, 0)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 0.9
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 40
+current = true
+
+[node name="Portal" parent="." instance=ExtResource("e3")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Anel" type="Node3D" parent="."]
+
+[node name="Ilhas" type="Node3D" parent="."]
+
+[node name="Poeira" type="CPUParticles3D" parent="."]
+mesh = SubResource("s5")
+color_ramp = SubResource("s6")
+cast_shadow = 0
+amount = 80
+lifetime = 9
+preprocess = 9
+emission_shape = 3
+emission_box_extents = Vector3(9, 3, 7)
+direction = Vector3(0, 1, 0)
+spread = 180
+gravity = Vector3(0, 0.03, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+
+[node name="Aro" type="MeshInstance3D" parent="Anel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s7")
+material_override = SubResource("s8")
+cast_shadow = 0
+
+[node name="AroFino" type="MeshInstance3D" parent="Anel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s9")
+material_override = SubResource("s8")
+cast_shadow = 0

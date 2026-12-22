@@ -1,6 +1,6 @@
 extends Node
-## Evidência do mapa "Para onde?" (plano de regiões, E3, 2026-12-13): os cartões com a origem em destaque e um
-## fechado em destaque. Grava mapa-para-onde-*.webp. Rodar sem --headless:
+## Evidência do mapa "Para onde?" (plano de regiões, E3, 2026-12-13): as ilhas em volta do portal com a origem
+## escolhida, uma região fechada e as Dunas. Grava mapa-para-onde-*.webp. Rodar sem --headless:
 ##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_mapa.tscn [-- --saida=C:/pasta]
 ## Sem --saida, grava em production/qa/evidence do repositório.
 
@@ -26,12 +26,12 @@ func _ready() -> void:
 		s.tracos = [&"dia", par[1]] as Array[StringName]
 		cartas.append(s)
 	mapa.mostrar([&"cinzas", &"dunas"] as Array[StringName], &"cinzas", Jogo.relogio, cartas)
-	await _quadros(10)
+	await _quadros(90)
 	await _foto("mapa-para-onde-origem.png")
-	mapa.destaque = MapaDestinos.ORDEM.find(&"mares")
-	mapa.queue_redraw()
-	await _quadros(5)
-	await _foto("mapa-para-onde-fechada.png")
+	for par: Array in [[&"mares", "fechada"], [&"dunas", "dunas"]]:
+		mapa.destaque = MapaDestinos.ORDEM.find(par[0])
+		await _quadros(60)
+		await _foto("mapa-para-onde-%s.png" % par[1])
 	get_tree().quit()
 
 
