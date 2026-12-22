@@ -86,7 +86,7 @@ func test_degraus_sobem_e_bases_ficam_fora_do_alcance_das_estacoes() -> void:
 		assert_float(bases[i].altura).is_greater(bases[i - 1].altura)
 	for b in bases:
 		var f := b.ponto_frente()
-		for estacao: Node3D in salao.get_node(^"Estacoes").get_children():
+		for estacao in salao._estacoes:
 			var d := Vector2(f.x - estacao.global_position.x, f.z - estacao.global_position.z).length()
 			assert_float(d).override_failure_message("%s perto de %s" % [b.npc.id, estacao.name]) \
 				.is_greater(salao.raio_interacao)

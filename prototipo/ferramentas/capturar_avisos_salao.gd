@@ -26,7 +26,7 @@ func _rodar() -> void:
 	await _fisica(30)
 	await _foto("avisos-salao-01-inicio.png")
 
-	var pasta := salao.get_node(^"Estacoes/Pasta") as Node3D
+	var pasta := salao.estacao(Salao.ESTACAO_PASTA) as Node3D
 	var inicio := (salao.get_node(^"Spawns/Inicio") as Marker3D).global_position
 	var d := pasta.global_position - inicio
 	d.y = 0.0

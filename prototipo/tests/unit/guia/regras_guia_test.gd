@@ -54,7 +54,7 @@ func test_carta_nova_tem_prioridade_mesmo_no_jogo_livre() -> void:
 func test_jogo_livre_mostra_o_progresso_das_especies() -> void:
 	var e := {"especies": 9, "especies_total": 15}
 	assert_str(RegrasGuia.molde_texto(RegrasGuia.LIVRE, e)).is_equal("Jogo livre: espécies 9/15")
-	assert_str(RegrasGuia.molde_dica(RegrasGuia.LIVRE, e)).contains("Desafiar")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.LIVRE, e)).contains("Arena")
 
 
 func test_de_volta_a_regiao_com_a_carta_ja_vista_manda_encontrar_outra() -> void:

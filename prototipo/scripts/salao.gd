@@ -1,25 +1,21 @@
 class_name Salao
 extends Node3D
-## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) entre as estações Pasta,
-## Desafiar e Treino e a Saída para a Região. A estação ao alcance acende (anel, linha de energia e rótulo) e o
-## pedestal do Desafiar mostra o monstro do oponente atual. Com mais de um adversário destravado, o Desafiar abre a
-## escada da Rede (EscadaRede) para escolher contra quem lutar (ia-de-duelista.md, regra 12). Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o
-## contexto a Interface; fechar volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
+## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) do átrio, por quatro portões e
+## pontes, até as extensões, onde ficam as estações (production/planos/salao-expandido.md): o Acervo (Pasta) e o livro
+## do Bestiário (Consulta) no Claustro, a Sala de Treino (Treino) no Anexo, a saída para a Região (Saida) no
+## Observatório e, na Arena, os rivais: fala-se com eles para desafiar (BasesRivais), e o projetor no meio mostra a
+## criatura do rival de quem se chega perto. A estação ao alcance acende o anel; o portão ao alcance, a linha de
+## energia dele. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o contexto a Interface; fechar
+## volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
 ## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
 ## Jogo novo (playtest de 2026-12-19): Acervo, Desafiar e Treino ficam apagados e travados até o primeiro scan; só a
 ## Saída funciona, e chegar perto de uma estação travada diz o que falta. (O atalho F2 da Sala de Treino não passa
 ## pela estação e continua abrindo.)
-## Extensões (greybox, production/planos/salao-expandido.md): pontes levam do átrio à Arena de Desafios (bases dos
-## rivais), ao Observatório (estação Mapa: o "Para onde?"), ao Anexo de Treino (estação Tatame: a Sala de Treino) e ao
-## Claustro do Acervo (estação Consulta: o Bestiário). As estações delas são EstacaoSalao dentro de Extensoes.
 
 const ESTACAO_PASTA: StringName = &"pasta"
 const ESTACAO_DESAFIAR: StringName = &"desafiar"
 const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
-## Estações das extensões: a mesa do mapa (Observatório), o painel do Anexo de Treino e o púlpito do Claustro.
-const ESTACAO_MAPA: StringName = &"mapa"
-const ESTACAO_TATAME: StringName = &"tatame"
 const ESTACAO_CONSULTA: StringName = &"consulta"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
@@ -32,15 +28,20 @@ const CENA_BESTIARIO := "res://cenas/ui/bestiario/bestiario.tscn"
 ## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
-	&"treino": "Sala de Treino", &"mapa": "Ver o mapa de Teralume", &"tatame": "Sala de Treino",
-	&"consulta": "Abrir o Bestiário"}
+	&"treino": "Sala de Treino", &"consulta": "Abrir o Bestiário"}
 ## Estações que só abrem depois do primeiro scan.
-const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino", &"tatame"]
+const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
+## Portões do átrio que ficam apagados com a estação aonde levam.
+const PORTOES_TRAVADOS := {"Desafiar": &"desafiar", "Treino": &"treino", "Acervo": &"pasta"}
+## Projetor no meio das bases dos rivais.
+const HOLOGRAMA := ^"Extensoes/ArenaDesafios/Holograma"
 ## Mensagem ao tentar usar uma estação travada (perto dela o aviso mostra só a ação).
 const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 
 ## Distância (m) para o aviso e a interação de uma estação. Origem: estimativa do protótipo.
 @export var raio_interacao := 2.6
+## Distância (m, no plano) do meio de um portão em que a linha de energia dele acende.
+@export var raio_portao := 3.5
 ## Distância (m, no plano) do assento de um banco para poder sentar.
 @export var raio_assento := 1.3
 ## Duração (s) da mensagem "Escaneie uma criatura primeiro".
@@ -71,7 +72,13 @@ var bases_rivais: BasesRivais
 var _camada: Control
 var _sentado_ant := false
 var _estacoes: Array[Node3D] = []
+## Pontos de passagem de cada extensão, do átrio para dentro (CaminhoExtensoes).
+var _caminhos: Array[PackedVector3Array] = []
+## Portão do átrio ao alcance (null se nenhum).
+var _portao_proximo: EstacaoSalao
 var _lutas := 0
+## Rival cuja criatura está no projetor da Arena.
+var _npc_holograma: NpcDados
 
 @onready var explorador: Explorador = $Explorador
 @onready var camera: CameraOrbita = $Camera
@@ -86,14 +93,15 @@ func _ready() -> void:
 	for corpo in $Cenario.find_children("*", "StaticBody3D", true, false):
 		(corpo as StaticBody3D).collision_layer = Camadas.TERRENO
 		(corpo as StaticBody3D).collision_mask = 0
-	for filho in $Estacoes.get_children():
-		_estacoes.append(filho as Node3D)
-	# Estações das extensões (dentro das cenas delas, por isso owned = false).
-	var extensoes := get_node_or_null(^"Extensoes")
-	if extensoes != null:
-		for no in extensoes.find_children("*", "Node3D", true, false):
-			if no is EstacaoSalao:
-				_estacoes.append(no as Node3D)
+	# As estações ficam dentro das cenas das extensões (por isso owned = false).
+	for no in $Extensoes.find_children("*", "Node3D", true, false):
+		if no is EstacaoSalao:
+			_estacoes.append(no as Node3D)
+	for ext in $Extensoes.get_children():
+		var pontos := PackedVector3Array()
+		for ponto in ext.get_node(^"Caminho").get_children():
+			pontos.append((ponto as Node3D).global_position)
+		_caminhos.append(pontos)
 	_montar_holograma()
 	_montar_assentos()
 	_travar_estacoes()
@@ -117,6 +125,7 @@ func _ready() -> void:
 	$HUD.add_child(tutor)
 	bases_rivais = BasesRivais.criar(self)
 	bases_rivais.desafio_pedido.connect(_ao_desafiar_base)
+	bases_rivais.base_mudou.connect(_ao_mudar_base)
 
 
 ## Estado para as lições (TutorLicoes): perto de algo para interagir e andando.
@@ -128,17 +137,31 @@ func estado_licoes() -> Dictionary:
 	}
 
 
-## Para onde o rastro de passos leva: a estação do objetivo atual (null = sem rastro, ex.: com uma tela aberta).
+## Estação pelo id ("pasta", "treino", "saida", "consulta"; null se não existe).
+func estacao(id: StringName) -> EstacaoSalao:
+	for e in _estacoes:
+		if String(e.name).to_lower() == String(id):
+			return e as EstacaoSalao
+	return null
+
+
+## Caminho a pé de `de` até `ate`, pelos portões e pontes (o RastroPassos usa).
+func caminho_ate(de: Vector3, ate: Vector3) -> PackedVector3Array:
+	return CaminhoExtensoes.montar(de, ate, _caminhos)
+
+
+## Para onde o rastro de passos leva: a estação do objetivo atual ou, no desafio, a base do rival (null = sem rastro,
+## ex.: com uma tela aberta).
 func ponto_objetivo() -> Node3D:
 	if guia == null or camada_aberta() != null:
 		return null
 	match guia.objetivo:
 		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE, RegrasGuia.PROCURAR:
-			return get_node_or_null(^"Estacoes/Saida") as Node3D
+			return estacao(ESTACAO_SAIDA)
 		RegrasGuia.ABRIR_PASTA:
-			return get_node_or_null(^"Estacoes/Pasta") as Node3D
+			return estacao(ESTACAO_PASTA)
 		RegrasGuia.DESAFIAR:
-			return get_node_or_null(^"Estacoes/Desafiar") as Node3D
+			return bases_rivais.base(oponente()) if bases_rivais != null else null
 	return null
 
 
@@ -173,6 +196,7 @@ func _physics_process(_delta: float) -> void:
 		assento_proximo = assento
 		_sentado_ant = explorador.sentado
 		_atualizar_aviso()
+	_atualizar_portao()
 	if explorador.global_position.y < altura_queda:
 		explorador.teleportar(($Spawns/Inicio as Marker3D).global_transform)
 
@@ -247,31 +271,29 @@ func _montar_assentos() -> void:
 
 ## Usa uma estação; devolve a camada aberta (TelaPasta, PreLuta) ou null.
 ## A estação abre com esta coleção? Acervo, Desafiar e Treino precisam de ao menos uma carta escaneada.
-static func estacao_liberada(estacao: StringName, colecao: Colecao) -> bool:
-	if not TRAVADAS_SEM_SCAN.has(estacao):
+static func estacao_liberada(id: StringName, colecao: Colecao) -> bool:
+	if not TRAVADAS_SEM_SCAN.has(id):
 		return true
 	return colecao != null and not colecao.scans.is_empty()
 
 
-func _liberada(estacao: StringName) -> bool:
-	return Jogo.estado == null or estacao_liberada(estacao, Jogo.estado.colecao)
+func _liberada(id: StringName) -> bool:
+	return Jogo.estado == null or estacao_liberada(id, Jogo.estado.colecao)
 
 
-func interagir(estacao: StringName) -> Node:
-	if not _liberada(estacao):
+func interagir(id: StringName) -> Node:
+	if not _liberada(id):
 		mostrar_mensagem(AVISO_TRAVADA)
 		return null
-	match estacao:
+	match id:
 		ESTACAO_PASTA:
 			return abrir_pasta()
 		ESTACAO_DESAFIAR:
 			return abrir_desafio()
 		ESTACAO_SAIDA:
 			return sair()
-		ESTACAO_TREINO, ESTACAO_TATAME:
+		ESTACAO_TREINO:
 			return abrir_treino()
-		ESTACAO_MAPA:
-			return abrir_mapa(RegrasViagem.regiao_do_no(Jogo.estado.ultimo_no))
 		ESTACAO_CONSULTA:
 			return abrir_bestiario()
 	return null
@@ -310,7 +332,8 @@ func abrir_pasta() -> TelaPasta:
 	return tela
 
 
-## Estação Desafiar: sem carta de monstro avisa (fluxo AC 18); com um só adversário destravado vai direto à
+## Desafio sem escolher o rival numa base (hoje nada no Salão chama: desafia-se falando com os rivais da Arena; as
+## capturas e os testes da escada usam): sem carta de monstro avisa (fluxo AC 18); com um só adversário destravado vai direto à
 ## Pré-luta; com mais de um, ou com o próximo degrau ainda não encontrado na região (H1: a escada mostra a pista de
 ## onde procurá-lo), abre a escada da Rede.
 func abrir_desafio() -> Control:
@@ -388,7 +411,7 @@ func sair() -> Control:
 
 
 ## Mapa "Para onde?" com a origem em destaque (origem fora do mapa: a região inicial). Abre pela Saída, com 2+
-## destinos liberados, ou a qualquer hora pela mesa do Observatório.
+## destinos liberados.
 func abrir_mapa(origem: StringName) -> MapaDestinos:
 	var tela := _abrir(CENA_MAPA) as MapaDestinos
 	if tela == null:
@@ -572,36 +595,65 @@ func _atualizar_aviso() -> void:
 		_dica_aviso.esconder()
 
 
-## Acende o anel e a linha de energia da estação ao alcance e apaga os das outras.
+## Acende a linha de energia do portão ao alcance (a placa dele some de perto) e apaga a do anterior.
+func _atualizar_portao() -> void:
+	var novo: EstacaoSalao = null
+	var p := explorador.global_position
+	for no in $Portoes.get_children():
+		var portao := no as EstacaoSalao
+		if Vector2(portao.global_position.x - p.x, portao.global_position.z - p.z).length() <= raio_portao:
+			novo = portao
+	if novo == _portao_proximo:
+		return
+	for portao: EstacaoSalao in [_portao_proximo, novo]:
+		if portao == null:
+			continue
+		portao.definir_ativa(portao == novo)
+		var linha := get_node_or_null("Linhas/" + String(portao.name)) as BrilhoAtivavel
+		if linha != null:
+			linha.definir_ativa(portao == novo)
+	_portao_proximo = novo
+
+
+## Acende o anel da estação ao alcance e apaga os das outras.
 func _destacar_estacao() -> void:
 	for e in _estacoes:
 		var id := StringName(String(e.name).to_lower())
 		var ativa: bool = estacao_proxima != &"" and id == estacao_proxima and _liberada(id)
 		if e.has_method(&"definir_ativa"):
 			e.call(&"definir_ativa", ativa)
-		var linha := get_node_or_null("Linhas/" + String(e.name)) as BrilhoAtivavel
-		if linha:
-			linha.definir_ativa(ativa)
 
 
-## Apaga as estações que ainda não abrem (jogo novo, sem scan): placa cinza e fraca, anel e linha desligados, e o
-## pedestal do Desafiar sem o holograma do oponente.
+## Apaga as estações que ainda não abrem (jogo novo, sem scan) e os portões que levam a elas: placa cinza e fraca, anel
+## desligado, e o projetor da Arena sem o holograma do oponente.
 func _travar_estacoes() -> void:
 	for e in _estacoes:
 		var travada := not _liberada(StringName(String(e.name).to_lower()))
 		if e.has_method(&"definir_travada"):
 			e.call(&"definir_travada", travada)
-	var holograma := get_node_or_null(^"Estacoes/Desafiar/Holograma") as Node3D
-	if holograma != null:
-		holograma.visible = _liberada(ESTACAO_DESAFIAR)
+	for nome: String in PORTOES_TRAVADOS:
+		($Portoes.get_node(nome) as EstacaoSalao).definir_travada(not _liberada(PORTOES_TRAVADOS[nome]))
+	(get_node(HOLOGRAMA) as Node3D).visible = _liberada(ESTACAO_DESAFIAR)
 
 
-## Põe o monstro do oponente atual no pedestal do Desafiar (sem oponente, o pedestal fica com o marcador vazio).
-func _montar_holograma() -> void:
-	var holograma := get_node_or_null(^"Estacoes/Desafiar/Holograma") as HologramaMonstro
-	if holograma == null:
+## O Explorador chegou perto de outro rival: o projetor mostra a criatura dele. Longe de todos, fica a última.
+func _ao_mudar_base(base: BaseRival) -> void:
+	if base != null:
+		_montar_holograma(base.npc, base.desconhecido)
+
+
+## Põe no projetor da Arena a criatura de `npc` (padrão: o oponente atual). Sem oponente, ou com um rival que o jogador
+## ainda não encontrou (`secreto`), fica o marcador vazio.
+func _montar_holograma(npc: NpcDados = null, secreto := false) -> void:
+	var holograma := get_node(HOLOGRAMA) as HologramaMonstro
+	if npc == null:
+		npc = oponente()
+	if npc == _npc_holograma and not secreto:
 		return
-	var npc := oponente()
+	_npc_holograma = null if secreto else npc
+	if secreto:
+		holograma.limpar()
+		return
 	var especie: MonstroDados = null
 	if npc != null and npc.monstro != null:
 		especie = Dados.monstro(npc.monstro.especie_id)

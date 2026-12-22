@@ -8,7 +8,8 @@ extends Node3D
 ## calculado uma vez, as pegadas acendem em sequência até o destino, ficam um tempo e apagam em ordem; depois de
 ## `intervalo_repeticao` sem chegar, um novo pulso sai de onde o Explorador estiver. Mudar o objetivo dispara na hora.
 ## Quem diz o destino é a raiz da cena (`fonte.ponto_objetivo() -> Node3D`, null = sem rastro). O caminho segue a
-## malha de navegação quando ela existe (Região) e é reto sem ela (Salão). Some perto do destino.
+## malha de navegação quando ela existe (Região); no Salão a raiz dá os pontos (`fonte.caminho_ate(de, ate)`, pelos
+## portões e pontes). Some perto do destino.
 ## Só desenha: não consome entrada nem mexe no Explorador.
 
 ## Distância (m) entre duas setas seguidas.
@@ -233,8 +234,10 @@ func _longe_de(destino: Node3D) -> bool:
 	return Vector2(a.x - b.x, a.z - b.z).length() > raio_chegada
 
 
-## Caminho pela navegação (quando a cena tem malha assada) ou reto.
+## Caminho dado pela raiz da cena, pela navegação (quando a cena tem malha assada) ou reto.
 func _caminho(de: Vector3, ate: Vector3) -> PackedVector3Array:
+	if fonte != null and fonte.has_method(&"caminho_ate"):
+		return fonte.call(&"caminho_ate", de, ate) as PackedVector3Array
 	var mapa := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(mapa) > 0 and not NavigationServer3D.map_get_regions(mapa).is_empty():
 		var p := NavigationServer3D.map_get_path(mapa, de, ate, true)

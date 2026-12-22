@@ -115,18 +115,23 @@ func test_jogo_novo_acervo_desafiar_e_treino_ficam_travados_e_avisam() -> void:
 		assert_object(salao.interagir(estacao)).is_null()
 		assert_str(salao.mensagem_visivel()).is_equal(Salao.AVISO_TRAVADA)
 		assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)
-		assert_bool((salao.get_node("Estacoes/" + String(estacao).capitalize()) as EstacaoSalao).travada).is_true()
-	assert_bool((salao.get_node("Estacoes/Saida") as EstacaoSalao).travada).is_false()
-	assert_bool((salao.get_node("Estacoes/Desafiar/Holograma") as Node3D).visible).is_false()
+	assert_bool((salao.estacao(Salao.ESTACAO_SAIDA) as EstacaoSalao).travada).is_false()
+	assert_bool(salao.estacao(Salao.ESTACAO_PASTA).travada).is_true()
+	assert_bool(salao.estacao(Salao.ESTACAO_TREINO).travada).is_true()
+	# Os portões que levam a elas também ficam apagados; o do Portal, não.
+	for nome: String in ["Acervo", "Desafiar", "Treino"]:
+		assert_bool((salao.get_node("Portoes/" + nome) as EstacaoSalao).travada).is_true()
+	assert_bool((salao.get_node(^"Portoes/Portal") as EstacaoSalao).travada).is_false()
+	assert_bool((salao.get_node(Salao.HOLOGRAMA) as Node3D).visible).is_false()
 
 
 func test_depois_do_primeiro_scan_as_estacoes_destravam() -> void:
 	Jogo.registrar_scan(_scan())
 	var salao: Salao = await _ir_ao_salao()
 	salao.fechar_camada()
-	assert_bool((salao.get_node("Estacoes/Pasta") as EstacaoSalao).travada).is_false()
-	assert_bool((salao.get_node("Estacoes/Treino") as EstacaoSalao).travada).is_false()
-	assert_bool((salao.get_node("Estacoes/Desafiar/Holograma") as Node3D).visible).is_true()
+	assert_bool((salao.estacao(Salao.ESTACAO_PASTA) as EstacaoSalao).travada).is_false()
+	assert_bool((salao.estacao(Salao.ESTACAO_TREINO) as EstacaoSalao).travada).is_false()
+	assert_bool((salao.get_node(Salao.HOLOGRAMA) as Node3D).visible).is_true()
 	assert_object(salao.interagir(Salao.ESTACAO_PASTA)).is_instanceof(TelaPasta)
 
 

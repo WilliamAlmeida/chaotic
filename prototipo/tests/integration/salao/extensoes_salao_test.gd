@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Extensões do Salão além da Arena (greybox; production/planos/salao-expandido.md): o Observatório do Portal (terraço
 ## 3 m acima, com escada), o Anexo de Treino e o Claustro do Acervo. Para cada uma: o Explorador anda do átrio até a
 ## plataforma sem cair, as muretas da ponte (e da escada) e a borda seguram quem anda para fora, e a estação dela
-## acende de perto e abre a tela certa (Mapa → "Para onde?", Tatame → Sala de Treino, Consulta → Bestiário).
+## acende de perto e abre a tela certa (Saida → "Para onde?", Treino → Sala de Treino, Pasta → Acervo e, no canto,
+## Consulta → Bestiário). O átrio só tem portões, e as setas de luz passam por eles.
 
 ## Abaixo disto (m) o Explorador caiu do Salão. Quem cai volta à chegada, então cada teste também confere onde ele
 ## parou.
@@ -10,9 +11,9 @@ const ALTURA_QUEDA := -0.5
 ## [nó em Extensoes, raio da plataforma (m), altura do piso (m), id da estação] (iguais a EXTENSOES e às estações de
 ## ferramentas/gerar_salao.py).
 const EXTENSOES: Array[Array] = [
-	["Observatorio", 7.5, 3.0, &"mapa"],
-	["AnexoTreino", 9.0, 0.0, &"tatame"],
-	["ClaustroAcervo", 9.0, 0.0, &"consulta"],
+	["Observatorio", 7.5, 3.0, &"saida"],
+	["AnexoTreino", 9.0, 0.0, &"treino"],
+	["ClaustroAcervo", 9.0, 0.0, &"pasta"],
 ]
 
 var _raiz: Node
@@ -43,7 +44,7 @@ func after_test() -> void:
 	Jogo.novo_jogo(0)
 
 
-## Salão pelo Fluxo, com o comando do Explorador vindo do teste. `com_scan`: uma carta escaneada (destrava o Tatame).
+## Salão pelo Fluxo, com o comando do Explorador vindo do teste. `com_scan`: uma carta escaneada (destrava as estações).
 func _ir_ao_salao(com_scan: bool = true) -> Salao:
 	if com_scan:
 		var s := ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel"))
@@ -150,13 +151,15 @@ func test_borda_de_cada_extensao_segura_quem_anda_para_fora() -> void:
 
 func test_estacao_de_cada_extensao_acende_e_abre_a_tela_certa() -> void:
 	var salao := await _ir_ao_salao()
-	var esperado := {&"mapa": MapaDestinos, &"tatame": TreinoConfig, &"consulta": TelaBestiario}
+	var esperado := {&"saida": MapaDestinos, &"treino": TreinoConfig, &"pasta": TelaPasta}
+	# Com 2+ destinos liberados a Saída abre o mapa (com um só, viaja direto).
+	Jogo.estado.destinos_liberados.assign([&"bosque", &"cinzas"])
 	for dados: Array in EXTENSOES:
 		var id: StringName = dados[3]
 		var ext := _extensao(salao, dados[0])
 		var estacao := ext.get_node(NodePath(String(id).capitalize())) as Node3D
 		# Na frente da estação (do lado da ponte).
-		salao.explorador.teleportar(Transform3D(Basis.IDENTITY, estacao.global_position - _eixo(ext) * 1.6
+		salao.explorador.teleportar(Transform3D(Basis.IDENTITY, estacao.global_position - _eixo(ext) * 2.2
 				+ Vector3.UP * 0.2))
 		await _fisica(10)
 		assert_str(String(salao.estacao_proxima)).is_equal(String(id))
@@ -168,8 +171,41 @@ func test_estacao_de_cada_extensao_acende_e_abre_a_tela_certa() -> void:
 		await _fisica(3)
 
 
-func test_tatame_fica_travado_antes_do_primeiro_scan() -> void:
+func test_livro_do_bestiario_no_canto_do_claustro_abre_sem_scan() -> void:
 	var salao := await _ir_ao_salao(false)
-	assert_object(salao.interagir(&"tatame")).is_null()
-	assert_str(salao.mensagem_visivel()).is_equal(Salao.AVISO_TRAVADA)
-	assert_object(salao.interagir(&"consulta")).is_not_null()
+	var livro := salao.estacao(Salao.ESTACAO_CONSULTA)
+	salao.explorador.teleportar(Transform3D(Basis.IDENTITY, livro.global_position + livro.global_basis.z * 1.2))
+	await _fisica(10)
+	assert_str(String(salao.estacao_proxima)).is_equal("consulta")
+	assert_object(salao.interagir(Salao.ESTACAO_CONSULTA)).is_instanceof(TelaBestiario)
+
+
+func test_atrio_so_tem_portoes_e_nenhuma_estacao() -> void:
+	var salao := await _ir_ao_salao()
+	assert_object(salao.get_node_or_null(^"Estacoes")).is_null()
+	for portao: Node3D in salao.get_node(^"Portoes").get_children():
+		salao.explorador.teleportar(Transform3D(Basis.IDENTITY, portao.global_position))
+		await _fisica(4)
+		assert_str(String(salao.estacao_proxima)).is_empty()
+		assert_bool((portao as EstacaoSalao).ativa).is_true()
+
+
+func test_setas_de_luz_passam_pelo_portao_ate_cada_estacao() -> void:
+	var salao := await _ir_ao_salao()
+	for dados: Array in EXTENSOES:
+		var ext := _extensao(salao, dados[0])
+		var destino := salao.estacao(dados[3])
+		salao.explorador.teleportar((salao.get_node(^"Spawns/Inicio") as Node3D).global_transform)
+		await _fisica(3)
+		salao.rastro.recalcular(destino.global_position)
+		# Fora do átrio, toda seta está sobre a ponte ou a plataforma, e no chão delas.
+		var na_ponte := 0
+		for i in salao.rastro.n_pegadas():
+			var p := salao.rastro.pegada(i)
+			if Vector2(p.x, p.z).length() < CaminhoExtensoes.RAIO_ATRIO:
+				continue
+			na_ponte += 1
+			assert_float(absf(p.dot(_eixo(ext).cross(Vector3.UP)))).override_failure_message(
+					"%s: seta fora da ponte em %s" % [dados[0], p]).is_less(2.0)
+			assert_float(p.y).is_between(-0.1, float(dados[2]) + 0.3)
+		assert_int(na_ponte).is_greater(5)

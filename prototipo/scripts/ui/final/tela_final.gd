@@ -14,7 +14,7 @@ signal fechado
 const CENA := "res://cenas/ui/final/tela_final.tscn"
 const TITULO := "CAMPEÃO DA REDE"
 const SUBTITULO := "Você venceu os %d duelistas da escada. A Rede inteira conhece o seu nome."
-const JOGO_LIVRE := "O jogo continua: revanches na estação Desafiar e espécies que faltam na Região."
+const JOGO_LIVRE := "O jogo continua: revanches na Arena de Desafios e espécies que faltam na Região."
 const TEXTO_BOTAO := "Voltar ao Salão"
 ## Créditos: [papel, quem].
 const CREDITOS: Array = [

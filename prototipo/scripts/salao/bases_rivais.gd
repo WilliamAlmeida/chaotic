@@ -7,16 +7,17 @@ extends Node3D
 ## o rival reagir e mostra a dica; o botão de interagir pede o desafio (`desafio_pedido`, o Salão abre a Pré-luta).
 ## Bloqueada, o aviso diz o que falta: vencer o anterior ou, para o rival ainda não encontrado (silhueta escura, H1),
 ## onde procurá-lo.
-## Posições no espaço do marcador Bases da Arena (os marcadores LugarN da cena; +Z aponta para a ponte). Sem a
-## Arena, o semicírculo fica atrás do portão da estação Desafiar, como antes.
+## Posições no espaço do marcador Bases da Arena (os marcadores LugarN da cena; +Z aponta para a ponte).
 
 ## O jogador pediu para desafiar o rival desta base (destravado).
 signal desafio_pedido(npc: NpcDados)
+## O Explorador chegou perto de outra base (null = saiu de perto de todas).
+signal base_mudou(base: BaseRival)
 
 const CENA := "res://cenas/salao/bases_rivais.tscn"
 const CENA_BASE := "res://cenas/salao/base_rival.tscn"
-## Onde o semicírculo das bases fica no Salão; o segundo é o lugar antigo, para um Salão sem a Arena.
-const LUGARES: Array[NodePath] = [^"Extensoes/ArenaDesafios/Bases", ^"Estacoes/Desafiar"]
+## Onde o semicírculo das bases fica no Salão.
+const LUGAR := ^"Extensoes/ArenaDesafios/Bases"
 
 ## Distância (m, no plano) do ponto na frente da base em que ela fica "ao alcance".
 @export var raio_interacao := 1.25
@@ -34,11 +35,7 @@ static func criar(salao: Salao) -> BasesRivais:
 	var b := (load(CENA) as PackedScene).instantiate() as BasesRivais
 	b._salao = salao
 	salao.add_child(b)
-	for caminho in LUGARES:
-		var lugar := salao.get_node_or_null(caminho) as Node3D
-		if lugar != null:
-			b.global_transform = lugar.global_transform
-			break
+	b.global_transform = (salao.get_node(LUGAR) as Node3D).global_transform
 	if Jogo.estado != null:
 		b.mostrar(Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos)
 	return b
@@ -114,6 +111,7 @@ func _physics_process(_delta: float) -> void:
 		if nova != null:
 			nova.reagir()
 		_atualizar_dica()
+		base_mudou.emit(nova)
 
 
 func _unhandled_input(event: InputEvent) -> void:

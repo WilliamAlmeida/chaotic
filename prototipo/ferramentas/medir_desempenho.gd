@@ -305,8 +305,8 @@ func _montar_cena() -> void:
 		(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
 		_pontos.clear()
 		_pontos.append((salao.get_node(^"Spawns/Inicio") as Marker3D).global_position)
-		for nome in ["Pasta", "Desafiar", "Treino", "Saida"]:
-			var e := salao.get_node("Estacoes/" + nome) as Node3D
+		for nome in ["Acervo", "Desafiar", "Treino", "Portal"]:
+			var e := salao.get_node("Portoes/" + nome) as Node3D
 			var p: Vector3 = e.global_position + e.global_basis.z * 2.6
 			p.y = _pontos[0].y
 			_pontos.append(p)

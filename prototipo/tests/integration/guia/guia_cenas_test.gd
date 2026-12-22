@@ -127,7 +127,7 @@ func test_guia_no_salao_segue_a_escada_ate_o_jogo_livre() -> void:
 	guia.atualizar()
 	# H1: a Duelista ainda não foi encontrada: o guia manda procurá-la na região dela; depois da conversa, desafiar.
 	assert_str(guia.texto_objetivo()).is_equal("Procure a %s na Colmeia de Rocha" % ordem[1].nome)
-	assert_object(salao.ponto_objetivo()).is_same(salao.get_node(^"Estacoes/Saida"))
+	assert_object(salao.ponto_objetivo()).is_same(salao.estacao(Salao.ESTACAO_SAIDA))
 	Jogo.conhecer_rival(ordem[1])
 	guia.atualizar()
 	assert_str(guia.texto_objetivo()).is_equal("Desafie a %s" % ordem[1].nome)
@@ -141,4 +141,4 @@ func test_guia_no_salao_segue_a_escada_ate_o_jogo_livre() -> void:
 	guia.atualizar()
 	assert_str(String(guia.objetivo)).is_equal(String(RegrasGuia.LIVRE))
 	assert_str(guia.texto_objetivo()).is_equal("Jogo livre: espécies 1/%d" % Dados.monstros.size())
-	assert_object(salao.ponto_objetivo()).is_same(salao.get_node(^"Estacoes/Saida"))
+	assert_object(salao.ponto_objetivo()).is_same(salao.estacao(Salao.ESTACAO_SAIDA))

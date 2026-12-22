@@ -11,13 +11,25 @@ pontes, mantendo o cel shading low-poly, o fundo índigo e as placas das estaç�
 | Extensão | Onde (ângulo da ponte) | O que é | Função de jogo (estação) |
 |---|---|---|---|
 | **Arena de Desafios** | nordeste (120°), atrás do Desafiar | miradouro redondo com braseiros, estandartes e selos no chão | as **bases dos 6 rivais** (desafiar direto pela base) |
-| **Observatório do Portal** | norte (180°), atrás do Portal | escada até um terraço 3 m acima, esfera armilar, telescópio, obeliscos | **Mapa**: o "Para onde?" a qualquer hora |
-| **Anexo de Treino** | noroeste (240°), atrás do Treino | plataforma aberta com tatame, bonecos, alvos, suportes de armas | **Tatame**: a Sala de Treino |
-| **Claustro do Acervo** | sudoeste (300°), atrás do Acervo | pátio com colunata, estantes, mesas de consulta, lanternas, tapete | **Consulta**: o Bestiário |
+| **Observatório do Portal** | norte (180°), atrás do Portal | escada até um terraço 3 m acima, esfera armilar, telescópio, obeliscos | **Portal** (`Saida`): a saída para a Região; com 2+ destinos liberados abre o "Para onde?" |
+| **Anexo de Treino** | noroeste (240°), atrás do Treino | plataforma aberta com tatame, bonecos, alvos, suportes de armas | **Treino**: a Sala de Treino |
+| **Claustro do Acervo** | sudoeste (300°), atrás do Acervo | pátio com colunata, estantes, mesas de consulta, lanternas, tapete | **Pasta**: o Acervo, no centro; no canto, **Consulta**: o Bestiário (que também fica na Pausa) |
 
 Ilhotas, pedras flutuantes e cristais ficam **só como paisagem ao longe**: as pontes são o único caminho entre o
-núcleo e as extensões. As estações do núcleo (Acervo, Desafiar, Treino, Saída) continuam onde estavam e fazem o
-mesmo de antes; as das extensões são entradas a mais, no lugar temático.
+núcleo e as extensões. O núcleo não tem estações: só quatro portões, um por ponte.
+
+## Decisões (2026-12-22, depois de o William jogar o greybox)
+
+- **Sem repetição no núcleo**: saem o Treino, o Acervo e o Portal grande. Cada função fica só na extensão dela.
+- **Portões**: todas as pontes ganham o portão do Desafiar (véu, braseiros, emblema, placa), cada um com a sua cor:
+  Desafiar (espadas), Portal (redemoinho), Treino (alvo), Acervo (leque de cartas). Função `portao()` do gerador.
+- **Arena**: o holograma fica no meio das bases e mostra a criatura do rival de quem se chega perto (rival ainda não
+  encontrado: marcador vazio). Desafia-se **falando com o rival**, não com o projetor. A tela da escada da Rede
+  (`EscadaRede`) ficou sem entrada no Salão; decidir se sai do projeto.
+- **Mesa do Portal**: bacia com o redemoinho do Portal deitado e Teralume em miniatura girando em cima.
+- **Claustro**: o altar com o fichário e as cartas girando no centro; o livro simples do Bestiário no canto.
+- **Chegada** em z = 10,5 (era 5,5), para os quatro portões caberem na primeira vista. O do Acervo aparece de lado.
+- **Setas de luz** passam pelos portões e pontes (`CaminhoExtensoes`, marcadores `Caminho/P*` de cada extensão).
 
 ## Decisões (2026-12-20)
 
@@ -43,29 +55,23 @@ mesmo de antes; as das extensões são entradas a mais, no lugar temático.
 - No átrio: o vão de cada ponte não tem mureta e a barreira da borda virou dois pedaços em cada vão. Saíram do
   caminho os postes dos flancos do Nó (128°/232° → 140°/220°), um canteiro (288° → 278°) e um poste do fundo
   (308° → 316°); os cristais flutuantes a menos de 15° de uma ponte não são mais gerados.
-- Desafiar: no eixo da ponte da Arena (7,8; −4,5), virado para o centro. As bases dos rivais ficam no miradouro
-  (marcador `Bases`; `BasesRivais.LUGARES` ainda aceita o lugar antigo).
-- `salao.gd`: as estações das extensões são as `EstacaoSalao` dentro de `Extensoes` (o nome do nó é o id): `mapa`
-  abre o "Para onde?" com a origem no último Portal, `tatame` abre a Sala de Treino (travado até o 1º scan, como o
-  Treino), `consulta` abre o Bestiário (`abrir_bestiario()`).
+- `salao.gd`: as estações são as `EstacaoSalao` dentro de `Extensoes` (o nome do nó é o id; `estacao(id)` devolve o
+  nó): `pasta`, `treino`, `saida`, `consulta`. Os portões ficam em `Portoes`.
 - Testes: `tests/integration/salao/arena_desafios_test.gd` e `extensoes_salao_test.gd` (andar do átrio até cada
   plataforma, subir a escada do Observatório, muretas da ponte e da escada, borda, cada estação acende e abre a tela
-  certa, Tatame travado sem scan). Vistos falhando sem as barreiras e sem as estações novas.
+  certa, setas pelos portões). Vistos falhando sem as barreiras e sem as estações novas (2026-12-20).
 - Evidência: `production/qa/evidence/salao-arena-*.webp` e `salao-ext-*.webp` (`capturar_salao.tscn --
   --so=arena,extensoes`), incluindo `salao-ext-00-aerea-completa.webp` (o Salão inteiro de cima).
-- Custo na vista da chegada, com as quatro: 718 chamadas de desenho, 3,4 ms por quadro (~297 qps sem V-Sync) nesta
-  máquina.
+- Custo na vista da chegada (2026-12-22): 778 chamadas de desenho, 3,4 ms por quadro nesta máquina.
 
 ## Próximas
 
 1. William joga as quatro em greybox e aprova ou pede ajuste de tamanho, caminho e lugar.
-2. Decidir se as estações do núcleo continuam lá junto das das extensões ou se passam a ser só as das extensões.
+2. Refazer a tela "Para onde?" (o William não gostou da atual; estudo no Gemini em andamento).
 3. Acabamento visual das extensões aprovadas (braseiros acesos, cascatas de energia, arcos, telescópio de verdade).
 
 ## Cuidados
 
-- O `salao.tscn` e as cenas de `cenas/salao/` saem do gerador: **mudança à mão nelas se perde** na próxima
-  geração. Em 2026-12-20 o gerador já não batia com `estacao_pasta.tscn` (placa "Acervo" feita à mão),
-  `estacao_saida.tscn` e `cenas/mundo/explorador.tscn` (nó `Sonar` feito à mão). Por isso, até levar essas mudanças
-  para o gerador, gere só as extensões e o salão:
-  `python prototipo/ferramentas/gerar_salao.py arena observatorio anexo claustro salao`.
+- O `salao.tscn` e as cenas de `cenas/salao/` saem do gerador: **mudança à mão nelas se perde**. Desde 2026-12-22 o
+  gerador bate de novo com todas (placa "Acervo", `Sonar` do Explorador) e pode ser rodado inteiro.
+- `estacao_saida.tscn` não é mais usada no Salão, mas é o **Portal das regiões** (`cenas/mundo/no_teralume.tscn`).

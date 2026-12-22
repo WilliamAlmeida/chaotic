@@ -11,10 +11,10 @@ extends Node
 ## Estação, sufixo do arquivo, distância à frente (m), desvio lateral (m), altura do chão ali (m),
 ## giro da câmera em relação ao rumo do Explorador (rad) e inclinação da câmera (rad).
 const CLOSES: Array[Array] = [
-	["Pasta", "02-pasta", 2.0, 0.9, 0.0, -0.5, -0.12],
-	["Desafiar", "03-desafiar", 2.2, -1.0, 0.0, 0.45, -0.06],
-	["Treino", "04-treino", 2.1, 1.0, 0.0, -0.5, -0.14],
-	["Saida", "05-saida", 2.2, -0.9, 0.42, 0.3, 0.02],
+	["pasta", "02-pasta", 2.0, 0.9, 0.0, -0.5, -0.12],
+	["treino", "04-treino", 2.1, 1.0, 0.0, -0.5, -0.14],
+	["saida", "05-saida", 2.45, -0.4, 3.0, 0.3, -0.3],
+	["consulta", "03-consulta", 1.7, 0.6, 0.0, -0.4, -0.14],
 ]
 
 ## Extensões além da Arena: nó em Extensoes, sufixo dos arquivos (salao-ext-<sufixo>-*.webp) e altura do piso (m).
@@ -71,7 +71,7 @@ func _rodar() -> void:
 
 	if _quer("estacoes"):
 		for c in CLOSES:
-			var estacao := _salao.get_node("Estacoes/" + String(c[0])) as Node3D
+			var estacao := _salao.estacao(StringName(c[0])) as Node3D
 			var pos: Vector3 = estacao.global_position + estacao.global_basis.z * float(c[2]) \
 					+ estacao.global_basis.x * float(c[3])
 			pos.y = float(c[4])
@@ -156,6 +156,14 @@ func _capturar_arena() -> void:
 		print("arena ", passo[1], ": explorador em ", _salao.explorador.global_position.snapped(Vector3.ONE * 0.01),
 				", base perto = ", _salao.bases_rivais.base_proxima)
 		await _foto("salao-arena-%s.png" % passo[1])
+	# Com uma carta escaneada, o projetor liga: na frente do 1º rival, a criatura dele em holograma.
+	Jogo.registrar_scan(ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel")))
+	_salao._travar_estacoes()
+	var base := _salao.bases_rivais.bases()[0]
+	_salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), base.ponto_frente()))
+	_salao.camera.yaw = rumo - 0.5
+	await _fisica(70)
+	await _foto("salao-arena-06-holograma.png")
 	(_salao.get_node(^"HUD") as CanvasLayer).visible = false
 	_livre.fov = 55.0
 	var lado := para_arena.cross(Vector3.UP)

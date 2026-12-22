@@ -80,7 +80,7 @@ func test_rastro_leva_a_saida_no_jogo_novo_e_some_perto_dela() -> void:
 	await _quadros_fisica(3)
 	await get_tree().process_frame
 	assert_str(String(salao.guia.objetivo)).is_equal(String(RegrasGuia.IR_SAIDA))
-	var saida := salao.get_node(^"Estacoes/Saida") as Node3D
+	var saida := salao.estacao(Salao.ESTACAO_SAIDA) as Node3D
 	assert_object(salao.ponto_objetivo()).is_same(saida)
 	assert_bool(salao.rastro.ativo()).is_true()
 	var n := salao.rastro.n_pegadas()

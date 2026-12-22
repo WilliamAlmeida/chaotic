@@ -91,7 +91,7 @@ func _ready() -> void:
 		await _foto("salao-base-dica.png")
 		salao.explorador.teleportar((salao.get_node(^"Spawns/Inicio") as Marker3D).global_transform)
 		(salao.get_node(^"HUD") as CanvasLayer).visible = false
-		var d := (salao.get_node(^"Estacoes/Desafiar") as Node3D).global_position
+		var d := (salao.get_node(^"Portoes/Desafiar") as Node3D).global_position
 		await _de(cam, Vector3(-3.0, 7.5, 7.0), d + Vector3(1.5, 0.5, -1.5))
 		await _foto("salao-longe.png")
 		await _de(cam, d + Vector3(-5.5, 2.4, 3.2), d + Vector3(2.0, 1.2, -2.0))

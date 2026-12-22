@@ -488,6 +488,14 @@ shape = SubResource("s6")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 3.5, 8.45)
 shape = SubResource("s6")
 
+[node name="Caminho" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="Caminho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.3)
+
+[node name="P2" type="Marker3D" parent="Caminho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.6)
+
 [node name="Estrutura_Mureta02_Borda" type="CollisionShape3D" parent="Estrutura/Colisores"]
 transform = Transform3D(0.89101, 0, 0.45399, 0, 1, 0, -0.45399, 0, 0.89101, 4.01487, 3.5, 7.87962)
 shape = SubResource("s7")
@@ -584,19 +592,19 @@ material_override = SubResource("s12")
 cast_shadow = 0
 aceso_minimo = 0.25
 
-[node name="Tatame" type="Node3D" parent="."]
+[node name="Treino" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.4)
 script = ExtResource("e4")
 cor = Color(0.38, 0.82, 0.5, 1)
 
-[node name="Anel" type="MeshInstance3D" parent="Tatame"]
+[node name="Anel" type="MeshInstance3D" parent="Treino"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 script = ExtResource("e3")
 mesh = SubResource("s14")
 material_override = SubResource("s13")
 cast_shadow = 0
 
-[node name="Rotulo" type="Label3D" parent="Tatame"]
+[node name="Rotulo" type="Label3D" parent="Treino"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
 billboard = 1
 modulate = Color(0.93, 0.94, 1, 1)
@@ -720,21 +728,21 @@ multimesh = SubResource("s40")
 material_override = SubResource("s41")
 cast_shadow = 0
 
-[node name="LoteCilindros" type="MultiMeshInstance3D" parent="Tatame"]
+[node name="LoteCilindros" type="MultiMeshInstance3D" parent="Treino"]
 multimesh = SubResource("s43")
 material_override = SubResource("s36")
 
-[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Tatame"]
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Treino"]
 multimesh = SubResource("s44")
 material_override = SubResource("s36")
 
-[node name="Anel1" type="MeshInstance3D" parent="Tatame"]
+[node name="Anel1" type="MeshInstance3D" parent="Treino"]
 transform = Transform3D(0.64, 0, 0, 0, 0, -0.64, 0, 0.03, 0, 0, 1.35, -0.33)
 mesh = SubResource("s45")
 material_override = SubResource("s46")
 cast_shadow = 0
 
-[node name="LoteCilindros2" type="MultiMeshInstance3D" parent="Tatame"]
+[node name="LoteCilindros2" type="MultiMeshInstance3D" parent="Treino"]
 multimesh = SubResource("s47")
 material_override = SubResource("s38")
 cast_shadow = 0

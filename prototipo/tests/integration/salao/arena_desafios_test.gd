@@ -60,9 +60,9 @@ func test_anda_do_portao_do_desafiar_ate_o_miradouro() -> void:
 	var centro := _centro_arena()
 	var eixo := Vector3(centro.x, 0.0, centro.z).normalized()
 	var e := await _correr(eixo * 10.2, eixo, 300)
-	# Atravessou a ponte e parou dentro do miradouro (nas bases do fundo), sem cair.
+	# Atravessou a ponte e parou dentro do miradouro (no projetor do meio), sem cair.
 	assert_float(e.global_position.y).is_greater(ALTURA_QUEDA)
-	assert_float(e.global_position.dot(eixo)).is_greater(centro.length())
+	assert_float(e.global_position.dot(eixo)).is_greater(centro.length() - 3.0)
 	assert_float(Vector2(e.global_position.x - centro.x, e.global_position.z - centro.z).length()).is_less(RAIO_ARENA)
 
 
@@ -102,3 +102,24 @@ func test_bases_dos_rivais_ficam_no_miradouro() -> void:
 		var p := b.global_position
 		assert_float(Vector2(p.x - centro.x, p.z - centro.z).length()).is_less(RAIO_ARENA - 2.0)
 
+
+func test_projetor_mostra_a_criatura_do_rival_de_quem_se_chega_perto() -> void:
+	# Arrange: carta escaneada (projetor ligado) e os dois primeiros rivais conhecidos.
+	var ordem := Dados.npcs_em_ordem()
+	Jogo.estado.npcs_conhecidos.assign([StringName(ordem[0].id), StringName(ordem[1].id)])
+	var bases := _salao.bases_rivais
+	bases.mostrar(ordem, Jogo.estado.npcs_vencidos)
+	Entrada.definir_contexto(Entrada.Contexto.EXPLORACAO)
+	var projetor := _salao.get_node(Salao.HOLOGRAMA) as HologramaMonstro
+	for i: int in [0, 1]:
+		# Act
+		_salao.explorador.teleportar(Transform3D(Basis.IDENTITY, bases.base(ordem[i]).ponto_frente()))
+		await _fisica(4)
+		# Assert
+		assert_object(bases.base_proxima).is_same(bases.base(ordem[i]))
+		assert_object(_salao._npc_holograma).is_same(ordem[i])
+		assert_bool(projetor.tem_monstro()).is_true()
+	# Rival ainda não encontrado: a criatura dele é segredo, fica o marcador vazio.
+	_salao.explorador.teleportar(Transform3D(Basis.IDENTITY, bases.base(ordem[5]).ponto_frente()))
+	await _fisica(4)
+	assert_bool(projetor.tem_monstro()).is_false()

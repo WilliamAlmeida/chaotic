@@ -33,7 +33,7 @@ func _rodar() -> void:
 	_hud.layer = 20
 	add_child(_hud)
 	var inicio := (_salao.get_node(^"Spawns/Inicio") as Marker3D).global_transform
-	var saida := _salao.get_node(^"Estacoes/Saida") as Node3D
+	var saida := _salao.estacao(Salao.ESTACAO_SAIDA) as Node3D
 
 	# 1. Rastro: da chegada até a Saída, com a câmera atrás do Explorador olhando para lá.
 	var d := saida.global_position - inicio.origin
