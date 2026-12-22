@@ -33,6 +33,7 @@ FONTE = "res://fontes/Cinzel-Bold.woff2"
 S_ENFEITE = "res://scripts/salao/enfeite_animado.gd"
 S_BRILHO = "res://scripts/salao/brilho_ativavel.gd"
 S_ESTACAO = "res://scripts/salao/estacao_salao.gd"
+S_EXPOSICAO = "res://scripts/salao/exposicao_equipamentos.gd"
 S_HOLO = "res://scripts/salao/holograma_monstro.gd"
 SH_ANEL = "res://shaders/salao_anel.gdshader"
 SH_LINHA = "res://shaders/salao_linha.gdshader"
@@ -41,6 +42,7 @@ SH_HOLO = "res://shaders/salao_holograma.gdshader"
 SH_FEIXE = "res://shaders/salao_feixe.gdshader"
 SH_PISO = "res://shaders/salao_piso.gdshader"
 SH_CEU = "res://shaders/salao_ceu.gdshader"
+SH_CHAMA = "res://shaders/salao_chama.gdshader"
 SH_PARTICULA = "res://shaders/salao_particula.gdshader"
 PASTA = "res://cenas/salao/"
 
@@ -52,6 +54,11 @@ TERRENO = 1
 
 PEDRA = (0.55, 0.57, 0.75)
 PEDRA_ESC = (0.28, 0.3, 0.49)
+# Pedra das extensões: mais clara que a do átrio, para cada ilha se destacar do núcleo de longe.
+PEDRA_CLARA = (0.63, 0.6, 0.81)
+PEDRA_MEDIA = (0.5, 0.47, 0.69)
+ROCHA_ILHA = (0.56, 0.45, 0.78)
+RELVA = (0.3, 0.68, 0.56)
 METAL = (0.18, 0.19, 0.31)
 OURO = (0.97, 0.76, 0.33)
 CIANO = (0.4, 0.92, 1.0)
@@ -152,6 +159,14 @@ def particulas(c, nome, pai, pos, tamanho, cor_, perto=(1.5, 4.0), **props):
                                "colors": "PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)"},
                   "rampa_sumir")
     c.no(nome, "CPUParticles3D", pai, pos, mesh=quad, color_ramp=rampa, cast_shadow=0, **props)
+
+
+def chama(c, pai, nome, pos, larg, alto, cor_=(1.0, 0.5, 0.2)):
+    """Labareda animada (salao_chama.gdshader); `pos` é o meio dela."""
+    meio = tuple(min(1.0, v * 0.75 + 0.3) for v in cor_)
+    dentro = tuple(0.6 + v * 0.4 for v in cor_)
+    c.malha(nome, pai, c.quad(larg, alto), c.shader(SH_CHAMA, cor_fora=cor(tuple(v * 0.92 for v in cor_)),
+            cor_meio=cor(meio), cor_dentro=cor(dentro)), pos, sombra=False)
 
 
 # ---------------------------------------------------------------- estações
@@ -264,15 +279,10 @@ def portao(arquivo, texto, cor_, fogo, emblema):
         c.malha("FlamulaMarca" + lado, portao_, c.caixa(0.2, 0.2, 0.06), ouro_liso, (x, 2.6, 0.32), (0, 0, 45))
         c.malha("PontaTelhado" + lado, portao_, c.caixa(0.62, 0.26, 0.76), metal, (sinal * 3.12, 4.86, 0),
                 (0, 0, sinal * 24))
-        # Braseiro à frente de cada pilar; a chama gira e pulsa no shader do cristal.
+        # Braseiro à frente de cada pilar; a chama é o salao_chama.gdshader.
         c.malha("PosteBrasa" + lado, portao_, c.cilindro(0.06, 0.06, 1.1, 8), metal, (x, 0.55, 1.0))
         c.malha("Taca" + lado, portao_, c.cilindro(0.3, 0.14, 0.22, 10), metal, (x, 1.2, 1.0))
-        fase = 0.0 if sinal < 0 else 0.4
-        claro = tuple(0.5 + v * 0.5 for v in fogo)
-        c.malha("Fogo" + lado, portao_, c.cilindro(0.0, 0.2, 0.46, 6),
-                c.cristal(fogo, fase, 0.04, 0.3, 0.7, contorno=False), (x, 1.5, 1.0))
-        c.malha("Miolo" + lado, portao_, c.cilindro(0.0, 0.11, 0.3, 6),
-                c.cristal(claro, fase + 0.3, 0.05, -0.4, 0.5, contorno=False), (x, 1.45, 1.0))
+        chama(c, portao_, "Fogo" + lado, (x, 1.72, 1.0), 0.62, 0.95, fogo)
         forma(c, col, "Pilar" + lado, forma_caixa(c, 0.85, 4.4, 0.85), (x, 2.2, 0))
         forma(c, col, "Brasa" + lado, forma_cil(c, 0.25, 1.4), (x, 0.7, 1.0))
     c.malha("Verga", portao_, c.caixa(5.0, 0.42, 0.62), pano, (0, 4.4, 0))
@@ -716,9 +726,11 @@ INICIO = (0.0, 10.5)
 EXTENSOES = {
     "ArenaDesafios": (120.0, 33.0, 9.0, 0.0),
     "Observatorio": (180.0, 34.0, 7.5, 3.0),
-    "AnexoTreino": (240.0, 33.0, 9.0, 0.0),
+    "AnexoTreino": (240.0, 33.0, 8.5, 0.0),
     "ClaustroAcervo": (300.0, 33.0, 9.0, 0.0),
 }
+# Extensões de piso quadrado: o raio é a metade do lado (as outras são redondas).
+QUADRADAS = {"AnexoTreino"}
 ANGULOS_PONTES = [e[0] for e in EXTENSOES.values()]
 ANG_PONTE = EXTENSOES["ArenaDesafios"][0]
 LARGURA_PONTE = 4.0
@@ -984,6 +996,67 @@ def cena_extensao(nome):
     return re.sub(r"(?<!^)([A-Z])", r"_\1", nome).lower() + ".tscn"
 
 
+def rocha_da_ilha(c, estrutura, r, h, quadrada, seed):
+    """O que faz a plataforma parecer uma ilha: aba de relva em volta (75 cm abaixo do piso, fora da mureta), com
+    arbustos e árvores, e a rocha facetada por baixo. Só paisagem: sem colisão."""
+    rng = random.Random(seed)
+    seg, giro, k = (4, 45, math.sqrt(2)) if quadrada else (13, 7, 1.0)
+
+    def peca(nome, malha_, mat, pos, rot=(0, 0, 0)):
+        c.malha(nome, estrutura, malha_, mat, pos, rot, sombra=False)
+
+    relva = c.toon(RELVA)
+    clara, media, escura = (c.toon(tuple(v * f for v in ROCHA_ILHA)) for f in (1.0, 0.8, 0.62))
+    peca("Relva", c.cilindro((r + 1.5) * k, (r + 1.1) * k, 0.5, seg), relva, (0, h - 1.0, 0), (0, giro, 0))
+    peca("Rocha", c.cilindro((r + 1.05) * k, r * 0.66 * k, 3.4, seg if quadrada else 11), clara, (0, h - 2.9, 0), (0, giro, 0))
+    peca("RochaMeio", c.cilindro(r * 0.72 * k, r * 0.3, 3.2, seg if quadrada else 8), media, (0, h - 5.9, 0),
+         (0, giro + (0 if quadrada else 15), 0))
+    peca("RochaPonta", c.cilindro(r * 0.34, 0.0, 3.4, 6), escura, (0.4, h - 9.0, -0.3))
+    # Pedaços de rocha pendurados na borda, fora do lado da ponte.
+    for i, ang in enumerate((70, 118, 165, 214, 262, 300)):
+        d = r * (1.02 if quadrada else 0.9) + rng.uniform(-0.6, 0.4)
+        larg = rng.uniform(1.5, 2.5)
+        x, z = polar(d, ang)
+        peca(f"Lasca{i + 1}", c.cilindro(larg, 0.15, rng.uniform(2.6, 4.6), 6), media if i % 2 else clara,
+             (x, h - 3.4 - rng.uniform(0, 0.8), z), (0, rng.uniform(0, 60), 0))
+        peca(f"LascaRelva{i + 1}", c.cilindro(larg * 1.08, larg, 0.3, 7), relva, (x, h - 1.35, z), (0, rng.uniform(0, 50), 0))
+    # Arbustos e árvores na aba.
+    folha = (c.toon((0.44, 0.84, 0.7)), c.toon((0.36, 0.74, 0.64)))
+    for i in range(16):
+        ang = 48 + i * 17.6 + rng.uniform(-5, 5)
+        if ang > 312:
+            break
+        d = r + 0.95
+        if quadrada:
+            d /= max(abs(sen(ang)), abs(cos(ang)))
+        x, z = polar(d, ang)
+        tam = rng.uniform(0.3, 0.55)
+        if i % 5 == 2:
+            peca("Tronco", c.cilindro(0.09, 0.09, 1.3, 6), c.toon(MADEIRA_ESC, contorno=False), (x, h - 0.3, z))
+            peca("Copa", c.cilindro(0.0, 0.62, 1.5, 7), folha[0], (x, h + 0.95, z))
+            peca("CopaBaixa", c.cilindro(0.12, 0.78, 1.0, 7), folha[1], (x, h + 0.35, z))
+        else:
+            peca("Arbusto", c.esfera(tam, seg=8, aneis=4), folha[i % 2], (x, h - 0.65 + tam * 0.4, z))
+
+
+def balaustrada(c, q_, comp):
+    """Mureta de balaústres de pedra clara com `comp` m ao longo do X do quadro."""
+    clara, media = c.toon(PEDRA_CLARA), c.toon(PEDRA_MEDIA, contorno=False)
+    c.malha("Rodape", q_, c.caixa(round(comp, 3), 0.2, 0.4), clara, (0, 0.1, 0))
+    c.malha("Corrimao", q_, c.caixa(round(comp + 0.08, 3), 0.14, 0.46), clara, (0, 0.79, 0))
+    n = max(2, round(comp / 0.6))
+    for k in range(n):
+        c.malha("Balaustre", q_, c.cilindro(0.075, 0.075, 0.52, 6), media, (-comp / 2 + comp * (k + 0.5) / n, 0.46, 0))
+
+
+def pilarete(c, q_, pos, alto=1.15, larg=0.56):
+    """Pilarete de pedra clara com a lanterna em cima."""
+    x, y, z = pos
+    c.malha("Pilarete", q_, c.caixa(larg, alto, larg), c.toon(PEDRA_CLARA), (x, y + alto / 2, z))
+    c.malha("PilareteTopo", q_, c.caixa(larg + 0.12, 0.12, larg + 0.12), c.toon(PEDRA_MEDIA), (x, y + alto + 0.05, z))
+    c.malha("Lanterna", q_, c.esfera(0.16, seg=10, aneis=5), c.luz(LUZ_QUENTE), (x, y + alto + 0.27, z))
+
+
 def base_extensao(c, nome, cor_portico):
     """Partes comuns de uma extensão (EXTENSOES[nome]), com a origem no centro da plataforma e +Z para o átrio:
     piso (camada terreno), casco por baixo, borda de metal, mureta de 20 lados sem os 2 da entrada (com a barreira
@@ -991,32 +1064,32 @@ def base_extensao(c, nome, cor_portico):
     a ponte termina numa escada (degraus por cima de uma rampa de colisão inclinada INCLINACAO_ESCADA).
     Devolve (estrutura, colisores): onde a extensão põe os enfeites e as colisões dela."""
     _ang, centro, r, h = EXTENSOES[nome]
-    pedra = c.toon(PEDRA)
-    pedra_esc = c.toon(PEDRA_ESC)
-    metal = c.toon(METAL, contorno=False)
+    quadrada = nome in QUADRADAS
+    pedra = c.toon(PEDRA_CLARA)
+    pedra_media = c.toon(PEDRA_MEDIA)
     metal_contorno = c.toon(METAL)
-    casco = c.toon((0.3, 0.27, 0.48))
-    luz = c.luz(CIANO)
+    ouro = c.toon(OURO, contorno=False)
+    tapete = c.toon(tuple(v * 0.72 for v in cor_portico), contorno=False)
     meia = LARGURA_PONTE / 2
     # z local do vão da mureta do átrio e de onde o tabuleiro termina, já dentro do piso do átrio.
     z_vao = centro - RAIO_COLUNAS * cos(15)
     z_atrio = centro - 15.9
 
     chao = c.no("Chao", "StaticBody3D", ".", collision_layer=TERRENO, collision_mask=0)
-    c.malha("Piso", chao, c.cilindro(r, r, 1.0, 48), c.shader(SH_PISO, raio_borda=round(r - 0.7, 2), raio_centro=1.6,
-            largura_anel=1.8), (0, h - 0.5, 0), sombra=False, gi_mode=0)
-    c.no("FormaPiso", "CollisionShape3D", chao, (0, h - 0.5, 0), shape=forma_cil(c, r, 1.0))
+    piso = c.caixa(r * 2, 1.0, r * 2) if quadrada else c.cilindro(r, r, 1.0, 48)
+    c.malha("Piso", chao, piso, c.shader(SH_PISO, raio_borda=round(r - 0.7, 2), raio_centro=1.6, largura_anel=1.8,
+            quadrado=quadrada, forca_brilho=0.35, cor_laje=cor((0.44, 0.42, 0.63)), cor_laje_clara=cor((0.54, 0.52, 0.73)),
+            cor_junta=cor((0.36, 0.34, 0.55)), cor_fora=cor((0.55, 0.52, 0.74))), (0, h - 0.5, 0), sombra=False,
+            gi_mode=0)
+    c.no("FormaPiso", "CollisionShape3D", chao, (0, h - 0.5, 0),
+         shape=forma_caixa(c, r * 2, 1.0, r * 2) if quadrada else forma_cil(c, r, 1.0))
     estrutura = c.no("Estrutura", "Node3D", ".")
     colisores = c.no("Colisores", "StaticBody3D", estrutura, collision_layer=OBSTACULOS, collision_mask=0)
-
-    # Casco por baixo da plataforma, como o do átrio, e a borda de metal com o filete de luz.
-    fundo = round(r * 0.355, 2)
-    c.malha("Borda", estrutura, c.cilindro(r + 0.3, r + 0.3, 0.4, 48), metal, (0, h - 0.55, 0))
-    c.malha("BordaLuz", estrutura, c.cilindro(r + 0.35, r + 0.35, 0.09, 48), luz, (0, h - 0.25, 0))
-    c.malha("Casco", estrutura, c.cilindro(r - 0.2, fundo, 3.6, 12), casco, (0, h - 2.55, 0), sombra=False)
-    c.malha("CascoFundo", estrutura, c.cilindro(fundo, 0.8, 3.0, 10), c.toon((0.24, 0.22, 0.4)), (0, h - 5.85, 0),
-            sombra=False)
-    cristal(c, "Quilha", estrutura, 1.1, 3.6, CIANO, (0, h - 8.6, 0), fase=0.5, amp=0.25, giro=0.04, periodo=6.0)
+    if quadrada:
+        c.malha("Borda", estrutura, c.caixa(r * 2 + 0.5, 0.5, r * 2 + 0.5), pedra, (0, h - 0.5, 0))
+    else:
+        c.malha("Borda", estrutura, c.cilindro(r + 0.25, r + 0.25, 0.5, 48), pedra, (0, h - 0.5, 0))
+    rocha_da_ilha(c, estrutura, r, h, quadrada, int(_ang))
 
     # Tabuleiro: do pé da escada (ou da borda, sem escada) até dentro do piso do átrio, 2 cm abaixo dos pisos (sem
     # briga de profundidade onde se cruzam).
@@ -1024,11 +1097,14 @@ def base_extensao(c, nome, cor_portico):
     corrida = h / math.tan(math.radians(INCLINACAO_ESCADA)) if h > 0 else 0.0
     z_pe = z_topo + corrida if h > 0 else r - 0.5
     comp, zm = round(z_atrio - z_pe, 3), (z_atrio + z_pe) / 2
-    c.malha("Tabuleiro", chao, c.caixa(LARGURA_PONTE, 0.6, comp), pedra_esc, (0, -0.32, zm), sombra=False)
+    c.malha("Tabuleiro", chao, c.caixa(LARGURA_PONTE, 0.6, comp), pedra_media, (0, -0.32, zm), sombra=False)
     c.no("FormaTabuleiro", "CollisionShape3D", chao, (0, -0.32, zm), shape=forma_caixa(c, LARGURA_PONTE, 0.6, comp))
-    c.malha("Viga", estrutura, c.caixa(LARGURA_PONTE - 1.2, 0.7, comp), casco, (0, -0.95, zm), sombra=False)
-    for sinal in (-1, 1):
-        c.malha("FileteTabuleiro", estrutura, c.caixa(0.06, 0.08, comp), luz, (sinal * (meia + 0.01), -0.3, zm))
+    c.malha("Viga", estrutura, c.caixa(LARGURA_PONTE - 1.2, 0.7, comp), pedra_media, (0, -0.95, zm), sombra=False)
+    # Passadeira na cor da extensão, com friso dourado.
+    fim = z_vao - 0.6
+    comp_t, zm_t = round(fim - z_pe - 0.2, 3), (fim + z_pe + 0.2) / 2
+    c.malha("Passadeira", estrutura, c.caixa(2.1, 0.03, comp_t), tapete, (0, -0.004, zm_t), sombra=False)
+    c.malha("PassadeiraFriso", estrutura, c.caixa(2.34, 0.026, comp_t + 0.24), ouro, (0, -0.008, zm_t), sombra=False)
 
     theta = hip = passo_y = 0.0
     if h > 0:
@@ -1040,9 +1116,11 @@ def base_extensao(c, nome, cor_portico):
         for k in range(n):
             topo = passo_y * (k + 1)
             zk = z_pe - passo_z * (k + 0.5)
-            c.malha("Degrau", estrutura, c.caixa(LARGURA_PONTE, 0.5, round(passo_z + 0.02, 3)), pedra_esc,
+            c.malha("Degrau", estrutura, c.caixa(LARGURA_PONTE, 0.5, round(passo_z + 0.02, 3)), pedra,
                     (0, round(topo - 0.25, 3), round(zk, 3)))
-            c.malha("Quina", estrutura, c.caixa(LARGURA_PONTE - 0.2, 0.04, 0.06), luz,
+            c.malha("PassadeiraDegrau", estrutura, c.caixa(2.1, 0.03, round(passo_z, 3)), tapete,
+                    (0, round(topo + 0.012, 3), round(zk, 3)), sombra=False)
+            c.malha("Quina", estrutura, c.caixa(2.34, 0.05, 0.06), ouro,
                     (0, round(topo - 0.02, 3), round(zk + passo_z / 2 - 0.03, 3)))
         theta = math.degrees(math.atan2(h, corrida))
         hip = math.hypot(h, corrida)
@@ -1054,7 +1132,7 @@ def base_extensao(c, nome, cor_portico):
         cy = my - cos(theta) * esp / 2 - sen(theta) * ext / 2
         c.no("FormaRampa", "CollisionShape3D", chao, (0, round(cy, 4), round(cz, 4)), (round(theta, 3), 0, 0),
              shape=forma_caixa(c, LARGURA_PONTE, esp, round(hip + ext, 3)))
-        c.malha("VigaEscada", estrutura, c.caixa(LARGURA_PONTE - 1.2, 0.7, round(hip, 3)), casco,
+        c.malha("VigaEscada", estrutura, c.caixa(LARGURA_PONTE - 1.2, 0.7, round(hip, 3)), pedra_media,
                 (0, round(my - 0.75, 3), round((z_pe + z_topo) / 2, 3)), (round(theta, 3), 0, 0), sombra=False)
 
     # Muretas da ponte (do vão do átrio até a plataforma; na escada, inclinadas junto) com pilaretes e lanternas;
@@ -1067,20 +1145,13 @@ def base_extensao(c, nome, cor_portico):
     intervalos = max(1, round(comp_m / 3.2))
     for lado, sinal in (("Esq", -1), ("Dir", 1)):
         x = sinal * (meia + 0.18)
-        q_ = c.quadro("MuretaPonte" + lado, estrutura, (x, 0, zm_m))
-        c.malha("Mureta", q_, c.caixa(0.36, 0.72, comp_m), pedra_esc, (0, 0.36, 0))
-        c.malha("Corrimao", q_, c.caixa(0.48, 0.09, comp_m + 0.1), metal, (0, 0.76, 0))
-        c.malha("Luz", q_, c.caixa(0.4, 0.06, max(0.2, comp_m - 0.8)), luz, (0, 0.42, 0))
+        balaustrada(c, c.quadro("MuretaPonte" + lado, estrutura, (x, 0, zm_m), (0, 90, 0)), comp_m)
         for k in range(intervalos + 1):
-            zp = -comp_m / 2 + 0.4 + k * (comp_m - 0.8) / intervalos
-            c.malha("Pilarete", q_, c.caixa(0.56, 1.15, 0.56), pedra, (0, 0.58, zp))
-            c.malha("PilareteTopo", q_, c.caixa(0.66, 0.12, 0.66), metal, (0, 1.2, zp))
-            c.malha("Lanterna", q_, c.esfera(0.16, seg=10, aneis=5), c.luz(LUZ_QUENTE), (0, 1.42, zp))
+            pilarete(c, estrutura, (x, 0, zm_m - comp_m / 2 + 0.4 + k * (comp_m - 0.8) / intervalos))
         if h > 0:
             q_e = c.quadro("MuretaEscada" + lado, estrutura, (x, h / 2, (z_pe + z_topo) / 2), (theta, 0, 0))
-            c.malha("Mureta", q_e, c.caixa(0.36, 0.72, round(hip, 3)), pedra_esc, (0, 0.36 + passo_y / 2, 0))
-            c.malha("Corrimao", q_e, c.caixa(0.48, 0.09, round(hip + 0.1, 3)), metal, (0, 0.76 + passo_y / 2, 0))
-            c.malha("Luz", q_e, c.caixa(0.4, 0.06, round(hip - 0.6, 3)), luz, (0, 0.42 + passo_y / 2, 0))
+            c.malha("Mureta", q_e, c.caixa(0.36, 0.72, round(hip, 3)), pedra_media, (0, 0.36 + passo_y / 2, 0))
+            c.malha("Corrimao", q_e, c.caixa(0.48, 0.14, round(hip + 0.1, 3)), pedra, (0, 0.78 + passo_y / 2, 0))
         forma(c, colisores, "Ponte" + lado, forma_caixa(c, 0.4, altura_c, comp_c),
               (sinal * (meia + 0.2), altura_c / 2, zm_c))
 
@@ -1103,20 +1174,32 @@ def base_extensao(c, nome, cor_portico):
     for i, ponto in enumerate(pontos):
         c.no(f"P{i + 1}", "Marker3D", caminho, tuple(round(v, 3) for v in ponto))
 
-    # Mureta da borda (20 lados, sem os 2 da entrada) e a barreira invisível atrás dela.
+    # Mureta da borda (redonda: 20 lados, sem os 2 da entrada; quadrada: os 4 lados, com o vão na frente) e a barreira
+    # invisível atrás dela. Trecho = (posição do meio, giro, comprimento).
     raio_m = r - 0.35
-    passo = 18.0
-    corda = 2 * raio_m * sen(passo / 2)
-    caixa_borda = forma_caixa(c, round(corda + 0.2, 3), 7.0, 0.6)
-    for k in range(20):
-        ang = passo / 2 + k * passo
-        if abs((ang + 180) % 360 - 180) < passo:
-            continue
-        q_ = c.quadro(f"Mureta{k + 1:02d}", estrutura, polar_xyz(raio_m * cos(passo / 2), ang, h), (0, ang, 0))
-        c.malha("Mureta", q_, c.caixa(round(corda + 0.04, 3), 0.72, 0.36), pedra_esc, (0, 0.36, 0))
-        c.malha("Corrimao", q_, c.caixa(round(corda + 0.14, 3), 0.09, 0.48), metal, (0, 0.76, 0))
-        c.malha("Luz", q_, c.caixa(round(corda - 0.6, 3), 0.06, 0.4), luz, (0, 0.42, 0))
-        forma(c, colisores, "Borda", caixa_borda, (0, 3.5, 0.3), quadro=q_)
+    trechos = []
+    if quadrada:
+        for ang in (90, 180, 270):
+            for d in (-1, 1):
+                px, pz = polar(raio_m, ang)
+                trechos.append(((px + d * raio_m / 2 * cos(ang), h, pz - d * raio_m / 2 * sen(ang)), ang, raio_m))
+        frente = raio_m - 3.1
+        for d in (-1, 1):
+            trechos.append(((d * (3.1 + frente / 2), h, raio_m), 0, frente))
+        for px in (-raio_m, raio_m):
+            for pz in (-raio_m, raio_m):
+                pilarete(c, estrutura, (px, h, pz), 1.7, 0.8)
+    else:
+        passo = 18.0
+        corda = 2 * raio_m * sen(passo / 2)
+        for k in range(20):
+            ang = passo / 2 + k * passo
+            if abs((ang + 180) % 360 - 180) >= passo:
+                trechos.append((polar_xyz(raio_m * cos(passo / 2), ang, h), ang, corda))
+    for k, (pos, ang, comp_b) in enumerate(trechos):
+        q_ = c.quadro(f"Mureta{k + 1:02d}", estrutura, pos, (0, ang, 0))
+        balaustrada(c, q_, comp_b + 0.04)
+        forma(c, colisores, "Borda", forma_caixa(c, round(comp_b + 0.2, 3), 7.0, 0.6), (0, 3.5, 0.3), quadro=q_)
     return estrutura, colisores
 
 
@@ -1157,6 +1240,55 @@ def paisagem(c, rng, ilhotas, cristais):
                           rng.random())
 
 
+def arcada(c, pai, de, ate, alto, y0=-1.5):
+    """Arco de pedra entre os pontos `de` e `ate` (x, z), em meia volta, com a pedra-chave dourada."""
+    vao = math.hypot(ate[0] - de[0], ate[1] - de[1])
+    q_ = c.quadro("Arco", pai, ((de[0] + ate[0]) / 2, alto, (de[1] + ate[1]) / 2),
+                  (0, math.degrees(math.atan2(-(ate[1] - de[1]), ate[0] - de[0])), 0))
+    raio = vao / 2
+    n = 9
+    for k in range(n):
+        a = -90 + 180 * (k + 0.5) / n
+        chave = k == n // 2
+        c.malha("Aduela", q_, c.caixa(round(math.pi * raio / n + 0.12, 3), 0.62 if chave else 0.46, 0.66 if chave else 0.56),
+                c.toon(OURO if chave else (PEDRA_CLARA if k % 2 else PEDRA_MEDIA)), (raio * sen(a), raio * cos(a), 0),
+                (0, 0, -a))
+
+
+def pilar_arcada(c, pai, x, z, giro, alto, y0=-1.5):
+    q_ = c.quadro("PilarArco", pai, (x, 0, z), (0, giro, 0))
+    c.malha("Fuste", q_, c.caixa(0.62, alto - y0, 0.62), c.toon(PEDRA_CLARA), (0, (alto + y0) / 2, 0))
+    c.malha("Cinta", q_, c.caixa(0.74, 0.18, 0.74), c.toon(OURO, contorno=False), (0, alto - 0.7, 0))
+    c.malha("Capitel", q_, c.caixa(0.9, 0.28, 0.9), c.toon(PEDRA_MEDIA), (0, alto, 0))
+
+
+def arquibancada(c, estrutura):
+    """Arquibancada em meia-lua atrás das bases, numa ponta de rocha do lado de fora da mureta (só paisagem: a barreira
+    da borda não deixa chegar lá), com a arcada no alto."""
+    for k in range(11):
+        ang = 125 + k * 11
+        for i, (raio, topo) in enumerate(((10.1, 0.55), (11.2, 1.25), (12.3, 1.95))):
+            larg = round(2 * (raio + 0.55) * sen(5.5) + 0.06, 3)
+            q_ = c.quadro("Degrau", estrutura, polar_xyz(raio, ang), (0, ang, 0))
+            c.malha("Pedra", q_, c.caixa(larg, topo + 1.6, 1.12), c.toon(PEDRA_CLARA if i % 2 else PEDRA_MEDIA),
+                    (0, (topo - 1.6) / 2, 0))
+            if k % 5:
+                c.malha("Assento", q_, c.caixa(larg - 0.1, 0.1, 0.6), c.toon((0.72, 0.3, 0.28)), (0, topo + 0.05, 0.1))
+    pontos = [(polar(13.3, 125 + k * 22), 125 + k * 22) for k in range(6)]
+    for (x, z), ang in pontos:
+        pilar_arcada(c, estrutura, x, z, ang, 4.2)
+    for (de, _a), (ate, _b) in zip(pontos, pontos[1:]):
+        arcada(c, estrutura, de, ate, 4.3)
+    # Ponta de rocha embaixo.
+    for i, (ang, d, larg) in enumerate(((180, 10.6, 5.2), (143, 10.6, 4.0), (217, 10.6, 4.0))):
+        x, z = polar(d, ang)
+        c.malha("RelvaPonta", estrutura, c.cilindro(larg, larg - 0.3, 0.5, 9), c.toon(RELVA), (x, -1.5, z), (0, 20 * i, 0),
+                sombra=False)
+        c.malha("RochaPonta", estrutura, c.cilindro(larg - 0.4, 0.5, 5.4 + (1.4 if i == 0 else 0), 8),
+                c.toon(tuple(v * (0.95 if i == 0 else 0.8) for v in ROCHA_ILHA)), (x, -4.4 - (0.7 if i == 0 else 0), z),
+                (0, 15 * i, 0), sombra=False)
+
+
 def arena_desafios():
     """Arena de Desafios, a extensão leste do Salão (greybox; production/planos/salao-expandido.md): miradouro
     redondo com as bases dos seis rivais (o marcador Bases, usado pelo BasesRivais), braseiros e estandartes na
@@ -1187,26 +1319,31 @@ def arena_desafios():
     c.malha("Marca", vazio, c.octaedro(0.35, 0.9), c.shader(SH_HOLO, cor=cor((1.0, 0.36, 0.22))), sombra=False)
     forma(c, colisores, "Pedestal", forma_cil(c, 0.85, 0.9), (0, 0.45, zh))
 
-    # Braseiros na borda (a chama gira e pulsa no shader do cristal).
+    # Braseiros na borda, com fogo e fagulhas subindo dos seis.
+    pontas = []
     for i, ang in enumerate((52, 104, 150, 210, 256, 308)):
         q_ = c.quadro(f"Braseiro{i + 1}", estrutura, polar_xyz(7.3, ang), (0, ang, 0))
-        fase = rng.random()
+        x, z = polar(7.3, ang)
+        pontas += [x, 1.9, z]
         c.malha("Pe", q_, c.cilindro(0.34, 0.44, 0.3, 8), metal_contorno, (0, 0.15, 0))
         c.malha("Haste", q_, c.cilindro(0.09, 0.09, 1.0, 8), metal, (0, 0.8, 0))
         c.malha("Taca", q_, c.cilindro(0.42, 0.18, 0.3, 10), metal_contorno, (0, 1.42, 0))
         c.malha("Aro", q_, c.cilindro(0.44, 0.44, 0.06, 10), ouro, (0, 1.58, 0))
-        c.malha("Fogo", q_, c.cilindro(0.0, 0.3, 0.7, 6),
-                c.cristal((1.0, 0.5, 0.2), fase, 0.04, 0.3, 0.7, contorno=False), (0, 1.9, 0))
-        c.malha("Miolo", q_, c.cilindro(0.0, 0.16, 0.45, 6),
-                c.cristal((1.0, 0.85, 0.5), fase + 0.3, 0.05, -0.4, 0.5, contorno=False), (0, 1.82, 0))
+        chama(c, q_, "Fogo", (0, 2.24, 0), 0.95, 1.5)
         forma(c, colisores, "Braseiro", forma_cil(c, 0.45, 2.2), (0, 1.1, 0), quadro=q_)
+
+    particulas(c, "Fagulhas", ".", (0, 0, 0), 0.07, (1.0, 0.6, 0.25), perto=(0.6, 1.6), amount=36, lifetime=2.2,
+               preprocess=2.2, emission_shape=5,
+               emission_points="PackedVector3Array(" + ", ".join(f"{v:.3f}" for v in pontas) + ")",
+               direction=(0, 1, 0), spread=22.0, gravity=(0, 0.5, 0), initial_velocity_min=0.5, initial_velocity_max=1.3)
+    arquibancada(c, estrutura)
 
     for i, ang in enumerate((78, 128, 180, 232, 282)):
         flamula(c, na_borda(c, f"Estandarte{i + 1}", estrutura, 8.0, ang), colisores, VERMELHO)
 
     omni(c, "Luz", ".", (0, 3.2, -1.0), (1.0, 0.55, 0.38), 0.8, 11.0)
     paisagem(c, rng, ((14.5, -2.5, -3.0, 1.1, 20), (-13.5, -4.0, 4.5, 0.9, 140), (7.5, -3.2, 15.0, 0.8, 75),
-                      (-6.0, -1.5, -15.0, 1.3, 210)), ((-11.0, 5.5, -8.0), (12.0, 7.0, 6.0), (2.0, 9.0, -14.0)))
+                      (-14.5, -1.5, -14.0, 1.3, 210)), ((-14.0, 5.5, -8.0), (12.0, 7.0, 6.0), (2.0, 11.0, -17.0)))
     c.salvar(PASTA + "arena_desafios.tscn")
 
 
@@ -1261,17 +1398,16 @@ def teralume_miniatura(c, pai):
 
 def observatorio():
     """Observatório do Portal, a extensão norte do Salão (greybox): terraço 3 m acima do átrio, com a escada no fim
-    da ponte, a esfera armilar girando, um telescópio, obeliscos com cristais e, no meio, a saída do Salão (estação
+    da ponte, a esfera armilar gigante, o telescópio (estação Telescopio), estátuas, obeliscos com cristais e, no meio, a saída do Salão (estação
     Saida): a mesa com o redemoinho do Portal dentro e Teralume em miniatura flutuando em cima. Origem = centro do
     terraço no nível do átrio; +Z para o átrio."""
     c = Cena("Observatorio")
     rng = random.Random(43)
     h = EXTENSOES["Observatorio"][3]
     estrutura, colisores = base_extensao(c, "Observatorio", AZUL)
-    pedra = c.toon(PEDRA)
+    pedra = c.toon(PEDRA_CLARA)
     pedra_esc = c.toon(PEDRA_ESC)
     metal = c.toon(METAL)
-    metal_liso = c.toon(METAL, contorno=False)
     ouro = c.toon(OURO, contorno=False)
     holo = c.shader(SH_HOLO, cor=cor((0.45, 0.9, 1.0)), opacidade=0.45, linhas_por_metro=10.0)
 
@@ -1299,42 +1435,84 @@ def observatorio():
     teralume_miniatura(c, mundo)
     forma(c, colisores, "Mesa", forma_cil(c, 1.6, 2.6), (0, h + 1.3, zm))
 
-    # Esfera armilar no fundo: pedestal e aros girando em volta de uma estrela de luz.
-    za = -4.2
-    c.malha("ArmilarBase", estrutura, c.cilindro(1.25, 1.45, 0.5, 8), pedra_esc, (0, h + 0.25, za))
-    c.malha("ArmilarColuna", estrutura, c.cilindro(0.32, 0.42, 2.6, 8), pedra, (0, h + 1.8, za))
-    c.malha("ArmilarTaca", estrutura, c.cilindro(0.7, 0.32, 0.35, 10), ouro, (0, h + 3.25, za))
-    centro_a = (0, h + 4.7, za)
-    for i, (rot, giro, raio) in enumerate((((90, 0, 0), (0, 22, 0), 1.35), ((60, 30, 0), (0, -30, 0), 1.15),
-                                           ((-50, 70, 0), (0, 40, 0), 0.95))):
+    # Esfera armilar no fundo: o marco do Salão, para se ver desde a chegada. Aros de pedra azul e ouro girando em volta de
+    # um núcleo de luz.
+    za, ya = -4.0, h + 6.6
+    azul = c.toon((0.5, 0.66, 0.96))
+    c.malha("ArmilarBase", estrutura, c.cilindro(1.35, 1.6, 0.5, 8), pedra_esc, (0, h + 0.25, za))
+    c.malha("ArmilarDegrau", estrutura, c.cilindro(1.05, 1.05, 0.3, 8), pedra, (0, h + 0.62, za))
+    c.malha("ArmilarColuna", estrutura, c.cilindro(0.3, 0.46, 2.2, 8), pedra, (0, h + 1.85, za))
+    c.malha("ArmilarTaca", estrutura, c.cilindro(0.95, 0.32, 0.5, 10), ouro, (0, h + 3.1, za))
+    centro_a = (0, ya, za)
+    for i, (rot, giro, raio) in enumerate((((90, 0, 0), (0, 14, 0), 2.75), ((64, 30, 0), (0, -20, 0), 2.4),
+                                           ((-50, 70, 0), (0, 28, 0), 2.05), ((20, 10, 0), (0, -12, 0), 3.05))):
         aro = enfeite(c, f"Aro{i + 1}", ".", centro_a, rot, giro=giro)
-        c.malha("Malha", aro, c.toro(raio, raio + 0.1, 40, 6), ouro if i != 1 else holo, sombra=False)
-    c.malha("Estrela", estrutura, c.esfera(0.42, seg=12, aneis=6), c.luz((0.75, 1.0, 1.0), 0.9), centro_a)
-    orbita = enfeite(c, "Orbita", ".", centro_a, giro=(0, -35, 0))
-    for i in range(3):
+        c.malha("Malha", aro, c.toro(raio, raio + (0.2 if i != 3 else 0.1), 48, 6), ouro if i % 2 else azul, sombra=False)
+        if i < 3:
+            for k in range(8):
+                a = k * 45
+                c.malha("Marca", aro, c.caixa(0.12, 0.26, 0.3), ouro if i % 2 == 0 else azul,
+                        ((raio + 0.1) * sen(a), 0, (raio + 0.1) * cos(a)), (0, a, 0), sombra=False)
+    nucleo = enfeite(c, "Nucleo", ".", centro_a, giro=(0, 30, 0), amp=0.08, periodo=4.0)
+    c.malha("Estrela", nucleo, c.esfera(0.85, seg=8, aneis=4), c.luz((0.5, 0.86, 1.0), 0.8, True), sombra=False)
+    c.malha("Halo", nucleo, c.toro(1.05, 1.12, 40, 6), holo, (0, 0, 0), (12, 0, 0), sombra=False)
+    c.malha("Feixe", estrutura, c.cilindro(0.75, 0.3, 2.6, 20, tampas=False),
+            c.shader(SH_FEIXE, cor=cor(CIANO), altura=2.6, intensidade=0.4), (0, h + 4.6, za), sombra=False)
+    orbita = enfeite(c, "Orbita", ".", centro_a, (0, 0, 8), giro=(0, -18, 0))
+    for i, (raio_o, tam, cor_p) in enumerate(((3.9, 0.42, (0.45, 0.8, 1.0)), (4.4, 0.3, (0.72, 0.5, 0.98)),
+                                              (3.6, 0.24, (1.0, 0.8, 0.45)))):
         a = i * 120
-        c.malha(f"Planeta{i + 1}", orbita, c.esfera(0.16 + 0.04 * i, seg=8, aneis=4),
-                c.luz((0.62, 0.42, 0.9) if i == 1 else (0.45, 0.85, 1.0)), (1.7 * sen(a), 0.1 * i, 1.7 * cos(a)))
-    forma(c, colisores, "Armilar", forma_cil(c, 1.45, 3.4), (0, h + 1.7, za))
+        c.malha(f"Planeta{i + 1}", orbita, c.esfera(tam, seg=10, aneis=5), c.luz(cor_p, 0.6, True),
+                (raio_o * sen(a), 0.4 * i - 0.3, raio_o * cos(a)), sombra=False)
+    forma(c, colisores, "Armilar", forma_cil(c, 1.55, 3.4), (0, h + 1.7, za))
 
-    # Telescópio num tripé, apontado para o céu por cima da borda.
-    tel = c.quadro("Telescopio", estrutura, (5.0, h, -1.4), (0, 110, 0))
+    # Telescópio (estação Telescopio: a TelaTelescopio olha por ele): tubo grande num tripé de madeira, com a ocular na
+    # altura do rosto do Explorador e a lente por cima da borda. O marcador Olho é onde a câmera encosta (olha para -Z).
+    tel = estacao_extensao(c, "Telescopio", "Telescópio", (0.62, 0.82, 1.0), (4.5, h, -0.9), 3.9, giro=112.0, raio=1.7)
+    madeira, elev, y_t = c.toon(MADEIRA), 32, 2.15
+    incl = 90 - elev
+
+    def no_tubo(d, dy=0.0):
+        return (0, round(y_t + d * sen(elev) + dy, 3), round(d * cos(elev), 3))
+
     for i in range(3):
-        a = i * 120
-        c.malha(f"Perna{i + 1}", tel, c.cilindro(0.05, 0.05, 1.9, 6), metal_liso,
-                (0.32 * sen(a), 0.9, 0.32 * cos(a)), (16 * cos(a), 0, -16 * sen(a)))
-    c.malha("Cabeca", tel, c.esfera(0.2, seg=10, aneis=5), metal, (0, 1.78, 0))
-    for nome, raio_t, comp_t, pos_t in (("Tubo", 0.24, 2.4, 0.3), ("Ocular", 0.12, 0.5, -1.05)):
-        c.malha(nome, tel, c.cilindro(raio_t, raio_t * 1.15, comp_t, 12), metal if nome == "Tubo" else ouro,
-                (0, 1.85 + pos_t * cos(45), pos_t * sen(45)), (45, 0, 0))
-    c.malha("Lente", tel, c.cilindro(0.25, 0.25, 0.04, 16), c.luz((0.6, 0.95, 1.0)),
-            (0, 1.85 + 1.5 * cos(45), 1.5 * sen(45)), (45, 0, 0))
-    c.malha("Cinta", tel, c.toro(0.24, 0.3, 16, 6), ouro, (0, 1.85 + 0.9 * cos(45), 0.9 * sen(45)), (45, 0, 0))
-    forma(c, colisores, "Telescopio", forma_cil(c, 0.75, 2.6), (0, 1.3, 0), quadro=tel)
+        a = i * 120 + 60
+        c.malha(f"Perna{i + 1}", tel, c.cilindro(0.075, 0.075, 2.15, 6), madeira,
+                (0.44 * sen(a), 0.98, 0.44 * cos(a)), (-22 * cos(a), 0, 22 * sen(a)))
+        c.malha(f"Sapata{i + 1}", tel, c.cilindro(0.13, 0.15, 0.1, 8), ouro, (0.86 * sen(a), 0.05, 0.86 * cos(a)))
+    c.malha("Travas", tel, c.toro(0.4, 0.47, 20, 6), ouro, (0, 0.95, 0))
+    c.malha("Cabeca", tel, c.esfera(0.27, seg=12, aneis=6), ouro, (0, 1.92, 0))
+    tubo = c.toon((0.36, 0.52, 0.88))
+    for nome, raio_a, raio_b, comp_t, d, mat in (
+            ("Tubo", 0.36, 0.3, 2.0, 0.75, tubo), ("TuboFino", 0.24, 0.22, 1.1, -0.6, c.toon((0.28, 0.4, 0.72))),
+            ("Ocular", 0.17, 0.14, 0.34, -1.25, c.toon(OURO)), ("Boca", 0.44, 0.38, 0.3, 1.82, c.toon(OURO))):
+        c.malha(nome, tel, c.cilindro(raio_a, raio_b, comp_t, 14), mat, no_tubo(d), (incl, 0, 0))
+    for d, raio_a in ((-0.12, 0.33), (0.7, 0.37), (1.3, 0.39)):
+        c.malha("Anel", tel, c.cilindro(raio_a, raio_a, 0.1, 14), c.toon(OURO), no_tubo(d), (incl, 0, 0))
+    c.malha("Lente", tel, c.cilindro(0.35, 0.35, 0.04, 16), c.luz((0.6, 0.95, 1.0), 0.9), no_tubo(1.98), (incl, 0, 0))
+    c.malha("Mira", tel, c.cilindro(0.06, 0.06, 0.8, 8), ouro, no_tubo(0.3, 0.46), (incl, 0, 0))
+    c.malha("Manivela", tel, c.toro(0.13, 0.19, 16, 6), c.toon(OURO), (0.34, 1.92, 0), (0, 0, 90))
+    c.no("Olho", "Marker3D", tel, no_tubo(-1.45), (elev, 180, 0))
+    forma(c, colisores, "Telescopio", forma_cil(c, 0.7, 2.6), (4.5, h + 1.3, -0.9))
+
+    # Estátuas de astrônomos, uma de cada lado da entrada.
+    for i, x in enumerate((-4.2, 4.2)):
+        q_ = c.quadro(f"Estatua{i + 1}", estrutura, (x, h, 3.9), (0, 180 + (28 if x > 0 else -28), 0))
+        marmore = c.toon((0.72, 0.7, 0.87))
+        c.malha("Pedestal", q_, c.caixa(0.9, 0.7, 0.9), pedra, (0, 0.35, 0))
+        c.malha("PedestalTopo", q_, c.caixa(1.02, 0.12, 1.02), ouro, (0, 0.72, 0))
+        c.malha("Manto", q_, c.cilindro(0.2, 0.42, 1.3, 8), marmore, (0, 1.42, 0))
+        c.malha("Ombros", q_, c.esfera(0.27, seg=10, aneis=5), marmore, (0, 2.0, 0))
+        c.malha("Rosto", q_, c.esfera(0.19, seg=10, aneis=5), marmore, (0, 2.36, 0.02))
+        c.malha("Capuz", q_, c.cilindro(0.05, 0.25, 0.36, 8), marmore, (0, 2.46, -0.06), (-10, 0, 0))
+        for sinal in (-1, 1):
+            c.malha("Braco", q_, c.caixa(0.13, 0.13, 0.52), marmore, (sinal * 0.2, 1.86, 0.28), (-18, -sinal * 18, 0))
+        c.malha("Orbe", q_, c.esfera(0.17, seg=10, aneis=5), c.luz(CIANO, 0.8), (0, 2.08, 0.55))
+        forma(c, colisores, "Estatua", forma_cil(c, 0.6, 2.6), (0, 1.3, 0), quadro=q_)
 
     # Obeliscos com cristais nos lados do fundo.
-    for i, ang in enumerate((128, 232, 200)):
-        q_ = na_borda(c, f"Obelisco{i + 1}", estrutura, 6.0 if i < 2 else 6.3, ang, h)
+    for i, ang in enumerate((142, 218, 250)):
+        q_ = na_borda(c, f"Obelisco{i + 1}", estrutura, 6.2, ang, h)
         c.malha("Base", q_, c.caixa(0.9, 0.35, 0.9), pedra_esc, (0, 0.18, 0))
         c.malha("Pedra", q_, c.cilindro(0.2, 0.38, 2.6, 4), pedra, (0, 1.65, 0), (0, 45, 0))
         c.malha("Faixa", q_, c.caixa(0.5, 0.1, 0.5), c.luz(CIANO), (0, 1.2, 0))
@@ -1345,7 +1523,7 @@ def observatorio():
     for i in range(4):
         a = 45 + i * 90
         cristal(c, f"Orbe{i + 1}", estrutura, 0.2, 0.55, CIANO if i % 2 else (0.72, 0.55, 1.0),
-                (3.2 * sen(a), h + 5.2 + 0.4 * (i % 2), za + 3.2 * cos(a)), fase=rng.random(), amp=0.25, giro=0.1,
+                (5.2 * sen(a), h + 7.4 + 0.8 * (i % 2), za + 5.2 * cos(a)), fase=rng.random(), amp=0.25, giro=0.1,
                 periodo=4.6)
     omni(c, "Luz", ".", (0, h + 3.4, -1.0), (0.5, 0.85, 1.0), 0.9, 10.0)
     paisagem(c, rng, ((12.5, -2.0, -4.0, 1.0, 40), (-12.0, -3.0, 2.5, 0.85, 160), (-5.0, -1.0, -13.0, 1.2, 280),
@@ -1367,26 +1545,49 @@ def boneco(c, q_, colisores):
     forma(c, colisores, "Boneco", forma_cil(c, 0.5, 2.5), (0, 1.25, 0), quadro=q_)
 
 
+def vitrine(c, estrutura, i, arma, larg, alto, giro, pos, id_, nome, criatura):
+    """Nicho da exposição com uma arma pendurada e a placa embaixo (frente = +Z do quadro). As peças da arma vêm do
+    gerar_armas.py e caem nos lotes daqui. A placa é um nó com o id da arma (ExposicaoEquipamentos doura as do jogador)."""
+    q_ = c.quadro(f"Vitrine{i}", estrutura, pos, (0, giro, 0))
+    c.malha("Fundo", q_, c.caixa(larg - 0.12, alto, 0.1), c.toon((0.25, 0.22, 0.4), contorno=False), (0, alto / 2, -0.1))
+    c.malha("Rodape", q_, c.caixa(larg, 0.5, 0.42), c.toon(MADEIRA), (0, 0.25, 0.05))
+    c.malha("Viga", q_, c.caixa(larg + 0.04, 0.2, 0.46), c.toon(MADEIRA), (0, alto + 0.05, 0.05))
+    c.malha("Luz", q_, c.caixa(larg - 0.5, 0.05, 0.1), c.luz(LUZ_QUENTE), (0, alto - 0.09, 0.14))
+    for sinal in (-1, 1):
+        c.malha("Montante", q_, c.caixa(0.13, alto, 0.3), c.toon(MADEIRA_ESC), (sinal * larg / 2, alto / 2, 0))
+    arma(c, c.quadro("Arma", q_, (0, (alto + 0.5) / 2, 0.16)))
+    placa = c.no("Placa_" + id_, "Label3D", "Placas", espacial=False,
+                 transform=(c.quadros[q_][1] * T.de((0, 0.27, 0.275))), text=q(nome + "\n" + criatura),
+                 font=c.ext_res("FontFile", "res://fontes/Exo2-Bold.woff2"), font_size=40, pixel_size=0.0034,
+                 outline_size=10, outline_modulate=(0.08, 0.05, 0.12, 1.0), modulate=(0.86, 0.86, 0.94, 1.0),
+                 visibility_range_end=13.0, line_spacing=-6.0)
+    return placa
+
+
 def anexo_treino():
-    """Anexo de Treino, a extensão oeste do Salão (greybox): plataforma aberta com o tatame, bonecos de palha,
-    círculos de combate, alvos em cavaletes e suportes de armas, e a estação Treino (painel: abre a Sala de Treino). Origem = centro da plataforma; +Z para o átrio."""
+    """Anexo de Treino, a extensão oeste do Salão: plataforma quadrada com o tatame, bonecos de palha, círculos de
+    combate, a fila de alvos, a exposição de armas (no fundo, as inspiradas nas criaturas; à direita, as cartas de
+    Equipamento) e a estação Treino (painel: abre a Sala de Treino). Origem = centro da plataforma; +Z para o átrio."""
+    from gerar_armas import CARTAS, CRIATURAS
     c = Cena("AnexoTreino")
     rng = random.Random(47)
     estrutura, colisores = base_extensao(c, "AnexoTreino", VERDE)
+    r = EXTENSOES["AnexoTreino"][2]
     madeira = c.toon(MADEIRA)
     madeira_esc = c.toon(MADEIRA_ESC, contorno=False)
     verde = c.toon(VERDE)
 
     # Tatame no meio, com a moldura escura.
-    c.malha("Tatame", estrutura, c.caixa(5.6, 0.06, 5.6), c.toon((0.3, 0.62, 0.44), contorno=False), (0, 0.03, -2.0),
+    zt = -1.6
+    c.malha("Tatame", estrutura, c.caixa(5.6, 0.06, 5.6), c.toon((0.34, 0.68, 0.5), contorno=False), (0, 0.03, zt),
             sombra=False)
     for i, (sx, sz, dx, dz) in enumerate(((5.9, 0.16, 0, -2.88), (5.9, 0.16, 0, 2.88), (0.16, 5.9, -2.88, 0),
                                           (0.16, 5.9, 2.88, 0))):
-        c.malha(f"Moldura{i + 1}", estrutura, c.caixa(sx, 0.07, sz), madeira_esc, (dx, 0.035, -2.0 + dz),
+        c.malha(f"Moldura{i + 1}", estrutura, c.caixa(sx, 0.07, sz), madeira_esc, (dx, 0.035, zt + dz),
                 sombra=False)
-    anel(c, VERDE, 2.2, pos=(0, 0.075, -2.0), minimo=0.35, nome="Circulo")
-    for i, x in enumerate((-5.2, 5.2)):
-        anel(c, VERDE, 1.7, pos=(x, 0.03, -1.0), minimo=0.25, nome=f"CirculoLado{i + 1}")
+    anel(c, VERDE, 2.2, pos=(0, 0.075, zt), minimo=0.35, nome="Circulo")
+    for i, z in enumerate((-2.6, 2.6)):
+        anel(c, VERDE, 1.5, pos=(-4.6, 0.03, z), minimo=0.25, nome=f"CirculoLado{i + 1}")
 
     # Estação Treino: painel de treino em dois postes, com o alvo e a faixa verde.
     painel = estacao_extensao(c, "Treino", "Treino", VERDE, (0, 0, 2.4), 3.3)
@@ -1397,36 +1598,43 @@ def anexo_treino():
     alvo_de_aneis(c, painel, 0.32, (0, 1.35, -0.33))
     forma(c, colisores, "Painel", forma_caixa(c, 2.0, 2.2, 0.5), (0, 1.1, 2.0))
 
-    # Bonecos no tatame e nos círculos dos lados, virados para a entrada.
-    for i, (x, z) in enumerate(((0.0, -3.4), (-5.2, -1.0), (5.2, -1.0))):
-        boneco(c, c.quadro(f"Boneco{i + 1}", estrutura, (x, 0, z)), colisores)
+    # Bonecos: um no tatame, virado para a entrada, e um em cada círculo da esquerda, virado para o centro.
+    for i, (x, z, giro) in enumerate(((0.0, -2.9, 0), (-4.6, -2.6, 90), (-4.6, 2.6, 90))):
+        boneco(c, c.quadro(f"Boneco{i + 1}", estrutura, (x, 0, z), (0, giro, 0)), colisores)
 
-    # Alvos grandes em cavaletes e suportes de armas na borda, virados para o centro.
-    for i, ang in enumerate((150, 210)):
-        q_ = na_borda(c, f"Cavalete{i + 1}", estrutura, 7.2, ang)
+    # Fila de alvos em cavaletes, na borda esquerda.
+    for i in range(5):
+        q_ = c.quadro(f"Cavalete{i + 1}", estrutura, (-r + 1.35, 0, -4.8 + 2.4 * i), (0, 90, 0))
         for sinal in (-1, 1):
             c.malha("Perna", q_, c.caixa(0.1, 2.0, 0.1), madeira, (sinal * 0.5, 0.95, -0.15), (-8, 0, sinal * 10))
         c.malha("Apoio", q_, c.caixa(0.1, 1.9, 0.1), madeira, (0, 0.9, -0.55), (20, 0, 0))
-        alvo_de_aneis(c, q_, 0.75, (0, 1.45, 0.0), prefixo="Alvo")
+        alvo_de_aneis(c, q_, 0.72, (0, 1.45, 0.0), prefixo="Alvo")
+        if i in (1, 3):
+            f = c.quadro("Flecha", q_, (0.18, 1.6, 0.35), (78, 12, 0))
+            c.malha("Haste", f, c.cilindro(0.025, 0.025, 0.7, 5), madeira_esc)
+            c.malha("Pena", f, c.caixa(0.14, 0.16, 0.02), verde, (0, 0.3, 0))
         forma(c, colisores, "Cavalete", forma_cil(c, 0.8, 2.2), (0, 1.1, -0.2), quadro=q_)
-    for i, ang in enumerate((105, 255)):
-        q_ = na_borda(c, f"Suporte{i + 1}", estrutura, 7.3, ang)
-        c.malha("Base", q_, c.caixa(1.7, 0.12, 0.5), madeira_esc, (0, 0.06, 0))
-        for sinal in (-1, 1):
-            c.malha("Lado", q_, c.caixa(0.1, 1.8, 0.1), madeira, (sinal * 0.8, 0.9, 0))
-        for y in (0.7, 1.6):
-            c.malha("Trave", q_, c.caixa(1.7, 0.08, 0.12), madeira, (0, y, 0))
-        for k in range(5):
-            x = -0.6 + 0.3 * k
-            c.malha("Bastao", q_, c.cilindro(0.04, 0.04, 1.75, 6), madeira_esc if k % 2 else madeira,
-                    (x, 0.95, 0.08), (0, 0, 6 - 3 * k))
-        forma(c, colisores, "Suporte", forma_caixa(c, 1.8, 1.9, 0.6), (0, 0.95, 0), quadro=q_)
 
-    for i, ang in enumerate((80, 180, 280)):
-        flamula(c, na_borda(c, f"Flamula{i + 1}", estrutura, 8.0, ang), colisores, VERDE)
+    # Exposição das armas (ExposicaoEquipamentos).
+    c.no("Placas", "Node3D", ".", script=S_EXPOSICAO)
+    z_fundo, x_dir = -r + 1.05, r - 1.05
+    for i, (id_, nome, criatura, arma) in enumerate(CRIATURAS):
+        vitrine(c, estrutura, i + 1, arma, 1.72, 3.0, 0, (-6.02 + 1.72 * i, 0, z_fundo), id_, nome, criatura)
+    for i, (id_, nome, criatura, arma) in enumerate(CARTAS):
+        vitrine(c, estrutura, i + 9, arma, 1.52, 2.6, -90, (x_dir, 0, -4.9 + 1.52 * i), id_, nome, criatura)
+    c.malha("Telhado", estrutura, c.caixa(14.3, 0.16, 0.95), c.toon((0.3, 0.6, 0.46)), (0, 3.24, z_fundo + 0.12), (6, 0, 0))
+    c.malha("Telhado", estrutura, c.caixa(0.95, 0.16, 12.6), c.toon((0.3, 0.6, 0.46)), (x_dir - 0.12, 2.84, 0.42), (0, 0, 6))
+    forma(c, colisores, "VitrinesFundo", forma_caixa(c, 14.0, 3.2, 0.7), (0, 1.6, z_fundo))
+    forma(c, colisores, "VitrinesDireita", forma_caixa(c, 0.7, 2.8, 12.4), (x_dir, 1.4, 0.42))
+
+    # Caixotes nos cantos da entrada e flâmulas nos do fundo.
+    for i, (x, z, esc) in enumerate(((-6.6, 6.9, 1.0), (-7.2, 5.9, 0.8), (5.0, 7.1, 0.9))):
+        caixote(c, c.quadro(f"Caixote{i + 1}", estrutura, (x, 0, z), (0, 20 * i, 0), esc), colisores, esc)
+    for i, (x, giro) in enumerate(((-r + 0.6, 40), (r - 0.6, -40))):
+        flamula(c, c.quadro(f"Flamula{i + 1}", estrutura, (x, 0, -r + 0.6), (0, giro, 0)), colisores, VERDE)
     omni(c, "Luz", ".", (0, 3.2, -1.5), (1.0, 0.9, 0.7), 0.7, 11.0)
-    paisagem(c, rng, ((-14.0, -2.5, -2.0, 1.0, 30), (13.0, -3.5, 5.0, 0.9, 120), (-7.0, -3.0, 14.5, 0.8, 200),
-                      (5.0, -1.8, -15.0, 1.2, 300)), ((11.0, 6.0, -7.0), (-12.0, 8.0, 6.0), (-1.0, 9.5, -14.0)))
+    paisagem(c, rng, ((15.5, -2.2, -4.0, 1.0, 30), (-15.0, -3.5, 3.5, 0.9, 130), (-7.0, -1.2, -16.0, 1.2, 230),
+                      (8.0, -4.2, 15.5, 0.75, 300)), ((-12.0, 6.5, -7.5), (13.5, 8.0, 4.5)))
     c.salvar(PASTA + "anexo_treino.tscn")
 
 

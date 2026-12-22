@@ -26,7 +26,8 @@ const CENA_BESTIARIO := "res://cenas/ui/bestiario/bestiario.tscn"
 ## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
-	&"treino": "Sala de Treino", &"consulta": "Abrir o Bestiário"}
+	&"treino": "Sala de Treino", &"consulta": "Abrir o Bestiário",
+	&"telescopio": "Olhar pelo telescópio"}
 ## Estações que só abrem depois do primeiro scan.
 const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
 ## Portões do átrio que ficam apagados com a estação aonde levam.

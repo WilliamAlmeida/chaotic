@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e1"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e2"]
+
+[sub_resource type="TorusMesh" id="s1"]
+inner_radius = 0.08
+outer_radius = 0.13
+rings = 16
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="s2"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="s3"]
+render_priority = 0
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.97, 0.76, 0.33, 1)
+
+[sub_resource type="SphereMesh" id="s4"]
+radius = 0.5
+height = 1
+radial_segments = 4
+rings = 1
+
+[sub_resource type="MultiMesh" id="s5"]
+transform_format = 1
+use_colors = true
+instance_count = 15
+mesh = SubResource("s4")
+buffer = PackedFloat32Array(0.06292, 0.06576, 0, -0.03, -0.03069, 0.13482, 0, 0.76, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, 0.06576, 0, -0.098, -0.03069, 0.13482, 0, 0.63, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, 0.06576, 0, -0.166, -0.03069, 0.13482, 0, 0.5, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, 0.06576, 0, -0.234, -0.03069, 0.13482, 0, 0.37, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, 0.06576, 0, -0.302, -0.03069, 0.13482, 0, 0.24, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.07, 0, 0, 0, 0, 0.15, 0, 0.76, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.07, 0, 0, 0, 0, 0.15, 0, 0.63, 0, 0, 0.07, 0.024, 0.93311, 0.53824, 0.08898, 1, 0.07, 0, 0, 0, 0, 0.15, 0, 0.5, 0, 0, 0.07, 0.048, 0.93311, 0.53824, 0.08898, 1, 0.07, 0, 0, 0, 0, 0.15, 0, 0.37, 0, 0, 0.07, 0.072, 0.93311, 0.53824, 0.08898, 1, 0.07, 0, 0, 0, 0, 0.15, 0, 0.24, 0, 0, 0.07, 0.096, 0.93311, 0.53824, 0.08898, 1, 0.06292, -0.06576, 0, 0.03, 0.03069, 0.13482, 0, 0.76, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, -0.06576, 0, 0.098, 0.03069, 0.13482, 0, 0.63, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, -0.06576, 0, 0.166, 0.03069, 0.13482, 0, 0.5, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, -0.06576, 0, 0.234, 0.03069, 0.13482, 0, 0.37, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1, 0.06292, -0.06576, 0, 0.302, 0.03069, 0.13482, 0, 0.24, 0, 0, 0.07, 0, 0.93311, 0.53824, 0.08898, 1)
+
+[sub_resource type="ShaderMaterial" id="s6"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+
+[sub_resource type="CylinderMesh" id="s7"]
+top_radius = 0.1
+bottom_radius = 0.36
+height = 0.26
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s8"]
+render_priority = 0
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.72, 0.24, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="s9"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s10"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.55, 0.33, 0.099, 1)
+shader_parameter/emissao = Color(1, 0.6, 0.18, 1)
+shader_parameter/forca_emissao = 1
+
+[sub_resource type="BoxMesh" id="s11"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="MultiMesh" id="s12"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.05196, 0, 0.03, 0.165, 0, 0.24, 0, -0.16, -0.03, 0, 0.05196, 0.28579, 0.93311, 0.53824, 0.08898, 1, 0, 0, 0.06, 0.33, 0, 0.24, 0, -0.16, -0.06, 0, 0, 0, 0.93311, 0.53824, 0.08898, 1, -0.05196, 0, 0.03, 0.165, 0, 0.24, 0, -0.16, -0.03, 0, -0.05196, -0.28579, 0.93311, 0.53824, 0.08898, 1, -0.05196, 0, -0.03, -0.165, 0, 0.24, 0, -0.16, 0.03, 0, -0.05196, -0.28579, 0.93311, 0.53824, 0.08898, 1, 0, 0, -0.06, -0.33, 0, 0.24, 0, -0.16, 0.06, 0, 0, 0, 0.93311, 0.53824, 0.08898, 1, 0.05196, 0, -0.03, -0.165, 0, 0.24, 0, -0.16, 0.03, 0, 0.05196, 0.28579, 0.93311, 0.53824, 0.08898, 1)
+
+[sub_resource type="ShaderMaterial" id="s13"]
+render_priority = 0
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+
+[sub_resource type="CylinderMesh" id="s14"]
+top_radius = 0.4
+bottom_radius = 0.16
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s15"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.55, 0.248, 0.11, 1)
+shader_parameter/emissao = Color(1, 0.45, 0.2, 1)
+shader_parameter/forca_emissao = 0.8
+
+[node name="TuribuloArdente" type="Node3D"]
+
+[node name="Argola" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.9, 0)
+mesh = SubResource("s1")
+material_override = SubResource("s3")
+
+[node name="LoteCristais" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s5")
+material_override = SubResource("s6")
+cast_shadow = 0
+
+[node name="Tampa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("s7")
+material_override = SubResource("s8")
+
+[node name="Chama" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.2, 0, 0, 0, 0.6, 0, -0.16, 0)
+mesh = SubResource("s9")
+material_override = SubResource("s10")
+cast_shadow = 0
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s12")
+material_override = SubResource("s13")
+
+[node name="Taca" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("s14")
+material_override = SubResource("s8")
+
+[node name="Friso" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.84, 0, 0, 0, 0.06, 0, 0, 0, 0.84, 0, -0.27, 0)
+mesh = SubResource("s9")
+material_override = SubResource("s3")
+
+[node name="Pingente" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.18, 0, 0, 0, 0.34, 0, 0, 0, 0.18, 0, -0.7, 0)
+mesh = SubResource("s4")
+material_override = SubResource("s15")
+cast_shadow = 0

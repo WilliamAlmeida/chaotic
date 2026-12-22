@@ -1,65 +1,106 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="1_odbdv"]
-[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_7a2e8"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e1"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e2"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_81wma"]
+[sub_resource type="CylinderMesh" id="s1"]
+top_radius = 0.68
+bottom_radius = 0.74
+height = 0.1
+radial_segments = 20
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s2"]
 render_priority = 0
-shader = ExtResource("1_odbdv")
-shader_parameter/cor_contorno = null
+shader = ExtResource("e1")
 shader_parameter/espessura_px = 2.2
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rcfvf"]
-resource_local_to_scene = true
+[sub_resource type="ShaderMaterial" id="s3"]
 render_priority = 0
-next_pass = SubResource("ShaderMaterial_81wma")
-shader = ExtResource("2_7a2e8")
-shader_parameter/cor = Color(0.54901963, 0.21960784, 0.17254902, 1)
-shader_parameter/cor_sombra = Color(0.49460292, 0.43669116, 0.56988233, 1)
-shader_parameter/limiar = null
-shader_parameter/suavidade = null
-shader_parameter/intensidade_rim = null
-shader_parameter/largura_rim = null
-shader_parameter/brilho_especular = null
-shader_parameter/emissao = Color(0.54901963, 0.21960784, 0.17254902, 1)
-shader_parameter/forca_emissao = 0.2
-shader_parameter/flash = null
-shader_parameter/usar_cor_vertice = false
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.24, 0.22, 0.28, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_2h5oo"]
-top_radius = 0.55
-bottom_radius = 0.55
-height = 0.1
+[sub_resource type="BoxMesh" id="s4"]
+size = Vector3(1, 1, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_x2rx0"]
-resource_local_to_scene = true
+[sub_resource type="MultiMesh" id="s5"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("s4")
+buffer = PackedFloat32Array(0.39126, 0.09148, 0, 0.09356, -0.08316, 0.43038, 0, 0.44017, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1, 0.12361, 0.41846, 0, 0.42798, -0.38042, 0.13597, 0, 0.13906, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1, -0.26765, 0.32698, 0, 0.33442, -0.29726, -0.29442, 0, -0.30111, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1, -0.39126, -0.09148, 0, -0.09356, 0.08316, -0.43038, 0, -0.44017, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1, -0.12361, -0.41846, 0, -0.42798, 0.38042, -0.13597, 0, -0.13906, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1, 0.26765, -0.32698, 0, -0.33442, 0.29726, 0.29442, 0, 0.30111, 0, 0, 0.06, 0.06, 0.09463, 0.08354, 0.11928, 1)
+
+[sub_resource type="ShaderMaterial" id="s6"]
 render_priority = 0
-next_pass = SubResource("ShaderMaterial_81wma")
-shader = ExtResource("2_7a2e8")
-shader_parameter/cor = Color(0.95, 0.9, 0.8, 1)
-shader_parameter/cor_sombra = Color(0.55474997, 0.53875, 0.664, 1)
-shader_parameter/limiar = null
-shader_parameter/suavidade = null
-shader_parameter/intensidade_rim = null
-shader_parameter/largura_rim = null
-shader_parameter/brilho_especular = null
-shader_parameter/emissao = Color(0.95, 0.9, 0.8, 1)
-shader_parameter/forca_emissao = 0.5
-shader_parameter/flash = null
-shader_parameter/usar_cor_vertice = false
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
 
-[sub_resource type="SphereMesh" id="SphereMesh_qryr5"]
-radius = 0.15
-height = 0.3
+[sub_resource type="TorusMesh" id="s7"]
+inner_radius = 0.66
+outer_radius = 0.78
+rings = 28
+ring_segments = 6
 
-[node name="BroquelCinza" type="Node3D" unique_id=399226800]
+[sub_resource type="ShaderMaterial" id="s8"]
+render_priority = 0
+next_pass = SubResource("s2")
+shader = ExtResource("e2")
+shader_parameter/cor = Color(0.97, 0.76, 0.33, 1)
 
-[node name="Disco" type="MeshInstance3D" parent="." unique_id=1937185399]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-material_override = SubResource("ShaderMaterial_rcfvf")
-mesh = SubResource("CylinderMesh_2h5oo")
+[sub_resource type="TorusMesh" id="s9"]
+inner_radius = 0.2
+outer_radius = 0.28
+rings = 20
+ring_segments = 6
 
-[node name="Umbo" type="MeshInstance3D" parent="." unique_id=742898606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
-material_override = SubResource("ShaderMaterial_x2rx0")
-mesh = SubResource("SphereMesh_qryr5")
+[sub_resource type="SphereMesh" id="s10"]
+radius = 0.5
+height = 1
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="s11"]
+radius = 0.5
+height = 1
+radial_segments = 4
+rings = 1
+
+[sub_resource type="MultiMesh" id="s12"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.11314, 0.21213, 0, 0.52326, -0.11314, 0.21213, 0, 0.52326, 0, 0, 0.16, 0.05, 0.93311, 0.53824, 0.08898, 1, -0.15455, 0.07765, 0, 0.19153, -0.04141, -0.28978, 0, -0.71479, 0, 0, 0.16, 0.05, 0.93311, 0.53824, 0.08898, 1, 0.04141, -0.28978, 0, -0.71479, 0.15455, 0.07765, 0, 0.19153, 0, 0, 0.16, 0.05, 0.93311, 0.53824, 0.08898, 1)
+
+[node name="BroquelCinza" type="Node3D"]
+
+[node name="Disco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("s1")
+material_override = SubResource("s3")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s5")
+material_override = SubResource("s6")
+
+[node name="Aro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("s7")
+material_override = SubResource("s8")
+
+[node name="AroMeio" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.08)
+mesh = SubResource("s9")
+material_override = SubResource("s8")
+
+[node name="Umbo" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0.06)
+mesh = SubResource("s10")
+material_override = SubResource("s8")
+
+[node name="LoteCristais" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s12")
+material_override = SubResource("s6")

@@ -17,6 +17,9 @@ uniform float lajes_por_anel = 8.0;
 // Largura (m) da junta entre lajotas.
 uniform float largura_junta = 0.04;
 
+// true = piso quadrado (Anexo de Treino): lajes em fileiras e a borda pelos lados; sem o emblema do centro.
+uniform bool quadrado = false;
+
 group_uniforms faixas;
 uniform vec4 cor_metal : source_color = vec4(0.8, 0.6, 0.26, 1.0);
 uniform vec4 cor_brilho : source_color = vec4(0.35, 0.9, 1.0, 1.0);
@@ -52,7 +55,7 @@ void vertex() {
 }
 
 void fragment() {
-	float r = length(plano);
+	float r = quadrado ? max(abs(plano.x), abs(plano.y)) : length(plano);
 	float aa = fwidth(r) + 0.0005;
 	float volta = atan(plano.y, plano.x) / TAU + 0.5;
 
@@ -65,13 +68,22 @@ void fragment() {
 	float d_raio = (0.5 - abs(fract((r - raio_centro) / largura_anel) - 0.5)) * largura_anel;
 	float d_angulo = (0.5 - abs(fract(t) - 0.5)) * (TAU * r / n);
 	float d_junta = min(d_raio, d_angulo);
+	if (quadrado) {
+		// Fileiras de lajes desencontradas em meia laje.
+		vec2 grade = plano / largura_anel;
+		grade.x += 0.5 * mod(floor(grade.y), 2.0);
+		tom = sorteio(floor(grade));
+		vec2 ate = (0.5 - abs(fract(grade) - 0.5)) * largura_anel;
+		d_junta = min(ate.x, ate.y);
+		base = mix(cor_laje.rgb, cor_laje_clara.rgb, tom * 0.75);
+	}
 	// A junta some quando fica mais fina que um pixel (evita cintilar ao longe).
 	float junta = (1.0 - smoothstep(largura_junta * 0.5, largura_junta * 0.5 + aa, d_junta))
 			* clamp(largura_junta / (aa * 2.0), 0.0, 1.0);
 	base = mix(base, cor_junta.rgb, junta);
 
 	// Disco central: pedra escura com uma estrela de 4 pontas de metal e outra menor, girada, de luz.
-	float no_centro = 1.0 - step(raio_centro - LARGURA_METAL, r);
+	float no_centro = quadrado ? 0.0 : 1.0 - step(raio_centro - LARGURA_METAL, r);
 	float ponta = abs(cos(volta * TAU * 2.0));
 	float ponta_b = abs(sin(volta * TAU * 2.0));
 	float estrela = 1.0 - smoothstep(-aa, aa, r - mix(0.42, 1.95, pow(ponta, 6.0)));
@@ -80,7 +92,7 @@ void fragment() {
 	base = mix(base, centro, no_centro);
 
 	// Faixas de metal: em volta do disco central e na borda; depois da borda, pedra lisa mais escura.
-	float metal = faixa(r, raio_centro - LARGURA_METAL, raio_centro, aa)
+	float metal = (quadrado ? 0.0 : faixa(r, raio_centro - LARGURA_METAL, raio_centro, aa))
 			+ faixa(r, raio_borda - LARGURA_METAL, raio_borda, aa);
 	base = mix(base, cor_fora.rgb, smoothstep(raio_borda - aa, raio_borda + aa, r));
 	base = mix(base, cor_metal.rgb, clamp(metal, 0.0, 1.0));
@@ -88,7 +100,7 @@ void fragment() {
 	// Filetes de luz: junto das duas faixas de metal, mais a estrela menor do centro.
 	float filete_centro = raio_centro + FOLGA_FILETE;
 	float filete_borda = raio_borda - LARGURA_METAL - FOLGA_FILETE - LARGURA_FILETE;
-	float luz = faixa(r, filete_centro, filete_centro + LARGURA_FILETE, aa)
+	float luz = (quadrado ? 0.0 : faixa(r, filete_centro, filete_centro + LARGURA_FILETE, aa))
 			+ faixa(r, filete_borda, filete_borda + LARGURA_FILETE, aa)
 			+ estrela_b * no_centro;
 	luz = clamp(luz, 0.0, 1.0);
