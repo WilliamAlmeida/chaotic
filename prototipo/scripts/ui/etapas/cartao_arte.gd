@@ -55,6 +55,11 @@ var escala_arte := 1.0
 ## Cartão só de texto (sem arte): o nome e as linhas começam logo abaixo do título, em vez de embaixo, depois da
 ## área vazia da arte (cartão Regras do resumo do treino).
 var texto_no_topo := false
+## Cartão baixo e largo, com a arte à esquerda e título, nome e alerta à direita (barra da Formação na Preparação).
+var compacto := false:
+	set(v):
+		compacto = v
+		queue_redraw()
 
 var _mouse := false
 var _area_estrelas := Rect2()
@@ -128,6 +133,9 @@ func _draw() -> void:
 	var borda: Color = base.lightened(0.35) if has_focus() else (base if ativo or selecionado else Color(base, 0.45))
 	# Sem brilho de sombra: dentro de uma rolagem ele sai cortado de um lado só.
 	draw_style_box(Tema.caixa(Color("#0f1724", 0.94), borda, 4 if has_focus() else 2, 16), r)
+	if compacto:
+		_desenhar_compacto(ativo)
+		return
 	var f_titulo := Tema.fonte("titulo")
 	var f_texto := Tema.fonte("texto")
 	var f_negrito := Tema.fonte("texto_negrito")
@@ -178,6 +186,19 @@ func _draw() -> void:
 		Tema.texto(self, f_negrito, Vector2(22.0, y), alerta, 20, Tema.VERMELHO.lightened(0.3), size.x - 44.0)
 	if selecionado:
 		Tema.visto(self, Vector2(size.x - 26.0, 26.0 if titulo == "" else 84.0), 14.0, VERDE_ESCOLHIDO.darkened(0.15))
+
+
+## Conteúdo do cartão compacto. O alerta toma o lugar do nome: é o que o jogador precisa ver primeiro.
+func _desenhar_compacto(ativo: bool) -> void:
+	var area := Rect2(10.0, 10.0, (size.y - 20.0) * 1.45, size.y - 20.0)
+	_desenhar_arte(area)
+	var x := area.end.x + 18.0
+	var largura := size.x - x - 14.0
+	var meio := size.y * 0.5
+	Tema.texto(self, Tema.fonte("titulo"), Vector2(x, meio - 8.0), titulo, 22, Tema.OURO_CLARO if ativo else Tema.OURO,
+		largura)
+	Tema.texto(self, Tema.fonte("texto_negrito"), Vector2(x, meio + 24.0), alerta if alerta != "" else nome, 24,
+		Tema.VERMELHO.lightened(0.3) if alerta != "" else Tema.TEXTO, largura)
 
 
 ## A linha de ícones com a base do texto em `base`: ícone (chip redondo) e, se houver, o valor ao lado.

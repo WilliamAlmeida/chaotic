@@ -60,7 +60,7 @@ func _enquadrar() -> void:
 		return
 	_pivo.rotation.y = 0.0
 	modelo.position = Vector3.ZERO
-	var caixa := _caixa(modelo, _pivo)
+	var caixa := caixa_das_malhas(modelo, _pivo)
 	if caixa.size == Vector3.ZERO:
 		_pivo.rotation.y = VIRADA
 		return
@@ -79,7 +79,7 @@ func _enquadrar() -> void:
 
 
 ## Caixa (AABB) de todas as malhas debaixo de `no`, no espaço de `referencia`.
-static func _caixa(no: Node, referencia: Node3D) -> AABB:
+static func caixa_das_malhas(no: Node, referencia: Node3D) -> AABB:
 	var total := AABB()
 	var primeira := true
 	var inversa := referencia.global_transform.affine_inverse()

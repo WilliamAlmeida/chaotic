@@ -128,7 +128,7 @@ func test_tela_de_resultado_mostra_local_ganho_e_foca_revanche() -> void:
 	r.local_ganho = npc.local
 	tela.mostrar(r)
 	await get_tree().process_frame
-	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal("VITÓRIA!")
+	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal(TelaResultado.TITULO_VITORIA)
 	# 1ª etapa: só o resultado, com o foco em "Ver recompensas".
 	assert_bool(tela.recompensa_aparece()).is_false()
 	assert_bool((tela.get_node(^"%Continuar") as Button).has_focus()).is_true()
@@ -155,13 +155,12 @@ func test_derrota_sem_carta_nova_na_tela() -> void:
 	r.vitoria_jogador = false
 	tela.mostrar(r)
 	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal("DERROTA")
-	# A área da recompensa guarda o lugar (layout estável), mas não aparece.
 	assert_bool(tela.recompensa_aparece()).is_false()
 
 
 
 func test_derrota_mostra_dica_de_revanche_no_lugar_da_recompensa() -> void:
-	# Melhorias P5 (2026-12-13): na derrota, a área reservada da recompensa traz uma dica para a revanche.
+	# Melhorias P5 (2026-12-13): na derrota, a tela traz uma dica para a revanche.
 	# Arrange
 	var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
 	add_child(tela)
@@ -178,9 +177,8 @@ func test_derrota_mostra_dica_de_revanche_no_lugar_da_recompensa() -> void:
 	assert_bool(tela.recompensa_aparece()).is_false()
 
 
-func test_vitoria_sem_recompensa_nao_reserva_espaco() -> void:
-	# Sem carta nem adversário novo, nada fica guardando lugar: o painel tem só a altura do conteúdo, sem vão vazio
-	# embaixo (playtest 2026-12-19).
+func test_vitoria_sem_recompensa_vai_direto_para_a_revanche() -> void:
+	# Sem carta nem adversário novo não há 2ª etapa.
 	# Arrange
 	var tela := (load(CENA_RESULTADO) as PackedScene).instantiate() as TelaResultado
 	add_child(tela)
@@ -190,12 +188,10 @@ func test_vitoria_sem_recompensa_nao_reserva_espaco() -> void:
 	r.rounds = "2-0"
 	# Act
 	tela.mostrar(r)
-	await get_tree().create_timer(TelaResultado.DURACAO_ENTRADA + 0.2).timeout
 	# Assert
-	var painel := tela.get_node(^"%Painel") as Control
 	assert_bool((tela.get_node(^"%Recompensas") as Control).visible).is_false()
 	assert_bool((tela.get_node(^"%Continuar") as Control).visible).is_false()
-	assert_float(painel.size.y).is_equal_approx(painel.get_combined_minimum_size().y, 1.0)
+	assert_bool((tela.get_node(^"%Revanche") as Button).has_focus()).is_true()
 
 
 func test_vitoria_com_recompensa_tem_duas_etapas_no_controle() -> void:

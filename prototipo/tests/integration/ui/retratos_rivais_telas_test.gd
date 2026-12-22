@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Rivais com rosto nas telas (plano de finalização v1, G1): a faixa do oponente da Preparação e o balão do Resultado
+## Rivais com rosto nas telas (plano de finalização v1, G1): a faixa do oponente da Preparação e a fala do Resultado
 ## mostram o retrato do rival, não só o nome e a criatura.
 
 var _tela: Node
@@ -37,4 +37,4 @@ func test_resultado_mostra_quem_fala() -> void:
 	tela.mostrar(r)
 	var imagem := tela.get_node("%Imagem") as TextureRect
 	assert_object(imagem.texture).is_same(RetratoDuelista.textura(npc, "rosto"))
-	assert_object((tela.get_node("%Criatura") as TextureRect).texture).is_not_null()
+	assert_bool((tela.get_node("%MolduraRetrato") as Control).visible).is_true()

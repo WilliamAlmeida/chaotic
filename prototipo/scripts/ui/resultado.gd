@@ -1,31 +1,39 @@
 class_name TelaResultado
 extends Control
-## Camada de Resultado (fluxo-de-cenas R6, R9; ADR-0004): vitória ou derrota, placar de rounds (uma estrela por
-## rodada vencida), a duração, a fala do NPC num balão com o retrato do rival e o selo da criatura dele (fora do
-## treino), a carta de Local ganha na 1ª vitória sobre o NPC, o próximo adversário destravado na escada
-## (ia-de-duelista.md, regra 12), Revanche e Voltar ao Salão. Funciona só com o controle: A = Revanche e B = Voltar ao Salão direto (o A também é
-## o pulo da luta e era consumido antes de chegar ao botão; playtest 2026-12-13), com os glifos nos botões.
-## Com recompensa, a tela tem duas etapas (playtest 2026-12-19): primeiro o resultado, com "Ver recompensas"; depois
-## as recompensas em destaque (carta grande e o adversário destravado), com Revanche e Voltar ao Salão.
+## Camada de Resultado (fluxo-de-cenas R6, R9; ADR-0004), em tela cheia sobre a própria arena (PalcoResultado mostra a
+## criatura do jogador à direita): à esquerda, o título na faixa diagonal, o placar com um losango por rodada, a duração e
+## a fala do rival; na derrota, a dica para a revanche. Conceito em docs/gui-conceito/resultado (2026-12-22).
+## Funciona só com o controle: A = o botão com o foco e B = Voltar ao Salão direto (o A também é o pulo da luta e era
+## consumido antes de chegar ao botão; playtest 2026-12-13).
+## Com recompensa, a tela tem duas etapas (playtest 2026-12-19): primeiro o resultado, com "Ver recompensas"; depois a
+## carta de Cenário ganha em destaque e o próximo rival (ia-de-duelista.md, regra 12), com Revanche e Voltar ao Salão.
 
 signal revanche_pedida
 signal voltar_pedido
 
-const COR_DERROTA := Color("#ff6b5a")
-## Entrada: o painel desce e aparece; o título encolhe até o tamanho final e depois pulsa devagar.
-const DURACAO_ENTRADA := 0.35
-const DESCIDA_ENTRADA := 70.0
+const TITULO_VITORIA := "VITÓRIA"
+const TITULO_DERROTA := "DERROTA"
+const TITULO_RECOMPENSAS := "RECOMPENSAS"
+const FOCO_OURO := Color("#fff6d0")
+const COR_DERROTA := Color("#e0414b")
+## Degradê do título (topo, meio, base) e a cor do contorno, na vitória e na derrota.
+const METAL_VITORIA: Array[Color] = [Color("#fff2b8"), Color("#f3c25a"), Color("#a8641f"), Color("#2a1606")]
+const METAL_DERROTA: Array[Color] = [Color("#f6dcd8"), Color("#d58f8c"), Color("#8f3a40"), Color("#2a070c")]
+## Largura (px) que o título pode ocupar e o maior tamanho de fonte dele.
+const LARGURA_TITULO := 760.0
+const FONTE_TITULO := 176
+## Entrada: o véu escurece, a faixa e a coluna deslizam da esquerda, o título encolhe até o tamanho final.
+const DURACAO_ENTRADA := 0.45
+const DESLIZE := 420.0
 const DURACAO_TITULO := 0.5
 const ESCALA_TITULO_INICIAL := 1.35
-## Velocidade da respiração do brilho atrás do título.
+## Velocidade da respiração do brilho atrás da carta.
 const VELOCIDADE_PULSO := 2.4
-## Raio dos cantos da moldura do retrato do rival.
-const RAIO_RETRATO := 12
-## Textura de brilho radial suave (gerada uma vez), esticada em elipses atrás do título.
-static var _textura_brilho: GradientTexture2D
-## Largura (px) do esmaecer nas bordas do painel e a textura dele (gerada uma vez).
-const ESMAECER := 64.0
-static var _textura_fade: ImageTexture
+## Losangos do placar: meia altura e passo (px).
+const RAIO_MARCA := 27.0
+const PASSO_MARCA := 68.0
+## Raio do retrato redondo do rival.
+const RAIO_RETRATO := 62.0
 ## Segundos depois de abrir em que A e B do controle são ignorados: o A apertado no fim da luta não dispara a
 ## Revanche sem querer.
 const CARENCIA_ENTRADA := 0.4
@@ -34,31 +42,28 @@ const CARENCIA_ETAPA := 0.3
 ## Entrada da etapa de recompensas: o conteúdo aparece e a carta cresce até o tamanho final.
 const DURACAO_REVELAR := 0.45
 const ESCALA_CARTA_INICIAL := 0.6
+## Textura de brilho radial suave (gerada uma vez), atrás da carta ganha.
+static var _textura_brilho: GradientTexture2D
 
 var _vitoria := true
-var _cor_borda := Tema.OURO
 var _rounds_jogador := 0
 var _rounds_oponente := 0
-var _monstro_npc: MonstroDados
-## Rival que fala no balão (cor da moldura do retrato).
+## Rodadas que decidem a luta: losangos de cada lado.
+var _rounds_para_vencer := 2
+## Rival que fala na faixa (cor de fundo do retrato).
 var _npc_fala: NpcDados
 var _t := 0.0
-## Dica para a revanche (derrota), no lugar da carta ganha (melhorias P5).
-var _dica: Label
-var _titulo_recompensas := ""
 ## A vitória trouxe carta ou adversário novo: a tela tem a etapa de recompensas.
 var _tem_recompensa := false
+var _tem_carta := false
 var _na_etapa_recompensas := false
 var _t_etapa := 0.0
 
 @onready var _titulo: Label = %Titulo
 @onready var _detalhe: Label = %Detalhe
-@onready var _recompensa: Label = %Recompensa
 @onready var _revanche: Button = %Revanche
 @onready var _voltar: Button = %Voltar
 @onready var _continuar: Button = %Continuar
-@onready var _centro: Control = %Centro
-@onready var _cabecalho: Control = %Cabecalho
 
 
 func _ready() -> void:
@@ -67,32 +72,23 @@ func _ready() -> void:
 	_voltar.pressed.connect(voltar_pedido.emit)
 	_continuar.pressed.connect(ver_recompensas)
 	%CartaGanha.draw.connect(_desenhar_brilho_carta)
-	var relogio := Icone.criar(&"relogio", 24)
+	%MarcasJogador.draw.connect(_desenhar_marcas.bind(%MarcasJogador, true))
+	%MarcasOponente.draw.connect(_desenhar_marcas.bind(%MarcasOponente, false))
+	%MolduraRetrato.draw.connect(_desenhar_retrato)
+	resized.connect(_posicionar_brasas)
+	_posicionar_brasas()
+	var relogio := Icone.criar(&"relogio", 38)
 	relogio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	%Duracao.add_child(relogio)
 	%Duracao.move_child(relogio, 0)
-	_cabecalho.draw.connect(_desenhar_cabecalho)
-	%EstrelasJogador.draw.connect(_desenhar_estrelas.bind(%EstrelasJogador, true))
-	%EstrelasOponente.draw.connect(_desenhar_estrelas.bind(%EstrelasOponente, false))
-	%MolduraRetrato.draw.connect(_desenhar_moldura_retrato)
-	%Balao.draw.connect(_desenhar_rabicho)
-	%Balao.add_theme_stylebox_override(&"panel", _caixa_com_margem(Tema.PERGAMINHO, Tema.OURO_ESCURO, 2, 14, 22, 12))
-	_titulo.resized.connect(func() -> void: _titulo.pivot_offset = _titulo.size / 2.0)
-	# O retrato é desenhado pela moldura, recortado nos cantos; o nó só guarda a textura.
-	%Imagem.visible = false
-	_aplicar_cores()
-	_montar_dica()
-	_reservar(%Recompensas, false)
-	_reservar(%Fala, false)
 	%Placar.visible = false
+	%Fala.visible = false
+	_definir_titulo(TITULO_VITORIA)
+	_aplicar_cores()
 	_entrar()
 	foco_inicial.call_deferred()
-	# B fixo no Voltar (o B sempre volta); o A aperta o botão com o foco, e a dica dele vai junto.
+	# B fixo no Voltar (o B sempre volta); o A aperta o botão com o foco, e a dica dele vai junto. Sem ícones.
 	GlifoBotao.no_botao(_voltar, &"voltar")
-	# Ícone de botão (padrão do guia de interface): mesma função, mesmo ícone em toda tela.
-	Icone.no_botao(_revanche, &"reiniciar")
-	Icone.no_botao(_voltar, &"salao")
-	Icone.no_botao(_continuar, &"cartas")
 	for b: Button in [_continuar, _revanche, _voltar]:
 		GlifoBotao.no_foco(b)
 
@@ -125,13 +121,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## O título entra encolhendo e para em escala 1 exata: escalar o texto o tempo todo fazia as letras tremerem
-## (playtest 2026-12-19). Depois disso, só o brilho atrás dele respira (alfa, que não treme).
+## (playtest 2026-12-19). Depois disso, só o brilho atrás da carta respira.
 func _process(delta: float) -> void:
 	_t += delta
 	_t_etapa += delta
 	var k := clampf(_t / DURACAO_TITULO, 0.0, 1.0)
 	_titulo.scale = Vector2.ONE * (lerpf(ESCALA_TITULO_INICIAL, 1.0, _suavizar_volta(k)) if k < 1.0 else 1.0)
-	_cabecalho.queue_redraw()
 	if _na_etapa_recompensas:
 		%CartaGanha.queue_redraw()
 
@@ -139,61 +134,66 @@ func _process(delta: float) -> void:
 ## Preenche a tela com o resultado da luta.
 func mostrar(resultado: ResultadoLuta) -> void:
 	_vitoria = resultado.vitoria_jogador
-	_titulo.text = "VITÓRIA!" if _vitoria else "DERROTA"
+	_definir_titulo(TITULO_VITORIA if _vitoria else TITULO_DERROTA)
 	_aplicar_cores()
 	_mostrar_placar(resultado.rounds)
 	_detalhe.text = _formatar_tempo(resultado.tempo)
 	_detalhe.tooltip_text = "Duração da luta"
 
 	var npc: NpcDados = resultado.config.npc if resultado.config != null else null
-	var treino := resultado.config != null and resultado.config.modo_treino
-	_mostrar_fala(npc if not treino else null)
-	%RotuloOponente.text = npc.nome.to_upper() if npc != null and npc.nome != "" else "OPONENTE"
+	if resultado.config != null and resultado.config.modo_treino:
+		npc = null
+	_mostrar_fala(npc)
 
-	var tem_local := resultado.local_ganho != null
-	if tem_local:
-		_recompensa.text = resultado.local_ganho.nome
+	_tem_carta = resultado.local_ganho != null
+	%TextosCarta.visible = _tem_carta
+	if _tem_carta:
+		%Recompensa.text = resultado.local_ganho.nome
 		(%CartaLocal as CartaVisual).definir("local", resultado.local_ganho)
-	_reservar(%CartaGanha, tem_local)
 	var seguinte: NpcDados = null
 	if resultado.primeira_vitoria and npc != null:
 		seguinte = EscadaNpcs.npc_seguinte(npc, Dados.npcs_em_ordem())
 	_montar_novo_adversario(seguinte)
-	_tem_recompensa = _vitoria and (tem_local or seguinte != null)
+	_tem_recompensa = _vitoria and (_tem_carta or seguinte != null)
 	_na_etapa_recompensas = false
 	# Com recompensa, ela fica para a 2ª etapa; a 1ª mostra só o resultado.
-	_reservar(%Recompensas, false)
+	%Recompensas.visible = false
+	%CartaGanha.visible = false
 	_continuar.visible = _tem_recompensa
 	_revanche.visible = not _tem_recompensa
+	%Dica.visible = not _vitoria
 	if not _vitoria:
-		_mostrar_dica(DicaRevanche.texto(resultado.motivo, npc if not treino else null))
+		%TituloDica.text = DicaRevanche.TITULO
+		%TextoDica.text = DicaRevanche.texto(resultado.motivo, npc)
 	foco_inicial()
 
 
-## 2ª etapa (só com recompensa): troca o placar e a fala pela carta ganha em destaque e o adversário destravado,
-## e os botões passam a Revanche e Voltar ao Salão.
+## 2ª etapa (só com recompensa): troca o placar e a fala pela carta ganha em destaque e o próximo rival, e os botões
+## passam a Revanche e Voltar ao Salão. A criatura ao fundo vai para o canto (PalcoResultado).
 func ver_recompensas() -> void:
 	if not _tem_recompensa or _na_etapa_recompensas:
 		return
 	_na_etapa_recompensas = true
 	_t_etapa = 0.0
-	%Placar.visible = false
-	%Fala.visible = false
-	_reservar(%Recompensas, true)
+	_definir_titulo(TITULO_RECOMPENSAS)
+	for no: CanvasItem in [%Placar, %Duracao, %Fala, %Folga]:
+		no.visible = false
+	%Recompensas.visible = true
+	%CartaGanha.visible = _tem_carta
 	_continuar.visible = false
 	_revanche.visible = true
 	_revanche.grab_focus()
-	var conteudo := %Recompensas as Control
-	conteudo.modulate.a = 0.0
-	var carta := %CartaLocal as Control
-	carta.pivot_offset = carta.custom_minimum_size / 2.0
-	carta.scale = Vector2.ONE * ESCALA_CARTA_INICIAL
-	var novo := %NovoAdversario as Control
-	novo.modulate.a = 0.0
+	if _tem_carta:
+		get_tree().call_group(PalcoResultado.GRUPO, &"afastar")
+	%Recompensas.modulate.a = 0.0
+	%NovoAdversario.modulate.a = 0.0
+	%CartaGanha.modulate.a = 0.0
+	%CartaGanha.scale = Vector2.ONE * ESCALA_CARTA_INICIAL
 	var tw := create_tween().set_parallel()
-	tw.tween_property(conteudo, ^"modulate:a", 1.0, DURACAO_REVELAR * 0.5)
-	tw.tween_property(carta, ^"scale", Vector2.ONE, DURACAO_REVELAR).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(novo, ^"modulate:a", 1.0, DURACAO_REVELAR * 0.6).set_delay(DURACAO_REVELAR * 0.6)
+	tw.tween_property(%Recompensas, ^"modulate:a", 1.0, DURACAO_REVELAR * 0.5)
+	tw.tween_property(%CartaGanha, ^"modulate:a", 1.0, DURACAO_REVELAR * 0.4)
+	tw.tween_property(%CartaGanha, ^"scale", Vector2.ONE, DURACAO_REVELAR).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(%NovoAdversario, ^"modulate:a", 1.0, DURACAO_REVELAR * 0.6).set_delay(DURACAO_REVELAR * 0.6)
 
 
 ## true na etapa das recompensas.
@@ -203,36 +203,7 @@ func na_etapa_recompensas() -> bool:
 
 ## Texto da dica de revanche à vista ("" na vitória).
 func dica_revanche() -> String:
-	return _dica.text if _dica != null and _dica.visible and %Recompensas.visible else ""
-
-
-## Label da dica, criado aqui (fora da cena) logo depois da carta ganha. Ela ocupa o lugar da carta na derrota.
-func _montar_dica() -> void:
-	_titulo_recompensas = (%Recompensas.get_node(^"TituloRecompensas") as Label).text
-	_dica = Label.new()
-	_dica.name = "DicaRevanche"
-	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_dica.max_lines_visible = 4
-	_dica.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_dica.add_theme_font_override(&"font", Tema.fonte("texto"))
-	_dica.add_theme_font_size_override(&"font_size", 22)
-	_dica.add_theme_color_override(&"font_color", Tema.TEXTO)
-	_dica.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dica.visible = false
-	%Recompensas.add_child(_dica)
-	%Recompensas.move_child(_dica, %CartaGanha.get_index() + 1)
-
-
-func _mostrar_dica(texto: String) -> void:
-	if texto == "":
-		return
-	_dica.text = texto
-	%CartaGanha.visible = false
-	_dica.visible = true
-	(%Recompensas.get_node(^"TituloRecompensas") as Label).text = DicaRevanche.TITULO
-	_reservar(%Recompensas, true)
+	return %TextoDica.text if %Dica.visible else ""
 
 
 ## true se a carta de Cenário ganha aparece.
@@ -240,38 +211,76 @@ func recompensa_aparece() -> bool:
 	return %Recompensas.visible and %CartaGanha.visible
 
 
-## Cada parte só ocupa espaço quando tem o que mostrar: o painel encolhe sem recompensa em vez de deixar um vão
-## vazio (playtest 2026-12-19); o painel fica centrado na tela.
-func _reservar(no: CanvasItem, mostrar: bool) -> void:
-	no.visible = mostrar
+## Foco no botão principal (Fluxo.GRUPO_FOCO): Ver recompensas, quando há, ou Revanche.
+func foco_inicial() -> void:
+	if _continuar.visible:
+		_continuar.grab_focus()
+	else:
+		_revanche.grab_focus()
 
 
-## Painel desce de cima e aparece; o véu escurece.
+## Véu, faixa do título e coluna entram; os botões aparecem por último.
 func _entrar() -> void:
 	_t = 0.0
-	_centro.position.y = -DESCIDA_ENTRADA
-	_centro.modulate.a = 0.0
-	%Fundo.modulate.a = 0.0
 	var tw := create_tween().set_parallel()
-	tw.tween_property(_centro, ^"position:y", 0.0, DURACAO_ENTRADA).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_centro, ^"modulate:a", 1.0, DURACAO_ENTRADA)
-	tw.tween_property(%Fundo, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.7)
+	%Fundo.modulate.a = 0.0
+	tw.tween_property(%Fundo, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6)
+	for no: Control in [%Faixa, %Coluna]:
+		var x := no.position.x
+		no.position.x = x - DESLIZE
+		no.modulate.a = 0.0
+		var atraso := 0.0 if no == %Faixa else 0.12
+		tw.tween_property(no, ^"position:x", x, DURACAO_ENTRADA).set_delay(atraso) \
+				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(no, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6).set_delay(atraso)
+	%Botoes.modulate.a = 0.0
+	tw.tween_property(%Botoes, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6).set_delay(0.25)
+
+
+## Escreve o título no maior tamanho que cabe em LARGURA_TITULO e ajusta o degradê a ele.
+func _definir_titulo(texto: String) -> void:
+	_titulo.text = texto
+	var fonte := _titulo.get_theme_font(&"font")
+	var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE_TITULO).x
+	var tamanho := mini(FONTE_TITULO, floori(FONTE_TITULO * LARGURA_TITULO / maxf(largura, 1.0)))
+	_titulo.add_theme_font_size_override(&"font_size", tamanho)
+	_titulo.pivot_offset = _titulo.size / 2.0
+	var mat := _titulo.material as ShaderMaterial
+	# O degradê vai da borda de cima do texto até a de baixo; o Label centraliza a linha na altura dele.
+	mat.set_shader_parameter(&"altura", _titulo.size.y)
+	mat.set_shader_parameter(&"largura", LARGURA_TITULO)
 
 
 func _aplicar_cores() -> void:
-	_cor_borda = Tema.OURO if _vitoria else Tema.VERMELHO
-	_titulo.add_theme_color_override("font_color", Tema.OURO_CLARO if _vitoria else COR_DERROTA)
-	# Sem moldura nem brilho na borda: o fundo escurece e some aos poucos nas bordas (playtest 2026-12-19).
-	var fundo := Color(0.05, 0.07, 0.11, 0.96) if _vitoria else Color(0.11, 0.05, 0.06, 0.96)
-	%Painel.add_theme_stylebox_override(&"panel", _fundo_esmaecido(fundo))
-	# Botões na cor do resultado: dourados na vitória, vermelhos na derrota (os da tela inicial).
-	var variacao := &"BotaoOuro" if _vitoria else &"BotaoPerigo"
-	for b: Button in [_continuar, _revanche, _voltar]:
-		b.theme_type_variation = variacao
-		var icone := b.get_node_or_null(^"Icone") as Icone
-		if icone != null:
-			icone.paleta = &"ouro" if _vitoria else &"perigo"
-	_cabecalho.queue_redraw()
+	%Faixa.vitoria = _vitoria
+	var metal := METAL_VITORIA if _vitoria else METAL_DERROTA
+	var mat := _titulo.material as ShaderMaterial
+	mat.set_shader_parameter(&"topo", metal[0])
+	mat.set_shader_parameter(&"meio", metal[1])
+	mat.set_shader_parameter(&"base", metal[2])
+	_titulo.add_theme_color_override(&"font_outline_color", metal[3])
+	# Derrota: arena fria e quase sem cor; vitória: luz dourada.
+	var veu := %Fundo.material as ShaderMaterial
+	veu.set_shader_parameter(&"tinta", Color("#fff0d6") if _vitoria else Color("#b9c6dc"))
+	veu.set_shader_parameter(&"saturacao", 1.0 if _vitoria else 0.35)
+	veu.set_shader_parameter(&"brilho", 0.82 if _vitoria else 0.62)
+	%Brasas.texture = _brilho()
+	%Brasas.color = Color("#ffb347") if _vitoria else Color("#c8553d")
+	%Brasas.amount = 46 if _vitoria else 16
+	%Fala.filete = Tema.OURO if _vitoria else COR_DERROTA
+	# Um botão em destaque (dourado ou vermelho); Voltar fica sempre no azul padrão.
+	for b: Button in [_continuar, _revanche]:
+		b.theme_type_variation = &"BotaoOuro" if _vitoria else &"BotaoPerigo"
+		# Anel de foco claro no dourado: o ciano padrão deixava o ouro esverdeado.
+		if _vitoria:
+			b.add_theme_stylebox_override(&"focus", ConstrutorTema.foco_moldura("botao_ouro", FOCO_OURO))
+		else:
+			b.remove_theme_stylebox_override(&"focus")
+
+
+func _posicionar_brasas() -> void:
+	%Brasas.position = Vector2(size.x * 0.5, size.y + 30.0)
+	%Brasas.emission_rect_extents = Vector2(size.x * 0.55, 30.0)
 
 
 func _mostrar_placar(rounds: String) -> void:
@@ -282,32 +291,29 @@ func _mostrar_placar(rounds: String) -> void:
 		return
 	_rounds_jogador = partes[0].strip_edges().to_int()
 	_rounds_oponente = partes[1].strip_edges().to_int()
+	_rounds_para_vencer = maxi(1, maxi(_rounds_jogador, _rounds_oponente))
 	%PlacarTexto.text = "%d – %d" % [_rounds_jogador, _rounds_oponente]
-	%EstrelasJogador.queue_redraw()
-	%EstrelasOponente.queue_redraw()
+	%MarcasJogador.queue_redraw()
+	%MarcasOponente.queue_redraw()
 
 
-## Balão com a fala do NPC (derrota dele quando o jogador vence): quem fala é o rival (retrato dele, RetratoDuelista;
-## plano de finalização v1, G1), com a criatura dele num selo no canto do retrato.
+## Faixa com a fala do NPC (derrota dele quando o jogador vence) e o retrato dele (RetratoDuelista; plano v1, G1).
 func _mostrar_fala(npc: NpcDados) -> void:
 	var fala := ""
 	if npc != null:
 		fala = npc.fala_derrota if _vitoria else npc.fala_vitoria
-	_reservar(%Fala, fala != "")
+	%Fala.visible = fala != ""
 	if fala == "":
 		return
 	%NomeNpc.text = npc.nome
 	%TextoFala.text = "“%s”" % fala
 	_npc_fala = npc
-	_monstro_npc = Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
 	var rosto := RetratoDuelista.textura(npc, "rosto")
+	if rosto == null and npc.monstro != null:
+		# Sem o retrato do rival (não gerado), aparece a criatura dele.
+		rosto = RetratoDuelista.criatura(Dados.monstro(npc.monstro.especie_id))
 	%Imagem.texture = rosto
-	%Criatura.texture = RetratoDuelista.criatura(_monstro_npc)
-	_reservar(%MolduraRetrato, rosto != null or _monstro_npc != null)
-	if rosto == null:
-		# Sem o retrato do rival (não gerado), a criatura ocupa a moldura inteira, como antes.
-		%Imagem.texture = %Criatura.texture
-		%Criatura.texture = null
+	%MolduraRetrato.visible = rosto != null
 	%MolduraRetrato.queue_redraw()
 
 
@@ -317,114 +323,41 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	for filho in caixa.get_children():
 		caixa.remove_child(filho)
 		filho.queue_free()
-	_reservar(caixa, npc != null)
+	caixa.visible = npc != null
 	if npc == null:
 		return
 	# H1: rival ainda não encontrado na região dele: silhueta e a pista de onde procurá-lo, no lugar de "destravado".
 	var conhecido := Jogo.estado == null or EscadaNpcs.conhecido(npc, Dados.npcs_em_ordem(), Jogo.estado.npcs_vencidos)
-	caixa.add_theme_stylebox_override(&"panel", _caixa_com_margem(Color(0.12, 0.16, 0.22, 0.95), Tema.OURO, 2, 10, 18, 8))
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override(&"separation", 18)
+	linha.add_theme_constant_override(&"separation", 28)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caixa.add_child(linha)
 
 	var mini := MiniaturaRival.new()
-	mini.custom_minimum_size = Vector2(64, 64)
+	mini.custom_minimum_size = Vector2(112, 112)
 	mini.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mini.definir(npc, MiniaturaRival.Estado.DISPONIVEL if conhecido else MiniaturaRival.Estado.BLOQUEADO)
 	linha.add_child(mini)
 
-	var degrau := _rotulo(str(npc.posicao_escada), "titulo", 40, Tema.OURO, HORIZONTAL_ALIGNMENT_CENTER)
-	degrau.custom_minimum_size = Vector2(36, 0)
-	linha.add_child(degrau)
-
 	var textos := VBoxContainer.new()
 	textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
+	textos.add_theme_constant_override(&"separation", 0)
 	textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(textos)
-	var nivel := String(EscadaNpcs.NIVEIS.get(npc.nivel, npc.nivel))
-	textos.add_child(_rotulo("%s  ·  %s" % [npc.nome, nivel], "texto_negrito", 26, Tema.TEXTO))
-	var especie := Dados.monstro(npc.monstro.especie_id) if npc.monstro != null else null
-	var detalhe := "%s  ·  %s" % [especie.nome if especie != null else "?",
-		npc.local.nome if npc.local != null else "Santuário"]
-	if not conhecido:
-		detalhe = "Ainda não encontrado"
-	textos.add_child(_rotulo(detalhe, "texto", 19, Tema.TEXTO_SUAVE))
-
-	var estado := VBoxContainer.new()
-	estado.alignment = BoxContainer.ALIGNMENT_CENTER
-	estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_child(estado)
-	if not conhecido:
-		estado.add_child(_rotulo("PRÓXIMO RIVAL", "texto_negrito", 22, Tema.OURO, HORIZONTAL_ALIGNMENT_RIGHT))
-		estado.add_child(_rotulo(EscadaNpcs.pista(npc), "texto", 18, Tema.OURO_CLARO, HORIZONTAL_ALIGNMENT_RIGHT))
-		return
-	estado.add_child(_rotulo("NOVO ADVERSÁRIO", "texto_negrito", 22, Tema.OURO, HORIZONTAL_ALIGNMENT_RIGHT))
-	estado.add_child(_rotulo("Destravado na escada da Rede", "texto", 18, Tema.TEXTO_SUAVE, HORIZONTAL_ALIGNMENT_RIGHT))
+	textos.add_child(_rotulo("NOVO ADVERSÁRIO" if conhecido else "PRÓXIMO RIVAL", "texto_negrito", 22, Tema.OURO))
+	textos.add_child(_rotulo(npc.nome, "texto_negrito", 32, Tema.TEXTO))
+	textos.add_child(_rotulo("Destravado na escada da Rede" if conhecido else EscadaNpcs.pista(npc), "texto", 23,
+			Tema.OURO_CLARO))
 
 
-func _desenhar_cabecalho() -> void:
-	var c := _cabecalho.size / 2.0
-	var respiro := 0.85 + 0.15 * sin(_t * VELOCIDADE_PULSO)
-	var cor := _cor_borda.lightened(0.15)
-	var h := _cabecalho.size.y
-	var w := minf(_cabecalho.size.x, 760.0)
-	# Brilho suave (textura radial, sem os anéis dos círculos empilhados): um halo largo e baixo, um miolo mais
-	# claro e um feixe fino na horizontal, como luz atravessando o título.
-	_elipse_brilho(c, Vector2(w * 0.95, h * 1.25), Color(cor, 0.30 * respiro))
-	_elipse_brilho(c, Vector2(w * 0.55, h * 0.8), Color(cor, 0.32 * respiro))
-	_elipse_brilho(c, Vector2(w * 1.05, h * 0.16), Color(cor.lightened(0.4), 0.45 * respiro))
-	# Filete dourado/vermelho embaixo do título.
-	var y := _cabecalho.size.y - 6.0
-	var meia := minf(260.0, _cabecalho.size.x * 0.35)
-	_cabecalho.draw_line(Vector2(c.x - meia, y), Vector2(c.x + meia, y), Color(_cor_borda, 0.8), 2.0, true)
-	_losango(_cabecalho, Vector2(c.x, y), 7.0, _cor_borda)
-
-
-## Brilho atrás da carta ganha (etapa de recompensas), que respira como o do título.
+## Brilho atrás da carta ganha, que respira devagar.
 func _desenhar_brilho_carta() -> void:
-	var carta := %CartaLocal as Control
-	if not _na_etapa_recompensas or not carta.visible:
-		return
-	var c := carta.position + carta.size / 2.0
+	var c: Vector2 = %CartaGanha.size / 2.0
 	var respiro := 0.85 + 0.15 * sin(_t * VELOCIDADE_PULSO)
-	var tamanho := Vector2(carta.size.x * 3.2, carta.size.y * 2.0)
-	%CartaGanha.draw_texture_rect(_brilho(), Rect2(c - tamanho / 2.0, tamanho), false, Color(Tema.OURO, 0.85 * respiro))
-
-
-## Fundo do painel que vai a transparente nas bordas (StyleBoxTexture com a textura de fade em 9 fatias): o miolo
-## tem a cor cheia e as bordas esmaecem por ESMAECER px, metade dela para fora do conteúdo.
-static func _fundo_esmaecido(cor: Color) -> StyleBoxTexture:
-	var estilo := StyleBoxTexture.new()
-	estilo.texture = _textura_esmaecer()
-	for lado in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		estilo.set_texture_margin(lado, ESMAECER)
-		estilo.set_expand_margin(lado, ESMAECER * 0.5)
-	estilo.modulate_color = cor
-	return estilo
-
-
-## Textura branca opaca no meio que some nas quatro bordas (curva suave), gerada uma vez.
-static func _textura_esmaecer() -> ImageTexture:
-	if _textura_fade != null:
-		return _textura_fade
-	var n := int(ESMAECER) * 2 + 2
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	for y in n:
-		for x in n:
-			var dx := minf(x + 0.5, n - x - 0.5) / ESMAECER
-			var dy := minf(y + 0.5, n - y - 0.5) / ESMAECER
-			var a := smoothstep(0.0, 1.0, clampf(dx, 0.0, 1.0)) * smoothstep(0.0, 1.0, clampf(dy, 0.0, 1.0))
-			img.set_pixel(x, y, Color(1, 1, 1, a))
-	_textura_fade = ImageTexture.create_from_image(img)
-	return _textura_fade
-
-
-## Elipse de brilho centrada em `c` com o tamanho `tamanho`, desenhada no cabeçalho.
-func _elipse_brilho(c: Vector2, tamanho: Vector2, cor: Color) -> void:
-	_cabecalho.draw_texture_rect(_brilho(), Rect2(c - tamanho / 2.0, tamanho), false, cor)
+	var tamanho: Vector2 = %CartaGanha.size * Vector2(2.6, 1.9)
+	%CartaGanha.draw_texture_rect(_brilho(), Rect2(c - tamanho / 2.0, tamanho), false, Color(Tema.OURO, 0.8 * respiro))
 
 
 ## Textura radial branca que some do centro para a borda com queda suave (sem degraus).
@@ -447,78 +380,43 @@ static func _brilho() -> GradientTexture2D:
 	return t
 
 
-## Uma estrela cheia por rodada vencida; as vazias completam até o placar do vencedor.
-func _desenhar_estrelas(ci: Control, do_jogador: bool) -> void:
+## Um losango por rodada que decide a luta: cheio e brilhando nas vencidas, escuro nas outras.
+func _desenhar_marcas(ci: Control, do_jogador: bool) -> void:
 	var vencidas := _rounds_jogador if do_jogador else _rounds_oponente
-	var total := maxi(1, maxi(_rounds_jogador, _rounds_oponente))
 	var cor := Tema.OURO if do_jogador else COR_DERROTA
-	var raio := 20.0
-	var passo := raio * 2.4
-	var largura := passo * (total - 1)
-	var inicio := Vector2(ci.size.x / 2.0 - largura / 2.0, ci.size.y / 2.0)
-	for i in total:
-		var c := inicio + Vector2(passo * i, 0)
-		var pontos := _estrela(c, raio)
-		if i < vencidas:
-			Tema.brilho_radial(ci, c, raio * 1.7, Color(cor, 0.5), 8)
-			ci.draw_colored_polygon(pontos, cor)
-			pontos.append(pontos[0])
-			ci.draw_polyline(pontos, cor.lightened(0.5), 1.5, true)
+	for i in _rounds_para_vencer:
+		# As vencidas ficam do lado do placar.
+		var ordem := _rounds_para_vencer - 1 - i if do_jogador else i
+		var c := Vector2(ci.size.x / 2.0 + (i - (_rounds_para_vencer - 1) / 2.0) * PASSO_MARCA, ci.size.y / 2.0)
+		if ordem < vencidas:
+			var t := Vector2.ONE * RAIO_MARCA * 4.0
+			ci.draw_texture_rect(_brilho(), Rect2(c - t / 2.0, t), false, Color(cor, 0.55))
+			_losango(ci, c, RAIO_MARCA, cor.darkened(0.25), cor.lightened(0.45))
+			_losango(ci, c, RAIO_MARCA * 0.62, cor.lightened(0.3), Color(cor, 0.0))
 		else:
-			ci.draw_colored_polygon(pontos, Color(0, 0, 0, 0.35))
-			pontos.append(pontos[0])
-			ci.draw_polyline(pontos, Tema.MEDIO.lightened(0.2), 2.0, true)
+			_losango(ci, c, RAIO_MARCA, Color("#121c30"), Color("#7f8ba3"))
 
 
-func _desenhar_moldura_retrato() -> void:
-	var ci: Control = %MolduraRetrato
-	var r := Rect2(Vector2.ZERO, ci.size)
+## Retrato redondo do rival, maior que a faixa, com o anel dourado por cima.
+func _desenhar_retrato() -> void:
 	var cor := Tema.MEDIO
-	var escura := Tema.CARVAO
-	if _monstro_npc != null and _monstro_npc.faccao != null:
-		cor = _monstro_npc.faccao.cor
-		escura = _monstro_npc.faccao.cor_escura
 	if _npc_fala != null:
 		cor = VisualDuelista.cor_do_npc(_npc_fala, VisualDuelista.do_npc(_npc_fala))
-		escura = cor.darkened(0.75)
-	# Sombra, depois fundo em degradê e retrato recortados no mesmo canto arredondado da borda (antes eram
-	# retângulos retos e vazavam pelos cantos; playtest 2026-12-19). A borda vem por cima de tudo.
-	var sombra := Tema.caixa(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, RAIO_RETRATO, Color(0, 0, 0, 0.5), 6)
-	ci.draw_style_box(sombra, r)
-	var dentro := r.grow(-1.0)
-	var contorno := _retangulo_arredondado(dentro, RAIO_RETRATO - 1.0)
-	var cores := PackedColorArray()
-	for p in contorno:
-		var k := (p.y - dentro.position.y) / dentro.size.y
-		cores.append(Color(cor.darkened(0.2), 0.95).lerp(Color(escura.darkened(0.3), 1.0), k))
-	ci.draw_polygon(contorno, cores)
-	var foto: Texture2D = %Imagem.texture
+	desenhar_retrato_redondo(%MolduraRetrato, %Imagem.texture, cor, RAIO_RETRATO)
+
+
+## `foto` recortada num círculo no meio de `ci`, com fundo escuro da `cor` e anel dourado (também na Preparação).
+static func desenhar_retrato_redondo(ci: Control, foto: Texture2D, cor: Color, raio: float) -> void:
+	var c := ci.size / 2.0
+	var contorno := PackedVector2Array()
+	for i in 64:
+		contorno.append(c + Vector2.from_angle(TAU * i / 64.0) * raio)
+	ci.draw_circle(c + Vector2(0, 4), raio + 5.0, Color(0, 0, 0, 0.4), true, -1.0, true)
+	ci.draw_colored_polygon(contorno, cor.darkened(0.55))
 	if foto != null:
-		ci.draw_polygon(contorno, PackedColorArray([Color.WHITE]), _uv_cobrindo(contorno, dentro, foto.get_size()), foto)
-	var borda := Tema.caixa(Color(0, 0, 0, 0), Tema.OURO, 2, RAIO_RETRATO).duplicate() as StyleBoxFlat
-	borda.draw_center = false
-	ci.draw_style_box(borda, r)
-	if %Criatura.texture != null:
-		# Selo redondo da criatura no canto de baixo, por cima da moldura.
-		var c := Vector2(ci.size.x - 16.0, ci.size.y - 16.0)
-		ci.draw_circle(c, 27.0, Tema.OURO, true, -1.0, true)
-		ci.draw_circle(c, 25.0, escura.lerp(Tema.CARVAO, 0.3), true, -1.0, true)
-
-
-## Contorno de um retângulo de cantos arredondados (para recortar fundo e retrato no formato da borda).
-static func _retangulo_arredondado(r: Rect2, raio: float, passos := 6) -> PackedVector2Array:
-	var pontos := PackedVector2Array()
-	var cantos := [
-		[r.position + Vector2(r.size.x - raio, raio), -PI / 2.0],
-		[r.position + Vector2(r.size.x - raio, r.size.y - raio), 0.0],
-		[r.position + Vector2(raio, r.size.y - raio), PI / 2.0],
-		[r.position + Vector2(raio, raio), PI],
-	]
-	for canto: Array in cantos:
-		for i in passos + 1:
-			var a: float = canto[1] + (PI / 2.0) * i / passos
-			pontos.append((canto[0] as Vector2) + Vector2(cos(a), sin(a)) * raio)
-	return pontos
+		var r := Rect2(c - Vector2.ONE * raio, Vector2.ONE * raio * 2.0)
+		ci.draw_polygon(contorno, PackedColorArray([Color.WHITE]), _uv_cobrindo(contorno, r, foto.get_size()), foto)
+	ci.draw_circle(c, raio, Tema.OURO, false, 4.0, true)
 
 
 ## UVs que fazem a textura cobrir o retângulo sem distorcer (corta as sobras, como KEEP_ASPECT_COVERED).
@@ -532,30 +430,12 @@ static func _uv_cobrindo(pontos: PackedVector2Array, r: Rect2, tamanho_tex: Vect
 	return uvs
 
 
-## Rabicho do balão apontando para o retrato. A base entra no balão para cobrir a borda dele: antes, o traço da
-## borda continuava visível atravessando o rabicho (playtest 2026-12-19).
-func _desenhar_rabicho() -> void:
-	var ci: Control = %Balao
-	var y := ci.size.y / 2.0
-	var ponta := Vector2(-16, y)
-	var cima := Vector2(1, y - 13)
-	var baixo := Vector2(1, y + 13)
-	ci.draw_colored_polygon(PackedVector2Array([Vector2(6, y - 13), cima, ponta, baixo, Vector2(6, y + 13)]),
-		Tema.PERGAMINHO)
-	ci.draw_polyline(PackedVector2Array([cima, ponta, baixo]), Tema.OURO_ESCURO, 2.0, true)
-
-
-static func _estrela(c: Vector2, raio: float) -> PackedVector2Array:
-	var pontos := PackedVector2Array()
-	for i in 10:
-		var r := raio if i % 2 == 0 else raio * 0.45
-		var a := -PI / 2.0 + i * PI / 5.0
-		pontos.append(c + Vector2(cos(a), sin(a)) * r)
-	return pontos
-
-
-static func _losango(ci: CanvasItem, c: Vector2, r: float, cor: Color) -> void:
-	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), cor)
+static func _losango(ci: CanvasItem, c: Vector2, r: float, cor: Color, borda: Color) -> void:
+	var pontos := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+	ci.draw_colored_polygon(pontos, cor)
+	if borda.a > 0.0:
+		pontos.append(pontos[0])
+		ci.draw_polyline(pontos, borda, 2.5, true)
 
 
 ## Curva de "passa e volta" (ease-out back) para a entrada do título.
@@ -570,16 +450,6 @@ static func _formatar_tempo(segundos: float) -> String:
 	return "%d:%02d" % [floori(s / 60.0), s % 60]
 
 
-## Caixa própria (não a do cache de Tema.caixa, que é compartilhada) com margens internas.
-static func _caixa_com_margem(fundo: Color, borda: Color, largura: int, raio: int, margem_h: float, margem_v: float) -> StyleBoxFlat:
-	var estilo := Tema.caixa(fundo, borda, largura, raio).duplicate() as StyleBoxFlat
-	estilo.content_margin_left = margem_h
-	estilo.content_margin_right = margem_h
-	estilo.content_margin_top = margem_v
-	estilo.content_margin_bottom = margem_v
-	return estilo
-
-
 static func _rotulo(texto: String, fonte: String, tamanho: int, cor: Color,
 		alinhamento := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
@@ -591,11 +461,3 @@ static func _rotulo(texto: String, fonte: String, tamanho: int, cor: Color,
 	l.add_theme_color_override(&"font_color", cor)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
-
-
-## Foco na Revanche (Fluxo.GRUPO_FOCO).
-func foco_inicial() -> void:
-	if _continuar.visible:
-		_continuar.grab_focus()
-	else:
-		_revanche.grab_focus()

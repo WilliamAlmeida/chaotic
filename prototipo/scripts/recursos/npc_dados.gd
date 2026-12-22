@@ -8,7 +8,7 @@ extends Resource
 @export var aparencia := ""
 ## Nível mostrado na escada e no Resultado (EscadaNpcs.NIVEIS). "campeao" = o último degrau (o final do jogo).
 @export_enum("novato", "duelista", "mestre", "campeao") var nivel := "novato"
-## Como luta e, depois do ":", o que ajuda contra ele (a DicaRevanche mostra na derrota).
+## Como luta e, depois da primeira frase, o que ajuda contra ele (só essa parte vai para a DicaRevanche).
 @export var estilo := ""
 ## Posição na escada (1 = primeiro).
 @export var posicao_escada := 1

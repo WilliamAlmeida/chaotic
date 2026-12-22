@@ -166,6 +166,22 @@ static func fator_pouso(resto: float, forca: float, aj: AjustesJuice) -> Vector3
 	return esticar(-aj.achatar_pouso * forca * curva)
 
 
+## Pontos do corpo (posições dos ossos, no espaço do modelo) ao longo do clipe, de `inicio` a 1 (frações). Vazio nos
+## modelos sem esqueleto. Quem enquadra a criatura usa para caber na tela o movimento inteiro.
+func pontos_do_clipe(_nome: StringName, _inicio := 0.0) -> PackedVector3Array:
+	return PackedVector3Array()
+
+
+## Pose de vitória (tela de Resultado). Sem clipe próprio, fica como está.
+func comemorar() -> void:
+	pass
+
+
+## Vencida na tela de Resultado: de pé, cambaleando de cabeça baixa (a queda já apareceu no fim da luta).
+func abater() -> void:
+	pass
+
+
 func derrotar() -> void:
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.set_parallel(true)

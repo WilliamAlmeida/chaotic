@@ -19,6 +19,10 @@ const ANIMACAO_DA_ACAO := {"basico": "atacar", "projetil": "conjurar", "area": "
 const REACOES_DANO: Array[String] = ["dano", "recuo"]
 ## Variações do parado, sorteadas de vez em quando para quem fica parado (mundo, tela inicial, luta).
 const ESPERAS: Array[String] = ["espera_olhar", "espera_sacudir"]
+## Ritmo do clipe "atordoado" na pose de vencida (mais lento que na luta: cansaço, não tontura).
+const RITMO_ABATIDO := 0.55
+## Instantes de um clipe medidos em pontos_do_clipe.
+const AMOSTRAS_CLIPE := 8
 ## Intervalo (s) parado até a próxima variação de espera, sorteado entre x e y.
 const INTERVALO_ESPERA := Vector2(6.0, 12.0)
 
@@ -236,6 +240,34 @@ func _clipe_proprio_sobrando(delta: float) -> bool:
 		return false
 	arvore.set(PARAM_VELOCIDADE, _velocidade_clipe_proprio(_atual))
 	return true
+
+
+func pontos_do_clipe(nome: StringName, inicio := 0.0) -> PackedVector3Array:
+	var pontos := PackedVector3Array()
+	if not animacoes.has_animation(nome):
+		return pontos
+	var esqueletos := find_children("*", "Skeleton3D", true, false)
+	var duracao := animacoes.get_animation(nome).length
+	arvore.active = false
+	animacoes.play(nome)
+	for i in AMOSTRAS_CLIPE:
+		animacoes.seek(duracao * lerpf(inicio, 0.99, i / float(AMOSTRAS_CLIPE - 1)), true)
+		for no in esqueletos:
+			var esqueleto := no as Skeleton3D
+			var para_modelo := global_transform.affine_inverse() * esqueleto.global_transform
+			for osso in esqueleto.get_bone_count():
+				pontos.append(para_modelo * esqueleto.get_bone_global_pose(osso).origin)
+	animacoes.stop()
+	arvore.active = true
+	return pontos
+
+
+func comemorar() -> void:
+	_tocar("vitoria" if animacoes.has_animation(&"vitoria") else "parado")
+
+
+func abater() -> void:
+	_tocar("atordoado", true, RITMO_ABATIDO)
 
 
 func derrotar() -> void:

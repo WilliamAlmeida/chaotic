@@ -120,6 +120,16 @@ func definir_modo(m: Modo) -> void:
 	modo = m
 
 
+## Para de seguir (fim da luta) e devolve ao normal os obstáculos que estavam semitransparentes.
+func encerrar() -> void:
+	set_process(false)
+	set_process_unhandled_input(false)
+	for g in _finos:
+		if is_instance_valid(g):
+			_restaurar(g)
+	_finos.clear()
+
+
 ## Distância atual da lente ao pivô (m).
 func distancia_atual() -> float:
 	return _distancia

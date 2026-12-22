@@ -142,11 +142,18 @@ func test_pre_luta_bloqueada_mostra_o_motivo() -> void:
 	var capturadas: Array[ConfigPartida] = []
 	salao.iniciar_luta = func(c: ConfigPartida) -> void: capturadas.append(c)
 	var pre := salao.desafiar()
-	# Pronta: sem aviso (o Lutar já diz; pedido de 2026-12-20) e a faixa do oponente só com o Cenário dele no sorteio
-	# (o do jogador já está no cartão Cenário).
+	# Pronta: sem aviso (o Lutar já diz; pedido de 2026-12-20). No hub, o confronto mostra os dois lados; nas etapas, a
+	# faixa do oponente só com o Cenário dele no sorteio (o do jogador já está no cartão Cenário).
 	assert_bool(pre.aviso().visible).is_false()
 	var faixa := pre.get_node("%Oponente") as FaixaOponente
+	assert_bool(faixa.visible).is_false()
+	assert_str((pre.get_node("%NomeOponente") as Label).text).is_equal(pre.estado.npc.nome)
+	assert_str((pre.get_node("%CenarioOponente") as Label).text).is_equal(pre.estado.local_npc().nome)
+	assert_str((pre.get_node("%NomeVoce") as Label).text).is_equal(pre.estado.monstro_dados().nome)
+	pre.abrir_etapa(&"local")
 	assert_bool(faixa.visible).is_true()
+	assert_bool((pre.get_node("%Confronto") as Control).visible).is_false()
+	pre.abrir_etapa(&"")
 	assert_str(faixa.candidatos_texto()).contains(pre.estado.local_npc().nome)
 	if pre.estado.local_jogador() != pre.estado.local_npc():
 		assert_str(faixa.candidatos_texto()).not_contains(pre.estado.local_jogador().nome)
@@ -303,14 +310,17 @@ func test_foco_anda_pelo_hub_e_pelo_deck_sem_saltos() -> void:
 	var deck_cartao: Control = pre.cartao(&"deck")
 	var voltar := pre.get_node("%Voltar") as Control
 	var lutar := pre.get_node("%Lutar") as Control
-	# Hub: os cartões em duas colunas, as ações embaixo; nas bordas o foco não sai.
-	assert_object(criatura.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(equipamento)
-	assert_object(criatura.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(local)
-	assert_object(local.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(deck_cartao)
+	# Hub da Preparação (confronto, 2026-12-22): os cartões numa fileira, Lutar e Voltar embaixo; nas bordas o foco
+	# não sai.
+	assert_object(criatura.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(equipamento)
+	assert_object(equipamento.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(local)
+	assert_object(local.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck_cartao)
 	assert_object(criatura.find_valid_focus_neighbor(SIDE_LEFT)).is_same(criatura)
-	assert_object(equipamento.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(voltar)
-	assert_object(voltar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(lutar)
-	assert_object(lutar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck_cartao)
+	assert_object(deck_cartao.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(deck_cartao)
+	assert_object(criatura.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(lutar)
+	assert_object(deck_cartao.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(voltar)
+	assert_object(lutar.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(voltar)
+	assert_object(lutar.find_valid_focus_neighbor(SIDE_TOP)).is_same(equipamento)
 	# A no cartão abre a etapa; B volta ao hub com o foco no cartão de onde veio.
 	(deck_cartao as Button).pressed.emit()
 	assert_str(String(pre.etapa)).is_equal("deck")

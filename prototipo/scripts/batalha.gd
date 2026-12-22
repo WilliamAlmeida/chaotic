@@ -500,7 +500,8 @@ func _finalizar(vitoria: bool, motivo: String) -> void:
 	hud.banner("VITÓRIA!" if vitoria else "DERROTA", 2.0)
 	await _esperar(1.8)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# O Resultado é uma camada aberta pelo Fluxo (ADR-0004).
+	# A arena vira o fundo do Resultado, que é uma camada aberta pelo Fluxo (ADR-0004).
+	PalcoResultado.criar(self, vitoria)
 	terminou.emit(vitoria, detalhes)
 
 
