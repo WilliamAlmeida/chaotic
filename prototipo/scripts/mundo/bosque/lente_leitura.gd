@@ -8,12 +8,12 @@ const VIDRO := Color(0.62, 0.9, 1.0)
 const LATAO := Color(0.95, 0.74, 0.34)
 
 var mundo: MundoTeralume
-var falas: FalasBosque
+var falas: FalasHistoria
 
 var _t := 0.0
 
 
-static func criar(p_mundo: MundoTeralume, p_falas: FalasBosque) -> LenteLeitura:
+static func criar(p_mundo: MundoTeralume, p_falas: FalasHistoria) -> LenteLeitura:
 	var l := LenteLeitura.new()
 	l.name = "LenteLeitura"
 	l.mundo = p_mundo

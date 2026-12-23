@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="fala_1"]
+script = ExtResource("3_fala")
+quem = "Mestre das Marés"
+texto = "A Campeã veio falar comigo. Nunca faltou lâmina nenhuma."
+voz = &"mestre_9"
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"rival"
+duracao = 5.0
+angulo = Vector2(-30, -18)
+distancia = Vector2(2.8, 2.3)
+altura = Vector2(1.5, 1.55)
+olhar = Vector2(1.35, 1.4)
+fov = Vector2(46, 42)
+fala = SubResource("fala_1")
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Mestre das Marés"
+texto = "Eu contei da mesa posta. Ela ficou quieta um tempão."
+voz = &"mestre_10"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"rival"
+duracao = 5.0
+angulo = Vector2(16, 10)
+distancia = Vector2(2.2, 1.9)
+altura = Vector2(1.65, 1.65)
+olhar = Vector2(1.45, 1.48)
+fov = Vector2(42, 38)
+fala = SubResource("fala_2")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"depois_mestre"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2")])
+som = &"cena_encontro"

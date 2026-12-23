@@ -72,7 +72,7 @@ func superficie_em(_x: float, _z: float, _h: float) -> StringName:
 
 func ocupado(x: float, z: float, raio: float) -> bool:
 	var p := Vector2(x, z)
-	return p.distance_to(centro_ruina()) < 13.0 + raio \
+	return LugarHistoria.ocupa(id(), p, raio) or p.distance_to(centro_ruina()) < 13.0 + raio \
 			or p.distance_to(PORTAL) < 9.0 + raio \
 			or (absf(z - PASSAGEM.y) < CORREDOR + 3.0 + raio and x < -92.0)
 

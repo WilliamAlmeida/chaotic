@@ -1,0 +1,584 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/historias/forja_cla.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/salao_chama.gdshader" id="e2"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e3"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e4"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(9.4, 0.5, 9.4)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(3, 5, 1.7)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(1, 1, 0.7)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(4.1, 2.4, 0.35)
+
+[sub_resource type="ShaderMaterial" id="s5"]
+render_priority = 0
+shader = ExtResource("e2")
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(0.3, 3.4, 0.3)
+
+[sub_resource type="CylinderMesh" id="s7"]
+top_radius = 0.82
+bottom_radius = 0.86
+height = 0.5
+radial_segments = 6
+rings = 1
+
+[sub_resource type="MultiMesh" id="s8"]
+transform_format = 1
+use_colors = true
+instance_count = 55
+mesh = SubResource("s7")
+buffer = PackedFloat32Array(0.86603, 0, 0.5, -5.25, 0, 1, 0, -0.232, -0.5, 0, 0.86603, -1.3, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, -5.25, 0, 1, 0, -0.244, -0.5, 0, 0.86603, 1.3, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, -3.75, 0, 1, 0, -0.237, -0.5, 0, 0.86603, -3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -4.5, 0, 1, 0, -0.255, -0.5, 0, 0.86603, -2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3.75, 0, 1, 0, -0.234, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -4.5, 0, 1, 0, -0.269, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3.75, 0, 1, 0, -0.253, -0.5, 0, 0.86603, 1.3, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, -4.5, 0, 1, 0, -0.266, -0.5, 0, 0.86603, 2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3.75, 0, 1, 0, -0.268, -0.5, 0, 0.86603, 3.9, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, -2.25, 0, 1, 0, -0.265, -0.5, 0, 0.86603, -3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3, 0, 1, 0, -0.245, -0.5, 0, 0.86603, -2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -2.25, 0, 1, 0, -0.232, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3, 0, 1, 0, -0.247, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -2.25, 0, 1, 0, -0.231, -0.5, 0, 0.86603, 1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -3, 0, 1, 0, -0.248, -0.5, 0, 0.86603, 2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -2.25, 0, 1, 0, -0.258, -0.5, 0, 0.86603, 3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -1.5, 0, 1, 0, -0.248, -0.5, 0, 0.86603, -5.2, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -0.75, 0, 1, 0, -0.258, -0.5, 0, 0.86603, -3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -1.5, 0, 1, 0, -0.263, -0.5, 0, 0.86603, -2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -0.75, 0, 1, 0, -0.247, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -1.5, 0, 1, 0, -0.255, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -0.75, 0, 1, 0, -0.242, -0.5, 0, 0.86603, 1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -1.5, 0, 1, 0, -0.268, -0.5, 0, 0.86603, 2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -0.75, 0, 1, 0, -0.25, -0.5, 0, 0.86603, 3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, -1.5, 0, 1, 0, -0.253, -0.5, 0, 0.86603, 5.2, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 0, 0, 1, 0, -0.251, -0.5, 0, 0.86603, -5.2, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 0.75, 0, 1, 0, -0.256, -0.5, 0, 0.86603, -3.9, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 0, 0, 1, 0, -0.238, -0.5, 0, 0.86603, -2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 0.75, 0, 1, 0, -0.239, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 0, 0, 1, 0, -0.247, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 0.75, 0, 1, 0, -0.25, -0.5, 0, 0.86603, 1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 0, 0, 1, 0, -0.241, -0.5, 0, 0.86603, 2.6, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 0.75, 0, 1, 0, -0.246, -0.5, 0, 0.86603, 3.9, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 0, 0, 1, 0, -0.265, -0.5, 0, 0.86603, 5.2, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 1.5, 0, 1, 0, -0.263, -0.5, 0, 0.86603, -5.2, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 2.25, 0, 1, 0, -0.264, -0.5, 0, 0.86603, -3.9, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 1.5, 0, 1, 0, -0.253, -0.5, 0, 0.86603, -2.6, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 2.25, 0, 1, 0, -0.267, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 1.5, 0, 1, 0, -0.247, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 2.25, 0, 1, 0, -0.256, -0.5, 0, 0.86603, 1.3, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 1.5, 0, 1, 0, -0.246, -0.5, 0, 0.86603, 2.6, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 2.25, 0, 1, 0, -0.238, -0.5, 0, 0.86603, 3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 1.5, 0, 1, 0, -0.236, -0.5, 0, 0.86603, 5.2, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 3.75, 0, 1, 0, -0.251, -0.5, 0, 0.86603, -3.9, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 3, 0, 1, 0, -0.267, -0.5, 0, 0.86603, -2.6, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 3.75, 0, 1, 0, -0.242, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 3, 0, 1, 0, -0.247, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 3.75, 0, 1, 0, -0.237, -0.5, 0, 0.86603, 1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 3, 0, 1, 0, -0.241, -0.5, 0, 0.86603, 2.6, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 3.75, 0, 1, 0, -0.256, -0.5, 0, 0.86603, 3.9, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 4.5, 0, 1, 0, -0.256, -0.5, 0, 0.86603, -2.6, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 5.25, 0, 1, 0, -0.265, -0.5, 0, 0.86603, -1.3, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 4.5, 0, 1, 0, -0.261, -0.5, 0, 0.86603, 0, 0.05088, 0.03968, 0.05088, 1, 0.86603, 0, 0.5, 5.25, 0, 1, 0, -0.265, -0.5, 0, 0.86603, 1.3, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 4.5, 0, 1, 0, -0.254, -0.5, 0, 0.86603, 2.6, 0.05088, 0.03968, 0.05088, 1)
+
+[sub_resource type="ShaderMaterial" id="s9"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/espessura_px = 2.2
+
+[sub_resource type="ShaderMaterial" id="s10"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="BoxMesh" id="s11"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="MultiMesh" id="s12"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.7, 0, 0, -1, 0, 1.7, 0, 0.85, 0, 0, 1.5, 0, 0.17064, 0.05088, 0.0331, 1, 0.7, 0, 0, 1, 0, 1.7, 0, 0.85, 0, 0, 1.5, 0, 0.17064, 0.05088, 0.0331, 1, 2.9, 0, 0, 0, 0, 0.6, 0, 1.95, 0, 0, 1.6, 0, 0.10654, 0.08354, 0.09463, 1)
+
+[sub_resource type="ShaderMaterial" id="s13"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.1, 0.07, 0.08, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s14"]
+top_radius = 0.5
+bottom_radius = 1.25
+height = 0.9
+radial_segments = 6
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s15"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.72, 0.44, 0.28, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s16"]
+top_radius = 0.4
+bottom_radius = 0.5
+height = 2.6
+radial_segments = 6
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s17"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.25, 0.22, 0.25, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="SphereMesh" id="s18"]
+radius = 0.55
+height = 0.5
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="s19"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.42, 0.4, 0.42, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s20"]
+top_radius = 0.36
+bottom_radius = 0.42
+height = 0.55
+radial_segments = 9
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s21"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.28, 0.2, 0.15, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="MultiMesh" id="s22"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.34, 0, 0, 0, 0, 0.2, 0, 0.65, 0, 0, 0.3, 0, 0.05088, 0.05088, 0.07324, 1, 0.8, 0, 0, 0, 0, 0.16, 0, 0.82, 0, 0, 0.34, 0, 0.05088, 0.05088, 0.07324, 1, 0.25981, 0, 0.07, 0.23, 0, 0.13, 0, 0.97, -0.15, 0, 0.12124, 0.27, 0.05088, 0.05088, 0.07324, 1)
+
+[sub_resource type="CylinderMesh" id="s23"]
+top_radius = 0.02
+bottom_radius = 0.15
+height = 0.42
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s24"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.25, 0.25, 0.3, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s25"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
+radial_segments = 6
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s26"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.45, 0.33, 0.23, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s27"]
+top_radius = 0.09
+bottom_radius = 0.12
+height = 2.5
+radial_segments = 6
+rings = 1
+
+[sub_resource type="MultiMesh" id="s28"]
+transform_format = 1
+use_colors = true
+instance_count = 2
+mesh = SubResource("s27")
+buffer = PackedFloat32Array(1, 0, 0, -1.9, 0, 1, 0, 1.25, 0, 0, 1, 0, 0.06372, 0.0331, 0.01961, 1, 1, 0, 0, 1.9, 0, 1, 0, 1.25, 0, 0, 1, 0, 0.06372, 0.0331, 0.01961, 1)
+
+[sub_resource type="MultiMesh" id="s29"]
+transform_format = 1
+use_colors = true
+instance_count = 19
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(4.1, 0, 0, 0, 0, 0.14, 0, 2.35, 0, 0, 0.16, 0, 0.17064, 0.08898, 0.04323, 1, 0.308, 0, 0, -1.6, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.14, 0, 0, -1.6, 0, 1.15, 0, 1.215, 0, 0, 0.035, 0, 0.477, 0.50708, 0.57048, 1, 0.0693, -0.0693, 0, -1.6, 0.0693, 0.0693, 0, 0.64, 0, 0, 0.034, 0, 0.477, 0.50708, 0.57048, 1, 0.22, 0, 0, -1.13, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.1, 0, 0, -1.13, 0, 1.3, 0, 1.14, 0, 0, 0.035, 0, 0.34239, 0.34239, 0.42003, 1, 0.0495, -0.0495, 0, -1.13, 0.0495, 0.0495, 0, 0.49, 0, 0, 0.034, 0, 0.34239, 0.34239, 0.42003, 1, 0.44, 0, 0, -0.66, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.2, 0, 0, -0.66, 0, 0.95, 0, 1.315, 0, 0, 0.035, 0, 0.477, 0.50708, 0.57048, 1, 0.09899, -0.09899, 0, -0.66, 0.09899, 0.09899, 0, 0.84, 0, 0, 0.034, 0, 0.477, 0.50708, 0.57048, 1, 0.286, 0, 0, -0.19, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.13, 0, 0, -0.19, 0, 1.2, 0, 1.19, 0, 0, 0.035, 0, 0.34239, 0.34239, 0.42003, 1, 0.06435, -0.06435, 0, -0.19, 0.06435, 0.06435, 0, 0.59, 0, 0, 0.034, 0, 0.34239, 0.34239, 0.42003, 1, 0.374, 0, 0, 0.28, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.17, 0, 0, 0.28, 0, 1.05, 0, 1.265, 0, 0, 0.035, 0, 0.477, 0.50708, 0.57048, 1, 0.08415, -0.08415, 0, 0.28, 0.08415, 0.08415, 0, 0.74, 0, 0, 0.034, 0, 0.477, 0.50708, 0.57048, 1, 0.242, 0, 0, 0.75, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.11, 0, 0, 0.75, 0, 1.25, 0, 1.165, 0, 0, 0.035, 0, 0.34239, 0.34239, 0.42003, 1, 0.05445, -0.05445, 0, 0.75, 0.05445, 0.05445, 0, 0.54, 0, 0, 0.034, 0, 0.34239, 0.34239, 0.42003, 1)
+
+[sub_resource type="CylinderMesh" id="s30"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
+radial_segments = 4
+rings = 1
+
+[sub_resource type="MultiMesh" id="s31"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("s30")
+buffer = PackedFloat32Array(0.024, 0, 0, -1.6, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1, 0.024, 0, 0, -1.13, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1, 0.024, 0, 0, -0.66, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1, 0.024, 0, 0, -0.19, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1, 0.024, 0, 0, 0.28, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1, 0.024, 0, 0, 0.75, 0, 0.22, 0, 2.2, 0, 0, 0.024, 0, 0.50708, 0.34239, 0.10654, 1)
+
+[sub_resource type="MultiMesh" id="s32"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("s25")
+buffer = PackedFloat32Array(0.09, 0, 0, -1.6, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1, 0.09, 0, 0, -1.13, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1, 0.09, 0, 0, -0.66, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1, 0.09, 0, 0, -0.19, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1, 0.09, 0, 0, 0.28, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1, 0.09, 0, 0, 0.75, 0, 0.3, 0, 1.98, 0, 0, 0.09, 0, 0.52252, 0.06372, 0.0331, 1)
+
+[sub_resource type="MultiMesh" id="s33"]
+transform_format = 1
+use_colors = true
+instance_count = 18
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.0588, 0, 0, -1.6, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0588, 0, 0, -1.6, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0588, 0, 0, -1.6, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.042, 0, 0, -1.13, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.042, 0, 0, -1.13, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.042, 0, 0, -1.13, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.084, 0, 0, -0.66, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.084, 0, 0, -0.66, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.084, 0, 0, -0.66, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0546, 0, 0, -0.19, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0546, 0, 0, -0.19, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0546, 0, 0, -0.19, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0714, 0, 0, 0.28, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0714, 0, 0, 0.28, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0714, 0, 0, 0.28, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0462, 0, 0, 0.75, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0462, 0, 0, 0.75, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0462, 0, 0, 0.75, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1)
+
+[sub_resource type="ShaderMaterial" id="s34"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(1, 1, 1, 1)
+shader_parameter/usar_cor_vertice = true
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="ShaderMaterial" id="s35"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.74, 0.62, 0.36, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="ShaderMaterial" id="s36"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.2, 0.42, 0.45, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="MultiMesh" id="s37"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.264, 0, 0, 0, 0, 0.06, 0, 1.81, 0, 0, 0.09, 0, 0.89001, 0.50708, 0.09463, 1, 0.12, 0, 0, 0, 0, 1.1, 0, 1.24, 0, 0, 0.035, 0, 0.26327, 0.69207, 0.60383, 1, 0.0594, -0.0594, 0, 0, 0.0594, 0.0594, 0, 0.69, 0, 0, 0.034, 0, 0.26327, 0.69207, 0.60383, 1)
+
+[sub_resource type="MultiMesh" id="s38"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.0504, 0, 0, 0, 0, 0.025, 0, 1.6, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0504, 0, 0, 0, 0, 0.025, 0, 1.53, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1, 0.0504, 0, 0, 0, 0, 0.025, 0, 1.46, 0, 0, 0.042, 0, 0.0331, 0.02721, 0.0331, 1)
+
+[sub_resource type="ShaderMaterial" id="s39"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.248, 0.55, 0.468, 1)
+shader_parameter/emissao = Color(0.45, 1, 0.85, 1)
+shader_parameter/forca_emissao = 1.5
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="TorusMesh" id="s40"]
+inner_radius = 0.42
+outer_radius = 0.62
+rings = 12
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="s41"]
+render_priority = 0
+next_pass = SubResource("s9")
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.36, 0.32, 0.34, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s42"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
+radial_segments = 12
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s43"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.42, 0.4, 0.42, 1)
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s44"]
+top_radius = 0.36
+bottom_radius = 0.42
+height = 0.24
+radial_segments = 7
+rings = 1
+
+[sub_resource type="MultiMesh" id="s45"]
+transform_format = 1
+use_colors = true
+instance_count = 7
+mesh = SubResource("s44")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0.1, 0, 0, 1, -2.55, 0.10654, 0.08354, 0.09463, 1, 0.86603, 0, 0.5, 1.993, 0, 1, 0, 0.1, -0.5, 0, 0.86603, -1.591, 0.17064, 0.05088, 0.0331, 1, 0.5, 0, 0.86603, 2.487, 0, 1, 0, 0.1, -0.86603, 0, 0.5, 0.565, 0.10654, 0.08354, 0.09463, 1, 0, 0, 1, 1.11, 0, 1, 0, 0.1, -1, 0, 0, 2.296, 0.17064, 0.05088, 0.0331, 1, -0.5, 0, 0.86603, -1.102, 0, 1, 0, 0.1, -0.86603, 0, -0.5, 2.3, 0.10654, 0.08354, 0.09463, 1, -0.86603, 0, 0.5, -2.485, 0, 1, 0, 0.1, -0.5, 0, -0.86603, 0.574, 0.17064, 0.05088, 0.0331, 1, -1, 0, 0, -1.998, 0, 1, 0, 0.1, 0, 0, -1, -1.584, 0.10654, 0.08354, 0.09463, 1)
+
+[sub_resource type="MultiMesh" id="s46"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.46, 0, 0, 0, 0, 0.03, 0, 0.235, 0, 0, 0.46, -2.55, 0.52252, 0.06372, 0.0331, 1, 0.35238, 0, 0.29568, 1.993, 0, 0.03, 0, 0.235, -0.29568, 0, 0.35238, -1.591, 0.52252, 0.06372, 0.0331, 1, 0.07988, 0, 0.45301, 2.487, 0, 0.03, 0, 0.235, -0.45301, 0, 0.07988, 0.565, 0.52252, 0.06372, 0.0331, 1, -0.43226, 0, 0.15733, -1.102, 0, 0.03, 0, 0.235, -0.15733, 0, -0.43226, 2.3, 0.52252, 0.06372, 0.0331, 1, -0.43226, 0, -0.15733, -2.485, 0, 0.03, 0, 0.235, 0.15733, 0, -0.43226, 0.574, 0.52252, 0.06372, 0.0331, 1, -0.23, 0, -0.39837, -1.998, 0, 0.03, 0, 0.235, 0.39837, 0, -0.23, -1.584, 0.52252, 0.06372, 0.0331, 1)
+
+[sub_resource type="QuadMesh" id="s47"]
+size = Vector2(0.9, 1.25)
+
+[sub_resource type="QuadMesh" id="s48"]
+size = Vector2(0.55, 0.8)
+
+[sub_resource type="QuadMesh" id="s49"]
+size = Vector2(0.5, 0.72)
+
+[sub_resource type="SphereMesh" id="s50"]
+radius = 0.5
+height = 0.5
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="s51"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.55, 0.248, 0.083, 1)
+shader_parameter/emissao = Color(1, 0.45, 0.15, 1)
+shader_parameter/forca_emissao = 1.6
+shader_parameter/brilho_especular = 0.0
+
+[sub_resource type="CylinderMesh" id="s52"]
+top_radius = 0.06
+bottom_radius = 0.08
+height = 3.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="MultiMesh" id="s53"]
+transform_format = 1
+use_colors = true
+instance_count = 2
+mesh = SubResource("s52")
+buffer = PackedFloat32Array(1, 0, 0, -2.6, 0, 1, 0, 1.7, 0, 0, 1, -4.2, 0.06372, 0.0331, 0.01961, 1, 1, 0, 0, 2.9, 0, 1, 0, 1.7, 0, 0, 1, -4.2, 0.06372, 0.0331, 0.01961, 1)
+
+[sub_resource type="MultiMesh" id="s54"]
+transform_format = 1
+use_colors = true
+instance_count = 4
+mesh = SubResource("s11")
+buffer = PackedFloat32Array(0.83143, 0, -0.00832, -2.6, 0, 1.5, 0, 2.4, 0.17672, 0, 0.03913, -4.12, 0.52252, 0.06372, 0.0331, 1, 0.22133, -0.22133, -0.01247, -2.6, 0.22627, 0.22627, 0, 2.5, 0.04705, -0.04705, 0.05869, -4.1, 0.89001, 0.50708, 0.09463, 1, 0.83709, 0, 0.00695, 2.9, 0, 1.5, 0, 2.4, -0.1476, 0, 0.03939, -4.12, 0.52252, 0.06372, 0.0331, 1, 0.22284, -0.22284, 0.01042, 2.9, 0.22627, 0.22627, 0, 2.5, -0.03929, 0.03929, 0.05909, -4.1, 0.89001, 0.50708, 0.09463, 1)
+
+[node name="ForjaDoCla" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Piso" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Forma1" type="CollisionShape3D" parent="Piso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("s1")
+
+[node name="Forma2" type="CollisionShape3D" parent="Piso"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0, -0.25, 0)
+shape = SubResource("s1")
+
+[node name="Fornalha" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.9)
+
+[node name="CorpoFornalha" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Forma1" type="CollisionShape3D" parent="CorpoFornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -3.9)
+shape = SubResource("s2")
+
+[node name="Bigorna" type="Node3D" parent="."]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 1.9, 0, -1.7)
+
+[node name="CorpoBigorna" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Forma1" type="CollisionShape3D" parent="CorpoBigorna"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 1.9, 0.5, -1.7)
+shape = SubResource("s3")
+
+[node name="Varal" type="Node3D" parent="."]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, -3.6, 0, -1.3)
+
+[node name="Setima" type="Node3D" parent="Varal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+
+[node name="BrilhoLamina" type="Node3D" parent="Varal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 0)
+visible = false
+
+[node name="Luz" type="OmniLight3D" parent="Varal/BrilhoLamina"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+light_color = Color(0.5, 1, 0.85, 1)
+light_energy = 0.6
+omni_range = 5
+
+[node name="CorpoVaral" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Forma1" type="CollisionShape3D" parent="CorpoVaral"]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, -3.6, 1.2, -1.3)
+shape = SubResource("s4")
+
+[node name="Roda" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 1.6)
+
+[node name="FogoRito" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.05, 1.6)
+visible = false
+
+[node name="Luz" type="OmniLight3D" parent="FogoRito"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.2
+omni_range = 10
+
+[node name="BrasaFornalha" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -3.6)
+visible = false
+
+[node name="Luz" type="OmniLight3D" parent="BrasaFornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.6)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 1.6
+omni_range = 5
+
+[node name="CorpoMastros" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Forma1" type="CollisionShape3D" parent="CorpoMastros"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.7, -4.2)
+shape = SubResource("s6")
+
+[node name="Forma2" type="CollisionShape3D" parent="CorpoMastros"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.7, -4.2)
+shape = SubResource("s6")
+
+[node name="LoteCilindros" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s8")
+material_override = SubResource("s10")
+cast_shadow = 0
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Fornalha"]
+multimesh = SubResource("s12")
+material_override = SubResource("s10")
+
+[node name="Fundo" type="MeshInstance3D" parent="Fornalha"]
+transform = Transform3D(1.4, 0, 0, 0, 1.7, 0, 0, 0, 0.3, 0, 0.85, -0.6)
+mesh = SubResource("s11")
+material_override = SubResource("s13")
+cast_shadow = 0
+
+[node name="Coifa" type="MeshInstance3D" parent="Fornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.1)
+mesh = SubResource("s14")
+material_override = SubResource("s15")
+
+[node name="Chamine" type="MeshInstance3D" parent="Fornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -0.1)
+mesh = SubResource("s16")
+material_override = SubResource("s17")
+
+[node name="Cinza" type="MeshInstance3D" parent="Fornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.1)
+mesh = SubResource("s18")
+material_override = SubResource("s19")
+
+[node name="Cepo" type="MeshInstance3D" parent="Bigorna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("s20")
+material_override = SubResource("s21")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Bigorna"]
+multimesh = SubResource("s22")
+material_override = SubResource("s10")
+
+[node name="Bico" type="MeshInstance3D" parent="Bigorna"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.58, 0.83, 0)
+mesh = SubResource("s23")
+material_override = SubResource("s24")
+
+[node name="Cabo" type="MeshInstance3D" parent="Bigorna"]
+transform = Transform3D(0.05196, 0.3, 0, 0, 0, -0.06, -0.03, 0.51962, 0, 0.1, 0.94, 0.05)
+mesh = SubResource("s25")
+material_override = SubResource("s26")
+
+[node name="LoteCilindros" type="MultiMeshInstance3D" parent="Varal"]
+multimesh = SubResource("s28")
+material_override = SubResource("s10")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Varal"]
+multimesh = SubResource("s29")
+material_override = SubResource("s10")
+
+[node name="LoteCilindros2" type="MultiMeshInstance3D" parent="Varal"]
+multimesh = SubResource("s31")
+material_override = SubResource("s10")
+
+[node name="LoteCilindros3" type="MultiMeshInstance3D" parent="Varal"]
+multimesh = SubResource("s32")
+material_override = SubResource("s10")
+
+[node name="LoteCaixas2" type="MultiMeshInstance3D" parent="Varal"]
+multimesh = SubResource("s33")
+material_override = SubResource("s34")
+cast_shadow = 0
+
+[node name="Corda" type="MeshInstance3D" parent="Varal/Setima"]
+transform = Transform3D(0.024, 0, 0, 0, 0.22, 0, 0, 0, 0.024, 0, 2.2, 0)
+mesh = SubResource("s30")
+material_override = SubResource("s35")
+
+[node name="Punho" type="MeshInstance3D" parent="Varal/Setima"]
+transform = Transform3D(0.09, 0, 0, 0, 0.3, 0, 0, 0, 0.09, 0, 1.98, 0)
+mesh = SubResource("s25")
+material_override = SubResource("s36")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Varal/Setima"]
+multimesh = SubResource("s37")
+material_override = SubResource("s10")
+
+[node name="LoteCaixas2" type="MultiMeshInstance3D" parent="Varal/Setima"]
+multimesh = SubResource("s38")
+material_override = SubResource("s34")
+cast_shadow = 0
+
+[node name="Halo" type="MeshInstance3D" parent="Varal/BrilhoLamina"]
+transform = Transform3D(0.2, 0, 0, 0, 1.2, 0, 0, 0, 0.05, 0, -0.05, -0.03)
+mesh = SubResource("s11")
+material_override = SubResource("s39")
+cast_shadow = 0
+
+[node name="Fossa" type="MeshInstance3D" parent="Roda"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("s40")
+material_override = SubResource("s41")
+
+[node name="Cinza" type="MeshInstance3D" parent="Roda"]
+transform = Transform3D(0.88, 0, 0, 0, 0.04, 0, 0, 0, 0.88, 0, 0.02, 0)
+mesh = SubResource("s42")
+material_override = SubResource("s43")
+cast_shadow = 0
+
+[node name="LoteCilindros" type="MultiMeshInstance3D" parent="Roda"]
+multimesh = SubResource("s45")
+material_override = SubResource("s10")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="Roda"]
+multimesh = SubResource("s46")
+material_override = SubResource("s10")
+cast_shadow = 0
+
+[node name="Chama" type="MeshInstance3D" parent="FogoRito"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+mesh = SubResource("s47")
+material_override = SubResource("s5")
+cast_shadow = 0
+
+[node name="Chama2" type="MeshInstance3D" parent="FogoRito"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.336, 0.004)
+mesh = SubResource("s48")
+material_override = SubResource("s5")
+cast_shadow = 0
+
+[node name="Chama3" type="MeshInstance3D" parent="FogoRito"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21, 0.3024, -0.0042)
+mesh = SubResource("s49")
+material_override = SubResource("s5")
+cast_shadow = 0
+
+[node name="Brasa" type="MeshInstance3D" parent="BrasaFornalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s50")
+material_override = SubResource("s51")
+cast_shadow = 0
+
+[node name="LoteCilindros2" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s53")
+material_override = SubResource("s10")
+
+[node name="LoteCaixas" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("s54")
+material_override = SubResource("s10")

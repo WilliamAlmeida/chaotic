@@ -90,8 +90,28 @@ olhar = Vector2(4.2, 4.0)
 fov = Vector2(14, 24)
 fala = SubResource("fala_6")
 
+[sub_resource type="Resource" id="fala_extra_1"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Combinado."
+voz = &"lume_bosque_combinado"
+
+[sub_resource type="Resource" id="plano_extra_1"]
+script = ExtResource("2_plano")
+alvo = &"ilha_5"
+duracao = 3.4
+angulo = Vector2(0, 0)
+distancia = Vector2(40, 40)
+altura = Vector2(0, 0)
+olhar = Vector2(4.2, 4.2)
+fov = Vector2(14, 15)
+fala = SubResource("fala_extra_1")
+
 [resource]
 script = ExtResource("1_cena")
 id = &"sinal"
 planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5"), SubResource("plano_6")])
 som = &"cena_sinal"
+extra_marca = &"lembranca_bosque"
+extra_em = 5
+extra_planos = Array[ExtResource("2_plano")]([SubResource("plano_extra_1")])

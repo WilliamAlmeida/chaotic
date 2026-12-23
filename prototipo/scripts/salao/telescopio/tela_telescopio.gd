@@ -13,6 +13,9 @@ signal fechado()
 ## Fala do Lume na primeira ilha, e com que nome ela fica gravada no save (EstadoJogo.cenas_vistas).
 const FALA_INICIO := preload("res://dados/falas/luneta_inicio.tres")
 const VISTA_INICIO: StringName = &"fala_luneta_inicio"
+## E na primeira ilha que uma lembrança acordou.
+const FALA_ACORDOU := preload("res://dados/falas/luneta_acordou.tres")
+const VISTA_ACORDOU: StringName = &"fala_luneta_acordou"
 
 ## Raio da lente e da íris toda aberta sobre o Salão (fração da altura da tela).
 const RAIO_LENTE := 0.45
@@ -191,6 +194,8 @@ func _atualizar_painel() -> void:
 		Som.tocar(&"ui_foco")
 		if Jogo.marcar_cena_vista(VISTA_INICIO):
 			_dizer(FALA_INICIO)
+		elif i < PalcoTelescopio.LEMBRANCAS.size() and _palco.ilha(i).acesa and Jogo.marcar_cena_vista(VISTA_ACORDOU):
+			_dizer(FALA_ACORDOU)
 	_centralizada = i
 	if _resposta != null:
 		_resposta.dica.visible = i == _palco.quantas() - 1 and _resposta.feitas < RespostaSinal.VEZES

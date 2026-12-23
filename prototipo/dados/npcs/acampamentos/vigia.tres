@@ -9,6 +9,6 @@ preposicao = "no"
 posicao = Vector2(-36, -6)
 olhar_para = Vector2(0, 6)
 objetos = Array[StringName]([&"estandarte", &"luneta"])
-marca_depois = &"lembranca_bosque"
+marcas_depois = Array[StringName]([&"lembranca_bosque"])
 cena_depois = &"depois_vigia"
 falas = PackedStringArray("Eu vi você chegar pela Clareira. Daqui de cima vejo cada passo.", "E esse brilho aí do seu lado... Faz tempo que a Rede não manda um Leitor.", "Sou eu quem escolhe quem sobe até o Mestre das Marés.", "Quando estiver pronto, me desafie no Salão. Chegue perto, se conseguir.")

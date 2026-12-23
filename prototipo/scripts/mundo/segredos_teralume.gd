@@ -97,6 +97,7 @@ func _init(t: TravessiaTeralume) -> void:
 static func areas() -> Array[Vector3]:
 	var r: Array[Vector3] = [Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0)]
 	r.append_array(PostoLeitores.areas())
+	r.append_array(LugarHistoria.AREAS[&"rocha"])
 	return r
 
 

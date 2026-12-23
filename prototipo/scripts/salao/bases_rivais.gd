@@ -76,6 +76,14 @@ func brigar(a: BaseRival, b: BaseRival, brigadas: bool, de_uma_vez := false) -> 
 	b.virar(OuvinteCenas.rumo(a.global_position, b.global_position) if brigadas else NAN, de_uma_vez)
 
 
+## Duas bases vizinhas ficam de frente uma para a outra, conversando.
+func conversar(a: BaseRival, b: BaseRival) -> void:
+	if a == null or b == null:
+		return
+	a.virar(OuvinteCenas.rumo(a.global_position, b.global_position), true)
+	b.virar(OuvinteCenas.rumo(b.global_position, a.global_position), true)
+
+
 ## Todas as bases, na ordem da escada.
 func bases() -> Array[BaseRival]:
 	return _bases

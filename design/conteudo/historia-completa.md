@@ -160,6 +160,10 @@ vez) e *vida nova* (muda com a hora e o clima). As outras espécies têm relaç�
 
 **Tamanho por região:** uma criatura principal, um lugar pequeno e uma lembrança curta. Só o Bosque é maior, por ser o modelo.
 
+**Construídas em 2026-12-23 [feito]**, as cinco. Nas quatro regiões fora do Bosque, a virada acontece poucos segundos depois da leitura, sem
+esperar o período: há uma criatura só, e a causa precisa ficar clara. Peças em `scripts/mundo/historias/` (`LugarHistoria`,
+`HistoriaRegional` e uma dupla por região), `scripts/mundo/lembrancas/` e `ferramentas/gerar_lugares.py`.
+
 ### Bosque: o Posto dos Leitores
 Três criaturas devolvem vida à casa do último Leitor. A lembrança é a despedida dele, e ensina o **sinal das três piscadas**: "estou
 aqui". Tudo em `roteiro-bosque.md`.
@@ -201,9 +205,18 @@ aqui". Tudo em `roteiro-bosque.md`.
   Andarilha que fique e mantenha o fogo aceso.
 - **Depois da 3ª luz:** a Andarilha monta acampamento e acende esse fogo.
 
+### O que mudou ao construir
+- **Costa:** o Nacarim muda de casa a cada período (a maré não é simulada). A Abissarca e o Velamar não ganharam relação nova com ele.
+- **Encostas:** a fumaça da Fenda abre no rito e fica aberta até o período virar; depois, abre sozinha a cada entardecer. Até duas criaturas
+  acordadas por perto vêm ao fogo. O Cindravil, o Fumarel e o Cinzalar não ganharam a perseguição descrita acima.
+- **Dunas:** o Miralume ainda não repete a imagem da caravana, e a Aerisca não caça o Sirocal. A Andarilha continua no acampamento
+  dela; o que se acende é o fogo da caravana, e ela tem uma conversa nova.
+- **Colmeia:** o Craguil ainda não segue o Talhuno.
+- **Mestre e Campeã:** com as duas lembranças, ficam de frente um para o outro na Arena, e o Mestre conta a conversa no acampamento dele.
+
 ### A mesa
 Cada lembrança achada vira um objeto na mesa do Posto. As de Costa, Encostas, Colmeia e Dunas **acendem uma ilha cada** na luneta. A
-do Bosque ensina o sinal. Vale com uma ou com cinco.
+do Bosque ensina o sinal. Vale com uma ou com cinco. **[feito]**
 
 ## 7. A luneta, do começo ao fim
 
@@ -223,7 +236,7 @@ histórias ficam para as expansões.
 | Se o jogador... | O jogo faz |
 |---|---|
 | ...vence sem achar nenhuma lembrança | Entende tudo o que é essencial. O Lume pede para responder igual |
-| ...acha a do Bosque antes de tudo | Mestre e Campeã têm uma fala alternativa: "Você viu o rosto dele?" "Não tinha rosto." O Lume, no final, diz "Combinado" |
+| ...acha a do Bosque antes de tudo | Mestre e Campeã têm uma fala alternativa: "Você viu o rosto dele?" "Não tinha rosto." O Lume, no final, diz "Combinado" **[feito]** |
 | ...acha todas antes da 1ª luz | Quatro ilhas acendem, mas "nove povos" só é dito na 4ª luz. O nome Aetheris só aparece na 6ª |
 | ...chega ao desfecho de um Guardião que não conhece | O desfecho espera o encontro. A Andarilha só para depois da 3ª luz; a Duelista só confessa depois da 2ª |
 | ...já leu uma criatura anciã num save antigo | Ela continua no lugar, mansa **[feito]** |
@@ -257,7 +270,7 @@ histórias ficam para as expansões.
 
 | O quê | Mudança |
 |---|---|
-| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. O final e a resposta no jogo livre também estão feitos. Faltam as ilhas que acendem com as lembranças |
+| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. O final e a resposta no jogo livre também estão feitos. As ilhas acendem com as lembranças |
 | Círculo da Clareira **[feito]** | Nove colunas, quatro em pé |
 | Núcleo **[feito]** | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito]** |
 | Nara **[feito]** | Um cabide com nove ganchos e quatro faixas, e uma conversa sobre isso. Depois do final, ela pendura cinco faixas sem cor |
@@ -269,9 +282,9 @@ histórias ficam para as expansões.
 ## 12. Ordem de construção
 
 1. **A espinha obrigatória** (seção 5) **[feito em 2026-12-23]**. Fecha a história sozinha, sem nada da seção 6.
-2. **Bosque**, como modelo.
-3. **Costa e Encostas**, juntas, porque são as duas metades da mesma conversa.
-4. **Dunas** e, por último, **Colmeia**.
+2. **Bosque**, como modelo **[feito]**.
+3. **Costa e Encostas**, juntas, porque são as duas metades da mesma conversa **[feito]**.
+4. **Dunas** e, por último, **Colmeia** **[feito]**.
 
 Se o tempo apertar, dá para parar depois de qualquer passo: cada lembrança vale sozinha.
 

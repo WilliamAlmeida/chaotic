@@ -1,7 +1,8 @@
 class_name HistoriaCriatura
 extends Node
-## O que as três histórias do Bosque têm em comum (design/conteudo/roteiro-bosque.md): a criatura começa perdida; lida, faz a
-## virada dela (uma vez, com o jogador por perto, uma por período para as três) e passa a viver outra rotina. Cada história
+## O que as histórias das criaturas têm em comum (design/conteudo/historia-completa.md, seção 6): a criatura começa perdida;
+## lida, faz a virada dela (uma vez, com o jogador por perto) e passa a viver outra rotina. As três do Bosque esperam o
+## período virar e fazem uma por período; as das outras regiões (HistoriaRegional) viram logo depois da leitura. Cada história
 ## herda daqui e diz o que acontece em cada passo. O passo 0 é sempre o livre: quem manda é o cérebro da criatura.
 
 ## A virada acabou.
@@ -28,7 +29,7 @@ const PAUSA := 7.0
 var mundo: MundoTeralume
 var posto: PostoLeitores
 var criatura: Criatura
-var falas: FalasBosque
+var falas: FalasHistoria
 var passo: int = LIVRE
 
 var _t := 0.0
@@ -45,9 +46,9 @@ var _rotina_atrasada := false
 
 
 ## Liga a história à criatura `no` da cena. false = ela não existe aqui.
-func _ligar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasBosque, no: NodePath) -> bool:
+func _ligar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasHistoria, no: NodePath) -> bool:
 	criatura = p_mundo.criaturas.get_node_or_null(no) as Criatura
-	if criatura == null or p_posto == null or Jogo.estado == null:
+	if criatura == null or Jogo.estado == null:
 		return false
 	mundo = p_mundo
 	posto = p_posto
@@ -180,7 +181,7 @@ func _seguir_roteiro() -> void:
 
 ## Livre: vê se é hora da virada. true = é (ou está esperando a hora certa), e nada mais acontece neste quadro.
 func _cuidar_da_virada() -> bool:
-	if not RegrasPosto.pode_virar(fase(), dormindo(), _lida_agora) or not RegrasPosto.vez_livre(Jogo.estado):
+	if not RegrasPosto.pode_virar(fase(), dormindo(), _lida_agora and _espera_o_periodo()) or not _vez_livre():
 		return false
 	for h in mundo.historias:
 		if h != self and h.em_virada():
@@ -190,10 +191,23 @@ func _cuidar_da_virada() -> bool:
 	return true
 
 
+## Primeiro ela lembra; só no período seguinte ela faz.
+func _espera_o_periodo() -> bool:
+	return true
+
+
+func _vez_livre() -> bool:
+	return RegrasPosto.vez_livre(Jogo.estado)
+
+
+func _gastar_a_vez() -> void:
+	Jogo.estado.posto_virada_em = Jogo.estado.viradas
+
+
 ## A virada chegou ao fim: fica gravada.
 func _concluir_virada() -> void:
 	Jogo.marcar_cena_vista(marca())
-	Jogo.estado.posto_virada_em = Jogo.estado.viradas
+	_gastar_a_vez()
 	if Fluxo.cena() == mundo:
 		Fluxo.autosalvar(&"cena")
 	_soltar()
@@ -210,7 +224,7 @@ func _ao_ler(_s: ScanDados) -> void:
 	var fala := StringName("%s_leu" % especie())
 	# Na primeira carta do jogo quem fala é a PrimeiraLeitura.
 	if criatura.conduzida or mundo.get_node_or_null(^"PrimeiraLeitura") != null:
-		FalasBosque.calar(fala)
+		FalasHistoria.calar(fala)
 		return
 	criatura.reconhecer(mundo.explorador, 4.0, false)
 	falas.dizer(fala, true)

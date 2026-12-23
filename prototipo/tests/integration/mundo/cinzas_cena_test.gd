@@ -65,6 +65,9 @@ func test_criaturas_vem_da_tabela_pelo_periodo_e_a_ancia_fica() -> void:
 	var clima: StringName = Jogo.relogio.clima(&"cinzas") if Jogo.relogio != null else RegrasTempo.LIMPO
 	var comuns := 0
 	for c: Criatura in _mundo.lista_criaturas():
+		# A da história da região não vem da tabela: está sempre no lugar dela.
+		if c.name == HistoriaRegional.CRIATURAS[&"cinzas"][1]:
+			continue
 		if c.ancia:
 			continue
 		comuns += 1

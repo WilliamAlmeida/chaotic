@@ -72,8 +72,45 @@ olhar = Vector2(1.52, 1.56)
 fov = Vector2(42, 36)
 fala = SubResource("fala_4")
 
+[sub_resource type="Resource" id="fala_extra_1"]
+script = ExtResource("3_fala")
+quem = "Campeã da Rede"
+texto = "Me contaram da lente do Posto. Você viu o rosto de quem estava lá?"
+voz = &"campeao_12"
+
+[sub_resource type="Resource" id="plano_extra_1"]
+script = ExtResource("2_plano")
+alvo = &"rival"
+duracao = 5.0
+angulo = Vector2(18, 12)
+distancia = Vector2(2.3, 2.0)
+altura = Vector2(1.6, 1.6)
+olhar = Vector2(1.5, 1.52)
+fov = Vector2(42, 39)
+fala = SubResource("fala_extra_1")
+
+[sub_resource type="Resource" id="fala_extra_2"]
+script = ExtResource("3_fala")
+quem = "Campeã da Rede"
+texto = "Sem rosto. É. Eu também não lembro mais."
+voz = &"campeao_13"
+
+[sub_resource type="Resource" id="plano_extra_2"]
+script = ExtResource("2_plano")
+alvo = &"rival"
+duracao = 4.0
+angulo = Vector2(-12, -6)
+distancia = Vector2(2.0, 1.7)
+altura = Vector2(1.58, 1.58)
+olhar = Vector2(1.54, 1.56)
+fov = Vector2(40, 37)
+fala = SubResource("fala_extra_2")
+
 [resource]
 script = ExtResource("1_cena")
 id = &"ultima_luta"
 planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4")])
 som = &"cena_encontro_cinzas"
+extra_marca = &"lembranca_bosque"
+extra_em = 3
+extra_planos = Array[ExtResource("2_plano")]([SubResource("plano_extra_1"), SubResource("plano_extra_2")])

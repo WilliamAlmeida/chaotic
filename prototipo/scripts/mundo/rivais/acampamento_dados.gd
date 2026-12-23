@@ -18,8 +18,8 @@ extends Resource
 @export var objetos: Array[StringName] = []
 ## Falas da conversa, em ordem (2 a 4; uma ou duas linhas cada).
 @export_multiline var falas: PackedStringArray = []
-## Conversa nova, depois que o jogador já o conhece e viu a cena `marca_depois`: a cena traz as falas, as vozes e a câmera.
-@export var marca_depois: StringName = &""
+## Conversa nova, depois que o jogador já o conhece e viu todas as cenas de `marcas_depois`: a cena traz as falas, as vozes e a câmera.
+@export var marcas_depois: Array[StringName] = []
 @export var cena_depois: StringName = &""
 ## Distância (m, no plano) do rival em que o jogador pode conversar.
 @export_range(1.5, 6.0) var raio_conversa := 3.2
@@ -28,7 +28,7 @@ extends Resource
 ## Falas da conversa nova, ou vazio se ainda vale a de sempre. `conhecido` = o jogador já conversou com ele.
 func falas_novas(conhecido: bool, vistas: Array[StringName]) -> PackedStringArray:
 	var r := PackedStringArray()
-	if conhecido and cena_depois != &"" and vistas.has(marca_depois):
+	if conhecido and cena_depois != &"" and marcas_depois.all(func(m: StringName) -> bool: return vistas.has(m)):
 		for p in CenaDados.do_id(cena_depois).planos:
 			r.append(p.fala.texto)
 	return r

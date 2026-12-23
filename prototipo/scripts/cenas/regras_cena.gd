@@ -85,6 +85,11 @@ static func brigadas(vistas: Array[StringName], vencidos: Array[StringName]) -> 
 	return vistas.has(luz("andarilha")) and not vencidos.has(&"campeao")
 
 
+## O Mestre e a Campeã conversam: o jogador achou a acusação das Encostas e a resposta da Costa.
+static func fizeram_as_pazes(vistas: Array[StringName]) -> bool:
+	return vistas.has(&"lembranca_mares") and vistas.has(&"lembranca_cinzas")
+
+
 ## Duração (s) do plano com uma voz de `segundos_voz` (0 = sem voz).
 static func duracao(plano: PlanoDados, segundos_voz: float) -> float:
 	return maxf(plano.duracao, segundos_voz + RESPIRO if segundos_voz > 0.0 else 0.0)

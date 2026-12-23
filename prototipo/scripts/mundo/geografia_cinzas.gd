@@ -100,7 +100,7 @@ func em_liquido(x: float, z: float, folga := 0.0) -> bool:
 
 func ocupado(x: float, z: float, raio: float) -> bool:
 	var p := Vector2(x, z)
-	return p.distance_to(Vector2(FENDA.x, FENDA.y - 18.0)) < 20.0 + raio \
+	return LugarHistoria.ocupa(id(), p, raio) or p.distance_to(Vector2(FENDA.x, FENDA.y - 18.0)) < 20.0 + raio \
 			or p.distance_to(PORTAL) < 9.0 + raio \
 			or (absf(x) < CORREDOR + 3.0 + raio and z > 92.0)
 

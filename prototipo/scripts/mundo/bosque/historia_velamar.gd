@@ -38,7 +38,7 @@ var _pedra: Node3D
 
 
 ## null = a criatura ou o Posto não existem nesta cena.
-static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasBosque) -> HistoriaVelamar:
+static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasHistoria) -> HistoriaVelamar:
 	var h := HistoriaVelamar.new()
 	h.name = "HistoriaVelamar"
 	if not h._ligar(p_mundo, p_posto, p_falas, NOME):

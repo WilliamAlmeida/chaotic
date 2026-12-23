@@ -173,6 +173,23 @@ def moveis(c):
     c.malha("Capa", livro, c.caixa(0.4, 0.045, 0.54), c.toon((0.2, 0.3, 0.55)), (0, 0.024, 0))
     c.malha("Lombada", livro, c.caixa(0.05, 0.06, 0.54), c.toon((0.14, 0.2, 0.4)), (-0.2, 0.03, 0))
     c.malha("Selo", livro, c.cilindro(0.07, 0.07, 0.01, 6), c.toon(OURO, contorno=False), (0.02, 0.05, 0), sombra=False)
+    # O que o Leitor traz das lembranças das regiões, cada coisa em cima de uma marca da poeira; a quinta fica vazia.
+    for nome, x, z in (("Concha", -1.05, -0.2), ("Lamina", -0.62, -0.36), ("Vidro", 0.72, -0.36), ("Lasca", 1.08, -0.18)):
+        o = c.no("Achado" + nome, "Node3D", m, (0.35 + x, 0.845, -0.75 + z), (0, 20, 0), visible=False)
+        if nome == "Concha":
+            for i in range(5):
+                c.malha("Volta", o, c.esfera(0.075 - 0.012 * i, 0.12 - 0.018 * i, seg=10, aneis=6), c.toon((0.96, 0.78, 0.7)), (0.03 * (i % 2), 0.05 + 0.03 * i, 0.01 * i))
+        elif nome == "Lamina":
+            c.malha("Lamina", o, c.caixa(0.05, 0.015, 0.34), c.toon((0.55, 0.85, 0.8)), (0, 0.012, 0.04))
+            c.malha("Guarda", o, c.caixa(0.13, 0.025, 0.025), c.toon(OURO), (0, 0.014, -0.13))
+            c.malha("Punho", o, c.cilindro(0.016, 0.016, 0.11, 6), c.toon((0.2, 0.42, 0.45)), (0, 0.016, -0.19), (90, 0, 0))
+        elif nome == "Vidro":
+            c.malha("Corpo", o, c.cilindro(0.06, 0.07, 0.16, 12), c.luz((1.0, 0.82, 0.5), 0.9), (0, 0.08, 0), sombra=False)
+            c.malha("Rolha", o, c.cilindro(0.035, 0.035, 0.04, 8), c.toon(MADEIRA), (0, 0.18, 0))
+        else:
+            c.malha("Pedra", o, c.caixa(0.2, 0.05, 0.14), c.toon((0.48, 0.36, 0.25)), (0, 0.025, 0))
+            for k in range(3):
+                c.malha("Nome", o, c.caixa(0.05 + 0.03 * (k % 2), 0.006, 0.014), c.luz((0.85, 0.7, 1.0), 1.0), (-0.03 + 0.02 * k, 0.053, -0.04 + 0.04 * k), sombra=False)
     corpo(c, "CorpoMesa", OBSTACULOS, [((2.5, 0.9, 1.15), (0.35, 0.45, -0.75), (0, 0, 0))])
     # Bancos: cabia muita gente.
     for x, z, r in ((-0.35, 0.25, 0), (1.15, 0.28, 8)):

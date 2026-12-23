@@ -58,6 +58,9 @@ static func criar(p_salao: Salao) -> CenasSalao:
 	c._criar_lume()
 	c.mostrar_nucleo()
 	c._mostrar_briga(Jogo.estado != null and RegrasCena.brigadas(Jogo.estado.cenas_vistas, Jogo.estado.npcs_vencidos), true)
+	# Quem achou as duas metades da briga antiga encontra o Mestre e a Campeã conversando.
+	if RegrasCena.fizeram_as_pazes(Jogo.estado.cenas_vistas if Jogo.estado != null else [] as Array[StringName]):
+		p_salao.bases_rivais.conversar(c._base("mestre"), c._base("campeao"))
 	return c
 
 
@@ -70,7 +73,7 @@ func preparar_chegada() -> bool:
 	var id := RegrasCena.cena_do_salao(e.cenas_vistas, not e.colecao.scans.is_empty(), _vencidos_em_ordem())
 	var c := CenaDados.do_id(id) if id != &"" else null
 	if RegrasCena.deve_tocar(c, e.cenas_vistas, OuvinteCenas.sem_tela_em(salao)):
-		_cena = c
+		_cena = c.para(e.cenas_vistas)
 	mostrar_nucleo()
 	return _cena != null
 
@@ -304,7 +307,7 @@ func _ao_terminar(_completa: bool) -> void:
 	_tocadas.append(_cena.id)
 	# Algumas continuam noutra (a luz do Vigia, na luneta; a da Campeã, no final): pular uma não pula a seguinte.
 	var proxima := RegrasCena.seguinte(_cena.id, Jogo.estado.cenas_vistas)
-	var seguinte := CenaDados.do_id(proxima) if proxima != &"" else null
+	var seguinte := CenaDados.do_id(proxima).para(Jogo.estado.cenas_vistas) if proxima != &"" else null
 	if seguinte != null:
 		_cena = seguinte
 		_tocar()

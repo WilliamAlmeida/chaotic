@@ -28,7 +28,7 @@ var _comida: Array[Node3D] = []
 
 
 ## null = a criatura ou o Posto não existem nesta cena.
-static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasBosque) -> HistoriaCraguil:
+static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasHistoria) -> HistoriaCraguil:
 	var h := HistoriaCraguil.new()
 	h.name = "HistoriaCraguil"
 	if not h._ligar(p_mundo, p_posto, p_falas, NOME):

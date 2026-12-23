@@ -2,7 +2,7 @@ class_name PostoLeitores
 extends Node3D
 ## O Posto dos Leitores no Bosque (cena posto_leitores.tscn, de ferramentas/gerar_posto.py; design/conteudo/roteiro-bosque.md):
 ## a casa do último Leitor, com a porta soterrada. Cuida do entulho, do que se lê lá dentro e de esconder o telhado e as
-## paredes que ficariam entre a câmera e o jogador. Quem conta a história são a HistoriaCraguil e as FalasBosque.
+## paredes que ficariam entre a câmera e o jogador. Quem conta a história são a HistoriaCraguil e as FalasHistoria.
 
 const CENA := "res://cenas/mundo/bosque/posto_leitores.tscn"
 const ENTULHO := preload("res://dados/bloqueios/entulho_minerio.tres")
@@ -46,8 +46,11 @@ const MESA := 2
 ## O que muda no que se lê depois da lembrança: {índice: texto}; o da mesa, só com a caneca desvirada.
 const DEPOIS := {
 	LIVRO: "As páginas foram arrancadas. Na última folha há uma palavra que não estava aí: \"Leitor\".",
-	MESA: "A caneca azul está de pé. Alguém passou por aqui e a desvirou. Na poeira, as cinco marcas redondas continuam vazias.",
+	MESA: "A caneca azul está de pé. Alguém passou por aqui e a desvirou. Na poeira continuam as cinco marcas redondas.",
 }
+## Lembrança de outra região -> [o que o Leitor deixa na mesa, o nome disso no texto].
+const ACHADOS := {&"mares": ["AchadoConcha", "uma concha"], &"cinzas": ["AchadoLamina", "uma lâmina"],
+	&"dunas": ["AchadoVidro", "um vidro com luz"], &"rocha": ["AchadoLasca", "uma lasca de parede"]}
 const REVER := "Ver a lembrança"
 
 var entulho: Bloqueio
@@ -55,7 +58,7 @@ var entulho: Bloqueio
 var fogo: Bloqueio
 var lente: LenteLeitura
 var mundo: MundoTeralume
-var falas: FalasBosque
+var falas: FalasHistoria
 ## Tocando agora (null = nenhuma).
 var lembranca: Lembranca
 
@@ -123,7 +126,7 @@ func _ready() -> void:
 
 
 ## Liga a casa ao mundo (dica, falas e leitura).
-func ligar(p_mundo: MundoTeralume, p_falas: FalasBosque) -> void:
+func ligar(p_mundo: MundoTeralume, p_falas: FalasHistoria) -> void:
 	mundo = p_mundo
 	falas = p_falas
 	if _dica == null:
@@ -131,6 +134,8 @@ func ligar(p_mundo: MundoTeralume, p_falas: FalasBosque) -> void:
 	lente = LenteLeitura.criar(mundo, falas)
 	_lente_posta.visible = RegrasPosto.lente(Jogo.estado.cenas_vistas) == RegrasPosto.Lente.NO_SUPORTE
 	_receber_visita()
+	for regiao: StringName in ACHADOS:
+		(get_node("Moveis/" + String(ACHADOS[regiao][0])) as Node3D).visible = Lembranca.vista(regiao)
 	if mundo.relogio != null and not mundo.relogio.periodo_mudou.is_connected(_ao_virar_periodo):
 		mundo.relogio.periodo_mudou.connect(_ao_virar_periodo)
 
@@ -358,7 +363,14 @@ func acao(i: int) -> String:
 
 ## Texto da leitura `i`, com o que mudou depois da lembrança.
 func texto(i: int) -> String:
-	return DEPOIS[i] if DEPOIS.has(i) and Lembranca.vista(&"bosque") and (i != MESA or visitado()) else LEITURAS[i][3]
+	var t: String = DEPOIS[i] if DEPOIS.has(i) and Lembranca.vista(&"bosque") and (i != MESA or visitado()) else LEITURAS[i][3]
+	var coisas := PackedStringArray()
+	for regiao: StringName in ACHADOS:
+		if i == MESA and Lembranca.vista(regiao):
+			coisas.append(ACHADOS[regiao][1])
+	if coisas.is_empty():
+		return t
+	return "%s\n\nVocê deixou aqui %s." % [t, " e ".join([", ".join(coisas.slice(0, -1)), coisas[-1]]) if coisas.size() > 1 else coisas[0]]
 
 
 ## Abre a leitura `i` (null = no lugar dela, tocou a lembrança).

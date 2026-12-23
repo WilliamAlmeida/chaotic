@@ -137,8 +137,28 @@ fov = Vector2(46, 42)
 evento = &"gesto_novato"
 fala = SubResource("fala_8")
 
+[sub_resource type="Resource" id="fala_extra_1"]
+script = ExtResource("3_fala")
+quem = "Mestre das Marés"
+texto = "Na sua lente ele não tinha rosto. Na minha cabeça, também não."
+voz = &"mestre_11"
+
+[sub_resource type="Resource" id="plano_extra_1"]
+script = ExtResource("2_plano")
+alvo = &"visita_mestre"
+duracao = 4.8
+angulo = Vector2(10, 4)
+distancia = Vector2(1.8, 1.55)
+altura = Vector2(1.5, 1.5)
+olhar = Vector2(1.48, 1.5)
+fov = Vector2(40, 37)
+fala = SubResource("fala_extra_1")
+
 [resource]
 script = ExtResource("1_cena")
 id = &"guardioes"
 planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5"), SubResource("plano_6"), SubResource("plano_7"), SubResource("plano_8")])
 som = &"cena_guardioes"
+extra_marca = &"lembranca_bosque"
+extra_em = 2
+extra_planos = Array[ExtResource("2_plano")]([SubResource("plano_extra_1")])

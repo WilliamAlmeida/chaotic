@@ -54,6 +54,8 @@ const PILASTRA_RECUO := 4.5
 
 ## A casa do último Leitor, no Bosque (null nas outras cenas).
 var posto: PostoLeitores
+## O lugar da história desta região: as casas da Costa, a forja, a caravana ou a oficina da Colmeia.
+var lugar: LugarHistoria
 var _grade: GradeAltura
 ## Pontos-chave dos segredos (SegredosTeralume.montar), para testes e capturas.
 var pontos_segredos: Dictionary = {}
@@ -98,14 +100,17 @@ func _montar() -> void:
 	if modo == &"cinzas":
 		# Cena própria das Encostas de Cinza (plano de regiões, E2): só a fenda da fumaça, sem a Grota do Bosque.
 		pontos_segredos = SegredosTeralume.new(self).montar_fenda(GeografiaCinzas.FENDA)
+		lugar = LugarHistoria.criar(self, &"cinzas")
 		return
 	if modo == &"mares":
 		# Cena própria da Costa das Marés (E4): só a ilhota da anciã com o píer.
 		pontos_segredos = SegredosTeralume.new(self).montar_ilhota(GeografiaMares.ILHOTA, GeografiaMares.PIER)
+		lugar = LugarHistoria.criar(self, &"mares")
 		return
 	if modo == &"dunas":
 		# Cena própria do Mar de Dunas (E4): só a ruína do vento com o marco do Pátio.
 		pontos_segredos = SegredosTeralume.new(self).montar_ruina(GeografiaDunas.RUINA)
+		lugar = LugarHistoria.criar(self, &"dunas")
 		return
 	_montar_muros()
 	_montar_mesa()
@@ -117,6 +122,7 @@ func _montar() -> void:
 	_marco_mirante()
 	pontos_segredos = SegredosTeralume.new(self).montar()
 	posto = PostoLeitores.criar(self)
+	lugar = LugarHistoria.criar(self, &"rocha")
 
 
 func altura(x: float, z: float) -> float:

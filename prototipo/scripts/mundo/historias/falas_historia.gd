@@ -1,9 +1,10 @@
-class_name FalasBosque
+class_name FalasHistoria
 extends Node
-## Falas do Lume na história do Bosque (design/conteudo/roteiro-bosque.md): cada uma toca uma vez por save, com voz, sem
+## Falas do Lume nas histórias das criaturas (design/conteudo/historia-completa.md, seção 6): cada uma toca uma vez por save, com voz, sem
 ## parar o jogo e sem atropelar a anterior.
 
-const PASTA := "res://dados/falas/bosque/"
+const PASTA := "res://dados/falas/historia/"
+## O prefixo é do tempo em que só o Bosque tinha história: mudar faria as falas tocarem de novo em saves antigos.
 const PREFIXO := "fala_bosque_"
 ## Segundos entre o começo de uma fala e a próxima.
 const RESPIRO := 6.0
@@ -14,9 +15,9 @@ var _fila: Array[StringName] = []
 var _t := 0.0
 
 
-static func criar(p_mundo: MundoTeralume) -> FalasBosque:
-	var f := FalasBosque.new()
-	f.name = "FalasBosque"
+static func criar(p_mundo: MundoTeralume) -> FalasHistoria:
+	var f := FalasHistoria.new()
+	f.name = "FalasHistoria"
 	f.mundo = p_mundo
 	p_mundo.add_child(f)
 	return f

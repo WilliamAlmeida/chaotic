@@ -209,7 +209,7 @@ aparecer.
      menos de 30 m do Portal, e ver o Craguil sair andando mostra melhor que foi a leitura que mudou alguma coisa.
    - Duas falas novas do Lume: "Olha o Craguil! Ele sabe para onde vai." e "Era disso que ele gostava! E tinha uma porta ali atrás."
    - Dá para ler o livro, o bilhete, a mesa e a placa (`TelaLeitura`).
-   - Peças: `scripts/mundo/bosque/` (`RegrasPosto`, `PostoLeitores`, `HistoriaCraguil`, `FalasBosque`, `VeioMinerio`) e
+   - Peças: `scripts/mundo/bosque/` (`RegrasPosto`, `PostoLeitores`, `HistoriaCraguil`, `FalasHistoria`, `VeioMinerio`) e
      `ferramentas/gerar_posto.py`. Quem mexer em colisão no mapa precisa rodar `mundo_gerar_terreno.tscn` de novo: a navegação é pré-calculada.
 2. **Fumarel e Velamar [feito]**, com o braseiro e a lente. O que mudou ao construir:
    - O Fumarel guarda a porta por 75 s e sai para caçar por 60 s, a noite toda. Ele se deita ao lado da porta, e não na frente.
@@ -222,7 +222,7 @@ aparecer.
    - A caneca desvirada e as pegadas aparecem quando o período vira ou na próxima chegada, nunca com o jogador dentro da casa.
    - Quem ainda não conhece o Vigia ouve primeiro a apresentação dele; a fala do pão vem na conversa seguinte.
    - Peças que as outras regiões usam: `scripts/mundo/lembrancas/` (`Lembranca`, `TelaDeLuz`, `FigurasDeLuz`), e
-     `AcampamentoDados.marca_depois` e `cena_depois` para a conversa nova de um Guardião.
+     `AcampamentoDados.marcas_depois` e `cena_depois` para a conversa nova de um Guardião.
 4. **A vida de todo dia [feito]**: `RegrasMomentos` (a tabela e o sorteio) e `VidaBosque` (o que cada um faz). O sorteio é por
    período, e o último momento fica no save.
 

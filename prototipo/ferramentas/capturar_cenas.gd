@@ -5,7 +5,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
 ## primeira leitura), nara (o cabide), posto (a casa por fora e por
-## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), luz-<rival> ou uma parte do final: final-aetheris,
+## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), lugar-<mares, cinzas, dunas ou rocha> (o lugar, a criatura, a virada, a lembrança e o que muda), pagamentos (a mesa do Posto, as ilhas da luneta e o Mestre com a Campeã), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -72,6 +72,10 @@ func _ready() -> void:
 		await _lembranca()
 	elif _cena == "momentos":
 		await _momentos()
+	elif _cena == "pagamentos":
+		await _pagamentos()
+	elif _cena.begins_with("lugar-"):
+		await _lugar(StringName(_cena.trim_prefix("lugar-")))
 	elif _cena == "ultima-luta":
 		await _ultima_luta()
 	else:
@@ -550,6 +554,123 @@ func _momentos() -> void:
 	for i in 3:
 		await _segundos(2.6)
 		await _foto("momento-encaram-%d" % i)
+
+
+## A história de uma região inteira: o lugar, a criatura perdida, a virada, a lembrança e o que muda depois.
+func _lugar(id: StringName) -> void:
+	var periodo := {&"mares": RegrasTempo.ENTARDECER, &"cinzas": RegrasTempo.ENTARDECER, &"dunas": RegrasTempo.ENTARDECER, &"rocha": RegrasTempo.DIA}
+	Jogo.estado.periodo = periodo[id]
+	for v: StringName in [RegrasCena.PROLOGO, &"chegada_bosque", StringName("chegada_%s" % id), FalaDasColunas.VISTA, PrimeiraLeitura.VISTA, RegrasCena.luz("andarilha"), RegrasCena.luz("duelista")]:
+		Jogo.marcar_cena_vista(v)
+	Fluxo.ir_para_regiao(LUGARES[String(id)][0], LUGARES[String(id)][1])
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var lugar := (mundo.travessia as TravessiaTeralume).lugar
+	var h := mundo.historia_regiao
+	var n := "lugar-%s-" % id
+	# Só para a gravação: ninguém ataca o Leitor.
+	for c in mundo.lista_criaturas():
+		if c != h.criatura:
+			c.percepcao.alvo = null
+	h.criatura.percepcao.alvo = null
+	await _segundos(0.6)
+	_por(mundo, lugar.em(1.0, 0, 13.0), lugar.global_position)
+	await _segundos(1.5)
+	await _foto(n + "01-chegando")
+	_olho(mundo, lugar.em(-7.5, 5.0, 11.0), lugar.em(0, 0.8, -0.5), 55.0)
+	await _segundos(0.3)
+	await _foto(n + "02-frente")
+	_olho(mundo, lugar.em(0.5, 3.4, 5.6), lugar.em(0, 0.8, -1.5), 62.0)
+	await _segundos(0.3)
+	await _foto(n + "03-dentro")
+	h._pausa = 0.0
+	h._vagar()
+	for i in 3:
+		await _segundos(1.6)
+		var c := h.criatura.global_position
+		_olho(mundo, c + Vector3(-4.0, 2.4, 4.4), c + Vector3.UP * 0.9)
+		await _foto(n + "04-perdida-%d" % i)
+	Jogo.estado.colecao.scans.append(ScanDados.new())
+	Jogo.estado.colecao.scans[-1].especie_id = h.especie()
+	while h.passo != HistoriaCriatura.LIVRE:
+		await get_tree().process_frame
+	h._t = 99.0
+	_por(mundo, lugar.em(1.5, 0, 11.0), lugar.global_position)
+	mundo.camera.camera.make_current()
+	while not h.em_virada():
+		await get_tree().process_frame
+	await _segundos(1.5)
+	await _foto(n + "05-virada")
+	if id == &"cinzas" or id == &"dunas":
+		var alvo := 20
+		var t0 := Time.get_ticks_msec()
+		while h.passo != alvo and Time.get_ticks_msec() - t0 < 30000:
+			await get_tree().process_frame
+		print("esperando em ", lugar.to_local(h.criatura.global_position))
+		_olho(mundo, lugar.em(-4.5, 3.2, 8.5), lugar.em(0.8, 0.6, 2.0), 58.0)
+		await _segundos(0.8)
+		await _foto(n + "06-espera")
+		if id == &"cinzas":
+			mundo.explorador.teleportar(Transform3D(Basis.IDENTITY, lugar.em(2.4, 0.05, 2.6)))
+		else:
+			(h as HistoriaDunamonte).tirar_carga()
+	var i := 0
+	while h.em_virada() and i < 24:
+		await _segundos(1.2)
+		if i % 2 == 0:
+			var c := h.criatura.global_position
+			_olho(mundo, c + lugar.global_basis * Vector3(-3.6, 2.6, 5.0), c + Vector3.UP * 0.9)
+			await _foto(n + "07-vira-%02d" % i)
+		i += 1
+	print("virou: ", lugar.virou(), " passo ", h.passo, " em ", lugar.to_local(h.criatura.global_position))
+	await _segundos(1.0)
+	_olho(mundo, lugar.em(0.5, 3.4, 5.6), lugar.em(0, 0.8, -1.5), 62.0)
+	await _foto(n + "08-depois")
+	await _fotografar(lugar.lembrar(), n + "09-lembranca", [0.5, 0.95])
+	mundo.camera.camera.make_current()
+	await _segundos(1.0)
+	await _foto(n + "10-fim")
+	if id == &"mares":
+		_olho(mundo, Vector3(16, 4, -40), Vector3(18, 16, 190), 50.0)
+		await _segundos(0.4)
+		await _foto(n + "11-farol")
+
+
+## Onde as cinco lembranças aparecem depois: a mesa do Posto, a luneta e a Arena.
+func _pagamentos() -> void:
+	for id: StringName in [&"lembranca_bosque", &"lembranca_mares", &"lembranca_cinzas", &"lembranca_dunas", &"lembranca_rocha", RegrasPosto.LENTE_POSTA, RegrasCena.DESPERTAR]:
+		Jogo.marcar_cena_vista(id)
+	Jogo.estado.bloqueios_abertos.append(RegrasPosto.PORTA)
+	var mundo := await _bosque(true)
+	var posto := (mundo.travessia as TravessiaTeralume).posto
+	await _segundos(0.8)
+	mundo.explorador.teleportar(Transform3D(Basis.IDENTITY, posto.to_global(Vector3(-1.9, 0.05, 1.4))))
+	_olho(mundo, posto.to_global(Vector3(0.35, 1.9, 0.45)), posto.to_global(Vector3(0.35, 0.8, -0.8)), 62.0)
+	await _segundos(0.6)
+	await _foto("pagamento-1-mesa")
+	posto.ler(PostoLeitores.MESA)
+	await _segundos(0.5)
+	await _foto("pagamento-2-texto")
+	posto._tela.fechar()
+	for npc in Dados.npcs_em_ordem():
+		Jogo.conhecer_rival(npc)
+		if npc.id != "campeao":
+			Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+			Jogo.marcar_cena_vista(RegrasCena.luz(npc.id))
+	Jogo.marcar_cena_vista(RegrasCena.VIRADA)
+	Fluxo.ir_para_salao({"rival": &"mestre"})
+	await Fluxo.cena_trocada
+	var salao := Fluxo.cena() as Salao
+	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	await _segundos(1.5)
+	await _foto("pagamento-3-arena")
+	var tela := salao.olhar_pelo_telescopio()
+	await _segundos(2.5)
+	for i in 4:
+		tela.palco().mira = tela.palco().direcao(i)
+		await _segundos(1.4)
+		await _foto("pagamento-4-ilha-%d" % (i + 1))
 
 
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:

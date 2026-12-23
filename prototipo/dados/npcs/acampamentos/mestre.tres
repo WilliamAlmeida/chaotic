@@ -9,4 +9,6 @@ preposicao = "na"
 posicao = Vector2(8, -54)
 olhar_para = Vector2(16, -84)
 objetos = Array[StringName]([&"estandarte", &"ancora"])
+marcas_depois = Array[StringName]([&"lembranca_mares", &"lembranca_cinzas"])
+cena_depois = &"depois_mestre"
 falas = PackedStringArray("Você deixou pegadas na areia molhada. A maré vai apagar, mas eu já li todas.", "Ninguém lembra da minha última derrota. Nem eu.", "Essa luz que anda com você também perdeu alguma coisa. Dá para ver.", "Quando o Vigia deixar você passar, me procure no Salão. Escolha bem onde pisa.")

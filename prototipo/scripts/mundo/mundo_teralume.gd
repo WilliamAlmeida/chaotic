@@ -67,6 +67,8 @@ var recaida: RecaidaBosque
 var historia_craguil: HistoriaCraguil
 var historia_fumarel: HistoriaFumarel
 var historia_velamar: HistoriaVelamar
+## A da criatura principal desta região, fora do Bosque.
+var historia_regiao: HistoriaRegional
 var historias: Array[HistoriaCriatura] = []
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
@@ -83,6 +85,7 @@ func _ready() -> void:
 			nos[n.id_no] = n
 	clima.geografia = terreno.geografia
 	_povoar_aparicoes()
+	_por_criatura_da_historia()
 	_assentar_no_chao()
 	_montar_chegadas()
 	super._ready()
@@ -252,6 +255,7 @@ func configurar(ctx: Dictionary) -> void:
 		PrimeiraLeitura.criar(self)
 		FalaDasColunas.criar(self)
 		_contar_bosque()
+		_contar_regiao()
 	if cenas.com_chegada():
 		cenas.tocar_chegada()
 
@@ -261,7 +265,7 @@ func _contar_bosque() -> void:
 	var posto := (travessia as TravessiaTeralume).posto if travessia is TravessiaTeralume else null
 	if posto == null:
 		return
-	var falas := FalasBosque.criar(self)
+	var falas := FalasHistoria.criar(self)
 	posto.ligar(self, falas)
 	historia_craguil = HistoriaCraguil.criar(self, posto, falas)
 	historia_fumarel = HistoriaFumarel.criar(self, posto, falas)
@@ -270,6 +274,20 @@ func _contar_bosque() -> void:
 		if h != null:
 			historias.append(h)
 	VidaBosque.criar(self, posto)
+
+
+## A história da região: o lugar e a criatura principal dele.
+func _contar_regiao() -> void:
+	var lugar := (travessia as TravessiaTeralume).lugar if travessia is TravessiaTeralume else null
+	if lugar == null:
+		return
+	var falas := get_node_or_null(^"FalasHistoria") as FalasHistoria
+	if falas == null:
+		falas = FalasHistoria.criar(self)
+	lugar.ligar(self, falas)
+	historia_regiao = HistoriaRegional.criar(self, lugar, falas)
+	if historia_regiao != null:
+		historias.append(historia_regiao)
 
 
 ## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).
@@ -381,6 +399,25 @@ func _povoar_aparicoes() -> void:
 				grupo.add_child(mk)
 				mk.global_position = (filho as Marker3D).global_position
 				k += 1
+
+
+## A criatura principal da região está sempre no lugar dela, fora do sorteio (a da Colmeia já é da cena).
+func _por_criatura_da_historia() -> void:
+	var h: Array = HistoriaRegional.CRIATURAS.get(id_regiao, [])
+	if h.is_empty() or criaturas.has_node(NodePath(String(h[1]))):
+		return
+	var c := (load("res://cenas/mundo/criatura.tscn") as PackedScene).instantiate() as Criatura
+	c.name = h[1]
+	c.especie = Dados.monstro(h[0])
+	var grupo := Node3D.new()
+	grupo.name = h[1]
+	pontos_interesse.add_child(grupo)
+	for p: Vector2 in h[2]:
+		var mk := Marker3D.new()
+		grupo.add_child(mk)
+		mk.position = Vector3(p.x, 0, p.y)
+	c.position = Vector3(h[2][0].x, 0.0, h[2][0].y)
+	criaturas.add_child(c)
 
 
 ## Põe criaturas, pontos de interesse e Nós na altura do chão (a cena guarda só x e z). As voadoras ficam na

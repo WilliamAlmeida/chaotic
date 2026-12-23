@@ -98,6 +98,9 @@ func test_criaturas_vem_da_tabela_pelo_periodo_sem_ancia() -> void:
 	var clima: StringName = Jogo.relogio.clima(&"dunas") if Jogo.relogio != null else RegrasTempo.LIMPO
 	var comuns := 0
 	for c: Criatura in _mundo.lista_criaturas():
+		# A da história da região não vem da tabela: está sempre no lugar dela.
+		if c.name == HistoriaRegional.CRIATURAS[&"dunas"][1]:
+			continue
 		assert_bool(c.ancia).is_false()
 		comuns += 1
 		var ponto := StringName(String(c.name).get_slice("_", 0))

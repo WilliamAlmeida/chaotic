@@ -25,6 +25,9 @@ extends Node3D
 ## Meio de uma ilha acima do chão dela (m, na escala 1): o que há em cima conta mais que a rocha embaixo.
 const MEIO := 0.27
 
+## Lembrança que acorda cada ilha, da esquerda para a direita (a partida só acende no final).
+const LEMBRANCAS: Array[StringName] = [&"cinzas", &"mares", &"rocha", &"dunas"]
+
 ## Para onde a luneta olha (graus): x para a direita, y para cima. Começa quase numa ilha: o ímã leva até ela.
 var mira := Vector2(-1.0, 3.5)
 
@@ -43,6 +46,8 @@ func _ready() -> void:
 	for i in quantas():
 		meios.append(_meio(i))
 	_fios.montar(meios)
+	for i in LEMBRANCAS.size():
+		ilha(i).definir_acesa(Lembranca.vista(LEMBRANCAS[i]))
 	_aplicar()
 
 

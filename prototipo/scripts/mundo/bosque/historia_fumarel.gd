@@ -26,7 +26,7 @@ var _origem := Vector3.ZERO
 
 
 ## null = a criatura ou o Posto não existem nesta cena.
-static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasBosque) -> HistoriaFumarel:
+static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasHistoria) -> HistoriaFumarel:
 	var h := HistoriaFumarel.new()
 	h.name = "HistoriaFumarel"
 	if not h._ligar(p_mundo, p_posto, p_falas, NOME):
