@@ -113,33 +113,12 @@ func test_pausa_e_uma_lista_sem_icones() -> void:
 		assert_object(b.get_node_or_null(^"Icone")).override_failure_message(String(b.name)).is_null()
 
 
-func test_opcoes_secoes_e_linhas_tem_icone_e_o_voltar_nao() -> void:
+func test_opcoes_e_uma_lista_sem_icones() -> void:
+	# Abas e linhas só de texto (2026-12-22), como a Pausa.
 	var painel := _abrir("res://cenas/ui/opcoes/painel_opcoes.tscn") as PainelOpcoes
 	painel.abrir()
 	await _quadros()
-	# Os botões das linhas mostram o estado ("Normal"): o ícone da linha fica ao lado do rótulo. O Voltar só tem a tag.
-	assert_object(painel.botao_voltar().get_node_or_null(^"Icone")).is_null()
-	for id in [&"geral", &"musica", &"efeitos", &"interface", &"sens_analogico", &"sens_mouse"]:
-		var ic := painel.linha(id).icone_no()
-		assert_object(ic).is_not_null()
-		assert_bool(DesenhosIcone.existe(ic.id)).override_failure_message("linha %s: '%s'" % [id, ic.id]).is_true()
-	for cab: Node in painel.find_children("*", "CabecalhoSecao", true, false):
-		assert_bool(DesenhosIcone.existe((cab as CabecalhoSecao).icone_no().id)).is_true()
-	assert_int(painel.find_children("*", "CabecalhoSecao", true, false).size()).is_equal(3)
-	for b in [painel.botao_inverter_y(), painel.botao_lado_mira(), painel.botao_tela_cheia(), painel.botao_efeitos_tela()]:
-		var linha := b.get_parent() as LinhaBotao
-		assert_bool(DesenhosIcone.existe(linha.icone_no().id)).is_true()
-
-
-func test_icone_da_linha_tela_acompanha_o_estado() -> void:
-	var painel := _abrir("res://cenas/ui/opcoes/painel_opcoes.tscn") as PainelOpcoes
-	painel.abrir()
-	var linha := painel.botao_tela_cheia().get_parent() as LinhaBotao
-	var antes := String(linha.icone_no().id)
-	Preferencias.definir_tela_cheia(false)
-	painel.atualizar()
-	assert_str(linha.icone_no().id).is_equal("janela")
-	assert_str(antes).is_not_empty()
+	assert_array(painel.find_children("*", "Icone", true, false)).is_empty()
 
 
 func test_bestiario_tem_icones_no_cabecalho_e_nas_regioes_e_o_voltar_nao() -> void:
@@ -156,14 +135,13 @@ func test_bestiario_tem_icones_no_cabecalho_e_nas_regioes_e_o_voltar_nao() -> vo
 	assert_int(tela.regioes().textos().size()).is_equal(5)
 
 
-func test_guia_de_controles_tem_icone_no_titulo_e_nas_acoes_e_o_botao_so_a_tag() -> void:
+func test_guia_de_controles_tem_so_teclas_e_textos() -> void:
 	var pausa := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
 	pausa.abrir(&"salao")
 	var guia := pausa.abrir_guia()
 	await _quadros(4)
-	var icones := guia.find_children("*", "Icone", true, false)
-	# título + uma por ação; o botão (Voltar/Entendi) só tem a tag do Enter/A.
-	assert_int(icones.size()).is_equal(1 + guia.acoes_mostradas().size())
+	assert_array(guia.find_children("*", "Icone", true, false)).is_empty()
+	assert_int(guia.acoes_mostradas().size()).is_equal(guia.teclas_mostradas().size())
 
 
 func test_tag_e_icone_convivem_no_teclado_e_no_controle_nos_menus() -> void:

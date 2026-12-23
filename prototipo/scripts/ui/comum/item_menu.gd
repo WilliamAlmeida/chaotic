@@ -66,9 +66,7 @@ func _draw() -> void:
 	if k > 0.0:
 		var inicio := -ate_a_borda
 		var fim := lerpf(inicio, size.x, k)
-		_faixa(Rect2(inicio, 0.0, fim - inicio, size.y), Color(0.11, 0.2, 0.42, 0.92 * k))
-		for y: float in [0.0, size.y - 2.0]:
-			_faixa(Rect2(inicio, y, fim - inicio, 2.0), Color(Tema.OURO, 0.95 * k))
+		desenhar_faixa(self, Rect2(inicio, 0.0, fim - inicio, size.y), k)
 	var base := PERIGO if perigo else Tema.TEXTO
 	var cor := base.lerp(PERIGO.lightened(0.35) if perigo else Tema.OURO_CLARO, k)
 	var fonte := Tema.fonte("texto_negrito")
@@ -78,10 +76,19 @@ func _draw() -> void:
 	draw_string(fonte, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE, cor)
 
 
+## A faixa azul do foco com os filetes dourados em `r`, com a força `k` (0 a 1). Também nas linhas das Opções.
+static func desenhar_faixa(ci: CanvasItem, r: Rect2, k: float) -> void:
+	if k <= 0.0:
+		return
+	_faixa(ci, r, Color(0.11, 0.2, 0.42, 0.92 * k))
+	for y: float in [r.position.y, r.end.y - 2.0]:
+		_faixa(ci, Rect2(r.position.x, y, r.size.x, 2.0), Color(Tema.OURO, 0.95 * k))
+
+
 ## Retângulo cheio até a metade, que some até a direita.
-func _faixa(r: Rect2, c: Color) -> void:
+static func _faixa(ci: CanvasItem, r: Rect2, c: Color) -> void:
 	var meio := r.position.x + r.size.x * 0.5
 	var some := Color(c, 0.0)
-	draw_rect(Rect2(r.position, Vector2(meio - r.position.x, r.size.y)), c)
-	draw_polygon(PackedVector2Array([Vector2(meio, r.position.y), Vector2(r.end.x, r.position.y), r.end,
+	ci.draw_rect(Rect2(r.position, Vector2(meio - r.position.x, r.size.y)), c)
+	ci.draw_polygon(PackedVector2Array([Vector2(meio, r.position.y), Vector2(r.end.x, r.position.y), r.end,
 			Vector2(meio, r.end.y)]), PackedColorArray([c, some, some, c]))

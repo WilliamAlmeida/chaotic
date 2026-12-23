@@ -20,11 +20,17 @@ func test_salao_mostra_agachar_e_interagir_no_teclado_e_no_controle() -> void:
 
 func test_regiao_e_luta_tem_os_comandos_principais() -> void:
 	var regiao := _acoes(&"regiao", Entrada.TECLADO_MOUSE)
-	for parte: String in ["Botão direito=Mirar", "F (segure e solte)", "C=Agachar", "Esc=Pausa"]:
+	for parte: String in ["Botão direito=Mirar", "F=Segure e solte", "C=Agachar", "Esc=Pausa"]:
 		assert_str(regiao).contains(parte)
 	var luta := _acoes(&"luta", Entrada.CONTROLE)
 	for parte: String in ["X=Ataque", "B=Esquivar", "Start=Pausa"]:
 		assert_str(luta).contains(parte)
+
+
+func test_toda_linha_tem_grupo_com_coluna() -> void:
+	for cena: StringName in GuiaControles.LINHAS:
+		for linha: Array in GuiaControles.LINHAS[cena]:
+			assert_bool(GuiaControles.COLUNAS.has(linha[2])).override_failure_message("%s: %s" % [cena, linha[1]]).is_true()
 
 
 func test_dispositivo_desconhecido_cai_no_teclado() -> void:

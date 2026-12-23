@@ -12,6 +12,14 @@
 [ext_resource type="Script" path="res://scripts/ui/etapas/cartao_arte.gd" id="10_cartao"]
 [ext_resource type="Script" path="res://scripts/ui/etapas/barra_etapas.gd" id="11_etapas"]
 [ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="12_icone"]
+[ext_resource type="Shader" path="res://shaders/confronto.gdshader" id="13_shader"]
+[ext_resource type="Script" path="res://scripts/ui/preparacao/fundo_confronto.gd" id="14_fundo"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="15_titulo"]
+
+[sub_resource type="ShaderMaterial" id="mat_fundo"]
+resource_local_to_scene = true
+shader = ExtResource("13_shader")
+shader_parameter/fria = Color(1, 0.97, 0.92, 1)
 
 [sub_resource type="ButtonGroup" id="grupo_abas"]
 
@@ -32,6 +40,28 @@ script = ExtResource("1_script")
 [node name="CacheRetratos" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("6_cache")
+
+[node name="FundoResumo" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("mat_fundo")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_fundo")
+
+[node name="TituloFaixa" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = -14.0
+offset_right = 505.0
+offset_bottom = 221.0
+script = ExtResource("15_titulo")
+texto = "SALA DE TREINO"
+escala = 0.5
 
 [node name="Margem" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -57,6 +87,7 @@ mouse_filter = 2
 theme_override_constants/separation = 24
 
 [node name="Titulos" type="VBoxContainer" parent="Margem/Coluna/Cabecalho"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -116,35 +147,44 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 22
 
-[node name="FaixaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaResumo"]
+[node name="Vao" type="Control" parent="Margem/Coluna/Paginas/PaginaResumo"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 18
+
+[node name="FaixaLuta" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaResumo"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="CartaoVoce" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(440, 156)
 layout_mode = 2
 script = ExtResource("10_cartao")
 
-[node name="CartaoArena" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
-unique_name_in_owner = true
+[node name="Meio" type="Control" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("10_cartao")
+mouse_filter = 2
 
 [node name="CartaoOponente" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/FaixaLuta"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(440, 156)
 layout_mode = 2
 script = ExtResource("10_cartao")
 
 [node name="Cartoes" type="HBoxContainer" parent="Margem/Coluna/Paginas/PaginaResumo"]
-custom_minimum_size = Vector2(0, 330)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
+
+[node name="CartaoArena" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("10_cartao")
 
 [node name="CartaoDeckTreino" type="Button" parent="Margem/Coluna/Paginas/PaginaResumo/Cartoes"]
 unique_name_in_owner = true
@@ -743,9 +783,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 60)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"BotaoLutar"
+theme_type_variation = &"BotaoOuro"
 theme_override_font_sizes/font_size = 28
-text = "ENTRAR"
+text = "Entrar"
 
 [node name="EspacoRodape" type="Control" parent="Margem/Coluna/Rodape"]
 layout_mode = 2

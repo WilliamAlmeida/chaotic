@@ -1,5 +1,5 @@
 class_name LinhaSlider
-extends HBoxContainer
+extends LinhaOpcao
 ## Linha de um deslizante do painel Opções: rótulo, deslizante e o valor em porcentagem. Esquerda/direita (teclado e
 ## controle) mudam o valor; o mouse arrasta. Só apresenta: quem ouve o sinal aplica e grava (PainelOpcoes).
 
@@ -8,38 +8,35 @@ signal valor_mudou(valor: float, arrastando: bool)
 ## O mouse soltou o puxador.
 signal soltou
 
-@export var rotulo := "":
-	set(v):
-		rotulo = v
-		if is_node_ready():
-			_rotulo.text = v
-## Ícone da linha (biblioteca de ícones); "" = sem ícone.
-@export var icone: StringName = &""
 @export var minimo := 0.0
 @export var maximo := 1.0
 @export var passo := 0.05
 
-@onready var _rotulo: Label = %Rotulo
 @onready var _slider: HSlider = %Slider
 @onready var _valor: Label = %Valor
 
 var _arrastando := false
-var _icone: Icone
 
 
 func _ready() -> void:
-	_rotulo.text = rotulo
-	_icone = Icone.criar(icone, 30)
-	_icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_child(_icone)
-	move_child(_icone, 0)
+	super()
 	_slider.min_value = minimo
 	_slider.max_value = maximo
 	_slider.step = passo
+	# O foco aparece na linha inteira: o puxador segue dourado, sem o ciano do tema.
+	_slider.add_theme_icon_override(&"grabber_highlight", _slider.get_theme_icon(&"grabber"))
 	_mostrar(_slider.value)
 	_slider.value_changed.connect(_ao_mudar)
 	_slider.drag_started.connect(func() -> void: _arrastando = true)
 	_slider.drag_ended.connect(_ao_soltar)
+
+
+func controle() -> Control:
+	return %Slider
+
+
+func _textos() -> Array[Control]:
+	return [_rotulo, %Valor]
 
 
 ## Põe o valor sem emitir sinal (abrir o painel, desfazer).
@@ -56,11 +53,6 @@ func valor() -> float:
 ## O deslizante (foco e testes).
 func slider() -> HSlider:
 	return _slider
-
-
-## O ícone da linha (testes).
-func icone_no() -> Icone:
-	return _icone
 
 
 ## Texto do valor ("100%").

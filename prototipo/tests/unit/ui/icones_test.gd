@@ -158,13 +158,6 @@ func test_paleta_acompanha_a_variacao_do_botao() -> void:
 	assert_str(Icone.no_botao(comum, &"opcoes").paleta).is_equal("normal")
 
 
-func test_icones_do_guia_de_controles_existem() -> void:
-	for cena: StringName in GuiaControles.LINHAS:
-		for linha: Array in GuiaControles.LINHAS[cena]:
-			assert_bool(DesenhosIcone.existe(StringName(linha[2]))).override_failure_message(
-					"guia %s: falta o ícone '%s'" % [cena, linha[2]]).is_true()
-
-
 func test_icones_de_regiao_cobrem_as_cinco_regioes() -> void:
 	for id: StringName in RegrasViagem.REGIOES:
 		assert_bool(ProgressoRegioes.ICONES_REGIAO.has(id)).is_true()

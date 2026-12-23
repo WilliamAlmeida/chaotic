@@ -39,8 +39,13 @@ const LOCAIS := {&"bosque": &"bosque_sussurrante", &"cinzas": &"caldeira_rubra",
 	&"rocha": &"pedreira_viva", &"dunas": &"dunas_vidro"}
 
 
-## Quantas espécies da região `id` já foram escaneadas lá (cartas com a região nos traços).
+## Quantas espécies da região `id` já foram escaneadas lá.
 static func especies_escaneadas(id: StringName, scans: Array[ScanDados]) -> int:
+	return vistas_na_regiao(id, scans).size()
+
+
+## Espécies da região `id` já escaneadas lá (cartas com a região nos traços).
+static func vistas_na_regiao(id: StringName, scans: Array[ScanDados]) -> Array[StringName]:
 	var vistas: Array[StringName] = []
 	var da_regiao: Array = ESPECIES.get(id, [])
 	for s: ScanDados in scans:
@@ -49,7 +54,7 @@ static func especies_escaneadas(id: StringName, scans: Array[ScanDados]) -> int:
 		var e := StringName(s.especie_id)
 		if da_regiao.has(e) and not vistas.has(e):
 			vistas.append(e)
-	return vistas.size()
+	return vistas
 
 
 ## Pista de horário da região (fluxo-de-cenas.md, regra 5a): quantas espécies dela aparecem em outro período ou clima.

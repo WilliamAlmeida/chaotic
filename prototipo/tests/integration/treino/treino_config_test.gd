@@ -246,8 +246,8 @@ func test_resumo_abre_as_etapas_e_b_volta_ao_cartao() -> void:
 	assert_bool((_tela.get_node("%PaginaResumo") as Control).visible).is_true()
 	# Faixa em cima, cartões embaixo, rodapé por último.
 	var voce := _tela.cartao(&"voce")
-	assert_object(voce.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(_tela.cartao(&"arena"))
-	assert_object(voce.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(_tela.cartao(&"deck"))
+	assert_object(voce.find_valid_focus_neighbor(SIDE_RIGHT)).is_same(_tela.cartao(&"oponente"))
+	assert_object(voce.find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(_tela.cartao(&"arena"))
 	assert_object(_tela.cartao(&"regras").find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(_tela.get_node("%Entrar"))
 	# O cartão Você abre os Lutadores, com o foco na criatura escolhida.
 	voce.pressed.emit()

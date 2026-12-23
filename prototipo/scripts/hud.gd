@@ -64,6 +64,7 @@ var sem_tempo := false
 
 
 func _ready() -> void:
+	add_to_group(EscondeHud.GRUPO)
 	%Relogio.draw.connect(_desenhar_relogio.bind(%Relogio))
 	%PainelCantico.draw.connect(_desenhar_painel_cantico.bind(%PainelCantico))
 	%Ritmo.draw.connect(_desenhar_ritmo.bind(%Ritmo))

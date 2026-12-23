@@ -7,6 +7,8 @@ extends Control
 ## Cenário, Regras), com a barra de etapas no topo (LB/RB trocam; B volta ao resumo e, no resumo, fecha). Ignora a coleção: qualquer monstro, poder e Local do catálogo.
 ## A cena é feita de nós; este script só liga os dados e os sinais. Emite entrar_pedido (a raiz monta a partida)
 ## ou bestiario_pedido (Criatura no mundo). Operável com mouse, teclado ou controle (foco; B/Esc fecha).
+## O resumo é em tela cheia (docs/gui-conceito/telas-novas/treino.webp, 2026-12-22): as duas criaturas na arena
+## escolhida (FundoConfronto), o nome de cada uma no seu lado e o resto numa barra de cartões baixos.
 
 signal entrar_pedido(cfg: ConfigTreino)
 signal bestiario_pedido(especie_id: StringName)
@@ -326,6 +328,10 @@ func atualizar() -> void:
 	%PaginaResumo.visible = luta and etapa == &""
 	%PaginaLuta.visible = luta and etapa != &""
 	%PaginaMundo.visible = aba == ABA_MUNDO
+	%FundoResumo.visible = luta and etapa == &""
+	%TituloFaixa.visible = luta and etapa == &""
+	# O título comum guarda o lugar dele no resumo: a barra de etapas não anda.
+	%Titulos.modulate.a = 0.0 if luta and etapa == &"" else 1.0
 	%Confronto.visible = etapa == &"lutadores"
 	%PainelDeck.visible = etapa == &"deck"
 	%PainelOpcoes.visible = etapa == &"cenario" or etapa == &"regras"
@@ -358,30 +364,36 @@ func _montar_resumo() -> void:
 	var destino := {&"voce": &"lutadores", &"arena": &"cenario", &"oponente": &"lutadores", &"deck": &"deck",
 		&"inatas": &"regras", &"comportamento": &"regras", &"regras": &"regras"}
 	var titulos := {&"voce": "VOCÊ", &"arena": "CENÁRIO", &"oponente": "OPONENTE", &"deck": "DECK",
-		&"inatas": "HABILIDADES INATAS", &"comportamento": "OPONENTE FAZ", &"regras": "REGRAS"}
+		&"inatas": "HABILIDADES", &"comportamento": "OPONENTE FAZ", &"regras": "REGRAS"}
 	for id: StringName in c:
 		c[id].titulo = titulos[id]
 		c[id].pressed.connect(abrir_etapa.bind(destino[id]))
-	c[&"voce"].cor = COR_VOCE
-	c[&"oponente"].cor = COR_OPONENTE
-	# Layout estável: na fileira de baixo, o nome fica na mesma altura nos quatro cartões (antes, cada um subia
-	# conforme o número de linhas e o alerta).
-	for id: StringName in [&"deck", &"inatas", &"comportamento", &"regras"]:
-		c[id].linhas_reservadas = 2
-		c[id].reservar_alerta = true
-	for id: StringName in [&"voce", &"arena", &"oponente"]:
-		c[id].linhas_reservadas = 1
-	# Regras não tem arte: o texto começa logo abaixo do título (antes ficava embaixo, com um vão no meio).
+	for id: StringName in [&"arena", &"deck", &"inatas", &"comportamento", &"regras"]:
+		c[id].compacto = true
+		c[id].arte_compacta = 1.0
+	# Regras não tem arte: o texto começa na borda do cartão.
 	c[&"regras"].texto_no_topo = true
-	# Foco: a faixa em cima, os quatro cartões embaixo, o rodapé por último.
-	var faixa: Array[Control] = [c[&"voce"], c[&"arena"], c[&"oponente"]]
-	var baixo: Array[Control] = [c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
-	for i in faixa.size():
-		_vizinhos(faixa[i], faixa[i - 1] if i > 0 else null, %AbaLuta, faixa[i + 1] if i + 1 < faixa.size() else null,
-			baixo[mini(i * 2, baixo.size() - 1)] if i < 2 else baixo[3])
-	for i in baixo.size():
-		_vizinhos(baixo[i], baixo[i - 1] if i > 0 else null, faixa[mini(i, 2)],
-			baixo[i + 1] if i + 1 < baixo.size() else null, %Entrar if i >= 2 else %Fechar)
+	c[&"voce"].lado_leve = -1
+	c[&"oponente"].lado_leve = 1
+	for id: StringName in [&"voce", &"oponente"]:
+		c[id].texto_no_topo = true
+	%Cartoes.draw.connect(_desenhar_barra)
+	# Foco: os dois lutadores em cima, a barra embaixo, o rodapé por último.
+	var barra: Array[Control] = [c[&"arena"], c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
+	_vizinhos(c[&"voce"], null, %AbaLuta, c[&"oponente"], barra[0])
+	_vizinhos(c[&"oponente"], c[&"voce"], %AbaLuta, null, barra[4])
+	for i in barra.size():
+		_vizinhos(barra[i], barra[i - 1] if i > 0 else null, c[&"voce"] if i < 3 else c[&"oponente"],
+			barra[i + 1] if i + 1 < barra.size() else null, %Entrar if i >= 2 else %Fechar)
+
+
+## Faixa escura de lado a lado atrás dos cartões da barra, como na Preparação.
+func _desenhar_barra() -> void:
+	var barra := %Cartoes as Control
+	var r := Rect2(-barra.global_position.x, -12.0, size.x, barra.size.y + 24.0)
+	barra.draw_rect(r, Color(0.035, 0.055, 0.105, 0.9))
+	for y: float in [r.position.y, r.end.y - 2.0]:
+		barra.draw_rect(Rect2(r.position.x, y, r.size.x, 2.0), Color(Tema.OURO, 0.75))
 
 
 func _vizinhos(controle: Control, esquerda: Control, cima: Control, direita: Control, baixo: Control) -> void:
@@ -406,6 +418,7 @@ func _atualizar_resumo() -> void:
 				cartao.icones.append({"tipo": &"elemento", "chave": el, "texto": ""})
 		_arte_retrato(cartao, especie, especie.nome if especie != null else "—", PackedStringArray())
 	var loc: LocalDados = Dados.local(config.local_id)
+	%FundoResumo.definir(loc, m, loc, o)
 	c[&"arena"].definir(loc.nome if loc != null else "Nenhum Cenário",
 		PackedStringArray([_texto_local(loc).replace("\n", "  ·  ")]) if loc != null else PackedStringArray(),
 		ArteLocal.textura(loc))
@@ -415,7 +428,8 @@ func _atualizar_resumo() -> void:
 		linhas_inatas.append("%s   %s" % [["E", "F"][i] if i < 2 else "", inatas[i].nome])
 	var cartao_i: CartaoArte = c[&"inatas"]
 	cartao_i.leque.assign(inatas)
-	cartao_i.definir("", linhas_inatas if not linhas_inatas.is_empty() else PackedStringArray(["Nenhuma"]), null,
+	cartao_i.definir("Nenhuma" if inatas.is_empty() else ("Trocadas" if config.trocar_assinaturas else "Da criatura"),
+		linhas_inatas if not linhas_inatas.is_empty() else PackedStringArray(["Nenhuma"]), null,
 		CartaoArte.Modo.LEQUE)
 	var deck: Array[PoderDados] = []
 	for id in config.deck_ids:
@@ -427,7 +441,7 @@ func _atualizar_resumo() -> void:
 	cartao_d.canto = "%d de %d" % [deck.size(), _aj.deck_treino_max]
 	cartao_d.definir("%d %s" % [deck.size(), "habilidade" if deck.size() == 1 else "habilidades"], PackedStringArray([]),
 		null, CartaoArte.Modo.LEQUE)
-	cartao_d.alerta = "Mínimo %d habilidades" % _aj.deck_treino_min if deck.size() < _aj.deck_treino_min else ""
+	cartao_d.alerta = "Mínimo %d" % _aj.deck_treino_min if deck.size() < _aj.deck_treino_min else ""
 	_arte_retrato(c[&"comportamento"], o, ConfigTreino.NOMES_COMPORTAMENTO[int(config.comportamento)],
 		PackedStringArray(["O que o oponente faz na luta."]))
 	var regras := PackedStringArray()
@@ -554,11 +568,12 @@ func _ligar_sinais() -> void:
 	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
 		GlifoBotao.no_foco(b)
 	_montar_dicas_mundo()
+	%Entrar.add_theme_stylebox_override(&"focus", ConstrutorTema.foco_moldura("botao_ouro", TelaResultado.FOCO_OURO))
 	_baixar_entrar()
 	%Entrar.pressed.connect(_ao_apertar_entrar)
 
 
-## Entrar na altura padrão, a mesma do Fechar (pedido de 2026-12-20): a moldura dourada do BotaoLutar tem margem
+## Entrar na altura padrão, a mesma do Fechar (pedido de 2026-12-20): a moldura dourada do BotaoOuro tem margem
 ## interna alta (botão grande da Preparação); aqui ela encolhe em cima e embaixo, mantendo o desce do apertado.
 func _baixar_entrar() -> void:
 	var entrar := %Entrar as Button

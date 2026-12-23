@@ -74,6 +74,7 @@ var juice_mundo: JuiceMundo
 
 
 func _ready() -> void:
+	$HUD.add_to_group(EscondeHud.GRUPO)
 	_aplicar_camadas()
 	_assar_navegacao()
 	_configurar_criaturas()

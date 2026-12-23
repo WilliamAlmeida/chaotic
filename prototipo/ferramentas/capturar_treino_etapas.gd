@@ -24,7 +24,7 @@ func _ready() -> void:
 	tela.config.local_id = &"caldeira_rubra"
 	tela.config.camera_lenta = true
 	tela.atualizar()
-	await _quadros(40)
+	await _quadros(150)
 	await _foto("treino-v3-resumo.png")
 	for id: StringName in [&"lutadores", &"deck", &"cenario", &"regras"]:
 		tela.abrir_etapa(id)

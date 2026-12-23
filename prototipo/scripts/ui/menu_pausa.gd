@@ -36,12 +36,8 @@ signal log_treino_pedido
 @onready var _salvar_sair: Button = %SalvarSair
 @onready var _aviso: Label = %AvisoSalvar
 
-## Quanto a lente da câmera anda para a esquerda (m), o que leva o personagem para a direita da tela.
-const DESLOCAR_CAMERA := 1.5
-const DURACAO_ENTRADA := 0.35
-const DURACAO_VOLTA := 0.2
-const META_H_OFFSET: StringName = &"h_offset_da_pausa"
-const META_VOLTA: StringName = &"volta_da_pausa"
+const DURACAO_ENTRADA := DeslocaLente.DURACAO_ENTRADA
+const DURACAO_VOLTA := DeslocaLente.DURACAO_VOLTA
 ## Entrada da lista: cada item desliza da esquerda um pouco depois do de cima.
 const DESLIZE_ITEM := 90.0
 const ATRASO_ITEM := 0.03
@@ -50,9 +46,6 @@ const CENA_BESTIARIO: PackedScene = preload("res://cenas/ui/bestiario/bestiario.
 const CENA_RIVAIS: PackedScene = preload("res://cenas/ui/rivais/tela_rivais.tscn")
 
 var _tipo_cena: StringName = &"salao"
-## Câmera deslocada enquanto a Pausa está aberta e o deslocamento que ela tinha.
-var _camera: Camera3D
-var _h_offset_antes := 0.0
 var _guia_aberto: GuiaControles
 var _bestiario_aberto: TelaBestiario
 var _rivais_aberta: TelaRivais
@@ -77,32 +70,13 @@ func _ready() -> void:
 	_entrar()
 
 
-func _exit_tree() -> void:
-	# A lente volta deslizando; o valor de origem fica guardado na câmera até lá, para uma Pausa reaberta no meio da
-	# volta não tomar o valor de passagem por original.
-	if is_instance_valid(_camera) and _camera.is_inside_tree():
-		var camera := _camera
-		var volta := camera.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		volta.tween_property(camera, ^"h_offset", _h_offset_antes, DURACAO_VOLTA)
-		volta.tween_callback(func() -> void: camera.remove_meta(META_H_OFFSET))
-		camera.set_meta(META_VOLTA, volta)
-
-
-## O véu escurece, a lente desliza e os itens da lista entram um depois do outro.
+## O véu escurece, a lente desliza (DeslocaLente) e os itens da lista entram um depois do outro.
 func _entrar() -> void:
 	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	%Fundo.modulate.a = 0.0
 	tw.tween_property(%Fundo, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6)
 	%Objetivo.modulate.a = 0.0
 	tw.tween_property(%Objetivo, ^"modulate:a", 1.0, DURACAO_ENTRADA).set_delay(0.15)
-	_camera = get_viewport().get_camera_3d()
-	if _camera != null:
-		if _camera.has_meta(META_VOLTA):
-			(_camera.get_meta(META_VOLTA) as Tween).kill()
-			_camera.remove_meta(META_VOLTA)
-		_h_offset_antes = _camera.get_meta(META_H_OFFSET, _camera.h_offset)
-		_camera.set_meta(META_H_OFFSET, _h_offset_antes)
-		tw.tween_property(_camera, ^"h_offset", _h_offset_antes - DESLOCAR_CAMERA, DURACAO_ENTRADA)
 
 
 ## Os itens à vista deslizam da esquerda, em sequência (depois do layout, que define a posição de cada um).

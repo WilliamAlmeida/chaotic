@@ -1,45 +1,32 @@
 class_name LinhaBotao
-extends HBoxContainer
-## Linha de uma opção de botão do painel Opções: rótulo e um botão que mostra o estado ("Ligado", "Ombro direito").
-## O A (ou o clique) aperta o botão; quem ouve `apertado` muda a opção e chama `mostrar`.
+extends LinhaOpcao
+## Linha de uma opção de botão do painel Opções: rótulo e o estado em texto ("Ligado", "Ombro direito").
+## O A (ou o clique em qualquer ponto da linha) aperta o botão; quem ouve `apertado` muda a opção e chama `mostrar`.
 
 ## O botão foi apertado.
 signal apertado
 
-@export var rotulo := "":
-	set(v):
-		rotulo = v
-		if is_node_ready():
-			_rotulo.text = v
-
-## Ícone da linha (biblioteca de ícones); "" = sem ícone.
-@export var icone: StringName = &""
-
-@onready var _rotulo: Label = %Rotulo
 @onready var _botao: Button = %Botao
-
-var _icone: Icone
 
 
 func _ready() -> void:
-	_rotulo.text = rotulo
-	_icone = Icone.criar(icone, 30)
-	_icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_child(_icone)
-	move_child(_icone, 0)
+	super()
 	_botao.pressed.connect(apertado.emit)
 
 
-## Troca o ícone da linha (o que mostra o estado, ex.: tela cheia ou janela).
-func definir_icone(id: StringName) -> void:
-	icone = id
-	if _icone != null:
-		_icone.id = id
+func controle() -> Control:
+	return %Botao
 
 
-## O ícone da linha (testes).
-func icone_no() -> Icone:
-	return _icone
+func _textos() -> Array[Control]:
+	return [_rotulo, %Botao]
+
+
+func _gui_input(event: InputEvent) -> void:
+	var clique := event as InputEventMouseButton
+	if clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		_botao.pressed.emit()
 
 
 ## Texto do estado no botão.

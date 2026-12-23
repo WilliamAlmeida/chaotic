@@ -66,6 +66,7 @@ func _capturar_pausa() -> void:
 	await _quadros(15)
 	await _foto("opcoes-pausa")
 	# Foco num botão do painel (a tag do A) para a captura mostrar o estado de botão.
+	menu.painel_opcoes().abrir_pagina(1)
 	menu.painel_opcoes().botao_inverter_y().grab_focus()
 	await _quadros(10)
 	await _foto("opcoes-pausa-botao")

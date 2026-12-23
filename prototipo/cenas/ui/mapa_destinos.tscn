@@ -1,10 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/salao/mapa_destinos.gd" id="1_mapa"]
-[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="2_icone"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="2_titulo"]
 [ext_resource type="PackedScene" path="res://cenas/salao/roda_ilhas.tscn" id="3_roda"]
 [ext_resource type="Script" path="res://scripts/salao/placas_ilhas.gd" id="4_placas"]
 [ext_resource type="Script" path="res://scripts/salao/painel_destino.gd" id="5_painel"]
+[ext_resource type="Shader" path="res://shaders/foto_esmaecida.gdshader" id="6_foto"]
+[ext_resource type="Script" path="res://scripts/ui/icone_tempo.gd" id="7_tempo"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="8_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="9_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="10_exob"]
+
+[sub_resource type="ShaderMaterial" id="mat_foto"]
+resource_local_to_scene = true
+shader = ExtResource("6_foto")
 
 [node name="MapaDestinos" type="Control"]
 layout_mode = 3
@@ -46,88 +55,217 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_placas")
 
-[node name="Cabecalho" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 48.0
-offset_top = 28.0
-offset_right = -48.0
-offset_bottom = 96.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_constants/separation = 26
+[node name="Titulo" type="Control" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = -6.0
+offset_right = 485.0
+offset_bottom = 206.0
+script = ExtResource("2_titulo")
+texto = "PARA ONDE?"
+escala = 0.45
 
-[node name="IconeTitulo" type="Control" parent="Cabecalho"]
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_icone")
-id = &"regiao"
-lado = 52
-
-[node name="Titulo" type="Label" parent="Cabecalho"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_type_variation = &"TituloTela"
-text = "PARA ONDE?"
-vertical_alignment = 1
-
-[node name="Voltar" type="Button" parent="Cabecalho"]
+[node name="Destino" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 56)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"BotaoSecundario"
-text = "Ficar no Salão"
-
-[node name="Painel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -548.0
-offset_top = 116.0
-offset_right = -48.0
-offset_bottom = -110.0
+offset_left = -610.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_type_variation = &"PainelOuro"
-
-[node name="Destino" type="VBoxContainer" parent="Painel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 16
 script = ExtResource("5_painel")
 
-[node name="NomeRegiao" type="Label" parent="Painel/Destino"]
+[node name="Foto" type="ColorRect" parent="Destino"]
+unique_name_in_owner = true
+material = SubResource("mat_foto")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 520.0
+mouse_filter = 2
+
+[node name="Cadeado" type="Control" parent="Destino"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 290.0
+offset_top = 160.0
+offset_right = 390.0
+offset_bottom = 260.0
+mouse_filter = 2
+
+[node name="Textos" type="Control" parent="Destino"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Coluna" type="VBoxContainer" parent="Destino/Textos"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 392.0
+offset_right = 580.0
+offset_bottom = 850.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="NomeRegiao" type="Label" parent="Destino/Textos/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TituloPainel"
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("8_cinzel")
+theme_override_font_sizes/font_size = 46
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.8)
+theme_override_constants/outline_size = 10
+
+[node name="Travada" type="Label" parent="Destino/Textos/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("9_exo")
+theme_override_font_sizes/font_size = 27
+text = ""
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 110)
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Livre" type="VBoxContainer" parent="Destino/Textos/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Tempo" type="HBoxContainer" parent="Destino/Textos/Coluna/Livre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="IconePeriodo" type="Control" parent="Destino/Textos/Coluna/Livre/Tempo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("7_tempo")
+tipo = 0
+lado = 30
+
+[node name="NomePeriodo" type="Label" parent="Destino/Textos/Coluna/Livre/Tempo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("9_exo")
+theme_override_font_sizes/font_size = 26
+text = ""
 horizontal_alignment = 1
 
-[node name="Foto" type="Control" parent="Painel/Destino"]
-unique_name_in_owner = true
-clip_contents = true
-custom_minimum_size = Vector2(0, 310)
+[node name="Espaco" type="Control" parent="Destino/Textos/Coluna/Livre/Tempo"]
+custom_minimum_size = Vector2(16, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Detalhes" type="Control" parent="Painel/Destino"]
+[node name="IconeClima" type="Control" parent="Destino/Textos/Coluna/Livre/Tempo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("7_tempo")
+tipo = 1
+lado = 30
+
+[node name="NomeClima" type="Label" parent="Destino/Textos/Coluna/Livre/Tempo"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("9_exo")
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+
+[node name="Filete" type="ColorRect" parent="Destino/Textos/Coluna/Livre"]
+custom_minimum_size = Vector2(320, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.9098039, 0.7176471, 0.3529412, 0.55)
+
+[node name="RotuloEspecies" type="Label" parent="Destino/Textos/Coluna/Livre"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("10_exob")
+theme_override_font_sizes/font_size = 20
+text = "ESPÉCIES"
+horizontal_alignment = 1
+
+[node name="Contagem" type="Label" parent="Destino/Textos/Coluna/Livre"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("10_exob")
+theme_override_font_sizes/font_size = 42
+text = ""
+horizontal_alignment = 1
+
+[node name="Retratos" type="Control" parent="Destino/Textos/Coluna/Livre"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
 mouse_filter = 2
 
-[node name="Viajar" type="Button" parent="Painel/Destino"]
+[node name="Pista" type="Label" parent="Destino/Textos/Coluna/Livre"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("9_exo")
+theme_override_font_sizes/font_size = 19
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Viajar" type="Button" parent="Destino"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -204.0
+offset_right = -60.0
+offset_bottom = -132.0
+grow_horizontal = 0
+grow_vertical = 0
 focus_mode = 0
 theme_type_variation = &"BotaoOuro"
-theme_override_font_sizes/font_size = 24
-text = "VIAJAR"
+theme_override_fonts/font = ExtResource("8_cinzel")
+theme_override_font_sizes/font_size = 26
+text = "Viajar"
+
+[node name="Voltar" type="Button" parent="Destino"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -116.0
+offset_right = -60.0
+offset_bottom = -52.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_fonts/font = ExtResource("8_cinzel")
+theme_override_font_sizes/font_size = 26
+text = "Ficar no Salão"

@@ -165,20 +165,40 @@ func test_tremor_e_flash_alterna_normal_reduzido_desligado() -> void:
 	assert_float(Preferencias.intensidade_efeitos()).is_equal(1.0)
 
 
-func test_d_pad_percorre_os_itens_de_cima_a_baixo_e_da_a_volta() -> void:
+func test_d_pad_percorre_cada_aba_de_cima_a_baixo_e_da_a_volta() -> void:
 	_painel.abrir()
-	await _layout()
-	var ordem: Array[Control] = [
-		_painel.slider(&"geral"), _painel.slider(&"musica"), _painel.slider(&"efeitos"),
-		_painel.slider(&"interface"), _painel.slider(&"sens_analogico"), _painel.slider(&"sens_mouse"),
-		_painel.botao_inverter_y(), _painel.botao_lado_mira(), _painel.botao_tela_cheia(),
-		_painel.botao_efeitos_tela(), _painel.botao_voltar(),
+	var voltar := _painel.botao_voltar()
+	var abas: Array[Array] = [
+		[_painel.slider(&"geral"), _painel.slider(&"musica"), _painel.slider(&"efeitos"), _painel.slider(&"interface"), voltar],
+		[_painel.slider(&"sens_analogico"), _painel.slider(&"sens_mouse"), _painel.botao_inverter_y(),
+				_painel.botao_lado_mira(), voltar],
+		[_painel.botao_tela_cheia(), _painel.botao_efeitos_tela(), voltar],
 	]
-	for i in ordem.size() - 1:
-		assert_object(ordem[i].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(ordem[i + 1])
-	# Dá a volta: de baixo do Voltar ao primeiro, de cima do primeiro ao Voltar.
-	assert_object(ordem[-1].find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(ordem[0])
-	assert_object(ordem[0].find_valid_focus_neighbor(SIDE_TOP)).is_same(ordem[-1])
+	for i in abas.size():
+		_painel.abrir_pagina(i)
+		await _layout()
+		var ordem := abas[i]
+		assert_object(_foco()).is_same(ordem[0])
+		for j in ordem.size():
+			var proximo: Control = ordem[(j + 1) % ordem.size()]
+			assert_object((ordem[j] as Control).find_valid_focus_neighbor(SIDE_BOTTOM)).is_same(proximo)
+			assert_object(proximo.find_valid_focus_neighbor(SIDE_TOP)).is_same(ordem[j])
+
+
+func test_lb_e_rb_trocam_de_aba_e_dao_a_volta() -> void:
+	_painel.abrir()
+	assert_int(_painel.pagina()).is_equal(0)
+	get_viewport().push_input(_acao(&"interface_montagem_prox"))
+	assert_int(_painel.pagina()).is_equal(1)
+	assert_object(_foco()).is_same(_painel.slider(&"sens_analogico"))
+	get_viewport().push_input(_acao(&"interface_montagem_ant"))
+	get_viewport().push_input(_acao(&"interface_montagem_ant"))
+	assert_int(_painel.pagina()).is_equal(2)
+	assert_object(_foco()).is_same(_painel.botao_tela_cheia())
+	# Reabrir começa sempre no Som.
+	_painel.fechar()
+	_painel.abrir()
+	assert_int(_painel.pagina()).is_equal(0)
 
 
 func test_direita_e_esquerda_no_deslizante_mudam_o_valor_pelo_controle() -> void:
@@ -199,6 +219,7 @@ func test_so_botoes_que_fazem_algo_com_o_a_recebem_foco() -> void:
 
 func test_botoes_mostram_a_tag_do_a_so_com_foco_e_o_voltar_sem_a_do_b() -> void:
 	_painel.abrir()
+	_painel.abrir_pagina(1)
 	await _layout()
 	var voltar := _painel.botao_voltar()
 	assert_object(voltar.get_node_or_null(^"Glifo")).is_null()
@@ -212,9 +233,10 @@ func test_botoes_mostram_a_tag_do_a_so_com_foco_e_o_voltar_sem_a_do_b() -> void:
 
 func test_texto_do_botao_cabe_sem_cortar() -> void:
 	_painel.abrir()
-	await _layout()
 	for botao: Button in [_painel.botao_inverter_y(), _painel.botao_lado_mira(), _painel.botao_tela_cheia(),
 			_painel.botao_efeitos_tela()]:
+		_painel.abrir_pagina(1 if botao in [_painel.botao_inverter_y(), _painel.botao_lado_mira()] else 2)
+		await _layout()
 		var fonte := botao.get_theme_font(&"font")
 		var larg := fonte.get_string_size(botao.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				botao.get_theme_font_size(&"font_size")).x

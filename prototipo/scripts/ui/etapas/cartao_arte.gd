@@ -61,6 +61,9 @@ var compacto := false:
 		compacto = v
 		queue_redraw()
 
+## Largura da arte do cartão compacto em relação à altura (1 = quadrada, para caber mais texto).
+var arte_compacta := 1.45
+
 ## Cartão sem moldura (Acervo em tela cheia): fundo escuro que nasce na borda da tela e some para o meio dela; o foco
 ## acende os filetes dourados. 0 = cartão normal; -1 = encostado à esquerda da tela; 1 = à direita.
 var lado_leve := 0:
@@ -220,8 +223,10 @@ func _degrade(de: float, ate: float, y: float, altura: float, c: Color) -> void:
 
 ## Conteúdo do cartão compacto. O alerta toma o lugar do nome: é o que o jogador precisa ver primeiro.
 func _desenhar_compacto(ativo: bool) -> void:
-	var area := Rect2(10.0, 10.0, (size.y - 20.0) * 1.45, size.y - 20.0)
-	_desenhar_arte(area)
+	# Sem arte (Regras do treino), o texto começa na borda.
+	var area := Rect2(10.0, 10.0, 0.0 if texto_no_topo else (size.y - 20.0) * arte_compacta, size.y - 20.0)
+	if not texto_no_topo:
+		_desenhar_arte(area)
 	var x := area.end.x + 18.0
 	var largura := size.x - x - 14.0
 	var meio := size.y * 0.5

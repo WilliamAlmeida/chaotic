@@ -4,11 +4,10 @@ extends Control
 ## "Voltar ao Salão", "Descansar até o próximo período" (com a previsão dos climas da região, já com a não
 ## repetição) e "Cancelar". Camada de interface aberta pelo MundoTeralume (via Fluxo quando há moldura), navegável
 ## por teclado e controle com as ações padrão de UI (ui_up/ui_down/ui_accept/ui_cancel): nenhuma ação nova.
-## O momento atual e a previsão aparecem com os ícones de período, clima e região (playtest 2026-12-19): o
-## momento numa faixa de três selos e a previsão em cartões por clima, com o mais provável destacado.
-## Visual do kit dourado (guia de interface; pedido de 2026-12-20): painel PainelOuro, selos e cartões nas molduras
-## do kit, botões sem ícone e só a tag do Confirmar no botão com o foco (GlifoBotao.no_foco). Sem barra de dicas e
-## sem tag de Esc: quem já está jogando sabe que o Esc fecha.
+## Tela cheia sobre o mundo (docs/gui-conceito/telas-novas/portal.webp, 2026-12-22): o explorador e o Portal ficam
+## nítidos à direita (DeslocaLente); à esquerda, o nome do Nó na faixa, o momento de agora (período, clima e região), as
+## opções em lista (ItemMenu) e, embaixo, a previsão dos climas com o mais provável aceso. Sem tag de Esc: quem já está
+## jogando sabe que o Esc fecha.
 
 ## O jogador escolheu: &"salao", &"descansar" ou &"cancelar".
 signal escolhido(acao: StringName)
@@ -16,25 +15,27 @@ signal escolhido(acao: StringName)
 const SALAO: StringName = &"salao"
 const DESCANSAR: StringName = &"descansar"
 const CANCELAR: StringName = &"cancelar"
-const LARGURA := 680.0
-const COR_PREVISAO := Color(0.7, 0.93, 1.0)
+## Entrada das opções: cada uma desliza da esquerda um pouco depois da de cima.
+const DESLIZE := 90.0
+const DURACAO_ENTRADA := 0.35
+const ATRASO_ITEM := 0.04
 
-var _painel: PanelContainer
-var _icone_regiao: Icone
-var _titulo: Label
-var _agora: HBoxContainer
-var _rotulo_proximo: HBoxContainer
-var _previsao: HBoxContainer
 var _texto_previsao := ""
-var _botoes: Array[Button] = []
 var _fechada := false
 
 
 func _ready() -> void:
 	add_to_group(Fluxo.GRUPO_FOCO)
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	_montar()
+	var acoes: Array[StringName] = [SALAO, DESCANSAR, CANCELAR]
+	var botoes := _botoes()
+	for i in botoes.size():
+		var b := botoes[i]
+		b.pressed.connect(escolher.bind(acoes[i]))
+		b.focus_neighbor_top = b.get_path_to(botoes[posmod(i - 1, botoes.size())])
+		b.focus_neighbor_bottom = b.get_path_to(botoes[(i + 1) % botoes.size()])
+		b.focus_neighbor_left = ^"."
+		b.focus_neighbor_right = ^"."
+	_entrar()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,52 +48,44 @@ func _unhandled_input(event: InputEvent) -> void:
 ## ({clima: chance}). `id_regiao` escolhe o ícone e a cor da região (vazio = marcador genérico).
 func mostrar(nome_no: String, regiao: String, periodo: StringName, clima: StringName, proximo: StringName,
 		previsao: Dictionary, id_regiao: StringName = &"") -> void:
-	if _titulo == null:
-		_montar()
-	_titulo.text = nome_no
+	%Titulo.texto = nome_no.to_upper()
 	var dados_regiao := Dados.regiao(id_regiao) if id_regiao != &"" else null
 	var id_icone := StringName("regiao_%s" % id_regiao)
-	_icone_regiao.id = id_icone if DesenhosIcone.existe(id_icone) else &"regiao"
-	_icone_regiao.tinta = dados_regiao.cor_destaque if dados_regiao != null else Color(0, 0, 0, 0)
-
-	_limpar(_agora)
-	_agora.add_child(_selo(IconeTempo.periodo(periodo, 30), RegrasTempo.NOMES_PERIODO.get(periodo, String(periodo))))
-	_agora.add_child(_selo(IconeTempo.clima(clima, 30),
-			String(RegrasTempo.NOMES_CLIMA.get(clima, String(clima))).capitalize()))
-	var icone := Icone.criar(_icone_regiao.id, 28)
-	icone.tinta = _icone_regiao.tinta
+	var icone := Icone.criar(id_icone if DesenhosIcone.existe(id_icone) else &"regiao", 30)
+	icone.tinta = dados_regiao.cor_destaque if dados_regiao != null else Color(0, 0, 0, 0)
 	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_agora.add_child(_selo(icone, regiao))
+
+	_limpar(%Agora)
+	_par(%Agora, IconeTempo.periodo(periodo, 30), RegrasTempo.NOMES_PERIODO.get(periodo, String(periodo)))
+	_par(%Agora, IconeTempo.clima(clima, 30), String(RegrasTempo.NOMES_CLIMA.get(clima, String(clima))).capitalize())
+	_par(%Agora, icone, regiao)
 
 	var nome_proximo := String(RegrasTempo.NOMES_PERIODO.get(proximo, String(proximo)))
-	_limpar(_rotulo_proximo)
-	_rotulo_proximo.add_child(_rotulo("PRÓXIMO PERÍODO", 16, Tema.TEXTO_SUAVE, "texto_negrito"))
-	_rotulo_proximo.add_child(IconeTempo.periodo(proximo, 26))
-	_rotulo_proximo.add_child(_rotulo(nome_proximo, 20, COR_PREVISAO, "texto_negrito"))
-
-	_limpar(_previsao)
+	%ProximoNome.text = nome_proximo
+	_limpar(%Climas)
 	var partes := PackedStringArray()
 	var mais_provavel := 0.0
-	for c: StringName in RegrasTempo.CLIMAS:
-		if previsao.has(c):
-			mais_provavel = maxf(mais_provavel, float(previsao[c]))
+	for c: StringName in previsao:
+		mais_provavel = maxf(mais_provavel, float(previsao[c]))
 	for c: StringName in RegrasTempo.CLIMAS:
 		if not previsao.has(c):
 			continue
 		var chance := int(roundf(float(previsao[c]) * 100.0))
 		var nome_clima := String(RegrasTempo.NOMES_CLIMA.get(c, String(c)))
 		partes.append("%s %d%%" % [nome_clima, chance])
-		_previsao.add_child(_cartao_clima(c, nome_clima, chance, is_equal_approx(float(previsao[c]), mais_provavel)))
-	_previsao.visible = not partes.is_empty()
+		if %Climas.get_child_count() > 0:
+			%Climas.add_child(_divisoria())
+		%Climas.add_child(_clima(c, nome_clima, chance, is_equal_approx(float(previsao[c]), mais_provavel)))
+	%Previsao.visible = not partes.is_empty()
 	_texto_previsao = "Próximo período: %s  —  %s" % [nome_proximo, "  ·  ".join(partes)]
-	_botoes[1].text = "Descansar até %s" % nome_proximo.to_lower() if proximo != &"" else "Descansar"
-	_botoes[0].grab_focus()
+	%Descansar.text = "Descansar até %s" % nome_proximo.to_lower() if proximo != &"" else "Descansar"
+	foco_inicial()
 
 
 ## Textos dos botões, na ordem (testes).
 func opcoes() -> PackedStringArray:
 	var r := PackedStringArray()
-	for b: Button in _botoes:
+	for b in _botoes():
 		r.append(b.text)
 	return r
 
@@ -110,131 +103,55 @@ func escolher(acao: StringName) -> void:
 	escolhido.emit(acao)
 
 
-func _montar() -> void:
-	if _painel != null:
+func _botoes() -> Array[Button]:
+	return [%VoltarSalao, %Descansar, %Cancelar]
+
+
+## As opções deslizam da esquerda, em sequência, e a previsão aparece depois.
+func _entrar() -> void:
+	%Previsao.modulate.a = 0.0
+	%Agora.modulate.a = 0.0
+	%Opcoes.modulate.a = 0.0
+	await get_tree().process_frame
+	if not is_inside_tree():
 		return
-	var fundo := ColorRect.new()
-	fundo.color = Color(0.02, 0.03, 0.06, 0.5)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fundo)
-	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_painel = PanelContainer.new()
-	_painel.theme_type_variation = &"PainelOuro"
-	add_child(_painel)
-	_painel.custom_minimum_size = Vector2(LARGURA, 0)
-	for lado: String in ["left", "right", "top", "bottom"]:
-		_painel.set("anchor_" + lado, 0.5)
-		_painel.set("offset_" + lado, 0.0)
-	_painel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_painel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override(&"separation", 12)
-	_painel.add_child(coluna)
-
-	# Cabeçalho: rótulo do Portal e, embaixo, o ícone da região ao lado do nome do Nó.
-	coluna.add_child(_rotulo("PORTAL DA REDE", 16, Tema.OURO, "texto_negrito"))
-	var cabecalho := HBoxContainer.new()
-	cabecalho.alignment = BoxContainer.ALIGNMENT_CENTER
-	cabecalho.add_theme_constant_override(&"separation", 14)
-	coluna.add_child(cabecalho)
-	_icone_regiao = Icone.criar(&"regiao", 38)
-	_icone_regiao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cabecalho.add_child(_icone_regiao)
-	_titulo = Label.new()
-	_titulo.theme_type_variation = &"TituloPainel"
-	_titulo.add_theme_font_size_override(&"font_size", 36)
-	_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cabecalho.add_child(_titulo)
-	coluna.add_child(HSeparator.new())
-
-	# Agora: três selos (período, clima, região).
-	_agora = HBoxContainer.new()
-	_agora.alignment = BoxContainer.ALIGNMENT_CENTER
-	_agora.add_theme_constant_override(&"separation", 12)
-	coluna.add_child(_agora)
-
-	# Próximo período: título com o ícone e os cartões de clima com a chance.
-	var caixa_previsao := PanelContainer.new()
-	caixa_previsao.theme_type_variation = &"PainelHUD"
-	caixa_previsao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coluna.add_child(caixa_previsao)
-	var coluna_previsao := VBoxContainer.new()
-	coluna_previsao.add_theme_constant_override(&"separation", 10)
-	caixa_previsao.add_child(coluna_previsao)
-	_rotulo_proximo = HBoxContainer.new()
-	_rotulo_proximo.alignment = BoxContainer.ALIGNMENT_CENTER
-	_rotulo_proximo.add_theme_constant_override(&"separation", 10)
-	coluna_previsao.add_child(_rotulo_proximo)
-	_previsao = HBoxContainer.new()
-	_previsao.alignment = BoxContainer.ALIGNMENT_CENTER
-	_previsao.add_theme_constant_override(&"separation", 12)
-	coluna_previsao.add_child(_previsao)
-
-	var espaco := Control.new()
-	espaco.custom_minimum_size = Vector2(0, 4)
-	coluna.add_child(espaco)
-	for par: Array in [[SALAO, "Voltar ao Salão", &""], [DESCANSAR, "Descansar até o próximo período", &""],
-			[CANCELAR, "Cancelar", &"BotaoSecundario"]]:
-		var b := Button.new()
-		b.text = String(par[1])
-		b.theme_type_variation = par[2]
-		b.custom_minimum_size = Vector2(0, 52)
-		b.add_theme_font_size_override(&"font_size", 22)
-		var acao: StringName = par[0]
-		b.pressed.connect(func() -> void: escolher(acao))
-		coluna.add_child(b)
-		GlifoBotao.no_foco(b)
-		_botoes.append(b)
-	for i: int in _botoes.size():
-		# Caminho relativo: vale também quando mostrar() monta a camada antes de ela entrar na árvore.
-		var b := _botoes[i]
-		b.focus_neighbor_top = b.get_path_to(_botoes[(i - 1 + _botoes.size()) % _botoes.size()])
-		b.focus_neighbor_bottom = b.get_path_to(_botoes[(i + 1) % _botoes.size()])
-		b.focus_neighbor_left = b.get_path_to(b)
-		b.focus_neighbor_right = b.get_path_to(b)
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(%Agora, ^"modulate:a", 1.0, DURACAO_ENTRADA).set_delay(0.1)
+	tw.tween_property(%Opcoes, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.7)
+	tw.tween_property(%Previsao, ^"modulate:a", 1.0, DURACAO_ENTRADA).set_delay(0.25)
+	for b in _botoes():
+		b.position.x = -DESLIZE
+		tw.tween_property(b, ^"position:x", 0.0, DURACAO_ENTRADA).set_delay(b.get_index() * ATRASO_ITEM)
 
 
-## Selo do momento atual: ícone e texto numa pílula escura.
-func _selo(icone: Control, texto: String) -> PanelContainer:
-	var selo := PanelContainer.new()
-	selo.theme_type_variation = &"PainelHUD"
-	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+## Ícone e texto lado a lado na linha do momento de agora.
+func _par(linha: Control, icone: Control, texto: String) -> void:
+	var par := HBoxContainer.new()
+	par.add_theme_constant_override(&"separation", 10)
+	par.add_child(icone)
+	par.add_child(_rotulo(texto, 26, Tema.TEXTO, "texto"))
+	linha.add_child(par)
+
+
+## Um clima da previsão: ícone, chance e nome. O mais provável fica dourado; os outros, apagados.
+func _clima(clima: StringName, nome: String, chance: int, destaque: bool) -> Control:
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override(&"separation", 8)
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	selo.add_child(linha)
-	linha.add_child(icone)
-	linha.add_child(_rotulo(texto, 19, Tema.TEXTO, "texto_negrito"))
-	return selo
-
-
-## Cartão de um clima da previsão: ícone, chance e nome. O mais provável ganha borda e chance em destaque.
-func _cartao_clima(clima: StringName, nome: String, chance: int, destaque: bool) -> PanelContainer:
-	var cartao := PanelContainer.new()
-	cartao.theme_type_variation = &"PainelHUD"
-	if destaque:
-		# O mais provável: contorno ciano por cima da moldura do kit (a cor da previsão).
-		var anel := ConstrutorTema.caixa(Color(0, 0, 0, 0), COR_PREVISAO, 2, ConstrutorTema.CANTO_PAINEL)
-		cartao.draw.connect(func() -> void: cartao.draw_style_box(anel, Rect2(Vector2.ZERO, cartao.size)))
-	cartao.custom_minimum_size = Vector2(120, 0)
-	cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var linha := HBoxContainer.new()
-	linha.alignment = BoxContainer.ALIGNMENT_CENTER
-	linha.add_theme_constant_override(&"separation", 10)
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cartao.add_child(linha)
-	linha.add_child(IconeTempo.clima(clima, 34))
+	linha.add_theme_constant_override(&"separation", 14)
+	linha.modulate.a = 1.0 if destaque else 0.75
+	linha.add_child(IconeTempo.clima(clima, 48))
 	var textos := VBoxContainer.new()
-	textos.add_theme_constant_override(&"separation", -4)
-	textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	textos.add_theme_constant_override(&"separation", -6)
+	textos.add_child(_rotulo("%d%%" % chance, 38, Tema.OURO_CLARO if destaque else Tema.TEXTO, "texto_negrito"))
+	textos.add_child(_rotulo(nome.capitalize(), 22, Tema.OURO if destaque else Tema.TEXTO_SUAVE, "texto"))
 	linha.add_child(textos)
-	var porcentagem := _rotulo("%d%%" % chance, 24, COR_PREVISAO if destaque else Tema.TEXTO, "texto_negrito")
-	porcentagem.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	textos.add_child(porcentagem)
-	var rotulo := _rotulo(nome.capitalize(), 16, Tema.TEXTO_SUAVE, "texto")
-	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	textos.add_child(rotulo)
-	return cartao
+	return linha
+
+
+func _divisoria() -> ColorRect:
+	var d := ColorRect.new()
+	d.color = Color(Tema.TEXTO_SUAVE, 0.35)
+	d.custom_minimum_size = Vector2(2.0, 0.0)
+	return d
 
 
 static func _limpar(no: Node) -> void:
@@ -243,21 +160,17 @@ static func _limpar(no: Node) -> void:
 		filho.queue_free()
 
 
-func _rotulo(texto: String, tamanho: int, cor: Color, fonte := "texto") -> Label:
+func _rotulo(texto: String, tamanho: int, cor: Color, fonte: String) -> Label:
 	var l := Label.new()
 	l.text = texto
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var f := Tema.fonte(fonte)
-	if f != null:
-		l.add_theme_font_override(&"font", f)
+	l.add_theme_font_override(&"font", Tema.fonte(fonte))
 	l.add_theme_font_size_override(&"font_size", tamanho)
 	l.add_theme_color_override(&"font_color", cor)
 	return l
 
 
-## Foco no primeiro botão (Fluxo.GRUPO_FOCO).
+## Foco na primeira opção (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
-	if not _botoes.is_empty():
-		_botoes[0].grab_focus()
+	if is_inside_tree():
+		%VoltarSalao.grab_focus()

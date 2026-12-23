@@ -1,9 +1,9 @@
 class_name PainelOpcoes
 extends Control
-## Painel "Opções" (padrão único da tela inicial e da Pausa): Som (geral, música, efeitos, interface), Câmera
-## (sensibilidades, eixo Y, lado da mira), Tela (tela cheia) e Efeitos (tremor e flash). Cada mudança vale na hora e
-## fica gravada (volumes em Som, o resto em Preferencias). Só controle: esquerda/direita nos deslizantes, A nos
-## botões, B ou o botão Voltar fecham. Vem instanciado e invisível dentro de quem o abre, que ouve `fechado`,
+## Painel "Opções" (padrão único da tela inicial e da Pausa) em tela cheia (docs/gui-conceito/telas-novas/opcoes.webp,
+## 2026-12-22), com três abas: Som (geral, música, efeitos, interface), Câmera (sensibilidades, eixo Y, lado da mira) e
+## Tela (tela cheia, tremor e flash). Cada mudança vale na hora e fica gravada (volumes em Som, o resto em Preferencias).
+## Só controle: LB/RB trocam de aba, esquerda/direita nos deslizantes, A nos botões, B ou o botão Voltar fecham. Vem instanciado e invisível dentro de quem o abre, que ouve `fechado`,
 ## devolve o foco ao próprio botão e esconde o que está por baixo enquanto `aberto()`.
 
 ## O painel foi fechado (B, Esc ou Voltar).
@@ -23,6 +23,15 @@ const BARRAMENTOS := {
 @onready var _tela_cheia: LinhaBotao = %TelaCheia
 @onready var _efeitos_tela: LinhaBotao = %EfeitosTela
 @onready var _voltar: Button = %Voltar
+@onready var _abas: AbasTexto = %Abas
+@onready var _paginas: Array[Control] = [%PaginaSom, %PaginaCamera, %PaginaTela]
+
+## Entrada das linhas: cada uma desliza da esquerda um pouco depois da de cima.
+const DESLIZE := 70.0
+const DURACAO_ENTRADA := 0.28
+const ATRASO_LINHA := 0.03
+
+var _pagina := 0
 
 
 func _ready() -> void:
@@ -45,17 +54,32 @@ func _ready() -> void:
 	# 2026-12-22): quem abre as Opções já sabe que o B/Esc fecha.
 	for b: Node in find_children("*", "Button", true, false):
 		GlifoBotao.no_foco(b as Button)
-	# O foco dá a volta: de cima do primeiro item vai ao Voltar e de baixo do Voltar, ao primeiro.
-	var primeiro := (_linhas[&"geral"] as LinhaSlider).slider()
-	primeiro.focus_neighbor_top = primeiro.get_path_to(_voltar)
-	_voltar.focus_neighbor_bottom = _voltar.get_path_to(primeiro)
+	_abas.escolhida.connect(abrir_pagina)
+	_ligar_foco()
 
 
 ## Mostra o painel com os valores gravados e põe o foco no primeiro deslizante.
 func abrir() -> void:
 	atualizar()
 	visible = true
+	%Titulo.entrar()
+	abrir_pagina(0)
+
+
+## Mostra a aba `i` (0 = Som, 1 = Câmera, 2 = Tela) e põe o foco na primeira linha dela.
+func abrir_pagina(i: int) -> void:
+	_pagina = clampi(i, 0, _paginas.size() - 1)
+	_abas.marcar(_pagina)
+	for j in _paginas.size():
+		_paginas[j].visible = j == _pagina
+	_ligar_foco()
 	foco_inicial()
+	_entrar_linhas()
+
+
+## Aba aberta.
+func pagina() -> int:
+	return _pagina
 
 
 ## Esconde o painel e avisa quem o abriu.
@@ -83,15 +107,56 @@ func atualizar() -> void:
 	_mostrar_efeitos_tela()
 
 
-## Primeiro item do painel (Fluxo.GRUPO_FOCO).
+## Primeira linha da aba aberta (Fluxo.GRUPO_FOCO).
 func foco_inicial() -> void:
-	(_linhas[&"geral"] as LinhaSlider).slider().grab_focus()
+	_controles()[0].grab_focus()
+
+
+## Controles da aba aberta, de cima para baixo.
+func _controles() -> Array[Control]:
+	var r: Array[Control] = []
+	for l: Node in _paginas[_pagina].get_children():
+		r.append((l as LinhaOpcao).controle())
+	return r
+
+
+## O foco dá a volta na aba: de cima da primeira linha vai ao Voltar e de baixo do Voltar, à primeira.
+func _ligar_foco() -> void:
+	var fila := _controles()
+	fila.append(_voltar)
+	for i in fila.size():
+		var c := fila[i]
+		c.focus_neighbor_top = c.get_path_to(fila[posmod(i - 1, fila.size())])
+		c.focus_neighbor_bottom = c.get_path_to(fila[(i + 1) % fila.size()])
+		c.focus_neighbor_left = ^"."
+		c.focus_neighbor_right = ^"."
+
+
+## As linhas da aba deslizam da esquerda, em sequência (depois do layout, que define a posição de cada uma).
+func _entrar_linhas() -> void:
+	var linhas := _paginas[_pagina].get_children()
+	_paginas[_pagina].modulate.a = 0.0
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(linhas[0].get_parent(), ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.7)
+	for i in linhas.size():
+		(linhas[i] as Control).position.x = -DESLIZE
+		tw.tween_property(linhas[i], ^"position:x", 0.0, DURACAO_ENTRADA).set_delay(i * ATRASO_LINHA)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if not visible:
+		return
+	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		fechar()
+		return
+	for par: Array in [[&"interface_montagem_ant", -1], [&"interface_montagem_prox", 1]]:
+		if event.is_action_pressed(par[0]):
+			get_viewport().set_input_as_handled()
+			abrir_pagina(posmod(_pagina + int(par[1]), _paginas.size()))
 
 
 ## Troca o ombro da câmera (direito <-> esquerdo); a câmera desliza para o outro lado.
@@ -187,7 +252,6 @@ func _mostrar_lado_mira() -> void:
 
 func _mostrar_tela_cheia() -> void:
 	_tela_cheia.mostrar("Tela cheia" if Preferencias.tela_cheia() else "Janela")
-	_tela_cheia.definir_icone(&"tela_cheia" if Preferencias.tela_cheia() else &"janela")
 
 
 func _mostrar_efeitos_tela() -> void:
