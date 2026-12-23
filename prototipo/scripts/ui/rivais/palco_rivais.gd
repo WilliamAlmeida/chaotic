@@ -15,6 +15,9 @@ const PASSO := Vector3(1.62, 0.44, -0.32)
 const MEIA_LARGURA := 0.78
 const PE := -0.75
 const CABECA := 3.0
+## Proporção em que a escada foi enquadrada; em telas mais quadradas a câmera abre para caber a mesma largura.
+const PROPORCAO_BASE := 16.0 / 9.0
+const SOBRA_NO_CEU := 1.0
 
 @export_group("Escolhido")
 @export var passo_a_frente := 0.42
@@ -27,10 +30,17 @@ const CABECA := 3.0
 ## Quanto a câmera acompanha o escolhido (0 = parada, 1 = centrada nele).
 @export var acompanhar := 0.05
 
+@export_group("Entrada")
+## De quanto abaixo (m) cada degrau sobe, em quanto tempo e quanto depois do anterior (s).
+@export var subida := 5.0
+@export var duracao_subida := 0.5
+@export var atraso_degrau := 0.07
+
 var _bases: Array[BaseRival] = []
 var _escolhido := 0
 var _olhar := Vector3.ZERO
 var _saltar := true
+var _fov_base := 0.0
 
 @onready var _camera: Camera3D = $Camera
 @onready var _degraus: Node3D = $Degraus
@@ -39,6 +49,19 @@ var _saltar := true
 
 func _ready() -> void:
 	_camera.h_offset = desvio_camera
+	_fov_base = _camera.fov
+	get_viewport().size_changed.connect(_ajustar_fov)
+	_ajustar_fov()
+
+
+## Mantém a largura da escada em telas mais quadradas que 16:9 (4:3, 16:10). A altura que sobra vai toda para o
+## céu, senão a base dos degraus aparece solta no ar.
+func _ajustar_fov() -> void:
+	var tela := Vector2((get_viewport() as Viewport).get_visible_rect().size)
+	var abre := maxf(1.0, PROPORCAO_BASE / maxf(tela.x / maxf(tela.y, 1.0), 0.1))
+	var meia := tan(deg_to_rad(_fov_base) * 0.5)
+	_camera.fov = rad_to_deg(2.0 * atan(meia * abre))
+	_camera.v_offset = posicao_camera.distance_to(alvo_camera) * meia * (abre - 1.0) * SOBRA_NO_CEU
 
 
 ## Monta a escada: os rivais em ordem e a situação de cada um (EscadaNpcs.Situacao).
@@ -67,6 +90,19 @@ func montar(rivais: Array[NpcDados], situacoes: Array[int]) -> void:
 	_escolhido = clampi(_escolhido, 0, maxi(0, rivais.size() - 1))
 	_saltar = true
 	_atualizar(0.0)
+
+
+## Entrada da tela: os degraus sobem um depois do outro, do primeiro rival à Campeã, e o anel aparece no fim.
+func entrar() -> void:
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var degraus := _degraus.get_children()
+	for i in degraus.size():
+		var degrau := degraus[i] as Node3D
+		var y := _lugar(i).y
+		degrau.position.y = y - subida
+		tw.tween_property(degrau, ^"position:y", y, duracao_subida).set_delay(atraso_degrau * i)
+	_anel.scale = Vector3.ONE * 0.01
+	tw.tween_property(_anel, ^"scale", Vector3.ONE, 0.25).set_delay(atraso_degrau * degraus.size() + duracao_subida * 0.5)
 
 
 ## Põe a coroa na cabeça da figura: presa ao osso, acompanha a pose e a altura do rival.

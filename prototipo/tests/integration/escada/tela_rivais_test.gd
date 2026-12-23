@@ -50,6 +50,8 @@ func test_abre_no_proximo_desafio() -> void:
 
 func test_um_degrau_por_rival_cada_um_mais_alto_na_situacao_dele() -> void:
 	var tela := await _abrir()
+	# Espera os degraus terminarem de subir.
+	await get_tree().create_timer(1.2).timeout
 	var bases := tela.palco().bases()
 	var ordem := Dados.npcs_em_ordem()
 	assert_int(bases.size()).is_equal(ordem.size())
@@ -74,6 +76,17 @@ func test_todos_os_rivais_aparecem_ao_lado_do_painel() -> void:
 					"rival %d fora: %s" % [i, tela.palco().retangulo(i)]).is_true()
 
 
+func test_escada_inteira_cabe_em_tela_4_por_3() -> void:
+	var tela := await _abrir()
+	tela.size = Vector2(1920, 1440)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var livre := Rect2(0, 0, (tela.get_node(^"Painel") as Control).get_rect().position.x, 1440)
+	for i in 6:
+		assert_bool(livre.encloses(tela.palco().retangulo(i))).override_failure_message(
+				"rival %d fora: %s" % [i, tela.palco().retangulo(i)]).is_true()
+
+
 func test_painel_mostra_fala_requisito_ou_pista() -> void:
 	var tela := await _abrir()
 	assert_str(tela.painel().texto_fala()).contains(Dados.npc(&"andarilha").fala_apresentacao)
@@ -89,13 +102,39 @@ func test_painel_mostra_fala_requisito_ou_pista() -> void:
 	assert_str((tela.get_node(^"%Estilo") as Label).text).is_equal(PainelRival.SEGREDO)
 
 
-func test_moldura_verde_so_no_vencido() -> void:
+func test_filetes_verdes_so_no_vencido() -> void:
 	var tela := await _abrir()
-	var moldura := tela.get_node(^"%Painel") as PanelContainer
-	for par: Array in [[&"novato", &"PainelVerde"], [&"andarilha", &"PainelOuro"], [&"duelista", &"PainelVerde"],
-			[&"vigia", &"PainelOuro"], [&"mestre", &"PainelOuro"]]:
+	var faixa := tela.get_node(^"%FaixaFala") as FaixaEsmaecida
+	for par: Array in [[&"novato", true], [&"andarilha", false], [&"duelista", true], [&"vigia", false], [&"mestre", false]]:
 		tela.escolher(_indice(par[0]))
-		assert_str(String(moldura.theme_type_variation)).override_failure_message(String(par[0])).is_equal(String(par[1]))
+		assert_bool(faixa.filete == BaseRival.COR_VENCIDO).override_failure_message(String(par[0])).is_equal(par[1])
+
+
+func test_desconhecido_esconde_a_foto_e_o_nome_do_cenario() -> void:
+	var tela := await _abrir()
+	assert_bool((tela.get_node(^"%Foto") as Control).visible).is_true()
+	tela.escolher(_indice(&"mestre"))
+	assert_bool((tela.get_node(^"%Foto") as Control).visible).is_false()
+	assert_str((tela.get_node(^"%Cenario") as Label).text).is_equal(PainelRival.SEGREDO)
+
+
+func test_textos_cabem_na_coluna_em_todos_os_rivais() -> void:
+	var todos: Array[StringName] = []
+	for npc in Dados.npcs_em_ordem():
+		todos.append(npc.id)
+	for vencidos: Array[StringName] in [todos, [] as Array[StringName]]:
+		var tela := await _abrir(vencidos, todos)
+		var coluna := tela.get_node(^"Painel/Textos/Coluna") as Control
+		var faixa := tela.get_node(^"%FaixaFala") as Control
+		for i in todos.size():
+			tela.escolher(i)
+			await get_tree().create_timer(0.3).timeout
+			assert_float(coluna.size.x).override_failure_message("largura, rival %d" % i).is_less_equal(450.0)
+			assert_float(coluna.get_global_rect().end.y).override_failure_message("altura, rival %d" % i) \
+					.is_less_equal(faixa.get_global_rect().position.y)
+			for nome: String in ["%Dica", "%Fala"]:
+				var l := tela.get_node(NodePath(nome)) as Label
+				assert_int(l.get_line_count()).override_failure_message("%s cortada, rival %d" % [nome, i]).is_less_equal(3)
 
 
 func test_coroa_so_na_cabeca_do_ultimo_e_abaixo_do_icone() -> void:

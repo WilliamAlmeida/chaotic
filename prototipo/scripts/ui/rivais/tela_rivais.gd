@@ -1,8 +1,8 @@
 class_name TelaRivais
 extends Control
 ## Tela Rivais (cena tela_rivais.tscn; production/planos/tela-rivais.md): a escada da Rede com os rivais em 3D, um por
-## degrau (PalcoRivais), e o painel do escolhido (PainelRival), de moldura verde no vencido. Só consulta, aberta pela Pausa como o Bestiário: quem
-## falta, onde procurar e como cada um luta. Desafia-se falando com eles na Arena.
+## degrau (PalcoRivais), e a coluna do escolhido (PainelRival). Só consulta, aberta pela Pausa como o Bestiário: quem falta,
+## onde procurar e como cada um luta. Desafia-se falando com eles na Arena.
 ## Direcional ou LB/RB andam pela escada (as pontas dão a volta) e B fecha. Mouse: passar ou clicar escolhe, a rolagem
 ## anda. O A não faz nada aqui, então não há dica de A.
 ## Quem abre faz: `var tela := CENA.instantiate(); pai.add_child(tela); tela.fechado.connect(...); tela.abrir()`.
@@ -24,8 +24,7 @@ var _escolhido := 0
 var _analogico_preso := false
 
 @onready var _palco: PalcoRivais = %Palco
-@onready var _painel: PainelRival = %Rival
-@onready var _moldura: PanelContainer = %Painel
+@onready var _painel: PainelRival = %Painel
 @onready var _voltar: Button = %Voltar
 
 
@@ -57,6 +56,8 @@ func abrir(vencidos: Variant = null, conhecidos: Variant = null) -> void:
 		situacoes.append(situacao(npc))
 	_palco.montar(_ordem, situacoes)
 	_mostrar(maxi(0, _ordem.find(EscadaNpcs.proximo(_ordem, _vencidos))), false)
+	_palco.entrar()
+	_painel.entrar()
 
 
 ## Situação de um rival na escada mostrada.
@@ -101,8 +102,6 @@ func _mostrar(i: int, com_gesto: bool) -> void:
 	_escolhido = i
 	var npc := _ordem[i]
 	_palco.escolher(i, com_gesto)
-	# A cor da moldura diz que já foi vencido (sem texto).
-	_moldura.theme_type_variation = &"PainelVerde" if situacao(npc) == EscadaNpcs.Situacao.VENCIDO else &"PainelOuro"
 	_painel.mostrar(npc, situacao(npc), EscadaNpcs.requisito(npc, _ordem, _vencidos, _conhecidos))
 
 

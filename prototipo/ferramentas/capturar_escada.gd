@@ -1,5 +1,5 @@
 extends Node
-## Evidência da tela Rivais (production/planos/tela-rivais.md), aberta pela Pausa: o menu com o botão, a escada com o
+## Evidência da tela Rivais (production/planos/tela-rivais.md), aberta pela Pausa: o menu com o botão, os degraus subindo na entrada, a escada com o
 ## próximo desafio, um vencido, um bloqueado, um desconhecido e a campeã. Grava rivais-*.webp. Rodar sem --headless:
 ##   godot --path prototipo --resolution 1920x1080 res://ferramentas/capturar_escada.tscn [-- --saida=C:/pasta]
 ## Sem --saida, grava em production/qa/evidence do repositório.
@@ -27,6 +27,7 @@ func _ready() -> void:
 	await _foto("rivais-0-menu", 20)
 	var tela := menu.abrir_rivais()
 	tela.usar_mouse = false
+	await _foto("rivais-1-entrada", 16)
 	await _foto("rivais-1-proximo-desafio", 90)
 	var ordem := Dados.npcs_em_ordem()
 	for par: Array in [[&"novato", "rivais-2-vencido"], [&"vigia", "rivais-3-bloqueado"], [&"mestre", "rivais-4-desconhecido"],

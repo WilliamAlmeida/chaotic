@@ -1,10 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/rivais/tela_rivais.gd" id="1_mapa"]
-[ext_resource type="Script" path="res://scripts/ui/icones/icone.gd" id="2_icone"]
+[ext_resource type="Script" path="res://scripts/ui/comum/titulo_faixa.gd" id="2_titulo"]
 [ext_resource type="PackedScene" path="res://cenas/ui/rivais/palco_rivais.tscn" id="3_roda"]
 [ext_resource type="Script" path="res://scripts/ui/rivais/painel_rival.gd" id="5_painel"]
 [ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="6_elem"]
+[ext_resource type="Script" path="res://scripts/ui/resultado/faixa_esmaecida.gd" id="7_faixa"]
+[ext_resource type="Shader" path="res://shaders/foto_esmaecida.gdshader" id="8_foto"]
+[ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="9_cinzel"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="10_exo"]
+[ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="11_exob"]
+
+[sub_resource type="StyleBoxEmpty" id="vazio"]
+
+[sub_resource type="ShaderMaterial" id="mat_foto"]
+resource_local_to_scene = true
+shader = ExtResource("8_foto")
 
 [node name="TelaRivais" type="Control"]
 layout_mode = 3
@@ -35,207 +46,243 @@ render_target_update_mode = 4
 [node name="Palco" parent="Janela/Visao" instance=ExtResource("3_roda")]
 unique_name_in_owner = true
 
-[node name="Cabecalho" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 48.0
-offset_top = 28.0
-offset_right = -48.0
-offset_bottom = 96.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_constants/separation = 26
+[node name="Titulo" type="Control" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = -6.0
+offset_right = 485.0
+offset_bottom = 206.0
+script = ExtResource("2_titulo")
+texto = "RIVAIS"
+escala = 0.45
 
-[node name="IconeTitulo" type="Control" parent="Cabecalho"]
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_icone")
-id = &"rival"
-lado = 52
-
-[node name="Titulo" type="Label" parent="Cabecalho"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_type_variation = &"TituloTela"
-text = "RIVAIS"
-vertical_alignment = 1
-
-[node name="Voltar" type="Button" parent="Cabecalho"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 56)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"BotaoSecundario"
-text = "Voltar"
-
-[node name="Painel" type="PanelContainer" parent="."]
+[node name="Painel" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -568.0
-offset_top = 116.0
-offset_right = -48.0
-offset_bottom = -40.0
+offset_left = -570.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_type_variation = &"PainelOuro"
-
-[node name="Rival" type="VBoxContainer" parent="Painel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 9
 script = ExtResource("5_painel")
 
-[node name="NomeRival" type="Label" parent="Painel/Rival"]
+[node name="Foto" type="ColorRect" parent="Painel"]
+unique_name_in_owner = true
+material = SubResource("mat_foto")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 430.0
+mouse_filter = 2
+
+[node name="Segredo" type="Label" parent="Painel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 60.0
+offset_right = 540.0
+offset_bottom = 270.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.53, 0.7, 0.6)
+theme_override_fonts/font = ExtResource("9_cinzel")
+theme_override_font_sizes/font_size = 150
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Textos" type="Control" parent="Painel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Coluna" type="VBoxContainer" parent="Painel/Textos"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 296.0
+offset_right = 540.0
+offset_bottom = 800.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NomeRival" type="Label" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"TituloPainel"
-theme_override_font_sizes/font_size = 28
-text_overrun_behavior = 3
-clip_text = true
+theme_override_colors/font_color = Color(1, 0.8901961, 0.627451, 1)
+theme_override_fonts/font = ExtResource("9_cinzel")
+theme_override_font_sizes/font_size = 37
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.8)
+theme_override_constants/outline_size = 10
 
-[node name="Degrau" type="Label" parent="Painel/Rival"]
+[node name="Degrau" type="Label" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"TextoSuave"
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("10_exo")
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
 
-[node name="SecaoCriatura" type="HBoxContainer" parent="Painel/Rival"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Icone" type="Control" parent="Painel/Rival/SecaoCriatura"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_icone")
-id = &"especie"
-lado = 26
-
-[node name="Texto" type="Label" parent="Painel/Rival/SecaoCriatura"]
-layout_mode = 2
-theme_type_variation = &"TituloPainel"
-theme_override_font_sizes/font_size = 20
-text = "CRIATURA"
-
-[node name="Bicho" type="HBoxContainer" parent="Painel/Rival"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Retrato" type="Control" parent="Painel/Rival/Bicho"]
+[node name="Filete" type="ColorRect" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 104)
+custom_minimum_size = Vector2(320, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.9098039, 0.7176471, 0.3529412, 0.75)
+
+[node name="Bicho" type="HBoxContainer" parent="Painel/Textos/Coluna"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Retrato" type="Control" parent="Painel/Textos/Coluna/Bicho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 124)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Textos" type="VBoxContainer" parent="Painel/Rival/Bicho"]
+[node name="Dados" type="VBoxContainer" parent="Painel/Textos/Coluna/Bicho"]
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 
-[node name="Criatura" type="Label" parent="Painel/Rival/Bicho/Textos"]
+[node name="Criatura" type="Label" parent="Painel/Textos/Coluna/Bicho/Dados"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("11_exob")
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 0
 
-[node name="Elementos" type="Control" parent="Painel/Rival/Bicho/Textos"]
+[node name="Elementos" type="Control" parent="Painel/Textos/Coluna/Bicho/Dados"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("6_elem")
 
-[node name="SecaoCenario" type="HBoxContainer" parent="Painel/Rival"]
+[node name="RotuloCenario" type="Label" parent="Painel/Textos/Coluna"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Icone" type="Control" parent="Painel/Rival/SecaoCenario"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_icone")
-id = &"regiao"
-lado = 26
-
-[node name="Texto" type="Label" parent="Painel/Rival/SecaoCenario"]
-layout_mode = 2
-theme_type_variation = &"TituloPainel"
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("11_exob")
 theme_override_font_sizes/font_size = 20
 text = "CENÁRIO"
+horizontal_alignment = 1
 
-[node name="Cenario" type="Control" parent="Painel/Rival"]
+[node name="Cenario" type="Label" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
-clip_contents = true
-custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("10_exo")
+theme_override_font_sizes/font_size = 25
+text = ""
+horizontal_alignment = 1
+
+[node name="Espaco" type="Control" parent="Painel/Textos/Coluna"]
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="SecaoLuta" type="HBoxContainer" parent="Painel/Rival"]
+[node name="RotuloLuta" type="Label" parent="Painel/Textos/Coluna"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Icone" type="Control" parent="Painel/Rival/SecaoLuta"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_icone")
-id = &"punho"
-lado = 26
-
-[node name="Texto" type="Label" parent="Painel/Rival/SecaoLuta"]
-layout_mode = 2
-theme_type_variation = &"TituloPainel"
+theme_override_colors/font_color = Color(0.9098039, 0.7176471, 0.3529412, 1)
+theme_override_fonts/font = ExtResource("11_exob")
 theme_override_font_sizes/font_size = 20
 text = "COMO LUTA"
+horizontal_alignment = 1
 
-[node name="Estilo" type="Label" parent="Painel/Rival"]
+[node name="Estilo" type="Label" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("10_exo")
+theme_override_font_sizes/font_size = 25
+text = ""
+horizontal_alignment = 1
 
-[node name="Dica" type="Label" parent="Painel/Rival"]
+[node name="Dica" type="Label" parent="Painel/Textos/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"TextoSuave"
+theme_override_colors/font_color = Color(0.78431374, 0.81960785, 0.87058824, 1)
+theme_override_fonts/font = ExtResource("10_exo")
 theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 84)
 max_lines_visible = 3
 autowrap_mode = 3
 text_overrun_behavior = 3
 
-[node name="Espaco" type="Control" parent="Painel/Rival"]
-layout_mode = 2
-size_flags_vertical = 3
+[node name="FaixaFala" type="PanelContainer" parent="Painel/Textos"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -262.0
+offset_bottom = -142.0
+grow_vertical = 0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("vazio")
+script = ExtResource("7_faixa")
+recuo = 0.0
+espelhada = true
 
-[node name="Fala" type="Label" parent="Painel/Rival"]
+[node name="Margem" type="MarginContainer" parent="Painel/Textos/FaixaFala"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="Fala" type="Label" parent="Painel/Textos/FaixaFala/Margem"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 21
-custom_minimum_size = Vector2(0, 92)
+theme_override_colors/font_color = Color(0.95686275, 0.9372549, 0.9019608, 1)
+theme_override_fonts/font = ExtResource("10_exo")
+theme_override_font_sizes/font_size = 22
+text = ""
 horizontal_alignment = 1
+size_flags_vertical = 1
 vertical_alignment = 1
 max_lines_visible = 3
 autowrap_mode = 3
 text_overrun_behavior = 3
+
+[node name="Voltar" type="Button" parent="Painel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -465.0
+offset_top = -116.0
+offset_right = -45.0
+offset_bottom = -52.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_fonts/font = ExtResource("9_cinzel")
+theme_override_font_sizes/font_size = 26
+text = "Voltar"

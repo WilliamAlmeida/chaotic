@@ -16,12 +16,6 @@ const TITULO_DERROTA := "DERROTA"
 const TITULO_RECOMPENSAS := "RECOMPENSAS"
 const FOCO_OURO := Color("#fff6d0")
 const COR_DERROTA := Color("#e0414b")
-## Degradê do título (topo, meio, base) e a cor do contorno, na vitória e na derrota.
-const METAL_VITORIA: Array[Color] = [Color("#fff2b8"), Color("#f3c25a"), Color("#a8641f"), Color("#2a1606")]
-const METAL_DERROTA: Array[Color] = [Color("#f6dcd8"), Color("#d58f8c"), Color("#8f3a40"), Color("#2a070c")]
-## Largura (px) que o título pode ocupar e o maior tamanho de fonte dele.
-const LARGURA_TITULO := 760.0
-const FONTE_TITULO := 176
 ## Entrada: o véu escurece, a faixa e a coluna deslizam da esquerda, o título encolhe até o tamanho final.
 const DURACAO_ENTRADA := 0.45
 const DESLIZE := 420.0
@@ -59,7 +53,7 @@ var _tem_carta := false
 var _na_etapa_recompensas := false
 var _t_etapa := 0.0
 
-@onready var _titulo: Label = %Titulo
+@onready var _titulo: TituloFaixa = %Titulo
 @onready var _detalhe: Label = %Detalhe
 @onready var _revanche: Button = %Revanche
 @onready var _voltar: Button = %Voltar
@@ -83,7 +77,7 @@ func _ready() -> void:
 	%Duracao.move_child(relogio, 0)
 	%Placar.visible = false
 	%Fala.visible = false
-	_definir_titulo(TITULO_VITORIA)
+	_titulo.texto = TITULO_VITORIA
 	_aplicar_cores()
 	_entrar()
 	foco_inicial.call_deferred()
@@ -126,7 +120,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	_t_etapa += delta
 	var k := clampf(_t / DURACAO_TITULO, 0.0, 1.0)
-	_titulo.scale = Vector2.ONE * (lerpf(ESCALA_TITULO_INICIAL, 1.0, _suavizar_volta(k)) if k < 1.0 else 1.0)
+	_titulo.zoom = lerpf(ESCALA_TITULO_INICIAL, 1.0, _suavizar_volta(k)) if k < 1.0 else 1.0
 	if _na_etapa_recompensas:
 		%CartaGanha.queue_redraw()
 
@@ -134,7 +128,7 @@ func _process(delta: float) -> void:
 ## Preenche a tela com o resultado da luta.
 func mostrar(resultado: ResultadoLuta) -> void:
 	_vitoria = resultado.vitoria_jogador
-	_definir_titulo(TITULO_VITORIA if _vitoria else TITULO_DERROTA)
+	_titulo.texto = TITULO_VITORIA if _vitoria else TITULO_DERROTA
 	_aplicar_cores()
 	_mostrar_placar(resultado.rounds)
 	_detalhe.text = _formatar_tempo(resultado.tempo)
@@ -175,7 +169,7 @@ func ver_recompensas() -> void:
 		return
 	_na_etapa_recompensas = true
 	_t_etapa = 0.0
-	_definir_titulo(TITULO_RECOMPENSAS)
+	_titulo.texto = TITULO_RECOMPENSAS
 	for no: CanvasItem in [%Placar, %Duracao, %Fala, %Folga]:
 		no.visible = false
 	%Recompensas.visible = true
@@ -225,11 +219,11 @@ func _entrar() -> void:
 	var tw := create_tween().set_parallel()
 	%Fundo.modulate.a = 0.0
 	tw.tween_property(%Fundo, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6)
-	for no: Control in [%Faixa, %Coluna]:
+	for no: Control in [_titulo, %Coluna]:
 		var x := no.position.x
 		no.position.x = x - DESLIZE
 		no.modulate.a = 0.0
-		var atraso := 0.0 if no == %Faixa else 0.12
+		var atraso := 0.0 if no == _titulo else 0.12
 		tw.tween_property(no, ^"position:x", x, DURACAO_ENTRADA).set_delay(atraso) \
 				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(no, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6).set_delay(atraso)
@@ -237,28 +231,8 @@ func _entrar() -> void:
 	tw.tween_property(%Botoes, ^"modulate:a", 1.0, DURACAO_ENTRADA * 0.6).set_delay(0.25)
 
 
-## Escreve o título no maior tamanho que cabe em LARGURA_TITULO e ajusta o degradê a ele.
-func _definir_titulo(texto: String) -> void:
-	_titulo.text = texto
-	var fonte := _titulo.get_theme_font(&"font")
-	var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, FONTE_TITULO).x
-	var tamanho := mini(FONTE_TITULO, floori(FONTE_TITULO * LARGURA_TITULO / maxf(largura, 1.0)))
-	_titulo.add_theme_font_size_override(&"font_size", tamanho)
-	_titulo.pivot_offset = _titulo.size / 2.0
-	var mat := _titulo.material as ShaderMaterial
-	# O degradê vai da borda de cima do texto até a de baixo; o Label centraliza a linha na altura dele.
-	mat.set_shader_parameter(&"altura", _titulo.size.y)
-	mat.set_shader_parameter(&"largura", LARGURA_TITULO)
-
-
 func _aplicar_cores() -> void:
-	%Faixa.vitoria = _vitoria
-	var metal := METAL_VITORIA if _vitoria else METAL_DERROTA
-	var mat := _titulo.material as ShaderMaterial
-	mat.set_shader_parameter(&"topo", metal[0])
-	mat.set_shader_parameter(&"meio", metal[1])
-	mat.set_shader_parameter(&"base", metal[2])
-	_titulo.add_theme_color_override(&"font_outline_color", metal[3])
+	_titulo.vitoria = _vitoria
 	# Derrota: arena fria e quase sem cor; vitória: luz dourada.
 	var veu := %Fundo.material as ShaderMaterial
 	veu.set_shader_parameter(&"tinta", Color("#fff0d6") if _vitoria else Color("#b9c6dc"))

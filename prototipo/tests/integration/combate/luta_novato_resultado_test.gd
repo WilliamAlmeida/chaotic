@@ -128,7 +128,7 @@ func test_tela_de_resultado_mostra_local_ganho_e_foca_revanche() -> void:
 	r.local_ganho = npc.local
 	tela.mostrar(r)
 	await get_tree().process_frame
-	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal(TelaResultado.TITULO_VITORIA)
+	assert_str((tela.get_node(^"%Titulo") as TituloFaixa).texto).is_equal(TelaResultado.TITULO_VITORIA)
 	# 1ª etapa: só o resultado, com o foco em "Ver recompensas".
 	assert_bool(tela.recompensa_aparece()).is_false()
 	assert_bool((tela.get_node(^"%Continuar") as Button).has_focus()).is_true()
@@ -154,7 +154,7 @@ func test_derrota_sem_carta_nova_na_tela() -> void:
 	var r := ResultadoLuta.new()
 	r.vitoria_jogador = false
 	tela.mostrar(r)
-	assert_str((tela.get_node(^"%Titulo") as Label).text).is_equal("DERROTA")
+	assert_str((tela.get_node(^"%Titulo") as TituloFaixa).texto).is_equal("DERROTA")
 	assert_bool(tela.recompensa_aparece()).is_false()
 
 

@@ -115,7 +115,7 @@ func _entrar() -> void:
 	if not is_inside_tree():
 		return
 	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	for par: Array in [[%FaixaTitulo, -1.0], [%TituloConfronto, -1.0], [%LadoVoce, -1.0], [%LadoOponente, 1.0]]:
+	for par: Array in [[%TituloConfronto, -1.0], [%LadoVoce, -1.0], [%LadoOponente, 1.0]]:
 		var no: Control = par[0]
 		var x := no.position.x
 		no.position.x = x + DESLIZE * float(par[1])
