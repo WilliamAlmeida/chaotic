@@ -57,7 +57,7 @@ offset_top = 26.0
 offset_right = 485.0
 offset_bottom = 238.0
 script = ExtResource("2_titulo")
-texto = "RIVAIS"
+texto = "GUARDIÕES"
 escala = 0.45
 
 [node name="Painel" type="Control" parent="."]

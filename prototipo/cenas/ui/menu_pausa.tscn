@@ -128,7 +128,7 @@ script = ExtResource("5")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(600, 56)
 layout_mode = 2
-text = "Rivais"
+text = "Guardiões"
 script = ExtResource("5")
 
 [node name="Guia" type="Button" parent="Conteudo/Botoes"]

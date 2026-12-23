@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Resultado da 1ª vitória com o próximo rival ainda não encontrado na região dele (plano de finalização v1, H1): no
-## lugar de "NOVO ADVERSÁRIO / Destravado", a linha mostra a silhueta e a pista de onde procurá-lo. Já conhecido,
-## continua "NOVO ADVERSÁRIO".
+## lugar de "NOVA GUARDIÃ / Destravado", a linha mostra a silhueta e a pista de onde procurá-lo. Já conhecido,
+## continua "NOVA GUARDIÃ".
 
 const CENA := "res://cenas/ui/resultado.tscn"
 
@@ -49,7 +49,7 @@ func _miniatura(no: Node) -> MiniaturaRival:
 
 func test_proximo_desconhecido_mostra_a_pista() -> void:
 	var linha := _mostrar()
-	assert_str(_textos(linha)).contains("PRÓXIMO RIVAL").contains("Procure na Colmeia de Rocha") \
+	assert_str(_textos(linha)).contains("PRÓXIMA GUARDIÃ").contains("Procure na Colmeia de Rocha") \
 		.not_contains("Destravado")
 	assert_int(_miniatura(linha).estado).is_equal(MiniaturaRival.Estado.BLOQUEADO)
 
@@ -57,5 +57,5 @@ func test_proximo_desconhecido_mostra_a_pista() -> void:
 func test_proximo_conhecido_continua_novo_adversario() -> void:
 	Jogo.conhecer_rival(Dados.npc(&"duelista"))
 	var linha := _mostrar()
-	assert_str(_textos(linha)).contains("NOVO ADVERSÁRIO").contains("Destravado")
+	assert_str(_textos(linha)).contains("NOVA GUARDIÃ").contains("Destravado")
 	assert_int(_miniatura(linha).estado).is_equal(MiniaturaRival.Estado.DISPONIVEL)

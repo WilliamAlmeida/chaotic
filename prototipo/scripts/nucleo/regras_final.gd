@@ -69,7 +69,7 @@ static func estatisticas(estado: EstadoJogo, ordem: Array[NpcDados], total_espec
 ## Linhas da tela final: [rótulo, valor, detalhe] na ordem em que aparecem.
 static func linhas(e: Dictionary) -> Array[PackedStringArray]:
 	var lista: Array[PackedStringArray] = []
-	lista.append(PackedStringArray(["Rivais vencidos", "%d de %d" % [int(e.get(RIVAIS, 0)), int(e.get(RIVAIS_TOTAL, 0))],
+	lista.append(PackedStringArray(["Guardiões vencidos", "%d de %d" % [int(e.get(RIVAIS, 0)), int(e.get(RIVAIS_TOTAL, 0))],
 		"a escada da Rede inteira"]))
 	lista.append(PackedStringArray(["Espécies escaneadas", "%d de %d" % [int(e.get(ESPECIES, 0)),
 		int(e.get(ESPECIES_TOTAL, 0))], _detalhe_especies(e)]))

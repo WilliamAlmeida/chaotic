@@ -125,8 +125,8 @@ static func molde_dica(obj: StringName, e: Dictionary) -> String:
 			return "Carta nova! Siga as setas de luz até o Acervo e aperte %s para montar o deck." % interagir
 		DESAFIAR:
 			if int(e.get("vencidos", 0)) <= 0:
-				return "Siga as setas de luz até a Arena de Desafios e fale com o rival (%s)." % interagir
-			return "Fale com o rival na Arena (%s). Perdeu? Criaturas novas na Região reforçam o deck." % interagir
+				return "Siga as setas de luz até a Arena de Desafios e fale com o guardião (%s)." % interagir
+			return "Fale com o guardião na Arena (%s). Perdeu? Criaturas novas na Região reforçam o deck." % interagir
 		LIVRE:
 			return "Título conquistado! Revanches na Arena; o Portal leva às espécies que faltam."
 		PROCURAR:

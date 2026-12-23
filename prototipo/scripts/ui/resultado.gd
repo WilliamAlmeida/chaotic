@@ -320,7 +320,10 @@ func _montar_novo_adversario(npc: NpcDados) -> void:
 	textos.add_theme_constant_override(&"separation", 0)
 	textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(textos)
-	textos.add_child(_rotulo("NOVO ADVERSÁRIO" if conhecido else "PRÓXIMO RIVAL", "texto_negrito", 22, Tema.OURO))
+	var chamada := "NOVO GUARDIÃO" if conhecido else "PRÓXIMO GUARDIÃO"
+	if npc.artigo == "a":
+		chamada = "NOVA GUARDIÃ" if conhecido else "PRÓXIMA GUARDIÃ"
+	textos.add_child(_rotulo(chamada, "texto_negrito", 22, Tema.OURO))
 	textos.add_child(_rotulo(npc.nome, "texto_negrito", 32, Tema.TEXTO))
 	textos.add_child(_rotulo("Destravado na escada da Rede" if conhecido else EscadaNpcs.pista(npc), "texto", 23,
 			Tema.OURO_CLARO))

@@ -63,7 +63,7 @@ fala = SubResource("fala_3")
 [sub_resource type="Resource" id="fala_4"]
 script = ExtResource("3_fala")
 quem = "Lume"
-texto = "Seis rivais esperam na Arena. Cada vitória sua acende uma luz do Núcleo."
+texto = "Seis guardiões esperam na Arena. Vença cada um para acender a luz que ele guarda."
 voz = &"lume_despertar_4"
 
 [sub_resource type="Resource" id="plano_4"]

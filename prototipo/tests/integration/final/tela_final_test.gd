@@ -70,7 +70,7 @@ func test_mostra_estatisticas_e_creditos() -> void:
 	await get_tree().process_frame
 	var linhas := tela.texto_estatisticas()
 	assert_int(linhas.size()).is_equal(4)
-	assert_str(linhas[0]).contains("Rivais vencidos").contains("6 de 6")
+	assert_str(linhas[0]).contains("Guardiões vencidos").contains("6 de 6")
 	assert_str(linhas[1]).contains("1 de %d" % Dados.monstros.size())
 	assert_str(linhas[3]).contains("1 h 30 min")
 	assert_str(tela.texto_creditos()).contains("Godot").contains("Cinzel")

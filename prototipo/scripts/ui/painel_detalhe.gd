@@ -185,7 +185,7 @@ static func perigos_do_local(loc: LocalDados) -> PackedStringArray:
 static func surpresas_do_local(loc: LocalDados) -> PackedStringArray:
 	var como := {"cogumelo_mola": "cogumelo vermelho (pise para pular alto)",
 		"geiser": "gêiser (acerte-o com projétil ou golpe de área)",
-		"pilar_instavel": "pilar rachado (derrube-o a golpes em cima do rival)",
+		"pilar_instavel": "pilar rachado (derrube-o a golpes em cima do adversário)",
 		"redemoinho": "redemoinho (acerte a cova de areia e ele puxa quem estiver perto)",
 		"jato_agua": "jato de água (pise na bacia de conchas e ele ergue você)",
 		"torre_choque": "torre amarela (acerte-a e ela dá choque em volta e nas poças)"}

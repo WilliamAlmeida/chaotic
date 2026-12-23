@@ -146,7 +146,7 @@ Cada rival ganhou uma pista da história, e o Lume comenta depois. Nenhuma depen
 
 | Rival | Pista nova | Lume, depois |
 |---|---|---|
-| Novato | Vencer com um Eco grava ele de vez | (abre a Pré-luta) |
+| Novato | Ele guarda a primeira luz; vencê-lo com um Eco a acende e grava o Eco de vez | (abre a Pré-luta) |
 | Duelista | As lutas desta temporada já sumiram da Rede | "Registros novos, sumindo... Isso não é velhice, Leitor." |
 | Andarilha | Viu uma arena onde só havia areia | "Uma arena que ninguém construiu... Não gosto disso." |
 | Mestre | O Lume também perdeu alguma coisa | "Se ninguém lembra de quem venceu... para onde essa pessoa foi?" |
@@ -195,5 +195,6 @@ os rivais, as criaturas e o Núcleo que já existem.
 | A escada passa a consertar a Rede? | **Sim** (William, 2026-12-22) |
 | O Coro aparece nesta versão? | **Só como sinal no final**; criatura e luta ficam para uma continuação (William, 2026-12-22) |
 | O que é o Lume? | **Um registro incompleto**, que não sabe de qual criatura veio (William, 2026-12-22) |
+| "Rivais" ou outro nome? | **Guardiões**: cada um guarda uma das seis luzes do Núcleo e testa o Leitor antes de entregá-la. Vale para todo texto do jogo; no código, os nomes internos continuam `rival` (William, 2026-12-23) |
 | Como o Leitor chegou à Rede? | **Lendo num tablet, sem o jogo confirmar se foi sonho** (William, 2026-12-23) |
 | Vozes? | **Sim, em português agora e em inglês na versão final**; o Lume narra (William, 2026-12-22) |

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="fala_1"]
 script = ExtResource("3_fala")
 quem = "Novato da Rede"
-texto = "Ei! Você também chegou agora? É a minha primeira temporada na Rede!"
+texto = "Ei! Você também chegou agora? É a minha primeira temporada como guardião!"
 voz = &"novato_1"
 
 [sub_resource type="Resource" id="plano_1"]
@@ -24,7 +24,7 @@ fala = SubResource("fala_1")
 [sub_resource type="Resource" id="fala_2"]
 script = ExtResource("3_fala")
 quem = "Novato da Rede"
-texto = "Dizem que vencer com um Eco grava ele de vez. Eu ainda não gravei nenhum..."
+texto = "Eu cuido da primeira luz do Núcleo. Se o seu Eco me vencer, ela acende e grava ele de vez."
 voz = &"novato_2"
 
 [sub_resource type="Resource" id="plano_2"]
