@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pasta/elementos_pasta.gd" id="6_elem"]
 [ext_resource type="Script" path="res://scripts/ui/resultado/faixa_esmaecida.gd" id="7_faixa"]
 [ext_resource type="Shader" path="res://shaders/foto_esmaecida.gdshader" id="8_foto"]
+[ext_resource type="Script" path="res://scripts/ui/comum/esconde_hud.gd" id="12_hud"]
 [ext_resource type="FontFile" path="res://fontes/Cinzel-Bold.woff2" id="9_cinzel"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Medium.woff2" id="10_exo"]
 [ext_resource type="FontFile" path="res://fontes/Exo2-Bold.woff2" id="11_exob"]
@@ -25,6 +26,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mapa")
+
+[node name="EscondeHud" type="Node" parent="."]
+script = ExtResource("12_hud")
 
 [node name="Janela" type="SubViewportContainer" parent="."]
 layout_mode = 1
@@ -49,9 +53,9 @@ unique_name_in_owner = true
 [node name="Titulo" type="Control" parent="."]
 layout_mode = 0
 offset_left = 30.0
-offset_top = -6.0
+offset_top = 26.0
 offset_right = 485.0
-offset_bottom = 206.0
+offset_bottom = 238.0
 script = ExtResource("2_titulo")
 texto = "RIVAIS"
 escala = 0.45

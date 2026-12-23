@@ -28,6 +28,26 @@ func _pausa() -> MenuPausa:
 	return m
 
 
+func test_pausa_no_salao_esconde_o_objetivo_e_a_dica() -> void:
+	var salao := (load("res://cenas/salao.tscn") as PackedScene).instantiate() as Salao
+	add_child(salao)
+	await get_tree().process_frame
+	var hud := salao.get_node(^"HUD")
+	var a_vista := func() -> Array[String]:
+		var nomes: Array[String] = []
+		for no in hud.get_children():
+			if no is CanvasItem and (no as CanvasItem).visible:
+				nomes.append(String(no.name))
+		return nomes
+	var antes: Array[String] = a_vista.call()
+	assert_array(antes).is_not_empty()
+	var pausa := _pausa()
+	assert_array(a_vista.call()).is_empty()
+	pausa.free()
+	assert_array(a_vista.call()).is_equal(antes)
+	salao.free()
+
+
 func test_guia_dentro_da_pausa_nao_devolve_a_lente_nem_o_hud_ao_fechar() -> void:
 	var camera := _camera()
 	var hud := _hud()

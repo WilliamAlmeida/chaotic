@@ -45,63 +45,35 @@ func _disp(d: StringName) -> void:
 	Entrada.dispositivo_mudou.emit(d)
 
 
-## Botões de voltar e o Continuar não têm ícone (sem a seta e sem o play; pedido de 2026-12-20).
-const SEM_ICONE := [&"VoltarTreino", &"Voltar", &"FecharTudo", &"Continuar"]
-
-
-## Todo Button debaixo de `raiz` (menos os de `excluir` e os de voltar) tem o nó Icone com id da biblioteca.
-func _conferir_icones(raiz: Node, excluir: Node = null) -> int:
-	var n := 0
-	for b: Node in raiz.find_children("*", "Button", true, false):
-		if excluir != null and excluir.is_ancestor_of(b):
-			continue
-		if b.name in SEM_ICONE:
-			assert_object(b.get_node_or_null(^"Icone")).override_failure_message("'%s' é de voltar: sem ícone" % b.name) \
-					.is_null()
-			continue
-		var ic := b.get_node_or_null(^"Icone") as Icone
-		assert_object(ic).override_failure_message("o botão '%s' (%s) não tem ícone" % [b.name, (b as Button).text]).is_not_null()
-		if ic != null:
-			assert_bool(DesenhosIcone.existe(ic.id)).override_failure_message(
-					"o botão '%s' usa o ícone inexistente '%s'" % [b.name, ic.id]).is_true()
-			n += 1
-	return n
-
-
-func _inicio_do_texto(b: Button) -> float:
-	var fonte := b.get_theme_font(&"font")
-	var texto := fonte.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size(&"font_size")).x
-	return (b.size.x - texto) * 0.5
-
-
-## O que está dentro do botão não se sobrepõe: ícone | tag | texto, da esquerda para a direita, tudo dentro dele.
-func _conferir_ordem(b: Button) -> void:
-	var ic := b.get_node_or_null(^"Icone") as Icone
-	if ic == null or not b.is_visible_in_tree():
-		return
-	assert_float(ic.position.x).is_greater_equal(0.0)
-	var inicio := _inicio_do_texto(b)
-	assert_float(inicio).override_failure_message("'%s': o texto encosta no ícone" % b.name).is_greater_equal(
-			ic.position.x + ic.size.x + 2.0)
-	for nome in [&"Glifo", &"GlifoFoco"]:
-		var g := b.get_node_or_null(NodePath(nome)) as GlifoBotao
-		if g != null and g.visible:
-			assert_float(g.position.x).override_failure_message("'%s': a tag está por cima do ícone" % b.name).is_greater_equal(
-					ic.position.x + ic.size.x)
-			assert_float(g.position.x + g.size.x).is_less_equal(inicio + 1.0)
-	assert_float(b.size.x).is_greater_equal(b.custom_minimum_size.x - 0.5)
-
-
-func test_tela_inicial_todo_botao_do_menu_tem_icone_e_a_confirmacao_nao() -> void:
+func test_tela_inicial_e_uma_linha_so_de_texto() -> void:
+	# Menu em linha (2026-12-23): sem ícones, com a tag do Enter/A só no item em foco. A confirmação também não tem ícone.
 	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
 	tela.configurar(true, "Save de teste")
 	await _quadros()
-	assert_int(_conferir_icones(tela.get_node("%Continuar").get_parent(), tela.painel_opcoes())).is_equal(3)
-	# A confirmação de Novo jogo só tem as tags (janela pequena; pedido de 2026-12-20).
-	assert_object(tela.get_node("%Confirmar").get_node_or_null(^"Icone")).is_null()
-	assert_object(tela.get_node("%Voltar").get_node_or_null(^"Icone")).is_null()
-	assert_str(tela.get_node("%Opcoes/Icone").id).is_equal("opcoes")
-	assert_str(tela.get_node("%Sair/Icone").id).is_equal("sair")
+	for nome: String in ["%Continuar", "%NovoJogo", "%Opcoes", "%Sair", "%Confirmar", "%Voltar"]:
+		assert_object(tela.get_node(nome).get_node_or_null(^"Icone")).override_failure_message(nome).is_null()
+	for nome: String in ["%Continuar", "%NovoJogo", "%Opcoes", "%Sair"]:
+		assert_bool((tela.get_node(nome + "/GlifoFoco") as Control).visible).override_failure_message(nome) \
+				.is_equal(nome == "%Continuar")
+
+
+func test_tela_inicial_itens_nao_se_encostam_com_qualquer_foco() -> void:
+	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
+	tela.size = Vector2(1920, 1080)
+	tela.configurar(true, "Save de teste")
+	var itens := (tela.get_node("%Botoes") as LinhaMenu).itens()
+	assert_int(itens.size()).is_equal(4)
+	for foco in itens:
+		foco.grab_focus()
+		await get_tree().create_timer(0.3).timeout
+		for i in itens.size():
+			assert_float(itens[i].size.x).is_equal_approx(itens[i].custom_minimum_size.x, 1.0)
+			if i > 0:
+				assert_float(itens[i].position.x - itens[i - 1].get_rect().end.x).is_equal_approx(80.0, 1.5)
+		var info := tela.get_node("%InfoSave") as Label
+		var continuar := tela.get_node("%Continuar") as ItemInicio
+		assert_float(info.get_global_rect().get_center().x) \
+				.is_equal_approx(continuar.global_position.x + continuar.meio_do_texto(), 1.5)
 
 
 func test_pausa_e_uma_lista_sem_icones() -> void:
@@ -144,34 +116,28 @@ func test_guia_de_controles_tem_so_teclas_e_textos() -> void:
 	assert_int(guia.acoes_mostradas().size()).is_equal(guia.teclas_mostradas().size())
 
 
-func test_tag_e_icone_convivem_no_teclado_e_no_controle_nos_menus() -> void:
+func test_tela_inicial_tag_fica_antes_do_texto_no_teclado_e_no_controle() -> void:
 	var tela := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
 	tela.configurar(true, "Save de teste")
 	for d in [Entrada.TECLADO_MOUSE, Entrada.CONTROLE, Entrada.TECLADO_MOUSE]:
 		_disp(d)
-		await _quadros(4)
-		for b: Node in tela.find_children("*", "Button", true, false):
-			if not tela.painel_opcoes().is_ancestor_of(b):
-				_conferir_ordem(b as Button)
-		# O botão com o foco mostra a tag do A: continua depois do ícone e antes do texto.
-		(tela.get_node("%Sair") as Button).grab_focus()
-		await _quadros(3)
-		_conferir_ordem(tela.get_node("%Sair"))
-		_conferir_ordem(tela.get_node("%Continuar"))
-
+		for item in (tela.get_node("%Botoes") as LinhaMenu).itens():
+			item.grab_focus()
+			await get_tree().create_timer(0.3).timeout
+			var tag := item.get_node(^"GlifoFoco") as GlifoBotao
+			assert_float(tag.position.x).override_failure_message(String(item.name)).is_greater_equal(-0.5)
+			assert_float(tag.position.x + tag.size.x).override_failure_message(String(item.name)) \
+					.is_less(item.size.x - item.custom_minimum_size.x + tag.size.x + ItemInicio.GAP_TAG)
+			assert_bool(tag.visible).is_true()
 
 func test_largura_dos_paineis_nao_muda_entre_teclado_e_controle() -> void:
 	# "Enter" e "Esc" são tags largas: com o ícone ao lado, o painel já tem folga para elas (layout estável).
-	var inicial := _abrir("res://cenas/ui/tela_inicial.tscn") as TelaInicial
-	inicial.configurar(true, "Save de teste")
 	var pausa := _abrir("res://cenas/ui/menu_pausa.tscn") as MenuPausa
 	pausa.mostrar_salvar(true)
 	pausa.abrir(&"luta", true)
 	var larguras := {}
 	for d in [Entrada.CONTROLE, Entrada.TECLADO_MOUSE]:
 		_disp(d)
-		(inicial.get_node("%Continuar") as Button).grab_focus()
 		await _quadros(4)
-		larguras[d] = [(inicial.get_node("%Moldura") as Control).size.x, (inicial.get_node("%Continuar") as Control).size.x,
-				(pausa.get_node("%Continuar") as Control).size.x]
-	assert_array(larguras[Entrada.TECLADO_MOUSE]).is_equal(larguras[Entrada.CONTROLE])
+		larguras[d] = (pausa.get_node("%Continuar") as Control).size.x
+	assert_float(larguras[Entrada.TECLADO_MOUSE]).is_equal(larguras[Entrada.CONTROLE])

@@ -1,7 +1,7 @@
 class_name VeuTitulo
 extends Control
-## Véu da tela inicial: escurece a faixa da esquerda (onde ficam o título e os botões) e a base da tela, em
-## degradê, para o texto ler bem sobre a arena do fundo.
+## Véu da tela inicial: escurece o alto (título) e a base da tela (menu), em degradê, para o texto ler bem sobre a arena
+## do fundo.
 
 
 func _ready() -> void:
@@ -11,16 +11,17 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var w := size.x
-	var h := size.y
-	var escuro := Color(Tema.CARVAO, 0.92)
-	var meio := Color(Tema.CARVAO, 0.55)
-	var nada := Color(Tema.CARVAO, 0.0)
-	# Esquerda: cheio até 30%, some até 62%.
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w * 0.3, 0), Vector2(w * 0.3, h), Vector2(0, h)]),
-			PackedColorArray([escuro, escuro, escuro, escuro]))
-	draw_polygon(PackedVector2Array([Vector2(w * 0.3, 0), Vector2(w * 0.62, 0), Vector2(w * 0.62, h),
-			Vector2(w * 0.3, h)]), PackedColorArray([escuro, nada, nada, escuro]))
-	# Base: faixa da dica de botões.
-	draw_polygon(PackedVector2Array([Vector2(0, h * 0.82), Vector2(w, h * 0.82), Vector2(w, h), Vector2(0, h)]),
-			PackedColorArray([nada, nada, meio, meio]))
+	# Em cima, do escuro até sumir abaixo do título; embaixo, atrás do menu. O meio fica livre para a arena.
+	_degrade([[0.0, 0.8], [0.2, 0.62], [0.35, 0.46], [0.52, 0.0]])
+	_degrade([[0.7, 0.0], [0.88, 0.62], [1.0, 0.92]])
+
+
+## Faixas de lado a lado; cada parada é [altura (0 a 1), opacidade].
+func _degrade(paradas: Array) -> void:
+	for i in range(1, paradas.size()):
+		var de := Color(Tema.CARVAO, paradas[i - 1][1])
+		var ate := Color(Tema.CARVAO, paradas[i][1])
+		var y0: float = size.y * float(paradas[i - 1][0])
+		var y1: float = size.y * float(paradas[i][0])
+		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(size.x, y0), Vector2(size.x, y1), Vector2(0, y1)]),
+				PackedColorArray([de, de, ate, ate]))

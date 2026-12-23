@@ -1,16 +1,13 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tela_inicial.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/fundo_titulo.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/veu_titulo.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/ui/glifo_botao.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/logo_jogo.gd" id="5"]
-[ext_resource type="Shader" path="res://shaders/brilho_varredura.gdshader" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/inicio/item_inicio.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/inicio/linha_menu.gd" id="9"]
 
 [ext_resource type="PackedScene" path="res://cenas/ui/opcoes/painel_opcoes.tscn" id="7"]
-
-[sub_resource type="ShaderMaterial" id="BrilhoContinuar"]
-shader = ExtResource("6")
 
 [node name="TelaInicial" type="Control"]
 layout_mode = 3
@@ -43,90 +40,123 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("3")
 
-[node name="Coluna" type="VBoxContainer" parent="."]
+[node name="Coluna" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 110.0
-offset_top = 70.0
-offset_right = 760.0
-offset_bottom = -200.0
-grow_vertical = 2
-theme_override_constants/separation = 14
+mouse_filter = 2
 
-[node name="Versao" type="Label" parent="Coluna"]
+[node name="Titulo" type="VBoxContainer" parent="Coluna"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 66.0
+offset_bottom = 420.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Versao" type="Label" parent="Coluna/Titulo"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TextoSuave"
+theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.9)
 theme_override_font_sizes/font_size = 18
 text = "VERSÃO 1.0"
+horizontal_alignment = 1
 
-[node name="Logo" type="VBoxContainer" parent="Coluna"]
+[node name="Logo" type="VBoxContainer" parent="Coluna/Titulo"]
 layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
 script = ExtResource("5")
 
-[node name="Espaco" type="Control" parent="Coluna"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-
-[node name="Moldura" type="PanelContainer" parent="Coluna"]
+[node name="Moldura" type="Control" parent="Coluna"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"PainelOuro"
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -210.0
+offset_bottom = 0.0
+grow_vertical = 0
+mouse_filter = 2
 
-[node name="Botoes" type="VBoxContainer" parent="Coluna/Moldura"]
+[node name="Aviso" type="Label" parent="Coluna/Moldura"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 12
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_top = -56.0
+offset_right = 480.0
+offset_bottom = 34.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Botoes" type="HBoxContainer" parent="Coluna/Moldura"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 56.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_constants/separation = 80
+alignment = 1
+script = ExtResource("9")
 
 [node name="Continuar" type="Button" parent="Coluna/Moldura/Botoes"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-material = SubResource("BrilhoContinuar")
-theme_type_variation = &"BotaoOuro"
-theme_override_font_sizes/font_size = 34
 text = "Continuar"
-
-[node name="InfoSave" type="Label" parent="Coluna/Moldura/Botoes"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"TextoSuave"
-horizontal_alignment = 1
+script = ExtResource("8")
 
 [node name="NovoJogo" type="Button" parent="Coluna/Moldura/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 text = "Novo jogo"
+script = ExtResource("8")
 
 [node name="Opcoes" type="Button" parent="Coluna/Moldura/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 text = "Opções"
+script = ExtResource("8")
 
 [node name="Sair" type="Button" parent="Coluna/Moldura/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_type_variation = &"BotaoSecundario"
-theme_override_font_sizes/font_size = 22
 text = "Sair do jogo"
+script = ExtResource("8")
 
-[node name="Aviso" type="Label" parent="Coluna"]
+[node name="InfoSave" type="Label" parent="Coluna/Moldura"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
-autowrap_mode = 3
+layout_mode = 0
+offset_top = 126.0
+offset_right = 420.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.95)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.75)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
 
 [node name="Confirmacao" type="Control" parent="."]
 unique_name_in_owner = true

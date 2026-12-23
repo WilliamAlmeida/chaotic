@@ -98,12 +98,13 @@ text = "ACERVO"
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_top = -8.0
+offset_top = 32.0
 offset_right = 404.0
-offset_bottom = 180.0
+offset_bottom = 220.0
 script = ExtResource("21_titulo")
 texto = "ACERVO"
 escala = 0.4
+reta = true
 
 [node name="Subtitulo" type="Label" parent="Palco"]
 unique_name_in_owner = true

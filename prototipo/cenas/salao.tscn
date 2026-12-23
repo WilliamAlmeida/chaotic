@@ -1079,7 +1079,7 @@ multimesh = SubResource("s95")
 material_override = SubResource("s43")
 cast_shadow = 0
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." groups=["hud_do_jogo"]]
 
 [node name="Aviso" type="Label" parent="HUD"]
 unique_name_in_owner = true

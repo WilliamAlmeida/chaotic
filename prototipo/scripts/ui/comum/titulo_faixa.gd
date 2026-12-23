@@ -32,6 +32,11 @@ const METAL_DERROTA: Array[Color] = [Color("#f6dcd8"), Color("#d58f8c"), Color("
 	set(v):
 		escala = v
 		_atualizar()
+## Faixa e texto na horizontal, para telas com pouco espaço no alto (Acervo).
+@export var reta := false:
+	set(v):
+		reta = v
+		_atualizar()
 ## Desliza da borda ao aparecer pela primeira vez.
 @export var animar := true
 
@@ -59,7 +64,6 @@ func _ready() -> void:
 		no.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_faixa)
 	add_child(_textos)
-	_giro.rotation = -atan(FaixaTitulo.INCLINACAO)
 	_textos.add_child(_giro)
 	_atualizar()
 	if animar:
@@ -103,7 +107,10 @@ func _atualizar() -> void:
 	var tamanho := minf(FONTE_MAX if partes.size() == 1 else FONTE_DUAS_LINHAS, FONTE_MAX * LARGURA_MAX / maxf(maior, 1.0))
 	var largura := maior * tamanho / FONTE_MAX
 	var passo := tamanho * ENTRELINHA
-	var inclinado := sqrt(1.0 + FaixaTitulo.INCLINACAO * FaixaTitulo.INCLINACAO)
+	var inclinacao := 0.0 if reta else FaixaTitulo.INCLINACAO
+	var inclinado := sqrt(1.0 + inclinacao * inclinacao)
+	_giro.rotation = -atan(inclinacao)
+	_faixa.inclinacao = inclinacao
 	_faixa.scale = Vector2.ONE * escala
 	_faixa.vitoria = vitoria
 	_faixa.espessura = (tamanho * (MAIUSCULA + FOLGA * 2.0) + passo * (partes.size() - 1)) * inclinado

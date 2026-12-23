@@ -58,9 +58,9 @@ script = ExtResource("4_placas")
 [node name="Titulo" type="Control" parent="."]
 layout_mode = 0
 offset_left = 30.0
-offset_top = -6.0
+offset_top = 26.0
 offset_right = 485.0
-offset_bottom = 206.0
+offset_bottom = 238.0
 script = ExtResource("2_titulo")
 texto = "PARA ONDE?"
 escala = 0.45

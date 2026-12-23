@@ -7,7 +7,7 @@ extends Control
 const AZUL := [Color("#22365f"), Color("#101b35")]
 const VINHO := [Color("#7a1c2a"), Color("#3f0c16")]
 const PRATA := Color("#d9a9a4")
-## Quanto a faixa sobe a cada px para a direita. O texto usa a mesma inclinação.
+## Quanto a faixa inclinada sobe a cada px para a direita. O texto usa a mesma inclinação.
 const INCLINACAO := 0.184
 ## Altura (y) da borda de cima na ponta.
 const TOPO := 24.0
@@ -29,6 +29,11 @@ var espessura := ESPESSURA_ABA:
 	set(v):
 		espessura = v
 		queue_redraw()
+## 0 = faixa reta (telas com pouco espaço no alto, como o Acervo).
+var inclinacao := INCLINACAO:
+	set(v):
+		inclinacao = v
+		queue_redraw()
 var vitoria := true:
 	set(v):
 		vitoria = v
@@ -37,7 +42,7 @@ var vitoria := true:
 
 ## Altura (y) da borda de cima em `x`.
 func borda_cima(x: float) -> float:
-	return TOPO + (ponta - x) * INCLINACAO
+	return TOPO + (ponta - x) * inclinacao
 
 
 ## Altura (y) da borda de baixo em `x`.
@@ -52,8 +57,12 @@ func _draw() -> void:
 	var fim := ponta - 56.0 * k
 	var frente: Array[Vector2] = [_cima(INICIO), _cima(ponta), _baixo(fim), _baixo(INICIO)]
 	var sobra := Vector2(0.0, SOBRA_CHAPA)
-	var chapa := PackedVector2Array([_cima(INICIO) - sobra, _cima(ponta - 8.0) - sobra, _cima(ponta - 14.0) + sobra * 1.5,
-			_baixo(-80.0) + sobra, _baixo(INICIO) + sobra])
+	var chapa := PackedVector2Array([_cima(INICIO) - sobra, _cima(ponta - 8.0) - sobra, _cima(ponta - 14.0) + sobra * 1.5])
+	# Na inclinada, a chapa também aparece embaixo, na borda da tela; na reta, só em cima.
+	if inclinacao > 0.0:
+		chapa.append_array([_baixo(-80.0) + sobra, _baixo(INICIO) + sobra])
+	else:
+		chapa.append(_cima(INICIO) + sobra * 1.5)
 	draw_colored_polygon(chapa, filete.darkened(0.35))
 	draw_polyline(chapa.slice(0, 2), filete.lightened(0.25), 2.0, true)
 	var aba: Array[Vector2] = []

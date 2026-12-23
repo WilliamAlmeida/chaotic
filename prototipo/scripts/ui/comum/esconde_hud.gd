@@ -1,7 +1,7 @@
 class_name EscondeHud
 extends Node
-## Esconde o HUD do jogo (os CanvasLayer do GRUPO) enquanto a tela que tem este nó está aberta: Pausa, Guia de controles
-## e Portal da Rede deixam o jogo à vista do lado direito, e o HUD ficaria por baixo do título e dos textos. Se a tela
+## Esconde o HUD do jogo (os CanvasLayer do GRUPO) enquanto a tela que tem este nó está aberta: Pausa, Rivais, Guia de
+## controles e Portal da Rede deixam o jogo à vista do lado direito, e o HUD ficaria por baixo do título e dos textos. Se a tela
 ## está dentro do próprio HUD, só o resto dele some. Uma tela aberta por cima de outra não mexe em nada.
 
 const GRUPO: StringName = &"hud_do_jogo"

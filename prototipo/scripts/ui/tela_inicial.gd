@@ -2,9 +2,9 @@ class_name TelaInicial
 extends Control
 ## Tela inicial (salvar-e-carregar.md, "Tela inicial"): Continuar (só com save legível), Novo jogo (pede
 ## confirmação se já existe save), Opções (painel PainelOpcoes, o mesmo da Pausa) e Sair. Só apresentação: emite pedidos e a raiz (main.gd) decide.
-## Visual pelo guia de interface (design/ux/guia-de-interface.md): arena do jogo ao fundo (FundoTitulo), título e
-## botões à esquerda sobre um véu escuro (Continuar dourado, com uma luz passando), a tag do
-## A/B dentro de cada botão (sem barra de dicas no canto) e a confirmação como janela de ouro.
+## Visual do conceito docs/gui-conceito/telas-novas/inicio.webp (2026-12-23): arena do jogo ao fundo (FundoTitulo) à
+## vista no meio da tela, título centrado em cima e o menu numa linha embaixo (LinhaMenu com ItemInicio), sem molduras
+## nem ícones; a data do save fica debaixo do Continuar. A confirmação de Novo jogo é uma janela de ouro.
 
 ## Carregar o save e seguir para o Salão.
 signal continuar_pedido
@@ -21,6 +21,7 @@ signal sair_pedido
 @onready var _aviso: Label = %Aviso
 @onready var _moldura: Control = %Moldura
 @onready var _coluna: Control = %Coluna
+@onready var _linha: LinhaMenu = %Botoes
 @onready var _confirmacao: Control = %Confirmacao
 @onready var _confirmar: Button = %Confirmar
 @onready var _voltar: Button = %Voltar
@@ -30,12 +31,9 @@ signal sair_pedido
 ## de 2026-12-20), e a carência ainda segura um A repetido que, com o foco movido, apagaria o progresso.
 const CARENCIA_CONFIRMAR_MS := 400
 
-## Ícone permanente de cada botão do menu (regra de posição em Icone): mesmo ícone, mesma função em todas as telas.
-## Os botões da confirmação de Novo jogo não têm ícone: a janela é pequena e a tag já diz o que cada um faz (pedido
-## de 2026-12-20).
-const ICONES_BOTOES := {
-	&"NovoJogo": &"novo_jogo", &"Opcoes": &"opcoes", &"Sair": &"sair",
-}
+## Entrada: o título desce e o menu sobe até o lugar (px e s).
+const DESLIZE_ENTRADA := 36.0
+const DURACAO_ENTRADA := 0.7
 
 var _tem_save := false
 var _aberta_em := -100000
@@ -50,20 +48,33 @@ func _ready() -> void:
 	_opcoes.fechado.connect(_fechar_opcoes)
 	_confirmar.pressed.connect(novo_jogo_pedido.emit)
 	_voltar.pressed.connect(_fechar_confirmacao)
-	# Tags (padrão do GlifoBotao): B fixo no Voltar da confirmação; o A aparece no botão com o foco. Cada botão
-	# mostra a própria tag, então a tela não tem barra de dicas no canto.
+	# Tags da confirmação: B fixo no Voltar; o A aparece no botão com o foco. Os itens do menu têm a própria.
 	GlifoBotao.no_botao(_voltar, &"voltar")
-	for b: Button in [_continuar, _novo_jogo, _opcoes_botao, _sair, _confirmar, _voltar]:
-		if ICONES_BOTOES.has(b.name):
-			Icone.no_botao(b, ICONES_BOTOES[b.name])
+	for b: Button in [_confirmar, _voltar]:
 		GlifoBotao.no_foco(b)
+	_linha.draw.connect(_posicionar_info)
 	# Versão do jogo (project.godot, application/config/version), só os dois primeiros números.
 	var versao := str(ProjectSettings.get_setting("application/config/version", "1.0")).split(".")
-	($Coluna/Versao as Label).text = "VERSÃO %s" % ".".join(versao.slice(0, 2))
+	(%Versao as Label).text = "VERSÃO %s" % ".".join(versao.slice(0, 2))
 	_confirmacao.visible = false
-	# Luz passando no Continuar: o shader precisa do tamanho do botão.
-	var brilho := _continuar.material as ShaderMaterial
-	_continuar.resized.connect(func() -> void: brilho.set_shader_parameter(&"tamanho", _continuar.size))
+	_entrar()
+
+
+func _entrar() -> void:
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for par: Array in [[%Titulo, -1.0, 0.0], [_moldura, 1.0, 0.2]]:
+		var no: Control = par[0]
+		var y := no.position.y
+		no.position.y = y + DESLIZE_ENTRADA * float(par[1])
+		no.modulate.a = 0.0
+		tw.tween_property(no, ^"position:y", y, DURACAO_ENTRADA).set_delay(par[2])
+		tw.tween_property(no, ^"modulate:a", 1.0, DURACAO_ENTRADA).set_delay(par[2])
+
+
+## A data do save acompanha o Continuar, centrada no texto dele.
+func _posicionar_info() -> void:
+	_info_save.position.x = _linha.position.x + _continuar.position.x + (_continuar as ItemInicio).meio_do_texto() \
+			- _info_save.size.x * 0.5
 
 
 ## Abre o painel Opções por cima do menu (B ou Voltar fecham e devolvem o foco ao botão Opções).
@@ -113,6 +124,7 @@ func configurar(tem_save: bool, info: String = "", aviso: String = "") -> void:
 	_info_save.visible = tem_save and info != ""
 	_aviso.text = aviso
 	_aviso.visible = aviso != ""
+	_linha.ligar_vizinhos()
 	_fechar_confirmacao()
 
 
@@ -135,8 +147,8 @@ func _ao_novo_jogo() -> void:
 	if not _tem_save:
 		novo_jogo_pedido.emit()
 		return
-	# O painel do menu some junto (não sobra moldura vazia) e o foco do controle não escapa da janela. O véu degradê
-	# da esquerda também some: o escurecer da janela cobre a tela inteira por igual (pedido de 2026-12-20).
+	# O menu some junto e o foco do controle não escapa da janela. O véu também some: o escurecer da janela cobre a
+	# tela inteira por igual (pedido de 2026-12-20).
 	_moldura.visible = false
 	_veu.visible = false
 	_confirmacao.visible = true

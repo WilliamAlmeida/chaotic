@@ -111,7 +111,7 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 | Nome | Base | Uso |
 |---|---|---|
 | `BotaoLutar` | Button | ação principal da tela (Lutar, Entrar) |
-| `BotaoOuro` | Button | "Continuar" da tela inicial e da Pausa (dourado, texto escuro) |
+| `BotaoOuro` | Button | botão principal da tela (dourado, texto escuro) |
 | `BotaoSecundario` | Button | Voltar, Cancelar |
 | `BotaoPerigo` | Button | Sair do jogo, Novo jogo sobre um salvo (hover dourado como os outros) |
 | `Aba` | Button | abas feitas com botões (filtros do deck) |
@@ -123,7 +123,9 @@ prompt desta sessão. A imagem é **inspiração**: os elementos são recriados 
 
 ## Menus do jogo (v1.0)
 
-- **Tela inicial:** Continuar (`BotaoOuro`), Novo jogo, Opções, Sair. Sem barra de dicas.
+- **Tela inicial** (2026-12-23, `docs/gui-conceito/telas-novas/inicio.webp`): arena à vista no meio, título centrado em
+  cima e o menu numa linha embaixo (`LinhaMenu`, `ItemInicio`): Continuar, Novo jogo, Opções, Sair. Sem molduras, ícones
+  nem barra de dicas; o item em foco vira título dourado com a tag do Enter/A.
 - **Pausa:** Continuar (`BotaoOuro`, com a tag do B: o B retoma o jogo), Opções, Bestiário (só no Salão e na
   Região), Guia de controles e os botões de fluxo da cena. Sem coluna de ajustes e sem barra de rodapé.
 - **Opções** (`PainelOpcoes`, o mesmo nos dois lugares): Som (Geral, Música, Efeitos, Interface), Câmera

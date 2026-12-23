@@ -7,10 +7,12 @@ const TEXTOS: Array[String] = ["PAUSA", "RIVAIS", "OPÇÕES", "VITÓRIA", "PREPA
 
 
 func test_texto_fica_dentro_da_faixa_em_todos_os_titulos() -> void:
-	for escala: float in [0.4, 1.0]:
+	for caso: Array in [[0.4, false], [1.0, false], [0.4, true]]:
+		var escala: float = caso[0]
 		for texto in TEXTOS:
 			var t := TituloFaixa.new()
 			t.animar = false
+			t.reta = caso[1]
 			t.texto = texto
 			t.escala = escala
 			add_child(t)
@@ -39,3 +41,11 @@ func test_texto_tem_a_inclinacao_da_faixa() -> void:
 	t.texto = "RIVAIS"
 	add_child(t)
 	assert_float(t.linhas()[0].get_global_transform().get_rotation()).is_equal_approx(-atan(FaixaTitulo.INCLINACAO), 0.001)
+
+
+func test_acervo_usa_a_faixa_reta() -> void:
+	var acervo := auto_free((load("res://cenas/ui/tela_pasta.tscn") as PackedScene).instantiate()) as Node
+	add_child(acervo)
+	var titulo := acervo.get_node(^"%TituloFaixa") as TituloFaixa
+	assert_float(titulo.faixa().inclinacao).is_equal(0.0)
+	assert_float(titulo.linhas()[0].get_global_transform().get_rotation()).is_equal_approx(0.0, 0.001)

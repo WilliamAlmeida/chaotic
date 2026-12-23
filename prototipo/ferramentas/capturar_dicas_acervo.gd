@@ -7,6 +7,9 @@ extends Node
 
 const SituacoesAviso := preload("res://ferramentas/situacoes_aviso.gd")
 
+## Tempo (s) até a foto: a entrada da tela (título que desliza, barra que acende) já terminou.
+const ESPERA := 1.0
+
 var _pasta := ""
 var _prefixo := "v1-h5-dicas"
 
@@ -36,7 +39,7 @@ func _ready() -> void:
 		if situacao == "acervo-deck-curto":
 			# Deck abaixo do mínimo: o aviso do hub some e a janela aparece quando o jogador tenta sair (Voltar/B).
 			tela.fechar()
-		await _quadros(6)
+		await get_tree().create_timer(ESPERA).timeout
 		if tela.janela_limite().aberta():
 			print("%s: janela \"%s\" | %s" % [situacao, tela.janela_limite().titulo(),
 					tela.janela_limite().texto().replace("\n", " / ")])
