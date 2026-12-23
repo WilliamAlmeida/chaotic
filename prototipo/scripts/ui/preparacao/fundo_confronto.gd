@@ -2,14 +2,18 @@ class_name FundoConfronto
 extends ColorRect
 ## Fundo 3D da Preparação: a sua criatura na arena do seu Cenário à esquerda e a do oponente na dele à direita, com uma
 ## diagonal de luz no meio (shaders/confronto.gdshader). As duas arenas são os candidatos do sorteio. Enquanto está à
-## vista, o 3D da cena de trás (o Salão, todo coberto) não é desenhado. Em headless (testes) fica vazio: é só visual.
+## vista, o 3D da cena de trás (o Salão, todo coberto) não é desenhado. Com uma etapa aberta por cima, fica só a arena da
+## esquerda, sem a criatura, na tela toda, desfocada e escura. Em headless (testes) fica vazio: é só visual.
 
 const LARGURA_LADO := 0.62
 ## Escala da imagem 3D de cada lado em relação à tela.
 const RESOLUCAO := 0.85
 const DURACAO_ENTRADA := 0.55
+const DURACAO_ETAPA := 0.25
 
 var _lados: Array[LadoConfronto] = []
+var _em_etapa := false
+var _troca: Tween
 
 
 func _ready() -> void:
@@ -18,6 +22,7 @@ func _ready() -> void:
 		return
 	var mat := material as ShaderMaterial
 	mat.set_shader_parameter(&"largura", LARGURA_LADO)
+	mat.set_shader_parameter(&"etapa", 1.0 if _em_etapa else 0.0)
 	for i in 2:
 		var lado := LadoConfronto.new()
 		lado.sentido = 1.0 if i == 0 else -1.0
@@ -49,6 +54,32 @@ func definir(local_a: LocalDados, monstro_a: MonstroDados, local_b: LocalDados, 
 	_lados[1].definir(local_b, monstro_b)
 
 
+## Passa do confronto para o fundo das etapas (true) e de volta. Nas etapas, o lado direito não é desenhado.
+func recuar(em_etapa: bool) -> void:
+	if em_etapa == _em_etapa:
+		return
+	_em_etapa = em_etapa
+	if _lados.is_empty():
+		return
+	var mat := material as ShaderMaterial
+	if _troca != null:
+		_troca.kill()
+	_lados[0].so_arena = em_etapa
+	if not em_etapa:
+		_ao_mudar_visibilidade()
+	var atual := float(mat.get_shader_parameter(&"etapa"))
+	_troca = create_tween()
+	_troca.tween_method(func(v: float) -> void: mat.set_shader_parameter(&"etapa", v), atual, 1.0 if em_etapa else 0.0,
+			DURACAO_ETAPA)
+	if em_etapa:
+		_troca.tween_callback(_ao_mudar_visibilidade)
+
+
+## O fundo está no modo das etapas (testes).
+func em_etapa() -> bool:
+	return _em_etapa
+
+
 ## Clarão no meio da tela (o VS bateu).
 func clarear() -> void:
 	var mat := material as ShaderMaterial
@@ -58,6 +89,9 @@ func clarear() -> void:
 
 func _entrar(parametro: String) -> void:
 	var mat := material as ShaderMaterial
+	# Escolha trocada numa etapa: a arena nova toma o lugar da outra, sem apagar.
+	if _em_etapa and float(mat.get_shader_parameter(parametro)) >= 1.0:
+		return
 	create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter(parametro, v), 0.0, 1.0,
 			DURACAO_ENTRADA).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
@@ -73,8 +107,9 @@ func _redimensionar() -> void:
 func _ao_mudar_visibilidade() -> void:
 	get_tree().root.disable_3d = true
 	for lado in _lados:
-		lado.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
-		if not is_visible_in_tree():
+		var ligado := is_visible_in_tree() and not (_em_etapa and lado == _lados[1])
+		lado.process_mode = Node.PROCESS_MODE_INHERIT if ligado else Node.PROCESS_MODE_DISABLED
+		if not ligado:
 			lado.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		elif lado.montado():
 			lado.render_target_update_mode = SubViewport.UPDATE_ALWAYS

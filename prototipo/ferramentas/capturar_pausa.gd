@@ -4,7 +4,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_pausa.tscn -- --modo=pausa --tam=1280x720
 ##   godot --path prototipo res://ferramentas/capturar_pausa.tscn -- --modo=inicial --tam=1920x1080
 ## Argumentos: --modo=pausa (Pausa no Salão e Opções aberto pela Pausa) ou inicial (tela inicial e Opções aberto por
-## ela); --tam=LARGURAxALTURA da janela; --saida=PASTA (padrão production/qa/evidence); --prefixo=v1-f2-.
+## ela) ou luta (Pausa e guia de controles sobre uma luta de treino com o log aberto); --tam=LARGURAxALTURA da janela; --saida=PASTA (padrão production/qa/evidence); --prefixo=v1-f2-.
 ## O save de captura da tela inicial, as preferências e os volumes ficam em caminhos próprios em user:// (apagados ao
 ## fim): as capturas saem com os valores padrão e não tocam o que o jogador escolheu.
 
@@ -42,6 +42,8 @@ func _ready() -> void:
 	Jogo.novo_jogo(11)
 	if modo == "inicial":
 		await _capturar_inicial()
+	elif modo == "luta":
+		await _capturar_luta()
 	else:
 		await _capturar_pausa()
 	_limpar_arquivos()
@@ -70,6 +72,26 @@ func _capturar_pausa() -> void:
 	menu.painel_opcoes().botao_inverter_y().grab_focus()
 	await _quadros(10)
 	await _foto("opcoes-pausa-botao")
+
+
+func _capturar_luta() -> void:
+	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
+	Preferencias.marcar_guia_visto(&"luta")
+	add_child(main)
+	await Fluxo.cena_trocada
+	var tela := TreinoConfig.new()
+	Fluxo.iniciar_luta(tela.padrao().montar_partida(3))
+	tela.free()
+	await Fluxo.cena_trocada
+	await _quadros(240)
+	await _foto("luta")
+	Fluxo.pausar()
+	await _quadros(50)
+	await _foto("pausa-luta")
+	Fluxo.menu_pausa().abrir_guia()
+	await _quadros(50)
+	await _foto("guia-luta")
 
 
 func _capturar_inicial() -> void:

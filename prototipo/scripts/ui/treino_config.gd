@@ -328,7 +328,8 @@ func atualizar() -> void:
 	%PaginaResumo.visible = luta and etapa == &""
 	%PaginaLuta.visible = luta and etapa != &""
 	%PaginaMundo.visible = aba == ABA_MUNDO
-	%FundoResumo.visible = luta and etapa == &""
+	%FundoResumo.visible = luta
+	%FundoResumo.recuar(etapa != &"")
 	%TituloFaixa.visible = luta and etapa == &""
 	# O título comum guarda o lugar dele no resumo: a barra de etapas não anda.
 	%Titulos.modulate.a = 0.0 if luta and etapa == &"" else 1.0

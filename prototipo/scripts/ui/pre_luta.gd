@@ -73,8 +73,9 @@ func atualizar(foco_id: StringName = &"") -> void:
 	%Confronto.visible = no_hub
 	for no: CanvasItem in [%Titulo, %Subtitulo, %Etapas, %Oponente]:
 		no.visible = not no_hub
-	if no_hub:
-		_mostrar_confronto()
+	%FundoConfronto.recuar(not no_hub)
+	# Também nas etapas: a arena de trás acompanha a criatura e o Cenário escolhidos.
+	_mostrar_confronto()
 
 
 func _mostrar_confronto() -> void:

@@ -54,8 +54,13 @@ func _ready() -> void:
 		tela.abrir_etapa(&"criatura")
 		await _quadros(20)
 		await _foto("etapa-criatura")
+		for id: StringName in [&"equipamento", &"local", &"deck"]:
+			tela.abrir_etapa(id)
+			await _quadros(20)
+			await _foto("etapa-%s" % id)
 		tela.abrir_etapa(&"")
 		await _quadros(60)
+		await _foto("volta")
 	if _quer("deck-curto"):
 		estado.limpar()
 		tela.atualizar()

@@ -31,6 +31,12 @@ var fracao := Vector2(0.56, 0.43)
 var na_tela := Vector2(-0.24, 0.12)
 ## Base redonda iluminada debaixo da criatura (Acervo).
 var pedestal := false
+## Esconde a criatura e deixa só a arena (fundo das etapas).
+var so_arena := false:
+	set(v):
+		so_arena = v
+		if _modelo != null:
+			_modelo.visible = not v
 
 var _local: LocalDados
 var _monstro: MonstroDados
@@ -68,6 +74,8 @@ func definir(local: LocalDados, monstro: MonstroDados, silhueta := false) -> voi
 	if mostra(local, monstro, silhueta):
 		return
 	_silhueta = silhueta
+	# A última imagem fica parada até o palco novo estar pronto (sem piscar vazio).
+	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if local != _local and _arena != null:
 		_arena.queue_free()
 		_arena = null
@@ -138,6 +146,7 @@ func _montar_palco() -> void:
 	if _monstro != null:
 		_modelo = _monstro.cena.instantiate() as ModeloMonstro
 		_modelo.escala_base = _monstro.escala
+		_modelo.visible = not so_arena
 		add_child(_modelo)
 		_modelo.basis = Basis.looking_at(_direcao, Vector3.UP).rotated(Vector3.UP, virada * sentido)
 		_modelo.position = _chao + Vector3.UP * (ALTURA_BASE if pedestal else 0.0)
