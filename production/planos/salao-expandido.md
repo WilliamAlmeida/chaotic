@@ -45,14 +45,16 @@ núcleo e as extensões. O núcleo não tem estações: só quatro portões, um 
   de enfeite. O losango dourado sobre a cabeça some depois da primeira conversa.
 - **Telescópio** (estação `Telescopio`, `TelaTelescopio`): a câmera vai até a ocular, a íris fecha e abre dentro da
   luneta. Move com WASD, setas, os dois analógicos ou o mouse; parada perto de uma ilha, a luneta desliza até ela. Cinco
-  ilhas de expansões futuras, sem nome ("???", "Expansão em breve"): sombria, gelo, engrenagens, cogumelos e a partida.
+  ilhas de expansões futuras, sem nome ("???", "Sem registro"): sombria, gelo, engrenagens, cogumelos e a partida.
   Cenas de `ferramentas/gerar_telescopio.py`; ilha nova = uma função e uma linha em `ILHAS`. Funciona sem nenhuma carta.
 
 ### As cinco ilhas do telescópio (expansões futuras)
 
 Ideia do William (2026-12-22): ilhas que ainda não existem no jogo, vistas só de longe, para dar curiosidade sobre as
-expansões. No jogo **não têm nome**: aparecem como "???" e "Expansão em breve". Os apelidos abaixo são só de trabalho.
-Nada além da aparência está decidido (nem criaturas, nem história, nem ordem de lançamento). Da esquerda para a direita:
+expansões. No jogo **não têm nome**: aparecem como "???" e "Sem registro". Os apelidos abaixo são só de trabalho.
+**Desde 2026-12-23, cada ilha é a terra de um povo esquecido** (`design/conteudo/historia-completa.md`): começam apagadas e
+paradas (`IlhaTelescopio`), acendem com a história, e na partida um ponto pisca três vezes de tempos em tempos. Nomes,
+criaturas e ordem de lançamento continuam em aberto. Da esquerda para a direita:
 
 | Apelido (função e cena) | Clima | O que se vê | Cores |
 |---|---|---|---|

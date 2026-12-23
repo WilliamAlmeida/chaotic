@@ -1,12 +1,17 @@
 class_name TelaTelescopio
 extends Control
 ## Olhar pelo telescópio do Observatório (estação Telescopio; pedido do William de 2026-12-22): a câmera do Salão vai até
-## a ocular, a íris fecha e abre já dentro da luneta (PalcoTelescopio), onde se procuram as ilhas misteriosas das
-## expansões futuras. Elas não têm nome: "???" e "Expansão em breve".
+## a ocular, a íris fecha e abre já dentro da luneta (PalcoTelescopio), onde se veem as terras dos povos
+## esquecidos (design/conteudo/historia-completa.md): apagadas, sem nome ("???") e "Sem registro". O Lume estranha na
+## primeira que o jogador centraliza, uma vez por save; do ponto que pisca numa delas, ninguém fala.
 ## Move com WASD, setas, os dois analógicos, o direcional ou o mouse. B/Esc: a íris fecha e a câmera volta.
 
 ## Terminou de voltar ao Salão.
 signal fechado()
+
+## Fala do Lume na primeira ilha, e com que nome ela fica gravada no save (EstadoJogo.cenas_vistas).
+const FALA_INICIO := preload("res://dados/falas/luneta_inicio.tres")
+const VISTA_INICIO: StringName = &"fala_luneta_inicio"
 
 ## Raio da lente e da íris toda aberta sobre o Salão (fração da altura da tela).
 const RAIO_LENTE := 0.45
@@ -29,6 +34,8 @@ var _fechando := false
 var _zona_morta := 0.35
 var _tween: Tween
 var _tween_painel: Tween
+var _balao: BalaoCompanheiro
+var _voz: VozCena
 
 @onready var _janela: SubViewportContainer = %Janela
 @onready var _visao: SubViewport = %Visao
@@ -150,11 +157,29 @@ func _atualizar_painel() -> void:
 		return
 	if i >= 0:
 		Som.tocar(&"ui_foco")
+		if Jogo.marcar_cena_vista(VISTA_INICIO):
+			_dizer(FALA_INICIO)
 	_centralizada = i
 	if _tween_painel != null:
 		_tween_painel.kill()
 	_tween_painel = create_tween()
 	_tween_painel.tween_property(_painel, ^"modulate:a", 1.0 if i >= 0 else 0.0, 0.25)
+
+
+## Fala do Lume ao lado da lente, com voz.
+func _dizer(fala: FalaCenaDados) -> void:
+	if _balao == null:
+		_balao = OuvinteCompanheiro.CENA_BALAO.instantiate() as BalaoCompanheiro
+		add_child(_balao)
+		_voz = VozCena.new()
+		add_child(_voz)
+	_balao.mostrar(fala.texto)
+	_voz.falar(fala)
+
+
+## O que o Lume está dizendo aqui ("" = nada).
+func fala() -> String:
+	return _balao.texto() if _balao != null and _balao.visible else ""
 
 
 func _levar_camera(t: float) -> void:

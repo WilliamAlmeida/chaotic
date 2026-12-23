@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Telescópio do Observatório (TelaTelescopio, PalcoTelescopio): a estação abre a luneta, o direcional a move dentro dos
-## limites, cada ilha misteriosa pode ser centralizada (painel "???") e fechar devolve a câmera e o Explorador.
+## limites, cada ilha pode ser centralizada (painel "???") e fechar devolve a câmera e o Explorador.
 
 var _raiz: Node
 
@@ -125,6 +125,54 @@ func test_toda_ilha_pode_ser_centralizada_e_mostra_o_painel() -> void:
 		assert_int(palco.centralizada()).is_equal(i)
 		assert_float(palco.desvio(i).length()).is_less(0.5)
 		assert_bool(tela.painel_visivel()).is_true()
+
+
+func test_ilhas_comecam_apagadas_e_paradas_e_podem_acender() -> void:
+	var palco := _tela().palco()
+	for i in palco.quantas():
+		var ilha := palco.ilha(i)
+		assert_bool(ilha.acesa).is_false()
+		assert_bool((ilha.get_node(^"Vivo") as Node3D).visible).is_false()
+		var enfeites := ilha.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is EnfeiteAnimado)
+		assert_bool(enfeites.any(func(n: Node) -> bool: return n.is_processing())).is_false()
+		var malha := ilha.find_children("*", "MultiMeshInstance3D", true, false)[0] as GeometryInstance3D
+		var apagado := malha.material_override
+		ilha.definir_acesa(true)
+		assert_object(malha.material_override).is_not_same(apagado)
+		assert_bool((ilha.get_node(^"Vivo") as Node3D).visible).is_true()
+		ilha.definir_acesa(false)
+		assert_object(malha.material_override).is_same(apagado)
+
+
+func test_so_a_ilha_partida_pisca_tres_vezes_e_espera() -> void:
+	var palco := _tela().palco()
+	for i in palco.quantas() - 1:
+		assert_object(palco.ilha(i).get_node_or_null(^"Sinal")).is_null()
+	var partida := palco.ilha(palco.quantas() - 1)
+	partida.set_process(false)
+	partida._t = -IlhaTelescopio.ESPERA_INICIAL
+	var vezes := 0
+	var antes := false
+	var tempo := 0.0
+	while tempo < IlhaTelescopio.ESPERA_INICIAL + IlhaTelescopio.ESPERA:
+		partida._process(0.05)
+		tempo += 0.05
+		if partida.piscando() and not antes:
+			vezes += 1
+		antes = partida.piscando()
+	assert_int(vezes).is_equal(IlhaTelescopio.PISCADAS)
+
+
+func test_lume_estranha_a_primeira_ilha_uma_vez_por_save() -> void:
+	var tela := _tela()
+	tela.palco().mira = tela.palco().direcao(2)
+	tela._process(0.001)
+	assert_str(tela.fala()).is_equal(TelaTelescopio.FALA_INICIO.texto)
+	assert_array(Jogo.estado.cenas_vistas).contains([TelaTelescopio.VISTA_INICIO])
+	var outra := _tela()
+	outra.palco().mira = outra.palco().direcao(2)
+	outra._process(0.001)
+	assert_str(outra.fala()).is_empty()
 
 
 func test_setas_apontam_para_a_ilha_mais_proxima_de_cada_lado() -> void:

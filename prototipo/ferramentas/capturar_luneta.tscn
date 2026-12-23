@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ferramentas/capturar_luneta.gd" id="1"]
+
+[node name="CapturarLuneta" type="Node"]
+script = ExtResource("1")

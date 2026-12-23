@@ -254,7 +254,7 @@ histórias ficam para as expansões.
 
 | O quê | Mudança |
 |---|---|
-| Luneta **[aprovado]** | "Expansão em breve" vira "Sem registro"; as ilhas começam apagadas. Elas são os povos esquecidos |
+| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca. Faltam os fios de luz (4ª luz), as ilhas que acendem com as lembranças e o final |
 | Círculo da Clareira | Nove colunas, quatro em pé |
 | Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª |
 | Nara | Nove ganchos e uma fala |

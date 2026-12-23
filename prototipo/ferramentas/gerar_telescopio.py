@@ -3,6 +3,10 @@ misteriosas de expansões futuras e o palco com o céu delas.
 
     python prototipo/ferramentas/gerar_telescopio.py
 
+As ilhas são os povos esquecidos (design/conteudo/historia-completa.md) e começam **apagadas e paradas**: quem apaga é a
+IlhaTelescopio, que troca os materiais e esconde o nó `Vivo` (o que se mexe ou só existe com gente: raios, morcegos,
+fumaça, neve, esporos). Aqui elas são desenhadas acesas.
+
 ATENÇÃO: regrava por cima cenas/salao/telescopio/*.tscn. Ilha nova: escreva a função dela (raio ~1, chão em y = 0,
 frente = +Z, com `clarao`) e ponha uma linha em ILHAS. Elas não têm nome no jogo ("???").
 """
@@ -28,6 +32,12 @@ def clarao(c, cor_, lado=4.6, intensidade=0.7):
             sombra=False)
 
 
+def ilha(nome):
+    """Cena de uma ilha e o nó do que só aparece com ela acesa."""
+    c = Cena(nome, script="res://scripts/salao/telescopio/ilha_telescopio.gd")
+    return c, c.no("Vivo", "Node3D", ".")
+
+
 def arvore_morta(c, i, x, z, alt, giro):
     q_ = c.quadro(f"Morta{i}", ".", (x, 0, z), (0, giro, 6 - 4 * (i % 4)))
     casca = c.toon((0.15, 0.11, 0.2))
@@ -40,7 +50,7 @@ def arvore_morta(c, i, x, z, alt, giro):
 
 def sombria():
     """Torre torta de janelas vermelhas, árvores mortas, lápides e névoa roxa."""
-    c = Cena("IlhaSombria")
+    c, vivo = ilha("IlhaSombria")
     base(c, (0.24, 0.2, 0.32), (0.17, 0.13, 0.23), (0.15, 0.12, 0.23), 11)
     clarao(c, (0.62, 0.16, 0.5), intensidade=0.75)
     parede, telha = c.toon((0.22, 0.18, 0.31)), c.toon((0.12, 0.08, 0.2))
@@ -64,21 +74,21 @@ def sombria():
         c.malha(f"Lapide{i + 1}", ".", c.caixa(0.1, 0.16, 0.035), c.toon((0.4, 0.36, 0.5)), (lx, 0.07, lz),
                 (0, 10 * i - 20, 9 - 6 * i))
     for i in range(5):
-        m = enfeite(c, f"Morcego{i + 1}", ".", (0.1, 1.15 + 0.1 * i, -0.18), (0, 72 * i, 0), giro=(0, 34 + 6 * i, 0),
+        m = enfeite(c, f"Morcego{i + 1}", vivo, (0.1, 1.15 + 0.1 * i, -0.18), (0, 72 * i, 0), giro=(0, 34 + 6 * i, 0),
                     amp=0.06, periodo=1.6 + 0.2 * i)
         for s in (-1, 1):
             c.malha("Asa", m, c.prisma(0.12, 0.05, 0.012), telha, (0.55 + 0.05 * i, 0.0, s * 0.055), (0, 90, s * 24),
                     sombra=False)
-    particulas(c, "Nevoa", ".", (0, 0.06, 0), 0.5, (0.45, 0.25, 0.6), amount=14, lifetime=8.0, preprocess=8.0,
+    particulas(c, "Nevoa", vivo, (0, 0.06, 0), 0.5, (0.45, 0.25, 0.6), amount=14, lifetime=8.0, preprocess=8.0,
                emission_shape=3, emission_box_extents=(1.0, 0.08, 0.8), direction=(1, 0, 0), spread=30.0,
                gravity=(0, 0, 0), initial_velocity_min=0.03, initial_velocity_max=0.09)
-    omni(c, "Luz", ".", (0.1, 0.7, 0.8), (1.0, 0.3, 0.5), 0.7, 2.4 * ESCALA)
+    omni(c, "Luz", vivo, (0.1, 0.7, 0.8), (1.0, 0.3, 0.5), 0.7, 2.4 * ESCALA)
     c.salvar(PASTA + "sombria.tscn")
 
 
 def gelo():
     """Castelo de gelo entre agulhas, um lago congelado e neve caindo."""
-    c = Cena("IlhaGelo")
+    c, vivo = ilha("IlhaGelo")
     base(c, (0.82, 0.92, 1.0), (0.55, 0.74, 0.92), (0.32, 0.46, 0.7), 12)
     clarao(c, (0.2, 0.62, 0.85), intensidade=0.75)
     azul, claro = c.luz((0.4, 0.78, 1.0), 0.35, True), c.toon((0.72, 0.88, 1.0))
@@ -101,7 +111,7 @@ def gelo():
         a = i * 51
         c.malha(f"Pingente{i + 1}", ".", c.cilindro(0.05, 0.0, 0.3 + 0.12 * (i % 3), 5), azul,
                 (0.94 * sen(a), -0.4 - 0.06 * (i % 3), 0.94 * cos(a)))
-    particulas(c, "Neve", ".", (0, 1.5, 0), 0.035, (0.92, 0.98, 1.0), amount=60, lifetime=6.0, preprocess=6.0,
+    particulas(c, "Neve", vivo, (0, 1.5, 0), 0.035, (0.92, 0.98, 1.0), amount=60, lifetime=6.0, preprocess=6.0,
                emission_shape=3, emission_box_extents=(1.1, 0.1, 0.9), direction=(0.3, -1, 0), spread=16.0,
                gravity=(0, 0, 0), initial_velocity_min=0.2, initial_velocity_max=0.32)
     c.salvar(PASTA + "gelo.tscn")
@@ -122,7 +132,7 @@ def engrenagem(c, nome, pos, raio, dentes, mat, giro, eixo):
 
 def engrenagens():
     """Cidade-máquina de cobre: rodas dentadas girando, torre do relógio, chaminés com fumaça."""
-    c = Cena("IlhaEngrenagens")
+    c, vivo = ilha("IlhaEngrenagens")
     base(c, (0.46, 0.33, 0.28), (0.62, 0.38, 0.22), (0.3, 0.23, 0.27), 13)
     clarao(c, (0.95, 0.42, 0.12), intensidade=0.6)
     cobre, latao, ferro = c.toon((0.78, 0.43, 0.24)), c.toon((0.93, 0.7, 0.34)), c.toon((0.27, 0.25, 0.32))
@@ -142,7 +152,7 @@ def engrenagens():
         c.malha(f"Chamine{i + 1}", ".", c.cilindro(0.065, 0.09, alt, 8), ferro, (x, alt / 2, z))
         c.malha(f"Anel{i + 1}", ".", c.cilindro(0.085, 0.085, 0.05, 8), latao, (x, alt - 0.05, z))
         for k in range(3):
-            f = enfeite(c, f"Fumo{i + 1}{k}", ".", (x + 0.06 * k, alt + 0.1 + 0.16 * k, z), giro=(0, 15, 0), amp=0.04,
+            f = enfeite(c, f"Fumo{i + 1}{k}", vivo, (x + 0.06 * k, alt + 0.1 + 0.16 * k, z), giro=(0, 15, 0), amp=0.04,
                         periodo=2.6 + k, fase=0.3 * k)
             c.malha("Nuvem", f, c.esfera(0.075 + 0.03 * k, seg=8, aneis=4), c.toon((0.42, 0.34, 0.4)))
     for i, (x, z, giro) in enumerate(((-0.2, 0.55, 8), (0.3, 0.6, -14), (-0.62, 0.45, 20))):
@@ -167,7 +177,7 @@ def cogumelo(c, i, x, z, alt, r, copa, inclina=0):
 
 def cogumelos():
     """Floresta de cogumelos gigantes que brilham no escuro, com esporos subindo."""
-    c = Cena("IlhaCogumelos")
+    c, vivo = ilha("IlhaCogumelos")
     base(c, (0.12, 0.34, 0.36), (0.16, 0.24, 0.34), (0.16, 0.18, 0.32), 14)
     clarao(c, (0.1, 0.72, 0.52), intensidade=0.6)
     rosa, verde, roxo = (0.95, 0.3, 0.62), (0.2, 0.92, 0.66), (0.58, 0.36, 1.0)
@@ -184,16 +194,16 @@ def cogumelos():
                 (0.96 * sen(a), -0.35, 0.96 * cos(a)))
         c.malha(f"Gota{i + 1}", ".", c.esfera(0.03, seg=6, aneis=3), c.luz(verde, 1.0),
                 (0.96 * sen(a), -0.57 - 0.05 * (i % 3), 0.96 * cos(a)))
-    particulas(c, "Esporos", ".", (0, 0.4, 0), 0.05, (0.6, 1.0, 0.7), amount=45, lifetime=6.0, preprocess=6.0,
+    particulas(c, "Esporos", vivo, (0, 0.4, 0), 0.05, (0.6, 1.0, 0.7), amount=45, lifetime=6.0, preprocess=6.0,
                emission_shape=3, emission_box_extents=(0.95, 0.35, 0.8), direction=(0, 1, 0), spread=30.0,
                gravity=(0, 0, 0), initial_velocity_min=0.06, initial_velocity_max=0.18)
-    omni(c, "Luz", ".", (0, 0.5, 0.9), (0.4, 1.0, 0.8), 0.6, 2.4 * ESCALA)
+    omni(c, "Luz", vivo, (0, 0.5, 0.9), (0.4, 1.0, 0.8), 0.6, 2.4 * ESCALA)
     c.salvar(PASTA + "cogumelos.tscn")
 
 
 def partida():
     """Ilha rachada ao meio por um cristal de tempestade, com raios e pedaços do templo flutuando."""
-    c = Cena("IlhaPartida")
+    c, vivo = ilha("IlhaPartida")
     clarao(c, (0.35, 0.42, 1.0), intensidade=0.75)
     chao, rocha, coluna = c.toon((0.4, 0.42, 0.56)), c.toon((0.27, 0.27, 0.43)), c.toon((0.7, 0.7, 0.84))
     raio = c.luz((1.0, 0.92, 0.45), 1.0)
@@ -215,17 +225,22 @@ def partida():
                                  ((-0.07, 0.9), (-0.2, 0.92), (-0.22, 1.08), (-0.38, 1.12)))):
         for (xa, ya), (xb, yb) in zip(caminho, caminho[1:]):
             comp = math.hypot(xb - xa, yb - ya)
-            c.malha(f"Raio{i + 1}", ".", c.caixa(0.024, round(comp + 0.02, 3), 0.02), raio, ((xa + xb) / 2, (ya + yb) / 2, 0.16),
+            c.malha(f"Raio{i + 1}", vivo, c.caixa(0.024, round(comp + 0.02, 3), 0.02), raio, ((xa + xb) / 2, (ya + yb) / 2, 0.16),
                     (0, 0, -math.degrees(math.atan2(xb - xa, yb - ya))), sombra=False)
     for i in range(8):
         a, r = 45 * i, 0.95 + 0.2 * (i % 2)
         p = enfeite(c, f"Destroco{i + 1}", ".", (r * sen(a), 0.75 + 0.35 * sen(a * 2), 0.6 * r * cos(a)), (20 * i, 30 * i, 0),
                     giro=(8, 14, 0), amp=0.06, periodo=3 + 0.3 * i)
         c.malha("Pedra", p, c.caixa(0.09 + 0.02 * (i % 3), 0.07, 0.08), coluna if i % 2 else rocha)
-    particulas(c, "Faiscas", ".", (0, 0.4, 0), 0.04, (1.0, 0.95, 0.6), amount=30, lifetime=1.4, preprocess=1.4,
+    particulas(c, "Faiscas", vivo, (0, 0.4, 0), 0.04, (1.0, 0.95, 0.6), amount=30, lifetime=1.4, preprocess=1.4,
                emission_shape=1, emission_sphere_radius=0.35, direction=(0, 1, 0), spread=180.0, gravity=(0, 0, 0),
                initial_velocity_min=0.15, initial_velocity_max=0.5)
-    omni(c, "Luz", ".", (0, 0.5, 0.8), (0.65, 0.75, 1.0), 0.8, 2.6 * ESCALA)
+    omni(c, "Luz", vivo, (0, 0.5, 0.8), (0.65, 0.75, 1.0), 0.8, 2.6 * ESCALA)
+    # O sinal: alguém pisca três vezes, bem fraco, entre as duas metades (quem acende é a IlhaTelescopio).
+    s = c.no("Sinal", "Node3D", ".", (0.52, 0.07, 0.5), visible=False)
+    c.malha("Ponto", s, c.esfera(0.017, seg=8, aneis=4), c.luz((1.0, 0.95, 0.8), 1.6), sombra=False)
+    c.malha("Brilho", s, c.quad(0.26, 0.26), c.shader(SH_HALO, cor=cor((1.0, 0.9, 0.65)), intensidade=0.45), (0, 0, 0.03),
+            sombra=False)
     c.salvar(PASTA + "partida.tscn")
 
 

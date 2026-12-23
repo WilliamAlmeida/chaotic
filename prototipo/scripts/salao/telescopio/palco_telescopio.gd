@@ -1,7 +1,7 @@
 class_name PalcoTelescopio
 extends Node3D
 ## O que se vê pela luneta (cena palco_telescopio.tscn, de ferramentas/gerar_telescopio.py): um céu fundo com as ilhas
-## misteriosas em volta da câmera, que só gira. Sem comando, a luneta escorrega até centralizar a ilha que está quase no
+## esquecidas (IlhaTelescopio) em volta da câmera, que só gira. Sem comando, a luneta escorrega até centralizar a ilha que está quase no
 ## meio, e fecha um pouco a lente nela. Só gira e responde onde as ilhas estão; quem lê a entrada é a TelaTelescopio.
 
 @export_group("Movimento")
@@ -60,6 +60,11 @@ func girar(graus: Vector2) -> void:
 
 func quantas() -> int:
 	return _ilhas.get_child_count()
+
+
+## A ilha `i` (da esquerda para a direita).
+func ilha(i: int) -> IlhaTelescopio:
+	return _ilhas.get_child(i) as IlhaTelescopio
 
 
 ## Quanto falta (graus) para a ilha `i` ficar no meio da lente.

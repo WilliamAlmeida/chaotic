@@ -1,20 +1,21 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://shaders/telescopio_halo.gdshader" id="e1"]
-[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e2"]
-[ext_resource type="Shader" path="res://shaders/salao_particula.gdshader" id="e3"]
-[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e4"]
-[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e5"]
+[ext_resource type="Script" path="res://scripts/salao/telescopio/ilha_telescopio.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/telescopio_halo.gdshader" id="e2"]
+[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e3"]
+[ext_resource type="Shader" path="res://shaders/salao_particula.gdshader" id="e4"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e5"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e6"]
 
 [sub_resource type="ShaderMaterial" id="s1"]
 render_priority = 0
-shader = ExtResource("e1")
+shader = ExtResource("e2")
 shader_parameter/cor = Color(0.62, 0.16, 0.5, 1)
 shader_parameter/intensidade = 0.75
 
 [sub_resource type="ShaderMaterial" id="s2"]
 render_priority = 0
-shader = ExtResource("e3")
+shader = ExtResource("e4")
 shader_parameter/cor = Color(0.45, 0.25, 0.6, 1)
 shader_parameter/perto_some = 1.5
 shader_parameter/perto_inteira = 4
@@ -36,13 +37,13 @@ rings = 1
 
 [sub_resource type="ShaderMaterial" id="s6"]
 render_priority = 0
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/espessura_px = 2.2
 
 [sub_resource type="ShaderMaterial" id="s7"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.24, 0.2, 0.32, 1)
 
 [sub_resource type="CylinderMesh" id="s8"]
@@ -55,7 +56,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s9"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.17, 0.13, 0.23, 1)
 
 [sub_resource type="CylinderMesh" id="s10"]
@@ -68,7 +69,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s11"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.15, 0.12, 0.23, 1)
 
 [sub_resource type="CylinderMesh" id="s12"]
@@ -81,7 +82,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s13"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.117, 0.0936, 0.1794, 1)
 
 [sub_resource type="CylinderMesh" id="s14"]
@@ -125,7 +126,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s20"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.22, 0.18, 0.31, 1)
 
 [sub_resource type="CylinderMesh" id="s21"]
@@ -138,7 +139,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s22"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.12, 0.08, 0.2, 1)
 
 [sub_resource type="BoxMesh" id="s23"]
@@ -152,7 +153,7 @@ buffer = PackedFloat32Array(0.07, 0, 0, 0.15, 0, 0.12, 0, 0.165, 0, 0, 0.05, 0.0
 
 [sub_resource type="ShaderMaterial" id="s25"]
 render_priority = 0
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.55, 0.11, 0.121, 1)
 shader_parameter/emissao = Color(1, 0.2, 0.22, 1)
 shader_parameter/forca_emissao = 1
@@ -230,7 +231,7 @@ buffer = PackedFloat32Array(0.12, 0, 0, 0.12, 0, 0.2, 0, 0.1, 0, 0, 0.04, 0.07, 
 [sub_resource type="ShaderMaterial" id="s36"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(1, 1, 1, 1)
 shader_parameter/usar_cor_vertice = true
 
@@ -244,7 +245,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s38"]
 render_priority = 0
 next_pass = SubResource("s6")
-shader = ExtResource("e5")
+shader = ExtResource("e6")
 shader_parameter/cor = Color(0.15, 0.11, 0.2, 1)
 
 [sub_resource type="CylinderMesh" id="s39"]
@@ -419,43 +420,46 @@ mesh = SubResource("s58")
 buffer = PackedFloat32Array(0, 0, 0.012, 0.75, -0.04881, 0.04568, 0, 0, -0.10963, -0.02034, 0, -0.055, 0.01341, 0.00719, 0.0331, 1, 0, 0, 0.012, 0.75, 0.04881, 0.04568, 0, 0, -0.10963, 0.02034, 0, 0.055, 0.01341, 0.00719, 0.0331, 1)
 
 [node name="IlhaSombria" type="Node3D"]
+script = ExtResource("e1")
 
-[node name="Morcego1" type="Node3D" parent="."]
+[node name="Vivo" type="Node3D" parent="."]
+
+[node name="Morcego1" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.15, -0.18)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 34, 0)
 amplitude = 0.06
 periodo = 1.6
 
-[node name="Morcego2" type="Node3D" parent="."]
+[node name="Morcego2" type="Node3D" parent="Vivo"]
 transform = Transform3D(0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, 0.30902, 0.1, 1.25, -0.18)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 40, 0)
 amplitude = 0.06
 periodo = 1.8
 
-[node name="Morcego3" type="Node3D" parent="."]
+[node name="Morcego3" type="Node3D" parent="Vivo"]
 transform = Transform3D(-0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, -0.80902, 0.1, 1.35, -0.18)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 46, 0)
 amplitude = 0.06
 periodo = 2
 
-[node name="Morcego4" type="Node3D" parent="."]
+[node name="Morcego4" type="Node3D" parent="Vivo"]
 transform = Transform3D(-0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, -0.80902, 0.1, 1.45, -0.18)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 52, 0)
 amplitude = 0.06
 periodo = 2.2
 
-[node name="Morcego5" type="Node3D" parent="."]
+[node name="Morcego5" type="Node3D" parent="Vivo"]
 transform = Transform3D(0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, 0.30902, 0.1, 1.55, -0.18)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 58, 0)
 amplitude = 0.06
 periodo = 2.4
 
-[node name="Nevoa" type="CPUParticles3D" parent="."]
+[node name="Nevoa" type="CPUParticles3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("s3")
 color_ramp = SubResource("s4")
@@ -471,7 +475,7 @@ gravity = Vector3(0, 0, 0)
 initial_velocity_min = 0.03
 initial_velocity_max = 0.09
 
-[node name="Luz" type="OmniLight3D" parent="."]
+[node name="Luz" type="OmniLight3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.7, 0.8)
 light_color = Color(1, 0.3, 0.5, 1)
 light_energy = 0.7
@@ -688,27 +692,27 @@ transform = Transform3D(-0.45677, -0.20337, 0.86603, -0.40674, 0.91355, 0, -0.79
 mesh = SubResource("s57")
 material_override = SubResource("s38")
 
-[node name="LotePrismas" type="MultiMeshInstance3D" parent="Morcego1"]
+[node name="LotePrismas" type="MultiMeshInstance3D" parent="Vivo/Morcego1"]
 multimesh = SubResource("s59")
 material_override = SubResource("s36")
 cast_shadow = 0
 
-[node name="LotePrismas" type="MultiMeshInstance3D" parent="Morcego2"]
+[node name="LotePrismas" type="MultiMeshInstance3D" parent="Vivo/Morcego2"]
 multimesh = SubResource("s60")
 material_override = SubResource("s36")
 cast_shadow = 0
 
-[node name="LotePrismas" type="MultiMeshInstance3D" parent="Morcego3"]
+[node name="LotePrismas" type="MultiMeshInstance3D" parent="Vivo/Morcego3"]
 multimesh = SubResource("s61")
 material_override = SubResource("s36")
 cast_shadow = 0
 
-[node name="LotePrismas" type="MultiMeshInstance3D" parent="Morcego4"]
+[node name="LotePrismas" type="MultiMeshInstance3D" parent="Vivo/Morcego4"]
 multimesh = SubResource("s62")
 material_override = SubResource("s36")
 cast_shadow = 0
 
-[node name="LotePrismas" type="MultiMeshInstance3D" parent="Morcego5"]
+[node name="LotePrismas" type="MultiMeshInstance3D" parent="Vivo/Morcego5"]
 multimesh = SubResource("s63")
 material_override = SubResource("s36")
 cast_shadow = 0

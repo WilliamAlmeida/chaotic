@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://shaders/telescopio_halo.gdshader" id="e1"]
-[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e2"]
-[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e3"]
-[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e4"]
+[ext_resource type="Script" path="res://scripts/salao/telescopio/ilha_telescopio.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/telescopio_halo.gdshader" id="e2"]
+[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e3"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="e4"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e5"]
 
 [sub_resource type="ShaderMaterial" id="s1"]
 render_priority = 0
-shader = ExtResource("e1")
+shader = ExtResource("e2")
 shader_parameter/cor = Color(0.95, 0.42, 0.12, 1)
 shader_parameter/intensidade = 0.6
 
@@ -20,13 +21,13 @@ rings = 1
 
 [sub_resource type="ShaderMaterial" id="s3"]
 render_priority = 0
-shader = ExtResource("e3")
+shader = ExtResource("e4")
 shader_parameter/espessura_px = 2.2
 
 [sub_resource type="ShaderMaterial" id="s4"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.46, 0.33, 0.28, 1)
 
 [sub_resource type="CylinderMesh" id="s5"]
@@ -39,7 +40,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s6"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.62, 0.38, 0.22, 1)
 
 [sub_resource type="CylinderMesh" id="s7"]
@@ -52,7 +53,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s8"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.3, 0.23, 0.27, 1)
 
 [sub_resource type="CylinderMesh" id="s9"]
@@ -65,7 +66,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s10"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.234, 0.1794, 0.2106, 1)
 
 [sub_resource type="CylinderMesh" id="s11"]
@@ -112,7 +113,7 @@ buffer = PackedFloat32Array(0.36, 0, 0, 0, 0, 1.05, 0, 0.52, 0, 0, 0.36, -0.2, 0
 [sub_resource type="ShaderMaterial" id="s18"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(1, 1, 1, 1)
 shader_parameter/usar_cor_vertice = true
 
@@ -126,7 +127,7 @@ rings = 1
 [sub_resource type="ShaderMaterial" id="s20"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.27, 0.25, 0.32, 1)
 
 [sub_resource type="CylinderMesh" id="s21"]
@@ -138,7 +139,7 @@ rings = 1
 
 [sub_resource type="ShaderMaterial" id="s22"]
 render_priority = 0
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.55, 0.396, 0.165, 1)
 shader_parameter/emissao = Color(1, 0.72, 0.3, 1)
 shader_parameter/forca_emissao = 1
@@ -152,7 +153,7 @@ ring_segments = 6
 [sub_resource type="ShaderMaterial" id="s24"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.93, 0.7, 0.34, 1)
 
 [sub_resource type="TorusMesh" id="s25"]
@@ -184,7 +185,7 @@ ring_segments = 6
 [sub_resource type="ShaderMaterial" id="s29"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.78, 0.43, 0.24, 1)
 
 [sub_resource type="MultiMesh" id="s30"]
@@ -243,7 +244,7 @@ rings = 4
 [sub_resource type="ShaderMaterial" id="s38"]
 render_priority = 0
 next_pass = SubResource("s3")
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.42, 0.34, 0.4, 1)
 
 [sub_resource type="CylinderMesh" id="s39"]
@@ -277,96 +278,99 @@ mesh = SubResource("s16")
 buffer = PackedFloat32Array(0.05942, 0, 0.00278, -0.14717, 0, 0.07, 0, 0.1, -0.00835, 0, 0.01981, 0.63851, 0.05822, 0, -0.00484, 0.31583, 0, 0.07, 0, 0.1, 0.01452, 0, 0.01941, 0.70185, 0.05638, 0, 0.00684, -0.54992, 0, 0.07, 0, 0.1, -0.02052, 0, 0.01879, 0.52559)
 
 [node name="IlhaEngrenagens" type="Node3D"]
+script = ExtResource("e1")
+
+[node name="Vivo" type="Node3D" parent="."]
 
 [node name="Ponteiro" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0.02)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 0, -24)
 
 [node name="RodaGrande" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.42, 0)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 0, 16)
 
 [node name="RodaMedia" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.3, 0.1)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 0, -23)
 
 [node name="RodaPequena" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.72, -0.1)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 0, 36)
 
 [node name="RodaBaixo" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.42, 0.86)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 0, 20)
 
-[node name="Fumo10" type="Node3D" parent="."]
+[node name="Fumo10" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, -0.62)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 2.6
 
-[node name="Fumo11" type="Node3D" parent="."]
+[node name="Fumo11" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.21, -0.62)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 3.6
 fase = 0.3
 
-[node name="Fumo12" type="Node3D" parent="."]
+[node name="Fumo12" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 1.37, -0.62)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 4.6
 fase = 0.6
 
-[node name="Fumo20" type="Node3D" parent="."]
+[node name="Fumo20" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.9, -0.58)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 2.6
 
-[node name="Fumo21" type="Node3D" parent="."]
+[node name="Fumo21" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 1.06, -0.58)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 3.6
 fase = 0.3
 
-[node name="Fumo22" type="Node3D" parent="."]
+[node name="Fumo22" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.22, -0.58)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 4.6
 fase = 0.6
 
-[node name="Fumo30" type="Node3D" parent="."]
+[node name="Fumo30" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.65, -0.45)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 2.6
 
-[node name="Fumo31" type="Node3D" parent="."]
+[node name="Fumo31" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.81, -0.45)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 3.6
 fase = 0.3
 
-[node name="Fumo32" type="Node3D" parent="."]
+[node name="Fumo32" type="Node3D" parent="Vivo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.97, -0.45)
-script = ExtResource("e2")
+script = ExtResource("e3")
 giro_graus_s = Vector3(0, 15, 0)
 amplitude = 0.04
 periodo = 4.6
@@ -509,17 +513,17 @@ material_override = SubResource("s20")
 multimesh = SubResource("s36")
 material_override = SubResource("s18")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo10"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo10"]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo11"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo11"]
 transform = Transform3D(0.21, 0, 0, 0, 0.21, 0, 0, 0, 0.21, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo12"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo12"]
 transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
@@ -529,17 +533,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.4, -0.58)
 mesh = SubResource("s39")
 material_override = SubResource("s20")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo20"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo20"]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo21"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo21"]
 transform = Transform3D(0.21, 0, 0, 0, 0.21, 0, 0, 0, 0.21, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo22"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo22"]
 transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
@@ -549,17 +553,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.275, -0.45)
 mesh = SubResource("s40")
 material_override = SubResource("s20")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo30"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo30"]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo31"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo31"]
 transform = Transform3D(0.21, 0, 0, 0, 0.21, 0, 0, 0, 0.21, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
 
-[node name="Nuvem" type="MeshInstance3D" parent="Fumo32"]
+[node name="Nuvem" type="MeshInstance3D" parent="Vivo/Fumo32"]
 transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0, 0)
 mesh = SubResource("s37")
 material_override = SubResource("s38")
