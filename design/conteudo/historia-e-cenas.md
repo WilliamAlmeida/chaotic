@@ -95,7 +95,9 @@ a furtividade. Fica uma faixa com o nome da espécie, sem parar o jogo.
 | `CenasSalao` | `scripts/cenas/cenas_salao.gd` | Prólogo, despertar e luzes na chegada ao Salão, e o Lume de lá |
 | `AberturaQuarto` e `Quarto` | `scripts/abertura/` | O quarto num mundo 3D à parte, a página, a estática e o clarão. Cena gerada por `gerar_quarto.py` |
 | `NucleoRede` | `scripts/salao/nucleo_rede.gd` | Dorme, acorda e acende as seis luzes. Não sabe de história |
-| `PalcoCena`, `PalcoMundo`, `PalcoSalao` e `PalcoQuarto` | `scripts/cenas/palco_{cena,mundo,salao,quarto}.gd` | O que o diretor precisa do lugar (Leitor, câmera, chão, HUD, Lume, criaturas) |
+| `CenaAParte` | `scripts/cenas/cena_a_parte.gd` | Cena num mundo 3D próprio, por cima do Salão. É a base da `AberturaQuarto` e da `CenaLuneta` (a virada) |
+| `RecaidaBosque` | `scripts/mundo/recaida_bosque.gd` | A criatura que esquece de novo entre a 3ª e a 4ª luz. A regra é a `RegrasRecaida` |
+| `PalcoCena`, `PalcoMundo`, `PalcoSalao` e `PalcoAParte` | `scripts/cenas/palco_{cena,mundo,salao,a_parte}.gd` | O que o diretor precisa do lugar (Leitor, câmera, chão, HUD, Lume, criaturas) |
 
 **Primeira chegada quase sempre é a pé.** Só o Bosque começa pelo Portal: as outras regiões viram destino dele depois do
 1º scan lá. A cena toca pelo Portal, pela passagem e, na Colmeia (mesmo mapa do Bosque), ao entrar andando. A pé, ela
@@ -162,13 +164,14 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 | `prologo` (cerca de 40 s) | Jogo novo, no Salão | A Rede guardava todos os Ecos e está esquecendo. O Lume acorda, chama você de Leitor e mostra o portão de saída |
 | `despertar` (cerca de 20 s) | Volta com a 1ª carta | O Núcleo acorda, os portões acendem e o Lume explica as seis luzes |
 | `luz_<rival>` (cerca de 5 s) | Volta de cada vitória nova da escada | A luz daquele degrau acende, na cor do lugar do rival. As da Duelista e da Andarilha seguem para a Arena (perto de 30 s cada): uma acusa a outra, e as duas ficam de costas até a Campeã ser vencida |
+| `luz_vigia` + `virada` (perto de 45 s) | Volta da vitória sobre o Vigia | Ele leva o jogador à luneta grande: fios de luz vão de Teralume às ilhas, e o Lume entende que eram nove povos |
 
 - **Como o Leitor chegou:** a Rede só lembra do que é lido, e por isso chama quem ainda está lendo. O jogo **não responde**
   se foi sonho ou se a pessoa foi puxada (William, 2026-12-23).
 - **Pistas de sonho:** o sono antes do toque; no quarto, um boneco de orelha quebrada parecido com o Lume e a jaqueta, a
   mochila e o lenço do explorador. **Pista de que foi real:** as palavras somem antes de os olhos fecharem.
 - **Volta ao quarto (etapa 4):** o relógio ainda marca 3:07, a história está inteira de novo e uma sétima luz pisca na tela.
-- **Exceção à regra 6:** a abertura emenda no prólogo por um clarão. Pular uma não pula a outra.
+- **Exceção à regra 6:** a abertura emenda no prólogo por um clarão. Pular uma não pula a outra. O mesmo vale para a luz do Vigia, que emenda na virada.
 - **O estado antes da cena:** enquanto a cena espera, o Núcleo e os portões ficam como estavam. Quem pula vê o resultado.
 - **Save antigo com cartas** não vê o prólogo nem o despertar: o Núcleo já aparece acordado.
 - **O Lume agora também acompanha o jogador no Salão.**

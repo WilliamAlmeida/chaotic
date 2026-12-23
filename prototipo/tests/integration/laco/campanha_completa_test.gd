@@ -111,6 +111,24 @@ func _vencer(salao: Salao, npc: NpcDados) -> ResultadoLuta:
 	return resultados[0]
 
 
+## O Vigia manda voltar ao Bosque; lá, a criatura que esqueceu é lida de novo. Devolve o Salão da volta.
+func _curar_recaida(salao: Salao, vigia: NpcDados) -> Salao:
+	salao.bases_rivais.interagir(salao.bases_rivais.base(vigia))
+	assert_object(salao.camada_aberta() as PreLuta).is_null()
+	(salao.camada_aberta() as ConversaRival).encerrar(false)
+	Fluxo.ir_para_regiao(&"teralume", &"central")
+	await _esperar_ocioso()
+	var mundo := Fluxo.cena() as MundoTeralume
+	mundo.scan.ultima_escaneada = mundo.recaida.criatura
+	mundo.scan.carta_concluida.emit(ConfigLutador.scan_da_especie(mundo.recaida.criatura.especie))
+	assert_bool(RegrasRecaida.pendente_estado(Jogo.estado)).is_false()
+	Fluxo.ir_para_salao()
+	await _esperar_ocioso()
+	var volta := Fluxo.cena() as Salao
+	_limpar_camadas(volta)
+	return volta
+
+
 func test_jogo_novo_ate_o_final_e_save(timeout := 600000) -> void:
 	# Jogo novo com uma carta escaneada; o Acervo monta o deck sugerido.
 	var carta := ConfigLutador.scan_da_especie(Dados.monstro(&"fumarel"))
@@ -134,6 +152,8 @@ func test_jogo_novo_ate_o_final_e_save(timeout := 600000) -> void:
 		# H1: antes de desafiar, o jogador encontra o rival na região dele e conversa (aqui, direto no estado).
 		EscadaNpcs.marcar_conhecido(Jogo.estado.npcs_conhecidos, ordem[i])
 		salao.bases_rivais.mostrar(ordem, Jogo.estado.npcs_vencidos)
+		if StringName(ordem[i].id) == RegrasRecaida.ANTES_DE:
+			salao = await _curar_recaida(salao, ordem[i])
 		var r: ResultadoLuta = await _vencer(salao, ordem[i])
 		assert_bool(r.vitoria_jogador).is_true()
 		assert_bool(r.primeira_vitoria).is_true()

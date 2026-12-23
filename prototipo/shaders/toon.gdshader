@@ -12,6 +12,8 @@ uniform float largura_rim : hint_range(0.0, 1.0) = 0.72;
 uniform float brilho_especular : hint_range(0.0, 1.0) = 0.2;
 uniform vec4 emissao : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float forca_emissao = 0.0;
+// 0..1: perde a cor (criatura que esqueceu quem é).
+uniform float desbotado : hint_range(0.0, 1.0) = 0.0;
 // 0..1: pisca branco quando o monstro leva dano.
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 // Modelos importados (ex.: GLB riggado) trazem a pintura nas cores de vértice.
@@ -37,8 +39,9 @@ void fragment() {
 	vec3 base = usar_cor_vertice ? cor.rgb * pow(COLOR.rgb, vec3(1.0 / 2.2)) : cor.rgb;
 	// Sem desvio: sem textura o fator é 0 e a amostra (branca por padrão) não muda nada.
 	base = mix(base, cor.rgb * texture(textura_base, UV).rgb, float(usar_textura));
+	base = mix(base, vec3(dot(base, vec3(0.3, 0.59, 0.11))) * vec3(0.92, 0.96, 1.08), desbotado);
 	ALBEDO = mix(base, vec3(1.0), flash);
-	EMISSION = emissao.rgb * forca_emissao + vec3(flash * 0.6);
+	EMISSION = emissao.rgb * forca_emissao * (1.0 - desbotado) + vec3(flash * 0.6);
 	// Sem desvio: sem cor de vértice o fator é 0 (o alfa padrão de COLOR é 1, que também dá 0).
 	float brilho_vertice = float(usar_cor_vertice) * (1.0 - COLOR.a);
 	EMISSION += base * brilho_vertice * forca_brilho_vertice;

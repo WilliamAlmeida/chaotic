@@ -175,6 +175,12 @@ func test_lume_estranha_a_primeira_ilha_uma_vez_por_save() -> void:
 	assert_str(outra.fala()).is_empty()
 
 
+func test_fios_de_luz_so_depois_da_virada() -> void:
+	assert_bool(_tela().palco().fios().visible).is_false()
+	Jogo.marcar_cena_vista(RegrasCena.VIRADA)
+	assert_bool(_tela().palco().fios().visible).is_true()
+
+
 func test_setas_apontam_para_a_ilha_mais_proxima_de_cada_lado() -> void:
 	var tela := _tela()
 	var palco := tela.palco()

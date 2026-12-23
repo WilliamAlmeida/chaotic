@@ -13,18 +13,54 @@ voz = &"lume_luz_vigia"
 [sub_resource type="Resource" id="plano_1"]
 script = ExtResource("2_plano")
 alvo = &"marco"
-duracao = 4.6
+duracao = 5.0
 angulo = Vector2(166, 192)
 distancia = Vector2(6.4, 5.2)
 altura = Vector2(2.2, 1.9)
 olhar = Vector2(2.4, 3.0)
 fov = Vector2(52, 56)
-expressao_lume = 2
+expressao_lume = 0
 evento = &"acender"
 fala = SubResource("fala_1")
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Vigia do Santuário"
+texto = "Você passou. Então vem ver o que eu vigio de verdade."
+voz = &"vigia_7"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"guardiao_vigia"
+duracao = 4.2
+angulo = Vector2(-30, -20)
+distancia = Vector2(3.0, 2.4)
+altura = Vector2(1.2, 1.35)
+olhar = Vector2(1.35, 1.4)
+fov = Vector2(46, 42)
+evento = &"gesto_vigia"
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="fala_3"]
+script = ExtResource("3_fala")
+quem = "Vigia do Santuário"
+texto = "Faz anos que eu olho por aqui, toda noite."
+voz = &"vigia_8"
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"luneta"
+duracao = 5.0
+angulo = Vector2(-98, -78)
+distancia = Vector2(4.8, 3.9)
+altura = Vector2(1.5, 1.45)
+olhar = Vector2(1.45, 1.45)
+fov = Vector2(50, 46)
+evento = &"vigia_na_luneta"
+fala = SubResource("fala_3")
 
 [resource]
 script = ExtResource("1_cena")
 id = &"luz_vigia"
-planos = Array[ExtResource("2_plano")]([SubResource("plano_1")])
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3")])
 som = &"cena_luz"

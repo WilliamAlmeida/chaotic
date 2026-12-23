@@ -131,6 +131,8 @@ func estado() -> Dictionary:
 			e["oponente_regiao"] = proximo.acampamento.regiao
 		e["vencidos"] = EscadaNpcs.quantos_vencidos(npcs, est.npcs_vencidos)
 		e["escada_completa"] = EscadaNpcs.completa(npcs, est.npcs_vencidos)
+		if RegrasRecaida.pendente_estado(est):
+			e["recaida"] = Dados.monstro(RegrasRecaida.especie(est.colecao.scans)).nome
 		if e["escada_completa"]:
 			e["especies"] = RegrasFinal.especies_escaneadas(est.colecao)
 			e["especies_total"] = Dados.monstros.size()

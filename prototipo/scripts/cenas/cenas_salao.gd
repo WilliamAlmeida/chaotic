@@ -11,12 +11,15 @@ const EVENTO_ACORDAR: StringName = &"acordar"
 const EVENTO_APROXIMAR: StringName = &"aproximar"
 const EVENTO_DESPERTAR: StringName = &"despertar"
 const EVENTO_ACENDER: StringName = &"acender"
+const EVENTO_VIGIA: StringName = &"vigia_na_luneta"
 const EVENTO_BRIGA: StringName = &"dar_as_costas"
 ## "gesto_<id>": o Guardião gesticula enquanto fala.
 const EVENTO_GESTO := "gesto_"
 ## Onde o Lume dorme no prólogo, em relação ao Núcleo (+Z = lado de quem chega).
 const CAMA_LUME := Vector3(0.0, 1.3, 1.25)
 ## E onde fica ao lado do Leitor (x = direita, y = altura, z = para trás).
+## O Vigia ao lado da luneta (no espaço da estação).
+const LUGAR_VIGIA := Vector3(0.75, 0.0, -1.55)
 const AO_LADO := Vector3(0.62, 1.55, -0.15)
 
 var salao: Salao
@@ -24,6 +27,10 @@ var lume: Companheiro
 var diretor: DiretorCena
 ## O quarto de antes do prólogo, enquanto está na tela.
 var abertura: AberturaQuarto
+## A virada do Vigia, enquanto a luneta está na tela.
+var luneta: CenaLuneta
+## O Vigia ao lado da luneta grande, durante a cena.
+var _vigia: FiguraDuelista
 
 var _cena: CenaDados
 
@@ -161,8 +168,20 @@ func _ao_evento(nome: StringName) -> void:
 			salao.abrir_portoes()
 		EVENTO_ACENDER:
 			salao.nucleo().acender(_degrau())
+		EVENTO_VIGIA:
+			_levar_vigia()
 		EVENTO_BRIGA:
 			_mostrar_briga(true, false)
+
+
+## O Vigia aparece ao lado da luneta grande do Observatório.
+func _levar_vigia() -> void:
+	var npc := Dados.npc(&"vigia")
+	_vigia = FiguraDuelista.do_npc(npc)
+	salao.add_child(_vigia)
+	var est := salao.estacao(Salao.ESTACAO_TELESCOPIO)
+	_vigia.global_position = est.global_transform * LUGAR_VIGIA
+	_vigia.global_rotation.y = OuvinteCenas.rumo(_vigia.global_position, est.global_position)
 
 
 func _base(npc_id: String) -> BaseRival:
@@ -182,7 +201,19 @@ func _degrau() -> int:
 	return -1
 
 
-func _ao_terminar(_completa: bool) -> void:
+func _ao_terminar(completa: bool) -> void:
+	# A luz do Vigia continua na luneta: é a virada da história, e pular uma não pula a outra.
+	var virada := CenaDados.do_id(RegrasCena.VIRADA) if _espera(RegrasCena.luz("vigia")) and luneta == null else null
+	if virada != null and not Jogo.estado.cenas_vistas.has(virada.id):
+		diretor = null
+		luneta = CenaLuneta.criar(salao, virada)
+		luneta.terminada.connect(func() -> void:
+			Jogo.marcar_cena_vista(virada.id)
+			_ao_terminar(completa), CONNECT_ONE_SHOT)
+		return
+	if _vigia != null:
+		_vigia.queue_free()
+		_vigia = null
 	var id := _cena.id
 	_cena = null
 	diretor = null
@@ -213,6 +244,8 @@ func _alvos() -> Dictionary:
 	for b in salao.bases_rivais.bases():
 		var base := b
 		r[StringName("guardiao_" + base.npc.id)] = func() -> Array: return [base.figura.global_position, base.global_rotation.y]
+	var est := salao.estacao(Salao.ESTACAO_TELESCOPIO)
+	r[&"luneta"] = func() -> Array: return [est.global_position, est.global_rotation.y]
 	var d := _base("duelista")
 	var a := _base("andarilha")
 	if d != null and a != null:

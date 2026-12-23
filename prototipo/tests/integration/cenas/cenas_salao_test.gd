@@ -142,6 +142,52 @@ func test_luz_da_andarilha_deixa_as_duas_de_costas_ate_a_campea_ser_vencida() ->
 	assert_float(_olhar(&"andarilha", &"duelista")).is_greater(-0.9)
 
 
+## Salão com os `n` primeiros da escada vencidos e as cenas deles vistas.
+func _ate(n: int, ctx := {}) -> void:
+	for id: StringName in [&"prologo", &"despertar"]:
+		Jogo.marcar_cena_vista(id)
+	_com_carta()
+	for i in n:
+		var id := StringName(Dados.npcs_em_ordem()[i].id)
+		Jogo.estado.npcs_vencidos.append(id)
+		Jogo.marcar_cena_vista(RegrasCena.luz(id))
+	await _abrir(ctx)
+
+
+func test_vigia_recusa_a_luta_ate_a_criatura_lembrar() -> void:
+	Jogo.conhecer_rival(Dados.npc(&"vigia"))
+	await _ate(3)
+	assert_object(_salao.desafiar(Dados.npc(&"vigia"))).is_null()
+	var conversa := _salao.camada_aberta() as ConversaRival
+	assert_int(conversa.total()).is_equal(Salao.FALAS_RECUSA.size())
+	conversa.encerrar(false)
+	await get_tree().process_frame
+	# Depois de lida, nada mais segura a luta (a campanha completa abre a Pré-luta de verdade).
+	Jogo.marcar_cena_vista(RegrasRecaida.VISTA)
+	assert_bool(RegrasRecaida.pendente_estado(Jogo.estado)).is_false()
+
+
+func test_luz_do_vigia_segue_na_luneta_mesmo_pulada_e_mostra_os_fios() -> void:
+	for id: StringName in [&"luz_novato", &"luz_duelista", &"luz_andarilha"]:
+		Jogo.marcar_cena_vista(id)
+	await _ate(3)
+	_salao.free()
+	Jogo.estado.npcs_vencidos.append(&"vigia")
+	await _abrir({"rival": &"vigia"})
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("luz_vigia")
+	_salao.cenas.diretor.pular()
+	var luneta := _salao.cenas.luneta
+	assert_str(String(luneta.diretor.cena.id)).is_equal("virada")
+	assert_bool(luneta.palco.fios().visible).is_true()
+	assert_bool(_salao.cenas.com_chegada()).is_true()
+	assert_bool(_salao.explorador.protegido).is_true()
+	luneta.diretor.pular()
+	assert_bool(_salao.cenas.com_chegada()).is_false()
+	assert_bool(_salao.explorador.protegido).is_false()
+	assert_bool(get_viewport().disable_3d).is_false()
+	assert_array(Jogo.estado.cenas_vistas).contains([&"luz_vigia", &"virada"])
+
+
 func test_save_de_antes_das_cenas_tem_o_nucleo_acordado_sem_cena() -> void:
 	_com_carta()
 	await _abrir()

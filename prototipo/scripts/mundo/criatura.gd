@@ -83,6 +83,8 @@ var _indice_caminho := 0
 @export var ancia := false
 ## Já foi lida e se lembra: vive a rotina dela, não percebe o explorador, não reage à Provocação e não dá outra carta.
 var mansa := false
+## Esqueceu quem é (RecaidaBosque): sem cor, sem sono e sem notar o explorador; a Provocação e o Scan funcionam.
+var perdida := false
 const ESCALA_ANCIA := 1.4
 const VISAO_ANCIA := 1.35
 
@@ -164,6 +166,29 @@ func amansar() -> void:
 	if cerebro.ajustes != null:
 		cerebro.voltar_a_rotina()
 	_mostrar_aura(false)
+
+
+## Esquece: perde a cor e deixa de notar o explorador.
+func perder() -> void:
+	perdida = true
+	if percepcao != null:
+		percepcao.medidor.zerar()
+	_mostrar_aura(false)
+	_desbotar(1.0)
+
+
+## Lembra: a cor volta aos poucos.
+func lembrar() -> void:
+	perdida = false
+	recalcular_estado()
+	create_tween().tween_method(_desbotar, 1.0, 0.0, 1.6)
+
+
+func _desbotar(quanto: float) -> void:
+	for no in modelo.find_children("*", "GeometryInstance3D", true, false):
+		var m := (no as GeometryInstance3D).material_override as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter(&"desbotado", quanto)
 
 
 ## Faixa da percepção agora (CALMA sem percepção).
@@ -453,7 +478,7 @@ func _ao_mudar_clima(regiao: StringName, _clima: StringName) -> void:
 ## Aura do auge: coluna dourada larga envolvendo a criatura, anel no chão e faíscas; de longe, um feixe alto e fino
 ## (AuraAuge). Some fora do auge.
 func _mostrar_aura(ligada: bool) -> void:
-	if not ligada or mansa:
+	if not ligada or mansa or perdida:
 		if _aura:
 			_aura.visible = false
 		return

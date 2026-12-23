@@ -37,6 +37,9 @@ const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
 const PORTOES_TRAVADOS := {"Desafiar": &"desafiar", "Treino": &"treino", "Acervo": &"pasta"}
 ## Projetor no meio das bases dos rivais.
 const HOLOGRAMA := ^"Extensoes/ArenaDesafios/Holograma"
+## O que o Vigia diz enquanto não aceita lutar.
+const FALAS_RECUSA: Array[FalaCenaDados] = [preload("res://dados/falas/vigia_recusa_1.tres"),
+	preload("res://dados/falas/vigia_recusa_2.tres")]
 ## Mensagem ao tentar usar uma estação travada (perto dela o aviso mostra só a ação).
 const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 
@@ -170,7 +173,7 @@ func ponto_objetivo() -> Node3D:
 	if guia == null or camada_aberta() != null:
 		return null
 	match guia.objetivo:
-		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE, RegrasGuia.PROCURAR:
+		RegrasGuia.IR_SAIDA, RegrasGuia.LIVRE, RegrasGuia.PROCURAR, RegrasGuia.RECAIDA:
 			return estacao(ESTACAO_SAIDA)
 		RegrasGuia.ABRIR_PASTA:
 			return estacao(ESTACAO_PASTA)
@@ -430,6 +433,10 @@ func desafiar(npc: NpcDados = null) -> PreLuta:
 	if not EstadoTelaPasta.pode_desafiar(Jogo.estado.colecao):
 		mostrar_mensagem(ResultadoValidacao.texto(ResultadoValidacao.Motivo.SEM_MONSTRO))
 		return null
+	var alvo := npc if npc != null else oponente()
+	if StringName(alvo.id) == RegrasRecaida.ANTES_DE and RegrasRecaida.pendente_estado(Jogo.estado):
+		_recusar(alvo)
+		return null
 	var pre := _abrir(_ajustes().cena_pre_luta) as PreLuta
 	if pre == null:
 		return null
@@ -439,8 +446,22 @@ func desafiar(npc: NpcDados = null) -> PreLuta:
 	pre.fechar_pedido.connect(_ao_fechar_pasta)
 	pre.lutar_pedido.connect(_ao_lutar)
 	pre.abrir(EstadoTelaPasta.new(Jogo.estado.colecao, Dados.para_pasta(), Jogo.montagem_atual(),
-		EstadoTelaPasta.Modo.PRE_LUTA, npc if npc != null else oponente()))
+		EstadoTelaPasta.Modo.PRE_LUTA, alvo))
 	return pre
+
+
+## O Vigia não luta enquanto a criatura do Bosque está perdida (RegrasRecaida): só manda voltar lá.
+func _recusar(npc: NpcDados) -> void:
+	var textos := PackedStringArray()
+	for f in FALAS_RECUSA:
+		textos.append(f.texto)
+	var conversa := abrir_conversa(npc, textos, "Entendi")
+	if conversa == null:
+		return
+	var voz := VozCena.new()
+	conversa.add_child(voz)
+	conversa.fala_mudou.connect(func(i: int) -> void: voz.falar(FALAS_RECUSA[i]))
+	voz.falar(FALAS_RECUSA[0])
 
 
 ## Oponente de agora: o último escolhido na Arena, se destravado; senão o próximo da escada (jogo novo: o Novato).

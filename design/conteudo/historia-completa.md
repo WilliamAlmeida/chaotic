@@ -111,16 +111,16 @@ Tudo o que é preciso para entender o jogo está aqui. As regiões podem ser vis
    Andarilha por que ela nunca para quieta."
 8. **3ª luz, Andarilha [feito].** "Pergunta quem raspou a parede da casa dela. Não foi o vento." A Duelista: "Eram só riscos!" Dali em diante, as duas ficam de costas
    uma para a outra na Arena. **É a primeira vez que o jogador vê a briga, e não só ouve falar dela.**
-9. **A recaída.** O Vigia só aceita lutar depois disto: "Volta ao Bosque. Tem uma criatura sua perdida lá." É uma das que o jogador já
+9. **A recaída [feito].** O Vigia só aceita lutar depois disto: "Volta ao Bosque. Tem uma criatura sua perdida lá." É uma das que o jogador já
    leu (de preferência o Craguil), vagando de novo. O que ela mudou no Posto continua mudado; ela é que não lembra. O Lume: "A
    gente leu ela! Como é que...?" O jogador lê outra vez, e ela volta. Agora ele sabe que o que faz pode se perder.
 
 ### Ato 3: para onde vão
 
-10. **4ª luz, Vigia. A virada.** Vencido, ele caminha até a luneta grande do Salão e chama o Leitor. Fios de luz saem de Teralume e
-    vão até as ilhas. "Eu vigio há anos. Isso não some. **Vai para algum lugar.**" O Lume conta: "Quatro povos. Cinco ilhas.
-    **Nove.**" E entende: "Não são ilhas. São terras daqui. Elas se soltam quando não sobra ninguém para lembrar. E da Costa... só
-    sobrou o Mestre."
+10. **4ª luz, Vigia. A virada [feito].** Vencido, ele caminha até a luneta grande do Salão e chama o Leitor. Fios de luz saem de Teralume e
+    vão até as ilhas. "Faz anos que eu olho por aqui. Isso não some. **Vai para algum lugar.**" O Lume conta: "Quatro povos. Cinco ilhas.
+    **Nove.**" E entende: "Não são ilhas. São terras daqui. Elas se soltam quando não sobra ninguém para lembrar." O Vigia: "E da
+    Costa, só sobrou o Mestre."
 11. **5ª luz, Mestre.** Ele perde e sorri: "Já perdi assim, uma vez. Você se mexe igual a alguém." Depois trava: "Eu sou da Costa das...
     da Costa das..." O Lume completa por ele. A partir daí, o nome no mapa perde letras: **Costa das Mar__**. Não foi a derrota que
     fez isso; as cinco luzes estão tremendo, e a terra dele é a próxima.
@@ -254,13 +254,13 @@ histórias ficam para as expansões.
 
 | O quê | Mudança |
 |---|---|
-| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca. Faltam os fios de luz (4ª luz), as ilhas que acendem com as lembranças e o final |
+| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. Faltam as ilhas que acendem com as lembranças e o final |
 | Círculo da Clareira | Nove colunas, quatro em pé |
 | Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª |
 | Nara | Nove ganchos e uma fala |
 | Criaturas anciãs **[feito]** | Continuam no lugar depois de lidas, mansas |
 | Cenas das luzes 4 e 6 | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
-| Guardiões | Falas novas depois das lutas (Duelista e Andarilha **[feito]**). As já gravadas continuam valendo |
+| Guardiões | Falas novas depois das lutas (Duelista, Andarilha e Vigia **[feito]**). As já gravadas continuam valendo |
 | `docs/design-teralume.md`, seção 1 | Substituída por este texto |
 
 ## 12. Ordem de construção

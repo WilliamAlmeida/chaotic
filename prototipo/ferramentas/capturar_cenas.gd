@@ -45,7 +45,9 @@ func _ready() -> void:
 	Jogo.novo_jogo(11)
 	Preferencias.marcar_guia_visto(RegrasGuia.REGIAO)
 	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
-	if _cena in ["abertura", "prologo", "despertar"] or _cena.begins_with("luz-"):
+	if _cena == "recaida":
+		await _recaida()
+	elif _cena in ["abertura", "prologo", "despertar"] or _cena.begins_with("luz-"):
 		await _salao()
 	elif _cena == "novato":
 		await _novato()
@@ -122,8 +124,51 @@ func _salao() -> void:
 		if not _video:
 			return
 	await _fotografar(salao.cenas, nome, [0.12, 0.5, 0.95])
+	if is_instance_valid(salao.cenas.luneta):
+		await _fotografar(salao.cenas.luneta, "cena-virada", [0.12, 0.5, 0.95])
 	await _segundos(1.5)
 	await _foto(nome + "-fim")
+
+
+## A criatura do Bosque que esqueceu de novo: vista de longe, de perto e lembrando. O Vigia recusa a luta antes disso.
+func _recaida() -> void:
+	for id: StringName in [RegrasCena.PROLOGO, RegrasCena.DESPERTAR, &"chegada_bosque", &"luz_novato", &"luz_duelista", &"luz_andarilha"]:
+		Jogo.marcar_cena_vista(id)
+	var carta := ScanDados.new()
+	carta.especie_id = &"craguil"
+	Jogo.estado.colecao.scans.append(carta)
+	Jogo.estado.npcs_vencidos.assign([&"novato", &"duelista", &"andarilha"])
+	Jogo.conhecer_rival(Dados.npc(&"vigia"))
+	Fluxo.ir_para_salao({"rival": &"vigia"})
+	await Fluxo.cena_trocada
+	var salao := Fluxo.cena() as Salao
+	await _segundos(1.0)
+	salao.desafiar(Dados.npc(&"vigia"))
+	await _segundos(2.5)
+	await _foto("recaida-vigia-1")
+	(salao.camada_aberta() as ConversaRival).avancar()
+	(salao.camada_aberta() as ConversaRival).avancar()
+	await _segundos(3.5)
+	await _foto("recaida-vigia-2")
+	Fluxo.ir_para_regiao(&"teralume", &"central")
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	await _segundos(1.0)
+	await _foto("recaida-bosque-1-guia")
+	var c := mundo.recaida.criatura
+	var d := (mundo.explorador.global_position - c.global_position).normalized()
+	var p := c.global_position + Vector3(d.x, 0.0, d.z) * 6.0
+	p.y = mundo.altura_chao(p.x, p.z) + 0.05
+	var rumo := OuvinteCenas.rumo(p, c.global_position)
+	mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), p))
+	mundo.camera.iniciar_exploracao(mundo.explorador, rumo)
+	await _segundos(1.6)
+	await _foto("recaida-bosque-2-perdida")
+	mundo.scan.ultima_escaneada = c
+	mundo.scan.carta_concluida.emit(carta)
+	await _segundos(2.4)
+	await _foto("recaida-bosque-3-lembrou")
 
 
 func _novato() -> void:

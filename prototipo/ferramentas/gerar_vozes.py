@@ -112,6 +112,17 @@ FALAS = {
         "andarilha_7": "Está vendo? Nem ela sabe o que apagou.",
         "lume_briga_2": "As duas estão com medo da mesma coisa. E nenhuma percebeu.",
         "lume_luz_andarilha": "Três luzes. A Rede já lembra de metade.",
+        "vigia_5": "Ainda não. Volta ao Bosque primeiro.",
+        "vigia_6": "Tem uma criatura lá que você leu. Ela esqueceu tudo outra vez.",
+        "lume_recaida_1": "A gente leu ela! Como é que ela esqueceu de novo?",
+        "lume_recaida_2": "Ela voltou. Mas então... o que a gente lê pode sumir.",
+        "vigia_7": "Você passou. Então vem ver o que eu vigio de verdade.",
+        "vigia_8": "Faz anos que eu olho por aqui, toda noite.",
+        "vigia_9": "Isso não some. Vai para algum lugar.",
+        "lume_virada_1": "É a nossa memória... indo embora.",
+        "lume_virada_2": "Quatro povos. Cinco ilhas. Nove.",
+        "lume_virada_3": "Não são ilhas. São terras daqui. Elas se soltam quando não sobra ninguém para lembrar.",
+        "vigia_10": "E da Costa, só sobrou o Mestre.",
         "lume_luz_vigia": "Quatro luzes. Por um instante, eu quase lembrei de mim.",
         "lume_luz_mestre": "Cinco luzes. Falta só uma, Leitor.",
         "lume_luz_campeao": "Seis luzes! A Rede está acordada.",
@@ -403,6 +414,15 @@ def base_despertar():
                 (2.2, 5600), .4)
 
 
+def base_virada():
+    """A virada na luneta: quase nada no começo; um acorde que sobe com os fios e fica aberto, sem resolver."""
+    return base("cena_virada", 34.0, [("vento2.mp3", 6.0, .14, 700)],
+                [([65.4, 98.0, 146.8], 11.0, 4.0, 5.0, 0.0, .36), ([73.4, 110.0, 174.6, 220.0], 10.0, 3.5, 4.5, 7.0, .32),
+                 ([58.3, 116.5, 174.6, 261.6], 10.0, 3.0, 4.0, 14.0, .36), ([65.4, 130.8, 196.0, 311.1], 11.0, 3.0, 6.0, 21.5, .38)],
+                [(1.0, 1046.5, .35), (1.5, 1174.7, .3), (2.1, 1568.0, .3), (8.0, 932.3, .4), (13.8, 784.0, .5), (14.6, 1174.7, .45),
+                 (15.4, 1568.0, .4), (21.6, 622.3, .5), (27.5, 466.2, .4)], (2.8, 4200), .42)
+
+
 def base_luz():
     """Uma luz do Núcleo acende: três sinos e um acorde claro curto."""
     return base("cena_luz", 8.0, [],
@@ -446,7 +466,7 @@ BASES = {
     "cena_encontro_mares": (base_encontro_mares, -25), "cena_encontro_cinzas": (base_encontro_cinzas, -25),
     "cena_encontro_salao": (base_encontro_salao, -25),
     "abertura_quarto": (base_quarto, -30), "abertura_estatica": (base_estatica, -27),
-    "cena_prologo": (base_prologo, -25), "cena_despertar": (base_despertar, -23), "cena_luz": (base_luz, -22),
+    "cena_prologo": (base_prologo, -25), "cena_despertar": (base_despertar, -23), "cena_luz": (base_luz, -22), "cena_virada": (base_virada, -23),
 }
 
 

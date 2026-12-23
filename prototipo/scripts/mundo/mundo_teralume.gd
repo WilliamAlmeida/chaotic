@@ -61,6 +61,8 @@ var ouvinte_lume: OuvinteCompanheiro
 var rivais: RivaisNaRegiao
 ## Cenas de câmera deste mundo (chegada e encontros).
 var cenas: OuvinteCenas
+## Criatura que esqueceu de novo (null = nenhuma agora).
+var recaida: RecaidaBosque
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -239,6 +241,9 @@ func configurar(ctx: Dictionary) -> void:
 		ouvinte_lume = OuvinteCompanheiro.criar(self, $HUD)
 	else:
 		ouvinte_lume.ligar(self)
+	if recaida == null:
+		recaida = RecaidaBosque.criar(self)
+		atualizar_bussola()
 	if cenas.com_chegada():
 		cenas.tocar_chegada()
 
@@ -429,10 +434,15 @@ func _atualizar_regiao(forcar: bool) -> void:
 	if b == null:
 		return
 	Jogo.visitar_regiao(id)
-	hud_exploracao.ligar_bussola(_alvos_bussola())
+	atualizar_bussola()
 	if mudou or forcar:
 		regiao_mudou.emit(b)
 	_anunciar(b)
+
+
+## Refaz os alvos da bússola (região nova, criatura perdida que apareceu ou lembrou).
+func atualizar_bussola() -> void:
+	hud_exploracao.ligar_bussola(_alvos_bussola())
 
 
 func _anunciar(b: BiomaDados) -> void:
@@ -470,6 +480,8 @@ func _alvos_bussola() -> Array[Dictionary]:
 		var ps := p as Passagem
 		var legenda := _legenda_regiao(RegrasOrientacao.regiao_do_destino(ps.destino))
 		r.append({"id": ps.id_passagem, "nome": legenda, "no": ps, "tipo": &"passagem", "legenda": legenda})
+	if is_instance_valid(recaida) and recaida.criatura.perdida:
+		r.append({"id": &"recaida", "nome": "Perdida", "no": recaida.criatura, "tipo": &"no", "legenda": "Perdida"})
 	return r
 
 

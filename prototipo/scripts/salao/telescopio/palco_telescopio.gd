@@ -29,6 +29,7 @@ const MEIO := 0.27
 var mira := Vector2(-1.0, 3.5)
 
 var _vel := Vector2.ZERO
+var _fios: FiosDeLuz
 
 @onready var _camera: Camera3D = $Camera
 @onready var _ilhas: Node3D = $Ilhas
@@ -36,6 +37,12 @@ var _vel := Vector2.ZERO
 
 func _ready() -> void:
 	_camera.fov = campo_livre
+	_fios = FiosDeLuz.new()
+	add_child(_fios)
+	var meios := PackedVector3Array()
+	for i in quantas():
+		meios.append(_meio(i))
+	_fios.montar(meios)
 	_aplicar()
 
 
@@ -60,6 +67,11 @@ func girar(graus: Vector2) -> void:
 
 func quantas() -> int:
 	return _ilhas.get_child_count()
+
+
+## Fios de luz que chegam às ilhas (escondidos até a virada do Vigia).
+func fios() -> FiosDeLuz:
+	return _fios
 
 
 ## A ilha `i` (da esquerda para a direita).

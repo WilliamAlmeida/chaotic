@@ -72,7 +72,7 @@ func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
 		for f in falas:
 			if f != null and f.voz != &"":
 				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
-	assert_int(n).is_equal(20)
+	assert_int(n).is_equal(21)
 
 
 func test_toda_regiao_tem_cena_de_chegada_que_materializa_o_leitor() -> void:

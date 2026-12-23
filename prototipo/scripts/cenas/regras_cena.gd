@@ -11,6 +11,8 @@ const RESPIRO := 0.45
 const PROLOGO: StringName = &"prologo"
 const DESPERTAR: StringName = &"despertar"
 const PREFIXO_LUZ := "luz_"
+## Continuação da luz do Vigia, vista pela luneta.
+const VIRADA: StringName = &"virada"
 
 
 ## true = a cena toca agora: existe, tem planos, ainda não foi vista neste save e há tela.

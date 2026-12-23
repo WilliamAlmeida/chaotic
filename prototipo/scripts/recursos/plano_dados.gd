@@ -5,7 +5,8 @@ extends Resource
 ## aproximação (distância), volta (ângulo) e dupla (alvo &"dupla").
 
 ## Alvo: &"marco", &"jogador", &"rival", &"lume" ou &"dupla" (meio entre o jogador e o rival); no Salão, também
-## &"portao_<nome>", &"guardiao_<id>" e &"briga" (meio entre a Duelista e a Andarilha); na abertura, &"tablet" e &"relogio".
+## &"portao_<nome>", &"guardiao_<id>" e &"briga" (meio entre a Duelista e a Andarilha) e &"luneta";
+## pela luneta (CenaLuneta), &"ilha_1" a &"ilha_5"; na abertura, &"tablet" e &"relogio".
 @export var alvo: StringName = &"jogador"
 ## Alvo no fim do plano; &"" = o mesmo.
 @export var alvo_fim: StringName = &""

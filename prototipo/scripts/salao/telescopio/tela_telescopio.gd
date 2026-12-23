@@ -53,6 +53,7 @@ func _ready() -> void:
 		_zona_morta = aj.zona_morta
 	_visao.msaa_3d = get_viewport().msaa_3d
 	_marcas.palco = _palco
+	_palco.fios().mostrar(Jogo.estado != null and Jogo.estado.cenas_vistas.has(RegrasCena.VIRADA))
 	for par: Array in [["{mover}", "Mover"], ["{voltar}", "Voltar"]]:
 		var dica := TextoComGlifos.criar(30, Tema.fonte("texto_negrito"), Tema.TEXTO, 6)
 		dica.molde = "%s %s" % par

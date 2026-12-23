@@ -296,6 +296,8 @@ func _aplica(c: Comportamento) -> bool:
 ## Dorme no período de sono quando está tranquila: em Rotina (ou já dormindo), sem poder pendente, sem investigar,
 ## Calma e fora da vigília depois de acordar (condição contínua, A5).
 func _pode_dormir() -> bool:
+	if criatura != null and criatura.perdida:
+		return false
 	if not periodo_de_sono or _vigilia > 0.0 or levantando > 0.0:
 		return false
 	if comportamento != Comportamento.ROTINA and comportamento != Comportamento.DORMINDO:
