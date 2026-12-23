@@ -13,7 +13,7 @@ voz = &"lume_luz_andarilha"
 [sub_resource type="Resource" id="plano_1"]
 script = ExtResource("2_plano")
 alvo = &"marco"
-duracao = 4.6
+duracao = 4.2
 angulo = Vector2(106, 132)
 distancia = Vector2(6.4, 5.2)
 altura = Vector2(2.2, 1.9)
@@ -23,8 +23,99 @@ expressao_lume = 2
 evento = &"acender"
 fala = SubResource("fala_1")
 
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Andarilha das Dunas"
+texto = "A Duelista falou de mim, não falou? Ela sempre fala."
+voz = &"andarilha_5"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"guardiao_andarilha"
+duracao = 3.6
+angulo = Vector2(-30, -22)
+distancia = Vector2(3.0, 2.5)
+altura = Vector2(1.2, 1.3)
+olhar = Vector2(1.25, 1.3)
+fov = Vector2(46, 42)
+evento = &"gesto_andarilha"
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="fala_3"]
+script = ExtResource("3_fala")
+quem = "Andarilha das Dunas"
+texto = "Pergunta quem raspou a parede da casa dela. Não foi o vento."
+voz = &"andarilha_6"
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"guardiao_andarilha"
+duracao = 4.4
+angulo = Vector2(20, 10)
+distancia = Vector2(2.2, 1.8)
+altura = Vector2(1.5, 1.5)
+olhar = Vector2(1.4, 1.4)
+fov = Vector2(42, 38)
+evento = &"gesto_andarilha"
+fala = SubResource("fala_3")
+
+[sub_resource type="Resource" id="fala_4"]
+script = ExtResource("3_fala")
+quem = "Duelista da Pedreira"
+texto = "Eram só riscos! Estavam estragando a parede!"
+voz = &"duelista_8"
+
+[sub_resource type="Resource" id="plano_4"]
+script = ExtResource("2_plano")
+alvo = &"guardiao_duelista"
+duracao = 3.6
+angulo = Vector2(-8, -4)
+distancia = Vector2(2.6, 1.9)
+altura = Vector2(1.35, 1.45)
+olhar = Vector2(1.4, 1.45)
+fov = Vector2(46, 40)
+evento = &"gesto_duelista"
+fala = SubResource("fala_4")
+
+[sub_resource type="Resource" id="fala_5"]
+script = ExtResource("3_fala")
+quem = "Andarilha das Dunas"
+texto = "Está vendo? Nem ela sabe o que apagou."
+voz = &"andarilha_7"
+
+[sub_resource type="Resource" id="plano_5"]
+script = ExtResource("2_plano")
+alvo = &"briga"
+duracao = 4.4
+angulo = Vector2(6, -4)
+distancia = Vector2(4.6, 5.6)
+altura = Vector2(1.5, 1.7)
+olhar = Vector2(1.05, 1.05)
+fov = Vector2(48, 52)
+evento = &"dar_as_costas"
+fala = SubResource("fala_5")
+
+[sub_resource type="Resource" id="fala_6"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "As duas estão com medo da mesma coisa. E nenhuma percebeu."
+voz = &"lume_briga_2"
+
+[sub_resource type="Resource" id="plano_6"]
+script = ExtResource("2_plano")
+alvo = &"jogador"
+duracao = 4.6
+angulo = Vector2(150, 172)
+distancia = Vector2(3.0, 4.2)
+altura = Vector2(1.8, 2.3)
+olhar = Vector2(1.5, 1.5)
+fov = Vector2(52, 60)
+expressao_lume = 3
+devolver = 0.4
+fala = SubResource("fala_6")
+
 [resource]
 script = ExtResource("1_cena")
 id = &"luz_andarilha"
-planos = Array[ExtResource("2_plano")]([SubResource("plano_1")])
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5"), SubResource("plano_6")])
 som = &"cena_luz"

@@ -112,6 +112,36 @@ func test_vitoria_acende_a_luz_do_rival_uma_vez() -> void:
 	assert_int(_salao.nucleo().quantas()).is_equal(2)
 
 
+## Para onde a figura do Guardião `id` olha, em relação à outra: 1 = de frente para ela, -1 = de costas.
+func _olhar(id: StringName, outra: StringName) -> float:
+	var a := _salao.bases_rivais.base(Dados.npc(id))
+	var b := _salao.bases_rivais.base(Dados.npc(outra))
+	return (-a.figura.global_basis.z).normalized().dot((b.global_position - a.global_position).normalized())
+
+
+func test_luz_da_andarilha_deixa_as_duas_de_costas_ate_a_campea_ser_vencida() -> void:
+	for id: StringName in [&"prologo", &"despertar", &"luz_novato", &"luz_duelista"]:
+		Jogo.marcar_cena_vista(id)
+	_com_carta()
+	Jogo.estado.npcs_vencidos.assign([&"novato", &"duelista", &"andarilha"])
+	await _abrir({"rival": &"andarilha"})
+	assert_float(_olhar(&"duelista", &"andarilha")).is_greater(-0.9)
+	_salao.cenas.diretor.pular()
+	await get_tree().create_timer(1.1).timeout
+	assert_float(_olhar(&"duelista", &"andarilha")).is_less(-0.99)
+	assert_float(_olhar(&"andarilha", &"duelista")).is_less(-0.99)
+	_salao.free()
+	# Na volta ao Salão elas continuam assim.
+	await _abrir()
+	assert_float(_olhar(&"andarilha", &"duelista")).is_less(-0.99)
+	_salao.free()
+	for npc in Dados.npcs_em_ordem():
+		if not Jogo.estado.npcs_vencidos.has(StringName(npc.id)):
+			Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+	await _abrir()
+	assert_float(_olhar(&"andarilha", &"duelista")).is_greater(-0.9)
+
+
 func test_save_de_antes_das_cenas_tem_o_nucleo_acordado_sem_cena() -> void:
 	_com_carta()
 	await _abrir()

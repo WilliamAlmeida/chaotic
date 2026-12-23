@@ -107,9 +107,9 @@ Tudo o que é preciso para entender o jogo está aqui. As regiões podem ser vis
 ### Ato 2: a culpa é de quem?
 
 6. **1ª luz, Novato [feito].** Ele acredita que agora está gravado para sempre.
-7. **2ª luz, Duelista.** Depois da luta, no Salão: "Os Nômades passam, e o que é nosso some. Pergunte à Andarilha por que ela não
-   para quieta."
-8. **3ª luz, Andarilha.** Ela responde: "Ela contou que raspou a própria parede? Pergunte." Dali em diante, as duas ficam de costas
+7. **2ª luz, Duelista [feito].** "Os Nômades passam pela pedreira, e no dia seguinte sumiu mais um registro nosso. Pergunta para a
+   Andarilha por que ela nunca para quieta."
+8. **3ª luz, Andarilha [feito].** "Pergunta quem raspou a parede da casa dela. Não foi o vento." A Duelista: "Eram só riscos!" Dali em diante, as duas ficam de costas
    uma para a outra na Arena. **É a primeira vez que o jogador vê a briga, e não só ouve falar dela.**
 9. **A recaída.** O Vigia só aceita lutar depois disto: "Volta ao Bosque. Tem uma criatura sua perdida lá." É uma das que o jogador já
    leu (de preferência o Craguil), vagando de novo. O que ela mudou no Posto continua mudado; ela é que não lembra. O Lume: "A
@@ -260,7 +260,7 @@ histórias ficam para as expansões.
 | Nara | Nove ganchos e uma fala |
 | Criaturas anciãs **[feito]** | Continuam no lugar depois de lidas, mansas |
 | Cenas das luzes 4 e 6 | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
-| Guardiões | Falas novas depois das lutas. As já gravadas continuam valendo |
+| Guardiões | Falas novas depois das lutas (Duelista e Andarilha **[feito]**). As já gravadas continuam valendo |
 | `docs/design-teralume.md`, seção 1 | Substituída por este texto |
 
 ## 12. Ordem de construção

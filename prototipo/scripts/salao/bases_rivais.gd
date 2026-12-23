@@ -68,6 +68,14 @@ func base(npc: NpcDados) -> BaseRival:
 	return null
 
 
+## Duas bases vizinhas dão as costas uma para a outra (ou voltam para a frente).
+func brigar(a: BaseRival, b: BaseRival, brigadas: bool, de_uma_vez := false) -> void:
+	if a == null or b == null:
+		return
+	a.virar(OuvinteCenas.rumo(b.global_position, a.global_position) if brigadas else NAN, de_uma_vez)
+	b.virar(OuvinteCenas.rumo(a.global_position, b.global_position) if brigadas else NAN, de_uma_vez)
+
+
 ## Todas as bases, na ordem da escada.
 func bases() -> Array[BaseRival]:
 	return _bases

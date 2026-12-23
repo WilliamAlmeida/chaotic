@@ -91,6 +91,17 @@ func reagir() -> void:
 		figura.gesto_escolhido()
 
 
+## Vira a figura para o `rumo` (rad, no mundo; NAN = de volta para a frente da base). `de_uma_vez` = sem girar devagar.
+func virar(rumo := NAN, de_uma_vez := false) -> void:
+	if figura == null:
+		return
+	var giro := 0.0 if is_nan(rumo) else wrapf(rumo - global_rotation.y, -PI, PI)
+	if de_uma_vez:
+		figura.rotation.y = giro
+		return
+	create_tween().tween_property(figura, ^"rotation:y", giro, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func _aplicar_estado() -> void:
 	var cor := COR_DISPONIVEL if estado == MiniaturaRival.Estado.DISPONIVEL else (
 		COR_VENCIDO if estado == MiniaturaRival.Estado.VENCIDO else COR_BLOQUEADO)

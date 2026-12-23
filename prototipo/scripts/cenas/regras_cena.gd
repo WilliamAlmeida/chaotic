@@ -36,6 +36,11 @@ static func cena_do_salao(vistas: Array[StringName], tem_carta: bool, vencidos: 
 	return &""
 
 
+## A Duelista e a Andarilha estão brigadas: da luz da Andarilha até a Campeã (a última da escada) ser vencida.
+static func brigadas(vistas: Array[StringName], vencidos: Array[StringName]) -> bool:
+	return vistas.has(luz("andarilha")) and not vencidos.has(&"campeao")
+
+
 ## Duração (s) do plano com uma voz de `segundos_voz` (0 = sem voz).
 static func duracao(plano: PlanoDados, segundos_voz: float) -> float:
 	return maxf(plano.duracao, segundos_voz + RESPIRO if segundos_voz > 0.0 else 0.0)

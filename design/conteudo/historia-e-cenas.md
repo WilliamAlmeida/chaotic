@@ -161,7 +161,7 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 | `abertura` (cerca de 30 s) | Jogo novo, antes de tudo | Alguém lê num tablet, as palavras somem, a tela chia e pergunta "Tem... alguém... lendo?" |
 | `prologo` (cerca de 40 s) | Jogo novo, no Salão | A Rede guardava todos os Ecos e está esquecendo. O Lume acorda, chama você de Leitor e mostra o portão de saída |
 | `despertar` (cerca de 20 s) | Volta com a 1ª carta | O Núcleo acorda, os portões acendem e o Lume explica as seis luzes |
-| `luz_<rival>` (cerca de 5 s) | Volta de cada vitória nova da escada | A luz daquele degrau acende, na cor do lugar do rival |
+| `luz_<rival>` (cerca de 5 s) | Volta de cada vitória nova da escada | A luz daquele degrau acende, na cor do lugar do rival. As da Duelista e da Andarilha seguem para a Arena (perto de 30 s cada): uma acusa a outra, e as duas ficam de costas até a Campeã ser vencida |
 
 - **Como o Leitor chegou:** a Rede só lembra do que é lido, e por isso chama quem ainda está lendo. O jogo **não responde**
   se foi sonho ou se a pessoa foi puxada (William, 2026-12-23).

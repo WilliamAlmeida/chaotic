@@ -707,6 +707,11 @@ func _travar_estacoes() -> void:
 	for nome: String in PORTOES_TRAVADOS:
 		var espera := cenas != null and cenas.portoes_esperando()
 		($Portoes.get_node(nome) as EstacaoSalao).definir_travada(espera or not _liberada(PORTOES_TRAVADOS[nome]))
+	mostrar_projetor()
+
+
+## O projetor da Arena só tem o que mostrar depois da primeira carta.
+func mostrar_projetor() -> void:
 	(get_node(HOLOGRAMA) as Node3D).visible = _liberada(ESTACAO_DESAFIAR)
 
 

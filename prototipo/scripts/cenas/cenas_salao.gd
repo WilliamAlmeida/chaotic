@@ -11,6 +11,9 @@ const EVENTO_ACORDAR: StringName = &"acordar"
 const EVENTO_APROXIMAR: StringName = &"aproximar"
 const EVENTO_DESPERTAR: StringName = &"despertar"
 const EVENTO_ACENDER: StringName = &"acender"
+const EVENTO_BRIGA: StringName = &"dar_as_costas"
+## "gesto_<id>": o Guardião gesticula enquanto fala.
+const EVENTO_GESTO := "gesto_"
 ## Onde o Lume dorme no prólogo, em relação ao Núcleo (+Z = lado de quem chega).
 const CAMA_LUME := Vector3(0.0, 1.3, 1.25)
 ## E onde fica ao lado do Leitor (x = direita, y = altura, z = para trás).
@@ -32,6 +35,7 @@ static func criar(p_salao: Salao) -> CenasSalao:
 	p_salao.add_child(c)
 	c._criar_lume()
 	c.mostrar_nucleo()
+	c._mostrar_briga(Jogo.estado != null and RegrasCena.brigadas(Jogo.estado.cenas_vistas, Jogo.estado.npcs_vencidos), true)
 	return c
 
 
@@ -126,6 +130,8 @@ func _tocar() -> void:
 			lume.ir_ao_palco(cama, cama + Vector3.BACK * 4.0, true)
 		else:
 			_por_ao_lado(true)
+	# O projetor da Arena fica no caminho da lente.
+	(salao.get_node(Salao.HOLOGRAMA) as Node3D).visible = false
 	diretor = DiretorCena.tocar(PalcoSalao.do_salao(salao, lume), _cena, _alvos())
 	diretor.evento.connect(_ao_evento)
 	diretor.terminada.connect(_ao_terminar, CONNECT_ONE_SHOT)
@@ -141,6 +147,8 @@ func _por_ao_lado(de_uma_vez: bool) -> void:
 
 
 func _ao_evento(nome: StringName) -> void:
+	if String(nome).begins_with(EVENTO_GESTO):
+		_base(String(nome).trim_prefix(EVENTO_GESTO)).reagir()
 	match nome:
 		EVENTO_ACORDAR:
 			if lume != null:
@@ -153,6 +161,16 @@ func _ao_evento(nome: StringName) -> void:
 			salao.abrir_portoes()
 		EVENTO_ACENDER:
 			salao.nucleo().acender(_degrau())
+		EVENTO_BRIGA:
+			_mostrar_briga(true, false)
+
+
+func _base(npc_id: String) -> BaseRival:
+	return salao.bases_rivais.base(Dados.npc(npc_id))
+
+
+func _mostrar_briga(brigadas: bool, de_uma_vez: bool) -> void:
+	salao.bases_rivais.brigar(_base("duelista"), _base("andarilha"), brigadas, de_uma_vez)
 
 
 ## Posição na escada (a partir de 0) do rival da cena de luz.
@@ -168,6 +186,7 @@ func _ao_terminar(_completa: bool) -> void:
 	var id := _cena.id
 	_cena = null
 	diretor = null
+	salao.mostrar_projetor()
 	Jogo.marcar_cena_vista(id)
 	# Mais de uma luz nova de uma vez (saiu do jogo entre as lutas): a cena vale por todas.
 	if String(id).begins_with(RegrasCena.PREFIXO_LUZ):
@@ -190,6 +209,15 @@ func _alvos() -> Dictionary:
 	for nome in ["Desafiar", "Portal", "Treino", "Acervo"]:
 		var p := salao.get_node("Portoes/" + nome) as Node3D
 		r[StringName("portao_" + nome.to_lower())] = fixo.call(p, OuvinteCenas.rumo(p.global_position, Vector3.ZERO))
+	# Os Guardiões nas bases: o rumo é o da base, para a lente não girar com quem dá as costas.
+	for b in salao.bases_rivais.bases():
+		var base := b
+		r[StringName("guardiao_" + base.npc.id)] = func() -> Array: return [base.figura.global_position, base.global_rotation.y]
+	var d := _base("duelista")
+	var a := _base("andarilha")
+	if d != null and a != null:
+		r[&"briga"] = func() -> Array: return [(d.figura.global_position + a.figura.global_position) * 0.5,
+			lerp_angle(d.global_rotation.y, a.global_rotation.y, 0.5)]
 	if lume != null:
 		var l := lume
 		r[&"lume"] = func() -> Array: return [l.global_position, l.rumo_atual()]
