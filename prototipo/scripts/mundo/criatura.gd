@@ -178,14 +178,14 @@ func perder() -> void:
 	if percepcao != null:
 		percepcao.medidor.zerar()
 	_mostrar_aura(false)
-	_desbotar(1.0)
+	desbotar(1.0)
 
 
 ## Lembra: a cor volta aos poucos.
 func lembrar() -> void:
 	perdida = false
 	recalcular_estado()
-	create_tween().tween_method(_desbotar, 1.0, 0.0, 1.6)
+	create_tween().tween_method(desbotar, 1.0, 0.0, 1.6)
 
 
 ## Entrega (ou devolve) a criatura para quem conta a história dela: larga o que fazia e obedece só a `ir_para`,
@@ -221,7 +221,8 @@ func reconhecer(quem: Node3D, segundos: float, mansa_depois := true) -> void:
 	t.tween_callback(conduzir.bind(false))
 
 
-func _desbotar(quanto: float) -> void:
+## Tira `quanto` (0 a 1) da cor.
+func desbotar(quanto: float) -> void:
 	for no in modelo.find_children("*", "GeometryInstance3D", true, false):
 		var m := (no as GeometryInstance3D).material_override as ShaderMaterial
 		if m != null:

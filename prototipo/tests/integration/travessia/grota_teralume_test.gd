@@ -96,8 +96,8 @@ func test_mvp_tem_1_obrigatorio_e_2_opcionais_no_bosque_com_alcance_valido() -> 
 	var ids: Array[StringName] = []
 	for b: Bloqueio in _travessia.bloqueios():
 		# Os segredos das outras regiões (SegredosTeralume) ficam fora da conta do Bosque.
-		# E o entulho do Posto é da história: não fica no caminho de ninguém, e o Craguil o abre sozinho.
-		if b.id_bloqueio != RegrasPosto.PORTA \
+		# E o entulho e o braseiro do Posto são da história: não ficam no caminho, e as criaturas os abrem sozinhas.
+		if not b.id_bloqueio in [RegrasPosto.PORTA, RegrasPosto.FOGO] \
 				and String(MapaTeralume.regiao_em(b.global_position.x, b.global_position.z)["id"]) == "bosque":
 			ids.append(b.id_bloqueio)
 		# AC 9 / regra 16: nenhuma peça se vence sem a chave.

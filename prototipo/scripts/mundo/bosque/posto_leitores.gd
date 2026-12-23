@@ -6,6 +6,7 @@ extends Node3D
 
 const CENA := "res://cenas/mundo/bosque/posto_leitores.tscn"
 const ENTULHO := preload("res://dados/bloqueios/entulho_minerio.tres")
+const BRASEIRO := preload("res://dados/bloqueios/braseiro_frio.tres")
 ## Lugar (x, z) e giro (graus) no mundo: entre a Clareira e o Vigia, fora da trilha, com a porta para quem vem.
 const LUGAR := Vector2(-27.5, -4.2)
 const GIRO := 18.0
@@ -19,6 +20,7 @@ const VARANDA := 5.0
 ## Distância (m) para ler uma coisa e para o Lume reparar na casa.
 const PERTO_LER := 1.9
 const PERTO_CASA := 11.0
+const PERTO_MESA := 2.2
 
 ## O que se lê: [lugar (x, z), ação, título, texto].
 const LEITURAS: Array[Array] = [
@@ -33,6 +35,9 @@ const LEITURAS: Array[Array] = [
 ]
 
 var entulho: Bloqueio
+## Aberto = aceso.
+var fogo: Bloqueio
+var lente: LenteLeitura
 var mundo: MundoTeralume
 var falas: FalasBosque
 
@@ -42,6 +47,8 @@ var _tela: TelaLeitura
 
 @onready var _restos: Node3D = $Restos
 @onready var _telhado: Node3D = $Telhado
+@onready var _chama: Node3D = $Fogo
+@onready var _lente_posta: Node3D = $Moveis/Lente
 
 
 ## Áreas (x, z, raio) do mundo em que o cenário não planta nada.
@@ -80,6 +87,20 @@ func _ready() -> void:
 	entulho.link_b = Vector3(0, 0, 1.5)
 	entulho.abriu.connect(func(_b: Bloqueio) -> void: _restos.visible = true)
 	add_child(entulho)
+	# Sem corpo nem desenho próprios: a bacia já está na cena, e o que muda é a labareda.
+	fogo = TravessiaTeralume.CENA_BLOQUEIO.instantiate() as Bloqueio
+	fogo.name = "Braseiro"
+	fogo.dados = BRASEIRO
+	fogo.id_bloqueio = RegrasPosto.FOGO
+	fogo.tamanho = Vector3(0.9, 1.0, 0.9)
+	fogo.solido = false
+	fogo.so_ecos = true
+	fogo.altura_marca = 1.9
+	fogo.raio_mira = 1.0
+	fogo.position = Vector3(2.35, 0, 3.7)
+	fogo.abriu.connect(func(_b: Bloqueio) -> void: _chama.visible = true)
+	fogo.efeito_recebido.connect(_ao_receber_efeito)
+	add_child(fogo)
 
 
 ## Liga a casa ao mundo (dica, falas e leitura).
@@ -88,10 +109,47 @@ func ligar(p_mundo: MundoTeralume, p_falas: FalasBosque) -> void:
 	falas = p_falas
 	if _dica == null:
 		_dica = DicaInteracao.criar(mundo.get_node(^"HUD"))
+	lente = LenteLeitura.criar(mundo, falas)
+	_lente_posta.visible = RegrasPosto.lente(Jogo.estado.cenas_vistas) == RegrasPosto.Lente.NO_SUPORTE
 
 
 func aberto() -> bool:
 	return entulho.aberto
+
+
+func aceso() -> bool:
+	return fogo.aberto
+
+
+func acender(atraso := 0.0) -> void:
+	fogo.abrir(false)
+	if atraso > 0.0:
+		_chama.visible = false
+		get_tree().create_timer(atraso, false).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_chama.visible = aceso()
+				Som.tocar(&"impacto_projetil_brasa", braseiro(), 0.0, -6.0))
+
+
+## Molhar apaga o braseiro; o Fumarel o acende de novo quando puder.
+func _ao_receber_efeito(_b: Bloqueio, efeito: StringName, _resultado: StringName) -> void:
+	if efeito == &"encharcar" and aceso():
+		fogo.fechar()
+		_chama.visible = false
+		Jogo.estado.bloqueios_abertos.erase(RegrasPosto.FOGO)
+
+
+func braseiro() -> Vector3:
+	return to_global(Vector3(2.35, 0.9, 3.7))
+
+
+func junto_do_braseiro() -> Vector3:
+	return to_global(Vector3(1.1, 0, 3.9))
+
+
+## Onde o Fumarel se deita: ao lado da porta, deixando a passagem.
+func guarda() -> Vector3:
+	return to_global(Vector3(-1.7, 0, 4.0))
 
 
 ## Pontos no mundo: o entulho, onde se para na frente dele e a palha.
@@ -130,6 +188,7 @@ func _process(_delta: float) -> void:
 	var p := mundo.explorador.global_position
 	if dentro(p):
 		falas.dizer(&"dentro")
+		_por_a_lente(p)
 	elif not aberto() and p.distance_to(porta()) <= PERTO_CASA:
 		falas.dizer(&"porta")
 	var nova := _perto_de_ler(p)
@@ -140,6 +199,21 @@ func _process(_delta: float) -> void:
 		_dica.mostrar(LEITURAS[nova][1])
 	else:
 		_dica.esconder()
+
+
+## Com a lente na mão, chegar perto da mesa a põe no suporte.
+func _por_a_lente(p: Vector3) -> void:
+	if RegrasPosto.lente(Jogo.estado.cenas_vistas) != RegrasPosto.Lente.COM_O_LEITOR \
+			or p.distance_to(_lente_posta.global_position) > PERTO_MESA:
+		return
+	Jogo.marcar_cena_vista(RegrasPosto.LENTE_POSTA)
+	_lente_posta.visible = true
+	Som.tocar(&"scan_concluido", _lente_posta.global_position)
+	if Fluxo.cena() == mundo:
+		Fluxo.autosalvar(&"cena")
+	# A lembrança só aparece à noite, com o fogo atravessando a lente.
+	if mundo.relogio.periodo() != RegrasTempo.NOITE or not aceso():
+		falas.dizer(&"falta_luz", true)
 
 
 ## Some com o que está entre a câmera e o jogador: o telhado, e cada parede vista por fora.

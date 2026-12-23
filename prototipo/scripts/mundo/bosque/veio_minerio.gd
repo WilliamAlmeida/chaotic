@@ -129,6 +129,33 @@ static func _pedra(pos: Vector3, raio: float) -> MeshInstance3D:
 	return m
 
 
+## Pedra chata na beira do lago, onde o Velamar dorme.
+static func pedra_rasa() -> Node3D:
+	var n := Node3D.new()
+	n.name = "PedraRasa"
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 1.25
+	c.bottom_radius = 1.5
+	c.height = 0.5
+	c.radial_segments = 9
+	c.rings = 1
+	m.mesh = c
+	m.material_override = _material(PEDRA)
+	n.add_child(m)
+	return n
+
+
+## Cor lisa, sem sombra (fumaça, respingo).
+static func material_liso(cor: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = cor
+	if cor.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+
 static func _material(cor: Color, brilho := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/toon.gdshader")

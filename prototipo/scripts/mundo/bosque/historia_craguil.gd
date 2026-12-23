@@ -1,24 +1,16 @@
 class_name HistoriaCraguil
-extends Node
+extends HistoriaCriatura
 ## A história do Craguil do Bosque (design/conteudo/roteiro-bosque.md). Perdido, ele morde pedra comum e cospe: tem fome e
 ## não lembra do que come. Lido, vai sozinho até o Posto, quebra o entulho da porta e come o minério. Dali em diante, de dia
 ## procura veios pelo Bosque, cada vez num lugar, e à noite dorme na palha do Posto.
 
-## A virada acabou (a porta está aberta e ele comeu).
-signal virou
-
 enum Passo {LIVRE, MORDENDO, INDO, QUEBRANDO, COMENDO, INDO_DORMIR, SAINDO}
 
 const NOME := ^"Bosque_Craguil"
-## Mordida na pedra comum: quanto dura, quando ele cospe e a pausa até a próxima (s).
+## Mordida na pedra comum: quanto dura, quando ele cospe (s).
 const MORDIDA := 2.8
 const CUSPIDA := 1.0
-const ENTRE_MORDIDAS := 7.0
-## Virada: espera antes de sair andando, distância máxima (m) do jogador para começar, velocidade (m/s), golpes no
-## entulho e o tempo de cada um. Sem conseguir chegar em LIMITE_IDA s, ele chega assim mesmo.
-const ESPERA_VIRADA := 7.0
-const PERTO := 48.0
-const VELOCIDADE := 3.4
+## Virada: golpes no entulho e o tempo (s) de cada um; depois, bocados de minério.
 const GOLPES := 3
 const TEMPO_GOLPE := 1.3
 const BOCADOS := 3
@@ -26,69 +18,45 @@ const TEMPO_BOCADO := 1.7
 ## Focinho no chão (m à frente do corpo) e quanto (s) ele leva para baixar e levantar a cabeça.
 const FOCINHO := 1.25
 const BAIXAR := 0.45
-const LIMITE_IDA := 40.0
-## Distância (m) em que ele chegou aonde ia.
-const CHEGADA := 0.7
-## Distância (m) em que o Lume comenta a mordida e a fita da perna.
-const VER := 14.0
-const VER_FITA := 5.0
 const OSSO_FITA := "Forearm.L"
 
-var mundo: MundoTeralume
-var posto: PostoLeitores
-var criatura: Criatura
-var falas: FalasBosque
-var passo := Passo.LIVRE
-
-var _t := 0.0
-var _pausa := 3.0
 var _vezes := 0
 var _cuspiu := false
-var _lida_agora := false
-var _pontos: PackedVector3Array
 var _veios: Array[VeioMinerio] = []
-## Pontos que faltam no caminho por dentro da casa (em linha reta: a malha de navegação não entra lá).
-var _rota: Array[Vector3] = []
 var _cabeca: CabecaNoChao
 var _comida: Array[Node3D] = []
 
 
 ## null = a criatura ou o Posto não existem nesta cena.
 static func criar(p_mundo: MundoTeralume, p_posto: PostoLeitores, p_falas: FalasBosque) -> HistoriaCraguil:
-	var c := p_mundo.criaturas.get_node_or_null(NOME) as Criatura
-	if c == null or p_posto == null or Jogo.estado == null:
-		return null
 	var h := HistoriaCraguil.new()
 	h.name = "HistoriaCraguil"
-	h.mundo = p_mundo
-	h.posto = p_posto
-	h.criatura = c
-	h.falas = p_falas
-	h._pontos = c.cerebro.pontos.duplicate()
-	p_mundo.add_child(h)
-	h._por_fita()
-	h._cabeca = CabecaNoChao.em(c.modelo)
-	p_mundo.scan.carta_concluida.connect(h._ao_ler)
-	if p_mundo.relogio != null:
-		p_mundo.relogio.periodo_mudou.connect(h._ao_virar_periodo)
-	h._montar_veios()
+	if not h._ligar(p_mundo, p_posto, p_falas, NOME):
+		h.free()
+		return null
+	h._por_fita(OSSO_FITA, "3")
+	h._cabeca = CabecaNoChao.em(h.criatura.modelo)
 	h._arrumar_rotina(true)
 	return h
 
 
-func fase() -> RegrasPosto.Fase:
-	return RegrasPosto.fase(RegrasPosto.CRAGUIL, RegrasPosto.VIRADA_CRAGUIL, Jogo.estado.cenas_vistas, Jogo.estado.colecao.scans)
+func especie() -> StringName:
+	return RegrasPosto.CRAGUIL
 
 
-func dormindo() -> bool:
-	return criatura.cerebro.periodo_de_sono
+func marca() -> StringName:
+	return RegrasPosto.VIRADA_CRAGUIL
 
 
-func _process(delta: float) -> void:
-	if not is_instance_valid(criatura) or criatura.fora_de_cena or not criatura.ativa or criatura.perdida:
-		return
-	_comentar()
-	_t += delta
+func em_virada() -> bool:
+	return passo in [Passo.INDO, Passo.QUEBRANDO, Passo.COMENDO]
+
+
+func _interrompivel() -> bool:
+	return passo in [Passo.LIVRE, Passo.MORDENDO]
+
+
+func _contar(delta: float) -> void:
 	match passo:
 		Passo.LIVRE:
 			_livre(delta)
@@ -113,13 +81,8 @@ func _process(delta: float) -> void:
 # --- Perdido ---------------------------------------------------------------------------------------------------
 
 func _livre(delta: float) -> void:
-	# Alguém o conduz (a primeira leitura): espera.
-	if criatura.conduzida:
-		return
 	var f := fase()
-	if RegrasPosto.pode_virar(f, dormindo(), _lida_agora):
-		if _t >= ESPERA_VIRADA and _livre_de_outros() and _longe_do_jogador() <= PERTO:
-			_partir()
+	if _cuidar_da_virada():
 		return
 	_pausa -= delta
 	if _pausa > 0.0 or dormindo() or not criatura.cerebro.esperando() or not _calma():
@@ -127,7 +90,7 @@ func _livre(delta: float) -> void:
 	if f == RegrasPosto.Fase.VIDA_NOVA:
 		# Come o veio inteiro que achou; o resto do tempo, só passeia.
 		if _comer_veio():
-			_pausa = ENTRE_MORDIDAS
+			_pausa = PAUSA
 		return
 	_ir(Passo.MORDENDO)
 	_cuspiu = false
@@ -167,9 +130,7 @@ func _cuspir() -> void:
 # --- Virada ----------------------------------------------------------------------------------------------------
 
 func _partir() -> void:
-	_ir(Passo.INDO)
-	criatura.conduzir(true)
-	criatura.velocidade = VELOCIDADE
+	_conduzir(Passo.INDO)
 	criatura.ir_para(posto.frente_da_porta())
 	falas.dizer(&"craguil_vai", true)
 
@@ -232,13 +193,7 @@ func _comendo() -> void:
 		if _comida.is_empty():
 			_baixar_cabeca(0.0, 0.3)
 		return
-	Jogo.marcar_cena_vista(RegrasPosto.VIRADA_CRAGUIL)
-	if Fluxo.cena() == mundo:
-		Fluxo.autosalvar(&"cena")
-	_soltar()
-	_montar_veios()
-	_arrumar_rotina(false)
-	virou.emit()
+	_concluir_virada()
 
 
 # --- Vida nova -------------------------------------------------------------------------------------------------
@@ -246,6 +201,7 @@ func _comendo() -> void:
 ## Pontos de passeio do período: de dia, os de sempre e os dois veios; à noite, a palha do Posto. `de_uma_vez` = na chegada ao
 ## mundo, ele já está no lugar.
 func _arrumar_rotina(de_uma_vez: bool) -> void:
+	_montar_veios()
 	if fase() != RegrasPosto.Fase.VIDA_NOVA or criatura.perdida:
 		return
 	if not dormindo():
@@ -259,31 +215,11 @@ func _arrumar_rotina(de_uma_vez: bool) -> void:
 		criatura.cerebro.trocar_pontos(pontos)
 		return
 	if de_uma_vez:
-		criatura.global_position = posto.palha()
-		criatura.reset_physics_interpolation()
+		_por_em(posto.palha())
 		_deitar()
 		return
 	_entrar_na_rota(Passo.INDO_DORMIR, [posto.frente_da_porta(), posto.sala(), posto.palha()])
 	criatura.ir_para(_rota[0])
-
-
-func _entrar_na_rota(novo: Passo, rota: Array[Vector3]) -> void:
-	_ir(novo)
-	_rota = rota
-	criatura.conduzir(true)
-	criatura.velocidade = VELOCIDADE * 0.6
-
-
-## Passa de ponto em ponto. true = chegou ao último.
-func _seguir_rota() -> bool:
-	if not _chegou(_rota[0]):
-		return false
-	if _rota.size() == 1:
-		return true
-	_rota.pop_front()
-	_t = 0.0
-	criatura.ir_reto(_rota[0])
-	return false
 
 
 func _deitar() -> void:
@@ -317,88 +253,3 @@ func _comer_veio() -> bool:
 		v.comer(1.4)
 		return true
 	return false
-
-
-# --- Comum -----------------------------------------------------------------------------------------------------
-
-func _ao_ler(_s: ScanDados) -> void:
-	if mundo.scan.ultima_escaneada != criatura or fase() == RegrasPosto.Fase.VIDA_NOVA:
-		return
-	_lida_agora = true
-	if passo == Passo.MORDENDO:
-		_soltar()
-	# Na primeira carta do jogo quem fala é a PrimeiraLeitura.
-	if criatura.conduzida or mundo.get_node_or_null(^"PrimeiraLeitura") != null:
-		FalasBosque.calar(&"craguil_leu")
-		return
-	criatura.reconhecer(mundo.explorador, 4.0, false)
-	falas.dizer(&"craguil_leu", true)
-
-
-func _ao_virar_periodo(_periodo: StringName) -> void:
-	_lida_agora = false
-	if passo != Passo.LIVRE and passo != Passo.MORDENDO:
-		return
-	if passo == Passo.MORDENDO:
-		_soltar()
-	_t = 0.0
-	_montar_veios()
-	# O cérebro só sabe do período novo depois deste sinal.
-	_arrumar_rotina.call_deferred(false)
-
-
-func _comentar() -> void:
-	if criatura.conduzida and passo != Passo.MORDENDO:
-		return
-	if _longe_do_jogador() <= VER_FITA:
-		falas.dizer(&"fita")
-
-
-func _ir(novo: Passo) -> void:
-	passo = novo
-	_t = 0.0
-
-
-func _soltar() -> void:
-	_ir(Passo.LIVRE)
-	_pausa = ENTRE_MORDIDAS
-	criatura.conduzir(false)
-
-
-## Chegou a `lugar`? Preso no caminho por tempo demais, conta como chegada (e vai para lá, se ninguém está olhando).
-func _chegou(lugar: Vector3) -> bool:
-	var d := lugar - criatura.global_position
-	if Vector2(d.x, d.z).length() <= CHEGADA:
-		return true
-	if _t < LIMITE_IDA:
-		return false
-	if _longe_do_jogador() > 18.0:
-		criatura.global_position = lugar
-		criatura.reset_physics_interpolation()
-	return true
-
-
-func _calma() -> bool:
-	return criatura.estado_percepcao() == RegrasPercepcao.CALMA and _livre_de_outros()
-
-
-## Não está usando um poder nem marcada pelo scanner. Ter visto o jogador não segura a virada: curioso, ele o seguiria
-## para sempre.
-func _livre_de_outros() -> bool:
-	return not criatura.executor.ocupado() and mundo.scan.marcada != criatura
-
-
-func _longe_do_jogador() -> float:
-	return criatura.global_position.distance_to(mundo.explorador.global_position)
-
-
-## Fita gasta na perna, com um número: ele já foi lido no Posto.
-func _por_fita() -> void:
-	var esqueletos := criatura.modelo.find_children("*", "Skeleton3D", true, false)
-	if esqueletos.is_empty() or (esqueletos[0] as Skeleton3D).find_bone(OSSO_FITA) < 0:
-		return
-	var preso := BoneAttachment3D.new()
-	preso.name = "Fita"
-	preso.bone_name = OSSO_FITA
-	esqueletos[0].add_child(preso)
-	preso.add_child(VeioMinerio.fita("3"))

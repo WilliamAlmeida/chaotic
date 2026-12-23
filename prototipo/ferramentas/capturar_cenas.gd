@@ -5,7 +5,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
 ## primeira leitura), nara (o cabide), posto (a casa por fora e por
-## dentro), craguil (perdido, a virada e a noite), luz-<rival> ou uma parte do final: final-aetheris,
+## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -64,6 +64,10 @@ func _ready() -> void:
 		await _posto()
 	elif _cena == "craguil":
 		await _craguil()
+	elif _cena == "fumarel":
+		await _fumarel()
+	elif _cena == "velamar":
+		await _velamar()
 	elif _cena == "ultima-luta":
 		await _ultima_luta()
 	else:
@@ -357,6 +361,94 @@ func _craguil() -> void:
 	mundo.camera.camera.make_current()
 	await _segundos(3.0)
 	await _foto("craguil-6-dorme")
+
+
+func _virar_de_perto(mundo: MundoTeralume, h: HistoriaCriatura) -> void:
+	Jogo.estado.colecao.scans.append(ScanDados.new())
+	Jogo.estado.colecao.scans[-1].especie_id = h.especie()
+	while h.passo != HistoriaCriatura.LIVRE:
+		await get_tree().process_frame
+	h._t = 99.0
+	while not h.em_virada():
+		await get_tree().process_frame
+
+
+## O Fumarel: o susto com a fumaça, a ida ao Posto, o fogo e a guarda, de noite.
+func _fumarel() -> void:
+	Jogo.estado.periodo = RegrasTempo.NOITE
+	Jogo.estado.bloqueios_abertos.append(RegrasPosto.PORTA)
+	var mundo := await _bosque(false)
+	var h := mundo.historia_fumarel
+	var posto := h.posto
+	_por(mundo, posto.to_global(Vector3(9, 0, 13)), posto.porta())
+	while h.passo != HistoriaFumarel.Passo.SUSTO:
+		await get_tree().process_frame
+	var c := h.criatura
+	_olho(mundo, c.global_position + c.global_basis * Vector3(3.0, 1.7, -2.2), c.global_position + Vector3.UP * 0.7)
+	for t: float in [0.4, 0.4, 0.5]:
+		await _segundos(t)
+		await _foto("fumarel-1-susto-%d" % int(h._t * 100))
+	await _virar_de_perto(mundo, h)
+	c.global_position = h._chao(Vector2(-14, -8))
+	mundo.camera.camera.make_current()
+	await _segundos(2.0)
+	await _foto("fumarel-2-vai")
+	while h.passo < HistoriaFumarel.Passo.CHEGANDO:
+		await get_tree().process_frame
+	_olho(mundo, posto.to_global(Vector3(-3.0, 2.2, 8.5)), posto.to_global(Vector3(1.4, 0.9, 3.6)))
+	while h.passo != HistoriaFumarel.Passo.ACENDENDO:
+		await get_tree().process_frame
+	for t: float in [0.5, 0.9]:
+		await _segundos(t)
+		await _foto("fumarel-3-acende-%d" % int(h._t * 100))
+	await _segundos(6.0)
+	await _foto("fumarel-4-guarda")
+	mundo.camera.camera.make_current()
+	_por(mundo, Vector3(-6, 0, 3), posto.porta())
+	await _segundos(1.5)
+	await _foto("fumarel-5-da-clareira")
+
+
+## O Velamar: a pata na água, o mergulho, a lente na margem e o nado.
+func _velamar() -> void:
+	Jogo.estado.periodo = RegrasTempo.AMANHECER
+	var mundo := await _bosque(false)
+	var h := mundo.historia_velamar
+	var c := h.criatura
+	_por(mundo, h._chao(Vector2(13, 12)), h._chao(MapaTeralume.LAGO))
+	while h.passo != HistoriaVelamar.Passo.PATA:
+		await get_tree().process_frame
+	_olho(mundo, c.global_position + Vector3(-3.0, 1.8, -2.6), c.global_position + Vector3.UP * 0.8)
+	for t: float in [1.0, 0.5]:
+		await _segundos(t)
+		await _foto("velamar-1-pata-%d" % int(h._t * 100))
+	await _virar_de_perto(mundo, h)
+	_olho(mundo, h._chao(Vector2(14.5, 14.5)) + Vector3.UP * 3.0, h._chao(MapaTeralume.LAGO) + Vector3(0, 0.6, -2.0))
+	while h.passo != HistoriaVelamar.Passo.ENTRANDO:
+		await get_tree().process_frame
+	for i in 2:
+		await _segundos(1.2)
+		await _foto("velamar-2-entra-%d" % i)
+	while h.passo != HistoriaVelamar.Passo.SUMIDO:
+		await get_tree().process_frame
+	await _segundos(0.25)
+	await _foto("velamar-3-some")
+	while h.passo != HistoriaVelamar.Passo.VOLTANDO:
+		await get_tree().process_frame
+	await _segundos(1.0)
+	await _foto("velamar-4-volta")
+	while h.fase() != RegrasPosto.Fase.VIDA_NOVA:
+		await get_tree().process_frame
+	await _segundos(0.8)
+	await _foto("velamar-5-lente")
+	h._comecar_a_nadar()
+	for i in 2:
+		await _segundos(3.5)
+		await _foto("velamar-6-nada-%d" % i)
+	mundo.camera.camera.make_current()
+	_por(mundo, h.posto.lente.global_position + Vector3(-0.8, 0, -1.4), h.posto.lente.global_position)
+	await _segundos(1.2)
+	await _foto("velamar-7-pega")
 
 
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:

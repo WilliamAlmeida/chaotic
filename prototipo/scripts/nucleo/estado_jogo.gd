@@ -42,6 +42,9 @@ extends Resource
 ## Ids das cenas já vistas neste save (CenaDados.id): cada uma toca uma vez só. Save v3 não tem o campo: a migração
 ## 3 -> 4 marca as dos lugares e rivais que o jogador já conhecia.
 @export var cenas_vistas: Array[StringName] = []
+## Virada do relógio (`viradas`) em que uma criatura do Bosque mudou o Posto pela última vez (RegrasPosto.vez_livre);
+## -1 = nunca.
+@export var posto_virada_em: int = -1
 
 
 @export_group("Estatísticas")

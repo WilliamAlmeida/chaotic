@@ -63,8 +63,11 @@ var rivais: RivaisNaRegiao
 var cenas: OuvinteCenas
 ## Criatura que esqueceu de novo (null = nenhuma agora).
 var recaida: RecaidaBosque
-## História do Craguil do Bosque (null = nenhuma nesta cena).
+## Histórias das criaturas do Bosque (null = nenhuma nesta cena).
 var historia_craguil: HistoriaCraguil
+var historia_fumarel: HistoriaFumarel
+var historia_velamar: HistoriaVelamar
+var historias: Array[HistoriaCriatura] = []
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -261,6 +264,11 @@ func _contar_bosque() -> void:
 	var falas := FalasBosque.criar(self)
 	posto.ligar(self, falas)
 	historia_craguil = HistoriaCraguil.criar(self, posto, falas)
+	historia_fumarel = HistoriaFumarel.criar(self, posto, falas)
+	historia_velamar = HistoriaVelamar.criar(self, posto, falas)
+	for h: HistoriaCriatura in [historia_craguil, historia_fumarel, historia_velamar]:
+		if h != null:
+			historias.append(h)
 
 
 ## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).

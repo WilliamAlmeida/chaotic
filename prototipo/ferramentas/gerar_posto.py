@@ -164,6 +164,8 @@ def moveis(c):
     c.malha("Base", sup, c.cilindro(0.1, 0.13, 0.05, 12), c.toon(OURO), (0, 0.025, 0))
     c.malha("Haste", sup, c.cilindro(0.02, 0.02, 0.16, 8), c.toon(OURO), (0, 0.12, 0))
     c.malha("Aro", sup, c.toro(0.13, 0.155, 24, 6), c.toon(OURO), (0, 0.33, 0), (90, 0, 0))
+    lente = c.no("Lente", "Node3D", m, (0.35 + 0.36, 0.84 + 0.33, -0.75 - 0.2), (90, 0, 0), visible=False)
+    c.malha("Vidro", lente, c.cilindro(0.135, 0.135, 0.02, 24), c.luz((0.55, 0.85, 1.0), 0.9), sombra=False)
     # O livro, com a capa e quase sem miolo.
     livro = c.quadro("Livro", mesa, (-0.2, 0.84, -0.12), (0, -10, 0))
     c.malha("Capa", livro, c.caixa(0.4, 0.045, 0.54), c.toon((0.2, 0.3, 0.55)), (0, 0.024, 0))
@@ -206,6 +208,12 @@ def varanda(c):
     c.malha("Cinza", b, c.cilindro(0.44, 0.44, 0.02, 14), c.toon((0.45, 0.44, 0.45), contorno=False), (0, 0.935, 0), sombra=False)
     for x, z, r, tom in ((0.12, 0.1, 30, (0.75, 0.45, 0.2)), (-0.16, 0.05, 110, (0.6, 0.5, 0.2)), (0.02, -0.2, 200, (0.7, 0.36, 0.18))):
         c.malha("Folha", b, c.caixa(0.16, 0.012, 0.09), c.toon(tom, contorno=False), (x, 0.955, z), (6, r, 4), sombra=False)
+    # O fogo, quando alguém acende (PostoLeitores): labareda, brasas e a luz que se vê da Clareira.
+    fogo = c.no("Fogo", "Node3D", ".", (2.35, 0.95, 3.7), visible=False)
+    for dx, l, a in ((0, 0.8, 1.05), (0.16, 0.5, 0.7), (-0.17, 0.46, 0.62)):
+        c.malha("Chama", fogo, c.quad(l, a), c.shader("res://shaders/salao_chama.gdshader"), (dx, a * 0.42, 0.02 * dx), sombra=False)
+    c.malha("Brasa", fogo, c.cilindro(0.4, 0.4, 0.04, 12), c.luz((1.0, 0.45, 0.15), 1.2), (0, 0.01, 0), sombra=False)
+    c.no("Luz", "OmniLight3D", fogo, (0, 0.9, 0), light_color=(1.0, 0.62, 0.3, 1.0), light_energy=2.4, omni_range=11.0)
     corpo(c, "CorpoBraseiro", OBSTACULOS, [((0.9, 1.0, 0.9), (2.35, 0.5, 3.7), (0, 0, 0))])
     # Guarda-corpo: a varanda só se alcança pela rampa (sem ele, a malha de navegação subiria pela beirada, e o corpo não).
     trechos = [(-3.62, 3.72, 2.55, 90), (3.62, 3.72, 2.55, 90), (-2.63, 4.98, 1.95, 0), (2.63, 4.98, 1.95, 0)]

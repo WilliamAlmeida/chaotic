@@ -1,6 +1,6 @@
 # Roteiro do Bosque: o Posto dos Leitores
 
-> Aprovado junto com a história (2026-12-23). **Construído até aqui: passo 1, o Posto e o Craguil.** É o modelo das outras regiões:
+> Aprovado junto com a história (2026-12-23). **Construído até aqui: passos 1 e 2 (o Posto e as três criaturas).** É o modelo das outras regiões:
 > se funcionar jogando, cada uma ganha o seu mistério, em outro formato. A história geral está em
 > `historia-completa.md`; os períodos e o sono das criaturas, em `tempo-e-clima.md` e `ia-de-criatura.md`.
 
@@ -211,7 +211,11 @@ aparecer.
    - Dá para ler o livro, o bilhete, a mesa e a placa (`TelaLeitura`).
    - Peças: `scripts/mundo/bosque/` (`RegrasPosto`, `PostoLeitores`, `HistoriaCraguil`, `FalasBosque`, `VeioMinerio`) e
      `ferramentas/gerar_posto.py`. Quem mexer em colisão no mapa precisa rodar `mundo_gerar_terreno.tscn` de novo: a navegação é pré-calculada.
-2. **Fumarel e Velamar**, com o braseiro e a lente.
+2. **Fumarel e Velamar [feito]**, com o braseiro e a lente. O que mudou ao construir:
+   - O Fumarel guarda a porta por 75 s e sai para caçar por 60 s, a noite toda. Ele se deita ao lado da porta, e não na frente.
+   - O Velamar larga a lente na margem norte, virada para a Clareira, com um fio de luz para ser vista de longe.
+   - A lente vai para a mesa a qualquer hora; sem noite e fogo, o Lume diz "Falta luz. Aqui dentro, só de noite."
+   - Quem conta cada história é uma `HistoriaCriatura`. "Uma virada por período" fica em `EstadoJogo.posto_virada_em`.
 3. **A lembrança** e o que muda depois dela.
 4. **A vida de todo dia.**
 
