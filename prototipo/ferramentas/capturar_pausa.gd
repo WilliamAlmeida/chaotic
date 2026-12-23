@@ -57,6 +57,8 @@ func _limpar_arquivos() -> void:
 
 func _capturar_pausa() -> void:
 	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	# O guia de controles da 1ª visita abriria sozinho atrás da Pausa.
+	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
 	add_child(main)
 	await Fluxo.cena_trocada
 	await _quadros(40)

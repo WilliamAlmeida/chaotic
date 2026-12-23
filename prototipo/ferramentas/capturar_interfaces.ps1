@@ -51,6 +51,7 @@ $grupos = @(
 	@{ n = "20-final";          c = "capturar_final";         a = @();                              d = @("--saida={p}"); x = @("v1-f1-escada-*", "v1-f1-final-campeao-controle") },
 	@{ n = "22-carta-nova";     c = "capturar_carta_nova";    a = @();                              d = @("--saida={p}") },
 	@{ n = "23-chegada-portal"; c = "capturar_chegada_portal"; a = @("--windowed", "--resolution", "1280x720"); d = @("--saida={p}"); x = @("*-012", "*-024", "*-048", "*-060") },
+	@{ n = "24-cenarios";       c = "capturar_surpresas";     a = @("--windowed", "--resolution", "1920x1080"); d = @("--saida={p}") },
 	@{ n = "25-preparacao";     c = "capturar_preparacao";    a = @("--windowed", "--resolution", "1920x1080"); d = @("--saida={p}"); x = @("preparacao-volta") }
 )
 

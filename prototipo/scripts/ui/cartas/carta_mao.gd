@@ -213,7 +213,9 @@ func _desenhar_carta() -> void:
 	else:
 		draw_rect(arte, Color(ConstrutorTema.AZUL_NOITE, 0.95))
 		Tema.gradiente(self, arte, Color(cor, 0.55), Color(escura, 0.15))
-		DesenhoPoder.arquetipo(self, arte.get_center(), 30, poder, recarregando)
+		# Os segundos da recarga ocupam o mesmo lugar: com o relógio, o ícone (ou o "?") sai.
+		if not mostra_relogio():
+			DesenhoPoder.arquetipo(self, arte.get_center(), 30, poder, recarregando)
 	if recarregando:
 		_sobreposicao_recarga(arte)
 	# Moldura pintada por cima (a janela dela é transparente).

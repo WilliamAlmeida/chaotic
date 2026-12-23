@@ -362,45 +362,22 @@ func test_painel_carta_nova_a_avanca_e_b_fecha() -> void:
 	assert_array(fechou).has_size(1)
 
 
-# --- Configuração do treino: as abas pelo D-pad ---------------------------------------------------------------
+# --- Configuração do treino -----------------------------------------------------------------------------------
 
-func test_treino_config_abas_alcancaveis_pelo_d_pad() -> void:
+func test_treino_config_lb_e_rb_passam_pelas_etapas_e_dao_a_volta() -> void:
 	var tela := _abrir("res://cenas/ui/treino_config.tscn") as TreinoConfig
 	tela.abrir(null)
 	await _layout()
-	tela.foco_inicial()
-	var abas: Array[Control] = [tela.get_node("%AbaLuta"), tela.get_node("%AbaMundo")]
-	var atual := _foco()
-	var chegou := false
-	for i in 40:
-		atual = atual.find_valid_focus_neighbor(SIDE_TOP)
-		if atual == null:
-			break
-		if abas.has(atual):
-			chegou = true
-			break
-	assert_bool(chegou).is_true()
-	assert_object(abas[0].find_valid_focus_neighbor(SIDE_RIGHT)).is_same(abas[1])
-
-
-func test_treino_config_lb_e_rb_passam_pelas_etapas_e_pela_aba_do_mundo() -> void:
-	# Arrange: no resumo da luta.
-	var tela := _abrir("res://cenas/ui/treino_config.tscn") as TreinoConfig
-	tela.abrir(null)
-	await _layout()
-	# Act + Assert: LB do resumo vai para a aba do mundo; RB de lá volta ao resumo; LB de lá, à última etapa.
+	# LB do resumo vai à última etapa; RB de lá volta ao resumo.
 	tela._unhandled_input(_acao(&"interface_montagem_ant"))
-	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
+	assert_str(String(tela.etapa)).is_equal(String(TreinoConfig.ETAPAS[-1][0]))
 	tela._unhandled_input(_acao(&"interface_montagem_prox"))
-	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_LUTA))
 	assert_str(String(tela.etapa)).is_equal("")
-	tela._unhandled_input(_acao(&"interface_montagem_prox"))
-	assert_str(String(tela.etapa)).is_not_equal("")
+	for par: Array in TreinoConfig.ETAPAS:
+		tela._unhandled_input(_acao(&"interface_montagem_prox"))
+		assert_str(String(tela.etapa)).is_equal(String(par[0]))
 	tela.passar_pagina(1)
-	tela.passar_pagina(1)
-	tela.passar_pagina(1)
-	tela.passar_pagina(1)
-	assert_str(String(tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
+	assert_str(String(tela.etapa)).is_equal("")
 
 
 func test_pasta_pronto_nao_prende_o_foco_no_equipamento_e_no_cenario() -> void:

@@ -57,13 +57,13 @@ static func montar(nome: String) -> EstadoTelaPasta:
 			e.montagem.poderes.assign(_ids(cat, 6, true, false))
 		"assinatura-propria":
 			e.sugerir()
-			e.montagem.poderes.append(_assinatura(cat, e))
+			_encaixar(cat, e, _assinatura(cat, e))
 		"repetida":
 			e.sugerir()
-			e.montagem.poderes.append(e.montagem.poderes[0])
+			_encaixar(cat, e, e.montagem.poderes[0])
 		"nao-registrada":
 			e.sugerir()
-			e.montagem.poderes.append(_nao_registrado(cat, col))
+			_encaixar(cat, e, _nao_registrado(cat, col))
 		"formacao-perdida":
 			e.montagem.scan = _scan_fora(col)
 		"combo-maximo":
@@ -159,4 +159,20 @@ static func _trocar_por_sem_bonus(cat: CatalogoPasta, e: EstadoTelaPasta) -> voi
 	for i in mini(2, achados.size()):
 		if not e.montagem.poderes.is_empty():
 			e.montagem.poderes.pop_back()
-		e.montagem.poderes.append(StringName(achados[i].id))
+	for i in mini(2, achados.size()):
+		_encaixar(cat, e, StringName(achados[i].id))
+
+
+## Põe `id` no fim do deck tirando antes as últimas cartas que não deixariam caber no limite (quantidade e custo): a
+## sugestão já enche o deck, e passar do limite abre a janela que cobre o aviso da situação.
+static func _encaixar(cat: CatalogoPasta, e: EstadoTelaPasta, id: StringName) -> void:
+	var deck := e.montagem.poderes
+	var custo := func() -> int:
+		var total: int = (cat.poderes[String(id)] as PoderDados).custo
+		for outro: StringName in deck:
+			total += (cat.poderes[String(outro)] as PoderDados).custo
+		return total
+	# A primeira carta fica: é ela que se repete na situação "repetida".
+	while deck.size() > 1 and (deck.size() >= cat.ajustes.deck_max or custo.call() > cat.ajustes.orcamento_deck):
+		deck.pop_back()
+	deck.append(id)

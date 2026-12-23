@@ -102,6 +102,14 @@ func _poderes_variados() -> Array[PoderDados]:
 	return escolhidos
 
 
+## O primeiro poder que ainda não tem ilustração (a carta mostra o ícone do arquétipo no lugar).
+func _sem_ilustracao() -> PoderDados:
+	for p: PoderDados in Dados.catalogo.poderes:
+		if ArteHud.poder(p) == null:
+			return p
+	return null
+
+
 func _mostruario_mao() -> void:
 	var raiz := _tela()
 	var dono := _lutador_falso(["brasa", "pedra"], 78.0, 70.0)
@@ -109,9 +117,9 @@ func _mostruario_mao() -> void:
 	_titulo(raiz, "Cartas da mão — um poder de cada arquétipo e elemento", Vector2(60, 30))
 	var lista := _poderes_variados()
 	for i in lista.size():
-		var pos := Vector2(60 + (i % 4) * 300, 100 + (i / 4) * 180)
+		var pos := Vector2(60 + (i % 4) * 300, 100 + (i / 4) * 275)
 		_carta_mao(raiz, pos, lista[i], LeituraCarta.Estado.PRONTA, dono, alvo, str(i % 3 + 1))
-	_titulo(raiz, "Estados", Vector2(60, 470))
+	_titulo(raiz, "Estados", Vector2(60, 655))
 	var com_cond := _com_condicao(dono, alvo, 1)
 	var sem_cond := _com_condicao(dono, alvo, 0)
 	var estados := [
@@ -120,15 +128,16 @@ func _mostruario_mao() -> void:
 		[lista[0], LeituraCarta.Estado.RECARREGANDO, "3", 2.4, 0.45],
 		[lista[1], LeituraCarta.Estado.BLOQUEADA, "LB", 0.0, 1.0],
 		[null, LeituraCarta.Estado.RECARREGANDO, "Y", 0.8, 0.85],
+		[_sem_ilustracao(), LeituraCarta.Estado.RECARREGANDO, "RB", 1.7, 0.6],
 	]
 	for i in estados.size():
 		var e: Array = estados[i]
-		_carta_mao(raiz, Vector2(60 + (i % 4) * 300, 530 + (i / 4) * 180), e[0], e[1], dono, alvo, e[2], e[3], e[4])
+		_carta_mao(raiz, Vector2(60 + i * 300, 735), e[0], e[1], dono, alvo, e[2], e[3], e[4])
 	# Chips de assinatura (pronta e recarregando).
 	var sig := Dados.monstro(&"fumarel").poderes_assinatura
 	for i in mini(2, sig.size()):
 		var chip: ChipAssinatura = (load("res://cenas/ui/cartas/chip_assinatura.tscn") as PackedScene).instantiate()
-		chip.position = Vector2(1300, 100 + i * 90)
+		chip.position = Vector2(1300, 100 + i * 130)
 		chip.size = ChipAssinatura.BASE
 		chip.dono = dono
 		chip.alvo = alvo

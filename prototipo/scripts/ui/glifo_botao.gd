@@ -3,13 +3,23 @@ class_name GlifoBotao
 extends Control
 ## Glifo da tecla ou do botão de uma ação (guia de interface, regra 4): lê o nome no Input Map (NomesBotoes) para o
 ## dispositivo em uso e desenha um chip no estilo do jogo. No controle, A/B/X/Y são círculos nas cores do Xbox
-## (verde, vermelho, azul, amarelo); LB/RB/LT/RT/L3/R3/Start/Back, pílulas chanfradas; no teclado, uma tecla.
+## (verde, vermelho, azul, amarelo); LB/RB/LT/RT/L3/R3/Start/Back, pílulas chanfradas; no teclado, uma tecla. Mover no
+## teclado são as quatro teclas no formato delas (W em cima; A, S e D embaixo) e os analógicos, a alavanca com L ou R e as
+## quatro setas em volta (pedido de 2026-12-22): esses dois são mais altos que as outras tags.
 ## Troca sozinho quando o jogador muda de dispositivo.
 
 const CORES_FACE := {"A": Color("#3fbf4f"), "B": Color("#e0414b"), "X": Color("#3a7fe0"), "Y": Color("#e8b93a")}
 const CONTORNO := Color("#10121d")
 const FUNDO := Color("#2c3850")
 const TEXTO := Color("#f4efe6")
+const ACESO := Color("#e8b75a")
+## Nomes desenhados como figura: as teclas de mover e as alavancas (com a letra de cada uma).
+const TECLAS_MOVER := "W A S D"
+const ALAVANCAS := {"analógico esquerdo": "L", "analógico direito": "R"}
+## Lado de cada tecla de mover, vão entre elas e diâmetro da alavanca, em relação à altura do chip.
+const LADO_TECLA := 0.8
+const VAO_TECLA := 0.07
+const DIAMETRO_ALAVANCA := 1.45
 
 ## Ação do Input Map (ou grupo do NomesBotoes, ex.: &"mover").
 @export var acao: StringName = &"expl_interagir":
@@ -152,7 +162,7 @@ func _atualizar() -> void:
 		d = Entrada.dispositivo if not Engine.is_editor_hint() else Entrada.TECLADO_MOUSE
 	_nome = NomesBotoes.nome(acao, d)
 	_fonte = Tema.fonte("texto_negrito")
-	custom_minimum_size = Vector2(_largura_do_nome(_nome), altura)
+	custom_minimum_size = Vector2(_largura_do_nome(_nome), _altura_do_nome(_nome))
 	update_minimum_size()
 	queue_redraw()
 
@@ -160,7 +170,11 @@ func _atualizar() -> void:
 ## Largura do chip para o nome `n` (o atual ou o de outro dispositivo).
 func _largura_do_nome(n: String) -> float:
 	var largura := altura
-	if _mouse(n) != 0:
+	if n == TECLAS_MOVER:
+		largura = altura * (LADO_TECLA * 3.0 + VAO_TECLA * 2.0)
+	elif ALAVANCAS.has(n):
+		largura = altura * DIAMETRO_ALAVANCA
+	elif _mouse(n) != 0:
 		largura = altura * 0.8
 	elif not CORES_FACE.has(n):
 		if _fonte == null:
@@ -168,6 +182,13 @@ func _largura_do_nome(n: String) -> float:
 		largura = maxf(altura, _fonte.get_string_size(_rotulo(n), HORIZONTAL_ALIGNMENT_LEFT, -1, _tamanho()).x
 				+ altura * 0.6)
 	return maxf(largura, largura_minima)
+
+
+## Altura da tag para o nome `n`: a do chip, menos nas figuras de mover e dos analógicos.
+func _altura_do_nome(n: String) -> float:
+	if n == TECLAS_MOVER:
+		return ceilf(altura * (LADO_TECLA * 2.0 + VAO_TECLA))
+	return ceilf(altura * DIAMETRO_ALAVANCA) if ALAVANCAS.has(n) else altura
 
 
 ## Maior largura do chip entre teclado e controle: quem reserva espaço para a tag usa esta, para o layout não mudar
@@ -212,6 +233,12 @@ func _draw() -> void:
 	if _mouse() != 0:
 		_desenhar_mouse(r)
 		return
+	if _nome == TECLAS_MOVER:
+		_desenhar_teclas_mover(c)
+		return
+	if ALAVANCAS.has(_nome):
+		_desenhar_alavanca(c, String(ALAVANCAS[_nome]))
+		return
 	if CORES_FACE.has(_nome):
 		var raio := altura * 0.5
 		draw_circle(c, raio, CONTORNO, true, -1.0, true)
@@ -221,12 +248,43 @@ func _draw() -> void:
 		var s := ConstrutorTema.caixa(FUNDO, CONTORNO, 2, int(altura * 0.25))
 		s.border_width_bottom = 4
 		draw_style_box(s, r)
-	var t := _rotulo()
-	var tam := _tamanho()
+	_escrever(_rotulo(), c, _tamanho())
+
+
+## Escreve `t` centralizado em `c`, com o contorno das tags.
+func _escrever(t: String, c: Vector2, tam: int) -> void:
 	var w := _fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	var base := Vector2(c.x - w * 0.5, c.y + tam * 0.36)
 	draw_string_outline(_fonte, base, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 3, CONTORNO)
 	draw_string(_fonte, base, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, TEXTO)
+
+
+## As quatro teclas de mover como no teclado: W em cima; A, S e D embaixo.
+func _desenhar_teclas_mover(c: Vector2) -> void:
+	var lado := altura * LADO_TECLA
+	var passo := lado + altura * VAO_TECLA
+	var s := ConstrutorTema.caixa(FUNDO, CONTORNO, 2, int(lado * 0.24))
+	s.border_width_bottom = 3
+	for tecla: Array in [["W", 0, -0.5], ["A", -1, 0.5], ["S", 0, 0.5], ["D", 1, 0.5]]:
+		var meio := c + Vector2(tecla[1], tecla[2]) * passo
+		draw_style_box(s, Rect2(meio - Vector2(lado, lado) * 0.5, Vector2(lado, lado)))
+		_escrever(tecla[0], meio, int(lado * 0.58))
+
+
+## Alavanca do controle vista de cima: base escura com as quatro setas acesas e a ponta com a letra.
+func _desenhar_alavanca(c: Vector2, letra: String) -> void:
+	var raio := altura * DIAMETRO_ALAVANCA * 0.5
+	draw_circle(c, raio, CONTORNO, true, -1.0, true)
+	draw_circle(c, raio - 2.0, Color("#1b2334"), true, -1.0, true)
+	for dir: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
+		var ponta := c + dir * raio * 0.86
+		var lado := dir.orthogonal() * raio * 0.17
+		draw_colored_polygon(PackedVector2Array([ponta, ponta - dir * raio * 0.19 + lado, ponta - dir * raio * 0.19 - lado]),
+				ACESO)
+	draw_circle(c, raio * 0.6, CONTORNO, true, -1.0, true)
+	draw_circle(c, raio * 0.6 - 2.0, FUNDO, true, -1.0, true)
+	draw_circle(c + Vector2(0, -raio * 0.1), raio * 0.4, Color(1, 1, 1, 0.07), true, -1.0, true)
+	_escrever(letra, c, int(altura * 0.52))
 
 
 ## Mouse: corpo arredondado com o botão usado aceso em ouro (ou a roda).
@@ -240,11 +298,10 @@ func _desenhar_mouse(r: Rect2) -> void:
 	var meio := corpo.position.x + w * 0.5
 	var topo := corpo.position.y
 	var lado := _mouse()
-	var aceso := Color("#e8b75a")
 	if lado == -1 or lado == 1:
 		var x0 := corpo.position.x + 2.0 if lado == -1 else meio
-		draw_rect(Rect2(x0, topo + 2.0, w * 0.5 - 2.0, h * 0.42), aceso)
+		draw_rect(Rect2(x0, topo + 2.0, w * 0.5 - 2.0, h * 0.42), ACESO)
 	draw_line(Vector2(meio, topo + 2.0), Vector2(meio, topo + h * 0.44), CONTORNO, 2.0)
 	draw_line(Vector2(corpo.position.x + 2.0, topo + h * 0.44), Vector2(corpo.end.x - 2.0, topo + h * 0.44), CONTORNO, 2.0)
 	if lado == 2:
-		draw_rect(Rect2(meio - 2.0, topo + h * 0.12, 4.0, h * 0.22), aceso)
+		draw_rect(Rect2(meio - 2.0, topo + h * 0.12, 4.0, h * 0.22), ACESO)

@@ -49,3 +49,20 @@ func test_tag_acompanha_o_texto_depois_de_trocar_de_dispositivo_duas_vezes() -> 
 	assert_float(tag.size.x).is_equal_approx(tag.get_combined_minimum_size().x, 0.5)
 	var folga := _inicio_do_texto(b) - (tag.position.x + tag.size.x)
 	assert_float(folga).is_equal_approx(GlifoBotao.GAP_TEXTO, 1.0)
+
+
+func test_mover_e_desenhado_em_duas_fileiras_de_teclas_e_como_alavanca_no_controle() -> void:
+	var tag: GlifoBotao = auto_free(GlifoBotao.criar(&"mover", 40.0))
+	add_child(tag)
+	await _trocar(Entrada.TECLADO_MOUSE)
+	# Três teclas de largura e duas de altura, sem sobrar chip de texto.
+	var teclado := tag.get_combined_minimum_size()
+	assert_float(teclado.x).is_equal_approx(40.0 * 2.54, 1.0)
+	assert_float(teclado.y).is_equal_approx(40.0 * 1.67, 1.0)
+	await _trocar(Entrada.CONTROLE)
+	var controle := tag.get_combined_minimum_size()
+	assert_float(controle.x).is_equal_approx(controle.y, 0.5)
+	# As outras tags continuam na altura pedida.
+	var comum: GlifoBotao = auto_free(GlifoBotao.criar(&"voltar", 40.0))
+	add_child(comum)
+	assert_float(comum.get_combined_minimum_size().y).is_equal(40.0)
