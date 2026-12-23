@@ -7,11 +7,33 @@ const IDIOMA_PADRAO := "pt"
 const PASTA_VOZES := "res://audio/vozes/"
 ## Quanto o plano ainda dura depois que a voz acaba (s).
 const RESPIRO := 0.45
+## Cenas do Salão: a do jogo novo, a da primeira carta e, com o id do rival, a da luz que ele acende no Núcleo.
+const PROLOGO: StringName = &"prologo"
+const DESPERTAR: StringName = &"despertar"
+const PREFIXO_LUZ := "luz_"
 
 
 ## true = a cena toca agora: existe, tem planos, ainda não foi vista neste save e há tela.
 static func deve_tocar(cena: CenaDados, vistas: Array[StringName], sem_tela: bool) -> bool:
 	return cena != null and not cena.planos.is_empty() and not sem_tela and not vistas.has(cena.id)
+
+
+## Id da cena da luz do rival `npc_id`.
+static func luz(npc_id: String) -> StringName:
+	return StringName(PREFIXO_LUZ + npc_id)
+
+
+## Cena que a chegada ao Salão pede (&"" = nenhuma). `vencidos` na ordem da escada. O despertar só vale para quem viu o
+## prólogo: num save de antes das cenas, o Núcleo já está acordado.
+static func cena_do_salao(vistas: Array[StringName], tem_carta: bool, vencidos: Array[StringName]) -> StringName:
+	if not tem_carta and vencidos.is_empty():
+		return &"" if vistas.has(PROLOGO) else PROLOGO
+	if tem_carta and vistas.has(PROLOGO) and not vistas.has(DESPERTAR):
+		return DESPERTAR
+	for id in vencidos:
+		if not vistas.has(luz(id)):
+			return luz(id)
+	return &""
 
 
 ## Duração (s) do plano com uma voz de `segundos_voz` (0 = sem voz).

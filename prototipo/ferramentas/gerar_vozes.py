@@ -87,6 +87,24 @@ FALAS = {
         "campeao_3": "Se eu largar o título, o Núcleo fica sem defesa. Então eu não largo.",
         "campeao_4": "Vença os outros cinco e eu espero você no Salão. Lá, cada golpe meu avisa pouco.",
         "lume_campeao_fim": "Defesa contra o quê? Ela não quis dizer.",
+        "lume_abertura": "Tem... alguém... lendo?",
+        "lume_prologo_1": "Toda criatura deixa um Eco. E a Rede guardava todos eles.",
+        "lume_prologo_2": "Até que ela começou a esquecer. Hoje, o Núcleo quase não acende.",
+        "lume_prologo_3": "Hã? Tem alguém aí? Faz tanto tempo que ninguém vem...",
+        "lume_prologo_4": "Esse aparelho no seu braço... Você é um Leitor! Você consegue ler os Ecos!",
+        "lume_prologo_5": "Eu sou o Lume. Sou o registro de uma criatura, só que incompleto. Nem eu sei qual.",
+        "lume_prologo_6": "Aquele portão leva para fora. Leia uma criatura e traga o Eco dela para cá.",
+        "lume_prologo_7": "Vamos acordar a Rede, Leitor.",
+        "lume_despertar_1": "Você conseguiu! O Eco já está indo para o Núcleo.",
+        "lume_despertar_2": "Olha só! A Rede lembrou de uma criatura inteira.",
+        "lume_despertar_3": "Os portões abriram! Agora dá para ir ao Acervo, ao treino e à Arena.",
+        "lume_despertar_4": "Seis rivais esperam na Arena. Cada vitória sua acende uma luz do Núcleo.",
+        "lume_luz_novato": "A primeira luz! Agora esse Eco está gravado de vez.",
+        "lume_luz_duelista": "Duas luzes. O Núcleo está mais forte.",
+        "lume_luz_andarilha": "Três luzes. A Rede já lembra de metade.",
+        "lume_luz_vigia": "Quatro luzes. Por um instante, eu quase lembrei de mim.",
+        "lume_luz_mestre": "Cinco luzes. Falta só uma, Leitor.",
+        "lume_luz_campeao": "Seis luzes! A Rede está acordada.",
     },
     "en": {},
 }
@@ -191,6 +209,19 @@ def mixar_lume(crua):
     alto = g.pad_to(alto, len(x))[:len(x)] * 0.35
     fonte = x + alto
     return estereo(x, so_cauda(fonte, "lume_e", 1.0, 7500.0, 0.018), so_cauda(fonte, "lume_d", 1.1, 7000.0, 0.026), 0.17)
+
+
+def mixar_estatica(crua):
+    """A voz do Lume do outro lado da tela: estreita como um rádio, picotada e com chiado por baixo."""
+    x = mixar_lume(crua)
+    rng = g.rng_de("lume_abertura")
+    n = len(x)
+    t = np.arange(n) / SR
+    falha = 0.62 + 0.38 * np.interp(t, np.arange(0, t[-1] + 0.2, 0.07), rng.random(int((t[-1] + 0.2) / 0.07) + 2)[:len(np.arange(0, t[-1] + 0.2, 0.07))])
+    chiado = g.lp(rng.standard_normal(n), 5200, 2)
+    chiado = g.norma_rms(chiado) * 0.012
+    y = np.stack([g.lp(x[:, k] - g.lp(x[:, k], 420, 2), 3400, 2) * falha for k in (0, 1)], axis=1)
+    return y + np.abs(y).max() * chiado[:, None]
 
 
 # Rival -> (tom em semitons, filtro, rt60 do espaço, abafo do espaço (Hz), quanto de espaço). O lugar aparece na
@@ -341,12 +372,71 @@ def base_encontro_salao():
                 (1.6, 5200), .3)
 
 
+def base_prologo():
+    """Jogo novo: quase silêncio, notas soltas que não se completam; aquece quando o Lume acorda."""
+    return base("cena_prologo", 46.0, [("vento2.mp3", 1.0, .12, 900)],
+                [([110.0, 164.8, 246.9], 11.0, 4.0, 5.0, 0.0, .30), ([98.0, 146.8, 233.1], 9.0, 3.0, 4.0, 8.0, .28),
+                 ([130.8, 196.0, 293.7, 329.6], 10.0, 3.5, 4.0, 15.0, .30), ([110.0, 220.0, 261.6, 329.6], 10.0, 3.0, 4.0, 23.0, .30),
+                 ([87.3, 174.6, 261.6, 392.0], 9.0, 3.0, 4.0, 31.0, .32), ([98.0, 196.0, 293.7, 493.9], 8.5, 2.0, 5.0, 37.5, .38)],
+                [(1.5, 659.3, .5), (3.2, 493.9, .4), (8.4, 466.2, .4), (13.6, 784.0, .5), (14.1, 1046.5, .45), (19.5, 987.8, .4),
+                 (24.0, 880.0, .4), (31.5, 1046.5, .4), (37.6, 784.0, .5), (38.1, 987.8, .5), (38.6, 1174.7, .5), (39.6, 1568.0, .35)],
+                (2.4, 4600), .4)
+
+
+def base_despertar():
+    """Despertar do Núcleo: um acorde que se abre e uma escada de sinos subindo quando ele acende."""
+    return base("cena_despertar", 25.0, [],
+                [([98.0, 196.0, 293.7], 6.0, 1.5, 3.0, 0.0, .28), ([130.8, 196.0, 261.6, 329.6, 392.0], 9.0, 1.2, 4.0, 3.9, .42),
+                 ([174.6, 220.0, 261.6, 392.0], 8.0, 2.0, 4.0, 10.0, .34), ([130.8, 196.0, 293.7, 329.6, 493.9], 8.5, 2.0, 5.0, 15.5, .36)],
+                [(3.9, 523.3, .6), (4.2, 659.3, .6), (4.5, 784.0, .6), (4.8, 1046.5, .6), (5.1, 1318.5, .55), (5.5, 1568.0, .5),
+                 (10.2, 880.0, .4), (10.8, 1046.5, .4), (16.0, 1174.7, .4), (16.6, 1568.0, .35)],
+                (2.2, 5600), .4)
+
+
+def base_luz():
+    """Uma luz do Núcleo acende: três sinos e um acorde claro curto."""
+    return base("cena_luz", 8.0, [],
+                [([130.8, 196.0, 329.6, 392.0], 7.5, 0.6, 5.0, 0.2, .36)],
+                [(0.3, 784.0, .7), (0.55, 1046.5, .7), (0.85, 1568.0, .65), (2.4, 1174.7, .3)], (2.2, 6000), .42)
+
+
+def base_quarto(dur=40.0):
+    """Madrugada no quarto: vento longe, o tique do relógio e um acorde que mal se ouve."""
+    rng = g.rng_de("abertura_quarto")
+    y = natureza("vento2.mp3", dur, 3.0, 0.10, 500)
+    por(y, acorde([110.0, 164.8, 220.0], 14.0, 5.0, 6.0, rng), 1.0, 0.13)
+    por(y, acorde([98.0, 146.8, 233.1], 14.0, 5.0, 6.0, rng), 13.0, 0.15)
+    por(y, acorde([92.5, 138.6, 196.0], 13.0, 4.0, 6.0, rng), 25.0, 0.15)
+    for i in range(int(dur) - 1):
+        f = 2100.0 if i % 2 else 1700.0
+        por(y, g.norma_rms(g.sino_fm(f, 0.05, 2.7, 1.0)), 0.6 + i, 0.03)
+    for em, f in ((4.0, 659.3), (9.0, 587.3), (15.0, 622.3), (21.0, 466.2)):
+        por(y, g.norma_rms(g.sino_fm(f, 3.0, 3.5, 1.0)), em, 0.05)
+    return estereo(y, so_cauda(y, "qe", 0.7, 3000, .01), so_cauda(y, "qd", 0.75, 2800, .015), 0.2)
+
+
+def base_estatica(dur=16.0):
+    """Estática do tablet: chiado que cresce, com falhas, e um grave que sobe até o toque."""
+    rng = g.rng_de("abertura_estatica")
+    n = g.N(dur)
+    t = np.arange(n) / SR
+    grade = np.arange(0, dur + 0.2, 0.09)
+    falha = np.interp(t, grade, 0.35 + 0.65 * rng.random(len(grade)))
+    y = g.norma_rms(g.lp(rng.standard_normal(n), 4200, 2)) * falha * np.minimum(1, 0.25 + t / 6.0) * 0.16
+    grave = np.sin(2 * np.pi * np.cumsum(55.0 + 55.0 * np.minimum(1, t / 9.0) ** 2) / SR)
+    y += grave * np.minimum(1, t / 7.0) * 0.12
+    y *= np.minimum(1, t / 0.15) * np.minimum(1, (dur - t) / 0.6)
+    return estereo(y, so_cauda(y, "te", 0.6, 4000, .01), so_cauda(y, "td", 0.65, 3800, .015), 0.2)
+
+
 # Som de cena -> (como fazer, volume em LUFS).
 BASES = {
     "cena_bosque": (base_bosque, -24), "cena_cinzas": (base_cinzas, -24), "cena_mares": (base_mares, -24),
     "cena_dunas": (base_dunas, -24), "cena_rocha": (base_rocha, -24), "cena_encontro": (base_encontro, -25),
     "cena_encontro_mares": (base_encontro_mares, -25), "cena_encontro_cinzas": (base_encontro_cinzas, -25),
     "cena_encontro_salao": (base_encontro_salao, -25),
+    "abertura_quarto": (base_quarto, -30), "abertura_estatica": (base_estatica, -27),
+    "cena_prologo": (base_prologo, -25), "cena_despertar": (base_despertar, -23), "cena_luz": (base_luz, -22),
 }
 
 
@@ -364,7 +454,7 @@ def main():
             continue
         crua = FONTES / "vozes" / idioma / f"{id_}.mp3"
         dono = quem(id_)
-        salvar(mixar_lume(crua) if dono == "lume" else mixar_rival(crua, dono),
+        salvar(mixar_estatica(crua) if id_ == "lume_abertura" else mixar_lume(crua) if dono == "lume" else mixar_rival(crua, dono),
                RAIZ / "audio" / "vozes" / idioma / f"{id_}.ogg", -17)
         print("mixada", id_)
     for nome, (fazer, lufs) in BASES.items():

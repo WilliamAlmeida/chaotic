@@ -1,0 +1,135 @@
+extends GdUnitTestSuite
+## Cenas do Salão: prólogo, despertar do Núcleo e luzes da escada. Cada uma toca uma vez, e pular deixa o Salão igual a
+## quem assistiu.
+
+var _salao: Salao
+
+
+func before_test() -> void:
+	OuvinteCenas.forcar = true
+	Jogo.novo_jogo(7)
+
+
+func after_test() -> void:
+	OuvinteCenas.forcar = false
+	if is_instance_valid(_salao):
+		_salao.free()
+
+
+func _abrir(ctx := {}) -> void:
+	_salao = (load("res://cenas/salao.tscn") as PackedScene).instantiate() as Salao
+	add_child(_salao)
+	_salao.configurar(ctx)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _com_carta() -> void:
+	var carta := ScanDados.new()
+	carta.especie_id = StringName(Dados.monstros.keys()[0])
+	Jogo.estado.colecao.scans.append(carta)
+
+
+func _travado(nome: String) -> bool:
+	return (_salao.get_node("Portoes/" + nome) as EstacaoSalao).travada
+
+
+func test_prologo_toca_com_o_nucleo_dormindo() -> void:
+	Jogo.marcar_cena_vista(AberturaQuarto.ID)
+	await _abrir()
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("prologo")
+	assert_bool(_salao.explorador.protegido).is_true()
+	assert_bool(_salao.nucleo().acordado).is_false()
+	_salao.cenas.diretor.pular()
+	assert_array(Jogo.estado.cenas_vistas).contains([&"prologo"])
+	assert_bool(_salao.explorador.protegido).is_false()
+	assert_bool(_salao.camera.camera.current).is_true()
+	assert_bool(_salao.cenas.com_chegada()).is_false()
+
+
+func test_jogo_novo_abre_no_quarto_e_segue_para_o_prologo() -> void:
+	await _abrir()
+	var a := _salao.cenas.abertura
+	assert_bool(_salao.cenas.na_abertura()).is_true()
+	assert_bool(a.quarto.get_world_3d() != _salao.get_world_3d()).is_true()
+	assert_bool(get_viewport().disable_3d).is_true()
+	a.diretor.pular()
+	assert_array(Jogo.estado.cenas_vistas).contains_exactly([&"abertura"])
+	assert_bool(get_viewport().disable_3d).is_false()
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("prologo")
+	assert_bool(_salao.explorador.protegido).is_true()
+	assert_bool(_salao.cenas.na_abertura()).is_false()
+
+
+func test_sair_no_meio_da_abertura_devolve_o_3d_e_ela_volta_na_proxima() -> void:
+	await _abrir()
+	_salao.free()
+	assert_bool(get_viewport().disable_3d).is_false()
+	assert_array(Jogo.estado.cenas_vistas).is_empty()
+	await _abrir()
+	assert_object(_salao.cenas.abertura).is_not_null()
+
+
+func test_palavras_da_pagina_somem_e_sobra_a_ultima() -> void:
+	var quarto := auto_free((load(AberturaQuarto.CENA) as PackedScene).instantiate()) as Quarto
+	add_child(quarto)
+	var total := quarto.legiveis()
+	assert_int(total).is_greater(20)
+	quarto.ao_evento(Quarto.EVENTO_SUMIR)
+	quarto._process(Quarto.TEMPO_SUMIR * 0.5)
+	assert_int(quarto.legiveis()).is_between(2, total - 2)
+	quarto._process(Quarto.TEMPO_SUMIR)
+	assert_int(quarto.legiveis()).is_equal(1)
+	assert_str(quarto.palavras[-1].text).is_equal("lendo.")
+
+
+func test_primeira_carta_acorda_o_nucleo_e_abre_os_portoes() -> void:
+	Jogo.marcar_cena_vista(&"prologo")
+	_com_carta()
+	await _abrir()
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("despertar")
+	assert_bool(_salao.nucleo().acordado).is_false()
+	assert_bool(_travado("Desafiar")).is_true()
+	_salao.cenas.diretor.pular()
+	assert_bool(_salao.nucleo().acordado).is_true()
+	for nome in ["Desafiar", "Treino", "Acervo"]:
+		assert_bool(_travado(nome)).override_failure_message(nome).is_false()
+
+
+func test_vitoria_acende_a_luz_do_rival_uma_vez() -> void:
+	for id: StringName in [&"prologo", &"despertar", &"luz_novato"]:
+		Jogo.marcar_cena_vista(id)
+	_com_carta()
+	Jogo.estado.npcs_vencidos.assign([&"novato", &"duelista"])
+	await _abrir({"rival": &"duelista"})
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("luz_duelista")
+	assert_int(_salao.nucleo().quantas()).is_equal(2)
+	_salao.cenas.diretor.pular()
+	assert_array(_salao.nucleo().acesas).is_equal([true, true, false, false, false, false])
+	_salao.free()
+	await _abrir()
+	assert_object(_salao.cenas.diretor).is_null()
+	assert_int(_salao.nucleo().quantas()).is_equal(2)
+
+
+func test_save_de_antes_das_cenas_tem_o_nucleo_acordado_sem_cena() -> void:
+	_com_carta()
+	await _abrir()
+	assert_object(_salao.cenas.diretor).is_null()
+	assert_bool(_salao.nucleo().acordado).is_true()
+	assert_bool(_travado("Desafiar")).is_false()
+
+
+func test_sala_de_treino_nao_espera_cena() -> void:
+	await _abrir({"abrir_treino": true})
+	assert_object(_salao.cenas.diretor).is_null()
+
+
+func test_guia_e_carta_nova_esperam_a_cena() -> void:
+	Jogo.marcar_cena_vista(&"prologo")
+	_com_carta()
+	await _abrir()
+	_salao._ao_chegar(Fluxo.SALAO)
+	var antes := _salao.camada_aberta()
+	assert_object(antes).is_null()
+	assert_bool(_salao.cenas.chegada_terminada.is_connected(_salao._ao_chegar)).is_true()

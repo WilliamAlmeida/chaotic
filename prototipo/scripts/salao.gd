@@ -72,6 +72,8 @@ var tutor: TutorLicoes
 var bases_rivais: BasesRivais
 ## Conversa com o rival que fica no Salão, no primeiro desafio (cenas de câmera).
 var encontro: EncontroSalao
+## Prólogo, despertar do Núcleo e luzes da escada, e o Lume do Salão.
+var cenas: CenasSalao
 
 var _camada: Control
 var _sentado_ant := false
@@ -132,6 +134,7 @@ func _ready() -> void:
 	bases_rivais.base_mudou.connect(_ao_mudar_base)
 	encontro = EncontroSalao.criar(self)
 	encontro.acabou.connect(_ao_acabar_encontro)
+	cenas = CenasSalao.criar(self)
 
 
 ## Estado para as lições (TutorLicoes): perto de algo para interagir e andando.
@@ -175,6 +178,9 @@ func ponto_objetivo() -> Node3D:
 func configurar(ctx: Dictionary) -> void:
 	contexto = ctx
 	_chegar_no_lugar()
+	if cenas.preparar_chegada():
+		_travar_estacoes()
+		cenas.tocar_chegada()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if not Fluxo.cena_trocada.is_connected(_ao_chegar):
 		Fluxo.cena_trocada.connect(_ao_chegar, CONNECT_ONE_SHOT)
@@ -480,6 +486,10 @@ func _abrir(caminho: String) -> Control:
 func _ao_chegar(tipo: StringName) -> void:
 	if tipo != Fluxo.SALAO:
 		return
+	# A cena de câmera vem antes do guia, do final e da carta nova.
+	if cenas.com_chegada():
+		cenas.chegada_terminada.connect(_ao_chegar.bind(tipo), CONNECT_ONE_SHOT)
+		return
 	if contexto.get("abrir_treino", false):
 		abrir_treino()
 	elif RegrasFinal.deve_mostrar_estado(Jogo.estado, Dados.npcs_em_ordem()):
@@ -648,8 +658,24 @@ func _travar_estacoes() -> void:
 		if e.has_method(&"definir_travada"):
 			e.call(&"definir_travada", travada)
 	for nome: String in PORTOES_TRAVADOS:
-		($Portoes.get_node(nome) as EstacaoSalao).definir_travada(not _liberada(PORTOES_TRAVADOS[nome]))
+		var espera := cenas != null and cenas.portoes_esperando()
+		($Portoes.get_node(nome) as EstacaoSalao).definir_travada(espera or not _liberada(PORTOES_TRAVADOS[nome]))
 	(get_node(HOLOGRAMA) as Node3D).visible = _liberada(ESTACAO_DESAFIAR)
+
+
+## Núcleo da Rede, no meio do átrio.
+func nucleo() -> NucleoRede:
+	return get_node_or_null(^"Nucleo") as NucleoRede
+
+
+## Os portões que a primeira carta libera acendem, com a linha de energia de cada um (despertar do Núcleo).
+func abrir_portoes() -> void:
+	for nome: String in PORTOES_TRAVADOS:
+		($Portoes.get_node(nome) as EstacaoSalao).definir_travada(false)
+		var linha := get_node_or_null("Linhas/" + nome) as BrilhoAtivavel
+		if linha != null:
+			linha.definir_ativa(true)
+			get_tree().create_timer(9.0).timeout.connect(linha.definir_ativa.bind(false))
 
 
 ## O Explorador chegou perto de outro rival: o projetor mostra a criatura dele. Longe de todos, fica a última.

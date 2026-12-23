@@ -24,7 +24,9 @@ const FORMATO := "ecos-de-aetheris/salvamento"
 ## dá como conhecido quem o save já tinha vencido.
 ## v4 (cenas de câmera): o estado ganhou `cenas_vistas`. A migração dá como vistas as cenas de quem já jogava: a chegada
 ## ao Bosque e o encontro com cada rival conhecido.
-const VERSAO := 4
+## v5 (começo e Núcleo): cada rival vencido acende uma luz do Núcleo com uma cena. A migração dá como vistas as luzes de
+## quem o save já venceu.
+const VERSAO := 5
 
 ## Arquivo do slot.
 var caminho: String
@@ -51,6 +53,7 @@ func _init(p_caminho: String = CAMINHO_PADRAO) -> void:
 	migracoes[1] = migrar_1_para_2
 	migracoes[2] = migrar_2_para_3
 	migracoes[3] = migrar_3_para_4
+	migracoes[4] = migrar_4_para_5
 
 
 ## v1 -> v2: grava no estado os campos novos com o valor de quem nunca viu o final nem contou o tempo. Campos que o
@@ -99,6 +102,22 @@ static func migrar_3_para_4(dados: Dictionary) -> Dictionary:
 	var scans: Variant = (colecao as Dictionary).get("scans") if colecao is Dictionary else null
 	if not vistas.is_empty() or (scans is Array and not (scans as Array).is_empty()):
 		vistas.append("chegada_bosque")
+	estado["cenas_vistas"] = vistas
+	return dados
+
+
+## v4 -> v5: as luzes dos rivais já vencidos aparecem acesas, sem repetir a cena de cada uma.
+static func migrar_4_para_5(dados: Dictionary) -> Dictionary:
+	var estado: Variant = dados.get("estado")
+	if not estado is Dictionary:
+		return dados
+	var existentes: Variant = (estado as Dictionary).get("cenas_vistas")
+	var vistas: Array = (existentes as Array).duplicate() if existentes is Array else []
+	var vencidos: Variant = (estado as Dictionary).get("npcs_vencidos")
+	if vencidos is Array:
+		for id: Variant in vencidos:
+			if id is String and not vistas.has("luz_%s" % id):
+				vistas.append("luz_%s" % id)
 	estado["cenas_vistas"] = vistas
 	return dados
 

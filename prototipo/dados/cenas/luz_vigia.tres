@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="fala_1"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Quatro luzes. Por um instante, eu quase lembrei de mim."
+voz = &"lume_luz_vigia"
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 4.6
+angulo = Vector2(166, 192)
+distancia = Vector2(6.4, 5.2)
+altura = Vector2(2.2, 1.9)
+olhar = Vector2(2.4, 3.0)
+fov = Vector2(52, 56)
+expressao_lume = 2
+evento = &"acender"
+fala = SubResource("fala_1")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"luz_vigia"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1")])
+som = &"cena_luz"

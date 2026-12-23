@@ -3,7 +3,7 @@ extends Node
 ## encontro com o rival dela (ou o Novato, no Salão) e salva quadros de cada plano. Usa preferências de teste e não grava
 ## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
-## --cena: bosque (padrão), cinzas, mares, dunas, rocha ou novato. As três do meio chegam pela passagem e a Colmeia
+## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar ou luz-<rival>. As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
 ##   godot --path prototipo --write-movie C:/pasta/cenas.avi --fixed-fps 30 res://ferramentas/capturar_cenas.tscn -- --video
@@ -31,8 +31,7 @@ func _ready() -> void:
 		elif arg.begins_with("--cena="):
 			_cena = arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(_pasta)
-	get_tree().create_timer(85.0).timeout.connect(func() -> void: get_tree().quit(1))
-	OuvinteCenas.forcar = true
+	get_tree().create_timer(110.0 if _video else 85.0).timeout.connect(func() -> void: get_tree().quit(1))
 	# Mexer no mouse, no teclado ou no controle durante a gravação não muda a cena.
 	get_viewport().set_disable_input(true)
 	Preferencias.caminho = "user://captura_cenas_%s.cfg" % _cena
@@ -41,10 +40,14 @@ func _ready() -> void:
 		Preferencias.marcar_licao(id)
 	add_child((load("res://main.tscn") as PackedScene).instantiate())
 	await Fluxo.cena_trocada
+	# Só agora: o Salão em que o jogo abre não toca o prólogo.
+	OuvinteCenas.forcar = true
 	Jogo.novo_jogo(11)
 	Preferencias.marcar_guia_visto(RegrasGuia.REGIAO)
 	Preferencias.marcar_guia_visto(RegrasGuia.SALAO)
-	if _cena == "novato":
+	if _cena in ["abertura", "prologo", "despertar"] or _cena.begins_with("luz-"):
+		await _salao()
+	elif _cena == "novato":
 		await _novato()
 	else:
 		await _regiao()
@@ -83,6 +86,44 @@ func _regiao() -> void:
 	mundo.camera.iniciar_exploracao(mundo.explorador, a.global_rotation.y + PI)
 	await _segundos(1.0)
 	await _conversar(mundo.rivais.abrir_conversa(a), mundo.cenas, "cena-%s" % lugar[2])
+
+
+## Chegada ao Salão no jogo novo, com a primeira carta ou depois de vencer um rival.
+func _salao() -> void:
+	var ctx := {}
+	if _cena == "prologo":
+		Jogo.marcar_cena_vista(AberturaQuarto.ID)
+	elif _cena != "abertura":
+		Jogo.marcar_cena_vista(RegrasCena.PROLOGO)
+		var carta := ScanDados.new()
+		carta.especie_id = StringName(Dados.monstros.keys()[0])
+		Jogo.estado.colecao.scans.append(carta)
+	if _cena.begins_with("luz-"):
+		Jogo.marcar_cena_vista(RegrasCena.DESPERTAR)
+		var rival := _cena.trim_prefix("luz-")
+		for npc in Dados.npcs_em_ordem():
+			Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+			if npc.id == rival:
+				break
+			Jogo.marcar_cena_vista(RegrasCena.luz(npc.id))
+		ctx = {"rival": StringName(rival)}
+	Fluxo.ir_para_salao(ctx)
+	var salao: Salao = null
+	while salao == null or not (is_instance_valid(salao.cenas.diretor) or is_instance_valid(salao.cenas.abertura)):
+		await get_tree().process_frame
+		salao = Fluxo.cena() as Salao
+	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var nome := "cena-%s" % _cena
+	if _cena == "abertura":
+		await _fotografar(salao.cenas.abertura, nome, [0.12, 0.5, 0.95])
+		await _segundos(0.6)
+		await _foto(nome + "-fim")
+		if not _video:
+			return
+	await _fotografar(salao.cenas, nome, [0.12, 0.5, 0.95])
+	await _segundos(1.5)
+	await _foto(nome + "-fim")
 
 
 func _novato() -> void:

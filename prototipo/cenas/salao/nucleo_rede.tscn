@@ -1,16 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://shaders/salao_anel.gdshader" id="e1"]
-[ext_resource type="Script" path="res://scripts/salao/brilho_ativavel.gd" id="e2"]
-[ext_resource type="Shader" path="res://shaders/salao_feixe.gdshader" id="e3"]
-[ext_resource type="Shader" path="res://shaders/salao_holograma.gdshader" id="e4"]
-[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e5"]
-[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e6"]
+[ext_resource type="Script" path="res://scripts/salao/nucleo_rede.gd" id="e1"]
+[ext_resource type="Shader" path="res://shaders/salao_anel.gdshader" id="e2"]
+[ext_resource type="Script" path="res://scripts/salao/brilho_ativavel.gd" id="e3"]
+[ext_resource type="Shader" path="res://shaders/salao_feixe.gdshader" id="e4"]
+[ext_resource type="Shader" path="res://shaders/salao_holograma.gdshader" id="e5"]
+[ext_resource type="Script" path="res://scripts/salao/enfeite_animado.gd" id="e6"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e7"]
 
 [sub_resource type="ShaderMaterial" id="s1"]
 resource_local_to_scene = true
 render_priority = 0
-shader = ExtResource("e1")
+shader = ExtResource("e2")
 shader_parameter/cor = Color(0.45, 0.85, 1, 1)
 
 [sub_resource type="PlaneMesh" id="s2"]
@@ -18,51 +19,147 @@ size = Vector2(4.6, 4.6)
 
 [sub_resource type="ShaderMaterial" id="s3"]
 render_priority = 0
-shader = ExtResource("e3")
+shader = ExtResource("e4")
 shader_parameter/cor = Color(0.4, 0.92, 1, 1)
 shader_parameter/altura = 1.7
 shader_parameter/intensidade = 0.2
 
 [sub_resource type="ShaderMaterial" id="s4"]
 render_priority = 0
-shader = ExtResource("e4")
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.4, 0.88, 1, 1)
 shader_parameter/opacidade = 0.42
 shader_parameter/linhas_por_metro = 22
 
 [sub_resource type="ShaderMaterial" id="s5"]
 render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(0.35, 0.8, 1, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s6"]
+render_priority = 0
 shader = ExtResource("e4")
+shader_parameter/cor = Color(0.35, 0.8, 1, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s7"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(1, 0.66, 0.2, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s8"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(1, 0.66, 0.2, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s9"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(1, 0.85, 0.5, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s10"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(1, 0.85, 0.5, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s11"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(0.35, 0.95, 0.5, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s12"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.35, 0.95, 0.5, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s13"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(0.3, 0.5, 1, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s14"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(0.3, 0.5, 1, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s15"]
+render_priority = 0
+shader = ExtResource("e5")
+shader_parameter/cor = Color(1, 0.36, 0.18, 1)
+shader_parameter/opacidade = 0.3
+shader_parameter/presenca = 0.28
+shader_parameter/linhas_por_metro = 9
+
+[sub_resource type="ShaderMaterial" id="s16"]
+render_priority = 0
+shader = ExtResource("e4")
+shader_parameter/cor = Color(1, 0.36, 0.18, 1)
+shader_parameter/altura = 9
+shader_parameter/intensidade = 0
+shader_parameter/queda = 0.8
+
+[sub_resource type="ShaderMaterial" id="s17"]
+render_priority = 0
+shader = ExtResource("e5")
 shader_parameter/cor = Color(0.45, 0.9, 1, 1)
 shader_parameter/opacidade = 0.4
 shader_parameter/linhas_por_metro = 6
 
-[sub_resource type="CylinderMesh" id="s6"]
+[sub_resource type="CylinderMesh" id="s18"]
 top_radius = 0.5
 bottom_radius = 0.5
 height = 1
 radial_segments = 24
 rings = 1
 
-[sub_resource type="ShaderMaterial" id="s7"]
+[sub_resource type="ShaderMaterial" id="s19"]
 render_priority = 0
-shader = ExtResource("e6")
+shader = ExtResource("e7")
 shader_parameter/cor = Color(0.22, 0.506, 0.55, 1)
 shader_parameter/emissao = Color(0.4, 0.92, 1, 1)
 shader_parameter/forca_emissao = 0.75
 
-[sub_resource type="TorusMesh" id="s8"]
+[sub_resource type="TorusMesh" id="s20"]
 inner_radius = 0.6
 outer_radius = 0.72
 rings = 32
 ring_segments = 6
 
-[sub_resource type="ShaderMaterial" id="s9"]
+[sub_resource type="ShaderMaterial" id="s21"]
 render_priority = 0
-shader = ExtResource("e6")
+shader = ExtResource("e7")
 shader_parameter/cor = Color(0.97, 0.76, 0.33, 1)
 
-[sub_resource type="CylinderMesh" id="s10"]
+[sub_resource type="CylinderMesh" id="s22"]
 top_radius = 0.8
 bottom_radius = 0.5
 height = 1.7
@@ -71,72 +168,88 @@ rings = 1
 cap_top = false
 cap_bottom = false
 
-[sub_resource type="SphereMesh" id="s11"]
+[sub_resource type="SphereMesh" id="s23"]
 radius = 0.27
 height = 0.9
 radial_segments = 4
 rings = 1
 
-[sub_resource type="TorusMesh" id="s12"]
+[sub_resource type="TorusMesh" id="s24"]
 inner_radius = 0.54
 outer_radius = 0.59
 rings = 32
 ring_segments = 6
 
-[sub_resource type="TorusMesh" id="s13"]
+[sub_resource type="TorusMesh" id="s25"]
 inner_radius = 0.65
 outer_radius = 0.7
 rings = 32
 ring_segments = 6
 
-[sub_resource type="SphereMesh" id="s14"]
+[sub_resource type="SphereMesh" id="s26"]
 radius = 0.06
 height = 0.2
 radial_segments = 4
 rings = 1
 
-[sub_resource type="MultiMesh" id="s15"]
+[sub_resource type="MultiMesh" id="s27"]
 transform_format = 1
 instance_count = 4
-mesh = SubResource("s14")
+mesh = SubResource("s26")
 buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0.2, 0, 0, 1, 0.86, 1, 0, 0, 0.86, 0, 1, 0, -0.2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0.2, 0, 0, 1, -0.86, 1, 0, 0, -0.86, 0, 1, 0, -0.2, 0, 0, 1, 0)
 
-[sub_resource type="TorusMesh" id="s16"]
+[sub_resource type="SphereMesh" id="s28"]
+radius = 0.17
+height = 0.66
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s29"]
+top_radius = 0.1
+bottom_radius = 0.05
+height = 9
+radial_segments = 8
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="TorusMesh" id="s30"]
 inner_radius = 3
 outer_radius = 3.22
 rings = 48
 ring_segments = 6
 
-[sub_resource type="TorusMesh" id="s17"]
+[sub_resource type="TorusMesh" id="s31"]
 inner_radius = 2.3
 outer_radius = 2.46
 rings = 40
 ring_segments = 6
 
-[sub_resource type="TorusMesh" id="s18"]
+[sub_resource type="TorusMesh" id="s32"]
 inner_radius = 1.75
 outer_radius = 1.88
 rings = 36
 ring_segments = 6
 
-[sub_resource type="SphereMesh" id="s19"]
+[sub_resource type="SphereMesh" id="s33"]
 radius = 0.5
 height = 1
 radial_segments = 4
 rings = 1
 
-[sub_resource type="ShaderMaterial" id="s20"]
+[sub_resource type="ShaderMaterial" id="s34"]
 render_priority = 0
-shader = ExtResource("e6")
+shader = ExtResource("e7")
 shader_parameter/cor = Color(0.413, 0.55, 0.55, 1)
 shader_parameter/emissao = Color(0.75, 1, 1, 1)
 shader_parameter/forca_emissao = 0.65
 
 [node name="NucleoRede" type="Node3D"]
+script = ExtResource("e1")
 
 [node name="Sigilo" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-script = ExtResource("e2")
+script = ExtResource("e3")
 mesh = SubResource("s2")
 material_override = SubResource("s1")
 cast_shadow = 0
@@ -144,104 +257,201 @@ aceso_minimo = 0.25
 
 [node name="Cristal" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, 32, 0)
 amplitude = 0.07
 periodo = 3.6
 
 [node name="Aro1" type="Node3D" parent="."]
 transform = Transform3D(0.98481, -0.17365, 0, 0.15738, 0.89254, -0.42262, 0.07339, 0.4162, 0.90631, 0, 1.25, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, 40, 0)
 
 [node name="Aro2" type="Node3D" parent="."]
 transform = Transform3D(0.86603, -0.45315, 0.21131, 0, 0.42262, 0.90631, -0.5, -0.78489, 0.366, 0, 1.25, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, -28, 0)
 
 [node name="Orbita" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, -55, 0)
+
+[node name="Luzes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("e6")
+giro_graus_s = Vector3(0, 6, 0)
+amplitude = 0.05
+periodo = 5
+
+[node name="Luz1" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[node name="Luz2" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29904, 0, 0.75)
+
+[node name="Luz3" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29904, 0, -0.75)
+
+[node name="Luz4" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+
+[node name="Luz5" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.29904, 0, -0.75)
+
+[node name="Luz6" type="Node3D" parent="Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.29904, 0, 0.75)
 
 [node name="Emblema" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, 9, 0)
 amplitude = 0.3
 periodo = 7
 
 [node name="AroInclinado" type="Node3D" parent="Emblema"]
 transform = Transform3D(1, 0, 0, 0, 0.46947, -0.88295, 0, 0.88295, 0.46947, 0, 0, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, 22, 0)
 
 [node name="AroCruzado" type="Node3D" parent="Emblema"]
 transform = Transform3D(0.76604, -0.54511, 0.34063, 0, 0.52992, 0.84805, -0.64279, -0.64964, 0.40594, 0, 0, 0)
-script = ExtResource("e5")
+script = ExtResource("e6")
 giro_graus_s = Vector3(0, -17, 0)
 
 [node name="Lente" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.2, 0, 0, 0, 0.03, 0, 0, 0, 1.2, 0, 0.02, 0)
-mesh = SubResource("s6")
-material_override = SubResource("s7")
+mesh = SubResource("s18")
+material_override = SubResource("s19")
 cast_shadow = 0
 
 [node name="LenteAro" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("s8")
-material_override = SubResource("s9")
+mesh = SubResource("s20")
+material_override = SubResource("s21")
 cast_shadow = 0
 
 [node name="Feixe" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("s10")
+mesh = SubResource("s22")
 material_override = SubResource("s3")
 cast_shadow = 0
 
 [node name="Gema" type="MeshInstance3D" parent="Cristal"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s11")
+mesh = SubResource("s23")
 material_override = SubResource("s4")
 cast_shadow = 0
 
 [node name="Malha" type="MeshInstance3D" parent="Aro1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s12")
+mesh = SubResource("s24")
 material_override = SubResource("s4")
 cast_shadow = 0
 
 [node name="Malha" type="MeshInstance3D" parent="Aro2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s13")
+mesh = SubResource("s25")
 material_override = SubResource("s4")
 cast_shadow = 0
 
 [node name="LoteCristais" type="MultiMeshInstance3D" parent="Orbita"]
-multimesh = SubResource("s15")
+multimesh = SubResource("s27")
 material_override = SubResource("s4")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s5")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s6")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s7")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s8")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s9")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s10")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s11")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s12")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s13")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s14")
+cast_shadow = 0
+
+[node name="Gema" type="MeshInstance3D" parent="Luzes/Luz6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("s28")
+material_override = SubResource("s15")
+cast_shadow = 0
+
+[node name="Raio" type="MeshInstance3D" parent="Luzes/Luz6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("s29")
+material_override = SubResource("s16")
 cast_shadow = 0
 
 [node name="AroGrande" type="MeshInstance3D" parent="Emblema"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s16")
-material_override = SubResource("s5")
+mesh = SubResource("s30")
+material_override = SubResource("s17")
 cast_shadow = 0
 
 [node name="Malha" type="MeshInstance3D" parent="Emblema/AroInclinado"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s17")
-material_override = SubResource("s5")
+mesh = SubResource("s31")
+material_override = SubResource("s17")
 cast_shadow = 0
 
 [node name="Malha" type="MeshInstance3D" parent="Emblema/AroCruzado"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("s18")
-material_override = SubResource("s5")
+mesh = SubResource("s32")
+material_override = SubResource("s17")
 cast_shadow = 0
 
 [node name="Estrela" type="MeshInstance3D" parent="Emblema"]
 transform = Transform3D(1.6, 0, 0, 0, 2.6, 0, 0, 0, 1.6, 0, 0, 0)
-mesh = SubResource("s19")
-material_override = SubResource("s20")
+mesh = SubResource("s33")
+material_override = SubResource("s34")
 cast_shadow = 0

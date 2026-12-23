@@ -4,7 +4,8 @@ extends Resource
 ## início/fim (x, y): o mesmo plano serve a qualquer região ou rival. Um só movimento cobre sobrevoo (alvo → alvo_fim),
 ## aproximação (distância), volta (ângulo) e dupla (alvo &"dupla").
 
-## Alvo: &"marco", &"jogador", &"rival", &"lume" ou &"dupla" (meio entre o jogador e o rival).
+## Alvo: &"marco", &"jogador", &"rival", &"lume" ou &"dupla" (meio entre o jogador e o rival); no Salão, também
+## &"portao_<nome>"; na abertura, &"tablet" e &"relogio".
 @export var alvo: StringName = &"jogador"
 ## Alvo no fim do plano; &"" = o mesmo.
 @export var alvo_fim: StringName = &""

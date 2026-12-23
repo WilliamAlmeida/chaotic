@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="fala_1"]
+script = ExtResource("3_fala")
+quem = ""
+texto = "Toda criatura deixa um Eco. E a Rede guardava todos eles."
+voz = &"lume_prologo_1"
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 5.5
+angulo = Vector2(12, 2)
+distancia = Vector2(12.5, 8.5)
+altura = Vector2(4.6, 3.0)
+olhar = Vector2(3.4, 2.2)
+fov = Vector2(60, 54)
+expressao_lume = 4
+fala = SubResource("fala_1")
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = ""
+texto = "Até que ela começou a esquecer. Hoje, o Núcleo quase não acende."
+voz = &"lume_prologo_2"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 5.0
+angulo = Vector2(-34, -20)
+distancia = Vector2(4.6, 3.4)
+altura = Vector2(1.0, 1.5)
+olhar = Vector2(1.6, 1.5)
+fov = Vector2(52, 46)
+expressao_lume = 4
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"lume"
+duracao = 2.6
+angulo = Vector2(-30, -14)
+distancia = Vector2(1.5, 1.0)
+altura = Vector2(0.1, 0.06)
+olhar = Vector2(0.0, 0.0)
+fov = Vector2(40, 38)
+expressao_lume = 4
+
+[sub_resource type="Resource" id="fala_4"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Hã? Tem alguém aí? Faz tanto tempo que ninguém vem..."
+voz = &"lume_prologo_3"
+
+[sub_resource type="Resource" id="plano_4"]
+script = ExtResource("2_plano")
+alvo = &"lume"
+duracao = 4.0
+angulo = Vector2(-14, 8)
+distancia = Vector2(1.0, 1.05)
+altura = Vector2(0.06, 0.04)
+olhar = Vector2(0.02, 0.02)
+fov = Vector2(38, 38)
+expressao_lume = 3
+evento = &"acordar"
+fala = SubResource("fala_4")
+
+[sub_resource type="Resource" id="fala_5"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Esse aparelho no seu braço... Você é um Leitor! Você consegue ler os Ecos!"
+voz = &"lume_prologo_4"
+
+[sub_resource type="Resource" id="plano_5"]
+script = ExtResource("2_plano")
+alvo = &"jogador"
+duracao = 4.5
+angulo = Vector2(30, 14)
+distancia = Vector2(3.2, 2.3)
+altura = Vector2(1.2, 1.4)
+olhar = Vector2(1.0, 1.2)
+fov = Vector2(48, 44)
+expressao_lume = 2
+evento = &"aproximar"
+fala = SubResource("fala_5")
+
+[sub_resource type="Resource" id="fala_6"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Eu sou o Lume. Sou o registro de uma criatura, só que incompleto. Nem eu sei qual."
+voz = &"lume_prologo_5"
+
+[sub_resource type="Resource" id="plano_6"]
+script = ExtResource("2_plano")
+alvo = &"lume"
+duracao = 5.5
+angulo = Vector2(26, 10)
+distancia = Vector2(1.35, 1.0)
+altura = Vector2(0.1, 0.05)
+olhar = Vector2(0.02, 0.02)
+fov = Vector2(40, 38)
+lateral = Vector2(0.14, 0.12)
+expressao_lume = 0
+fala = SubResource("fala_6")
+
+[sub_resource type="Resource" id="fala_7"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Aquele portão leva para fora. Leia uma criatura e traga o Eco dela para cá."
+voz = &"lume_prologo_6"
+
+[sub_resource type="Resource" id="plano_7"]
+script = ExtResource("2_plano")
+alvo = &"portao_portal"
+duracao = 5.0
+angulo = Vector2(-16, -6)
+distancia = Vector2(13, 8)
+altura = Vector2(3.2, 2.6)
+olhar = Vector2(3.0, 3.2)
+fov = Vector2(56, 50)
+expressao_lume = 0
+fala = SubResource("fala_7")
+
+[sub_resource type="Resource" id="fala_8"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Vamos acordar a Rede, Leitor."
+voz = &"lume_prologo_7"
+
+[sub_resource type="Resource" id="plano_8"]
+script = ExtResource("2_plano")
+alvo = &"jogador"
+duracao = 3.4
+angulo = Vector2(150, 172)
+distancia = Vector2(3.2, 4.4)
+altura = Vector2(1.7, 2.3)
+olhar = Vector2(1.4, 1.5)
+fov = Vector2(50, 60)
+devolver = 0.4
+expressao_lume = 2
+fala = SubResource("fala_8")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"prologo"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5"), SubResource("plano_6"), SubResource("plano_7"), SubResource("plano_8")])
+som = &"cena_prologo"

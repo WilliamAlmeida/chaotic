@@ -234,6 +234,6 @@ func _devolver() -> void:
 			lume.sair_do_palco()
 			lume.mostrar(FiguraLume.Expressao.NEUTRO)
 		if palco.raiz.is_inside_tree():
-			palco.camera.camera.make_current()
+			palco.devolver_camera()
 	if _camada_solta == null and is_instance_valid(faixa):
 		Fluxo.fechar_camada(faixa)

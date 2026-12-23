@@ -1,0 +1,196 @@
+class_name CenasSalao
+extends Node
+## Cenas de câmera e o Lume no Salão (design/conteudo/historia-e-cenas.md): a abertura e o prólogo do jogo novo, o despertar do
+## Núcleo na volta com a primeira carta e a luz de cada rival vencido. Também diz ao Núcleo o que mostrar: enquanto uma
+## cena espera, ele fica como estava antes dela.
+
+## A cena da chegada acabou (o resto da fila do Salão pode seguir).
+signal chegada_terminada
+
+const EVENTO_ACORDAR: StringName = &"acordar"
+const EVENTO_APROXIMAR: StringName = &"aproximar"
+const EVENTO_DESPERTAR: StringName = &"despertar"
+const EVENTO_ACENDER: StringName = &"acender"
+## Onde o Lume dorme no prólogo, em relação ao Núcleo (+Z = lado de quem chega).
+const CAMA_LUME := Vector3(0.0, 1.3, 1.25)
+## E onde fica ao lado do Leitor (x = direita, y = altura, z = para trás).
+const AO_LADO := Vector3(0.62, 1.55, -0.15)
+
+var salao: Salao
+var lume: Companheiro
+var diretor: DiretorCena
+## O quarto de antes do prólogo, enquanto está na tela.
+var abertura: AberturaQuarto
+
+var _cena: CenaDados
+
+
+static func criar(p_salao: Salao) -> CenasSalao:
+	var c := CenasSalao.new()
+	c.name = "CenasSalao"
+	c.salao = p_salao
+	p_salao.add_child(c)
+	c._criar_lume()
+	c.mostrar_nucleo()
+	return c
+
+
+## Vê se esta chegada tem cena e deixa o Núcleo e os portões no estado de antes dela.
+func preparar_chegada() -> bool:
+	_cena = null
+	if Jogo.estado == null or salao.contexto.get("abrir_treino", false):
+		return false
+	var e := Jogo.estado
+	var id := RegrasCena.cena_do_salao(e.cenas_vistas, not e.colecao.scans.is_empty(), _vencidos_em_ordem())
+	var c := CenaDados.do_id(id) if id != &"" else null
+	if RegrasCena.deve_tocar(c, e.cenas_vistas, OuvinteCenas.sem_tela_em(salao)):
+		_cena = c
+	mostrar_nucleo()
+	return _cena != null
+
+
+## true enquanto a chegada tem (ou está tocando) uma cena.
+func com_chegada() -> bool:
+	return _cena != null
+
+
+## true = os portões ainda não abriram para o jogador ver (o despertar do Núcleo é que abre).
+func portoes_esperando() -> bool:
+	return _cena != null and _cena.id == RegrasCena.DESPERTAR
+
+
+## Começa a cena no quadro seguinte (o Fluxo ainda vai definir o contexto deste).
+func tocar_chegada() -> void:
+	_comecar.call_deferred()
+
+
+## Núcleo no estado do save, menos o que a cena que vai tocar ainda vai mostrar.
+func mostrar_nucleo() -> void:
+	var nucleo := salao.nucleo()
+	if nucleo == null or Jogo.estado == null:
+		return
+	var luzes: Array[bool] = []
+	for npc in Dados.npcs_em_ordem():
+		luzes.append(Jogo.estado.npcs_vencidos.has(StringName(npc.id)) and not _espera(RegrasCena.luz(npc.id)))
+	nucleo.definir(not Jogo.estado.colecao.scans.is_empty() and not _espera(RegrasCena.DESPERTAR), luzes)
+
+
+func _espera(id: StringName) -> bool:
+	return _cena != null and _cena.id == id
+
+
+func _vencidos_em_ordem() -> Array[StringName]:
+	var r: Array[StringName] = []
+	for npc in Dados.npcs_em_ordem():
+		if Jogo.estado.npcs_vencidos.has(StringName(npc.id)):
+			r.append(StringName(npc.id))
+	return r
+
+
+func _criar_lume() -> void:
+	if not OuvinteCenas.forcar and not OuvinteCompanheiro.forcar and DisplayServer.get_name() == "headless":
+		return
+	lume = OuvinteCompanheiro.CENA_LUME.instantiate()
+	salao.add_child(lume)
+	lume.seguir(salao.explorador, salao.camera.camera)
+
+
+func _process(_delta: float) -> void:
+	# Na luneta a câmera passa por onde o Leitor está: os dois somem juntos.
+	if lume != null:
+		lume.visible = salao.explorador.visible
+
+
+## true enquanto o quarto da abertura cobre o Salão (sem a música de lá).
+func na_abertura() -> bool:
+	return _cena != null and _cena.id == RegrasCena.PROLOGO and diretor == null
+
+
+func _comecar() -> void:
+	if _cena == null or not salao.is_inside_tree():
+		return
+	var quarto := CenaDados.do_id(AberturaQuarto.ID) if _espera(RegrasCena.PROLOGO) else null
+	if RegrasCena.deve_tocar(quarto, Jogo.estado.cenas_vistas, false):
+		abertura = AberturaQuarto.criar(salao, quarto)
+		abertura.terminada.connect(func() -> void:
+			Jogo.marcar_cena_vista(AberturaQuarto.ID)
+			_tocar(), CONNECT_ONE_SHOT)
+		return
+	_tocar()
+
+
+func _tocar() -> void:
+	if lume != null:
+		if _cena.id == RegrasCena.PROLOGO:
+			var cama := salao.nucleo().global_position + CAMA_LUME
+			lume.ir_ao_palco(cama, cama + Vector3.BACK * 4.0, true)
+		else:
+			_por_ao_lado(true)
+	diretor = DiretorCena.tocar(PalcoSalao.do_salao(salao, lume), _cena, _alvos())
+	diretor.evento.connect(_ao_evento)
+	diretor.terminada.connect(_ao_terminar, CONNECT_ONE_SHOT)
+	# O primeiro plano começou antes da ligação acima.
+	if _cena.planos[0].evento != &"":
+		_ao_evento(_cena.planos[0].evento)
+
+
+func _por_ao_lado(de_uma_vez: bool) -> void:
+	var xf := salao.explorador.global_transform
+	var ponto := xf * AO_LADO
+	lume.ir_ao_palco(ponto, ponto - xf.basis.z * 4.0, de_uma_vez)
+
+
+func _ao_evento(nome: StringName) -> void:
+	match nome:
+		EVENTO_ACORDAR:
+			if lume != null:
+				lume.falar()
+		EVENTO_APROXIMAR:
+			if lume != null:
+				_por_ao_lado(false)
+		EVENTO_DESPERTAR:
+			salao.nucleo().acordar()
+			salao.abrir_portoes()
+		EVENTO_ACENDER:
+			salao.nucleo().acender(_degrau())
+
+
+## Posição na escada (a partir de 0) do rival da cena de luz.
+func _degrau() -> int:
+	var ordem := Dados.npcs_em_ordem()
+	for i in ordem.size():
+		if _espera(RegrasCena.luz(ordem[i].id)):
+			return i
+	return -1
+
+
+func _ao_terminar(_completa: bool) -> void:
+	var id := _cena.id
+	_cena = null
+	diretor = null
+	Jogo.marcar_cena_vista(id)
+	# Mais de uma luz nova de uma vez (saiu do jogo entre as lutas): a cena vale por todas.
+	if String(id).begins_with(RegrasCena.PREFIXO_LUZ):
+		for vencido in _vencidos_em_ordem():
+			Jogo.marcar_cena_vista(RegrasCena.luz(vencido))
+	if Fluxo.cena() == salao:
+		Fluxo.autosalvar(&"cena")
+	chegada_terminada.emit()
+
+
+func _alvos() -> Dictionary:
+	var e := salao.explorador
+	var fixo := func(no: Node3D, rumo: float) -> Callable:
+		return func() -> Array: return [Vector3(no.global_position.x, 0.0, no.global_position.z), rumo]
+	var r := {
+		&"jogador": func() -> Array: return [e.global_position, e.global_rotation.y],
+		# De frente para quem chega.
+		&"marco": fixo.call(salao.nucleo(), PI),
+	}
+	for nome in ["Desafiar", "Portal", "Treino", "Acervo"]:
+		var p := salao.get_node("Portoes/" + nome) as Node3D
+		r[StringName("portao_" + nome.to_lower())] = fixo.call(p, OuvinteCenas.rumo(p.global_position, Vector3.ZERO))
+	if lume != null:
+		var l := lume
+		r[&"lume"] = func() -> Array: return [l.global_position, l.rumo_atual()]
+	return r

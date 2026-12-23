@@ -724,7 +724,10 @@ func _ao_pausa_mudou(pausado: bool) -> void:
 func _ao_cena_trocada(tipo: StringName) -> void:
 	_ligar_camada()
 	if tipo == Fluxo.SALAO:
-		trocar_musica(&"musica_salao")
+		var salao := Fluxo.cena() as Salao
+		# Na abertura, quem chama a música é ela, quando acaba.
+		if salao == null or salao.cenas == null or not salao.cenas.na_abertura():
+			trocar_musica(&"musica_salao")
 	elif tipo == Fluxo.REGIAO:
 		trocar_musica(musica_do_mundo())
 		if _tipo_anterior == Fluxo.SALAO:

@@ -38,6 +38,11 @@ func altura_chao(_x: float, _z: float) -> float:
 	return explorador.global_position.y
 
 
+## Fim da cena: a imagem volta para a câmera do jogo.
+func devolver_camera() -> void:
+	camera.camera.make_current()
+
+
 ## Liga (ou desfaz) a proteção: nada acerta o Leitor; com `esconder_hud`, o HUD some.
 func proteger(ligar: bool, esconder_hud: bool) -> void:
 	explorador.protegido = ligar

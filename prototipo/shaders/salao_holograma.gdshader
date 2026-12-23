@@ -14,6 +14,8 @@ uniform float potencia_borda = 2.0;
 uniform float linhas_por_metro = 26.0;
 uniform float velocidade_linhas = 0.35;
 uniform float energia = 1.15;
+// Quanto do holograma aparece (o Núcleo dormindo fica quase invisível sem escurecer o fundo).
+uniform float presenca : hint_range(0.0, 1.0) = 1.0;
 
 varying float altura_mundo;
 
@@ -26,5 +28,5 @@ void fragment() {
 	float linha = smoothstep(0.35, 0.65, fract((altura_mundo - TIME * velocidade_linhas) * linhas_por_metro));
 	float tremida = 0.92 + 0.08 * sin(TIME * 23.0) * sin(TIME * 7.3);
 	ALBEDO = cor.rgb * energia * (0.45 + borda * forca_borda + linha * 0.25) * tremida;
-	ALPHA = clamp(opacidade * (0.7 + 0.3 * linha) + borda * 0.5, 0.0, 1.0);
+	ALPHA = clamp(opacidade * (0.7 + 0.3 * linha) + borda * 0.5, 0.0, 1.0) * presenca;
 }

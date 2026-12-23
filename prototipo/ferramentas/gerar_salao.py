@@ -432,7 +432,7 @@ def estacao_saida():
 def nucleo_rede():
     """Centro do átrio: lente no piso e o emblema da Rede em holograma (dá para atravessar: sem colisão,
     para não barrar a linha reta da chegada até o Nó). No alto, o emblema grande que se vê de longe."""
-    c = Cena("NucleoRede")
+    c = Cena("NucleoRede", script="res://scripts/salao/nucleo_rede.gd")
     anel(c, (0.45, 0.85, 1.0), 2.3, minimo=0.25, nome="Sigilo")
     c.malha("Lente", ".", c.cilindro(0.6, 0.6, 0.03, 24), c.luz(CIANO), (0, 0.02, 0))
     c.malha("LenteAro", ".", c.toro(0.6, 0.72, 32, 6), c.toon(OURO, contorno=False), (0, 0.02, 0), esc=(1, 0.4, 1))
@@ -449,6 +449,16 @@ def nucleo_rede():
         a = i * 90
         c.malha(f"Lasca{i + 1}", orbita, c.octaedro(0.06, 0.2), holo_baixo,
                 (0.86 * sen(a), 0.2 * (-1) ** i, 0.86 * cos(a)), sombra=False)
+    # As seis luzes da escada, da primeira à última: a cor de cada uma é a do lugar do rival. Quem acende é o
+    # nucleo_rede.gd; o raio sobe até o emblema.
+    luzes = enfeite(c, "Luzes", ".", (0, 2.35, 0), giro=(0, 6, 0), amp=0.05, periodo=5.0)
+    for i, tom in enumerate(((0.35, 0.8, 1.0), (1.0, 0.66, 0.2), (1.0, 0.85, 0.5), (0.35, 0.95, 0.5),
+                             (0.3, 0.5, 1.0), (1.0, 0.36, 0.18))):
+        luz = c.no(f"Luz{i + 1}", "Node3D", luzes, (1.5 * sen(i * 60), 0, 1.5 * cos(i * 60)))
+        c.malha("Gema", luz, c.octaedro(0.17, 0.66), c.shader(SH_HOLO, cor=cor(tom), opacidade=0.3, presenca=0.28,
+                                                             linhas_por_metro=9.0), sombra=False)
+        c.malha("Raio", luz, c.cilindro(0.1, 0.05, 9.0, 8, tampas=False),
+                c.shader(SH_FEIXE, cor=cor(tom), altura=9.0, intensidade=0.0, queda=0.8), (0, 4.6, 0), sombra=False)
 
     holo = c.shader(SH_HOLO, cor=cor((0.45, 0.9, 1.0)), opacidade=0.4, linhas_por_metro=6.0)
     emblema = enfeite(c, "Emblema", ".", (0, 12.0, 0), giro=(0, 9, 0), amp=0.3, periodo=7.0)

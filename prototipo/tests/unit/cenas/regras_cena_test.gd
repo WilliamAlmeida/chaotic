@@ -72,7 +72,7 @@ func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
 		for f in falas:
 			if f != null and f.voz != &"":
 				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
-	assert_int(n).is_equal(11)
+	assert_int(n).is_equal(20)
 
 
 func test_toda_regiao_tem_cena_de_chegada_que_materializa_o_leitor() -> void:
@@ -93,6 +93,34 @@ func test_encontro_tem_um_plano_por_fala_com_o_mesmo_texto() -> void:
 		assert_int(c.planos.size()).is_equal(npc.acampamento.falas.size())
 		for i in c.planos.size():
 			assert_str(c.planos[i].fala.texto).is_equal(npc.acampamento.falas[i])
+
+
+func test_toda_vitoria_da_escada_tem_cena_que_acende_a_luz() -> void:
+	assert_int(Dados.npcs_em_ordem().size()).is_equal(NucleoRede.LUZES)
+	for npc in Dados.npcs_em_ordem():
+		var c := CenaDados.do_id(RegrasCena.luz(npc.id))
+		assert_object(c).override_failure_message(npc.id).is_not_null()
+		assert_str(String(c.planos[0].evento)).is_equal("acender")
+
+
+func test_cena_do_salao_segue_a_historia() -> void:
+	var nada: Array[StringName] = []
+	var novato: Array[StringName] = [&"novato"]
+	assert_str(String(RegrasCena.cena_do_salao(nada, false, nada))).is_equal("prologo")
+	var vistas: Array[StringName] = [&"prologo"]
+	assert_str(String(RegrasCena.cena_do_salao(vistas, false, nada))).is_empty()
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, nada))).is_equal("despertar")
+	# Save de antes das cenas: sem prólogo visto, nada de despertar.
+	assert_str(String(RegrasCena.cena_do_salao(nada, true, nada))).is_empty()
+	vistas.append(&"despertar")
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, novato))).is_equal("luz_novato")
+	vistas.append(&"luz_novato")
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, novato))).is_empty()
+
+
+func test_migracao_4_para_5_da_as_luzes_ja_ganhas_como_vistas() -> void:
+	var d := Salvamento.migrar_4_para_5({"estado": {"npcs_vencidos": ["novato"], "cenas_vistas": ["chegada_bosque"]}})
+	assert_array(d["estado"]["cenas_vistas"]).contains_exactly(["chegada_bosque", "luz_novato"])
 
 
 func test_migracao_3_para_4_marca_so_o_que_o_jogador_ja_viveu() -> void:

@@ -42,7 +42,10 @@ func tentar(npc: NpcDados) -> bool:
 	e.rotation.y = OuvinteCenas.rumo(e.global_position, base.global_position)
 	_completa = false
 	conversa.terminada.connect(func(_n: NpcDados, completa: bool) -> void: _completa = completa)
-	var palco := PalcoCena.criar(salao, e, salao.camera, salao.get_node_or_null(^"HUD") as CanvasLayer)
+	var lume := salao.cenas.lume
+	if lume != null:
+		lume.ir_ao_palco(e.global_transform * OuvinteCenas.PALCO_ENCONTRO, base.global_position)
+	var palco := PalcoSalao.do_salao(salao, lume)
 	diretor = DiretorCena.acompanhar(palco, cena, _alvos(base), conversa)
 	diretor.terminada.connect(_ao_terminar.bind(npc, cena), CONNECT_ONE_SHOT)
 	return true
