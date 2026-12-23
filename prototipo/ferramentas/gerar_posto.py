@@ -149,6 +149,8 @@ def moveis(c):
     for x, z, tom, virada in ((-0.98, 0.28, AZUL, True), (-0.42, 0.36, VERMELHO, False), (0.5, 0.35, AREIA, False), (1.0, 0.25, ROXO, False)):
         if virada:
             caneca = c.no("CanecaAzul", "Node3D", mesa, (x, 0.84, z))
+            # Só aparece quando alguém a desvira (PostoLeitores).
+            c.malha("Fundo", caneca, c.cilindro(0.07, 0.07, 0.01, 10), c.toon((0.2, 0.15, 0.13), contorno=False), (0, 0.001, 0), sombra=False)
             c.malha("Copo", caneca, c.cilindro(0.075, 0.09, 0.17, 10), c.toon(tom), (0, 0.085, 0))
             c.malha("Asa", caneca, c.toro(0.035, 0.055, 12, 6), c.toon(tom), (0.1, 0.09, 0), (90, 0, 0))
         else:

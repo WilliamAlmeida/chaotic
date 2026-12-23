@@ -146,7 +146,7 @@ func _ao_terminar_chegada(_completa: bool) -> void:
 
 func _ao_conversar(npc: NpcDados) -> void:
 	var a := mundo.rivais.acampamento(npc)
-	var cena := CenaDados.do_id(StringName("encontro_%s" % npc.id))
+	var cena := CenaDados.do_id(mundo.rivais.cena_da_conversa(npc))
 	if a == null or Jogo.estado == null or not RegrasCena.deve_tocar(cena, Jogo.estado.cenas_vistas, sem_tela()):
 		return
 	var d := a.global_position - mundo.explorador.global_position

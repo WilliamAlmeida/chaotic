@@ -121,7 +121,7 @@ func abrir_conversa(a: AcampamentoRival) -> ConversaRival:
 		regiao.get_node(^"HUD").add_child(conversa)
 		Entrada.definir_contexto(Entrada.Contexto.INTERFACE)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	conversa.mostrar(a.npc)
+	conversa.mostrar(a.npc, _falas_novas(a.npc))
 	conversa.terminada.connect(_ao_terminar.bind(a), CONNECT_ONE_SHOT)
 	a.atender(regiao.explorador.global_position)
 	a.reagir()
@@ -130,6 +130,15 @@ func abrir_conversa(a: AcampamentoRival) -> ConversaRival:
 	_atualizar_dica()
 	conversa_aberta.emit(a.npc)
 	return conversa
+
+
+func _falas_novas(npc: NpcDados) -> PackedStringArray:
+	return npc.acampamento.falas_novas(_conhecido(npc), Jogo.estado.cenas_vistas) if Jogo.estado != null else PackedStringArray()
+
+
+## Id da cena de câmera da conversa que está abrindo com `npc`.
+func cena_da_conversa(npc: NpcDados) -> StringName:
+	return StringName("encontro_%s" % npc.id) if _falas_novas(npc).is_empty() else npc.acampamento.cena_depois
 
 
 func _ao_terminar(npc: NpcDados, _completa: bool, a: AcampamentoRival) -> void:

@@ -38,7 +38,9 @@ VOZ_LUME = "8d476990e4774722b020803945dc8679"  # pública, neutra, sem ser de fa
 # Rival -> voz da Deepgram. O começo do id da fala (antes do último "_") diz de quem ela é.
 VOZES = {
     "pt": {"novato": "flux-mateus-pt", "duelista": "flux-marcia-pt", "andarilha": "flux-bianca-pt",
-           "vigia": "flux-miguel-pt", "mestre": "flux-renato-pt", "campeao": "flux-marta-pt"},
+           "vigia": "flux-miguel-pt", "mestre": "flux-renato-pt", "campeao": "flux-marta-pt",
+           # As vozes das lembranças: gente que ninguém lembra mais.
+           "leitor": "flux-pedro-pt"},
     "en": {},
 }
 
@@ -115,6 +117,15 @@ FALAS = {
         "lume_bosque_velamar_leu": "Ele está olhando para o lago de outro jeito.",
         "lume_bosque_velamar_vai": "Olha! Ele vai entrar na água.",
         "lume_bosque_lente": "Uma lente de leitura. Tem lugar para ela em algum canto.",
+        "leitor_1": "Nesta mesa já não cabia mais gente. Hoje sobra lugar, e ninguém acha estranho.",
+        "leitor_2": "O Vigia passou aqui agora há pouco. Olhou a placa e perguntou o que eram aqueles riscos.",
+        "leitor_3": "Então esta noite fica aqui, na lente. Um dia, alguém vai saber ler.",
+        "leitor_4": "Você fica. Se eu não voltar, espera o próximo Leitor. Combinado?",
+        "leitor_5": "Se eu chegar, faço assim. Três vezes. Quer dizer: estou aqui.",
+        "lume_bosque_combinado": "Combinado.",
+        "lume_bosque_porque": "...Por que eu disse isso?",
+        "vigia_12": "Eu dividia o pão com alguém, nesse Posto.",
+        "vigia_13": "Lembro onde a pessoa sentava. O nome, não.",
         "lume_bosque_falta_luz": "Falta luz. Aqui dentro, só de noite.",
         "lume_colunas": "Nove colunas. Não lembro de serem nove.",
         "lume_leitura": "Olha! Ela parou. Ela lembrou quem é.",
@@ -294,6 +305,8 @@ def mixar_estatica(crua):
 # Rival -> (tom em semitons, filtro, rt60 do espaço, abafo do espaço (Hz), quanto de espaço). O lugar aparece na
 # cauda: pedra perto, mar aberto e mole, areia quase seca, salão grande.
 MIXAGEM = {
+    # Lembranças: um pouco mais agudas que a voz de origem (não dizem quem era) e com a sala em volta.
+    "leitor": (2.0, "highpass=f=130,lowpass=f=7500,equalizer=f=2600:t=q:w=1:g=2", 1.4, 3600.0, 0.24),
     "novato": (1.0, "highpass=f=110,equalizer=f=3200:t=q:w=1:g=2", 1.1, 5000.0, 0.10),
     "duelista": (-1.0, "highpass=f=80,equalizer=f=220:t=q:w=1:g=2,equalizer=f=2800:t=q:w=1:g=1.5", 0.9, 4200.0, 0.13),
     # O lenço no rosto: um pouco menos de agudo, sem perder as consoantes.
@@ -493,6 +506,14 @@ def base_sinal():
                  ([65.4, 98.0, 146.8], 14.0, 5.0, 7.0, 26.0, .22)], [], (2.8, 4200), .42)
 
 
+def base_lembranca():
+    """Uma lembrança na luz: fogo baixo, um acorde que não resolve e três notas iguais, o sinal."""
+    return base("cena_lembranca", 44.0, [("vento2.mp3", 4.0, .10, 600)],
+                [([110.0, 164.8, 220.0, 277.2], 13.0, 4.0, 5.0, 0.0, .26), ([92.5, 185.0, 220.0, 329.6], 13.0, 4.0, 5.0, 9.5, .25),
+                 ([98.0, 146.8, 246.9, 293.7], 13.0, 4.0, 5.0, 19.0, .25), ([110.0, 164.8, 220.0, 329.6], 14.0, 4.0, 7.0, 28.5, .26)],
+                [(1.0, 880.0, .3), (9.8, 659.3, .25), (19.4, 740.0, .25), (28.8, 659.3, .25), (36.0, 880.0, .2)], (2.6, 4200), .45)
+
+
 def base_festa():
     """Alguém respondeu: três notas rápidas que se repetem subindo, sobre um acorde claro."""
     notas = [(0.1 + 1.32 * k + 0.44 * i, f * 2 ** ([0, 5, 7, 12][k % 4] / 12), .55) for k in range(5) for i, f in
@@ -563,7 +584,7 @@ BASES = {
     "cena_encontro_salao": (base_encontro_salao, -25),
     "abertura_quarto": (base_quarto, -30), "abertura_estatica": (base_estatica, -27),
     "cena_prologo": (base_prologo, -25), "cena_despertar": (base_despertar, -23), "cena_luz": (base_luz, -22), "cena_virada": (base_virada, -23),
-    "cena_final": (base_final, -22), "cena_sinal": (base_sinal, -27), "cena_festa": (base_festa, -21),
+    "cena_final": (base_final, -22), "cena_sinal": (base_sinal, -27), "cena_lembranca": (base_lembranca, -27), "cena_festa": (base_festa, -21),
     "cena_guardioes": (base_guardioes, -25), "cena_creditos": (base_creditos, -20),
 }
 

@@ -5,7 +5,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
 ## primeira leitura), nara (o cabide), posto (a casa por fora e por
-## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, luz-<rival> ou uma parte do final: final-aetheris,
+## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -68,6 +68,10 @@ func _ready() -> void:
 		await _fumarel()
 	elif _cena == "velamar":
 		await _velamar()
+	elif _cena == "lembranca":
+		await _lembranca()
+	elif _cena == "momentos":
+		await _momentos()
 	elif _cena == "ultima-luta":
 		await _ultima_luta()
 	else:
@@ -449,6 +453,103 @@ func _velamar() -> void:
 	_por(mundo, h.posto.lente.global_position + Vector3(-0.8, 0, -1.4), h.posto.lente.global_position)
 	await _segundos(1.2)
 	await _foto("velamar-7-pega")
+
+
+## A lembrança do Posto, de noite, e o que muda depois: a caneca, as pegadas, a mesa e a fala nova do Vigia.
+func _lembranca() -> void:
+	Jogo.estado.periodo = RegrasTempo.NOITE
+	Jogo.estado.bloqueios_abertos.append_array([RegrasPosto.PORTA, RegrasPosto.FOGO])
+	for id: StringName in [RegrasPosto.VIRADA_CRAGUIL, RegrasPosto.VIRADA_FUMAREL, RegrasPosto.VIRADA_VELAMAR, RegrasPosto.LENTE_ACHADA]:
+		Jogo.marcar_cena_vista(id)
+	Jogo.conhecer_rival(Dados.npc(&"vigia"))
+	var mundo := await _bosque(true)
+	var posto := (mundo.travessia as TravessiaTeralume).posto
+	await _segundos(1.0)
+	var p := posto.to_global(Vector3(0.6, 0.05, 0.6))
+	mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, posto.rotation.y), p))
+	mundo.camera.iniciar_exploracao(mundo.explorador, posto.rotation.y)
+	while not is_instance_valid(posto.lembranca):
+		await get_tree().process_frame
+	await _fotografar(posto.lembranca, "lembranca", [0.12, 0.5, 0.95])
+	await _segundos(1.5)
+	await _foto("lembranca-fim")
+	posto._receber_visita()
+	_olho(mundo, posto.to_global(Vector3(0.9, 2.2, 1.9)), posto.to_global(Vector3(-0.6, 0.5, -0.2)), 60.0)
+	mundo.ouvinte_lume.lume.visible = false
+	mundo.explorador.visible = false
+	await _segundos(0.4)
+	await _foto("lembranca-visita")
+	posto.ler(PostoLeitores.LIVRO)
+	await _segundos(0.5)
+	await _foto("lembranca-livro")
+	posto._tela.fechar()
+	mundo.ouvinte_lume.lume.visible = true
+	mundo.explorador.visible = true
+	mundo.camera.camera.make_current()
+	var a := mundo.rivais.acampamento(Dados.npc(&"vigia"))
+	_por(mundo, a.global_transform * Vector3(0, 0, -2.6), a.global_position)
+	await _segundos(0.5)
+	await _conversar(mundo.rivais.abrir_conversa(a), mundo.cenas, "lembranca-vigia")
+
+
+## Os momentos da vida de todo dia no Bosque, um atrás do outro.
+func _momentos() -> void:
+	Jogo.estado.bloqueios_abertos.append_array([RegrasPosto.PORTA, RegrasPosto.FOGO])
+	for id: StringName in [RegrasPosto.VIRADA_CRAGUIL, RegrasPosto.VIRADA_FUMAREL, RegrasPosto.VIRADA_VELAMAR, RegrasPosto.LENTE_POSTA, &"lembranca_bosque"]:
+		Jogo.marcar_cena_vista(id)
+	Jogo.estado.periodo = RegrasTempo.DIA
+	var mundo := await _bosque(true)
+	var vida := mundo.get_node(^"VidaBosque") as VidaBosque
+	var posto := vida.posto
+	mundo.explorador.visible = false
+	mundo.get_node(^"HUD").visible = false
+	vida.set_process(false)
+	await _segundos(1.0)
+	var filmar := func(id: StringName, quem: StringName, de: Vector3, tempos: Array) -> void:
+		var h := vida.historia(quem)
+		h._soltar()
+		vida.momento = id
+		vida.encenar()
+		for i in tempos.size():
+			await _segundos(tempos[i])
+			_olho(mundo, h.criatura.global_position + de, h.criatura.global_position + Vector3.UP * 0.6)
+			await _foto("momento-%s-%d" % [id, i])
+	await filmar.call(RegrasMomentos.ESCORREGA, &"craguil", Vector3(-3, 1.8, -3.2), [0.5, 0.6, 0.5, 1.0])
+	var c := vida.historia(&"craguil")
+	var v := vida.historia(&"velamar").criatura.global_position
+	c._por_em(c._chao(Vector2(v.x - 6, v.z + 1)))
+	await _segundos(1.0)
+	await filmar.call(RegrasMomentos.CHEIRA, &"craguil", Vector3(-3.5, 2.2, 3.5), [3.0, 1.2, 1.2, 1.5])
+	Jogo.relogio.descansar()
+	Jogo.relogio.descansar()
+	mundo.clima.ajustar_agora()
+	await _segundos(0.5)
+	c._soltar()
+	c._por_em(posto.palha())
+	c._deitar()
+	await _segundos(1.0)
+	await filmar.call(RegrasMomentos.RONCA, &"craguil", posto.global_basis * Vector3(2.6, 1.6, 2.2), [0.5, 1.2, 1.6])
+	var f := vida.historia(&"fumarel")
+	f._por_em(f._chao(Vector2(4, -8)))
+	await filmar.call(RegrasMomentos.ATRAVESSA, &"fumarel", Vector3(-3.4, 1.8, -2.4), [0.9, 0.6, 1.0, 0.7])
+	var a := vida.historia(&"velamar")
+	a._por_em(posto.to_global(Vector3(0, 0, 9)))
+	f._por_em(posto.guarda())
+	vida.momento = RegrasMomentos.OS_TRES
+	vida.encenar()
+	_olho(mundo, posto.to_global(Vector3(-5.5, 3.2, 10)), posto.to_global(Vector3(0, 0.8, 3)))
+	await _segundos(9.0)
+	await _foto("momento-os-tres")
+	a._soltar()
+	f._soltar()
+	a._por_em(a._chao(HistoriaVelamar.MARGEM[0] + Vector2(-1, -2)))
+	f._por_em(f._chao(HistoriaVelamar.MARGEM[0] + Vector2(-4, -2)))
+	vida.momento = RegrasMomentos.ENCARAM
+	vida.encenar()
+	_olho(mundo, a._chao(HistoriaVelamar.MARGEM[0] + Vector2(-1.3, 5.5)) + Vector3.UP * 2.6, a._chao(HistoriaVelamar.MARGEM[0] + Vector2(-1.3, 0)) + Vector3.UP * 0.7)
+	for i in 3:
+		await _segundos(2.6)
+		await _foto("momento-encaram-%d" % i)
 
 
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:

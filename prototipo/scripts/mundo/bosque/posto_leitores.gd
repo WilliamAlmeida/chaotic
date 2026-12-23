@@ -22,6 +22,14 @@ const PERTO_LER := 1.9
 const PERTO_CASA := 11.0
 const PERTO_MESA := 2.2
 
+## A tela de luz da lembrança, na parede de trás: centro, largura (m); onde o Leitor e o Lume ficam vendo.
+const PAREDE := Vector3(0.7, 1.5, -2.1)
+const LARGURA_LUZ := 3.7
+const LUGAR_LEITOR := Vector3(-1.85, 0.05, 0.75)
+const LUGAR_LUME := Vector3(-0.3, 1.5, 0.75)
+## Marcas de bota do Vigia: (x, z) de cada passo, da rampa até a caneca azul.
+const PEGADAS: Array[Vector2] = [Vector2(0.2, 4.7), Vector2(-0.1, 4.1), Vector2(0.2, 3.5), Vector2(-0.1, 2.9), Vector2(0.1, 2.2),
+	Vector2(-0.3, 1.6), Vector2(-0.2, 1.0), Vector2(-0.95, 0.75), Vector2(-1.15, 0.2), Vector2(-0.95, -0.15)]
 ## O que se lê: [lugar (x, z), ação, título, texto].
 const LEITURAS: Array[Array] = [
 	[Vector2(0.15, -0.87), "Abrir o livro", "Ecos de Aetheris",
@@ -33,6 +41,14 @@ const LEITURAS: Array[Array] = [
 	[Vector2(-0.35, 3.4), "Ler a placa", "Placa partida",
 		"\"POSTO DOS LEITORES. Quem cuida:\" A metade com o nome não está aqui."],
 ]
+const LIVRO := 0
+const MESA := 2
+## O que muda no que se lê depois da lembrança: {índice: texto}; o da mesa, só com a caneca desvirada.
+const DEPOIS := {
+	LIVRO: "As páginas foram arrancadas. Na última folha há uma palavra que não estava aí: \"Leitor\".",
+	MESA: "A caneca azul está de pé. Alguém passou por aqui e a desvirou. Na poeira, as cinco marcas redondas continuam vazias.",
+}
+const REVER := "Ver a lembrança"
 
 var entulho: Bloqueio
 ## Aberto = aceso.
@@ -40,7 +56,10 @@ var fogo: Bloqueio
 var lente: LenteLeitura
 var mundo: MundoTeralume
 var falas: FalasBosque
+## Tocando agora (null = nenhuma).
+var lembranca: Lembranca
 
+var _pegadas: Node3D
 var _dica: DicaInteracao
 var _leitura := -1
 var _tela: TelaLeitura
@@ -111,6 +130,51 @@ func ligar(p_mundo: MundoTeralume, p_falas: FalasBosque) -> void:
 		_dica = DicaInteracao.criar(mundo.get_node(^"HUD"))
 	lente = LenteLeitura.criar(mundo, falas)
 	_lente_posta.visible = RegrasPosto.lente(Jogo.estado.cenas_vistas) == RegrasPosto.Lente.NO_SUPORTE
+	_receber_visita()
+	if mundo.relogio != null and not mundo.relogio.periodo_mudou.is_connected(_ao_virar_periodo):
+		mundo.relogio.periodo_mudou.connect(_ao_virar_periodo)
+
+
+func _ao_virar_periodo(_periodo: StringName) -> void:
+	if not dentro(mundo.explorador.global_position):
+		_receber_visita()
+
+
+## Depois da lembrança, e sem o jogador ali, o Vigia passou pelo Posto: a caneca azul de pé e o rastro das botas.
+func _receber_visita() -> void:
+	if not Lembranca.vista(&"bosque") or visitado():
+		return
+	var caneca := $Moveis/Mesa_CanecaAzul as Node3D
+	caneca.rotation.x = PI
+	caneca.position.y += 0.17
+	_pegadas = Node3D.new()
+	_pegadas.name = "Pegadas"
+	add_child(_pegadas)
+	var sola := CylinderMesh.new()
+	sola.top_radius = 0.075
+	sola.bottom_radius = 0.075
+	sola.height = 0.008
+	sola.radial_segments = 12
+	sola.material = VeioMinerio.material_liso(Color(0.13, 0.09, 0.06, 0.6))
+	for i in PEGADAS.size():
+		var p := PEGADAS[i]
+		var d := PEGADAS[mini(i + 1, PEGADAS.size() - 1)] - PEGADAS[maxi(i - 1, 0)]
+		var pe := Node3D.new()
+		pe.position = Vector3(p.x, 0.012, p.y)
+		pe.rotation.y = atan2(-d.x, -d.y)
+		_pegadas.add_child(pe)
+		for parte: Array in [[-0.06, Vector3(0.95, 1, 1.5)], [0.13, Vector3(0.8, 1, 0.8)]]:
+			var m := MeshInstance3D.new()
+			m.mesh = sola
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.position.z = parte[0]
+			m.scale = parte[1]
+			pe.add_child(m)
+
+
+## O Vigia já passou por aqui?
+func visitado() -> bool:
+	return _pegadas != null
 
 
 func aberto() -> bool:
@@ -189,6 +253,9 @@ func _process(_delta: float) -> void:
 	if dentro(p):
 		falas.dizer(&"dentro")
 		_por_a_lente(p)
+		if not Lembranca.vista(&"bosque") and pode_lembrar() and p.distance_to(_lente_posta.global_position) <= PERTO_MESA \
+				and not OuvinteCenas.sem_tela_em(mundo) and mundo.cenas != null and mundo.cenas.momento_calmo():
+			lembrar()
 	elif not aberto() and p.distance_to(porta()) <= PERTO_CASA:
 		falas.dizer(&"porta")
 	var nova := _perto_de_ler(p)
@@ -196,7 +263,7 @@ func _process(_delta: float) -> void:
 		return
 	_leitura = nova
 	if nova >= 0:
-		_dica.mostrar(LEITURAS[nova][1])
+		_dica.mostrar(acao(nova))
 	else:
 		_dica.esconder()
 
@@ -216,8 +283,37 @@ func _por_a_lente(p: Vector3) -> void:
 		falas.dizer(&"falta_luz", true)
 
 
+## O fogo atravessa a lente e desenha na parede: só à noite, com a porta aberta, o braseiro aceso e a lente no suporte.
+func pode_lembrar() -> bool:
+	return aberto() and aceso() and mundo.relogio != null and mundo.relogio.periodo() == RegrasTempo.NOITE \
+		and RegrasPosto.lente(Jogo.estado.cenas_vistas) == RegrasPosto.Lente.NO_SUPORTE
+
+
+## Toca a lembrança do último Leitor do Posto.
+func lembrar() -> Lembranca:
+	if is_instance_valid(lembranca):
+		return lembranca
+	var parede := to_global(PAREDE)
+	var e := mundo.explorador
+	var pe := to_global(LUGAR_LEITOR)
+	var rumo := OuvinteCenas.rumo(pe, parede)
+	e.teleportar(Transform3D(Basis(Vector3.UP, rumo), pe))
+	mundo.camera.iniciar_exploracao(e, rumo)
+	if mundo.ouvinte_lume != null:
+		mundo.ouvinte_lume.lume.ir_ao_palco(to_global(LUGAR_LUME), parede, true)
+	var lente_em := _lente_posta.global_position
+	var de_frente := atan2(-global_basis.z.x, -global_basis.z.z)
+	lembranca = Lembranca.tocar(mundo, &"bosque", FigurasBosque.new(), global_transform * Transform3D(Basis.IDENTITY, PAREDE),
+		LARGURA_LUZ, {&"lente": func() -> Array: return [lente_em, de_frente]})
+	return lembranca
+
+
 ## Some com o que está entre a câmera e o jogador: o telhado, e cada parede vista por fora.
 func _abrir_vista() -> void:
+	if is_instance_valid(lembranca):
+		for no: Node3D in [_telhado, $ParedeTras, $ParedeFrente, $ParedeEsq, $ParedeDir]:
+			no.visible = true
+		return
 	var p := mundo.explorador.global_position
 	var c := to_local(mundo.camera.camera.global_position)
 	var sala := dentro(p)
@@ -255,7 +351,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	ler(_leitura)
 
 
-## Abre a leitura `i`.
+## O que o botão faz na leitura `i`: à noite, com a lente e o fogo, a mesa mostra a lembrança de novo.
+func acao(i: int) -> String:
+	return REVER if i == MESA and Lembranca.vista(&"bosque") and pode_lembrar() else LEITURAS[i][1]
+
+
+## Texto da leitura `i`, com o que mudou depois da lembrança.
+func texto(i: int) -> String:
+	return DEPOIS[i] if DEPOIS.has(i) and Lembranca.vista(&"bosque") and (i != MESA or visitado()) else LEITURAS[i][3]
+
+
+## Abre a leitura `i` (null = no lugar dela, tocou a lembrança).
 func ler(i: int) -> TelaLeitura:
-	_tela = TelaLeitura.abrir(mundo.get_node(^"HUD"), LEITURAS[i][2], LEITURAS[i][3])
+	if acao(i) == REVER:
+		lembrar()
+		return null
+	_tela = TelaLeitura.abrir(mundo.get_node(^"HUD"), LEITURAS[i][2], texto(i))
 	return _tela

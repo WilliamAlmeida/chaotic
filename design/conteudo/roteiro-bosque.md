@@ -1,6 +1,6 @@
 # Roteiro do Bosque: o Posto dos Leitores
 
-> Aprovado junto com a história (2026-12-23). **Construído até aqui: passos 1 e 2 (o Posto e as três criaturas).** É o modelo das outras regiões:
+> Aprovado junto com a história (2026-12-23). **Construído inteiro em 2026-12-23.** É o modelo das outras regiões:
 > se funcionar jogando, cada uma ganha o seu mistério, em outro formato. A história geral está em
 > `historia-completa.md`; os períodos e o sono das criaturas, em `tempo-e-clima.md` e `ia-de-criatura.md`.
 
@@ -216,8 +216,15 @@ aparecer.
    - O Velamar larga a lente na margem norte, virada para a Clareira, com um fio de luz para ser vista de longe.
    - A lente vai para a mesa a qualquer hora; sem noite e fogo, o Lume diz "Falta luz. Aqui dentro, só de noite."
    - Quem conta cada história é uma `HistoriaCriatura`. "Uma virada por período" fica em `EstadoJogo.posto_virada_em`.
-3. **A lembrança** e o que muda depois dela.
-4. **A vida de todo dia.**
+3. **A lembrança [feito]** e o que muda depois dela. O que mudou ao construir:
+   - Na primeira vez ela começa sozinha quando o Leitor chega à mesa com tudo pronto. Depois, a mesa oferece "Ver a lembrança", sem os
+     comentários do Lume.
+   - A caneca desvirada e as pegadas aparecem quando o período vira ou na próxima chegada, nunca com o jogador dentro da casa.
+   - Quem ainda não conhece o Vigia ouve primeiro a apresentação dele; a fala do pão vem na conversa seguinte.
+   - Peças que as outras regiões usam: `scripts/mundo/lembrancas/` (`Lembranca`, `TelaDeLuz`, `FigurasDeLuz`), e
+     `AcampamentoDados.marca_depois` e `cena_depois` para a conversa nova de um Guardião.
+4. **A vida de todo dia [feito]**: `RegrasMomentos` (a tabela e o sorteio) e `VidaBosque` (o que cada um faz). O sorteio é por
+   período, e o último momento fica no save.
 
 ## Riscos e o que o playtest responde
 
@@ -236,5 +243,5 @@ aparecer.
 | Pergunta | Decisão |
 |---|---|
 | O Lume diz "Combinado" no fim da lembrança? | **Sim** (William, 2026-12-23) |
-| Que voz tem o Leitor da lembrança? | *Em aberto.* Sugestão: neutra, como a do Lume, para não fechar quem era |
-| O Fumarel vira manso no Posto depois da lembrança? | *Em aberto.* Sugestão: só na varanda; fora dali, continua perigoso |
+| Que voz tem o Leitor da lembrança? | Neutra: uma voz de origem masculina, com o tom subido (`leitor`, em `gerar_vozes.py`) |
+| O Fumarel vira manso no Posto depois da lembrança? | Só guardando o Posto; caçando, continua perigoso |

@@ -47,7 +47,7 @@ func marca() -> StringName:
 
 
 func em_virada() -> bool:
-	return fase() != RegrasPosto.Fase.VIDA_NOVA and passo >= Passo.INDO
+	return fase() != RegrasPosto.Fase.VIDA_NOVA and passo >= Passo.INDO and passo != ROTEIRO
 
 
 func _interrompivel() -> bool:
@@ -55,6 +55,7 @@ func _interrompivel() -> bool:
 
 
 func _contar(delta: float) -> void:
+	_reconhecer_o_leitor()
 	match passo:
 		Passo.LIVRE:
 			_livre(delta)
@@ -158,6 +159,12 @@ func _acender() -> void:
 		_concluir_virada()
 
 
+## Depois da lembrança ele não estranha mais o jogador no Posto; caçando, continua perigoso.
+func _reconhecer_o_leitor() -> void:
+	if Lembranca.vista(&"bosque") and not is_instance_valid(mundo.cenas.diretor if mundo.cenas != null else null):
+		criatura.percepcao.suspensa = fase() == RegrasPosto.Fase.VIDA_NOVA and not fora
+
+
 # --- Vida nova ---------------------------------------------------------------------------------------------------
 
 func _vigiar(delta: float) -> void:
@@ -166,6 +173,9 @@ func _vigiar(delta: float) -> void:
 		_partir()
 		return
 	_turno += delta
+	# Deitado à porta, com o focinho para a Clareira.
+	if not fora and criatura.cerebro.esperando() and _calma():
+		criatura.olhar_para(Vector3.ZERO)
 	if _turno < (CACA if fora else GUARDA) or not _calma():
 		return
 	fora = not fora

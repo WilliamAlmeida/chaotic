@@ -269,6 +269,7 @@ func _contar_bosque() -> void:
 	for h: HistoriaCriatura in [historia_craguil, historia_fumarel, historia_velamar]:
 		if h != null:
 			historias.append(h)
+	VidaBosque.criar(self, posto)
 
 
 ## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).

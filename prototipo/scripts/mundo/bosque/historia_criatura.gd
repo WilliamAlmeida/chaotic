@@ -8,6 +8,10 @@ extends Node
 signal virou
 
 const LIVRE := 0
+## Seguindo um roteiro curto (`encenar`): passos em ordem, cada um uma lista [tipo, ...]:
+## ["ir", ponto, velocidade] pela navegação; ["reto", ponto, velocidade]; ["gesto", clipe, segundos];
+## ["olhar", ponto]; ["espera", segundos]; ["faz", Callable].
+const ROTEIRO := 90
 ## Virada: espera (s) antes de começar, distância máxima (m) do jogador e velocidade (m/s) da criatura.
 const ESPERA_VIRADA := 7.0
 const PERTO := 48.0
@@ -34,6 +38,10 @@ var _lida_agora := false
 var _pontos: PackedVector3Array
 ## Pontos que faltam num caminho em linha reta (dentro da casa, dentro do lago).
 var _rota: Array[Vector3] = []
+var _roteiro: Array = []
+var _depois := Callable()
+## O período virou no meio de algo que não podia parar: a rotina nova espera.
+var _rotina_atrasada := false
 
 
 ## Liga a história à criatura `no` da cena. false = ela não existe aqui.
@@ -106,8 +114,68 @@ func _process(delta: float) -> void:
 		falas.dizer(&"fita")
 	_t += delta
 	# Livre e conduzida: é outra coisa que a segura (a primeira leitura, o olhar de quem acabou de lembrar).
-	if passo != LIVRE or not criatura.conduzida:
+	if passo == ROTEIRO:
+		_seguir_roteiro()
+	elif passo != LIVRE or not criatura.conduzida:
 		_contar(delta)
+
+
+## A criatura faz os `passos` em ordem e volta à rotina; no fim, chama `depois`.
+func encenar(passos: Array, depois := Callable()) -> void:
+	_conduzir(ROTEIRO)
+	_roteiro = passos.duplicate()
+	_depois = depois
+	_comecar_passo()
+
+
+func _comecar_passo() -> void:
+	_t = 0.0
+	if _roteiro.is_empty():
+		var f := _depois
+		_depois = Callable()
+		_soltar()
+		if f.is_valid():
+			f.call()
+		if _rotina_atrasada and passo == LIVRE:
+			_rotina_atrasada = false
+			_arrumar_rotina(false)
+		return
+	var p: Array = _roteiro[0]
+	match String(p[0]):
+		"ir", "reto":
+			criatura.velocidade = p[2] if p.size() > 2 else VELOCIDADE * 0.6
+			if p[0] == "ir":
+				criatura.ir_para(p[1])
+			else:
+				criatura.ir_reto(p[1])
+		"gesto":
+			criatura.parar()
+			criatura.gesto(p[1], p[2])
+		"olhar":
+			criatura.parar()
+			criatura.olhar_para(p[1])
+		"espera":
+			criatura.parar()
+		"faz":
+			(p[1] as Callable).call()
+
+
+func _seguir_roteiro() -> void:
+	var p: Array = _roteiro[0]
+	var acabou := true
+	match String(p[0]):
+		"ir", "reto":
+			acabou = _chegou(p[1])
+			if acabou:
+				criatura.parar()
+		"gesto":
+			acabou = _t >= float(p[2])
+		"espera":
+			acabou = _t >= float(p[1])
+	# O que o passo chamou pode ter largado o roteiro.
+	if acabou and passo == ROTEIRO:
+		_roteiro.pop_front()
+		_comecar_passo()
 
 
 ## Livre: vê se é hora da virada. true = é (ou está esperando a hora certa), e nada mais acontece neste quadro.
@@ -151,6 +219,7 @@ func _ao_ler(_s: ScanDados) -> void:
 func _ao_virar_periodo(_periodo: StringName) -> void:
 	_lida_agora = false
 	if not _interrompivel():
+		_rotina_atrasada = passo == ROTEIRO
 		return
 	if passo != LIVRE:
 		_soltar()
@@ -209,6 +278,12 @@ func _chegou(lugar: Vector3) -> bool:
 func _por_em(lugar: Vector3) -> void:
 	criatura.global_position = lugar
 	criatura.reset_physics_interpolation()
+
+
+## Livre para um momento da rotina: já vive a vida nova, não está em outra coisa nem de olho no jogador.
+func disponivel() -> bool:
+	return fase() == RegrasPosto.Fase.VIDA_NOVA and passo == LIVRE and criatura.ativa and not criatura.fora_de_cena \
+		and not criatura.perdida and not criatura.conduzida and _calma()
 
 
 func _calma() -> bool:
