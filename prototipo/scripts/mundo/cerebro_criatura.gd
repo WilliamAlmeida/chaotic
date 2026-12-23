@@ -106,6 +106,8 @@ func configurar(c: Criatura, p_executor: ExecutorPoder, p_ajustes: AjustesCriatu
 
 ## Só o AgendadorIA chama.
 func tick(dt: float) -> void:
+	if criatura != null and criatura.reconhecendo:
+		return
 	tempo_total += dt
 	_espontaneo_restante -= dt
 	_golpe_restante = maxf(0.0, _golpe_restante - dt)

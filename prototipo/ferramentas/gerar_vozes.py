@@ -100,6 +100,8 @@ FALAS = {
         "lume_despertar_3": "Os portões abriram! Agora dá para ir ao Acervo, ao treino e à Arena.",
         "lume_despertar_4": "Seis guardiões esperam na Arena. Vença cada um para acender a luz que ele guarda.",
         "lume_luneta_1": "Nenhuma dessas está na Rede. Que estranho.",
+        "lume_colunas": "Nove colunas. Não lembro de serem nove.",
+        "lume_leitura": "Olha! Ela parou. Ela lembrou quem é.",
         "lume_luz_novato": "A primeira luz! Agora esse Eco está gravado de vez.",
         "lume_luz_duelista": "Duas luzes. O Núcleo está mais forte.",
         "duelista_5": "A luz é sua. Mas presta atenção no que eu vou dizer.",

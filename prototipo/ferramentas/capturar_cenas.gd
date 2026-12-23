@@ -3,7 +3,8 @@ extends Node
 ## encontro com o rival dela (ou o Novato, no Salão) e salva quadros de cada plano. Usa preferências de teste e não grava
 ## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
-## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, luz-<rival> ou uma parte do final: final-aetheris,
+## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
+## primeira leitura), nara (o cabide), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -54,6 +55,10 @@ func _ready() -> void:
 		await _final(_cena.trim_prefix("final-"))
 	elif _cena == "novato":
 		await _novato()
+	elif _cena == "detalhes":
+		await _detalhes()
+	elif _cena == "nara":
+		await _nara()
 	elif _cena == "ultima-luta":
 		await _ultima_luta()
 	else:
@@ -194,6 +199,79 @@ func _depois_do_final(salao: Salao, nome: String) -> void:
 		await _segundos(0.6)
 	await _segundos(0.3)
 	await _foto(nome + "-luneta-2")
+
+
+## As nove colunas da Clareira, a fala do Lume e a primeira criatura lida.
+func _detalhes() -> void:
+	for id: StringName in [RegrasCena.PROLOGO, &"chegada_bosque"]:
+		Jogo.marcar_cena_vista(id)
+	Fluxo.ir_para_regiao(&"teralume", &"central")
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var alto := Camera3D.new()
+	mundo.add_child(alto)
+	alto.fov = 60.0
+	alto.look_at_from_position(Vector3(4, 25, 27), Vector3(0, 0, 0))
+	alto.make_current()
+	await _segundos(1.0)
+	await _foto("detalhe-clareira-alto")
+	alto.look_at_from_position(Vector3(-2, 2.2, 1), Vector3(-15, 1.6, 4))
+	await _segundos(0.4)
+	await _foto("detalhe-clareira-lado")
+	mundo.camera.camera.make_current()
+	_por(mundo, Vector3(-9.0, 0, 5.0), Vector3(-15.0, 0, 5.0))
+	await _segundos(10.0)
+	await _foto("detalhe-clareira-fala")
+	var c := mundo.criaturas.get_node(^"Bosque_Craguil") as Criatura
+	var d := (mundo.explorador.global_position - c.global_position).normalized()
+	_por(mundo, c.global_position + Vector3(d.x, 0, d.z) * 4.5, c.global_position)
+	await _segundos(0.5)
+	# De lado, para o Leitor não ficar na frente dela.
+	mundo.camera.iniciar_exploracao(mundo.explorador, mundo.explorador.global_rotation.y + 0.55)
+	var carta := ScanDados.new()
+	carta.especie_id = &"craguil"
+	mundo.scan.ultima_escaneada = c
+	mundo.scan.carta_concluida.emit(carta)
+	for i in 4:
+		await _segundos([0.3, 1.0, 2.2, 2.0][i])
+		await _foto("detalhe-leitura-%d" % (i + 1))
+
+
+func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:
+	p.y = mundo.altura_chao(p.x, p.z) + 0.05
+	var rumo := OuvinteCenas.rumo(p, para)
+	mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), p))
+	mundo.camera.iniciar_exploracao(mundo.explorador, rumo)
+
+
+## O cabide da Nara antes e depois do final.
+func _nara() -> void:
+	var carta := ScanDados.new()
+	carta.especie_id = &"craguil"
+	Jogo.estado.colecao.scans.append(carta)
+	Jogo.marcar_cena_vista(&"conversa_treinadora")
+	Fluxo.ir_para_salao()
+	await Fluxo.cena_trocada
+	var salao := Fluxo.cena() as Salao
+	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var treino := salao.estacao(Salao.ESTACAO_TREINO)
+	var p := treino.global_transform * Vector3(0, 0, 1.6)
+	var rumo := OuvinteCenas.rumo(p, treino.global_position)
+	salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), p))
+	salao.camera.iniciar_exploracao(salao.explorador, rumo)
+	await _segundos(1.0)
+	await _foto("detalhe-nara-antes")
+	var conversa := salao.interagir(Salao.ESTACAO_TREINO) as ConversaRival
+	conversa.avancar()
+	conversa.avancar()
+	await _segundos(2.5)
+	await _foto("detalhe-nara-fala")
+	conversa.encerrar(false)
+	Jogo.marcar_cena_vista(RegrasCena.QUARTO_FINAL)
+	get_tree().call_group(CabideFaixas.GRUPO, &"atualizar")
+	await _segundos(0.6)
+	await _foto("detalhe-nara-depois")
 
 
 ## A criatura do Bosque que esqueceu de novo: vista de longe, de perto e lembrando. O Vigia recusa a luta antes disso.

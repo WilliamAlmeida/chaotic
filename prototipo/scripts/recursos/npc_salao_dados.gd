@@ -11,6 +11,10 @@ extends NpcDados
 @export var falas_travada: PackedStringArray = []
 ## Primeira conversa com a estação aberta.
 @export var falas_primeira: PackedStringArray = []
+## Segunda conversa: algo que intriga a pessoa. Uma vez; vazia = não há.
+@export var falas_misterio: PackedStringArray = []
+## Primeira conversa depois do final da história. Uma vez; vazia = não há.
+@export var falas_final: PackedStringArray = []
 ## Conversa das outras vezes.
 @export var falas_volta: PackedStringArray = []
 ## Botão da última fala: abre a estação / só encerra (estação travada).

@@ -244,6 +244,8 @@ func configurar(ctx: Dictionary) -> void:
 	if recaida == null:
 		recaida = RecaidaBosque.criar(self)
 		atualizar_bussola()
+		PrimeiraLeitura.criar(self)
+		FalaDasColunas.criar(self)
 	if cenas.com_chegada():
 		cenas.tocar_chegada()
 

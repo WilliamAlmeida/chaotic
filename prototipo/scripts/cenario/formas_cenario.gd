@@ -20,7 +20,7 @@ const FORMAS: PackedStringArray = [
 	"rocha", "rocha_pontuda", "montanha", "vulcao", "basalto", "fumarola",
 	"arvore", "pinheiro", "arbusto", "cogumelo", "toco", "tufo", "raiz",
 	"cristal", "caco", "ossada",
-	"coluna", "coluna_quebrada", "arco", "arco_ruina", "muro_ruina", "estatua", "estandarte", "mureta",
+	"coluna", "coluna_quebrada", "coluna_caida", "arco", "arco_ruina", "muro_ruina", "estatua", "estandarte", "mureta",
 	"bloco", "andaime", "guindaste", "paredao_degraus",
 	"haste", "bobina", "plataforma", "nuvem", "relampago", "poste",
 	"rochedo", "coral", "coluna_coral", "farol", "ilha", "amurada",
@@ -166,6 +166,7 @@ static func malha(forma: String, cor_a: Color, cor_b: Color, cor_c: Color, semen
 		"ossada": _ossada(c, cor_a)
 		"coluna": _coluna(c, cor_a)
 		"coluna_quebrada": _coluna_quebrada(c, cor_a, g)
+		"coluna_caida": _coluna_caida(c, cor_a)
 		"arco": _arco(c, cor_a, g, false)
 		"arco_ruina": _arco(c, cor_a, g, true)
 		"muro_ruina": _muro_ruina(c, cor_a, g)
@@ -424,6 +425,19 @@ static func _coluna_quebrada(c: ConstrutorMalha, a: Color, g: RandomNumberGenera
 	c.prisma(_t(Vector3(0.05, 0.6 + h, 0), Vector3(0.25, g.randf() * TAU, 0.18)), raio * 0.9, raio * 0.4, 0.7, 7, a, true)
 	# Tambor caído ao lado.
 	c.prisma(_t(Vector3(1.9, 0.5, 0.6), Vector3(0, 0.6, PI * 0.5)), raio, raio, 1.6, 10, a.darkened(0.12), false, a, 0.0, true)
+
+
+## Base com um toco e o fuste deitado em +X, partido em dois, com o capitel na ponta.
+static func _coluna_caida(c: ConstrutorMalha, a: Color) -> void:
+	var raio := 0.55
+	c.caixa(_t(Vector3(0, -0.1, 0)), Vector3(raio * 3.0, 0.5, raio * 3.0), a.darkened(0.2), 1.0, 0.0, a.darkened(0.08))
+	c.prisma(_t(Vector3(0, 0.4, 0)), raio * 1.25, raio * 1.05, 0.3, 10, a.darkened(0.1), false)
+	c.prisma(_t(Vector3(0, 0.7, 0)), raio, raio * 0.75, 0.55, 10, a.darkened(0.08), true, a.lightened(0.04))
+	var deitado := Vector3(0, 0, -PI * 0.5)
+	c.prisma(_t(Vector3(1.5, 0.5, 0.1), deitado + Vector3(0, 0.06, 0)), raio, raio * 0.95, 1.9, 10, a.darkened(0.1), true, a, 0.0, true)
+	c.prisma(_t(Vector3(3.6, 0.42, -0.15), deitado + Vector3(0, -0.14, 0.03)), raio * 0.95, raio * 0.86, 1.8, 10, a.darkened(0.06), true,
+		a.lightened(0.04), 0.0, true)
+	c.caixa(_t(Vector3(5.75, 0.5, 0.25), Vector3(0.1, 0.35, 0.22)), Vector3(0.5, raio * 2.6, raio * 2.6), a.lightened(0.04))
 
 
 static func _arco(c: ConstrutorMalha, a: Color, g: RandomNumberGenerator, ruina: bool) -> void:

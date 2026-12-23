@@ -8,6 +8,13 @@ extends RefCounted
 const SHADER_MARCO := preload("res://shaders/mundo_marco.gdshader")
 ## Árvore-mãe (x, z), ao lado da Clareira.
 const ARVORE_MAE := Vector2(-26, -20)
+## Círculo da Clareira: nove colunas, uma por povo de Aetheris (design/conteudo/historia-completa.md). As que continuam
+## em pé são as dos quatro povos que restaram, cada uma do lado da terra dele; as outras cinco caíram.
+const COLUNAS := 9
+const COLUNAS_EM_PE: Array[int] = [2, 5, 7, 8]
+const RAIO_COLUNAS := 15.5
+## Giro (graus) da primeira: assim nenhuma cai numa trilha.
+const GIRO_COLUNAS := 20.0
 ## Farol do costão do Sul (x, z), no corredor de vista da Clareira (TrilhasTeralume.VISTAS).
 const FAROL := Vector2(9, 112)
 
@@ -40,16 +47,20 @@ func montar_teralume() -> void:
 		raiz.position.y = _ctx.altura(p.x, p.z) - 0.5
 	# Vulcão com lava escorrendo, atrás das Encostas (Norte).
 	_vulcao(marcos, Vector3(10, -8, -268), Vector3(14, 112, -268))
-	# Círculo de pedras da Clareira da Rede, em volta do Nó central (as trilhas e a vista ficam abertas).
-	for i: int in 10:
-		var ang := TAU * i / 10.0 + 0.31
-		var p := Vector3(cos(ang) * 15.5, 0, sin(ang) * 15.5)
-		if TrilhasTeralume.na_trilha(p.x, p.z, 1.5) or TrilhasTeralume.na_vista(p.x, p.z):
-			continue
-		var pedra := _prop(marcos, "PedraClareira%d" % i, "coluna_quebrada", Color(0.74, 0.74, 0.7), Color(0, 0, 0),
-				Color(0, 0, 0), p, 0.9, -ang, 2.0)
-		pedra.position.y = _ctx.altura(p.x, p.z) - 0.3
-		ContextoCenario.cilindro(obstaculos, Vector3(p.x, _ctx.altura(p.x, p.z), p.z), 0.6, 3.0)
+	# As nove colunas da Clareira da Rede, em volta do Nó central.
+	for i: int in COLUNAS:
+		var c := coluna(i)
+		var de_pe := COLUNAS_EM_PE.has(i)
+		var p := Vector3(c.x, 0, c.y)
+		var pedra := _prop(marcos, "ColunaClareira%d" % (i + 1), "coluna" if de_pe else "coluna_caida", Color(0.74, 0.74, 0.7),
+				Color(0, 0, 0), Color(0, 0, 0), p, 0.72, -c.angle(), 2.0)
+		pedra.position.y = _ctx.altura(p.x, p.z) - 0.1
+		ContextoCenario.cilindro(obstaculos, Vector3(p.x, _ctx.altura(p.x, p.z), p.z), 0.7, 4.5 if de_pe else 1.0)
+		if not de_pe:
+			# O fuste deitado para fora do círculo.
+			for d: float in [1.6, 2.5, 3.4]:
+				var q := c + c.normalized() * d
+				ContextoCenario.cilindro(obstaculos, Vector3(q.x, _ctx.altura(q.x, q.y), q.y), 0.45, 0.8)
 	# Farol no alto do costão do Sul, à direita da passagem para as Marés (o da cena delas fica além do recife).
 	var farol := _prop(marcos, "Farol", "farol", Color(0.95, 0.95, 0.92), Color(0.85, 0.25, 0.22), Color(0.45, 0.45, 0.48),
 			Vector3(FAROL.x, 0, FAROL.y), 0.75, 0.4, 3.0, false, 0.4, true)
@@ -70,6 +81,11 @@ func montar_teralume() -> void:
 	var arco := _prop(marcos, "ArcoOssada", "ossada", Color(0.92, 0.88, 0.76), Color(0, 0, 0), Color(0, 0, 0),
 			Vector3(214, 0, 10), 9.5, 0.35, 2.0, false, 0.4, true)
 	arco.position.y = _ctx.altura(214, 10) - 3.5
+
+
+## Lugar (x, z) da coluna `i` (a partir de 0) da Clareira.
+static func coluna(i: int) -> Vector2:
+	return Vector2.from_angle(deg_to_rad(GIRO_COLUNAS) + TAU * i / COLUNAS) * RAIO_COLUNAS
 
 
 ## Marcos de uma cena de região: o vulcão das Encostas atrás da serra do Norte (Cinzas); o farol numa ilha além do

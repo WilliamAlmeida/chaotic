@@ -94,10 +94,40 @@ func test_da_segunda_vez_em_diante_a_conversa_e_curta() -> void:
 	await _ler_tudo(_apertar(salao))
 	salao.fechar_camada()
 	await _fisica(4)
+	# A segunda é a do cabide, uma vez.
+	var nara := salao.npc_da_estacao(Salao.ESTACAO_TREINO)
 	var conversa := _apertar(salao)
+	assert_int(conversa.total()).is_equal(nara.dados.falas_misterio.size())
+	await _ler_tudo(conversa)
+	assert_object(salao.camada_aberta()).is_instanceof(TreinoConfig)
+	salao.fechar_camada()
+	await _fisica(4)
+	conversa = _apertar(salao)
 	assert_int(conversa.total()).is_equal(1)
 	await _ler_tudo(conversa)
 	assert_object(salao.camada_aberta()).is_instanceof(TreinoConfig)
+
+
+func test_depois_do_final_ela_pendura_as_nove_faixas() -> void:
+	var salao := await _na_frente_dela()
+	var cabide := salao.get_node(^"Extensoes/AnexoTreino/Cabide") as CabideFaixas
+	var novas := cabide.get_node(^"Novas") as Node3D
+	assert_bool(novas.visible).is_false()
+	# O gerador junta as caixas num lote: no primeiro, a régua e as quatro faixas; no outro, as cinco sem cor.
+	assert_int((cabide.get_node(^"LoteCaixas") as MultiMeshInstance3D).multimesh.instance_count).is_equal(
+		CabideFaixas.POVOS + 1)
+	assert_int((novas.get_node(^"LoteCaixas") as MultiMeshInstance3D).multimesh.instance_count).is_equal(
+		CabideFaixas.GANCHOS - CabideFaixas.POVOS)
+	await _ler_tudo(_apertar(salao))
+	salao.fechar_camada()
+	Jogo.marcar_cena_vista(RegrasCena.QUARTO_FINAL)
+	get_tree().call_group(CabideFaixas.GRUPO, &"atualizar")
+	assert_bool(novas.visible).is_true()
+	await _fisica(4)
+	var nara := salao.npc_da_estacao(Salao.ESTACAO_TREINO)
+	assert_array(nara.falas(false)).is_equal(nara.dados.falas_final)
+	await _ler_tudo(_apertar(salao))
+	assert_array(nara.falas(false)).is_equal(nara.dados.falas_volta)
 
 
 func test_sair_no_meio_nao_abre_o_treino_nem_conta_como_conversa() -> void:

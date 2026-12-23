@@ -83,6 +83,8 @@ var _indice_caminho := 0
 @export var ancia := false
 ## Já foi lida e se lembra: vive a rotina dela, não percebe o explorador, não reage à Provocação e não dá outra carta.
 var mansa := false
+## Acabou de se lembrar (PrimeiraLeitura): parada, olhando para quem a leu; o cérebro espera.
+var reconhecendo := false
 ## Esqueceu quem é (RecaidaBosque): sem cor, sem sono e sem notar o explorador; a Provocação e o Scan funcionam.
 var perdida := false
 const ESCALA_ANCIA := 1.4
@@ -182,6 +184,21 @@ func lembrar() -> void:
 	perdida = false
 	recalcular_estado()
 	create_tween().tween_method(_desbotar, 1.0, 0.0, 1.6)
+
+
+## Para tudo e olha para `quem` por `segundos`, enquanto a cor volta; depois segue a vida, mansa.
+func reconhecer(quem: Node3D, segundos: float) -> void:
+	amansar()
+	reconhecendo = true
+	parar()
+	olhar_para(quem.global_position)
+	lembrar()
+	var t := create_tween()
+	# Acompanha quem a leu, se ele andar.
+	t.tween_method(func(_u: float) -> void:
+		if is_instance_valid(quem):
+			olhar_para(quem.global_position), 0.0, 1.0, segundos)
+	t.tween_callback(func() -> void: reconhecendo = false)
 
 
 func _desbotar(quanto: float) -> void:

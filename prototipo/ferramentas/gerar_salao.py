@@ -1601,6 +1601,7 @@ def anexo_treino():
     madeira = c.toon(MADEIRA)
     madeira_esc = c.toon(MADEIRA_ESC, contorno=False)
     verde = c.toon(VERDE)
+    ouro_cabide = c.toon(OURO, contorno=False)
 
     # Tatame no meio, com a moldura escura.
     zt = -1.6
@@ -1630,6 +1631,25 @@ def anexo_treino():
     c.malha("Faixa", painel, c.caixa(1.9, 0.2, 0.12), verde, (0, 1.85, -0.38))
     alvo_de_aneis(c, painel, 0.32, (0, 1.35, -0.33))
     forma(c, colisores, "Painel", forma_caixa(c, 2.0, 2.2, 0.5), (0, 1.1, -0.4), quadro=painel)
+
+    # Cabide da Nara (CabideFaixas): nove ganchos e quatro faixas, uma por povo que restou. As cinco sem cor só aparecem
+    # depois do final.
+    cab = c.no("Cabide", "Node3D", ".", (1.85, 0, 1.75), (0, -14, 0), 0.8, script="res://scripts/salao/cabide_faixas.gd")
+    for sinal in (-1, 1):
+        c.malha("Poste", cab, c.cilindro(0.07, 0.07, 2.1, 8), madeira, (sinal * 1.32, 1.05, 0))
+    c.malha("Regua", cab, c.caixa(2.9, 0.26, 0.1), madeira, (0, 1.85, 0))
+    c.malha("Topo", cab, c.caixa(3.0, 0.07, 0.18), madeira_esc, (0, 2.02, 0))
+    novas = c.no("Novas", "Node3D", cab, visible=False)
+    povos = {0: (0.98, 0.42, 0.3), 3: (0.42, 0.8, 1.0), 5: (0.98, 0.78, 0.4), 8: (0.68, 0.5, 0.95)}
+    for i in range(9):
+        x = -1.12 + 0.28 * i
+        c.malha("Gancho", cab, c.caixa(0.05, 0.05, 0.16), ouro_cabide, (x, 1.8, 0.1), sombra=False)
+        c.malha("Ponta", cab, c.caixa(0.05, 0.11, 0.04), ouro_cabide, (x, 1.83, 0.17), sombra=False)
+        tom = c.toon(povos.get(i, (0.93, 0.93, 0.96)))
+        pai = cab if i in povos else novas
+        c.malha("Faixa", pai, c.caixa(0.17, 0.95, 0.035), tom, (x, 1.33, 0.12), (0, 0, 1.5 * (-1) ** i))
+        c.malha("Franja", pai, c.caixa(0.17, 0.05, 0.045), madeira_esc, (x, 0.88, 0.12), sombra=False)
+    forma(c, colisores, "Cabide", forma_caixa(c, 2.3, 1.7, 0.3), (1.85, 0.85, 1.75), (0, -14, 0))
 
     # Bonecos: um no tatame, virado para a entrada, e um em cada círculo da esquerda, virado para o centro.
     for i, (x, z, giro) in enumerate(((0.0, -2.9, 0), (-4.6, -2.6, 90), (-4.6, 2.6, 90))):

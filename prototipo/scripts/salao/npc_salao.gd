@@ -6,6 +6,9 @@ extends Node3D
 
 ## A primeira conversa já aconteceu quando este id está em EstadoJogo.cenas_vistas.
 const PREFIXO_VISTA := "conversa_"
+## Marcas das conversas que acontecem uma vez só, depois da primeira.
+const MISTERIO := "_misterio"
+const FINAL := "_final"
 
 @export var dados: NpcSalaoDados
 ## Distância (m) em que a pessoa passa a virar para o Explorador.
@@ -43,7 +46,27 @@ func conhecida() -> bool:
 func falas(travada: bool) -> PackedStringArray:
 	if travada:
 		return dados.falas_travada
-	return dados.falas_volta if conhecida() else dados.falas_primeira
+	if not conhecida():
+		return dados.falas_primeira
+	match _marca():
+		FINAL:
+			return dados.falas_final
+		MISTERIO:
+			return dados.falas_misterio
+	return dados.falas_volta
+
+
+## Conversa especial que ainda falta ("" = nenhuma). A do final passa na frente e dispensa a do mistério.
+func _marca() -> String:
+	if Jogo.estado == null:
+		return ""
+	var vistas := Jogo.estado.cenas_vistas
+	var acabou := RegrasCena.acabou(vistas)
+	if acabou and not dados.falas_final.is_empty() and not vistas.has(StringName(String(id_vista()) + FINAL)):
+		return FINAL
+	if not acabou and not dados.falas_misterio.is_empty() and not vistas.has(StringName(String(id_vista()) + MISTERIO)):
+		return MISTERIO
+	return ""
 
 
 ## Cumprimenta (ao começar a conversa).
@@ -52,9 +75,10 @@ func reagir() -> void:
 		figura.gesto_escolhido()
 
 
-## Guarda que a primeira conversa aconteceu. true = foi agora.
+## Guarda a conversa que acabou de acontecer, se é uma das que só acontecem uma vez. true = foi agora.
 func marcar_conhecida() -> bool:
-	var agora := Jogo.marcar_cena_vista(id_vista())
+	var marca := _marca() if conhecida() else ""
+	var agora := Jogo.marcar_cena_vista(StringName(String(id_vista()) + marca))
 	_atualizar_sinal()
 	return agora
 

@@ -100,9 +100,11 @@ Tudo o que é preciso para entender o jogo está aqui. As regiões podem ser vis
 
 1. **O quarto [feito].** 3:07 da manhã. "Tem... alguém... lendo?"
 2. **Prólogo [feito].** O Núcleo quase apagado, o Lume acorda. "Você é um Leitor!"
-3. **A Clareira.** Nove colunas em volta do Portal. Quatro em pé, cinco caídas. O Lume: "Nove. Não lembro de serem nove."
-4. **Primeira leitura.** A criatura para, olha e **lembra**. Ler muda o mundo, na frente do jogador.
-5. **Despertar do Núcleo [feito].** Os portões abrem. No piso em volta do Núcleo há riscos que nem o Leitor lê ainda.
+3. **A Clareira [feito].** Nove colunas em volta do Portal. Quatro em pé, cada uma do lado de um povo que restou, e cinco caídas. O
+   Lume: "Nove colunas. Não lembro de serem nove."
+4. **Primeira leitura [feito].** A criatura para, olha para o jogador e **lembra**: a cor volta e ela não o estranha mais. O Lume: "Olha!
+   Ela parou. Ela lembrou quem é." Só na primeira.
+5. **Despertar do Núcleo [feito].** Os portões abrem. No piso em volta do Núcleo há riscos que nem o Leitor lê ainda **[feito]**.
 
 ### Ato 2: a culpa é de quem?
 
@@ -256,9 +258,9 @@ histórias ficam para as expansões.
 | O quê | Mudança |
 |---|---|
 | Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. O final e a resposta no jogo livre também estão feitos. Faltam as ilhas que acendem com as lembranças |
-| Círculo da Clareira | Nove colunas, quatro em pé |
-| Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito]** |
-| Nara | Nove ganchos e uma fala |
+| Círculo da Clareira **[feito]** | Nove colunas, quatro em pé |
+| Núcleo **[feito]** | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito]** |
+| Nara **[feito]** | Um cabide com nove ganchos e quatro faixas, e uma conversa sobre isso. Depois do final, ela pendura cinco faixas sem cor |
 | Criaturas anciãs **[feito]** | Continuam no lugar depois de lidas, mansas |
 | Cenas das luzes 4 e 6 **[feito]** | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
 | Guardiões | Falas novas depois das lutas (da Duelista ao Mestre, e a Campeã antes da última luta **[feito]**). As já gravadas continuam valendo |
@@ -266,7 +268,7 @@ histórias ficam para as expansões.
 
 ## 12. Ordem de construção
 
-1. **A espinha obrigatória** (seção 5). Fecha a história sozinha, sem nada da seção 6.
+1. **A espinha obrigatória** (seção 5) **[feito em 2026-12-23]**. Fecha a história sozinha, sem nada da seção 6.
 2. **Bosque**, como modelo.
 3. **Costa e Encostas**, juntas, porque são as duas metades da mesma conversa.
 4. **Dunas** e, por último, **Colmeia**.

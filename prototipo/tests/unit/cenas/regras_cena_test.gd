@@ -157,6 +157,18 @@ func test_quem_ja_tinha_vencido_a_campea_ve_o_final_do_ponto_em_que_parou() -> v
 	assert_bool(RegrasCena.acabou(vistas)).is_true()
 
 
+func test_clareira_tem_nove_colunas_fora_das_trilhas_e_quatro_em_pe() -> void:
+	assert_int(MarcosTeralume.COLUNAS).is_equal(9)
+	assert_int(MarcosTeralume.COLUNAS_EM_PE.size()).is_equal(4)
+	for i in MarcosTeralume.COLUNAS:
+		var c := MarcosTeralume.coluna(i)
+		assert_float(TrilhasTeralume.distancia_trilha(c.x, c.y)).is_greater(2.5)
+		if MarcosTeralume.COLUNAS_EM_PE.has(i):
+			for v in TrilhasTeralume.VISTAS:
+				assert_float(absf(rad_to_deg(angle_difference(c.angle(), deg_to_rad(v))))) \
+					.override_failure_message("coluna %d tapa um marco" % i).is_greater(12.0)
+
+
 func test_migracao_4_para_5_da_as_luzes_ja_ganhas_como_vistas() -> void:
 	var d := Salvamento.migrar_4_para_5({"estado": {"npcs_vencidos": ["novato"], "cenas_vistas": ["chegada_bosque"]}})
 	assert_array(d["estado"]["cenas_vistas"]).contains_exactly(["chegada_bosque", "luz_novato"])

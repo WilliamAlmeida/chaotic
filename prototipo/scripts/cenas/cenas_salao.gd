@@ -318,6 +318,7 @@ func _ao_terminar(_completa: bool) -> void:
 			for vencido in _vencidos_em_ordem():
 				Jogo.marcar_cena_vista(RegrasCena.luz(vencido))
 	_tocadas.clear()
+	salao.get_tree().call_group(CabideFaixas.GRUPO, &"atualizar")
 	if Fluxo.cena() == salao:
 		Fluxo.autosalvar(&"cena")
 	chegada_terminada.emit()
