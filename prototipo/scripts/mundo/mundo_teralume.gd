@@ -63,6 +63,8 @@ var rivais: RivaisNaRegiao
 var cenas: OuvinteCenas
 ## Criatura que esqueceu de novo (null = nenhuma agora).
 var recaida: RecaidaBosque
+## História do Craguil do Bosque (null = nenhuma nesta cena).
+var historia_craguil: HistoriaCraguil
 var _escolha: EscolhaNo
 var _no_escolha: NoTeralume
 var _fade: ColorRect
@@ -246,8 +248,19 @@ func configurar(ctx: Dictionary) -> void:
 		atualizar_bussola()
 		PrimeiraLeitura.criar(self)
 		FalaDasColunas.criar(self)
+		_contar_bosque()
 	if cenas.com_chegada():
 		cenas.tocar_chegada()
+
+
+## A história do Bosque: o Posto dos Leitores e as criaturas dele.
+func _contar_bosque() -> void:
+	var posto := (travessia as TravessiaTeralume).posto if travessia is TravessiaTeralume else null
+	if posto == null:
+		return
+	var falas := FalasBosque.criar(self)
+	posto.ligar(self, falas)
+	historia_craguil = HistoriaCraguil.criar(self, posto, falas)
 
 
 ## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).

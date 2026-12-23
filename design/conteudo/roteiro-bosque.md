@@ -1,6 +1,6 @@
 # Roteiro do Bosque: o Posto dos Leitores
 
-> Proposta para leitura (2026-12-23), a pedido do William. **Nada daqui foi construído.** É o modelo das outras regiões:
+> Aprovado junto com a história (2026-12-23). **Construído até aqui: passo 1, o Posto e o Craguil.** É o modelo das outras regiões:
 > se funcionar jogando, cada uma ganha o seu mistério, em outro formato. A história geral está em
 > `historia-completa.md`; os períodos e o sono das criaturas, em `tempo-e-clima.md` e `ia-de-criatura.md`.
 
@@ -20,8 +20,8 @@ um pedaço do Posto. Com a porta aberta, o fogo aceso e a lente no lugar, o Post
 
 ## O lugar
 
-**Onde:** entre a Clareira e a luneta do Vigia, perto de (-27, 6). De lá, o Vigia enxerga o Posto o tempo todo: ele
-**monta guarda para um lugar que não lembra**. O ponto exato só se fecha no terreno, longe da trilha e da Grota Velha.
+**Onde:** entre a Clareira e a luneta do Vigia, em (-27,5; -4), com a varanda virada para a trilha: o ponto (-27, 6) do rascunho caía em cima da trilha. De lá, o Vigia enxerga o Posto o tempo todo: ele
+**monta guarda para um lugar que não lembra**.
 
 **O que é:** uma casa baixa de pedra e madeira encostada num barranco, com telhado de um lado só e uma varanda larga. Cabe
 um Fumarel deitado na entrada. É pequena de propósito: uma sala, sem labirinto.
@@ -204,12 +204,16 @@ aparecer.
 
 ### Ordem de construção
 
-1. **O Posto e o Craguil**, da fome à porta aberta. Já dá para jogar e responder se a ideia funciona.
+1. **O Posto e o Craguil [feito]**, da fome à porta aberta. Já dá para jogar e responder se a ideia funciona. O que mudou ao construir:
+   - Na visita seguinte à leitura, a virada acontece **ao vivo** poucos segundos depois da chegada, e não fora de cena. O Posto fica a
+     menos de 30 m do Portal, e ver o Craguil sair andando mostra melhor que foi a leitura que mudou alguma coisa.
+   - Duas falas novas do Lume: "Olha o Craguil! Ele sabe para onde vai." e "Era disso que ele gostava! E tinha uma porta ali atrás."
+   - Dá para ler o livro, o bilhete, a mesa e a placa (`TelaLeitura`).
+   - Peças: `scripts/mundo/bosque/` (`RegrasPosto`, `PostoLeitores`, `HistoriaCraguil`, `FalasBosque`, `VeioMinerio`) e
+     `ferramentas/gerar_posto.py`. Quem mexer em colisão no mapa precisa rodar `mundo_gerar_terreno.tscn` de novo: a navegação é pré-calculada.
 2. **Fumarel e Velamar**, com o braseiro e a lente.
 3. **A lembrança** e o que muda depois dela.
 4. **A vida de todo dia.**
-
-**Antes do passo 1:** a outra sessão precisa commitar as mudanças dela no mapa do Bosque.
 
 ## Riscos e o que o playtest responde
 

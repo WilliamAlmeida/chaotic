@@ -4,7 +4,8 @@ extends Node
 ## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
-## primeira leitura), nara (o cabide), luz-<rival> ou uma parte do final: final-aetheris,
+## primeira leitura), nara (o cabide), posto (a casa por fora e por
+## dentro), craguil (perdido, a virada e a noite), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -59,6 +60,10 @@ func _ready() -> void:
 		await _detalhes()
 	elif _cena == "nara":
 		await _nara()
+	elif _cena == "posto":
+		await _posto()
+	elif _cena == "craguil":
+		await _craguil()
 	elif _cena == "ultima-luta":
 		await _ultima_luta()
 	else:
@@ -236,6 +241,122 @@ func _detalhes() -> void:
 	for i in 4:
 		await _segundos([0.3, 1.0, 2.2, 2.0][i])
 		await _foto("detalhe-leitura-%d" % (i + 1))
+
+
+func _bosque(com_carta: bool) -> MundoTeralume:
+	for id: StringName in [RegrasCena.PROLOGO, &"chegada_bosque", FalaDasColunas.VISTA, PrimeiraLeitura.VISTA]:
+		Jogo.marcar_cena_vista(id)
+	if com_carta:
+		Jogo.estado.colecao.scans.append(ScanDados.new())
+		Jogo.estado.colecao.scans[0].especie_id = &"craguil"
+	Fluxo.ir_para_regiao(&"teralume", &"central")
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	return mundo
+
+
+func _olho(mundo: MundoTeralume, de: Vector3, para: Vector3, fov := 55.0) -> void:
+	var c := mundo.get_node_or_null(^"OlhoCaptura") as Camera3D
+	if c == null:
+		c = Camera3D.new()
+		c.name = "OlhoCaptura"
+		mundo.add_child(c)
+	c.fov = fov
+	c.look_at_from_position(de, para)
+	c.make_current()
+
+
+## O Posto dos Leitores: por fora, soterrado; depois, aberto e por dentro, com a câmera do jogo.
+func _posto() -> void:
+	var mundo := await _bosque(false)
+	var posto := (mundo.travessia as TravessiaTeralume).posto
+	var em := func(x: float, y: float, z: float) -> Vector3: return posto.to_global(Vector3(x, y, z))
+	mundo.criaturas.process_mode = Node.PROCESS_MODE_DISABLED
+	_por(mundo, em.call(1.0, 0, 14.0), posto.porta())
+	await _segundos(2.0)
+	await _foto("posto-1-chegando")
+	for v: Array in [["2-frente", Vector3(-5, 3.2, 12), Vector3(0, 1.2, 1)], ["3-lado", Vector3(11, 4.5, 5), Vector3(0, 1.0, -0.5)],
+			["4-atras", Vector3(-9, 6, -9), Vector3(0, 1.0, 0)], ["5-alto", Vector3(0, 13, 9), Vector3(0, 0, 0)]]:
+		_olho(mundo, em.call(v[1].x, v[1].y, v[1].z), em.call(v[2].x, v[2].y, v[2].z))
+		await _segundos(0.3)
+		await _foto("posto-" + v[0])
+	posto.entulho.abrir(false)
+	mundo.camera.camera.make_current()
+	_por(mundo, em.call(0.0, 0, 4.2), posto.porta())
+	mundo.explorador.global_position.y = em.call(0, 0.05, 0).y
+	await _segundos(0.8)
+	await _foto("posto-6-varanda")
+	for v: Array in [["7-mesa", Vector3(0.2, 0.05, 0.7), Vector3(0.3, 0, -1)], ["8-palha", Vector3(-1.0, 0.05, 0.6), Vector3(-2.2, 0, -1.2)]]:
+		var p: Vector3 = em.call(v[1].x, v[1].y, v[1].z)
+		var rumo := OuvinteCenas.rumo(p, em.call(v[2].x, 0, v[2].z))
+		mundo.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), p))
+		mundo.camera.iniciar_exploracao(mundo.explorador, rumo)
+		await _segundos(1.0)
+		await _foto("posto-" + v[0])
+	_olho(mundo, em.call(0.35, 1.75, 0.5), em.call(0.35, 0.8, -0.75), 60.0)
+	mundo.explorador.visible = false
+	await _segundos(0.3)
+	await _foto("posto-9-tampo")
+	posto.ler(1)
+	await _segundos(0.5)
+	await _foto("posto-10-bilhete")
+
+
+## O Craguil: mordendo pedra, indo ao Posto, quebrando o entulho, comendo e dormindo lá dentro.
+func _craguil() -> void:
+	var mundo := await _bosque(false)
+	var h := mundo.historia_craguil
+	var c := h.criatura
+	var posto := h.posto
+	_por(mundo, c.global_position + Vector3(4, 0, 9), c.global_position)
+	while h.passo != HistoriaCraguil.Passo.MORDENDO:
+		await get_tree().process_frame
+	var lado := c.global_basis * Vector3(-1.6, 2.6, -2.6)
+	_olho(mundo, c.global_position + lado, c.global_position + Vector3.UP * 0.6)
+	for t: float in [0.5, 0.75, 0.7]:
+		await _segundos(t)
+		await _foto("craguil-1-morde-%d" % int(h._t * 100))
+	Jogo.estado.colecao.scans.append(ScanDados.new())
+	Jogo.estado.colecao.scans[0].especie_id = &"craguil"
+	h._t = 99.0
+	_por(mundo, posto.to_global(Vector3(4.5, 0, 9.5)), posto.porta())
+	mundo.camera.camera.make_current()
+	while h.passo != HistoriaCraguil.Passo.INDO:
+		await get_tree().process_frame
+	await _segundos(2.0)
+	await _foto("craguil-3-vai")
+	while h.passo != HistoriaCraguil.Passo.QUEBRANDO:
+		await get_tree().process_frame
+	print("chegou em ", h._t, " perto ", c.global_position.distance_to(posto.frente_da_porta()))
+	_olho(mundo, posto.to_global(Vector3(4.5, 2.6, 8.5)), posto.to_global(Vector3(0, 0.9, 3.0)))
+	await _segundos(1.7)
+	await _foto("craguil-4-quebra")
+	while h.passo != HistoriaCraguil.Passo.COMENDO:
+		await get_tree().process_frame
+	for t: float in [0.5, 1.2, 1.7]:
+		await _segundos(t)
+		await _foto("craguil-5-abriu-%d" % int(t * 10))
+	_olho(mundo, posto.to_global(Vector3(-3.2, 1.5, 4.3)), posto.to_global(Vector3(0, 0.5, 3.9)))
+	await _segundos(0.4)
+	await _foto("craguil-5-come")
+	await _segundos(3.0 if _video else 0.0)
+	while h.fase() != RegrasPosto.Fase.VIDA_NOVA:
+		await get_tree().process_frame
+	Jogo.relogio.descansar()
+	Jogo.relogio.descansar()
+	mundo.clima.ajustar_agora()
+	while h.passo != HistoriaCraguil.Passo.INDO_DORMIR:
+		await get_tree().process_frame
+	var t0 := Time.get_ticks_msec()
+	while h.passo == HistoriaCraguil.Passo.INDO_DORMIR:
+		await get_tree().process_frame
+	print("deitou em ", (Time.get_ticks_msec() - t0) / 1000.0, " em ", posto.to_local(c.global_position))
+	_por(mundo, posto.to_global(Vector3(0, 0, 1.2)), posto.palha())
+	mundo.explorador.global_position.y = posto.global_position.y + 0.05
+	mundo.camera.camera.make_current()
+	await _segundos(3.0)
+	await _foto("craguil-6-dorme")
 
 
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:

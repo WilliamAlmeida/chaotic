@@ -95,9 +95,9 @@ func _init(t: TravessiaTeralume) -> void:
 
 ## Áreas (x, z, raio) onde o CenarioTeralume não planta enfeites.
 static func areas() -> Array[Vector3]:
-	return [
-		Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0),
-	]
+	var r: Array[Vector3] = [Vector3(ANDAIME.x, ANDAIME.y - 8.0, 17.0)]
+	r.append_array(PostoLeitores.areas())
+	return r
 
 
 static func ocupa(x: float, z: float, raio: float) -> bool:

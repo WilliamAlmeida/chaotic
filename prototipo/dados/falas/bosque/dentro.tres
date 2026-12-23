@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FalaCenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="1_fala"]
+
+[resource]
+script = ExtResource("1_fala")
+quem = "Lume"
+texto = "Quatro canecas. E essas marcas na poeira... tinha mais gente."
+voz = &"lume_bosque_dentro"

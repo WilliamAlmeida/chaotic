@@ -83,8 +83,10 @@ var _indice_caminho := 0
 @export var ancia := false
 ## Já foi lida e se lembra: vive a rotina dela, não percebe o explorador, não reage à Provocação e não dá outra carta.
 var mansa := false
-## Acabou de se lembrar (PrimeiraLeitura): parada, olhando para quem a leu; o cérebro espera.
-var reconhecendo := false
+## A história a conduz (PrimeiraLeitura, HistoriaCraguil): o cérebro e os sentidos esperam.
+var conduzida := false
+var _reto := false
+var _alvo_reto := Vector3.ZERO
 ## Esqueceu quem é (RecaidaBosque): sem cor, sem sono e sem notar o explorador; a Provocação e o Scan funcionam.
 var perdida := false
 const ESCALA_ANCIA := 1.4
@@ -186,11 +188,29 @@ func lembrar() -> void:
 	create_tween().tween_method(_desbotar, 1.0, 0.0, 1.6)
 
 
-## Para tudo e olha para `quem` por `segundos`, enquanto a cor volta; depois segue a vida, mansa.
-func reconhecer(quem: Node3D, segundos: float) -> void:
-	amansar()
-	reconhecendo = true
+## Entrega (ou devolve) a criatura para quem conta a história dela: larga o que fazia e obedece só a `ir_para`,
+## `olhar_para` e `gesto`.
+func conduzir(sim: bool) -> void:
+	conduzida = sim
 	parar()
+	velocidade = 0.0
+	if percepcao != null:
+		percepcao.medidor.zerar()
+	if not sim and cerebro.ajustes != null:
+		cerebro.voltar_a_rotina()
+
+
+## Toca a animação `clipe` por `segundos`.
+func gesto(clipe: StringName, segundos: float) -> void:
+	_clipe = String(clipe)
+	_clipe_t = segundos
+
+
+## Para tudo e olha para `quem` por `segundos`, enquanto a cor volta. `mansa_depois` = não estranha mais o jogador.
+func reconhecer(quem: Node3D, segundos: float, mansa_depois := true) -> void:
+	if mansa_depois:
+		amansar()
+	conduzir(true)
 	olhar_para(quem.global_position)
 	lembrar()
 	var t := create_tween()
@@ -198,7 +218,7 @@ func reconhecer(quem: Node3D, segundos: float) -> void:
 	t.tween_method(func(_u: float) -> void:
 		if is_instance_valid(quem):
 			olhar_para(quem.global_position), 0.0, 1.0, segundos)
-	t.tween_callback(func() -> void: reconhecendo = false)
+	t.tween_callback(conduzir.bind(false))
 
 
 func _desbotar(quanto: float) -> void:
@@ -342,14 +362,24 @@ func olhar_para(ponto: Vector3) -> void:
 
 ## Comando do cérebro: andar até o ponto pelo navmesh.
 func ir_para(ponto: Vector3) -> void:
+	_reto = false
 	agente.target_position = ponto
 	_indice_caminho = 0
 	_parado = false
 	_tem_olhar = false
 
 
+## Anda em linha reta até o ponto, sem a malha de navegação (lugares pequenos demais para ela, como a sala do Posto).
+func ir_reto(ponto: Vector3) -> void:
+	_reto = true
+	_alvo_reto = ponto
+	_parado = false
+	_tem_olhar = false
+
+
 func parar() -> void:
 	_parado = true
+	_reto = false
 	velocity.x = 0.0
 	velocity.z = 0.0
 
@@ -366,8 +396,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var h := Vector3.ZERO
 	var prox := global_position
-	if not _parado and not agente.is_navigation_finished():
-		prox = _proximo_ponto()
+	if not _parado and (_reto or not agente.is_navigation_finished()):
+		prox = _alvo_reto if _reto else _proximo_ponto()
 		var d := prox - global_position
 		d.y = 0.0
 		if d.length() > 0.05:

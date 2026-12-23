@@ -30,7 +30,7 @@ func test_a_primeira_lida_para_olha_e_fica_mansa() -> void:
 	Jogo.novo_jogo(42)
 	await _abrir()
 	var c := _ler("Bosque_Craguil")
-	assert_bool(c.reconhecendo).is_true()
+	assert_bool(c.conduzida).is_true()
 	assert_bool(c.mansa).is_true()
 	assert_array(Jogo.estado.cenas_vistas).contains([PrimeiraLeitura.VISTA])
 	# Enquanto olha, o cérebro não a leva embora.

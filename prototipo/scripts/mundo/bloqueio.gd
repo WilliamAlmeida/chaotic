@@ -62,6 +62,9 @@ var _agua: MeshInstance3D
 var _topo_laje := 0.0
 var _laje_no_alto := false
 
+## Só um eco do jogador abre: a habilidade de uma criatura selvagem não conta (o entulho do Posto, no Bosque).
+@export var so_ecos := false
+
 var aberto := false
 ## Usos da alternativa já recebidos (espinheiro com quebrar: abre no 2º).
 var usos_alternativa := 0
@@ -327,6 +330,8 @@ func _montar_visual() -> void:
 			_montar_espinheiro(g)
 		&"rocha_rachada":
 			_montar_rocha(g)
+		&"entulho_minerio":
+			_montar_entulho(g)
 		&"nevoa_densa", &"corrente_vento":
 			_montar_cortina(Color(0.85, 0.9, 0.95, 0.55) if tipo == &"nevoa_densa" else Color(0.6, 0.85, 1.0, 0.35))
 		&"poco_seco":
@@ -433,6 +438,31 @@ func _montar_rocha(g: RandomNumberGenerator) -> void:
 		var lado := -1.0 if i % 2 == 0 else 1.0
 		_parte(b, Vector3(sin(ang) * tamanho.x * 0.42, g.randf_range(0.35, 0.75) * tamanho.y,
 				lado * tamanho.z * 0.62), Vector3(0, 0, g.randf_range(-0.8, 0.8)))
+
+
+## Entulho com minério: pedras empilhadas que enchem o vão, com veios que brilham.
+func _montar_entulho(g: RandomNumberGenerator) -> void:
+	var tons: Array[StandardMaterial3D] = [_material(Color(0.42, 0.41, 0.38)), _material(Color(0.33, 0.33, 0.31))]
+	var minerio := _material(Color(1.0, 0.66, 0.24), 1.6)
+	var fiadas := 4
+	for f: int in fiadas:
+		var y := (f + 0.5) / fiadas * tamanho.y
+		var quantas := 4 if f < 3 else 3
+		for i: int in quantas:
+			var e := SphereMesh.new()
+			e.radius = 0.5
+			e.height = 1.0
+			e.radial_segments = 7
+			e.rings = 4
+			e.material = tons[(i + f) % 2]
+			var x := ((i + 0.5) / quantas - 0.5) * tamanho.x + (0.12 if f % 2 == 0 else -0.12)
+			var lado := Vector3(tamanho.x / quantas * 1.35, tamanho.y / fiadas * 1.45, tamanho.z * g.randf_range(0.85, 1.2) * (1.15 - 0.12 * f))
+			_parte(e, Vector3(x, y, g.randf_range(-0.12, 0.12)), Vector3(g.randf_range(-0.2, 0.2), g.randf() * TAU * 0.1, g.randf_range(-0.25, 0.25)), lado)
+			if (i + f) % 2 == 0:
+				var c := PrismMesh.new()
+				c.size = Vector3(0.09, g.randf_range(0.3, 0.45), 0.07)
+				c.material = minerio
+				_parte(c, Vector3(x + g.randf_range(-0.1, 0.1), y, tamanho.z * 0.5 + 0.02), Vector3(0.25, 0, g.randf_range(-1.0, 1.0)))
 
 
 func _montar_cortina(cor: Color) -> void:
@@ -617,6 +647,11 @@ func _chamas() -> void:
 		tw.tween_property(m, "scale", Vector3(1.6, 2.2, 1.6), 0.6)
 		tw.chain().tween_property(m, "scale", Vector3.ZERO, 0.5)
 		tw.chain().tween_callback(m.queue_free)
+
+
+## Treme sem abrir (uma pancada que ainda não bastou).
+func tremer() -> void:
+	_tremer()
 
 
 func _tremer() -> void:

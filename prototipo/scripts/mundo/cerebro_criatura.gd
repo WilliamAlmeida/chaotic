@@ -106,7 +106,7 @@ func configurar(c: Criatura, p_executor: ExecutorPoder, p_ajustes: AjustesCriatu
 
 ## Só o AgendadorIA chama.
 func tick(dt: float) -> void:
-	if criatura != null and criatura.reconhecendo:
+	if criatura != null and criatura.conduzida:
 		return
 	tempo_total += dt
 	_espontaneo_restante -= dt
@@ -514,6 +514,19 @@ func _tentar_poder_espontaneo() -> bool:
 	_retomar = true
 	_mudar_para(Comportamento.REAGINDO)
 	return true
+
+
+## Parada num ponto de interesse, entre um trajeto e outro.
+func esperando() -> bool:
+	return comportamento == Comportamento.ROTINA and _esperando
+
+
+## Troca os pontos de interesse e parte para um deles.
+func trocar_pontos(novos: PackedVector3Array) -> void:
+	pontos = novos
+	_indice_ponto = -1
+	_esperando = false
+	_ir_para_proximo()
 
 
 func _ir_para_proximo() -> void:

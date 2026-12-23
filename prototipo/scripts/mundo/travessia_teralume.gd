@@ -52,6 +52,8 @@ const MESA_RAIO := 2.4
 const MESA_ALTURA := 3.0
 const PILASTRA_RECUO := 4.5
 
+## A casa do último Leitor, no Bosque (null nas outras cenas).
+var posto: PostoLeitores
 var _grade: GradeAltura
 ## Pontos-chave dos segredos (SegredosTeralume.montar), para testes e capturas.
 var pontos_segredos: Dictionary = {}
@@ -114,6 +116,7 @@ func _montar() -> void:
 	_borda_da_mesa()
 	_marco_mirante()
 	pontos_segredos = SegredosTeralume.new(self).montar()
+	posto = PostoLeitores.criar(self)
 
 
 func altura(x: float, z: float) -> float:

@@ -42,12 +42,12 @@ func bloqueio(id: StringName) -> Bloqueio:
 
 ## Aplica um efeito de terreno em volta de `ponto` (raio em m, no plano, contado da borda do bloqueio). Devolve
 ## {Bloqueio: resultado} dos que receberam.
-func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float, atraso := 0.0) -> Dictionary:
+func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float, atraso := 0.0, de_criatura := false) -> Dictionary:
 	var r := {}
 	if efeito == &"" or efeito == RegrasTravessia.NENHUM:
 		return r
 	for b: Bloqueio in _bloqueios:
-		if not is_instance_valid(b) or not b.is_inside_tree():
+		if not is_instance_valid(b) or not b.is_inside_tree() or (de_criatura and b.so_ecos):
 			continue
 		if distancia_plana(b, ponto) <= raio:
 			r[b] = b.receber_efeito(efeito, atraso)
@@ -59,7 +59,7 @@ func aplicar_efeito(efeito: StringName, ponto: Vector3, raio: float, atraso := 0
 func aplicar_habilidade_de_criatura(criatura: Criatura, poder: PoderDados, ponto: Vector3) -> Dictionary:
 	if poder == null or criatura == null:
 		return {}
-	return aplicar_efeito(RegrasTravessia.efeito_da_especie(criatura.especie), ponto, maxf(poder.raio(), 1.0))
+	return aplicar_efeito(RegrasTravessia.efeito_da_especie(criatura.especie), ponto, maxf(poder.raio(), 1.0), 0.0, true)
 
 
 ## Bloqueio sob a mira até `alcance` m do explorador: o mais perto do raio que passa a até raio_mira do centro.
