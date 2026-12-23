@@ -461,6 +461,15 @@ def nucleo_rede():
         c.malha("Raio", luz, c.cilindro(0.1, 0.05, 9.0, 8, tampas=False),
                 c.shader(SH_FEIXE, cor=cor(tom), altura=9.0, intensidade=0.0, queda=0.8), (0, 4.6, 0), sombra=False)
 
+    # A sétima, acima das seis: só nasce no final.
+    setima = enfeite(c, "Setima", ".", (0, 3.75, 0), giro=(0, -14, 0), amp=0.06, periodo=4.2)
+    c.malha("Gema", setima, c.octaedro(0.26, 1.0), c.shader(SH_HOLO, cor=cor((1.0, 0.98, 0.92)), opacidade=0.95, energia=1.7,
+                                                          linhas_por_metro=7.0), sombra=False)
+    c.malha("Raio", setima, c.cilindro(0.16, 0.08, 7.6, 10, tampas=False),
+            c.shader(SH_FEIXE, cor=cor((1.0, 0.98, 0.92)), altura=7.6, intensidade=0.6, queda=0.8), (0, 4.1, 0), sombra=False)
+    # Riscos no piso que viram o nome antigo do mundo.
+    c.no("Anel", "Node3D", ".", script="res://scripts/salao/anel_aetheris.gd")
+
     holo = c.shader(SH_HOLO, cor=cor((0.45, 0.9, 1.0)), opacidade=0.4, linhas_por_metro=6.0)
     emblema = enfeite(c, "Emblema", ".", (0, 12.0, 0), giro=(0, 9, 0), amp=0.3, periodo=7.0)
     c.malha("AroGrande", emblema, c.toro(3.0, 3.22, 48, 6), holo, sombra=False)

@@ -10,14 +10,24 @@ const RAIO := 0.5
 
 var palco: PalcoTelescopio
 
+var _lente: ShaderMaterial
+
 
 static func criar(salao: Salao, cena: CenaDados) -> CenaLuneta:
-	var c := CenaLuneta.new()
-	c.name = "CenaLuneta"
-	c.abrir = 0.8
-	c.palco = (load("res://cenas/salao/telescopio/palco_telescopio.tscn") as PackedScene).instantiate() as PalcoTelescopio
-	c.comecar(salao, cena, c.palco, c._alvos(), Color.BLACK, -1000.0)
-	return c
+	return CenaLuneta.new()._abrir(salao, cena)
+
+
+func _abrir(salao: Salao, cena: CenaDados) -> CenaLuneta:
+	name = "CenaLuneta"
+	abrir = 0.8
+	palco = (load("res://cenas/salao/telescopio/palco_telescopio.tscn") as PackedScene).instantiate() as PalcoTelescopio
+	comecar(salao, cena, palco, _alvos(), Color.BLACK, -1000.0)
+	return self
+
+
+## Abertura da íris (fração da altura da tela; RAIO = toda aberta).
+func abertura(raio: float) -> void:
+	_lente.set_shader_parameter(&"abertura", maxf(raio, 0.0))
 
 
 func _alvos() -> Dictionary:
@@ -35,6 +45,7 @@ func _enfeitar() -> void:
 	lente.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lente.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
+	_lente = m
 	m.shader = LENTE
 	m.set_shader_parameter(&"abertura", RAIO)
 	lente.material = m

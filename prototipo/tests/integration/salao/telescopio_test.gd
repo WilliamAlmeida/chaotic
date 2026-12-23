@@ -127,6 +127,31 @@ func test_toda_ilha_pode_ser_centralizada_e_mostra_o_painel() -> void:
 		assert_bool(tela.painel_visivel()).is_true()
 
 
+func test_depois_do_final_da_para_responder_ao_sinal_de_novo() -> void:
+	assert_bool(_tela().pode_responder()).is_false()
+	Jogo.marcar_cena_vista(RegrasCena.QUARTO_FINAL)
+	var tela := _tela()
+	var partida := tela.palco().ilha(4)
+	assert_bool(partida.acesa).is_true()
+	tela.palco().mira = tela.palco().direcao(0)
+	tela._process(0.01)
+	assert_bool(tela.pode_responder()).is_false()
+	tela.palco().mira = tela.palco().direcao(4)
+	tela._process(0.01)
+	assert_bool(tela.pode_responder()).is_true()
+	var a := InputEventAction.new()
+	a.action = &"ui_accept"
+	a.pressed = true
+	for i in RespostaSinal.VEZES:
+		tela._unhandled_input(a)
+		# Apertar de novo com a lente ainda coberta não conta.
+		tela._unhandled_input(a)
+		await get_tree().create_timer(0.55).timeout
+		assert_int(tela._resposta.feitas).is_equal(i + 1)
+	assert_int(partida._modo).is_equal(IlhaTelescopio.Sinal.FESTA)
+	assert_bool(tela.pode_responder()).is_false()
+
+
 func test_ilhas_comecam_apagadas_e_paradas_e_podem_acender() -> void:
 	var palco := _tela().palco()
 	for i in palco.quantas():

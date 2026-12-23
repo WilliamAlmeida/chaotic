@@ -7,6 +7,8 @@ render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled;
 uniform float estatica : hint_range(0.0, 1.0) = 0.0;
 uniform float olhos : hint_range(0.0, 1.0) = 0.0;
 uniform float clarao : hint_range(0.0, 1.0) = 0.0;
+// 1 = tela apagada (as três piscadas do final).
+uniform float apagada : hint_range(0.0, 1.0) = 0.0;
 
 float sorteio(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -29,8 +31,8 @@ void fragment() {
 	float rosto = clamp(olho(p, -0.16) + olho(p, 0.16), 0.0, 1.0) * olhos * (0.75 + 0.25 * ruido);
 	vec3 chiado = mix(vec3(0.03, 0.06, 0.14), vec3(0.42, 0.62, 0.74), ruido * 0.7 + faixa * 0.15);
 	vec3 c = mix(chiado, vec3(0.45, 0.95, 1.0), rosto);
-	ALBEDO = mix(c, vec3(1.0), clarao);
+	ALBEDO = mix(mix(c, vec3(1.0), clarao), vec3(0.02, 0.025, 0.06), apagada);
 	// Antes de tomar a tela, a estática entra em blocos.
 	float bloco = step(1.0 - estatica, sorteio(floor(UV * vec2(14.0, 9.0)) + floor(TIME * 7.0)) * 0.98 + 0.02 * estatica);
-	ALPHA = clamp(max(bloco, clarao), 0.0, 1.0);
+	ALPHA = clamp(max(max(bloco, clarao), apagada), 0.0, 1.0);
 }

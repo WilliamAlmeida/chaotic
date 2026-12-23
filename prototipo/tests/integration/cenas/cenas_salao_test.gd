@@ -208,6 +208,88 @@ func test_luz_do_mestre_mostra_a_costa_e_some_com_as_letras() -> void:
 	assert_bool(_salao.nucleo().tremendo()).is_true()
 
 
+## Salão com a Campeã acabada de vencer.
+func _vencer_campea() -> void:
+	for i in 5:
+		Jogo.marcar_cena_vista(RegrasCena.luz(Dados.npcs_em_ordem()[i].id))
+	await _ate(0)
+	_salao.free()
+	for npc in Dados.npcs_em_ordem():
+		Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+	await _abrir({"rival": &"campeao"})
+
+
+func test_final_inteiro_pulando_cada_parte() -> void:
+	await _vencer_campea()
+	var c := _salao.cenas
+	assert_str(String(c.diretor.cena.id)).is_equal("luz_campeao")
+	c.diretor.pular()
+	assert_str(String(c.diretor.cena.id)).is_equal("aetheris")
+	assert_bool(_salao.nucleo().completo).is_false()
+	c.diretor.pular()
+	assert_bool(_salao.nucleo().completo).is_true()
+	assert_bool(c.luneta is CenaSinal).is_true()
+	c.luneta.diretor.pular()
+	assert_str(String(c.diretor.cena.id)).is_equal("guardioes")
+	assert_bool(_salao.bases_rivais.base(Dados.npc(&"novato")).figura.visible).is_false()
+	c.diretor.pular()
+	assert_bool(_salao.bases_rivais.base(Dados.npc(&"novato")).figura.visible).is_true()
+	assert_bool(_salao.explorador.visible).is_true()
+	# Nada fica gravado antes do fim: quem sai no meio vê o final de novo.
+	assert_array(Jogo.estado.cenas_vistas).not_contains([&"aetheris"])
+	c.fim.diretor.pular()
+	assert_bool(c.com_chegada()).is_true()
+	c.fim.creditos.encerrar()
+	assert_bool(c.com_chegada()).is_false()
+	assert_array(Jogo.estado.cenas_vistas).contains([&"luz_campeao", &"aetheris", &"sinal", &"guardioes", &"quarto_final"])
+	assert_bool(_salao.explorador.protegido).is_false()
+	assert_bool(get_viewport().disable_3d).is_false()
+	assert_bool(_salao.camera.camera.current).is_true()
+	assert_str(Jogo.nome_da_regiao(&"mares")).is_equal("Costa das Marés")
+	_salao.free()
+	await _abrir()
+	assert_object(_salao.cenas.diretor).is_null()
+	assert_bool(_salao.nucleo().completo).is_true()
+
+
+func test_o_sinal_espera_o_jogador_cobrir_a_lente_tres_vezes() -> void:
+	await _vencer_campea()
+	_salao.cenas.diretor.pular()
+	_salao.cenas.diretor.pular()
+	var cena := _salao.cenas.luneta as CenaSinal
+	cena.diretor.avancar()
+	cena.diretor.avancar()
+	var plano := cena.diretor.plano_atual()
+	assert_bool(cena.diretor.cena.planos[plano].esperar).is_true()
+	# O tempo passa e nada acontece sem ele.
+	cena.diretor._process(60.0)
+	assert_int(cena.diretor.plano_atual()).is_equal(plano)
+	for i in RespostaSinal.VEZES:
+		assert_int(cena.diretor.plano_atual()).is_equal(plano)
+		cena.diretor.faixa.avancar_pedido.emit()
+		await get_tree().create_timer(0.55).timeout
+	assert_int(cena.diretor.plano_atual()).is_equal(plano + 1)
+	assert_bool(cena.ilha().acesa).is_false()
+	cena.diretor.avancar()
+	assert_bool(cena.ilha().acesa).is_true()
+
+
+func test_quarto_do_final_tem_a_pagina_inteira_e_uma_linha_nova() -> void:
+	var quarto := auto_free((load(AberturaQuarto.CENA) as PackedScene).instantiate()) as Quarto
+	quarto.de_volta = true
+	add_child(quarto)
+	assert_int(quarto.legiveis()).is_equal(quarto.palavras.size())
+	assert_int(quarto.linha_nova.size()).is_equal(Quarto.LINHA_NOVA.split(" ").size())
+	assert_float(quarto.linha_nova[0].modulate.a).is_equal(0.0)
+	quarto.ao_evento(Quarto.EVENTO_LINHA)
+	quarto._process(Quarto.TEMPO_LINHA * 1.5)
+	assert_float(quarto.linha_nova[-1].modulate.a).is_equal(1.0)
+	# A mão chega perto e não encosta: o jogo não diz o que vem depois.
+	quarto.ao_evento(Quarto.EVENTO_APROXIMAR)
+	quarto._process(30.0)
+	assert_float(quarto._toque).is_equal(Quarto.QUASE)
+
+
 func test_save_de_antes_das_cenas_tem_o_nucleo_acordado_sem_cena() -> void:
 	_com_carta()
 	await _abrir()

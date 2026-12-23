@@ -98,6 +98,10 @@ a furtividade. Fica uma faixa com o nome da espécie, sem parar o jogo.
 | `CenaAParte` | `scripts/cenas/cena_a_parte.gd` | Cena num mundo 3D próprio, por cima do Salão. É a base da `AberturaQuarto` e da `CenaLuneta` (a virada) |
 | `IlhaNaRede` | `scripts/cenas/ilha_na_rede.gd` | Ilha de uma região no projetor da Arena, com o nome que perde e recupera letras (o final usa a volta) |
 | `RegrasEsquecimento` | `scripts/nucleo/regras_esquecimento.gd` | Quando e como o nome da Costa perde letras; as telas pedem o nome a `Jogo.nome_da_regiao` |
+| `CenaSinal` e `RespostaSinal` | `scripts/cenas/` | O sinal no final. A resposta (cobrir a lente) serve também à luneta de sempre, no jogo livre |
+| `VisitaGuardioes` | `scripts/cenas/visita_guardioes.gd` | Os seis no Observatório, em meia-lua |
+| `QuartoFinal` e `TelaCreditos` | `scripts/abertura/`, `scripts/cenas/` | A volta ao quarto (o mesmo `Quarto`, com `de_volta`) e os créditos |
+| `AnelAetheris` | `scripts/salao/anel_aetheris.gd` | Riscos do piso do Núcleo que viram letras |
 | `RecaidaBosque` | `scripts/mundo/recaida_bosque.gd` | A criatura que esquece de novo entre a 3ª e a 4ª luz. A regra é a `RegrasRecaida` |
 | `PalcoCena`, `PalcoMundo`, `PalcoSalao` e `PalcoAParte` | `scripts/cenas/palco_{cena,mundo,salao,a_parte}.gd` | O que o diretor precisa do lugar (Leitor, câmera, chão, HUD, Lume, criaturas) |
 
@@ -169,18 +173,25 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 | `luz_vigia` + `virada` (perto de 45 s) | Volta da vitória sobre o Vigia | Ele leva o jogador à luneta grande: fios de luz vão de Teralume às ilhas, e o Lume entende que eram nove povos |
 | `luz_mestre` (perto de 30 s) | Volta da vitória sobre o Mestre | Ele trava no nome da própria terra; a ilha da Costa perde a cor e as letras no projetor da Arena. Dali até a sexta luz, a Rede mostra "Costa das Mar__" |
 | `ultima_luta` (conversa) | Primeiro desafio à Campeã no Salão | Ela conta que viu cinco luzes apagarem e pergunta se o jogador vem |
+| `luz_campeao` + `aetheris` (perto de 30 s) | Volta da vitória sobre a Campeã | A Costa volta inteira; os riscos do piso viram "Aetheris"; nasce a sétima luz |
+| `sinal` (perto de 30 s, mais o tempo do jogador) | Em seguida, na luneta | A ilha partida pisca três vezes; **o jogador cobre a lente três vezes**, e a ilha acende |
+| `guardioes` (perto de 35 s) | Em seguida, no Observatório | Uma fala de cada Guardião |
+| `quarto_final` (perto de 25 s) + créditos | Em seguida | 3:07, a história inteira, uma linha nova, a tela se apaga três vezes |
+| `revanche` (conversa) | Primeiro desafio à Campeã depois do final | "Agora é só pela luta." |
 
 - **Como o Leitor chegou:** a Rede só lembra do que é lido, e por isso chama quem ainda está lendo. O jogo **não responde**
   se foi sonho ou se a pessoa foi puxada (William, 2026-12-23).
 - **Pistas de sonho:** o sono antes do toque; no quarto, um boneco de orelha quebrada parecido com o Lume e a jaqueta, a
   mochila e o lenço do explorador. **Pista de que foi real:** as palavras somem antes de os olhos fecharem.
-- **Volta ao quarto (etapa 4):** o relógio ainda marca 3:07, a história está inteira de novo e uma sétima luz pisca na tela.
+- **Volta ao quarto:** o relógio ainda marca 3:07, a história está inteira de novo, com uma linha que não estava lá, e a tela se apaga três vezes.
 - **Exceção à regra 6:** a abertura emenda no prólogo por um clarão. Pular uma não pula a outra. O mesmo vale para a luz do Vigia, que emenda na virada.
 - **O estado antes da cena:** enquanto a cena espera, o Núcleo e os portões ficam como estavam. Quem pula vê o resultado.
 - **Save antigo com cartas** não vê o prólogo nem o despertar: o Núcleo já aparece acordado.
 - **O Lume agora também acompanha o jogador no Salão.**
 - **A cena de luz termina em corte** (exceção à regra 4): a câmera do jogo está na Arena, longe do Núcleo.
-- **Provisório:** a luz da Campeã (6) ainda é curta; o final entra no lugar dela.
+- **O final é uma sequência de cinco cenas** (`RegrasCena.SEGUINTE`). Pular uma não pula as outras, e nada conta como visto antes dos créditos:
+  quem sai no meio vê o final de novo.
+- **Plano que espera o jogador:** `PlanoDados.esperar`. O A não passa o plano; ele avisa quem escuta (`DiretorCena.confirmou`).
 
 ## O mundo precisa de motivo
 

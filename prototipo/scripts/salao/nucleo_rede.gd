@@ -12,10 +12,13 @@ const POR_LUZ := 0.06
 ## Duração (s) de acordar e de acender uma luz.
 const TEMPO_ACORDAR := 2.6
 const TEMPO_ACENDER := 1.1
+const TEMPO_SETIMA := 2.4
 ## Da 3ª à 5ª, as luzes acesas tremem: quanto do brilho cada quantidade perde. Com as seis, param.
 const TREMOR := {3: 0.16, 4: 0.28, 5: 0.46}
 
 var acordado := false
+## A sétima luz nasceu e o nome do mundo está no piso (final da história).
+var completo := false
 ## Luzes acesas, na ordem da escada.
 var acesas: Array[bool] = []
 
@@ -28,6 +31,8 @@ var _tempo := 0.0
 
 @onready var _sigilo: BrilhoAtivavel = $Sigilo
 @onready var _emblema: Node3D = $Emblema
+@onready var _setima: Node3D = $Setima
+@onready var _anel: AnelAetheris = $Anel
 
 
 func _init() -> void:
@@ -57,7 +62,11 @@ func _process(delta: float) -> void:
 
 
 ## Mostra um estado de uma vez, sem animação.
-func definir(p_acordado: bool, p_acesas: Array[bool]) -> void:
+func definir(p_acordado: bool, p_acesas: Array[bool], p_completo := false) -> void:
+	completo = p_completo
+	_setima.visible = completo
+	_setima.scale = Vector3.ONE
+	_anel.mostrar(1.0 if completo else 0.0)
 	if _tween != null:
 		_tween.kill()
 	acordado = p_acordado
@@ -86,6 +95,21 @@ func acender(i: int) -> void:
 	acesas[i] = true
 	_sigilo.definir_ativa(true)
 	_animar(TEMPO_ACENDER, i)
+
+
+## Os riscos do piso viram o nome do mundo.
+func revelar_nome() -> void:
+	_sigilo.definir_ativa(true)
+	_anel.revelar()
+
+
+## A sétima luz nasce acima das outras. Ninguém a acendeu.
+func nascer_setima() -> void:
+	completo = true
+	_setima.visible = true
+	_setima.scale = Vector3.ONE * 0.01
+	create_tween().tween_property(_setima, ^"scale", Vector3.ONE, TEMPO_SETIMA).set_trans(Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
 
 
 ## Quantas luzes estão acesas.

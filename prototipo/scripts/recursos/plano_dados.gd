@@ -5,7 +5,7 @@ extends Resource
 ## aproximação (distância), volta (ângulo) e dupla (alvo &"dupla").
 
 ## Alvo: &"marco", &"jogador", &"rival", &"lume" ou &"dupla" (meio entre o jogador e o rival); no Salão, também
-## &"portao_<nome>", &"guardiao_<id>" e &"briga" (meio entre a Duelista e a Andarilha) e &"luneta";
+## &"portao_<nome>", &"guardiao_<id>", &"visita_<id>" (no Observatório), &"ilha" (no projetor da Arena), &"briga" (meio entre a Duelista e a Andarilha) e &"luneta";
 ## pela luneta (CenaLuneta), &"ilha_1" a &"ilha_5"; na abertura, &"tablet" e &"relogio".
 @export var alvo: StringName = &"jogador"
 ## Alvo no fim do plano; &"" = o mesmo.
@@ -27,5 +27,7 @@ extends Resource
 @export var fala: FalaCenaDados
 ## Expressão do Lume durante o plano.
 @export var expressao_lume: FiguraLume.Expressao = FiguraLume.Expressao.NEUTRO
+## true = o plano não acaba sozinho nem com A: espera quem escuta o diretor chamar `avancar` (o jogador está agindo).
+@export var esperar := false
 ## Aviso para quem escuta o DiretorCena quando o plano começa (ex.: &"materializar"); &"" = nenhum.
 @export var evento: StringName = &""

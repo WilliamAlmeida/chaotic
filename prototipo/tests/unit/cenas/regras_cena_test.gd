@@ -72,7 +72,7 @@ func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
 		for f in falas:
 			if f != null and f.voz != &"":
 				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
-	assert_int(n).is_equal(22)
+	assert_int(n).is_equal(27)
 
 
 func test_toda_regiao_tem_cena_de_chegada_que_materializa_o_leitor() -> void:
@@ -127,6 +127,34 @@ func test_conversa_antes_da_luta_so_do_novato_e_da_campea_e_so_ate_vencer() -> v
 	var todos: Array[StringName] = [&"novato", &"campeao"]
 	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"campeao"), todos))).is_empty()
 	assert_str(String(RegrasCena.antes_da_luta(null, nada))).is_empty()
+	# Depois do final, a revanche tem outra fala; a do Novato não.
+	var fim: Array[StringName] = [&"quarto_final"]
+	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"campeao"), todos, fim))).is_equal("revanche")
+	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"novato"), todos, fim))).is_empty()
+
+
+func test_final_emenda_da_sexta_luz_ao_quarto() -> void:
+	var nada: Array[StringName] = []
+	var ordem: Array[String] = []
+	var id: StringName = &"luz_campeao"
+	while id != &"":
+		ordem.append(String(id))
+		assert_object(CenaDados.do_id(id)).override_failure_message(String(id)).is_not_null()
+		id = RegrasCena.seguinte(id, nada)
+	assert_array(ordem).is_equal(["luz_campeao", "aetheris", "sinal", "guardioes", "quarto_final"])
+	assert_str(String(RegrasCena.seguinte(&"luz_vigia", nada))).is_equal("virada")
+	assert_str(String(RegrasCena.seguinte(&"luz_novato", nada))).is_empty()
+
+
+func test_quem_ja_tinha_vencido_a_campea_ve_o_final_do_ponto_em_que_parou() -> void:
+	var vistas: Array[StringName] = [&"prologo", &"despertar", &"luz_campeao"]
+	var campea: Array[StringName] = [&"campeao"]
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, campea))).is_equal("aetheris")
+	vistas.append_array([&"aetheris", &"sinal"])
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, campea))).is_equal("guardioes")
+	vistas.append_array([&"guardioes", &"quarto_final"])
+	assert_str(String(RegrasCena.cena_do_salao(vistas, true, campea))).is_empty()
+	assert_bool(RegrasCena.acabou(vistas)).is_true()
 
 
 func test_migracao_4_para_5_da_as_luzes_ja_ganhas_como_vistas() -> void:

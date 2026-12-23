@@ -36,6 +36,18 @@ func test_luzes_so_tremem_da_terceira_a_quinta() -> void:
 		assert_bool(n.tremendo()).override_failure_message(str(quantas)).is_equal(quantas in [3, 4, 5])
 
 
+func test_nome_do_mundo_so_aparece_no_nucleo_completo() -> void:
+	var n := auto_free((load("res://cenas/salao/nucleo_rede.tscn") as PackedScene).instantiate()) as NucleoRede
+	add_child(n)
+	var seis: Array[bool] = [true, true, true, true, true, true]
+	n.definir(true, seis)
+	assert_float((n.get_node(^"Anel") as AnelAetheris).revelado).is_equal(0.0)
+	assert_bool((n.get_node(^"Setima") as Node3D).visible).is_false()
+	n.definir(true, seis, true)
+	assert_float((n.get_node(^"Anel") as AnelAetheris).revelado).is_equal(1.0)
+	assert_bool((n.get_node(^"Setima") as Node3D).visible).is_true()
+
+
 func test_tremor_fica_entre_o_cheio_e_a_forca() -> void:
 	for passo in 200:
 		assert_float(NucleoRede.tremor(passo % 6, passo * 0.13, 0.46)).is_between(0.54, 1.0)

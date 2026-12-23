@@ -9,6 +9,16 @@ const EVENTO_COCHILAR: StringName = &"cochilar"
 const EVENTO_ESTATICA: StringName = &"estatica"
 const EVENTO_TOCAR: StringName = &"tocar"
 
+## Na volta (cena "quarto_final"): a linha que não estava lá, as três piscadas e a mão que chega perto.
+const EVENTO_LINHA: StringName = &"linha_nova"
+const EVENTO_PISCAR: StringName = &"piscar"
+const EVENTO_APROXIMAR: StringName = &"aproximar"
+const LINHA_NOVA := "Alguém ainda estava lendo."
+const TINTA_NOVA := Color(0.05, 0.42, 0.66)
+const TEMPO_LINHA := 2.4
+## Até onde a mão vai na volta (1 = encosta na tela).
+const QUASE := 0.62
+
 ## A página que está sendo lida. A última palavra é a que sobra.
 const TITULO := "Ecos de Aetheris"
 const TEXTO := "A Rede guardava o Eco de todas as criaturas. Até que, uma noite, os nomes começaram a sumir. Ninguém percebeu. Só quem ainda estava lendo."
@@ -23,6 +33,9 @@ const TINTA := Color(0.1, 0.12, 0.24)
 const TEMPO_SUMIR := 3.4
 
 var palavras: Array[Label3D] = []
+## true = o final da história: ninguém cochila, nada some.
+var de_volta := false
+var linha_nova: Array[Label3D] = []
 
 var _t := 0.0
 var _sumindo := -1.0
@@ -31,6 +44,8 @@ var _sono_alvo := 0.0
 var _estatica := 0.0
 var _estatica_alvo := 0.0
 var _toque := -1.0
+var _escrevendo := -1.0
+var _piscando := -1.0
 var _cabeca_x := 0.0
 var _braco: Vector3
 var _antebraco: Vector3
@@ -67,6 +82,12 @@ func ao_evento(nome: StringName) -> void:
 		EVENTO_TOCAR:
 			_sono_alvo = 0.35
 			_toque = 0.0
+		EVENTO_LINHA:
+			_escrevendo = 0.0
+		EVENTO_PISCAR:
+			_piscando = 0.0
+		EVENTO_APROXIMAR:
+			_toque = 0.0
 
 
 ## Quantas palavras ainda dá para ler.
@@ -92,7 +113,14 @@ func _process(delta: float) -> void:
 	_sono = move_toward(_sono, _sono_alvo, delta * 0.6)
 	_estatica = move_toward(_estatica, _estatica_alvo, delta * 1.1)
 	if _toque >= 0.0:
-		_toque = minf(_toque + delta / 1.5, 1.0)
+		_toque = minf(_toque + delta / (3.2 if de_volta else 1.5), QUASE if de_volta else 1.0)
+	if _escrevendo >= 0.0:
+		_escrevendo += delta / TEMPO_LINHA
+		for i in linha_nova.size():
+			var vez := float(i) / linha_nova.size()
+			linha_nova[i].modulate.a = smoothstep(vez, vez + 0.3, _escrevendo)
+	if _piscando >= 0.0:
+		_piscando += delta
 	_aplicar()
 
 
@@ -110,11 +138,18 @@ func _aplicar() -> void:
 	_braco_dir.rotation = _braco + Vector3(0.22, 0.0, 0.0) * sin(PI * toque) + Vector3(0.06, 0.62, 0.0) * toque
 	_antebraco_dir.rotation = _antebraco + Vector3(0.12, 0.35, 0.0) * toque
 	var clarao := smoothstep(0.6, 1.0, maxf(_toque, 0.0))
+	var apagada := 0.0
+	if de_volta:
+		clarao = 0.0
+		# Como a lente coberta: a luz some três vezes, no ritmo do sinal da ilha.
+		apagada = 0.94 if _piscando >= 0.0 and IlhaTelescopio.aceso_em(_piscando - 0.7) else 0.0
+	_tela.set_shader_parameter(&"apagada", apagada)
 	_tela.set_shader_parameter(&"estatica", _estatica)
 	_tela.set_shader_parameter(&"olhos", smoothstep(0.75, 1.0, _estatica))
 	_tela.set_shader_parameter(&"clarao", clarao)
 	var tremor := 0.8 + 0.2 * sin(_t * 19.0) * sin(_t * 7.0)
 	_luz.light_energy = lerpf(0.9, 1.35 * tremor, _estatica) + 5.0 * clarao
+	_luz.light_energy *= 1.0 - 0.85 * apagada
 	_luz.light_color = Color(0.72, 0.84, 1.0).lerp(Color(0.4, 0.85, 1.0), _estatica)
 
 
@@ -133,13 +168,23 @@ func _escrever() -> void:
 			largura = 0.0
 		linhas[-1].append(p)
 		largura += l + espaco
+	if de_volta:
+		linhas.append(PackedStringArray())
+		linhas.append(LINHA_NOVA.split(" "))
 	for i in linhas.size():
 		var x := -MARGEM
+		if de_volta and i == linhas.size() - 1:
+			# No meio da página, longe dos polegares.
+			x = -fonte.get_string_size(LINHA_NOVA, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO).x * PIXEL * 0.5
 		for p in linhas[i]:
 			var l := fonte.get_string_size(p, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO).x * PIXEL
 			var r := _rotulo(p, fonte, TAMANHO)
 			r.position = Vector3(x + l * 0.5, TOPO - LINHA * i, 0)
-			palavras.append(r)
+			if de_volta and i == linhas.size() - 1:
+				r.modulate = Color(TINTA_NOVA, 0.0)
+				linha_nova.append(r)
+			else:
+				palavras.append(r)
 			x += l + espaco
 
 

@@ -7,6 +7,8 @@ extends Node
 
 ## Um plano com `evento` começou.
 signal evento(nome: StringName)
+## A, num plano que espera o jogador (PlanoDados.esperar).
+signal confirmou
 ## Acabou e o controle já voltou; `completa` = false quando o jogador pulou.
 signal terminada(completa: bool)
 
@@ -67,6 +69,13 @@ func avancar() -> void:
 		_ir_para(_indice + 1)
 
 
+func _ao_confirmar() -> void:
+	if not _fechado and cena.planos[_indice].esperar:
+		confirmou.emit()
+	else:
+		avancar()
+
+
 ## Pula a cena: dispara os eventos que faltavam, para o jogo ficar igual a quem assistiu.
 func pular() -> void:
 	if _fechado or _conversa != null:
@@ -101,7 +110,7 @@ func _preparar(p_palco: PalcoCena, p_cena: CenaDados, p_alvos: Dictionary) -> vo
 	faixa = FaixaCena.new()
 	faixa.com_controles = _conversa == null
 	_abrir_faixa()
-	faixa.avancar_pedido.connect(avancar)
+	faixa.avancar_pedido.connect(_ao_confirmar)
 	faixa.pular_pedido.connect(pular)
 	_proteger(true)
 	if cena.som != &"":
@@ -131,7 +140,7 @@ func _process(delta: float) -> void:
 			encerrar(true)
 		return
 	_enquadrar()
-	if _conversa == null and _t >= _dur:
+	if _conversa == null and _t >= _dur and not cena.planos[_indice].esperar:
 		avancar()
 
 

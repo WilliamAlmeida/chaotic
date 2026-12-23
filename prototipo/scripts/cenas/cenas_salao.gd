@@ -1,7 +1,7 @@
 class_name CenasSalao
 extends Node
 ## Cenas de câmera e o Lume no Salão (design/conteudo/historia-e-cenas.md): a abertura e o prólogo do jogo novo, o despertar do
-## Núcleo na volta com a primeira carta e a luz de cada rival vencido. Também diz ao Núcleo o que mostrar: enquanto uma
+## Núcleo na volta com a primeira carta, a luz de cada rival vencido e o final (RegrasCena.SEGUINTE emenda as cenas). Também diz ao Núcleo o que mostrar: enquanto uma
 ## cena espera, ele fica como estava antes dela.
 
 ## A cena da chegada acabou (o resto da fila do Salão pode seguir).
@@ -15,6 +15,12 @@ const EVENTO_VIGIA: StringName = &"vigia_na_luneta"
 const EVENTO_BRIGA: StringName = &"dar_as_costas"
 ## A Costa aparece no projetor da Arena e perde as letras.
 const EVENTO_COSTA: StringName = &"costa_some"
+## No final: a Costa volta inteira, o piso mostra o nome do mundo e a sétima luz nasce.
+const EVENTO_COSTA_VOLTA: StringName = &"costa_volta"
+const EVENTO_AETHERIS: StringName = &"aetheris"
+const EVENTO_SETIMA: StringName = &"setima"
+## A Duelista se vira para a Andarilha para pedir desculpas, e ela responde.
+const EVENTO_DESCULPA: StringName = &"desculpa"
 ## "gesto_<id>": o Guardião gesticula enquanto fala.
 const EVENTO_GESTO := "gesto_"
 ## Onde o Lume dorme no prólogo, em relação ao Núcleo (+Z = lado de quem chega).
@@ -29,13 +35,19 @@ var lume: Companheiro
 var diretor: DiretorCena
 ## O quarto de antes do prólogo, enquanto está na tela.
 var abertura: AberturaQuarto
-## A virada do Vigia, enquanto a luneta está na tela.
+## A virada do Vigia ou o sinal da ilha partida, enquanto a luneta está na tela.
 var luneta: CenaLuneta
+## A volta ao quarto e os créditos.
+var fim: QuartoFinal
+## Os Guardiões no Observatório, na cena deles.
+var visita: VisitaGuardioes
 ## O Vigia ao lado da luneta grande, durante a cena.
 var _vigia: FiguraDuelista
 var _ilha: IlhaNaRede
 
 var _cena: CenaDados
+## Cenas desta sequência que já acabaram: só valem como vistas quando a última acaba.
+var _tocadas: Array[StringName] = []
 
 
 static func criar(p_salao: Salao) -> CenasSalao:
@@ -86,7 +98,8 @@ func mostrar_nucleo() -> void:
 	var luzes: Array[bool] = []
 	for npc in Dados.npcs_em_ordem():
 		luzes.append(Jogo.estado.npcs_vencidos.has(StringName(npc.id)) and not _espera(RegrasCena.luz(npc.id)))
-	nucleo.definir(not Jogo.estado.colecao.scans.is_empty() and not _espera(RegrasCena.DESPERTAR), luzes)
+	nucleo.definir(not Jogo.estado.colecao.scans.is_empty() and not _espera(RegrasCena.DESPERTAR), luzes,
+		RegrasCena.acabou(Jogo.estado.cenas_vistas))
 
 
 func _espera(id: StringName) -> bool:
@@ -133,7 +146,37 @@ func _comecar() -> void:
 	_tocar()
 
 
+## Cena que acontece noutro mundo, por cima do Salão (null = é uma cena do próprio Salão).
+func _tocar_a_parte() -> CenaAParte:
+	match _cena.id:
+		RegrasCena.VIRADA:
+			luneta = CenaLuneta.criar(salao, _cena)
+			return luneta
+		RegrasCena.SINAL:
+			luneta = CenaSinal.criar(salao, _cena)
+			return luneta
+		RegrasCena.QUARTO_FINAL:
+			fim = QuartoFinal.criar(salao, _cena)
+			return fim
+	return null
+
+
 func _tocar() -> void:
+	if _espera(RegrasCena.AETHERIS):
+		Som.parar_musica(2.0)
+	if _cena.id in [RegrasCena.SINAL, RegrasCena.GUARDIOES, RegrasCena.QUARTO_FINAL]:
+		_ir_para_a_luneta()
+	diretor = null
+	var a_parte := _tocar_a_parte()
+	if a_parte != null:
+		a_parte.terminada.connect(_ao_terminar.bind(true), CONNECT_ONE_SHOT)
+		return
+	if _espera(RegrasCena.GUARDIOES):
+		var obs := salao.estacao(Salao.ESTACAO_TELESCOPIO).get_parent() as Node3D
+		visita = VisitaGuardioes.criar(obs, salao.estacao(Salao.ESTACAO_TELESCOPIO).position.y)
+		_mostrar_na_arena(false)
+		# A câmera passa por onde o Leitor está (e o Lume some com ele).
+		salao.explorador.visible = false
 	if lume != null:
 		if _cena.id == RegrasCena.PROLOGO:
 			var cama := salao.nucleo().global_position + CAMA_LUME
@@ -150,6 +193,24 @@ func _tocar() -> void:
 		_ao_evento(_cena.planos[0].evento)
 
 
+## Enquanto estão no Observatório, os Guardiões não estão nas bases.
+func _mostrar_na_arena(sim: bool) -> void:
+	for b in salao.bases_rivais.bases():
+		if b.figura != null:
+			b.figura.visible = sim
+
+
+## No final, o Leitor olha pela luneta e fica junto dela: é lá que o jogo devolve o controle.
+func _ir_para_a_luneta() -> void:
+	var est := salao.estacao(Salao.ESTACAO_TELESCOPIO)
+	var obs := est.get_parent() as Node3D
+	var de := obs.to_global(Vector3(VisitaGuardioes.LEITOR.x, est.position.y + 0.05, VisitaGuardioes.LEITOR.y))
+	var ate := obs.to_global(Vector3(VisitaGuardioes.LUGARES["andarilha"].x, 0, VisitaGuardioes.LUGARES["andarilha"].y))
+	var rumo := OuvinteCenas.rumo(de, ate)
+	salao.explorador.teleportar(Transform3D(Basis(Vector3.UP, rumo), de))
+	salao.camera.iniciar_exploracao(salao.explorador, rumo)
+
+
 func _por_ao_lado(de_uma_vez: bool) -> void:
 	var xf := salao.explorador.global_transform
 	var ponto := xf * AO_LADO
@@ -158,7 +219,11 @@ func _por_ao_lado(de_uma_vez: bool) -> void:
 
 func _ao_evento(nome: StringName) -> void:
 	if String(nome).begins_with(EVENTO_GESTO):
-		_base(String(nome).trim_prefix(EVENTO_GESTO)).reagir()
+		var quem := String(nome).trim_prefix(EVENTO_GESTO)
+		if visita != null:
+			visita.figura(quem).gesto_escolhido()
+		else:
+			_base(quem).reagir()
 	match nome:
 		EVENTO_ACORDAR:
 			if lume != null:
@@ -177,6 +242,18 @@ func _ao_evento(nome: StringName) -> void:
 			_ilha = IlhaNaRede.criar(salao, RegrasEsquecimento.REGIAO)
 			_ilha.global_position = _lugar_ilha()
 			_ilha.esquecer()
+		EVENTO_COSTA_VOLTA:
+			_ilha = IlhaNaRede.criar(salao, RegrasEsquecimento.REGIAO)
+			_ilha.global_position = _lugar_ilha()
+			_ilha.definir(RegrasEsquecimento.LETRAS, IlhaNaRede.SEM_COR)
+			_ilha.lembrar()
+		EVENTO_AETHERIS:
+			salao.nucleo().revelar_nome()
+		EVENTO_SETIMA:
+			salao.nucleo().nascer_setima()
+		EVENTO_DESCULPA:
+			visita.olhar("duelista", "andarilha")
+			visita.olhar("andarilha", "duelista")
 		EVENTO_BRIGA:
 			_mostrar_briga(true, false)
 
@@ -213,31 +290,34 @@ func _degrau() -> int:
 	return -1
 
 
-func _ao_terminar(completa: bool) -> void:
-	# A luz do Vigia continua na luneta: é a virada da história, e pular uma não pula a outra.
-	var virada := CenaDados.do_id(RegrasCena.VIRADA) if _espera(RegrasCena.luz("vigia")) and luneta == null else null
-	if virada != null and not Jogo.estado.cenas_vistas.has(virada.id):
-		diretor = null
-		luneta = CenaLuneta.criar(salao, virada)
-		luneta.terminada.connect(func() -> void:
-			Jogo.marcar_cena_vista(virada.id)
-			_ao_terminar(completa), CONNECT_ONE_SHOT)
-		return
-	if _vigia != null:
-		_vigia.queue_free()
-		_vigia = null
-	if _ilha != null:
-		_ilha.queue_free()
-		_ilha = null
-	var id := _cena.id
-	_cena = null
+func _ao_terminar(_completa: bool) -> void:
+	for no: Node3D in [_vigia, _ilha, visita]:
+		if no != null:
+			no.queue_free()
+	_vigia = null
+	_ilha = null
+	if visita != null:
+		_mostrar_na_arena(true)
+		salao.explorador.visible = true
+	visita = null
 	diretor = null
+	_tocadas.append(_cena.id)
+	# Algumas continuam noutra (a luz do Vigia, na luneta; a da Campeã, no final): pular uma não pula a seguinte.
+	var proxima := RegrasCena.seguinte(_cena.id, Jogo.estado.cenas_vistas)
+	var seguinte := CenaDados.do_id(proxima) if proxima != &"" else null
+	if seguinte != null:
+		_cena = seguinte
+		_tocar()
+		return
+	_cena = null
 	salao.mostrar_projetor()
-	Jogo.marcar_cena_vista(id)
-	# Mais de uma luz nova de uma vez (saiu do jogo entre as lutas): a cena vale por todas.
-	if String(id).begins_with(RegrasCena.PREFIXO_LUZ):
-		for vencido in _vencidos_em_ordem():
-			Jogo.marcar_cena_vista(RegrasCena.luz(vencido))
+	for id in _tocadas:
+		Jogo.marcar_cena_vista(id)
+		# Mais de uma luz nova de uma vez (saiu do jogo entre as lutas): a cena vale por todas.
+		if String(id).begins_with(RegrasCena.PREFIXO_LUZ):
+			for vencido in _vencidos_em_ordem():
+				Jogo.marcar_cena_vista(RegrasCena.luz(vencido))
+	_tocadas.clear()
 	if Fluxo.cena() == salao:
 		Fluxo.autosalvar(&"cena")
 	chegada_terminada.emit()
@@ -259,6 +339,16 @@ func _alvos() -> Dictionary:
 	for b in salao.bases_rivais.bases():
 		var base := b
 		r[StringName("guardiao_" + base.npc.id)] = func() -> Array: return [base.figura.global_position, base.global_rotation.y]
+	if visita != null:
+		for npc in Dados.npcs_em_ordem():
+			var f := visita.figura(npc.id)
+			var giro := f.global_rotation.y
+			r[StringName("visita_" + npc.id)] = func() -> Array: return [f.global_position, giro]
+		for par: Array in [[&"grupo", "andarilha", "mestre"], [&"visita_dupla", "duelista", "andarilha"]]:
+			var a1 := visita.figura(par[1])
+			var b1 := visita.figura(par[2])
+			var meio := lerp_angle(a1.global_rotation.y, b1.global_rotation.y, 0.5)
+			r[par[0]] = func() -> Array: return [(a1.global_position + b1.global_position) * 0.5, meio]
 	var est := salao.estacao(Salao.ESTACAO_TELESCOPIO)
 	r[&"luneta"] = func() -> Array: return [est.global_position, est.global_rotation.y]
 	r[&"ilha"] = func() -> Array: return [_lugar_ilha(), salao.bases_rivais.global_rotation.y + PI]

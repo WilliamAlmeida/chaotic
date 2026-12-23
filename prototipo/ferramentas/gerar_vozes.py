@@ -133,11 +133,29 @@ FALAS = {
         "campeao_6": "Elas apagaram na minha frente, uma por uma.",
         "campeao_7": "Quem acendeu não veio à última luta. Fugiu.",
         "campeao_8": "E você? Você vem?",
+        "lume_final_1": "A Costa voltou inteira.",
+        "lume_final_2": "Aetheris. Era o nome disto tudo.",
+        "lume_final_3": "Uma sétima luz? Ninguém acendeu essa.",
+        "lume_final_4": "Leitor... olha pela luneta.",
+        "lume_sinal_1": "Eu conheço isso.",
+        "lume_sinal_2": "Vai, responde! Cobre a lente, três vezes.",
+        "lume_sinal_3": "Tem alguém lá. Sempre teve.",
+        "mestre_8": "Eu lembrei. Perdi para ele. Era meu amigo.",
+        "campeao_9": "Ele não fugiu. Faltava uma luz, e ninguém sabia.",
+        "campeao_10": "O título é seu.",
+        "vigia_11": "Então era a casa dele que eu guardava.",
+        "duelista_9": "Eram nomes. Eu raspei nomes. Desculpa.",
+        "andarilha_8": "Acho que hoje eu durmo aqui.",
+        "novato_4": "Eu falei que gravava de vez! Eu falei, né?",
+        "campeao_11": "Você de novo? Que bom. Agora é só pela luta.",
         "lume_luz_mestre": "Cinco luzes. Falta só uma, Leitor.",
         "lume_luz_campeao": "Seis luzes! A Rede está acordada.",
     },
     "en": {},
 }
+
+# Como a voz deve ler o que ela pronuncia errado (a legenda continua a de FALAS).
+LEITURA = {"pt": {"lume_final_2": "Etéris. Era o nome disto tudo."}, "en": {}}
 
 
 def quem(id_):
@@ -159,6 +177,7 @@ def gravar(idioma, ids):
     for id_, texto in FALAS[idioma].items():
         if ids and id_ not in ids:
             continue
+        texto = LEITURA[idioma].get(id_, texto)
         if quem(id_) == "lume":
             b = _post("https://api.fish.audio/v1/tts", json.dumps({
                 "text": texto, "reference_id": VOZ_LUME, "format": "mp3", "mp3_bitrate": 192, "temperature": 0.7}).encode(),
@@ -439,6 +458,56 @@ def base_luz():
                 [(0.3, 784.0, .7), (0.55, 1046.5, .7), (0.85, 1568.0, .65), (2.4, 1174.7, .3)], (2.2, 6000), .42)
 
 
+def base_final():
+    """Aetheris: um grave que sustenta, a escada de sinos do despertar mais lenta e um acorde que enfim resolve."""
+    return base("cena_final", 30.0, [],
+                [([65.4, 130.8, 196.0], 9.0, 3.0, 4.0, 0.0, .34), ([87.3, 174.6, 261.6, 329.6], 9.0, 2.5, 4.0, 6.5, .36),
+                 ([98.0, 196.0, 293.7, 392.0], 8.5, 2.0, 4.0, 13.0, .36),
+                 ([65.4, 130.8, 196.0, 261.6, 329.6, 392.0], 11.0, 1.5, 6.0, 19.0, .46)],
+                [(1.0, 523.3, .5), (1.8, 659.3, .5), (2.6, 784.0, .5), (3.4, 1046.5, .5), (8.0, 880.0, .4), (13.2, 987.8, .4),
+                 (19.0, 784.0, .5), (19.4, 1046.5, .5), (19.8, 1318.5, .5), (20.2, 1568.0, .5), (20.8, 2093.0, .4)], (2.6, 5600), .42)
+
+
+def base_sinal():
+    """O sinal na luneta: quase silêncio. Quem preenche é o jogador."""
+    return base("cena_sinal", 40.0, [("vento2.mp3", 6.0, .16, 700)],
+                [([65.4, 98.0], 18.0, 6.0, 8.0, 0.0, .24), ([73.4, 110.0], 18.0, 6.0, 8.0, 13.0, .22),
+                 ([65.4, 98.0, 146.8], 14.0, 5.0, 7.0, 26.0, .22)], [], (2.8, 4200), .42)
+
+
+def base_festa():
+    """Alguém respondeu: três notas rápidas que se repetem subindo, sobre um acorde claro."""
+    notas = [(0.1 + 1.32 * k + 0.44 * i, f * 2 ** ([0, 5, 7, 12][k % 4] / 12), .55) for k in range(5) for i, f in
+             enumerate((784.0, 987.8, 1174.7))]
+    return base("cena_festa", 13.0, [], [([130.8, 196.0, 261.6, 329.6, 392.0], 12.0, 1.0, 6.0, 0.0, .40),
+                                         ([174.6, 261.6, 349.2, 440.0], 8.0, 2.0, 5.0, 4.5, .30)], notas, (2.2, 6200), .42)
+
+
+def base_guardioes():
+    """Os seis juntos: acordes quentes e lentos, uma nota solta por fala."""
+    return base("cena_guardioes", 40.0, [("vento2.mp3", 1.0, .08, 700)],
+                [([87.3, 174.6, 220.0, 261.6], 10.0, 3.0, 4.0, 0.0, .34), ([98.0, 196.0, 246.9, 293.7], 9.0, 3.0, 4.0, 6.5, .32),
+                 ([110.0, 164.8, 261.6, 329.6], 9.0, 3.0, 4.0, 13.0, .32), ([87.3, 174.6, 261.6, 349.2], 9.0, 3.0, 4.0, 19.5, .34),
+                 ([98.0, 196.0, 293.7, 392.0], 9.0, 3.0, 4.0, 26.0, .34), ([65.4, 130.8, 196.0, 329.6], 9.0, 3.0, 6.0, 31.0, .36)],
+                [(0.8, 1046.5, .4), (6.4, 880.0, .4), (12.6, 987.8, .4), (19.0, 1046.5, .4), (25.2, 1174.7, .4), (31.0, 1318.5, .4),
+                 (31.5, 1568.0, .35)], (2.2, 5000), .4)
+
+
+def base_creditos():
+    """Créditos: o motivo do prólogo, que nunca se completava, agora inteiro, em oito acordes que voltam ao começo."""
+    volta = [([130.8, 196.0, 261.6, 329.6], [784.0, 987.8, 1046.5]), ([98.0, 196.0, 246.9, 293.7], [1174.7, 987.8, 784.0]),
+             ([110.0, 164.8, 261.6, 329.6], [1046.5, 1318.5, 1174.7]), ([87.3, 174.6, 261.6, 349.2], [880.0, 1046.5, 1318.5])]
+    acordes, sinos = [], []
+    for k in range(8):
+        em, (notas, canto) = k * 4.4, volta[k % 4]
+        acordes.append((notas, 6.6, 1.4, 2.8, em, .34))
+        sinos += [(em + .2 + i * 1.1, f * (2 if k >= 4 and i == 2 else 1), .5) for i, f in enumerate(canto)]
+        sinos += [(em + .2 + i * .55, notas[i % 4] * 2, .2) for i in range(8)]
+    acordes.append(([65.4, 130.8, 196.0, 261.6, 392.0], 9.0, 2.0, 6.0, 35.2, .38))
+    sinos += [(35.4, 1568.0, .45), (36.2, 1046.5, .4)]
+    return base("cena_creditos", 45.0, [], acordes, sinos, (2.2, 5400), .4)
+
+
 def base_quarto(dur=40.0):
     """Madrugada no quarto: vento longe, o tique do relógio e um acorde que mal se ouve."""
     rng = g.rng_de("abertura_quarto")
@@ -476,6 +545,8 @@ BASES = {
     "cena_encontro_salao": (base_encontro_salao, -25),
     "abertura_quarto": (base_quarto, -30), "abertura_estatica": (base_estatica, -27),
     "cena_prologo": (base_prologo, -25), "cena_despertar": (base_despertar, -23), "cena_luz": (base_luz, -22), "cena_virada": (base_virada, -23),
+    "cena_final": (base_final, -22), "cena_sinal": (base_sinal, -27), "cena_festa": (base_festa, -21),
+    "cena_guardioes": (base_guardioes, -25), "cena_creditos": (base_creditos, -20),
 }
 
 

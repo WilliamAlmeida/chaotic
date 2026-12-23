@@ -30,7 +30,7 @@ func tentar(npc: NpcDados) -> bool:
 		return true
 	if Jogo.estado == null:
 		return false
-	var cena := CenaDados.do_id(RegrasCena.antes_da_luta(npc, Jogo.estado.npcs_vencidos))
+	var cena := CenaDados.do_id(RegrasCena.antes_da_luta(npc, Jogo.estado.npcs_vencidos, Jogo.estado.cenas_vistas))
 	if not RegrasCena.deve_tocar(cena, Jogo.estado.cenas_vistas, OuvinteCenas.sem_tela_em(salao)):
 		return false
 	var base := salao.bases_rivais.base(npc)

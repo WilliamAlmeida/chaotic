@@ -3,7 +3,8 @@ extends Control
 ## Olhar pelo telescópio do Observatório (estação Telescopio; pedido do William de 2026-12-22): a câmera do Salão vai até
 ## a ocular, a íris fecha e abre já dentro da luneta (PalcoTelescopio), onde se veem as terras dos povos
 ## esquecidos (design/conteudo/historia-completa.md): apagadas, sem nome ("???") e "Sem registro". O Lume estranha na
-## primeira que o jogador centraliza, uma vez por save; do ponto que pisca numa delas, ninguém fala.
+## primeira que o jogador centraliza, uma vez por save; do ponto que pisca numa delas, ninguém fala. Depois do final, a
+## ilha partida fica acesa e dá para responder ao sinal dela outra vez (RespostaSinal).
 ## Move com WASD, setas, os dois analógicos, o direcional ou o mouse. B/Esc: a íris fecha e a câmera volta.
 
 ## Terminou de voltar ao Salão.
@@ -18,6 +19,8 @@ const RAIO_LENTE := 0.45
 const RAIO_ABERTA := 1.25
 ## Graus da luneta por pixel do mouse.
 const SENSIBILIDADE_MOUSE := 0.035
+## Quanto (s) a ilha partida festeja uma resposta.
+const TEMPO_FESTA := 5.0
 
 ## Duração (s) da câmera até a ocular e de cada metade da íris.
 @export var tempo_camera := 0.75
@@ -36,6 +39,7 @@ var _tween: Tween
 var _tween_painel: Tween
 var _balao: BalaoCompanheiro
 var _voz: VozCena
+var _resposta: RespostaSinal
 
 @onready var _janela: SubViewportContainer = %Janela
 @onready var _visao: SubViewport = %Visao
@@ -54,6 +58,11 @@ func _ready() -> void:
 	_visao.msaa_3d = get_viewport().msaa_3d
 	_marcas.palco = _palco
 	_palco.fios().mostrar(Jogo.estado != null and Jogo.estado.cenas_vistas.has(RegrasCena.VIRADA))
+	if Jogo.estado != null and RegrasCena.acabou(Jogo.estado.cenas_vistas):
+		_partida().definir_acesa(true)
+		_resposta = RespostaSinal.criar(self, self, RAIO_LENTE, _abertura, -68.0)
+		_resposta.dica.esconder()
+		_resposta.respondeu.connect(_ao_responder)
 	for par: Array in [["{mover}", "Mover"], ["{voltar}", "Voltar"]]:
 		var dica := TextoComGlifos.criar(30, Tema.fonte("texto_negrito"), Tema.TEXTO, 6)
 		dica.molde = "%s %s" % par
@@ -140,7 +149,10 @@ func _comando() -> Vector2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_accept") and pode_responder():
+		get_viewport().set_input_as_handled()
+		_resposta.cobrir()
+	elif event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		fechar()
 
@@ -149,6 +161,25 @@ func _input(event: InputEvent) -> void:
 	if olhando and event is InputEventMouseMotion:
 		var r := (event as InputEventMouseMotion).relative * SENSIBILIDADE_MOUSE * Preferencias.sensibilidade_mouse()
 		_palco.girar(Vector2(r.x, -r.y * Preferencias.sinal_eixo_y()))
+
+
+## A ilha que se partiu, a mais distante.
+func _partida() -> IlhaTelescopio:
+	return _palco.ilha(_palco.quantas() - 1)
+
+
+## A ilha partida está no meio da lente e alguém lá espera resposta?
+func pode_responder() -> bool:
+	return olhando and _resposta != null and _resposta.dica.visible
+
+
+## Alguém, lá, viu. A festa dura um pouco, e dá para responder de novo.
+func _ao_responder() -> void:
+	_partida().festejar()
+	await get_tree().create_timer(TEMPO_FESTA, false).timeout
+	_partida().sossegar()
+	_resposta.recomecar()
+	_resposta.dica.visible = _centralizada == _palco.quantas() - 1
 
 
 ## O painel aparece com uma ilha no meio da lente e some quando ela sai.
@@ -161,6 +192,8 @@ func _atualizar_painel() -> void:
 		if Jogo.marcar_cena_vista(VISTA_INICIO):
 			_dizer(FALA_INICIO)
 	_centralizada = i
+	if _resposta != null:
+		_resposta.dica.visible = i == _palco.quantas() - 1 and _resposta.feitas < RespostaSinal.VEZES
 	if _tween_painel != null:
 		_tween_painel.kill()
 	_tween_painel = create_tween()

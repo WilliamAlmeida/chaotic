@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"grupo"
+duracao = 4.6
+angulo = Vector2(4, 9)
+distancia = Vector2(3.55, 3.35)
+altura = Vector2(1.9, 1.75)
+olhar = Vector2(0.95, 1.0)
+fov = Vector2(76, 74)
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Mestre das Marés"
+texto = "Eu lembrei. Perdi para ele. Era meu amigo."
+voz = &"mestre_8"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"visita_mestre"
+duracao = 4.6
+angulo = Vector2(-14, -8)
+distancia = Vector2(2.0, 1.65)
+altura = Vector2(1.5, 1.5)
+olhar = Vector2(1.45, 1.5)
+fov = Vector2(42, 38)
+evento = &"gesto_mestre"
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="fala_3"]
+script = ExtResource("3_fala")
+quem = "Campeã da Rede"
+texto = "Ele não fugiu. Faltava uma luz, e ninguém sabia."
+voz = &"campeao_9"
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"visita_campeao"
+duracao = 4.4
+angulo = Vector2(22, 16)
+distancia = Vector2(2.1, 1.8)
+altura = Vector2(1.5, 1.5)
+olhar = Vector2(1.45, 1.5)
+fov = Vector2(42, 38)
+fala = SubResource("fala_3")
+
+[sub_resource type="Resource" id="fala_4"]
+script = ExtResource("3_fala")
+quem = "Campeã da Rede"
+texto = "O título é seu."
+voz = &"campeao_10"
+
+[sub_resource type="Resource" id="plano_4"]
+script = ExtResource("2_plano")
+alvo = &"visita_campeao"
+duracao = 2.8
+angulo = Vector2(-6, -3)
+distancia = Vector2(1.8, 1.6)
+altura = Vector2(1.55, 1.55)
+olhar = Vector2(1.55, 1.56)
+fov = Vector2(40, 38)
+evento = &"gesto_campeao"
+fala = SubResource("fala_4")
+
+[sub_resource type="Resource" id="fala_5"]
+script = ExtResource("3_fala")
+quem = "Vigia do Santuário"
+texto = "Então era a casa dele que eu guardava."
+voz = &"vigia_11"
+
+[sub_resource type="Resource" id="plano_5"]
+script = ExtResource("2_plano")
+alvo = &"visita_vigia"
+duracao = 4.2
+angulo = Vector2(-18, -10)
+distancia = Vector2(2.1, 1.8)
+altura = Vector2(1.45, 1.45)
+olhar = Vector2(1.45, 1.5)
+fov = Vector2(42, 38)
+fala = SubResource("fala_5")
+
+[sub_resource type="Resource" id="fala_6"]
+script = ExtResource("3_fala")
+quem = "Duelista da Pedreira"
+texto = "Eram nomes. Eu raspei nomes. Desculpa."
+voz = &"duelista_9"
+
+[sub_resource type="Resource" id="plano_6"]
+script = ExtResource("2_plano")
+alvo = &"visita_dupla"
+duracao = 5.0
+angulo = Vector2(-6, 4)
+distancia = Vector2(2.5, 2.2)
+altura = Vector2(1.45, 1.45)
+olhar = Vector2(1.25, 1.3)
+fov = Vector2(48, 44)
+evento = &"desculpa"
+fala = SubResource("fala_6")
+
+[sub_resource type="Resource" id="fala_7"]
+script = ExtResource("3_fala")
+quem = "Andarilha das Dunas"
+texto = "Acho que hoje eu durmo aqui."
+voz = &"andarilha_8"
+
+[sub_resource type="Resource" id="plano_7"]
+script = ExtResource("2_plano")
+alvo = &"visita_andarilha"
+duracao = 3.8
+angulo = Vector2(48, 40)
+distancia = Vector2(1.9, 1.7)
+altura = Vector2(1.45, 1.45)
+olhar = Vector2(1.4, 1.42)
+fov = Vector2(42, 38)
+fala = SubResource("fala_7")
+
+[sub_resource type="Resource" id="fala_8"]
+script = ExtResource("3_fala")
+quem = "Novato da Rede"
+texto = "Eu falei que gravava de vez! Eu falei, né?"
+voz = &"novato_4"
+
+[sub_resource type="Resource" id="plano_8"]
+script = ExtResource("2_plano")
+alvo = &"visita_novato"
+duracao = 4.4
+angulo = Vector2(-10, 0)
+distancia = Vector2(2.1, 1.8)
+altura = Vector2(1.3, 1.3)
+olhar = Vector2(1.25, 1.27)
+fov = Vector2(46, 42)
+evento = &"gesto_novato"
+fala = SubResource("fala_8")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"guardioes"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3"), SubResource("plano_4"), SubResource("plano_5"), SubResource("plano_6"), SubResource("plano_7"), SubResource("plano_8")])
+som = &"cena_guardioes"

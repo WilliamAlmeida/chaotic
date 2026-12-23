@@ -29,6 +29,11 @@ func mostrar(texto: String, com_botao := true) -> void:
 	visible = true
 
 
+## Põe `no` depois do texto, dentro da faixa.
+func acrescentar(no: Control) -> void:
+	_texto.get_parent().add_child(no)
+
+
 ## Esconde a dica.
 func esconder() -> void:
 	visible = false

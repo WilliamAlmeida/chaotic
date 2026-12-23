@@ -15,6 +15,18 @@ const PREFIXO_LUZ := "luz_"
 const VIRADA: StringName = &"virada"
 ## Conversa da Campeã no Salão, antes da última luta da escada.
 const ULTIMA_LUTA: StringName = &"ultima_luta"
+## O final, depois da luz da Campeã: o nome do mundo e a sétima luz, o sinal na luneta, as falas dos Guardiões e a volta
+## ao quarto (com os créditos).
+const AETHERIS: StringName = &"aetheris"
+const SINAL: StringName = &"sinal"
+const GUARDIOES: StringName = &"guardioes"
+const QUARTO_FINAL: StringName = &"quarto_final"
+const FINAL: Array[StringName] = [AETHERIS, SINAL, GUARDIOES, QUARTO_FINAL]
+## Conversa da Campeã na primeira revanche depois do final.
+const REVANCHE: StringName = &"revanche"
+## Cenas que tocam uma atrás da outra: pular uma não pula a seguinte.
+const SEGUINTE := {&"luz_vigia": VIRADA, &"luz_campeao": AETHERIS, AETHERIS: SINAL, SINAL: GUARDIOES,
+	GUARDIOES: QUARTO_FINAL}
 
 
 ## true = a cena toca agora: existe, tem planos, ainda não foi vista neste save e há tela.
@@ -37,14 +49,32 @@ static func cena_do_salao(vistas: Array[StringName], tem_carta: bool, vencidos: 
 	for id in vencidos:
 		if not vistas.has(luz(id)):
 			return luz(id)
+	# Quem já tinha vencido a Campeã antes de o final existir vê o final na próxima volta ao Salão.
+	if vencidos.has(&"campeao"):
+		for id in FINAL:
+			if not vistas.has(id):
+				return id
 	return &""
+
+
+## O final da história já foi visto inteiro.
+static func acabou(vistas: Array[StringName]) -> bool:
+	return vistas.has(QUARTO_FINAL)
+
+
+## Cena que emenda na `id` (&"" = nenhuma).
+static func seguinte(id: StringName, vistas: Array[StringName]) -> StringName:
+	var s: StringName = SEGUINTE.get(id, &"")
+	return &"" if vistas.has(s) else s
 
 
 ## Cena da conversa que o rival tem no Salão antes de lutar (&"" = nenhuma): o Novato, que não tem acampamento, se
 ## apresenta; a Campeã conta contra o que ela defende o título. Quem já o venceu não vê.
-static func antes_da_luta(npc: NpcDados, vencidos: Array[StringName]) -> StringName:
-	if npc == null or vencidos.has(StringName(npc.id)):
+static func antes_da_luta(npc: NpcDados, vencidos: Array[StringName], vistas: Array[StringName] = []) -> StringName:
+	if npc == null:
 		return &""
+	if vencidos.has(StringName(npc.id)):
+		return REVANCHE if npc.id == "campeao" and acabou(vistas) else &""
 	if npc.id == "campeao":
 		return ULTIMA_LUTA
 	return StringName("encontro_%s" % npc.id) if npc.acampamento == null else &""

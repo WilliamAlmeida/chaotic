@@ -3,7 +3,8 @@ extends Node
 ## encontro com o rival dela (ou o Novato, no Salão) e salva quadros de cada plano. Usa preferências de teste e não grava
 ## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
-## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta ou luz-<rival>. As três do meio chegam pela passagem e a Colmeia
+## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, luz-<rival> ou uma parte do final: final-aetheris,
+## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
 ##   godot --path prototipo --write-movie C:/pasta/cenas.avi --fixed-fps 30 res://ferramentas/capturar_cenas.tscn -- --video
@@ -49,6 +50,8 @@ func _ready() -> void:
 		await _recaida()
 	elif _cena in ["abertura", "prologo", "despertar"] or _cena.begins_with("luz-"):
 		await _salao()
+	elif _cena.begins_with("final-"):
+		await _final(_cena.trim_prefix("final-"))
 	elif _cena == "novato":
 		await _novato()
 	elif _cena == "ultima-luta":
@@ -130,6 +133,67 @@ func _salao() -> void:
 		await _fotografar(salao.cenas.luneta, "cena-virada", [0.12, 0.5, 0.95])
 	await _segundos(1.5)
 	await _foto(nome + "-fim")
+
+
+## Uma parte do final, começando nela (as anteriores contam como vistas).
+func _final(parte: String) -> void:
+	var partes: Array[StringName] = [RegrasCena.AETHERIS, RegrasCena.SINAL, RegrasCena.GUARDIOES, RegrasCena.QUARTO_FINAL]
+	var qual := {"aetheris": 0, "sinal": 1, "guardioes": 2, "quarto": 3, "depois": 4}[parte] as int
+	for id: StringName in [RegrasCena.PROLOGO, RegrasCena.DESPERTAR, RegrasCena.VIRADA, RegrasCena.ULTIMA_LUTA]:
+		Jogo.marcar_cena_vista(id)
+	for i in qual:
+		Jogo.marcar_cena_vista(partes[i])
+	Jogo.estado.colecao.scans.append(ScanDados.new())
+	Jogo.estado.colecao.scans[0].especie_id = &"craguil"
+	for npc in Dados.npcs_em_ordem():
+		Jogo.conhecer_rival(npc)
+		Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+		Jogo.marcar_cena_vista(RegrasCena.luz(npc.id))
+	Jogo.marcar_final_visto()
+	Fluxo.ir_para_salao({} if qual < 4 else {"rival": &"campeao"})
+	await Fluxo.cena_trocada
+	var salao := Fluxo.cena() as Salao
+	(salao.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var nome := "cena-final-" + parte
+	if qual == 4:
+		await _depois_do_final(salao, nome)
+		return
+	for i in 3:
+		await get_tree().process_frame
+	var c := salao.cenas
+	var dono: Node = [c, c.luneta, c, c.fim][qual]
+	await _fotografar(dono, nome, [0.12, 0.5, 0.95])
+	if qual == 3:
+		var t := 0
+		while is_instance_valid(c.fim) and is_instance_valid(c.fim.creditos) and not c.fim.creditos._acabou:
+			await _segundos(2.0)
+			t += 1
+			await _foto("%s-creditos-%02d" % [nome, t])
+		await _segundos(2.5)
+		await _foto(nome + "-fim")
+
+
+func _depois_do_final(salao: Salao, nome: String) -> void:
+	await _segundos(1.0)
+	salao._ao_desafiar_base(Dados.npc(&"campeao"))
+	await _segundos(2.4)
+	await _foto(nome + "-revanche")
+	(salao._camada as ConversaRival).encerrar(false)
+	await _segundos(1.5)
+	salao.explorador.teleportar(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 6.5)))
+	salao.camera.iniciar_exploracao(salao.explorador, 0.0)
+	await _segundos(1.0)
+	await _foto(nome + "-nucleo")
+	var tela := salao.olhar_pelo_telescopio()
+	await _segundos(2.5)
+	tela.palco().mira = tela.palco().direcao(4)
+	await _segundos(1.6)
+	await _foto(nome + "-luneta-1")
+	for i in 3:
+		tela._resposta.cobrir()
+		await _segundos(0.6)
+	await _segundos(0.3)
+	await _foto(nome + "-luneta-2")
 
 
 ## A criatura do Bosque que esqueceu de novo: vista de longe, de perto e lembrando. O Vigia recusa a luta antes disso.
@@ -235,6 +299,8 @@ func _conversar(conversa: ConversaRival, dono: Node, nome: String) -> void:
 ## Quadros de cada plano da cena que está tocando, nas frações dadas.
 func _fotografar(dono: Node, nome: String, fracoes: Array) -> void:
 	var d := dono.get(&"diretor") as DiretorCena
+	# Quadros do vídeo em que a cena começa e acaba (para cortar).
+	print("corte ", nome, " de ", Engine.get_frames_drawn())
 	while is_instance_valid(d) and not d.is_queued_for_deletion():
 		var i := d.plano_atual()
 		for f: float in fracoes:
@@ -244,7 +310,14 @@ func _fotografar(dono: Node, nome: String, fracoes: Array) -> void:
 				break
 			await _foto("%s-%d-%02d" % [nome, i + 1, int(f * 100)])
 		while is_instance_valid(d) and not d.is_queued_for_deletion() and d.plano_atual() == i:
+			# O plano espera o jogador: responde por ele.
+			if d.cena.planos[i].esperar and d._t > d._dur:
+				d.confirmou.emit()
+				await _segundos(0.24)
+				await _foto("%s-%d-coberta" % [nome, i + 1])
+				await _segundos(0.5)
 			await get_tree().process_frame
+	print("corte ", nome, " ate ", Engine.get_frames_drawn())
 
 
 func _segundos(s: float) -> void:

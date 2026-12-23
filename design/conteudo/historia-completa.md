@@ -130,23 +130,23 @@ Tudo o que é preciso para entender o jogo está aqui. As regiões podem ser vis
 
 ### Final
 
-13. **6ª luz.** O círculo se fecha, e as luzes param de tremer. O nome da Costa se completa. No piso do Núcleo, os riscos viram letras, e
+13. **6ª luz [feito].** O círculo se fecha, e as luzes param de tremer. O nome da Costa se completa. No piso do Núcleo, os riscos viram letras, e
     o Lume lê: "**Aetheris.** Era o nome disto tudo."
-14. **A sétima.** Uma luz branca nasce acima das outras. Ninguém a acendeu.
-15. **A luneta, com o jogador no comando.** Na ilha partida, uma luz pisca três vezes. Para. Pisca três vezes de novo. O Lume: "Eu
+14. **A sétima [feito].** Uma luz branca nasce acima das outras. Ninguém a acendeu.
+15. **A luneta, com o jogador no comando [feito].** Na ilha partida, uma luz pisca três vezes. Para. Pisca três vezes de novo. O Lume: "Eu
     conheço isso. ...Responde! Cobre a lente. Três vezes." **O jogador aperta o botão três vezes.** Silêncio. A luz da ilha começa a
     piscar sem parar, como quem pula de alegria.
-16. **Os Guardiões**, que vieram ver, uma fala cada:
+16. **Os Guardiões [feito]**, que vieram ver, uma fala cada:
     - *Mestre:* "Eu lembrei. Perdi para ele. Era meu amigo."
     - *Campeã:* "Ele não fugiu. Faltava uma luz, e ninguém sabia. ...O título é seu."
     - *Vigia:* "Então era a casa dele que eu guardava."
     - *Duelista, para a Andarilha:* "Eram nomes. Eu raspei nomes. Desculpa."
     - *Andarilha:* "Acho que hoje eu durmo aqui."
     - *Novato:* "Eu falei que gravava de vez! ...Eu falei, né?"
-17. **O quarto.** 3:07. A história está inteira no tablet, com uma linha que não estava lá: *"Alguém ainda estava lendo."* A luz da
-    tela pisca três vezes. A mão se aproxima.
-18. **Créditos.** Depois, o jogo continua no Salão, com as sete luzes acesas. A Campeã aceita revanche, com outra fala: "Agora é só pela
-    luta."
+17. **O quarto [feito].** 3:07. A história está inteira no tablet, com uma linha que não estava lá: *"Alguém ainda estava lendo."* A
+    tela se apaga três vezes, como a lente coberta. A mão se aproxima.
+18. **Créditos [feito].** Depois, o jogo continua no Salão, com as sete luzes acesas. A Campeã aceita revanche, com outra fala: "Você de novo? Que
+    bom. Agora é só pela luta." Quem já tinha vencido a Campeã antes de o final existir vê o final na próxima volta ao Salão.
 
 ## 6. As lembranças das regiões (opcional)
 
@@ -255,12 +255,12 @@ histórias ficam para as expansões.
 
 | O quê | Mudança |
 |---|---|
-| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. Faltam as ilhas que acendem com as lembranças e o final |
+| Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. O final e a resposta no jogo livre também estão feitos. Faltam as ilhas que acendem com as lembranças |
 | Círculo da Clareira | Nove colunas, quatro em pé |
-| Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito o tremor]** |
+| Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito]** |
 | Nara | Nove ganchos e uma fala |
 | Criaturas anciãs **[feito]** | Continuam no lugar depois de lidas, mansas |
-| Cenas das luzes 4 e 6 | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
+| Cenas das luzes 4 e 6 **[feito]** | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
 | Guardiões | Falas novas depois das lutas (da Duelista ao Mestre, e a Campeã antes da última luta **[feito]**). As já gravadas continuam valendo |
 | `docs/design-teralume.md`, seção 1 | Substituída por este texto |
 

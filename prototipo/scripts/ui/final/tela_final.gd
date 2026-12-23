@@ -22,6 +22,7 @@ const CREDITOS: Array = [
 	["Motor", "Godot Engine 4.7 (licença MIT)"],
 	["Fontes (SIL Open Font License 1.1)", "Cinzel · Exo 2 · Rajdhani"],
 	["Criaturas, arenas, sons e música", "feitos por código para este jogo"],
+	["Vozes", "geradas com Fish Audio e Deepgram"],
 	["Obrigado", "por jogar Ecos de Aetheris!"],
 ]
 const TEXTO_CREDITOS := "Créditos"

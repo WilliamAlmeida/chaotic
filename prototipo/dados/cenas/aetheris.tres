@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="CenaDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/cena_dados.gd" id="1_cena"]
+[ext_resource type="Script" path="res://scripts/recursos/plano_dados.gd" id="2_plano"]
+[ext_resource type="Script" path="res://scripts/recursos/fala_cena_dados.gd" id="3_fala"]
+
+[sub_resource type="Resource" id="fala_1"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Aetheris. Era o nome disto tudo."
+voz = &"lume_final_2"
+
+[sub_resource type="Resource" id="plano_1"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 7.0
+angulo = Vector2(8, -6)
+distancia = Vector2(3.6, 3.2)
+altura = Vector2(2.15, 1.95)
+olhar = Vector2(0.0, 0.0)
+fov = Vector2(60, 58)
+expressao_lume = 3
+evento = &"aetheris"
+fala = SubResource("fala_1")
+
+[sub_resource type="Resource" id="fala_2"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Uma sétima luz? Ninguém acendeu essa."
+voz = &"lume_final_3"
+
+[sub_resource type="Resource" id="plano_2"]
+script = ExtResource("2_plano")
+alvo = &"marco"
+duracao = 7.0
+angulo = Vector2(-20, -50)
+distancia = Vector2(4.6, 5.6)
+altura = Vector2(0.9, 1.3)
+olhar = Vector2(2.6, 3.7)
+fov = Vector2(58, 62)
+expressao_lume = 3
+evento = &"setima"
+fala = SubResource("fala_2")
+
+[sub_resource type="Resource" id="fala_3"]
+script = ExtResource("3_fala")
+quem = "Lume"
+texto = "Leitor... olha pela luneta."
+voz = &"lume_final_4"
+
+[sub_resource type="Resource" id="plano_3"]
+script = ExtResource("2_plano")
+alvo = &"luneta"
+duracao = 5.0
+angulo = Vector2(-98, -78)
+distancia = Vector2(4.8, 3.9)
+altura = Vector2(1.5, 1.45)
+olhar = Vector2(1.45, 1.45)
+fov = Vector2(50, 46)
+expressao_lume = 3
+fala = SubResource("fala_3")
+
+[resource]
+script = ExtResource("1_cena")
+id = &"aetheris"
+planos = Array[ExtResource("2_plano")]([SubResource("plano_1"), SubResource("plano_2"), SubResource("plano_3")])
+som = &"cena_final"
