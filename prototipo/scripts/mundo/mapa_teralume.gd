@@ -50,6 +50,8 @@ const PASSAGEM_CINZAS := Vector2(0.0, -80.0)
 const PASSAGEM_MARES := Vector2(0.0, 80.0)
 ## Passagem para o Mar de Dunas, no fundo do desfiladeiro do setor Leste (x, z); o setor Leste é serra desde a E4.
 const PASSAGEM_DUNAS := Vector2(80.0, 0.0)
+## Placa de rumos da Clareira (x, z): à direita de quem chega pelo Portal, fora das trilhas.
+const PLACA_RUMOS := Vector2(4.6, -4.6)
 ## Cânion da Colmeia: começa em CANION_INICIO (x), termina em CANION_FIM; meia largura do fundo.
 const CANION_INICIO := -82.0
 const CANION_FIM := -154.0

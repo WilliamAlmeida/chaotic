@@ -169,6 +169,14 @@ func liberar_destino(id: StringName) -> bool:
 	return true
 
 
+## O jogador entrou na região `id` (a bússola passa a mostrar o nome dela). Devolve true se era a primeira vez.
+func visitar_regiao(id: StringName) -> bool:
+	if estado == null or not RegrasViagem.e_regiao(id) or estado.regioes_visitadas.has(id):
+		return false
+	estado.regioes_visitadas.append(id)
+	return true
+
+
 ## Montagem atual (Marco A: a 1ª das montagens; uma vazia se não houver). Só leitura: grave com salvar_montagem.
 func montagem_atual() -> Montagem:
 	if estado.montagens.is_empty():
@@ -260,6 +268,9 @@ func _sanear(e: EstadoJogo) -> void:
 	# Saves de antes da viagem direta (2026-12-13): os destinos saem das regiões gravadas nas cartas.
 	if e.destinos_liberados.is_empty() and e.colecao != null:
 		e.destinos_liberados = RegrasViagem.deduzir_das_cartas(e.colecao.scans)
+	# Saves de antes da bússola com as passagens (2026-12-23): as visitadas saem dos destinos e das cenas de chegada.
+	if e.regioes_visitadas.is_empty():
+		e.regioes_visitadas = RegrasOrientacao.deduzir_visitadas(e.destinos_liberados, e.cenas_vistas)
 	# Saves de antes das chaves (2026-12-20): as chaves saem dos elementos das espécies das cartas.
 	if e.colecao != null and e.colecao.chaves.is_empty():
 		e.colecao.chaves = RegrasChaves.deduzir(e.colecao.scans)

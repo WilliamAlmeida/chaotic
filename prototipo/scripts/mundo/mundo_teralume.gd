@@ -91,7 +91,6 @@ func _ready() -> void:
 	if enfeites != null:
 		clima.materiais_marco = enfeites.materiais_marco
 	clima.ajustar_agora()
-	hud_exploracao.ligar_bussola(_alvos_bussola())
 	hud_exploracao.ligar_tempo(relogio, regiao_do_explorador)
 	_atualizar_regiao(true)
 	rivais = RivaisNaRegiao.criar(self)
@@ -373,6 +372,9 @@ func _assentar_no_chao() -> void:
 	for id: StringName in nos:
 		var n: NoTeralume = nos[id]
 		n.global_position.y = altura_chao(n.global_position.x, n.global_position.z) - 0.05
+	var placa := get_node_or_null(^"Cenario/PlacaRumos") as Node3D
+	if placa != null:
+		placa.global_position.y = altura_chao(placa.global_position.x, placa.global_position.z)
 	for p: Node in find_children("*", "Passagem", true, false):
 		var ps := p as Passagem
 		ps.global_position.y = altura_chao(ps.global_position.x, ps.global_position.z) - 0.5
@@ -426,6 +428,8 @@ func _atualizar_regiao(forcar: bool) -> void:
 	var b := Dados.regiao(id)
 	if b == null:
 		return
+	Jogo.visitar_regiao(id)
+	hud_exploracao.ligar_bussola(_alvos_bussola())
 	if mudou or forcar:
 		regiao_mudou.emit(b)
 	_anunciar(b)
@@ -453,12 +457,27 @@ func portal_mais_perto() -> Node3D:
 	return melhor
 
 
+## Alvos da bússola: os Nós e as passagens desta cena. As passagens e o Nó de outra região levam a legenda da região
+## ("???" até o jogador entrar nela; RegrasOrientacao).
 func _alvos_bussola() -> Array[Dictionary]:
 	var r: Array[Dictionary] = []
 	for id: StringName in nos:
 		var n: NoTeralume = nos[id]
-		r.append({"id": id, "nome": n.nome, "no": n})
+		var regiao := RegrasViagem.regiao_do_no(id)
+		var legenda := "" if regiao == regiao_atual else _legenda_regiao(regiao)
+		r.append({"id": id, "nome": n.nome, "no": n, "tipo": &"no", "legenda": legenda})
+	for p: Node in find_children("*", "Passagem", true, false):
+		var ps := p as Passagem
+		var legenda := _legenda_regiao(RegrasOrientacao.regiao_do_destino(ps.destino))
+		r.append({"id": ps.id_passagem, "nome": legenda, "no": ps, "tipo": &"passagem", "legenda": legenda})
 	return r
+
+
+func _legenda_regiao(id: StringName) -> String:
+	var b := Dados.regiao(id)
+	if b == null or Jogo.estado == null:
+		return ""
+	return RegrasOrientacao.nome_na_bussola(id, b.nome, Jogo.estado.regioes_visitadas)
 
 
 func _atualizar_aviso() -> void:

@@ -30,7 +30,8 @@ const ACOES := {
 ## marcada (bool), marcando (bool), criatura_perto (bool), provocou (bool: jogou pedra desde que marcou),
 ## registrados (int) e total (int). Nos textos: oponente e oponente_artigo (o próximo da escada), vencidos (int),
 ## especies e especies_total (int, jogo livre); oponente_onde ("na Colmeia de Rocha": o próximo ainda não foi
-## encontrado na região dele, H1; vazio ou ausente = já conhecido).
+## encontrado na região dele, H1; vazio ou ausente = já conhecido), oponente_regiao (id dela) e regiao_atual (id da
+## região onde o Explorador está; vazio ou ausente fora do mundo): com eles o objetivo diz para que lado ir.
 ## No Salão, depois da carta vista, o guia aponta o próximo rival da escada até o último (plano de finalização v1,
 ## F1); com a escada completa, vira jogo livre (completar as espécies).
 static func objetivo(e: Dictionary) -> StringName:
@@ -54,6 +55,9 @@ static func objetivo(e: Dictionary) -> StringName:
 		return VOLTAR_NO
 	if bool(e.get("criatura_perto", false)):
 		return MARCAR
+	# Sem criatura por perto, o objetivo do Salão continua na região: procurar o próximo rival.
+	if cartas > 0 and String(e.get("oponente_onde", "")) != "" and StringName(e.get("regiao_atual", &"")) != &"":
+		return PROCURAR
 	return ENCONTRAR
 
 
@@ -100,7 +104,7 @@ static func molde_texto(obj: StringName, e: Dictionary) -> String:
 			return "Jogo livre: espécies %d/%d" % [int(e.get("especies", 0)), int(e.get("especies_total", 15))]
 		PROCURAR:
 			return "Procure %s %s %s" % [String(e.get("oponente_artigo", "o")), String(e.get("oponente", "")),
-				String(e.get("oponente_onde", ""))]
+				_onde_procurar(e)]
 	return ""
 
 
@@ -131,5 +135,34 @@ static func molde_dica(obj: StringName, e: Dictionary) -> String:
 			return "Título conquistado! Revanches na Arena; o Portal leva às espécies que faltam."
 		PROCURAR:
 			var pronome := "ela" if String(e.get("oponente_artigo", "o")) == "a" else "ele"
-			return "Vá até o Portal e converse com %s lá; só depois %s aceita o desafio." % [pronome, pronome]
+			if StringName(e.get("regiao_atual", &"")) != &"":
+				return _dica_procurar(e, pronome)
+			var lugar := RegrasOrientacao.onde_fica(StringName(e.get("oponente_regiao", &"")))
+			return "Vá até o Portal e converse com %s lá%s; só depois %s aceita o desafio." % [pronome,
+				"" if lugar == "" else ", " + lugar, pronome]
 	return ""
+
+
+## Onde procurar o rival, a partir de onde o Explorador está: "no Mar de Dunas, a Leste"; "por aqui" na região dele.
+static func _onde_procurar(e: Dictionary) -> String:
+	var onde := String(e.get("oponente_onde", ""))
+	var aqui := StringName(e.get("regiao_atual", &""))
+	var la := StringName(e.get("oponente_regiao", &""))
+	if aqui == &"" or la == &"":
+		return onde
+	if aqui == la:
+		return "por aqui"
+	if RegrasOrientacao.passa_pelo_bosque(aqui, la):
+		return "%s, pelo Bosque" % onde
+	return "%s, %s" % [onde, RegrasOrientacao.lado(aqui, la)]
+
+
+static func _dica_procurar(e: Dictionary, pronome: String) -> String:
+	var aqui := StringName(e.get("regiao_atual", &""))
+	var la := StringName(e.get("oponente_regiao", &""))
+	if aqui == la:
+		return "Um estandarte marca o acampamento. Chegue perto e converse com %s." % pronome
+	if RegrasOrientacao.passa_pelo_bosque(aqui, la):
+		return "O Bosque fica %s daqui. De lá, siga %s." % [RegrasOrientacao.lado(aqui, la),
+			RegrasOrientacao.lado(RegrasOrientacao.CENTRO, la)]
+	return "Siga a bússola no alto da tela e converse com %s lá." % pronome

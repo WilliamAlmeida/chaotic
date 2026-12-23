@@ -59,7 +59,8 @@ func ocupado(x: float, z: float, raio: float) -> bool:
 	return TravessiaTeralume.ocupa(x, z, raio) \
 			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_CINZAS) < 10.0 + raio \
 			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_MARES) < 10.0 + raio \
-			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_DUNAS) < 10.0 + raio
+			or Vector2(x, z).distance_to(MapaTeralume.PASSAGEM_DUNAS) < 10.0 + raio \
+			or Vector2(x, z).distance_to(MapaTeralume.PLACA_RUMOS) < 1.6 + raio
 
 
 func topo_estrutura(x: float, z: float, altura_fn: Callable) -> float:

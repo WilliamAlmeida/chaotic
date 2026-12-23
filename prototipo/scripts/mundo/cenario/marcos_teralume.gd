@@ -8,6 +8,8 @@ extends RefCounted
 const SHADER_MARCO := preload("res://shaders/mundo_marco.gdshader")
 ## Árvore-mãe (x, z), ao lado da Clareira.
 const ARVORE_MAE := Vector2(-26, -20)
+## Farol do costão do Sul (x, z), no corredor de vista da Clareira (TrilhasTeralume.VISTAS).
+const FAROL := Vector2(9, 112)
 
 ## Materiais dos marcos montados (para o ClimaTeralume).
 var materiais: Array[ShaderMaterial] = []
@@ -48,7 +50,10 @@ func montar_teralume() -> void:
 				Color(0, 0, 0), p, 0.9, -ang, 2.0)
 		pedra.position.y = _ctx.altura(p.x, p.z) - 0.3
 		ContextoCenario.cilindro(obstaculos, Vector3(p.x, _ctx.altura(p.x, p.z), p.z), 0.6, 3.0)
-	# O farol da Costa foi com as Marés para a cena própria delas (plano de regiões, E4).
+	# Farol no alto do costão do Sul, à direita da passagem para as Marés (o da cena delas fica além do recife).
+	var farol := _prop(marcos, "Farol", "farol", Color(0.95, 0.95, 0.92), Color(0.85, 0.25, 0.22), Color(0.45, 0.45, 0.48),
+			Vector3(FAROL.x, 0, FAROL.y), 0.75, 0.4, 3.0, false, 0.4, true)
+	farol.position.y = _ctx.altura(FAROL.x, FAROL.y) - 0.5
 	# Espigão de cristal violeta, atrás da Colmeia (Oeste).
 	var cor_a := Color(0.42, 0.28, 0.66)
 	var cor_b := Color(0.72, 0.52, 0.95)

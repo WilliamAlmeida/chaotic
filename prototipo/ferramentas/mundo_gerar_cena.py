@@ -51,6 +51,9 @@ PASSAGENS = [("norte_cinzas", "cinzas", "sul_bosque", "as Encostas de Cinza", (0
              ("sul_mares", "mares", "norte_bosque", "a Costa das Marés", (0.0, 80.0), math.pi),
              ("leste_dunas", "dunas", "oeste_bosque", "o Mar de Dunas", (80.0, 0.0), -math.pi / 2.0)]
 
+# Placa de setas da Clareira (ferramentas/gerar_placa_rumos.py), em MapaTeralume.PLACA_RUMOS.
+PLACA_RUMOS = (4.6, -4.6)
+
 # --- Encostas de Cinza (cena própria; GeografiaCinzas) ------------------------------------------------------------
 NOS_CINZAS = [("cinzas", "Portal das Cinzas", (16.0, 86.0), math.pi)]
 # Só a anciã é fixa; as outras criaturas vêm da tabela de aparições (dados/regioes/cinzas_aparicoes.tres).
@@ -148,6 +151,8 @@ def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", 
         ('Script', 'res://scripts/mundo/ecos.gd', 'sc_ecos'),
         ('Script', 'res://scripts/mundo/passagem.gd', 'sc_passagem'),
     ]
+    if id_regiao == "teralume":
+        ext.append(('PackedScene', 'res://cenas/mundo/placa_rumos.tscn', 'cn_placa'))
     if aparicoes:
         ext.append(('Resource', aparicoes[0], 'tb_aparicoes'))
     for e in especies:
@@ -195,6 +200,9 @@ def gerar(saida, nome_raiz, id_regiao, nos, criaturas, passagens, geografia="", 
             yaw = math.atan2(x / d, z / d)
         L += [f'[node name="{ident}" parent="Cenario/Nos" instance=ExtResource("cn_no")]',
               f"transform = {transform_yaw(yaw, x, 0, z)}", f'id_no = &"{ident}"', f'nome = "{nome}"', ""]
+    if id_regiao == "teralume":
+        L += ['[node name="PlacaRumos" parent="Cenario" instance=ExtResource("cn_placa")]',
+              f"transform = {pos(*PLACA_RUMOS)}", ""]
     # Bloqueios de travessia (Grota Velha): montados por código; entram na navegação assada (navegacao_fonte).
     trav = ['[node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]', 'script = ExtResource("sc_travessia")']
     if modo_travessia:

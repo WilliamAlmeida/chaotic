@@ -115,3 +115,25 @@ func test_proximo_rival_desconhecido_manda_procurar_na_regiao() -> void:
 	# Conhecido (sem "onde"): volta a desafiar.
 	e["oponente_onde"] = ""
 	assert_str(String(RegrasGuia.objetivo(e))).is_equal("desafiar")
+
+
+func test_na_regiao_o_objetivo_diz_para_que_lado_procurar_o_rival() -> void:
+	var e := _regiao({"cartas": 2, "pasta_vista_cartas": 2, "oponente": "Andarilha das Dunas", "oponente_artigo": "a",
+		"oponente_onde": "no Mar de Dunas", "oponente_regiao": &"dunas", "regiao_atual": &"bosque"})
+	assert_str(String(RegrasGuia.objetivo(e))).is_equal("procurar")
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.PROCURAR, e)).is_equal(
+			"Procure a Andarilha das Dunas no Mar de Dunas, a Leste")
+	# Noutra região, o caminho passa pelo Bosque; na dela, é por ali mesmo.
+	e["regiao_atual"] = &"cinzas"
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.PROCURAR, e)).ends_with("no Mar de Dunas, pelo Bosque")
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.PROCURAR, e)).is_equal("O Bosque fica ao Sul daqui. De lá, siga a Leste.")
+	e["regiao_atual"] = &"dunas"
+	assert_str(RegrasGuia.molde_texto(RegrasGuia.PROCURAR, e)).is_equal("Procure a Andarilha das Dunas por aqui")
+	# Uma criatura por perto continua na frente; sem carta nenhuma, o começo do jogo não muda.
+	assert_str(String(RegrasGuia.objetivo(e.merged({"criatura_perto": true}, true)))).is_equal("marcar")
+	assert_str(String(RegrasGuia.objetivo(e.merged({"cartas": 0, "pasta_vista_cartas": 0}, true)))).is_equal("encontrar")
+
+
+func test_no_salao_a_dica_de_procurar_diz_onde_fica_a_regiao() -> void:
+	var e := _salao({"oponente_artigo": "o", "oponente_onde": "na Costa das Marés", "oponente_regiao": &"mares"})
+	assert_str(RegrasGuia.molde_dica(RegrasGuia.PROCURAR, e)).contains("ao Sul do Bosque")

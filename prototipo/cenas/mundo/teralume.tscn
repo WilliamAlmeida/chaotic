@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/mundo/travessia_teralume.gd" id="sc_travessia"]
 [ext_resource type="Script" path="res://scripts/mundo/ecos.gd" id="sc_ecos"]
 [ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="sc_passagem"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/placa_rumos.tscn" id="cn_placa"]
 [ext_resource type="Resource" path="res://dados/monstros/craguil.tres" id="mo_craguil"]
 [ext_resource type="Resource" path="res://dados/monstros/fumarel.tres" id="mo_fumarel"]
 [ext_resource type="Resource" path="res://dados/monstros/prismolito.tres" id="mo_prismolito"]
@@ -93,6 +94,9 @@ nome = "Portal da Clareira"
 transform = Transform3D(0.2272, 0, -0.9738, 0, 1, 0, 0.9738, 0, 0.2272, -90, 0, 21)
 id_no = &"rocha"
 nome = "Portal da Rocha"
+
+[node name="PlacaRumos" parent="Cenario" instance=ExtResource("cn_placa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -4.6)
 
 [node name="Travessia" type="Node3D" parent="." groups=["navegacao_fonte"]]
 script = ExtResource("sc_travessia")

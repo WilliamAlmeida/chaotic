@@ -128,6 +128,7 @@ func estado() -> Dictionary:
 		if proximo.acampamento != null and not EscadaNpcs.conhecido(proximo, npcs, est.npcs_vencidos,
 				est.npcs_conhecidos):
 			e["oponente_onde"] = proximo.acampamento.onde()
+			e["oponente_regiao"] = proximo.acampamento.regiao
 		e["vencidos"] = EscadaNpcs.quantos_vencidos(npcs, est.npcs_vencidos)
 		e["escada_completa"] = EscadaNpcs.completa(npcs, est.npcs_vencidos)
 		if e["escada_completa"]:
@@ -136,6 +137,9 @@ func estado() -> Dictionary:
 	var salao: Salao = fonte as Salao
 	if salao != null and salao.camada_aberta() is TelaPasta:
 		pasta_vista_cartas = cartas
+	var mundo := fonte as MundoTeralume
+	if mundo != null:
+		e["regiao_atual"] = mundo.regiao_atual
 	var regiao: Regiao = fonte as Regiao
 	if regiao != null and regiao.scan != null and regiao.scan.ajustes != null:
 		var scan: Scan = regiao.scan

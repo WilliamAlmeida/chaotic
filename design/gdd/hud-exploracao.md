@@ -37,7 +37,7 @@ momento. **Fantasma** (~20%): o que não está em uso. A informação fica perto
    | Centro horizontal, a 40% da altura (A2) | **Visor**: quatro cantos finos e um ponto; a marcação enche um **arco em volta do visor** | sempre; verde com criatura enquadrada |
    | Na criatura marcada (mundo) | **Anel do scan** em volta dela, com o arco do progresso; **etiqueta em forma de carta** presa por uma linha: nome, um losango por habilidade (cheio = registrada), os favoritos de período/clima (pontos verdes) ou "NO AUGE"; a contagem "longe: some em X s" | com uma criatura marcada; nítido. Substitui o painel do scan no canto (desligado: `BarraScan.mostrar_painel`) |
    | Topo, esquerda | **Objetivo**: losango dourado + título numa linha + dica; linha fina que some para a direita; sem caixa | abre por 8 s quando o objetivo muda (com a dica), depois recolhe para só o título a 55% |
-   | Topo, centro | **Bússola**: linha fina que some nas pontas, marcas, letras, Nós (losango ciano) e a distância do Nó mais ao centro | sempre; contexto |
+   | Topo, centro | **Bússola**: linha fina que some nas pontas, marcas, letras, Nós (losango ciano), passagens para outras regiões (arco dourado) e, no mais ao centro, a distância e a região a que leva ("???" até a primeira visita; 2026-12-23) | sempre; contexto |
    | Topo, direita | **Momento**: ícone do período com o anel até a virada + ícone do clima; linha que some para a esquerda | sempre; contexto |
    | Sobre o Portal (mundo) | **Marcador do Portal**: losango ciano com a distância, sobre o Nó mais perto que está na tela | a mais de 25 m |
    | Chão em volta do Explorador (mundo) | **Ondas de ruído**: anéis que se abrem, maiores quanto mais ruído; verdes escondido no capim | só com ruído (andando, agachado, correndo) |

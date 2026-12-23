@@ -63,7 +63,7 @@ var _relogio := 0.0
 var _criaturas: Array[Criatura] = []
 ## Pop dos ícones ?/! (juice): criatura -> [ícone atual, segundos desde que ele apareceu].
 var _icones: Dictionary = {}
-## Bússola: [{"id", "nome", "no": Node3D}] (vazio = sem bússola).
+## Bússola: [{"id", "nome", "no": Node3D, "tipo": &"no" | &"passagem", "legenda"}] (vazio = sem bússola).
 var _alvos_bussola: Array[Dictionary] = []
 ## Faixa da região: texto, subtítulo, cor e tempo desde o anúncio.
 var _regiao_nome := ""
@@ -76,12 +76,12 @@ var _regiao_t := 99.0
 @export var altura_bussola := 34.0
 @export var topo_bussola := 12.0
 @export var campo_bussola := 100.0
-## Faixa da região: segundos aparecendo, inteira e sumindo (~3 s no total), e a altura dela (fração da tela: no
-## terço de baixo, longe do visor de mira no centro).
+## Faixa da região: segundos aparecendo, inteira e sumindo (~3 s no total), e a distância (px) entre a bússola e
+## o alto dela (no topo da tela, sem cobrir o Explorador nem o visor de mira no centro).
 @export var faixa_entrada := 0.3
 @export var faixa_inteira := 2.0
 @export var faixa_saida := 0.7
-@export var faixa_altura := 0.7
+@export var faixa_afastamento := 45.0
 
 ## Percepção: explorador (postura, Fôlego), criaturas com sentidos e os ajustes (alcance do ícone, setas).
 var _explorador: Explorador
@@ -276,7 +276,8 @@ func mostrar_derrota() -> void:
 	_piscar(VERMELHO)
 
 
-## Liga a bússola do topo aos Nós do mundo: [{"id": StringName, "nome": String, "no": Node3D}].
+## Liga a bússola do topo aos Nós e às passagens do mundo: [{"id": StringName, "nome": String, "no": Node3D, "tipo":
+## &"no" (padrão) | &"passagem", "legenda": String (a região a que leva, ao lado da distância; vazia = só a distância)}].
 func ligar_bussola(alvos: Array[Dictionary]) -> void:
 	_alvos_bussola = alvos
 
@@ -336,7 +337,7 @@ func texto_regiao() -> String:
 
 
 ## Itens que a bússola desenha agora: [{"rotulo": String, "x": float (px a partir do centro), "tipo": &"no" |
-## &"marcada" | &"cardeal", "distancia": float}]. Os que estão fora do campo da bússola não entram.
+## &"passagem" | &"marcada" | &"cardeal", "distancia": float, "legenda": String}]. Os que estão fora do campo da bússola não entram.
 func itens_bussola() -> Array[Dictionary]:
 	var r: Array[Dictionary] = []
 	if _olho == null or not _olho.is_inside_tree() or _alvos_bussola.is_empty():
@@ -353,7 +354,8 @@ func itens_bussola() -> Array[Dictionary]:
 		if not is_instance_valid(no):
 			continue
 		var d: Vector3 = no.global_position - olho
-		_item_bussola(r, String(a["nome"]), atan2(d.x, -d.z) - rumo, &"no", Vector2(d.x, d.z).length())
+		_item_bussola(r, String(a["nome"]), atan2(d.x, -d.z) - rumo, StringName(a.get("tipo", &"no")),
+				Vector2(d.x, d.z).length(), String(a.get("legenda", "")))
 	var m: Criatura = criatura_marcada()
 	if m != null and m.is_inside_tree():
 		var dm: Vector3 = m.global_position - olho
@@ -361,11 +363,13 @@ func itens_bussola() -> Array[Dictionary]:
 	return r
 
 
-func _item_bussola(lista: Array[Dictionary], rotulo: String, angulo: float, tipo: StringName, distancia: float) -> void:
+func _item_bussola(lista: Array[Dictionary], rotulo: String, angulo: float, tipo: StringName, distancia: float,
+		legenda := "") -> void:
 	var a: float = rad_to_deg(wrapf(angulo, -PI, PI))
 	if absf(a) > campo_bussola:
 		return
-	lista.append({"rotulo": rotulo, "x": a / campo_bussola * largura_bussola * 0.5, "tipo": tipo, "distancia": distancia})
+	lista.append({"rotulo": rotulo, "x": a / campo_bussola * largura_bussola * 0.5, "tipo": tipo, "distancia": distancia,
+		"legenda": legenda})
 
 
 ## Textos visíveis agora (testes e ferramentas de captura).
@@ -681,8 +685,9 @@ func _texto_lateral(texto: String, p: Vector2, tamanho: int, cor: Color) -> void
 	draw_string(_fonte, p, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
 
 
-## Bússola no topo, sem caixa: uma linha fina que some nas pontas, marcas, letras e os Nós (losango ciano); só o Nó
-## mais perto do centro ganha a distância.
+## Bússola no topo, sem caixa: uma linha fina que some nas pontas, marcas, letras, os Nós (losango ciano) e as passagens
+## para outras regiões (arco dourado, embaixo da linha: elas ficam bem nos pontos cardeais). Só o mais perto do centro
+## ganha a legenda: a região a que leva e a distância.
 func _desenhar_bussola() -> void:
 	var a: float = 0.75
 	var cx: float = size.x * 0.5
@@ -703,7 +708,7 @@ func _desenhar_bussola() -> void:
 	var itens := itens_bussola()
 	var rotulado: Dictionary = {}
 	for it: Dictionary in itens:
-		if it["tipo"] == &"no" and absf(float(it["x"])) < meia * 0.3 \
+		if (it["tipo"] == &"no" or it["tipo"] == &"passagem") and absf(float(it["x"])) < meia * 0.3 \
 				and (rotulado.is_empty() or absf(float(it["x"])) < absf(float(rotulado["x"]))):
 			rotulado = it
 	for it: Dictionary in itens:
@@ -716,10 +721,30 @@ func _desenhar_bussola() -> void:
 		elif tipo == &"no":
 			_losango(Vector2(x, y - 4.0), 7.0, Color(ConstrutorTema.CIANO, (a + 0.25) * k))
 			if it == rotulado:
-				_texto_centro("%d m" % int(float(it["distancia"])), Vector2(x, y + 36.0), 18,
-						Color(0.7, 0.93, 1.0, (a + 0.2) * k), 5)
+				_texto_centro(_texto_legenda(it), Vector2(x, y + 36.0), 18, Color(0.7, 0.93, 1.0, (a + 0.2) * k), 5)
+		elif tipo == &"passagem":
+			_arco_passagem(Vector2(x, y + 32.0), Color(Tema.OURO_CLARO, (a + 0.25) * k))
+			if it == rotulado:
+				_texto_centro(_texto_legenda(it), Vector2(x, y + 53.0), 18, Color(Tema.OURO_CLARO, (a + 0.2) * k), 5)
 		else:
 			draw_circle(Vector2(x, y - 4.0), 6.0, Color(VERDE, a * k))
+
+
+## Legenda do alvo da bússola: "Mar de Dunas · 80 m" ou só a distância.
+func _texto_legenda(it: Dictionary) -> String:
+	var metros := "%d m" % int(float(it["distancia"]))
+	return metros if String(it["legenda"]) == "" else "%s · %s" % [it["legenda"], metros]
+
+
+## Ícone da passagem na bússola: um arco (porta) com a base em `base`.
+func _arco_passagem(base: Vector2, cor: Color) -> void:
+	var pontos := PackedVector2Array([base + Vector2(-6.0, 0.0)])
+	for i: int in 9:
+		var ang := PI + PI * float(i) / 8.0
+		pontos.append(base + Vector2(cos(ang) * 6.0, -7.0 + sin(ang) * 6.0))
+	pontos.append(base + Vector2(6.0, 0.0))
+	draw_polyline(pontos, Color(ConstrutorTema.CONTORNO, 0.8 * cor.a), 5.0, true)
+	draw_polyline(pontos, cor, 2.5, true)
 
 
 ## Marcador do Portal (o Nó mais perto) flutuando sobre ele no mundo, com a distância (direção H: a informação fica
@@ -731,7 +756,7 @@ func _desenhar_portal() -> void:
 	var dist := INF
 	for alvo: Dictionary in _alvos_bussola:
 		var no: Node3D = alvo["no"]
-		if not is_instance_valid(no):
+		if not is_instance_valid(no) or alvo.get("tipo", &"no") != &"no":
 			continue
 		var d: float = no.global_position.distance_to(_explorador.global_position)
 		var p3: Vector3 = no.global_position + Vector3.UP * 3.5
@@ -784,7 +809,7 @@ func _desenhar_faixa_regiao() -> void:
 	elif _regiao_t > faixa_entrada + faixa_inteira:
 		a = 1.0 - (_regiao_t - faixa_entrada - faixa_inteira) / faixa_saida
 	a = clampf(a, 0.0, 1.0)
-	var y: float = size.y * faixa_altura
+	var y: float = topo_bussola + altura_bussola + faixa_afastamento + 38.0
 	var largura: float = minf(size.x * 0.6, 640.0)
 	var r := Rect2(size.x * 0.5 - largura * 0.5, y - 38.0, largura, 76.0)
 	var meio := Color(Tema.CARVAO, 0.72 * a)

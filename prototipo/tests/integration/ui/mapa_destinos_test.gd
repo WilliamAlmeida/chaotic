@@ -59,7 +59,7 @@ func test_painel_mostra_especies_da_liberada_e_como_liberar_a_travada() -> void:
 	assert_str(_mapa.painel().texto()).is_equal("2 de 5 espécies")
 	assert_bool(_mapa.botao_viajar().disabled).is_false()
 	_mapa.destaque = _indice(&"mares")
-	assert_str(_mapa.painel().texto()).is_equal(PainelDestino.TEXTO_TRAVADA)
+	assert_str(_mapa.painel().texto()).contains("Fica ao Sul do Bosque").contains(PainelDestino.TEXTO_TRAVADA)
 	assert_bool(_mapa.botao_viajar().disabled).is_true()
 
 

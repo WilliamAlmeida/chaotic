@@ -32,7 +32,8 @@ static func na_trilha(x: float, z: float, folga: float) -> bool:
 static func distancia_trilha(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	var menor := INF
-	var alvos: Array[Vector2] = [MapaTeralume.PASSAGEM_CINZAS, MapaTeralume.PASSAGEM_DUNAS]
+	var alvos: Array[Vector2] = [MapaTeralume.PASSAGEM_CINZAS, MapaTeralume.PASSAGEM_MARES,
+			MapaTeralume.PASSAGEM_DUNAS]
 	for id: StringName in MapaTeralume.NOS:
 		if id == &"central":
 			continue

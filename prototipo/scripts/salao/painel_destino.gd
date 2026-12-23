@@ -49,7 +49,7 @@ func mostrar(id: StringName, livre: bool, periodo: StringName, clima: StringName
 	%Cadeado.visible = not livre
 	%Livre.visible = livre
 	%Travada.visible = not livre
-	%Travada.text = TEXTO_TRAVADA
+	%Travada.text = texto_travada(id)
 	(%IconePeriodo as IconeTempo).id = periodo
 	(%IconeClima as IconeTempo).id = clima
 	%NomePeriodo.text = RegrasTempo.NOMES_PERIODO.get(periodo, "")
@@ -63,7 +63,13 @@ func mostrar(id: StringName, livre: bool, periodo: StringName, clima: StringName
 
 ## Texto principal do painel, para testes: as espécies ou como liberar.
 func texto() -> String:
-	return "%d de %d espécies" % [_vistas.size(), _especies.size()] if _livre else TEXTO_TRAVADA
+	return "%d de %d espécies" % [_vistas.size(), _especies.size()] if _livre else texto_travada(_id)
+
+
+## Travada: onde a região fica e como liberar a viagem direta.
+static func texto_travada(id: StringName) -> String:
+	var onde := RegrasOrientacao.onde_fica(id)
+	return TEXTO_TRAVADA if onde == "" else "Fica %s\n%s" % [onde, TEXTO_TRAVADA]
 
 
 ## A foto acende e os textos sobem um pouco.

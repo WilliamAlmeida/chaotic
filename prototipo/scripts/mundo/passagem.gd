@@ -48,7 +48,9 @@ func _ready() -> void:
 		placa.text = "Para %s" % nome_destino
 		placa.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		placa.font_size = 64
-		placa.outline_size = 12
+		placa.outline_size = 14
+		# Letras de ~0,7 m: dá para ler do começo do desfiladeiro (~35 m).
+		placa.pixel_size = 0.011
 		placa.position = Vector3(0, tamanho.y + 0.8, 0)
 		add_child(placa)
 	body_entered.connect(_ao_entrar)

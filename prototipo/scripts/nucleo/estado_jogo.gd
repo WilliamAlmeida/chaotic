@@ -54,6 +54,9 @@ extends Resource
 ## Regiões liberadas como destino direto ao sair do Salão: o 1º scan concluído nelas (fluxo-de-cenas.md, regra 5a).
 ## A inicial e a de origem não precisam estar aqui (RegrasViagem.destinos).
 @export var destinos_liberados: Array[StringName] = []
+## Regiões em que o jogador já entrou: a bússola mostra o nome delas e "???" nas outras (RegrasOrientacao). Save sem
+## o campo: deduzido ao carregar (Jogo._sanear).
+@export var regioes_visitadas: Array[StringName] = []
 
 
 @export_group("Travessia")
