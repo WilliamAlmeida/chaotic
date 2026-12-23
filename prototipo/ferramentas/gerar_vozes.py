@@ -132,6 +132,7 @@ FALAS = {
         "lume_dunamonte_leu": "Ele cansou. Esse peso não é dele.",
         "lume_dunamonte_vai": "Ele ajoelhou! Tira a carga dele.",
         "lume_caravana_vidro": "Caiu um vidro da carga. Tem luz dentro.",
+        "lume_miragem": "Olha, a caravana! Não... É o Miralume, lembrando dela.",
         "lume_talhuno_parado": "Achei que era uma pedra! Ele não se mexe.",
         "lume_talhuno_leu": "Ele piscou. Acho que lembrou que anda.",
         "lume_talhuno_vai": "Ele saiu do lugar! Olha o que tinha atrás dele.",

@@ -5,7 +5,7 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
 ## primeira leitura), nara (o cabide), posto (a casa por fora e por
-## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), lugar-<mares, cinzas, dunas ou rocha> (o lugar, a criatura, a virada, a lembrança e o que muda), pagamentos (a mesa do Posto, as ilhas da luneta e o Mestre com a Campeã), luz-<rival> ou uma parte do final: final-aetheris,
+## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), lugar-<mares, cinzas, dunas ou rocha> (o lugar, a criatura, a virada, a lembrança e o que muda), pagamentos (a mesa do Posto, as ilhas da luneta e o Mestre com a Campeã), miragem (a caravana no horizonte e uma perseguição, nas Dunas), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -72,6 +72,8 @@ func _ready() -> void:
 		await _lembranca()
 	elif _cena == "momentos":
 		await _momentos()
+	elif _cena == "miragem":
+		await _miragem()
 	elif _cena == "pagamentos":
 		await _pagamentos()
 	elif _cena.begins_with("lugar-"):
@@ -671,6 +673,22 @@ func _pagamentos() -> void:
 		tela.palco().mira = tela.palco().direcao(i)
 		await _segundos(1.4)
 		await _foto("pagamento-4-ilha-%d" % (i + 1))
+
+
+## A miragem da caravana, ao entardecer, e a Aerisca atrás do Sirocal.
+func _miragem() -> void:
+	Jogo.estado.periodo = RegrasTempo.ENTARDECER
+	for v: StringName in [RegrasCena.PROLOGO, &"chegada_dunas", PrimeiraLeitura.VISTA]:
+		Jogo.marcar_cena_vista(v)
+	Fluxo.ir_para_regiao(&"dunas", &"oeste_bosque")
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	for x: float in [-78.0, -58.0, -30.0]:
+		_por(mundo, Vector3(x, 0, -34), Vector3(2, 0, -52))
+		await _segundos(3.0)
+		await _foto("miragem-%d" % int(-x))
+	print("especies: ", mundo.lista_criaturas().map(func(c: Criatura) -> String: return c.especie.id))
 
 
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:

@@ -49,6 +49,12 @@ func mostrar(quadro: StringName) -> void:
 	figuras.mudar(quadro)
 
 
+## Longe e de dia (a miragem das Dunas): sem escurecer o céu atrás nem iluminar em volta.
+func no_horizonte() -> void:
+	_material.set_shader_parameter(&"sombra", 0.12)
+	_luz.visible = false
+
+
 ## Vai até `quanto` em `segundos`.
 func clarear(quanto: float, segundos: float) -> void:
 	if _tween != null:

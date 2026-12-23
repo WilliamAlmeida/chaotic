@@ -288,6 +288,9 @@ func _contar_regiao() -> void:
 	historia_regiao = HistoriaRegional.criar(self, lugar, falas)
 	if historia_regiao != null:
 		historias.append(historia_regiao)
+	RelacoesCriaturas.criar(self, lugar.regiao)
+	if lugar.regiao == &"dunas":
+		MiragemCaravana.criar(self, falas)
 
 
 ## Com cena de câmera na chegada, tudo o que espera a chegada espera a cena (OuvinteCenas).
