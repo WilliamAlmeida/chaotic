@@ -2,7 +2,7 @@ extends Node
 ## Capturas das cartas redesenhadas (prefixo carta-v2-): a mão na luta em 1280x720 e 1920x1080 nos estados
 ## (três prontas com uma condição acesa e outra apagada; uma recarregando; bloqueada; teclado e controle), um
 ## mostruário de cartas da mão (um poder de cada arquétipo e elemento, e os estados), as 8 cartas de Local
-## lado a lado (inteiras e em miniatura), as cartas de monstro (normal, auge, ferida) e de equipamento, o espaço
+## lado a lado (inteiras e em miniatura), as cartas de criatura (normal, auge, ferida), o espaço
 ## que recarrega sem saber a carta que volta (descarte a embaralhar) e a luta de treino com o log aberto.
 ## Rodar com janela (sem --headless):
 ##   godot --path prototipo res://ferramentas/capturar_cartas.tscn -- --saida=C:/pasta
@@ -182,7 +182,7 @@ func _locais() -> void:
 
 func _monstros() -> void:
 	var raiz := _tela()
-	_titulo(raiz, "Monstro (normal, auge, ferida), equipamento e ataque", Vector2(30, 20), 26)
+	_titulo(raiz, "Carta de criatura: normal, no auge e ferida", Vector2(30, 20), 26)
 	var m := Dados.monstro(&"fumarel")
 	var estados: Array[StringName] = [&"normal", &"auge", &"ferida"]
 	var ajuste := {&"normal": 0, &"auge": 8, &"ferida": -10}
@@ -201,25 +201,6 @@ func _monstros() -> void:
 		raiz.add_child(c)
 		c.scan = s
 		c.definir("monstro", m)
-	var equipamentos: Array = Dados.catalogo.equipamentos
-	for i in mini(2, equipamentos.size()):
-		var e: CartaVisual = (load("res://cenas/ui/carta.tscn") as PackedScene).instantiate()
-		e.position = Vector2(930 + i * 300, 80)
-		e.size = Vector2(280, 420)
-		raiz.add_child(e)
-		e.definir("equipamento", equipamentos[i])
-	var a: CartaVisual = (load("res://cenas/ui/carta.tscn") as PackedScene).instantiate()
-	a.position = Vector2(1530, 80)
-	a.size = Vector2(280, 350)
-	a.elementos_dono = ["brasa"]
-	raiz.add_child(a)
-	a.definir("ataque", _com_condicao(_lutador_falso(["brasa"], 70.0, 70.0), _lutador_falso([], 50.0, 50.0), 1))
-	var em: CartaVisual = (load("res://cenas/ui/carta.tscn") as PackedScene).instantiate()
-	em.miniatura = true
-	em.position = Vector2(930, 560)
-	em.size = Vector2(280, 176)
-	raiz.add_child(em)
-	em.definir("equipamento", equipamentos[0])
 	await _quadros(30)
 	await _foto("carta-v2-monstros-720.png")
 	await _redimensionar(GRANDE)
