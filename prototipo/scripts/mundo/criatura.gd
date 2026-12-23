@@ -78,9 +78,11 @@ var _altura_zz := 1.5
 ## então o agente nunca dava o ponto por alcançado e a criatura empacava em cima dele. O avanço é feito aqui, no plano.
 var _indice_caminho := 0
 
-## Anciã (segredos de Teralume): maior, aura prateada, conta sempre como no auge, enxerga mais longe e não renasce
-## depois de escaneada (EstadoJogo.ancias_escaneadas, pelo nome do nó).
+## Anciã (segredos de Teralume): maior, aura prateada, conta sempre como no auge e enxerga mais longe. Depois de
+## escaneada (EstadoJogo.ancias_escaneadas, pelo nome do nó) continua no lugar, mansa (`amansar`).
 @export var ancia := false
+## Já foi lida e se lembra: vive a rotina dela, não percebe o explorador, não reage à Provocação e não dá outra carta.
+var mansa := false
 const ESCALA_ANCIA := 1.4
 const VISAO_ANCIA := 1.35
 
@@ -151,6 +153,17 @@ func ligar_percepcao(alvo: Node3D, aj: AjustesPercepcao = null) -> void:
 	cerebro.percepcao = percepcao
 	percepcao.medidor.estado_mudou.connect(func(novo: StringName, _antes: StringName) -> void:
 		percepcao_mudou.emit(self, novo))
+
+
+## Fica mansa de uma vez: larga o que fazia contra o explorador, volta à rotina e perde a aura (não há mais carta).
+func amansar() -> void:
+	mansa = true
+	_poder_ataque = null
+	if percepcao != null:
+		percepcao.medidor.zerar()
+	if cerebro.ajustes != null:
+		cerebro.voltar_a_rotina()
+	_mostrar_aura(false)
 
 
 ## Faixa da percepção agora (CALMA sem percepção).
@@ -274,6 +287,8 @@ func esta_enfurecida() -> bool:
 
 ## Entrega um estímulo da Provocação ao cérebro e devolve a faixa da reação. Nunca fere (regra 14).
 func receber_estimulo(e: Estimulo) -> StringName:
+	if mansa:
+		return RegrasProvocacao.NENHUMA
 	return cerebro.receber_estimulo(e)
 
 
@@ -438,7 +453,7 @@ func _ao_mudar_clima(regiao: StringName, _clima: StringName) -> void:
 ## Aura do auge: coluna dourada larga envolvendo a criatura, anel no chão e faíscas; de longe, um feixe alto e fino
 ## (AuraAuge). Some fora do auge.
 func _mostrar_aura(ligada: bool) -> void:
-	if not ligada:
+	if not ligada or mansa:
 		if _aura:
 			_aura.visible = false
 		return

@@ -258,15 +258,13 @@ func _configurar_criaturas() -> void:
 		var c := no as Criatura
 		if c == null or c.especie == null:
 			continue
-		# A anciã escaneada não renasce (segredos de Teralume).
-		if c.ancia and Jogo.estado != null and Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
-			criaturas.remove_child(c)
-			c.queue_free()
-			continue
 		var rng := Sorteio.gerador(semente, StringName("regiao:%s:criatura:%d" % [id_regiao, i]))
 		c.regiao_clima = _regiao_clima_de(c)
 		c.configurar(c.especie, c.global_position, _pontos_de(c), _relogio_das_criaturas(), null, rng, ajustes,
 				agendador)
+		# A anciã já escaneada continua no lugar dela, mansa (historia-completa.md: ler devolve, não faz sumir).
+		if c.ancia and Jogo.estado != null and Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
+			c.amansar()
 		i += 1
 
 
@@ -460,8 +458,10 @@ func _ao_concluir_scan(s: ScanDados) -> void:
 	# 1º scan concluído numa região a libera como destino direto do Portal (fluxo-de-cenas.md, regra 5a).
 	if is_instance_valid(c):
 		Jogo.liberar_destino(regiao_do_scan(c))
-	if is_instance_valid(c) and c.ancia and not Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
-		Jogo.estado.ancias_escaneadas.append(StringName(c.name))
+	if is_instance_valid(c) and c.ancia:
+		if not Jogo.estado.ancias_escaneadas.has(StringName(c.name)):
+			Jogo.estado.ancias_escaneadas.append(StringName(c.name))
+		c.amansar()
 	var especie: MonstroDados = Dados.monstro(s.especie_id)
 	if especie == null:
 		return

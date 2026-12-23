@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## Segredos de Teralume (design/conteudo/mundo-de-teralume.md, "Segredos"; travessia-e-bloqueios.md, regras 7–10,
 ## AC 8): um segredo por região com bloqueio e prêmio; medidas que só o eco certo vence; o poço ergue a plataforma
-## até perto do mirante; a névoa volta a fechar; as anciãs nascem no lugar delas, contam como auge e não renascem
-## depois de escaneadas; o marco de cenário dá a carta uma vez.
+## até perto do mirante; a névoa volta a fechar; as anciãs nascem no lugar delas, contam como auge e, lidas,
+## ficam mansas no lugar; o marco de cenário dá a carta uma vez.
 
 const CENA := "res://cenas/mundo/teralume.tscn"
 

@@ -11,6 +11,8 @@ As 12 passivas estão implementadas em `prototipo/scripts/lutador.gd`.
 
 ## 1. Lore
 
+> **Substituída** em 2026-12-23 por `design/conteudo/historia-completa.md`. Fica aqui como registro; em conflito, vale a nova.
+
 Teralume é um mundo-fonte formado por regiões onde matéria, memória e energia elemental coexistem. Seus habitantes descobriram que criaturas excepcionalmente marcadas pelos quatro elementos — brasa, tempestade, pedra e maré — deixam para trás uma assinatura chamada Eco. Um Eco não é a alma da criatura nem uma cópia perfeita: é um registro de suas capacidades, instintos e afinidades.
 
 Séculos depois, estudiosos desenvolveram a Rede dos Ecos, uma infraestrutura distribuída de arenas capazes de materializar temporariamente essas assinaturas. Na Rede, duelistas não transportam exércitos reais. Eles configuram um loadout de cartas que determina qual Eco será manifestado, qual equipamento ele receberá, qual Cântico poderá invocar e em qual ambiente o confronto ocorrerá.

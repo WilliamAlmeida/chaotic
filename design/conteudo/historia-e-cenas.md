@@ -175,6 +175,13 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 - **A cena de luz termina em corte** (exceção à regra 4): a câmera do jogo está na Arena, longe do Núcleo.
 - **Provisório:** as luzes do Vigia (4) e da Campeã (6) são curtas como as outras; a etapa 4 as troca pela virada e pelo final.
 
+## O mundo precisa de motivo
+
+Pedido do William em 2026-12-23: as regiões não podem parecer um zoológico, os segredos precisam contar algo e o conflito
+não pode aparecer só na etapa 4. A história inteira, do início ao fim, está em `historia-completa.md`; o modelo de região é o
+Bosque, em `roteiro-bosque.md`. **A história foi aprovada em 2026-12-23**: onde este documento
+disser outra coisa, vale ela.
+
 ## Ordem de construção
 
 | Etapa | Entrega | O que o playtest responde |

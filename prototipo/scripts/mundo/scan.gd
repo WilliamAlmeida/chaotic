@@ -232,7 +232,7 @@ func _melhor_no_visor() -> Criatura:
 	var longe: Criatura = null
 	var longe_ang := INF
 	for c in _criaturas:
-		if not is_instance_valid(c) or not c.is_inside_tree():
+		if not is_instance_valid(c) or c.mansa or not c.is_inside_tree():
 			continue
 		var ang := rad_to_deg(dir.angle_to(_ponto(c) - o))
 		var dist := _distancia(c)
@@ -266,7 +266,7 @@ func _assistir(delta: float) -> void:
 	var melhor: Criatura = null
 	var melhor_ang := INF
 	for c in _criaturas:
-		if not is_instance_valid(c) or not c.is_inside_tree():
+		if not is_instance_valid(c) or c.mansa or not c.is_inside_tree():
 			continue
 		var ang := rad_to_deg(dir.angle_to(_ponto(c) - o))
 		if ang <= ajustes.angulo_assist and ang < melhor_ang \

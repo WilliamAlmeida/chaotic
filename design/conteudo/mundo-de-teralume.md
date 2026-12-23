@@ -145,7 +145,8 @@ entre **cartas de cenário** (as que ainda não se ganhavam) e **criaturas anci�
   põe a carta no Acervo. Já escaneado, o pedestal fica apagado. Os marcos do Jardim e do Bosque
   só se escaneiam do alto (mirante ou laje erguida): de baixo a carta se vê, mas o rótulo pede para subir.
 - **Anciã**: espécie que já existe, maior, com aura prateada (diferente do dourado do auge); conta sempre como no
-  auge (a carta sai forte a qualquer hora), enxerga mais longe e não renasce depois de escaneada.
+  auge (a carta sai forte a qualquer hora), enxerga mais longe. Depois de escaneada, continua no lugar, mansa, sem
+  dar outra carta (2026-12-23; antes ela sumia).
 - A Dunas de Vidro fica para depois.
 
 ## O que fica como está
