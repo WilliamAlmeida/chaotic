@@ -12,7 +12,6 @@ var _batalha: Batalha
 func before_test() -> void:
 	Jogo.novo_jogo(42)
 	TreinoConfig.ultima = null
-	TreinoConfig.ultima_aba = TreinoConfig.ABA_LUTA
 	_raiz = Node.new()
 	_cena_atual = Node.new()
 	_interface = CanvasLayer.new()
@@ -114,7 +113,11 @@ func test_estacao_treino_abre_a_tela_e_entrar_pede_a_luta() -> void:
 	salao.fechar_camada()
 	var pedidas: Array[ConfigPartida] = []
 	salao.iniciar_luta = func(cfg: ConfigPartida) -> void: pedidas.append(cfg)
-	var tela := salao.interagir(Salao.ESTACAO_TREINO) as TreinoConfig
+	# A treinadora conversa e, na última fala, a tela abre.
+	var conversa := salao.interagir(Salao.ESTACAO_TREINO) as ConversaRival
+	for i in conversa.total() * 2:
+		conversa.avancar()
+	var tela := salao.camada_aberta() as TreinoConfig
 	assert_object(tela).is_not_null()
 	assert_int(Entrada.contexto).is_equal(Entrada.Contexto.INTERFACE)
 	assert_str(tela.motivo()).is_empty()

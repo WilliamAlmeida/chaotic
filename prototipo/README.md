@@ -168,8 +168,9 @@ Ferramenta para testar criaturas e magias sem mexer no progresso. Abre pela esta
   base + elemento + crítico + condição − escudo = total, esquiva, acerto, erro, recarga pronta, teleguiado
   corrigindo a rota, empurrão e atordoamento). Também vai para `user://treino_log.txt`; o caminho real aparece
   no painel.
-- **Criatura no mundo**: sala cinza vazia com o explorador e a criatura escolhida. **1** e **2** forçam o poder 1
-  ou 2 (com o aviso de 0,6 s). O scan funciona, mas não entra na coleção. O log mostra estados e poderes.
+- **Sala da criatura (só teste, fora do jogo)**: sala cinza com o explorador e uma criatura solta. **1** e **2** forçam as
+  habilidades dela (com o aviso de 0,6 s), **L** abre o registro e o scan funciona sem entrar na coleção. Não mexe no save:
+  `godot --path prototipo res://ferramentas/sala_criatura.tscn -- --criatura=fumarel`
 - Os números (3 a 8, 0,5×, atrasos) ficam em `AjustesFluxo`. Capturas: `ferramentas/capturar_treino.tscn`.
 
 ## Simular partidas (balanceamento)

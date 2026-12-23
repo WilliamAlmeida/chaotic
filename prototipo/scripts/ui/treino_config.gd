@@ -1,17 +1,17 @@
 class_name TreinoConfig
 extends Control
 ## Tela de configuração da Sala de Treino (cena treino_config.tscn; camada aberta pela estação Treino do Salão
-## ou por F2). Duas abas: "Luta de treino" e "Criatura no mundo" (bestiário). A luta de treino é em etapas
+## ou por F2): a luta de treino, em etapas
 ## (design/ux/acervo-treino-conceitos.md, direção D): um resumo com a faixa da luta (Você, o Cenário e o
 ## Oponente) e quatro cartões (Deck, Habilidades inatas, Oponente faz, Regras); cada um abre a sua etapa (Lutadores, Deck,
 ## Cenário, Regras), com a barra de etapas no topo (LB/RB trocam; B volta ao resumo e, no resumo, fecha). Ignora a coleção: qualquer monstro, poder e Local do catálogo.
-## A cena é feita de nós; este script só liga os dados e os sinais. Emite entrar_pedido (a raiz monta a partida)
-## ou bestiario_pedido (Criatura no mundo). Operável com mouse, teclado ou controle (foco; B/Esc fecha).
+## A cena é feita de nós; este script só liga os dados e os sinais. Emite entrar_pedido (a raiz monta a partida).
 ## O resumo é em tela cheia (docs/gui-conceito/telas-novas/treino.webp, 2026-12-22): as duas criaturas na arena
 ## escolhida (FundoConfronto), o nome de cada uma no seu lado e o resto numa barra de cartões baixos.
+## Operável com mouse, teclado ou controle (foco; B/Esc fecha). A sala com a criatura solta (SalaBestiario) saiu daqui em
+## 2026-12-22, por pedido: é só teste, em ferramentas/sala_criatura.tscn.
 
 signal entrar_pedido(cfg: ConfigTreino)
-signal bestiario_pedido(especie_id: StringName)
 signal fechar_pedido
 ## Um poder entrou no deck do treino (som de carta).
 signal carta_entrou(poder: PoderDados)
@@ -20,8 +20,6 @@ signal carta_saiu(poder: PoderDados)
 
 const CENA_FICHA := preload("res://cenas/ui/treino/ficha_poder.tscn")
 const CENA_MINIATURA_LOCAL := preload("res://cenas/ui/treino/miniatura_local.tscn")
-const ABA_LUTA: StringName = &"luta"
-const ABA_MUNDO: StringName = &"mundo"
 ## Etapas da luta de treino, na ordem da barra: [id, título].
 const ETAPAS := [[&"lutadores", "Lutadores"], [&"deck", "Deck"], [&"cenario", "Cenário"], [&"regras", "Regras"]]
 ## Nós de ColunaOpcoes de cada etapa que usa o painel de opções.
@@ -41,13 +39,9 @@ const COR_VALIDO := Color("#7fe09d")
 
 ## Últimas escolhas (a tela reabre com elas, inclusive pelo "Voltar à configuração" da Pausa).
 static var ultima: ConfigTreino
-## Aba de onde o jogador saiu por último (a tela reabre nela quando há `ultima`).
-static var ultima_aba: StringName = ABA_LUTA
 
 ## Escolhas atuais.
 var config: ConfigTreino
-## Aba aberta (ABA_LUTA ou ABA_MUNDO).
-var aba: StringName = ABA_LUTA
 ## Arquétipo do filtro do deck ("" = todos).
 var filtro := ""
 ## Etapa aberta da luta de treino (&"" = o resumo).
@@ -57,7 +51,6 @@ var _aj: AjustesFluxo
 var _monstros: Array[MonstroDados] = []
 var _poderes: Array[PoderDados] = []
 var _locais: Array[LocalDados] = []
-var _com_assinatura: Array[MonstroDados] = []
 var _fichas: Array[FichaPoderTreino] = []
 var _miniaturas_local: Array[MiniaturaLocalTreino] = []
 var _aviso := ""
@@ -66,7 +59,6 @@ var _local_em_foco: LocalDados
 
 @onready var _painel_voce: PainelCombatenteTreino = %PainelVoce
 @onready var _painel_oponente: PainelCombatenteTreino = %PainelOponente
-@onready var _painel_criatura: PainelCombatenteTreino = %PainelCriatura
 @onready var _cache: CacheRetratosTreino = %CacheRetratos
 @onready var _detalhe: DetalhePoderTreino = %Detalhe
 
@@ -78,10 +70,6 @@ func _ready() -> void:
 	_poderes.assign(Dados.catalogo.poderes)
 	_poderes.sort_custom(func(a: PoderDados, b: PoderDados) -> bool: return a.nome < b.nome)
 	_locais.assign(Dados.catalogo.locais)
-	# Só as espécies com dados de mundo (poderes-assinatura) aparecem no bestiário.
-	for m in _monstros:
-		if not m.poderes_assinatura.is_empty():
-			_com_assinatura.append(m)
 	_montar_grades()
 	_ligar_sinais()
 	_montar_resumo()
@@ -99,16 +87,16 @@ func _draw() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		# Numa etapa, B volta ao resumo; no resumo (e na aba do mundo), fecha.
-		if aba == ABA_LUTA and etapa != &"":
+		# Numa etapa, B volta ao resumo; no resumo, fecha.
+		if etapa != &"":
 			abrir_etapa(&"")
 		else:
 			fechar_pedido.emit()
-	elif aba == ABA_LUTA and etapa == &"deck" and event.is_action_pressed(&"interface_sugerir"):
+	elif etapa == &"deck" and event.is_action_pressed(&"interface_sugerir"):
 		# Y sugere e X limpa o deck, como no Acervo (pedido de 2026-12-20).
 		get_viewport().set_input_as_handled()
 		_ao_sugerir()
-	elif aba == ABA_LUTA and etapa == &"deck" and event.is_action_pressed(&"interface_limpar"):
+	elif etapa == &"deck" and event.is_action_pressed(&"interface_limpar"):
 		get_viewport().set_input_as_handled()
 		_ao_limpar()
 	elif event.is_action_pressed(&"interface_montagem_ant") or event.is_action_pressed(&"interface_montagem_prox"):
@@ -116,23 +104,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		passar_pagina(-1 if event.is_action_pressed(&"interface_montagem_ant") else 1)
 
 
-## LB/RB: uma fileira só de páginas, na ordem da tela: o resumo e as etapas da luta, e depois a aba "Criatura no
-## mundo" (auditoria de controle de 2026-12-13: na aba do mundo, LB/RB não faziam nada e só se chegava às abas
-## subindo com o D-pad). As pontas dão a volta.
+## LB/RB: o resumo e as etapas da luta, na ordem da tela. As pontas dão a volta.
 func passar_pagina(passo: int) -> void:
-	if aba == ABA_MUNDO:
-		mostrar_aba(ABA_LUTA)
-		abrir_etapa(&"")
-		if passo < 0:
-			abrir_etapa(%EtapasTreino.vizinha(-1))
-		return
-	var proxima: StringName = %EtapasTreino.vizinha(passo)
-	if (passo > 0 and proxima == &"") or (passo < 0 and etapa == &""):
-		mostrar_aba(ABA_MUNDO)
-		if is_inside_tree():
-			foco_inicial()
-		return
-	abrir_etapa(proxima)
+	abrir_etapa(%EtapasTreino.vizinha(passo))
 
 
 ## Abre a etapa `id` da luta de treino (&"" = o resumo) e põe o foco no primeiro item dela.
@@ -150,10 +124,9 @@ func cartao(id: StringName) -> CartaoArte:
 	return _cartoes_resumo().get(id)
 
 
-## Mostra as escolhas de `anterior` (cópia, na aba de onde o jogador saiu) ou as padrão e dá o foco inicial.
+## Mostra as escolhas de `anterior` (cópia) ou as padrão e dá o foco inicial.
 func abrir(anterior: ConfigTreino) -> void:
 	config = _copia(anterior) if anterior != null else padrao()
-	aba = ultima_aba if anterior != null else ABA_LUTA
 	if is_node_ready():
 		_aviso = ""
 		atualizar()
@@ -179,7 +152,6 @@ func padrao() -> ConfigTreino:
 			c.deck_ids.append(StringName(p.id))
 	var central: LocalDados = Dados.local(&"central_da_rede")
 	c.local_id = StringName(central.id if central else (Dados.catalogo.locais[0] as LocalDados).id)
-	c.especie_mundo_id = c.monstro_id if not m.poderes_assinatura.is_empty() else &""
 	return c
 
 
@@ -188,7 +160,7 @@ func motivo() -> String:
 	return config.validar(_aj)
 
 
-## Botão Entrar na aba da luta: valida e pede a luta de treino. false se inválida.
+## Botão Entrar: valida e pede a luta de treino. false se inválida.
 func entrar() -> bool:
 	var m := motivo()
 	if m != "":
@@ -196,31 +168,8 @@ func entrar() -> bool:
 		_atualizar_rodape()
 		return false
 	ultima = _copia(config)
-	ultima_aba = ABA_LUTA
 	entrar_pedido.emit(_copia(config))
 	return true
-
-
-## Botão Entrar na aba "Criatura no mundo": pede o bestiário da espécie escolhida. false se nenhuma.
-func abrir_bestiario() -> bool:
-	var m: MonstroDados = Dados.monstro(config.especie_mundo_id)
-	if m == null or m.poderes_assinatura.is_empty():
-		_aviso = "Escolha uma criatura."
-		_atualizar_rodape()
-		return false
-	ultima = _copia(config)
-	ultima_aba = ABA_MUNDO
-	bestiario_pedido.emit(config.especie_mundo_id)
-	return true
-
-
-## Troca de aba (ABA_LUTA ou ABA_MUNDO). Só a aba visível renderiza os modelos 3D.
-func mostrar_aba(nova: StringName) -> void:
-	aba = nova
-	_aviso = ""
-	if aba == ABA_MUNDO and Dados.monstro(config.especie_mundo_id) not in _com_assinatura and not _com_assinatura.is_empty():
-		config.especie_mundo_id = StringName(_com_assinatura[0].id)
-	atualizar()
 
 
 ## Põe o poder `id` no deck ou tira. false se o deck está cheio (o rodapé explica).
@@ -248,37 +197,35 @@ func filtrar(arquetipo: String) -> void:
 
 
 ## Foco ao abrir: no resumo, o cartão da etapa de onde veio (ou o Entrar, pronto); numa etapa, o primeiro item
-## dela; na aba do mundo, a criatura escolhida.
+## dela.
 func foco_inicial(veio_de: StringName = &"") -> void:
-	if aba == ABA_LUTA:
-		match etapa:
-			&"":
-				var cartoes := _cartoes_resumo()
-				var de_onde := {&"lutadores": &"voce", &"deck": &"deck", &"cenario": &"arena", &"regras": &"regras"}
-				if de_onde.has(veio_de):
-					cartoes[de_onde[veio_de]].grab_focus()
-				elif motivo() == "":
-					%Entrar.grab_focus()
-				else:
-					cartoes[&"deck"].grab_focus()
-				return
-			&"deck":
-				for f in _fichas:
-					if f.visible:
-						f.grab_focus()
-						return
-			&"cenario":
-				for mini in _miniaturas_local:
-					if mini.selecionado:
-						mini.grab_focus()
-						return
-			&"regras":
-				%Trocar.grab_focus()
-				return
-	var painel: PainelCombatenteTreino = _painel_voce if aba == ABA_LUTA else _painel_criatura
-	var mini := painel.miniatura_escolhida()
-	if mini == null and not painel.miniaturas().is_empty():
-		mini = painel.miniaturas()[0]
+	match etapa:
+		&"":
+			var cartoes := _cartoes_resumo()
+			var de_onde := {&"lutadores": &"voce", &"deck": &"deck", &"cenario": &"arena", &"regras": &"regras"}
+			if de_onde.has(veio_de):
+				cartoes[de_onde[veio_de]].grab_focus()
+			elif motivo() == "":
+				%Entrar.grab_focus()
+			else:
+				cartoes[&"deck"].grab_focus()
+			return
+		&"deck":
+			for f in _fichas:
+				if f.visible:
+					f.grab_focus()
+					return
+		&"cenario":
+			for mini in _miniaturas_local:
+				if mini.selecionado:
+					mini.grab_focus()
+					return
+		&"regras":
+			%Trocar.grab_focus()
+			return
+	var mini := _painel_voce.miniatura_escolhida()
+	if mini == null and not _painel_voce.miniaturas().is_empty():
+		mini = _painel_voce.miniaturas()[0]
 	if mini != null and mini.is_visible_in_tree():
 		mini.grab_focus()
 	else:
@@ -303,11 +250,6 @@ func miniaturas_local() -> Array[MiniaturaLocalTreino]:
 	return _miniaturas_local
 
 
-## Espécies que aparecem na aba "Criatura no mundo".
-func criaturas_do_mundo() -> Array[MonstroDados]:
-	return _com_assinatura
-
-
 ## Texto do rodapé (motivo do bloqueio, aviso ou resumo das escolhas).
 func texto_rodape() -> String:
 	return %Motivo.text
@@ -320,30 +262,22 @@ func texto_contador() -> String:
 
 ## Redesenha a tela inteira a partir de `config`.
 func atualizar() -> void:
-	%AbaLuta.set_pressed_no_signal(aba == ABA_LUTA)
-	%AbaMundo.set_pressed_no_signal(aba == ABA_MUNDO)
-	var luta := aba == ABA_LUTA
-	%EtapasTreino.visible = luta
 	%EtapasTreino.marcar(etapa)
-	%PaginaResumo.visible = luta and etapa == &""
-	%PaginaLuta.visible = luta and etapa != &""
-	%PaginaMundo.visible = aba == ABA_MUNDO
-	%FundoResumo.visible = luta
+	%PaginaResumo.visible = etapa == &""
+	%PaginaLuta.visible = etapa != &""
 	%FundoResumo.recuar(etapa != &"")
-	%TituloFaixa.visible = luta and etapa == &""
+	%TituloFaixa.visible = etapa == &""
 	# O título comum guarda o lugar dele no resumo: a barra de etapas não anda.
-	%Titulos.modulate.a = 0.0 if luta and etapa == &"" else 1.0
+	%Titulos.modulate.a = 0.0 if etapa == &"" else 1.0
 	%Confronto.visible = etapa == &"lutadores"
 	%PainelDeck.visible = etapa == &"deck"
 	%PainelOpcoes.visible = etapa == &"cenario" or etapa == &"regras"
 	_mostrar_opcoes_da_etapa()
-	_painel_voce.animar(luta and etapa == &"lutadores")
-	_painel_oponente.animar(luta and etapa == &"lutadores")
-	_painel_criatura.animar(aba == ABA_MUNDO)
+	_painel_voce.animar(etapa == &"lutadores")
+	_painel_oponente.animar(etapa == &"lutadores")
 	_atualizar_confronto()
 	_atualizar_deck()
 	_atualizar_opcoes()
-	_atualizar_mundo()
 	_atualizar_resumo()
 	_atualizar_rodape()
 
@@ -381,8 +315,8 @@ func _montar_resumo() -> void:
 	%Cartoes.draw.connect(_desenhar_barra)
 	# Foco: os dois lutadores em cima, a barra embaixo, o rodapé por último.
 	var barra: Array[Control] = [c[&"arena"], c[&"deck"], c[&"inatas"], c[&"comportamento"], c[&"regras"]]
-	_vizinhos(c[&"voce"], null, %AbaLuta, c[&"oponente"], barra[0])
-	_vizinhos(c[&"oponente"], c[&"voce"], %AbaLuta, null, barra[4])
+	_vizinhos(c[&"voce"], null, null, c[&"oponente"], barra[0])
+	_vizinhos(c[&"oponente"], c[&"voce"], null, null, barra[4])
 	for i in barra.size():
 		_vizinhos(barra[i], barra[i - 1] if i > 0 else null, c[&"voce"] if i < 3 else c[&"oponente"],
 			barra[i + 1] if i + 1 < barra.size() else null, %Entrar if i >= 2 else %Fechar)
@@ -506,7 +440,6 @@ func _mostrar_opcoes_da_etapa() -> void:
 func _montar_grades() -> void:
 	_painel_voce.preparar(_monstros, _cache)
 	_painel_oponente.preparar(_monstros, _cache)
-	_painel_criatura.preparar(_com_assinatura, _cache)
 	for p in _poderes:
 		var f: FichaPoderTreino = CENA_FICHA.instantiate()
 		f.name = "Ficha_%s" % p.id
@@ -532,11 +465,8 @@ func _montar_grades() -> void:
 
 
 func _ligar_sinais() -> void:
-	%AbaLuta.pressed.connect(mostrar_aba.bind(ABA_LUTA))
-	%AbaMundo.pressed.connect(mostrar_aba.bind(ABA_MUNDO))
 	_painel_voce.monstro_escolhido.connect(_ao_escolher_monstro)
 	_painel_oponente.monstro_escolhido.connect(_ao_escolher_oponente)
-	_painel_criatura.monstro_escolhido.connect(_ao_escolher_criatura)
 	var chips: Array[Node] = %Filtros.get_children()
 	for i in chips.size():
 		(chips[i] as Button).pressed.connect(filtrar.bind(FILTROS[i]))
@@ -563,15 +493,14 @@ func _ligar_sinais() -> void:
 		config.camera_lenta = v
 		atualizar())
 	%Fechar.pressed.connect(fechar_pedido.emit)
-	# Na aba do mundo e no resumo, o B fecha a tela. Sem a tag fixa do B/Esc nem ícone de play no Entrar (pedido de
+	# No resumo, o B fecha a tela. Sem a tag fixa do B/Esc nem ícone de play no Entrar (pedido de
 	# 2026-12-20): quem chega à Sala de Treino já conhece o B e o Esc; o A/Enter aparece no botão com o foco.
 	# Tag do A nos botões de ação com o foco; nas grades (cartões, fichas), nenhuma tag: o foco já mostra a escolha.
 	for b: Button in [%Entrar, %Sugerido, %Limpar, %Fechar]:
 		GlifoBotao.no_foco(b)
-	_montar_dicas_mundo()
 	%Entrar.add_theme_stylebox_override(&"focus", ConstrutorTema.foco_moldura("botao_ouro", TelaResultado.FOCO_OURO))
 	_baixar_entrar()
-	%Entrar.pressed.connect(_ao_apertar_entrar)
+	%Entrar.pressed.connect(entrar)
 
 
 ## Entrar na altura padrão, a mesma do Fechar (pedido de 2026-12-20): a moldura dourada do BotaoOuro tem margem
@@ -591,36 +520,6 @@ func _baixar_entrar() -> void:
 		entrar.add_theme_stylebox_override(estado, caixa)
 
 
-## Aba Mundo: as dicas usam glifos do Input Map em vez de teclas escritas à mão. A pausa vira glifo; o menu da sala
-## (forçar habilidades e registro, com glifo próprio) aparece sempre; os atalhos 1, 2 e L, que só existem no teclado,
-## somem no controle.
-func _montar_dicas_mundo() -> void:
-	var coluna := get_node("Margem/Coluna/Paginas/PaginaMundo/PainelMundo/MargemMundo/ColunaMundo") as Control
-	var tecla_esc := coluna.get_node("Dica3/TeclaEsc") as Control
-	var glifo_pausa := GlifoBotao.criar(&"pausa", 30.0)
-	glifo_pausa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tecla_esc.add_sibling(glifo_pausa)
-	tecla_esc.visible = false
-	var dica_menu := (coluna.get_node("Dica3") as Control).duplicate() as HBoxContainer
-	dica_menu.name = "DicaMenu"
-	for filho: Node in dica_menu.get_children():
-		if not filho is Label or filho.name != "Texto":
-			filho.queue_free()
-	var glifo_menu := GlifoBotao.criar(&"treino_menu", 30.0)
-	glifo_menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dica_menu.add_child(glifo_menu)
-	dica_menu.move_child(glifo_menu, 0)
-	(dica_menu.get_node("Texto") as Label).text = "abre o menu da sala: forçar habilidades e mostrar o registro."
-	coluna.add_child(dica_menu)
-	coluna.move_child(dica_menu, coluna.get_node("Dica1").get_index())
-	var atalhos := [coluna.get_node("Dica1"), coluna.get_node("Dica2")]
-	var trocar := func(_t: StringName) -> void:
-		for d: CanvasItem in atalhos:
-			d.visible = Entrada.dispositivo == Entrada.TECLADO_MOUSE
-	trocar.call(&"")
-	Entrada.ligar_enquanto(self, trocar)
-
-
 # ---------------------------------------------------------------------
 # Mudanças vindas dos componentes
 # ---------------------------------------------------------------------
@@ -633,12 +532,6 @@ func _ao_escolher_monstro(m: MonstroDados) -> void:
 
 func _ao_escolher_oponente(m: MonstroDados) -> void:
 	config.oponente_id = StringName(m.id)
-	_aviso = ""
-	atualizar()
-
-
-func _ao_escolher_criatura(m: MonstroDados) -> void:
-	config.especie_mundo_id = StringName(m.id)
 	_aviso = ""
 	atualizar()
 
@@ -696,13 +589,6 @@ func _ao_soltar_local(_l: LocalDados) -> void:
 func _ao_comportamento(i: int) -> void:
 	config.comportamento = i as ConfigTreino.Comportamento
 	atualizar()
-
-
-func _ao_apertar_entrar() -> void:
-	if aba == ABA_MUNDO:
-		abrir_bestiario()
-	else:
-		entrar()
 
 
 # ---------------------------------------------------------------------
@@ -770,31 +656,12 @@ func _atualizar_local() -> void:
 	%InfoLocal.text = _detalhe_local(mostrado) if mostrado != null else ""
 
 
-func _atualizar_mundo() -> void:
-	var c: MonstroDados = Dados.monstro(config.especie_mundo_id)
-	if c != null and c not in _com_assinatura:
-		c = null
-	var poderes := _assinaturas_de(c)
-	_painel_criatura.mostrar(c, poderes)
-	%NomeCriatura.text = c.nome if c != null else "Nenhuma criatura"
-	%DescricaoCriatura.text = c.descricao if c != null else ""
-	%PoderMundo1.mostrar(poderes[0] if poderes.size() > 0 else null, "1")
-	%PoderMundo2.mostrar(poderes[1] if poderes.size() > 1 else null, "2")
-
-
 func _atualizar_rodape() -> void:
-	var texto := ""
+	# Sem o resumo das escolhas (pedido de 2026-12-20): os cartões já mostram quem, onde e o deck. O rodapé só
+	# fala quando algo impede de entrar ou há um aviso.
+	var texto := motivo()
 	var cor := COR_RESUMO
-	var bloqueado := false
-	if aba == ABA_MUNDO:
-		var c: MonstroDados = Dados.monstro(config.especie_mundo_id)
-		bloqueado = c == null or c not in _com_assinatura
-		texto = "Escolha uma criatura." if bloqueado else ""
-	else:
-		# Sem o resumo das escolhas (pedido de 2026-12-20): os cartões já mostram quem, onde e o deck. O rodapé só
-		# fala quando algo impede de entrar ou há um aviso.
-		texto = motivo()
-		bloqueado = texto != ""
+	var bloqueado := texto != ""
 	if bloqueado:
 		cor = COR_ERRO
 	elif _aviso != "":

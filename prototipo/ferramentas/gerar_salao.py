@@ -35,6 +35,7 @@ S_BRILHO = "res://scripts/salao/brilho_ativavel.gd"
 S_ESTACAO = "res://scripts/salao/estacao_salao.gd"
 S_EXPOSICAO = "res://scripts/salao/exposicao_equipamentos.gd"
 S_HOLO = "res://scripts/salao/holograma_monstro.gd"
+S_NPC = "res://scripts/salao/npc_salao.gd"
 SH_ANEL = "res://shaders/salao_anel.gdshader"
 SH_LINHA = "res://shaders/salao_linha.gdshader"
 SH_PORTAL = "res://shaders/salao_portal.gdshader"
@@ -1310,14 +1311,15 @@ def arena_desafios():
     metal_contorno = c.toon(METAL)
     ouro = c.toon(OURO, contorno=False)
 
-    # Selos no chão: o vermelho no meio das bases, o dourado em volta de tudo.
-    anel(c, VERMELHO, 2.6, pos=(0, 0.03, -1.0), minimo=0.4, nome="Selo")
-    anel(c, OURO, 6.4, pos=(0, 0.025, -0.4), minimo=0.25, nome="SeloFora")
-    # Bases dos rivais: o BasesRivais põe o semicírculo dele aqui (abre para +Z, a ponte).
-    c.no("Bases", "Marker3D", ".", (0, 0, 1.0))
+    # Tudo no centro do piso (os anéis dele são desenhados em volta da origem): selos, projetor e semicírculo das bases.
+    anel(c, VERMELHO, 2.6, pos=(0, 0.03, 0), minimo=0.4, nome="Selo")
+    anel(c, OURO, 6.4, pos=(0, 0.025, 0), minimo=0.25, nome="SeloFora")
+    # Bases dos rivais: o BasesRivais põe o semicírculo dele aqui (abre para +Z, a ponte). O centro do semicírculo fica
+    # 2 m atrás do marcador (bases_rivais.tscn).
+    c.no("Bases", "Marker3D", ".", (0, 0, 2.0))
 
     # Projetor no meio das bases: a criatura do rival de quem o Explorador chega perto (Salao.mostrar_holograma).
-    zh = -0.6
+    zh = 0.0
     c.malha("Pedestal", estrutura, c.cilindro(0.82, 0.95, 0.26, 6), metal_contorno, (0, 0.13, zh))
     c.malha("PedestalMeio", estrutura, c.cilindro(0.64, 0.74, 0.22, 6), c.toon((0.5, 0.2, 0.22)), (0, 0.37, zh))
     c.malha("Lente", estrutura, c.cilindro(0.5, 0.5, 0.04, 24), c.luz((1.0, 0.4, 0.25)), (0, 0.5, zh))
@@ -1351,7 +1353,7 @@ def arena_desafios():
     for i, ang in enumerate((78, 128, 180, 232, 282)):
         flamula(c, na_borda(c, f"Estandarte{i + 1}", estrutura, 8.0, ang), colisores, VERMELHO)
 
-    omni(c, "Luz", ".", (0, 3.2, -1.0), (1.0, 0.55, 0.38), 0.8, 11.0)
+    omni(c, "Luz", ".", (0, 3.2, 0), (1.0, 0.55, 0.38), 0.8, 11.0)
     paisagem(c, rng, ((14.5, -2.5, -3.0, 1.1, 20), (-13.5, -4.0, 4.5, 0.9, 140), (7.5, -3.2, 15.0, 0.8, 75),
                       (-14.5, -1.5, -14.0, 1.3, 210)), ((-14.0, 5.5, -8.0), (12.0, 7.0, 6.0), (2.0, 11.0, -17.0)))
     c.salvar(PASTA + "arena_desafios.tscn")
@@ -1477,7 +1479,8 @@ def observatorio():
     forma(c, colisores, "Armilar", forma_cil(c, 1.55, 3.4), (0, h + 1.7, za))
 
     # Telescópio (estação Telescopio: a TelaTelescopio olha por ele): tubo grande num tripé de madeira, com a ocular na
-    # altura do rosto do Explorador e a lente por cima da borda. O marcador Olho é onde a câmera encosta (olha para -Z).
+    # altura do rosto do Explorador e a lente por cima da borda. O marcador Olho é onde a câmera para, com o vidro da
+    # ocular enchendo a vista (olha para -Z).
     tel = estacao_extensao(c, "Telescopio", "Telescópio", (0.62, 0.82, 1.0), (4.5, h, -0.9), 3.9, giro=112.0, raio=1.7)
     madeira, elev, y_t = c.toon(MADEIRA), 32, 2.15
     incl = 90 - elev
@@ -1502,7 +1505,8 @@ def observatorio():
     c.malha("Lente", tel, c.cilindro(0.35, 0.35, 0.04, 16), c.luz((0.6, 0.95, 1.0), 0.9), no_tubo(1.98), (incl, 0, 0))
     c.malha("Mira", tel, c.cilindro(0.06, 0.06, 0.8, 8), ouro, no_tubo(0.3, 0.46), (incl, 0, 0))
     c.malha("Manivela", tel, c.toro(0.13, 0.19, 16, 6), c.toon(OURO), (0.34, 1.92, 0), (0, 0, 90))
-    c.no("Olho", "Marker3D", tel, no_tubo(-1.45), (elev, 180, 0))
+    c.malha("Vidro", tel, c.cilindro(0.115, 0.115, 0.03, 14), c.luz((0.1, 0.16, 0.42), 0.6), no_tubo(-1.42), (incl, 0, 0))
+    c.no("Olho", "Marker3D", tel, no_tubo(-1.85), (elev, 180, 0))
     forma(c, colisores, "Telescopio", forma_cil(c, 0.7, 2.6), (4.5, h + 1.3, -0.9))
 
     # Estátuas de astrônomos, uma de cada lado da entrada.
@@ -1555,9 +1559,10 @@ def boneco(c, q_, colisores):
     forma(c, colisores, "Boneco", forma_cil(c, 0.5, 2.5), (0, 1.25, 0), quadro=q_)
 
 
-def vitrine(c, estrutura, i, arma, larg, alto, giro, pos, id_, nome, criatura):
-    """Nicho da exposição com uma arma pendurada e a placa embaixo (frente = +Z do quadro). As peças da arma vêm do
-    gerar_armas.py e caem nos lotes daqui. A placa é um nó com o id da arma (ExposicaoEquipamentos doura as do jogador)."""
+def vitrine(c, estrutura, i, larg, alto, giro, pos, id_, nome, criatura):
+    """Nicho da exposição com uma arma pendurada e a placa embaixo (frente = +Z do quadro). A arma é a cena dela
+    (gerar_armas.py), solta dos lotes daqui: o ExposicaoEquipamentos troca o material entre holograma e normal. Arma e
+    placa são nós com o id."""
     q_ = c.quadro(f"Vitrine{i}", estrutura, pos, (0, giro, 0))
     c.malha("Fundo", q_, c.caixa(larg - 0.12, alto, 0.1), c.toon((0.25, 0.22, 0.4), contorno=False), (0, alto / 2, -0.1))
     c.malha("Rodape", q_, c.caixa(larg, 0.5, 0.42), c.toon(MADEIRA), (0, 0.25, 0.05))
@@ -1565,8 +1570,9 @@ def vitrine(c, estrutura, i, arma, larg, alto, giro, pos, id_, nome, criatura):
     c.malha("Luz", q_, c.caixa(larg - 0.5, 0.05, 0.1), c.luz(LUZ_QUENTE), (0, alto - 0.09, 0.14))
     for sinal in (-1, 1):
         c.malha("Montante", q_, c.caixa(0.13, alto, 0.3), c.toon(MADEIRA_ESC), (sinal * larg / 2, alto / 2, 0))
-    arma(c, c.quadro("Arma", q_, (0, (alto + 0.5) / 2, 0.16)))
-    placa = c.no("Placa_" + id_, "Label3D", "Placas", espacial=False,
+    c.no(id_, "Node3D", "Exposicao/Armas", espacial=False, inst=f"res://cenas/equipamentos/{id_}.tscn",
+         transform=c.quadros[q_][1] * T.de((0, (alto + 0.5) / 2, 0.16)))
+    placa = c.no(id_, "Label3D", "Exposicao/Placas", espacial=False,
                  transform=(c.quadros[q_][1] * T.de((0, 0.27, 0.275))), text=q(nome + "\n" + criatura),
                  font=c.ext_res("FontFile", "res://fontes/Exo2-Bold.woff2"), font_size=40, pixel_size=0.0034,
                  outline_size=10, outline_modulate=(0.08, 0.05, 0.12, 1.0), modulate=(0.86, 0.86, 0.94, 1.0),
@@ -1577,7 +1583,7 @@ def vitrine(c, estrutura, i, arma, larg, alto, giro, pos, id_, nome, criatura):
 def anexo_treino():
     """Anexo de Treino, a extensão oeste do Salão: plataforma quadrada com o tatame, bonecos de palha, círculos de
     combate, a fila de alvos, a exposição de armas (no fundo, as inspiradas nas criaturas; à direita, as cartas de
-    Equipamento) e a estação Treino (painel: abre a Sala de Treino). Origem = centro da plataforma; +Z para o átrio."""
+    Equipamento) e a estação Treino (a treinadora: fala-se com ela para abrir a Sala de Treino; o painel é enfeite). Origem = centro da plataforma; +Z para o átrio."""
     from gerar_armas import CARTAS, CRIATURAS
     c = Cena("AnexoTreino")
     rng = random.Random(47)
@@ -1599,14 +1605,22 @@ def anexo_treino():
     for i, z in enumerate((-2.6, 2.6)):
         anel(c, VERDE, 1.5, pos=(-4.6, 0.03, z), minimo=0.25, nome=f"CirculoLado{i + 1}")
 
-    # Estação Treino: painel de treino em dois postes, com o alvo e a faixa verde.
-    painel = estacao_extensao(c, "Treino", "Treino", VERDE, (0, 0, 2.4), 3.3)
+    # Estação Treino: a treinadora (NpcSalao), com o losango de "ainda não conversou" na cabeça. No eixo da entrada: a
+    # câmera de quem para na frente dela fica no vão do pórtico, sem pilar na frente.
+    xn, zn = 0.0, 2.2
+    treino = estacao_extensao(c, "Treino", "Treino", VERDE, (xn, 0, zn), 3.5, raio=1.1)
+    npc = c.no("Npc", "Node3D", treino, script=S_NPC, dados=c.ext_res("Resource", "res://dados/npcs/salao/treinadora.tres"))
+    sinal = enfeite(c, "Sinal", npc, (0, 2.5, 0), giro=(0, 90, 0), amp=0.08)
+    c.malha("Losango", sinal, c.octaedro(0.17, 0.46), c.luz((1.0, 0.8, 0.32)), sombra=False)
+    forma(c, colisores, "Treinadora", forma_cil(c, 0.4, 2.0), (xn, 1.0, zn))
+    # Painel de treino em dois postes, com o alvo e a faixa verde (enfeite).
+    painel = c.quadro("Painel", estrutura, (-2.1, 0, 2.4), (0, 14, 0))
     for sinal in (-1, 1):
         c.malha("Poste", painel, c.cilindro(0.07, 0.07, 2.0, 8), madeira, (sinal * 0.85, 1.0, -0.4))
     c.malha("Quadro", painel, c.caixa(1.9, 1.05, 0.1), madeira, (0, 1.45, -0.4))
     c.malha("Faixa", painel, c.caixa(1.9, 0.2, 0.12), verde, (0, 1.85, -0.38))
     alvo_de_aneis(c, painel, 0.32, (0, 1.35, -0.33))
-    forma(c, colisores, "Painel", forma_caixa(c, 2.0, 2.2, 0.5), (0, 1.1, 2.0))
+    forma(c, colisores, "Painel", forma_caixa(c, 2.0, 2.2, 0.5), (0, 1.1, -0.4), quadro=painel)
 
     # Bonecos: um no tatame, virado para a entrada, e um em cada círculo da esquerda, virado para o centro.
     for i, (x, z, giro) in enumerate(((0.0, -2.9, 0), (-4.6, -2.6, 90), (-4.6, 2.6, 90))):
@@ -1626,12 +1640,14 @@ def anexo_treino():
         forma(c, colisores, "Cavalete", forma_cil(c, 0.8, 2.2), (0, 1.1, -0.2), quadro=q_)
 
     # Exposição das armas (ExposicaoEquipamentos).
-    c.no("Placas", "Node3D", ".", script=S_EXPOSICAO)
+    exposicao = c.no("Exposicao", "Node3D", ".", script=S_EXPOSICAO)
+    c.no("Armas", "Node3D", exposicao)
+    c.no("Placas", "Node3D", exposicao)
     z_fundo, x_dir = -r + 1.05, r - 1.05
-    for i, (id_, nome, criatura, arma) in enumerate(CRIATURAS):
-        vitrine(c, estrutura, i + 1, arma, 1.72, 3.0, 0, (-6.02 + 1.72 * i, 0, z_fundo), id_, nome, criatura)
-    for i, (id_, nome, criatura, arma) in enumerate(CARTAS):
-        vitrine(c, estrutura, i + 9, arma, 1.52, 2.6, -90, (x_dir, 0, -4.9 + 1.52 * i), id_, nome, criatura)
+    for i, (id_, nome, criatura, _arma) in enumerate(CRIATURAS):
+        vitrine(c, estrutura, i + 1, 1.72, 3.0, 0, (-6.02 + 1.72 * i, 0, z_fundo), id_, nome, criatura)
+    for i, (id_, nome, criatura, _arma) in enumerate(CARTAS):
+        vitrine(c, estrutura, i + 9, 1.52, 2.6, -90, (x_dir, 0, -4.9 + 1.52 * i), id_, nome, criatura)
     c.malha("Telhado", estrutura, c.caixa(14.3, 0.16, 0.95), c.toon((0.3, 0.6, 0.46)), (0, 3.24, z_fundo + 0.12), (6, 0, 0))
     c.malha("Telhado", estrutura, c.caixa(0.95, 0.16, 12.6), c.toon((0.3, 0.6, 0.46)), (x_dir - 0.12, 2.84, 0.42), (0, 0, 6))
     forma(c, colisores, "VitrinesFundo", forma_caixa(c, 14.0, 3.2, 0.7), (0, 1.6, z_fundo))

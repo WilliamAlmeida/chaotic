@@ -1,11 +1,13 @@
 extends Node
-## Gera os retratos dos rivais (plano de finalização v1, G1): para cada NPC da escada, a FiguraDuelista parada na pose
+## Gera os retratos dos rivais (plano de finalização v1, G1): para cada NPC da escada e pessoa do Salão, a FiguraDuelista parada na pose
 ## de espera, com a luz dos retratos de criatura (cenas/ui/retrato_monstro.tscn), fundo transparente:
 ##   res://ui/duelistas/<id>_rosto.webp (busto, LADO x LADO) e <id>_corpo.webp (corpo inteiro, LADO x ALTURA_CORPO).
 ## Rodar sem --headless (o GL Compatibility precisa de janela), e depois --import:
 ##   godot --path prototipo res://ferramentas/gerar_retratos_rivais.tscn
 ## Rodar de novo quando um visual (dados/npcs/visuais) mudar.
 
+## Pessoas do Salão que não são rivais (NpcSalaoDados).
+const SALAO := "res://dados/npcs/salao/"
 const LADO := 384
 const ALTURA_CORPO := 512
 const QUALIDADE := 0.88
@@ -15,7 +17,10 @@ const TEMPO_POSE := 2.0
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RetratoDuelista.PASTA))
-	for npc in Dados.npcs_em_ordem():
+	var npcs := Dados.npcs_em_ordem().duplicate()
+	for arquivo in DirAccess.get_files_at(SALAO):
+		npcs.append(load(SALAO + arquivo) as NpcDados)
+	for npc in npcs:
 		for enq: String in ["rosto", "corpo"]:
 			await _gerar(npc, enq)
 	get_tree().quit()

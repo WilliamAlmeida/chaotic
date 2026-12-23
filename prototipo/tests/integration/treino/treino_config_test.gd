@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Tela de configuração da Sala de Treino (cena treino_config.tscn): confronto com os dois painéis e as grades de
 ## miniaturas, deck em fichas com filtro e limite, opções da luta (assinaturas, Local, oponente, interruptores),
-## aba "Criatura no mundo", rodapé e navegação por foco.
+## rodapé e navegação por foco.
 
 const CENA := "res://cenas/ui/treino_config.tscn"
 
@@ -10,7 +10,6 @@ var _tela: TreinoConfig
 
 func before_test() -> void:
 	TreinoConfig.ultima = null
-	TreinoConfig.ultima_aba = TreinoConfig.ABA_LUTA
 	_tela = (load(CENA) as PackedScene).instantiate() as TreinoConfig
 	add_child(_tela)
 	await get_tree().process_frame
@@ -20,7 +19,6 @@ func before_test() -> void:
 func after_test() -> void:
 	_tela.free()
 	TreinoConfig.ultima = null
-	TreinoConfig.ultima_aba = TreinoConfig.ABA_LUTA
 
 
 func _aceitar() -> InputEventAction:
@@ -170,40 +168,11 @@ func test_opcoes_da_luta_mudam_a_config() -> void:
 	assert_str(opcao_e.get_item_text(3)).is_equal(trocada.nome)
 
 
-func test_aba_criatura_no_mundo_so_tem_especies_com_assinatura_e_pede_o_bestiario() -> void:
-	var pedidos: Array[StringName] = []
-	_tela.bestiario_pedido.connect(func(id: StringName) -> void: pedidos.append(id))
-	(_tela.get_node("%AbaMundo") as Button).pressed.emit()
-	assert_str(String(_tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
-	assert_bool((_tela.get_node("%PaginaMundo") as Control).visible).is_true()
-	assert_bool((_tela.get_node("%PaginaLuta") as Control).visible).is_false()
-	var criatura := _painel("PainelCriatura")
-	var esperadas := 0
-	for m: MonstroDados in Dados.catalogo.monstros:
-		if not m.poderes_assinatura.is_empty():
-			esperadas += 1
-	assert_int(esperadas).is_greater(0)
-	assert_int(criatura.miniaturas().size()).is_equal(esperadas)
-	for mini in criatura.miniaturas():
-		assert_bool(mini.monstro.poderes_assinatura.is_empty()).is_false()
-	# Escolher uma criatura mostra os poderes que 1 e 2 forçam.
-	var escolhida: MiniaturaMonstroTreino = criatura.miniaturas()[0]
-	escolhida._gui_input(_aceitar())
-	assert_str(String(_tela.config.especie_mundo_id)).is_equal(escolhida.monstro.id)
-	var poder1 := _tela.get_node("%PoderMundo1") as DetalhePoderTreino
-	assert_object(poder1.poder).is_same(escolhida.monstro.poderes_assinatura[0])
-	# Entrar, nesta aba, pede o bestiário (e não a luta).
-	var lutas: Array = []
-	_tela.entrar_pedido.connect(func(c: ConfigTreino) -> void: lutas.append(c))
-	(_tela.get_node("%Entrar") as Button).pressed.emit()
-	assert_array(pedidos).contains_exactly([StringName(escolhida.monstro.id)])
-	assert_array(lutas).is_empty()
-	assert_str(String(TreinoConfig.ultima.especie_mundo_id)).is_equal(escolhida.monstro.id)
-	# Reabrir com as últimas escolhas (volta da Pausa) cai na mesma aba.
-	_tela.mostrar_aba(TreinoConfig.ABA_LUTA)
-	_tela.abrir(TreinoConfig.ultima)
-	assert_str(String(_tela.aba)).is_equal(String(TreinoConfig.ABA_MUNDO))
-	assert_bool((_tela.get_node("%PaginaMundo") as Control).visible).is_true()
+func test_so_tem_a_luta_de_treino() -> void:
+	# A sala com a criatura solta é ferramenta de teste (pedido de 2026-12-22): nada na tela leva até ela.
+	assert_object(_tela.find_child("AbaMundo", true, false)).is_null()
+	assert_object(_tela.find_child("PaginaMundo", true, false)).is_null()
+	assert_bool(_tela.has_signal(&"bestiario_pedido")).is_false()
 
 
 func test_entrar_emite_a_config_e_cancelar_fecha() -> void:

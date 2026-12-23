@@ -14,7 +14,7 @@
   protótipo, sem dono). Isso fecha a pergunta em aberto do `poderes-assinatura.md`: as habilidades inatas são habilidades
   **novas**, e as 24 antigas ficam como cartas comuns.
 - **No mundo**, as 15 espécies aparecem em Teralume, cada uma na região da sua facção (28 criaturas; ver
-  `mundo-de-teralume.md`). Todas também podem ser testadas na Sala de Treino (luta e "Criatura no mundo").
+  `mundo-de-teralume.md`). Todas também podem ser testadas na Sala de Treino (luta) e, soltas no mundo, na ferramenta de teste `sala_criatura.tscn`.
 
 ## Como ler uma habilidade inata
 

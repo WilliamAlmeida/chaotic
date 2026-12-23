@@ -2,9 +2,9 @@ class_name Salao
 extends Node3D
 ## Salão da Rede (fluxo-de-cenas.md, Marco A): o Explorador anda (contexto Exploração) do átrio, por quatro portões e
 ## pontes, até as extensões, onde ficam as estações (production/planos/salao-expandido.md): o Acervo (Pasta) e o livro
-## do Bestiário (Consulta) no Claustro, a Sala de Treino (Treino) no Anexo, a saída para a Região (Saida) no
-## Observatório e, na Arena, os rivais: fala-se com eles para desafiar (BasesRivais), e o projetor no meio mostra a
-## criatura do rival de quem se chega perto. A estação ao alcance acende o anel; o portão ao alcance, a linha de
+## do Bestiário (Consulta) no Claustro, a treinadora (Treino: conversa e abre a Sala de Treino) no Anexo, a saída para a
+## Região (Saida) e o telescópio (Telescopio) no Observatório e, na Arena, os rivais: fala-se com eles para desafiar
+## (BasesRivais), e o projetor no meio mostra a criatura do rival de quem se chega perto. A estação ao alcance acende o anel; o portão ao alcance, a linha de
 ## energia dele. Interagir abre a estação como camada do Fluxo (ADR-0004), que passa o contexto a Interface; fechar
 ## volta à Exploração (entrada AC 14). Ao chegar, mostra o painel de carta nova
 ## adiado (R12). Cumpre o contrato configurar/ao_sair do Fluxo.
@@ -17,16 +17,19 @@ const ESTACAO_DESAFIAR: StringName = &"desafiar"
 const ESTACAO_SAIDA: StringName = &"saida"
 const ESTACAO_TREINO: StringName = &"treino"
 const ESTACAO_CONSULTA: StringName = &"consulta"
+const ESTACAO_TELESCOPIO: StringName = &"telescopio"
 ## Região de saída quando o contexto não traz outra: o mundo de Teralume (mundo-de-teralume.md).
 const REGIAO_PADRAO: StringName = &"teralume"
 ## Mapa "Para onde?" (fluxo-de-cenas.md, regra 5a; plano de regiões, E3).
 const CENA_MAPA := "res://cenas/ui/mapa_destinos.tscn"
 ## Bestiário (estação Consulta do Claustro do Acervo).
 const CENA_BESTIARIO := "res://cenas/ui/bestiario/bestiario.tscn"
+## Luneta do Observatório (estação Telescopio).
+const CENA_TELESCOPIO := "res://cenas/ui/tela_telescopio.tscn"
 ## Guia de controles (aparece sozinho na primeira vez; depois fica na Pausa).
 const CENA_GUIA := "res://cenas/ui/guia_controles.tscn"
 const NOMES := {&"pasta": "Abrir o Acervo", &"desafiar": "Desafiar", &"saida": "Sair para a Região",
-	&"treino": "Sala de Treino", &"consulta": "Abrir o Bestiário",
+	&"consulta": "Abrir o Bestiário",
 	&"telescopio": "Olhar pelo telescópio"}
 ## Estações que só abrem depois do primeiro scan.
 const TRAVADAS_SEM_SCAN: Array[StringName] = [&"pasta", &"desafiar", &"treino"]
@@ -41,8 +44,8 @@ const AVISO_TRAVADA := "Escaneie uma criatura na Região primeiro"
 @export var raio_interacao := 2.6
 ## Distância (m, no plano) do meio de um portão em que a linha de energia dele acende.
 @export var raio_portao := 3.5
-## Volta de uma luta: distância (m) do painel de treino e giro (graus) da câmera em volta de quem chega no rival.
-@export var distancia_painel := 1.7
+## Volta de uma luta: distância (m) da treinadora e giro (graus) da câmera em volta de quem chega no rival.
+@export var distancia_treinadora := 1.7
 @export var giro_camera_rival := 38.0
 ## Distância (m, no plano) do assento de um banco para poder sentar.
 @export var raio_assento := 1.3
@@ -103,6 +106,8 @@ func _ready() -> void:
 	for no in $Extensoes.find_children("*", "Node3D", true, false):
 		if no is EstacaoSalao:
 			_estacoes.append(no as Node3D)
+		elif no is NpcSalao:
+			(no as NpcSalao).visitante = explorador
 	for ext in $Extensoes.get_children():
 		var pontos := PackedVector3Array()
 		for ponto in ext.get_node(^"Caminho").get_children():
@@ -186,7 +191,7 @@ func configurar(ctx: Dictionary) -> void:
 		Fluxo.cena_trocada.connect(_ao_chegar, CONNECT_ONE_SHOT)
 
 
-## Volta de uma luta: põe o Explorador na frente do rival, ou do painel de treino, já olhando para ele. Sem um dos
+## Volta de uma luta: põe o Explorador na frente do rival, ou da treinadora, já olhando para ele. Sem um dos
 ## dois no contexto, fica o ponto de chegada do átrio.
 func _chegar_no_lugar() -> void:
 	var alvo: Node3D = null
@@ -198,7 +203,7 @@ func _chegar_no_lugar() -> void:
 			lugar = base.ponto_frente()
 	elif contexto.get("abrir_treino", false):
 		alvo = estacao(ESTACAO_TREINO)
-		lugar = alvo.global_position + alvo.global_basis.z * distancia_painel
+		lugar = alvo.global_position + alvo.global_basis.z * distancia_treinadora
 	if alvo == null:
 		return
 	var rumo := atan2(lugar.x - alvo.global_position.x, lugar.z - alvo.global_position.z)
@@ -324,6 +329,9 @@ func _liberada(id: StringName) -> bool:
 
 
 func interagir(id: StringName) -> Node:
+	var pessoa := npc_da_estacao(id)
+	if pessoa != null:
+		return conversar(id, pessoa)
 	if not _liberada(id):
 		mostrar_mensagem(AVISO_TRAVADA)
 		return null
@@ -334,11 +342,40 @@ func interagir(id: StringName) -> Node:
 			return desafiar()
 		ESTACAO_SAIDA:
 			return sair()
-		ESTACAO_TREINO:
-			return abrir_treino()
 		ESTACAO_CONSULTA:
 			return abrir_bestiario()
+		ESTACAO_TELESCOPIO:
+			return olhar_pelo_telescopio()
 	return null
+
+
+## Pessoa que cuida da estação (null = a estação abre direto).
+func npc_da_estacao(id: StringName) -> NpcSalao:
+	var e := estacao(id)
+	return e.get_node_or_null(^"Npc") as NpcSalao if e != null else null
+
+
+## Fala com quem cuida da estação; no fim da conversa a estação abre. Travada (sem carta), ela só explica o que falta.
+## Sair antes da última fala não abre nada.
+func conversar(id: StringName, pessoa: NpcSalao) -> ConversaRival:
+	var liberada := _liberada(id)
+	var conversa := abrir_conversa(pessoa.dados, pessoa.falas(not liberada),
+			pessoa.dados.texto_abrir if liberada else pessoa.dados.texto_travada)
+	if conversa == null:
+		return null
+	pessoa.reagir()
+	conversa.terminada.connect(func(_npc: NpcDados, completa: bool) -> void:
+		if not completa or not liberada:
+			return
+		if pessoa.marcar_conhecida():
+			Fluxo.autosalvar(&"conversa")
+		_abrir_estacao_com_npc(id), CONNECT_ONE_SHOT)
+	return conversa
+
+
+func _abrir_estacao_com_npc(id: StringName) -> void:
+	if id == ESTACAO_TREINO:
+		abrir_treino()
 
 
 ## Estação Consulta (Claustro do Acervo): o Bestiário, só leitura; B ou Voltar fecham.
@@ -351,14 +388,27 @@ func abrir_bestiario() -> TelaBestiario:
 	return tela
 
 
-## Estação Treino (e F2): a tela de configuração da Sala de Treino, com as últimas escolhas.
+## Estação Telescopio (Observatório): a câmera encosta na ocular e a tela mostra as ilhas misteriosas; B/Esc voltam.
+func olhar_pelo_telescopio() -> TelaTelescopio:
+	var olho := estacao(ESTACAO_TELESCOPIO).get_node(^"Olho") as Node3D
+	var tela := _abrir(CENA_TELESCOPIO) as TelaTelescopio
+	if tela == null:
+		return null
+	tela.fechado.connect(fechar_camada)
+	# A câmera passa por onde ele está: some durante a olhada.
+	explorador.visible = false
+	tela.tree_exited.connect(func() -> void: explorador.visible = true)
+	tela.abrir(get_viewport().get_camera_3d(), olho.global_transform)
+	return tela
+
+
+## Sala de Treino (pela treinadora ou F2): a tela de configuração da Sala de Treino, com as últimas escolhas.
 func abrir_treino() -> TreinoConfig:
 	var tela := _abrir(_ajustes().cena_treino_config) as TreinoConfig
 	if tela == null:
 		return null
 	tela.fechar_pedido.connect(fechar_camada)
 	tela.entrar_pedido.connect(_ao_entrar_treino)
-	tela.bestiario_pedido.connect(_ao_abrir_bestiario)
 	tela.abrir(TreinoConfig.ultima)
 	return tela
 
@@ -539,10 +589,6 @@ func _ao_entrar_treino(cfg: ConfigTreino) -> void:
 		Fluxo.iniciar_luta(partida)
 
 
-func _ao_abrir_bestiario(especie_id: StringName) -> void:
-	Fluxo.ir_para_treino_mundo(especie_id)
-
-
 ## Base de um rival no Salão (BasesRivais): escolhe o adversário e abre a Pré-luta contra ele (fechar volta ao Salão).
 func _ao_desafiar_base(npc: NpcDados) -> void:
 	if not _liberada(ESTACAO_DESAFIAR):
@@ -608,7 +654,8 @@ func _atualizar_aviso() -> void:
 		_aviso.text = "Levantar"
 	elif estacao_proxima != &"":
 		# Travada ou não, só a ação: o motivo da trava aparece ao apertar (mostrar_mensagem).
-		_aviso.text = NOMES.get(estacao_proxima, "")
+		var pessoa := npc_da_estacao(estacao_proxima)
+		_aviso.text = pessoa.dados.acao if pessoa != null else String(NOMES.get(estacao_proxima, ""))
 	elif assento_proximo >= 0:
 		_aviso.text = "Sentar"
 	# Mesmo estilo da conversa com os rivais (pedido de 2026-12-20): a tag do botão colada ao texto numa faixa escura.

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NpcSalaoDados" format=3]
+
+[ext_resource type="Script" path="res://scripts/recursos/npc_salao_dados.gd" id="1_ns"]
+
+[resource]
+script = ExtResource("1_ns")
+funcao = "Cuida do Anexo de Treino"
+acao = "Falar com a Treinadora Nara"
+falas_travada = PackedStringArray("Ainda sem nenhuma carta? Sem ela não dá para lutar.", "Saia pelo Portal, escaneie uma criatura e volte aqui. Eu espero!")
+falas_primeira = PackedStringArray("Oi! Eu sou a Nara e cuido do Anexo de Treino.", "Aqui a luta não vale nada: você escolhe a criatura, o oponente e o cenário, e repete quantas vezes quiser.", "Errar aqui é de graça. Quer tentar?")
+falas_volta = PackedStringArray("Você de novo! Bora treinar mais um pouco?")
+texto_abrir = "Treinar"
+nome = "Treinadora Nara"
+artigo = "a"
+aparencia = "Túnica verde do Anexo, faixa na testa e braçadeiras gastas de tanto treino."
+posicao_escada = 0

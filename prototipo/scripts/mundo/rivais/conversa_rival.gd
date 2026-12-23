@@ -1,8 +1,8 @@
 class_name ConversaRival
 extends Control
 ## Conversa com um rival no acampamento dele (cena conversa_rival.tscn; plano de finalização v1, H1): caixa na parte
-## de baixo da tela, no kit dourado: o retrato do rival (MiniaturaRival) e a placa com o nome passam da moldura, e dentro
-## ficam o degrau, a região (na cor do rival), os losangos das falas (PassosFala) e as falas dele uma de cada
+## de baixo da tela, no kit dourado: a placa com o nome passa da moldura, e dentro ficam o retrato
+## (MiniaturaRival, só com uma linha fina), o degrau, a região (na cor do rival), os losangos das falas (PassosFala) e as falas dele uma de cada
 ## vez, escritas letra a letra (como o balão do Lume). A confirma: completa a fala que está sendo escrita ou passa à
 ## próxima; na última, encerra. B encerra na hora. Camada do Fluxo (só controle basta: foco no botão Continuar).
 ## Layout estável: a caixa tem tamanho fixo; trocar de fala só troca o texto.
@@ -65,11 +65,19 @@ func mostrar(p_npc: NpcDados, falas: PackedStringArray = PackedStringArray()) ->
 	# A cor do rival, clara o bastante para ler sobre o painel escuro.
 	_sub.add_theme_color_override(&"font_color", VisualDuelista.cor_do_npc(p_npc, VisualDuelista.do_npc(p_npc)).lerp(
 		Color.WHITE, 0.45))
-	var nivel := String(EscadaNpcs.NIVEIS.get(p_npc.nivel, p_npc.nivel))
-	var onde := p_npc.acampamento.nome_regiao() if p_npc.acampamento != null else "Salão"
-	_sub.text = "Degrau %d  ·  %s  ·  %s" % [p_npc.posicao_escada, nivel, onde]
+	if p_npc is NpcSalaoDados:
+		_sub.text = (p_npc as NpcSalaoDados).funcao
+	else:
+		_sub.text = _degrau(p_npc)
 	indice = 0
 	_escrever()
+
+
+## Linha embaixo do nome de um rival: degrau, nível e onde ele fica.
+static func _degrau(p_npc: NpcDados) -> String:
+	var nivel := String(EscadaNpcs.NIVEIS.get(p_npc.nivel, p_npc.nivel))
+	var onde := p_npc.acampamento.nome_regiao() if p_npc.acampamento != null else "Salão"
+	return "Degrau %d  ·  %s  ·  %s" % [p_npc.posicao_escada, nivel, onde]
 
 
 ## A (ou clique no Continuar): completa a fala sendo escrita; senão passa à próxima; depois da última, encerra.

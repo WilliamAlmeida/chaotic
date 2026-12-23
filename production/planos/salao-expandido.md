@@ -12,7 +12,7 @@ pontes, mantendo o cel shading low-poly, o fundo índigo e as placas das estaç�
 |---|---|---|---|
 | **Arena de Desafios** | nordeste (120°), atrás do Desafiar | miradouro redondo com braseiros, estandartes e selos no chão | as **bases dos 6 rivais** (desafiar direto pela base) |
 | **Observatório do Portal** | norte (180°), atrás do Portal | escada até um terraço 3 m acima, esfera armilar, telescópio, obeliscos | **Portal** (`Saida`): a saída para a Região; com 2+ destinos liberados abre o "Para onde?" |
-| **Anexo de Treino** | noroeste (240°), atrás do Treino | plataforma aberta com tatame, bonecos, alvos, suportes de armas | **Treino**: a Sala de Treino |
+| **Anexo de Treino** | noroeste (240°), atrás do Treino | plataforma aberta com tatame, bonecos, alvos, suportes de armas | **Treino**: fala-se com a **Treinadora Nara**, que abre a Sala de Treino |
 | **Claustro do Acervo** | sudoeste (300°), atrás do Acervo | pátio com colunata, estantes, mesas de consulta, lanternas, tapete | **Pasta**: o Acervo, no centro; no canto, **Consulta**: o Bestiário (que também fica na Pausa) |
 
 Ilhotas, pedras flutuantes e cristais ficam **só como paisagem ao longe**: as pontes são o único caminho entre o
@@ -30,8 +30,42 @@ núcleo e as extensões. O núcleo não tem estações: só quatro portões, um 
 - **Claustro**: o altar com o fichário e as cartas girando no centro; o livro simples do Bestiário no canto.
 - **Chegada** em z = 10,5 (era 5,5), para os quatro portões caberem na primeira vista. O do Acervo aparece de lado.
 - **Volta da luta**: quem sai de uma luta (pelo Resultado ou pela Pausa) reaparece na frente do rival, na Arena; do
-  treino, no painel do Anexo com a tela aberta (`Fluxo.voltar_da_luta`, `Salao.configurar`).
+  treino, na frente da treinadora com a tela aberta (`Fluxo.voltar_da_luta`, `Salao.configurar`).
 - **Setas de luz** passam pelos portões e pontes (`CaminhoExtensoes`, marcadores `Caminho/P*` de cada extensão).
+
+## Polimento (2026-12-22, noite)
+
+- **Arena concêntrica**: projetor, selos e semicírculo das bases ficam todos no centro do piso (antes cada um tinha o
+  seu centro, e visto de cima aparecia torto).
+- **Exposição de armas** no Anexo: as 8 cartas de Equipamento à direita e 8 armas inspiradas nas criaturas no fundo. Arma
+  que o jogador não tem = **holograma do modelo inteiro**; com a carta na coleção, o modelo normal e a placa dourada
+  (`ExposicaoEquipamentos`). As 8 das criaturas ainda não são cartas: ficam sempre em holograma.
+- **Treinadora Nara** (`NpcSalao`, `dados/npcs/salao/treinadora.tres`): falar com uma placa não fazia sentido para quem
+  começa. A primeira conversa explica o Anexo; as outras têm uma fala só; sem carta, ela diz o que falta. A placa ficou
+  de enfeite. O losango dourado sobre a cabeça some depois da primeira conversa.
+- **Telescópio** (estação `Telescopio`, `TelaTelescopio`): a câmera vai até a ocular, a íris fecha e abre dentro da
+  luneta. Move com WASD, setas, os dois analógicos ou o mouse; parada perto de uma ilha, a luneta desliza até ela. Cinco
+  ilhas de expansões futuras, sem nome ("???", "Expansão em breve"): sombria, gelo, engrenagens, cogumelos e a partida.
+  Cenas de `ferramentas/gerar_telescopio.py`; ilha nova = uma função e uma linha em `ILHAS`. Funciona sem nenhuma carta.
+
+### As cinco ilhas do telescópio (expansões futuras)
+
+Ideia do William (2026-12-22): ilhas que ainda não existem no jogo, vistas só de longe, para dar curiosidade sobre as
+expansões. No jogo **não têm nome**: aparecem como "???" e "Expansão em breve". Os apelidos abaixo são só de trabalho.
+Nada além da aparência está decidido (nem criaturas, nem história, nem ordem de lançamento). Da esquerda para a direita:
+
+| Apelido (função e cena) | Clima | O que se vê | Cores |
+|---|---|---|---|
+| **Sombria** (`sombria`) | assombrada, a mais escura | torre torta de cinco andares com janelas vermelhas acesas, quatro árvores mortas, lápides tortas na frente, morcegos em volta da torre, névoa baixa | roxo quase preto, clarão magenta, janelas vermelhas |
+| **Gelo** (`gelo`) | fria e calma | castelo de cinco torres pontudas com vitrais acesos, agulhas de gelo em volta, lago congelado na frente, pingentes embaixo da ilha, neve caindo | branco e azul-claro, clarão azul |
+| **Engrenagens** (`engrenagens`) | cidade-máquina, quente | torre do relógio com o ponteiro andando, quatro rodas dentadas girando (uma presa na rocha de baixo), três chaminés com fumaça, casinhas de janela acesa | cobre, latão e ferro, clarão laranja |
+| **Cogumelos** (`cogumelos`) | mágica, brilha no escuro | nove cogumelos (o maior, rosa, no meio), riacho de luz que cai em cachoeira pela borda, cipós com gotas acesas, esporos subindo | rosa, verde e roxo sobre verde-azulado, clarão verde |
+| **Partida** (`partida`) | tempestade, ruína | ilha rachada em duas metades que balançam separadas, cristal gigante flutuando no meio com um aro, raios até as metades e para o céu, colunas de templo quebradas, destroços flutuando em volta | azul e índigo, raios amarelos, clarão azul-violeta |
+
+- **Onde está**: `prototipo/ferramentas/gerar_telescopio.py` (uma função por ilha; posições em `ILHAS`) gera
+  `prototipo/cenas/salao/telescopio/<apelido>.tscn`. Fotos: `production/qa/evidence/salao-telescopio-ilhas.webp`.
+- **Quando uma virar região de verdade**: tirar a linha dela de `ILHAS` e criar a região e a ilha da tela "Para onde?"
+  (`tela-para-onde.md`); a função daqui serve de ponto de partida para o visual.
 
 ## Decisões (2026-12-20)
 

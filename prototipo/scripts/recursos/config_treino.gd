@@ -20,8 +20,6 @@ const NOMES_COMPORTAMENTO: Array[String] = ["Boneco parado", "Só esquiva", "IA 
 @export var energia_infinita := false
 @export var recargas_instantaneas := false
 @export var camera_lenta := false
-## Espécie da opção "Criatura no mundo".
-@export var especie_mundo_id: StringName = &""
 
 
 ## "" se dá para entrar; senão, o motivo em texto para a tela.

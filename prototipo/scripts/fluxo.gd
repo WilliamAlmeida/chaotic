@@ -225,7 +225,8 @@ func abrir_treino() -> void:
 		ir_para_salao({"abrir_treino": true})
 
 
-## Bestiário da Sala de Treino: sala cinza com a criatura da espécie (contexto Exploração; não registra scan).
+## Só teste (ferramentas/sala_criatura.tscn): sala cinza com a criatura da espécie solta (contexto Exploração; não registra
+## scan). Nenhuma tela do jogador leva até aqui.
 func ir_para_treino_mundo(especie_id: StringName) -> void:
 	_transitar(REGIAO, _ajustes().cena_treino_mundo, {"treino": true, "especie": especie_id})
 

@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Extensões do Salão além da Arena (greybox; production/planos/salao-expandido.md): o Observatório do Portal (terraço
 ## 3 m acima, com escada), o Anexo de Treino e o Claustro do Acervo. Para cada uma: o Explorador anda do átrio até a
 ## plataforma sem cair, as muretas da ponte (e da escada) e a borda seguram quem anda para fora, e a estação dela
-## acende de perto e abre a tela certa (Saida → "Para onde?", Treino → Sala de Treino, Pasta → Acervo e, no canto,
+## acende de perto e abre a tela certa (Saida → "Para onde?", Treino → conversa com a treinadora, Pasta → Acervo e, no canto,
 ## Consulta → Bestiário). O átrio só tem portões, e as setas de luz passam por eles.
 
 ## Abaixo disto (m) o Explorador caiu do Salão. Quem cai volta à chegada, então cada teste também confere onde ele
@@ -162,7 +162,7 @@ func test_borda_de_cada_extensao_segura_quem_anda_para_fora() -> void:
 
 func test_estacao_de_cada_extensao_acende_e_abre_a_tela_certa() -> void:
 	var salao := await _ir_ao_salao()
-	var esperado := {&"saida": MapaDestinos, &"treino": TreinoConfig, &"pasta": TelaPasta}
+	var esperado := {&"saida": MapaDestinos, &"treino": ConversaRival, &"pasta": TelaPasta}
 	# Com 2+ destinos liberados a Saída abre o mapa (com um só, viaja direto).
 	Jogo.estado.destinos_liberados.assign([&"bosque", &"cinzas"])
 	for dados: Array in EXTENSOES:

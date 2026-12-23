@@ -123,3 +123,18 @@ func test_projetor_mostra_a_criatura_do_rival_de_quem_se_chega_perto() -> void:
 	_salao.explorador.teleportar(Transform3D(Basis.IDENTITY, bases.base(ordem[5]).ponto_frente()))
 	await _fisica(4)
 	assert_bool(projetor.tem_monstro()).is_false()
+
+
+func test_projetor_selos_e_semicirculo_das_bases_ficam_no_centro_do_piso() -> void:
+	var centro := _centro_arena()
+	var no_centro: Array[Vector3] = []
+	for nome: String in ["Holograma", "Selo", "SeloFora"]:
+		no_centro.append((_salao.get_node("Extensoes/ArenaDesafios/" + nome) as Node3D).global_position)
+	for p in no_centro:
+		assert_float(Vector2(p.x - centro.x, p.z - centro.z).length()).is_less(0.01)
+	# As seis bases ficam todas à mesma distância do centro.
+	var distancias: Array[float] = []
+	for b in _salao.bases_rivais.bases():
+		var p := (b.get_parent() as Node3D).global_position
+		distancias.append(Vector2(p.x - centro.x, p.z - centro.z).length())
+	assert_float(distancias.max() - distancias.min()).is_less(0.01)

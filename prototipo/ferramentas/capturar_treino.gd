@@ -1,7 +1,7 @@
 extends Node
 ## Capturas da Sala de Treino (prefixo treino-v2-): a tela de configuração em 1280×720 e em 1920×1080, as opções
-## ligadas, o seletor de assinatura aberto, a aba "Criatura no mundo", a luta de treino com o log aberto e o bestiário com a criatura anunciando
-## um poder. Rodar com janela (sem --headless):
+## ligadas, o seletor de assinatura aberto e a luta de treino com o log
+## aberto. Rodar com janela (sem --headless):
 ##   godot --path prototipo res://ferramentas/capturar_treino.tscn -- --saida=C:/pasta
 
 const BASE := Vector2i(1280, 720)
@@ -53,18 +53,11 @@ func _ready() -> void:
 	(tela.get_node("%OpcaoE") as OptionButton).get_popup().hide()
 	await _quadros(5)
 
-	tela.mostrar_aba(TreinoConfig.ABA_MUNDO)
-	tela.foco_inicial()
-	await _quadros(30)
-	await _foto("treino-v2-mundo-720.png")
-
 	await _redimensionar(GRANDE)
-	await _foto("treino-v2-mundo-1080.png")
 	tela.config.trocar_assinaturas = false
 	tela.config.camera_lenta = false
 	tela.config.recargas_instantaneas = false
 	tela.filtrar("")
-	tela.mostrar_aba(TreinoConfig.ABA_LUTA)
 	_focar_ficha_do_deck(tela)
 	await _quadros(30)
 	await _foto("treino-v2-config-1080.png")
@@ -79,13 +72,6 @@ func _ready() -> void:
 	await _foto("treino-v2-luta-log-1080.png")
 	await _redimensionar(BASE)
 
-	Fluxo.ir_para_treino_mundo(&"fumarel")
-	await Fluxo.cena_trocada
-	await _segundos(1.5)
-	var sala := Fluxo.cena() as SalaBestiario
-	sala.forcar_poder(0)
-	await _segundos(0.3)
-	await _foto("treino-v2-bestiario-720.png")
 	get_tree().quit()
 
 

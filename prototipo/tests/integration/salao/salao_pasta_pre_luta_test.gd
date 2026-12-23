@@ -111,7 +111,7 @@ func test_jogo_novo_acervo_desafiar_e_treino_ficam_travados_e_avisam() -> void:
 	# Playtest de 2026-12-19: antes do primeiro scan só a Saída funciona.
 	var salao: Salao = await _ir_ao_salao()
 	assert_object(salao.camada_aberta()).is_null()
-	for estacao: StringName in [Salao.ESTACAO_PASTA, Salao.ESTACAO_DESAFIAR, Salao.ESTACAO_TREINO]:
+	for estacao: StringName in [Salao.ESTACAO_PASTA, Salao.ESTACAO_DESAFIAR]:
 		assert_object(salao.interagir(estacao)).is_null()
 		assert_str(salao.mensagem_visivel()).is_equal(Salao.AVISO_TRAVADA)
 		assert_int(Entrada.contexto).is_equal(Entrada.Contexto.EXPLORACAO)

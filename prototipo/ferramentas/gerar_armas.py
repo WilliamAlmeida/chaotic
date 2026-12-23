@@ -1,7 +1,7 @@
 """Modelos 3D das armas: as 8 cartas de Equipamento (iguais ao desenho de cada carta) e as 8 armas inspiradas nas
-criaturas (production/planos/salao-polimento.md). Cada arma é UMA função `arma(c, q)`, que desenha no quadro `q`:
+criaturas (production/planos/salao-expandido.md). Cada arma é UMA função `arma(c, q)`, que desenha no quadro `q`:
 em pé, frente = +Z, centro na origem, até ~2 m de altura. Aqui elas viram cenas/equipamentos/<id>.tscn; a exposição
-do Anexo de Treino (gerar_salao.py) chama as mesmas funções, para as peças caírem nos lotes de lá.
+do Anexo de Treino (gerar_salao.py) pendura essas cenas, em holograma enquanto o jogador não tem a carta.
 
     python prototipo/ferramentas/gerar_armas.py
 
