@@ -151,7 +151,7 @@ func _montar_ilhas() -> void:
 		cenas.append(regiao.ilha)
 		cores.append(regiao.cor_destaque)
 		livres.append(liberada(id))
-		_placas.itens.append({"nome": regiao.nome, "cor": regiao.cor_destaque, "livre": liberada(id), "origem": id == origem})
+		_placas.itens.append({"nome": Jogo.nome_da_regiao(id), "cor": regiao.cor_destaque, "livre": liberada(id), "origem": id == origem})
 	_roda.montar(cenas, cores, livres)
 	_atualizar()
 

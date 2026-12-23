@@ -72,7 +72,7 @@ func test_toda_cena_do_jogo_tem_id_igual_ao_arquivo_som_e_vozes() -> void:
 		for f in falas:
 			if f != null and f.voz != &"":
 				assert_str(RegrasCena.caminho_voz(f.voz, "pt")).override_failure_message("sem voz: %s" % f.voz).is_not_empty()
-	assert_int(n).is_equal(21)
+	assert_int(n).is_equal(22)
 
 
 func test_toda_regiao_tem_cena_de_chegada_que_materializa_o_leitor() -> void:
@@ -116,6 +116,17 @@ func test_cena_do_salao_segue_a_historia() -> void:
 	assert_str(String(RegrasCena.cena_do_salao(vistas, true, novato))).is_equal("luz_novato")
 	vistas.append(&"luz_novato")
 	assert_str(String(RegrasCena.cena_do_salao(vistas, true, novato))).is_empty()
+
+
+func test_conversa_antes_da_luta_so_do_novato_e_da_campea_e_so_ate_vencer() -> void:
+	var nada: Array[StringName] = []
+	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"novato"), nada))).is_equal("encontro_novato")
+	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"campeao"), nada))).is_equal("ultima_luta")
+	for id: StringName in [&"duelista", &"andarilha", &"vigia", &"mestre"]:
+		assert_str(String(RegrasCena.antes_da_luta(Dados.npc(id), nada))).is_empty()
+	var todos: Array[StringName] = [&"novato", &"campeao"]
+	assert_str(String(RegrasCena.antes_da_luta(Dados.npc(&"campeao"), todos))).is_empty()
+	assert_str(String(RegrasCena.antes_da_luta(null, nada))).is_empty()
 
 
 func test_migracao_4_para_5_da_as_luzes_ja_ganhas_como_vistas() -> void:

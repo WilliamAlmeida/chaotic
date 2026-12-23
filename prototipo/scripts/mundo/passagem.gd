@@ -45,7 +45,11 @@ func _ready() -> void:
 	if nome_destino != "" and get_node_or_null(^"Placa") == null:
 		var placa := Label3D.new()
 		placa.name = "Placa"
-		placa.text = "Para %s" % nome_destino
+		# A placa da passagem é da Rede: acompanha o nome da região (a Costa perde letras perto do fim).
+		var id := RegrasOrientacao.regiao_do_destino(destino)
+		var regiao := Dados.regiao(id)
+		placa.text = "Para %s" % (nome_destino if regiao == null else nome_destino.replace(regiao.nome,
+			Jogo.nome_da_regiao(id)))
 		placa.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		placa.font_size = 64
 		placa.outline_size = 14

@@ -41,7 +41,7 @@ func mostrar(id: StringName, livre: bool, periodo: StringName, clima: StringName
 	_especies = RegrasViagem.ESPECIES.get(id, [])
 	_vistas = RegrasViagem.vistas_na_regiao(id, scans)
 	var regiao := Dados.regiao(id)
-	%NomeRegiao.text = regiao.nome if regiao != null else String(id)
+	%NomeRegiao.text = Jogo.nome_da_regiao(id)
 	var local := Dados.local(RegrasViagem.LOCAIS.get(id, &""))
 	var mat := _foto.material as ShaderMaterial
 	mat.set_shader_parameter(&"foto", ArteLocal.textura(local) if local != null else null)

@@ -12,6 +12,8 @@ const POR_LUZ := 0.06
 ## Duração (s) de acordar e de acender uma luz.
 const TEMPO_ACORDAR := 2.6
 const TEMPO_ACENDER := 1.1
+## Da 3ª à 5ª, as luzes acesas tremem: quanto do brilho cada quantidade perde. Com as seis, param.
+const TREMOR := {3: 0.16, 4: 0.28, 5: 0.46}
 
 var acordado := false
 ## Luzes acesas, na ordem da escada.
@@ -22,6 +24,7 @@ var _forca := DORMINDO
 var _clarao := 0.0
 var _brilho: Array[float] = []
 var _tween: Tween
+var _tempo := 0.0
 
 @onready var _sigilo: BrilhoAtivavel = $Sigilo
 @onready var _emblema: Node3D = $Emblema
@@ -34,6 +37,23 @@ func _init() -> void:
 
 func _ready() -> void:
 	_aplicar()
+
+
+## As luzes acesas estão tremendo?
+func tremendo() -> bool:
+	return TREMOR.has(quantas())
+
+
+## Brilho da luz `i` no instante `t`, de 1 (cheio) até 1 - `forca`: vaivém lento e sem pisca, cada uma no seu tempo.
+static func tremor(i: int, t: float, forca: float) -> float:
+	var onda := sin(t * 5.1 + i * 2.3) * 0.5 + sin(t * 8.7 + i * 4.1) * 0.5
+	return 1.0 - forca * (0.5 + 0.5 * onda)
+
+
+func _process(delta: float) -> void:
+	if tremendo() and is_visible_in_tree():
+		_tempo += delta
+		_aplicar_luzes()
 
 
 ## Mostra um estado de uma vez, sem animação.
@@ -114,8 +134,13 @@ func _aplicar() -> void:
 	_parametro($Emblema/Estrela, &"forca_emissao", 0.65 * _forca)
 	_emblema.visible = aberto > 0.01
 	_emblema.scale = Vector3.ONE * maxf(aberto, 0.01)
+	_aplicar_luzes()
+
+
+func _aplicar_luzes() -> void:
+	var forca: float = TREMOR.get(quantas(), 0.0)
 	for i in LUZES:
-		var b := _brilho[i]
+		var b := _brilho[i] * tremor(i, _tempo, forca)
 		var gema := _luz(i).get_node(^"Gema") as MeshInstance3D
 		_parametro(gema, &"opacidade", lerpf(0.30, 0.95, b))
 		_parametro(gema, &"energia", lerpf(1.0, 1.7, b))

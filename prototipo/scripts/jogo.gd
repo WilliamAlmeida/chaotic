@@ -65,6 +65,14 @@ func marcar_cena_vista(id: StringName) -> bool:
 	return true
 
 
+## Nome da região `id` como a Rede o mostra agora: a Costa perde letras perto do fim (RegrasEsquecimento).
+func nome_da_regiao(id: StringName) -> String:
+	var b := Dados.regiao(id)
+	if b == null:
+		return String(id)
+	return RegrasEsquecimento.nome(id, b.nome, estado.cenas_vistas) if estado != null else b.nome
+
+
 ## Jogo novo com a semente do relógio do sistema (única leitura do relógio para a semente; exceção da ADR-0005).
 func comecar_jogo_novo() -> void:
 	novo_jogo(int(Time.get_unix_time_from_system()))

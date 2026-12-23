@@ -188,6 +188,26 @@ func test_luz_do_vigia_segue_na_luneta_mesmo_pulada_e_mostra_os_fios() -> void:
 	assert_array(Jogo.estado.cenas_vistas).contains([&"luz_vigia", &"virada"])
 
 
+func test_luz_do_mestre_mostra_a_costa_e_some_com_as_letras() -> void:
+	for id: StringName in [&"luz_novato", &"luz_duelista", &"luz_andarilha", &"luz_vigia"]:
+		Jogo.marcar_cena_vista(id)
+	Jogo.estado.npcs_vencidos.append(&"mestre")
+	await _ate(4, {"rival": &"mestre"})
+	assert_str(String(_salao.cenas.diretor.cena.id)).is_equal("luz_mestre")
+	assert_str(Jogo.nome_da_regiao(&"mares")).is_equal("Costa das Marés")
+	for i in 3:
+		_salao.cenas.diretor.avancar()
+	var ilha := _salao.get_node(^"IlhaNaRede") as IlhaNaRede
+	assert_str(ilha.placa.text).is_equal("Costa das Marés")
+	await get_tree().create_timer(IlhaNaRede.TEMPO_LETRA * RegrasEsquecimento.LETRAS + 0.3).timeout
+	assert_str(ilha.placa.text).is_equal("Costa das Mar__")
+	_salao.cenas.diretor.pular()
+	await get_tree().process_frame
+	assert_object(_salao.get_node_or_null(^"IlhaNaRede")).is_null()
+	assert_str(Jogo.nome_da_regiao(&"mares")).is_equal("Costa das Mar__")
+	assert_bool(_salao.nucleo().tremendo()).is_true()
+
+
 func test_save_de_antes_das_cenas_tem_o_nucleo_acordado_sem_cena() -> void:
 	_com_carta()
 	await _abrir()

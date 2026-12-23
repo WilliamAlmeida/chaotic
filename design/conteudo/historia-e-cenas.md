@@ -91,11 +91,13 @@ a furtividade. Fica uma faixa com o nome da espécie, sem parar o jogo.
 | `FaixaCena` | `scripts/cenas/faixa_cena.gd` | Faixas pretas, legenda e o "Segure para pular" |
 | `VozCena` | `scripts/cenas/voz_cena.gd` | Toca a voz e diz o volume dela (o Lume acompanha com os olhos) |
 | `OuvinteCenas` | `scripts/cenas/ouvinte_cenas.gd` | Escuta o mundo e pede a cena certa |
-| `EncontroSalao` | `scripts/cenas/encontro_salao.gd` | O mesmo para o Novato, no primeiro desafio dentro do Salão |
+| `EncontroSalao` | `scripts/cenas/encontro_salao.gd` | O mesmo dentro do Salão: a apresentação do Novato e a conversa da Campeã antes da última luta |
 | `CenasSalao` | `scripts/cenas/cenas_salao.gd` | Prólogo, despertar e luzes na chegada ao Salão, e o Lume de lá |
 | `AberturaQuarto` e `Quarto` | `scripts/abertura/` | O quarto num mundo 3D à parte, a página, a estática e o clarão. Cena gerada por `gerar_quarto.py` |
 | `NucleoRede` | `scripts/salao/nucleo_rede.gd` | Dorme, acorda e acende as seis luzes. Não sabe de história |
 | `CenaAParte` | `scripts/cenas/cena_a_parte.gd` | Cena num mundo 3D próprio, por cima do Salão. É a base da `AberturaQuarto` e da `CenaLuneta` (a virada) |
+| `IlhaNaRede` | `scripts/cenas/ilha_na_rede.gd` | Ilha de uma região no projetor da Arena, com o nome que perde e recupera letras (o final usa a volta) |
+| `RegrasEsquecimento` | `scripts/nucleo/regras_esquecimento.gd` | Quando e como o nome da Costa perde letras; as telas pedem o nome a `Jogo.nome_da_regiao` |
 | `RecaidaBosque` | `scripts/mundo/recaida_bosque.gd` | A criatura que esquece de novo entre a 3ª e a 4ª luz. A regra é a `RegrasRecaida` |
 | `PalcoCena`, `PalcoMundo`, `PalcoSalao` e `PalcoAParte` | `scripts/cenas/palco_{cena,mundo,salao,a_parte}.gd` | O que o diretor precisa do lugar (Leitor, câmera, chão, HUD, Lume, criaturas) |
 
@@ -165,6 +167,8 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 | `despertar` (cerca de 20 s) | Volta com a 1ª carta | O Núcleo acorda, os portões acendem e o Lume explica as seis luzes |
 | `luz_<rival>` (cerca de 5 s) | Volta de cada vitória nova da escada | A luz daquele degrau acende, na cor do lugar do rival. As da Duelista e da Andarilha seguem para a Arena (perto de 30 s cada): uma acusa a outra, e as duas ficam de costas até a Campeã ser vencida |
 | `luz_vigia` + `virada` (perto de 45 s) | Volta da vitória sobre o Vigia | Ele leva o jogador à luneta grande: fios de luz vão de Teralume às ilhas, e o Lume entende que eram nove povos |
+| `luz_mestre` (perto de 30 s) | Volta da vitória sobre o Mestre | Ele trava no nome da própria terra; a ilha da Costa perde a cor e as letras no projetor da Arena. Dali até a sexta luz, a Rede mostra "Costa das Mar__" |
+| `ultima_luta` (conversa) | Primeiro desafio à Campeã no Salão | Ela conta que viu cinco luzes apagarem e pergunta se o jogador vem |
 
 - **Como o Leitor chegou:** a Rede só lembra do que é lido, e por isso chama quem ainda está lendo. O jogo **não responde**
   se foi sonho ou se a pessoa foi puxada (William, 2026-12-23).
@@ -176,7 +180,7 @@ O Novato fala com quem ainda não o venceu, antes da primeira luta.
 - **Save antigo com cartas** não vê o prólogo nem o despertar: o Núcleo já aparece acordado.
 - **O Lume agora também acompanha o jogador no Salão.**
 - **A cena de luz termina em corte** (exceção à regra 4): a câmera do jogo está na Arena, longe do Núcleo.
-- **Provisório:** as luzes do Vigia (4) e da Campeã (6) são curtas como as outras; a etapa 4 as troca pela virada e pelo final.
+- **Provisório:** a luz da Campeã (6) ainda é curta; o final entra no lugar dela.
 
 ## O mundo precisa de motivo
 

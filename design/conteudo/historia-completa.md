@@ -121,11 +121,12 @@ Tudo o que é preciso para entender o jogo está aqui. As regiões podem ser vis
     vão até as ilhas. "Faz anos que eu olho por aqui. Isso não some. **Vai para algum lugar.**" O Lume conta: "Quatro povos. Cinco ilhas.
     **Nove.**" E entende: "Não são ilhas. São terras daqui. Elas se soltam quando não sobra ninguém para lembrar." O Vigia: "E da
     Costa, só sobrou o Mestre."
-11. **5ª luz, Mestre.** Ele perde e sorri: "Já perdi assim, uma vez. Você se mexe igual a alguém." Depois trava: "Eu sou da Costa das...
-    da Costa das..." O Lume completa por ele. A partir daí, o nome no mapa perde letras: **Costa das Mar__**. Não foi a derrota que
+11. **5ª luz, Mestre [feito].** Ele perde e sorri: "Eu já perdi assim, uma vez. Você se mexe igual a alguém." Depois trava: "Eu sou da Costa...
+    da Costa... das..." O Lume completa por ele, e a ilha da Costa aparece no projetor da Arena perdendo a cor e as letras. "Primeiro some o
+    nome. Depois, a terra se solta." A partir daí, o nome no mapa perde letras: **Costa das Mar__**. Não foi a derrota que
     fez isso; as cinco luzes estão tremendo, e a terra dele é a próxima.
-12. **A Campeã, antes da 6ª.** Ela enfim diz contra o que defende: "Cinco luzes já acenderam, e apagaram uma por uma na minha frente.
-    Quem as acendeu não veio à última luta. Fugiu." E, por fim: "Você vem?"
+12. **A Campeã, antes da 6ª [feito].** Ela enfim diz contra o que defende: "Cinco luzes. Eu já vi isso antes. Elas apagaram na minha frente,
+    uma por uma. Quem acendeu não veio à última luta. Fugiu." E, por fim: "E você? Você vem?" O jogador responde: "Eu vim".
 
 ### Final
 
@@ -256,11 +257,11 @@ histórias ficam para as expansões.
 |---|---|
 | Luneta **[feito o começo]** | "Expansão em breve" virou "Sem registro"; as ilhas começam apagadas; a partida já pisca; os fios aparecem depois da 4ª luz. Faltam as ilhas que acendem com as lembranças e o final |
 | Círculo da Clareira | Nove colunas, quatro em pé |
-| Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª |
+| Núcleo | Um anel de riscos no piso, que vira letras; as luzes tremem da 3ª à 5ª **[feito o tremor]** |
 | Nara | Nove ganchos e uma fala |
 | Criaturas anciãs **[feito]** | Continuam no lugar depois de lidas, mansas |
 | Cenas das luzes 4 e 6 | Trocadas pela virada e pelo final. As falas gravadas do Lume abrem as cenas novas |
-| Guardiões | Falas novas depois das lutas (Duelista, Andarilha e Vigia **[feito]**). As já gravadas continuam valendo |
+| Guardiões | Falas novas depois das lutas (da Duelista ao Mestre, e a Campeã antes da última luta **[feito]**). As já gravadas continuam valendo |
 | `docs/design-teralume.md`, seção 1 | Substituída por este texto |
 
 ## 12. Ordem de construção

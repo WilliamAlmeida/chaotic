@@ -3,7 +3,7 @@ extends Node
 ## encontro com o rival dela (ou o Novato, no Salão) e salva quadros de cada plano. Usa preferências de teste e não grava
 ## save. Rodar sem --headless, uma cena por vez (dá para abrir várias ao mesmo tempo):
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
-## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar ou luz-<rival>. As três do meio chegam pela passagem e a Colmeia
+## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta ou luz-<rival>. As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
 ##   godot --path prototipo --write-movie C:/pasta/cenas.avi --fixed-fps 30 res://ferramentas/capturar_cenas.tscn -- --video
@@ -51,6 +51,8 @@ func _ready() -> void:
 		await _salao()
 	elif _cena == "novato":
 		await _novato()
+	elif _cena == "ultima-luta":
+		await _ultima_luta()
 	else:
 		await _regiao()
 	print("vistas: ", Jogo.estado.cenas_vistas, " contexto: ", Entrada.contexto)
@@ -169,6 +171,34 @@ func _recaida() -> void:
 	mundo.scan.carta_concluida.emit(carta)
 	await _segundos(2.4)
 	await _foto("recaida-bosque-3-lembrou")
+
+
+## A conversa da Campeã antes da última luta, com as cinco luzes acesas, e o mapa com a Costa perdendo letras.
+func _ultima_luta() -> void:
+	for id: StringName in [RegrasCena.PROLOGO, RegrasCena.DESPERTAR, RegrasCena.VIRADA]:
+		Jogo.marcar_cena_vista(id)
+	Jogo.estado.colecao.scans.append(ScanDados.new())
+	Jogo.estado.colecao.scans[0].especie_id = &"craguil"
+	for npc in Dados.npcs_em_ordem():
+		Jogo.conhecer_rival(npc)
+		if npc.id != "campeao":
+			Jogo.estado.npcs_vencidos.append(StringName(npc.id))
+			Jogo.marcar_cena_vista(RegrasCena.luz(npc.id))
+	Fluxo.ir_para_salao({"rival": &"campeao"})
+	await Fluxo.cena_trocada
+	var salao := Fluxo.cena() as Salao
+	await _segundos(1.0)
+	if not _video:
+		Jogo.estado.destinos_liberados.assign([&"bosque", &"mares", &"cinzas"])
+		await _segundos(0.5)
+		var mapa := salao.abrir_mapa(&"mares")
+		await _segundos(1.5)
+		await _foto("costa-mapa")
+		mapa.fechar_pedido.emit()
+		await _segundos(0.5)
+	salao._ao_desafiar_base(Dados.npc(&"campeao"))
+	await _conversar(salao._camada as ConversaRival, salao.encontro, "cena-ultima-luta")
+	print("camada depois: ", salao.camada_aberta())
 
 
 func _novato() -> void:

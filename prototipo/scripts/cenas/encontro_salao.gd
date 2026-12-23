@@ -1,12 +1,14 @@
 class_name EncontroSalao
 extends Node
-## Encontro com um rival que fica no próprio Salão (o Novato, que não tem acampamento): no primeiro desafio ele conversa
-## antes, com a cena "encontro_<id>" (as falas vêm dela). Uma vez por save; quem já o venceu não vê.
+## Conversa de um rival no Salão antes do primeiro desafio (RegrasCena.antes_da_luta): o Novato se apresenta e a Campeã
+## conta o que viu. As falas vêm da cena. Uma vez por save; quem já o venceu não vê.
 
 ## A conversa acabou e a câmera voltou; `completa` = false quando o jogador saiu antes (não quer lutar agora).
 signal acabou(npc: NpcDados, completa: bool)
 
+## Resposta do Leitor na última fala.
 const TEXTO_FIM := "Vamos lá!"
+const TEXTO_FIM_ULTIMA := "Eu vim"
 
 var salao: Salao
 var diretor: DiretorCena
@@ -26,16 +28,16 @@ static func criar(p_salao: Salao) -> EncontroSalao:
 func tentar(npc: NpcDados) -> bool:
 	if is_instance_valid(diretor):
 		return true
-	if npc == null or npc.acampamento != null or Jogo.estado == null or Jogo.estado.npcs_vencidos.has(StringName(npc.id)):
+	if Jogo.estado == null:
 		return false
-	var cena := CenaDados.do_id(StringName("encontro_%s" % npc.id))
+	var cena := CenaDados.do_id(RegrasCena.antes_da_luta(npc, Jogo.estado.npcs_vencidos))
 	if not RegrasCena.deve_tocar(cena, Jogo.estado.cenas_vistas, OuvinteCenas.sem_tela_em(salao)):
 		return false
 	var base := salao.bases_rivais.base(npc)
 	var falas := PackedStringArray()
 	for p in cena.planos:
 		falas.append(p.fala.texto)
-	var conversa := salao.abrir_conversa(npc, falas, TEXTO_FIM) if base != null else null
+	var conversa := salao.abrir_conversa(npc, falas, TEXTO_FIM_ULTIMA if cena.id == RegrasCena.ULTIMA_LUTA else TEXTO_FIM) if base != null else null
 	if conversa == null:
 		return false
 	var e := salao.explorador
@@ -62,7 +64,9 @@ func _alvos(base: BaseRival) -> Dictionary:
 	var e := salao.explorador
 	var rival := func() -> Array: return [base.figura.global_position,
 		OuvinteCenas.rumo(base.global_position, e.global_position)]
+	var nucleo := salao.nucleo()
 	return {
+		&"marco": func() -> Array: return [Vector3(nucleo.global_position.x, 0.0, nucleo.global_position.z), PI],
 		&"jogador": func() -> Array: return [e.global_position, e.global_rotation.y],
 		&"rival": rival,
 		&"dupla": func() -> Array: return [(base.global_position + e.global_position) * 0.5,

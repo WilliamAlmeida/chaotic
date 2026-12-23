@@ -13,6 +13,8 @@ const DESPERTAR: StringName = &"despertar"
 const PREFIXO_LUZ := "luz_"
 ## Continuação da luz do Vigia, vista pela luneta.
 const VIRADA: StringName = &"virada"
+## Conversa da Campeã no Salão, antes da última luta da escada.
+const ULTIMA_LUTA: StringName = &"ultima_luta"
 
 
 ## true = a cena toca agora: existe, tem planos, ainda não foi vista neste save e há tela.
@@ -36,6 +38,16 @@ static func cena_do_salao(vistas: Array[StringName], tem_carta: bool, vencidos: 
 		if not vistas.has(luz(id)):
 			return luz(id)
 	return &""
+
+
+## Cena da conversa que o rival tem no Salão antes de lutar (&"" = nenhuma): o Novato, que não tem acampamento, se
+## apresenta; a Campeã conta contra o que ela defende o título. Quem já o venceu não vê.
+static func antes_da_luta(npc: NpcDados, vencidos: Array[StringName]) -> StringName:
+	if npc == null or vencidos.has(StringName(npc.id)):
+		return &""
+	if npc.id == "campeao":
+		return ULTIMA_LUTA
+	return StringName("encontro_%s" % npc.id) if npc.acampamento == null else &""
 
 
 ## A Duelista e a Andarilha estão brigadas: da luz da Andarilha até a Campeã (a última da escada) ser vencida.

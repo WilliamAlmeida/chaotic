@@ -76,7 +76,7 @@ func mostrar(p_npc: NpcDados, falas: PackedStringArray = PackedStringArray()) ->
 ## Linha embaixo do nome de um rival: degrau, nível e onde ele fica.
 static func _degrau(p_npc: NpcDados) -> String:
 	var nivel := String(EscadaNpcs.NIVEIS.get(p_npc.nivel, p_npc.nivel))
-	var onde := p_npc.acampamento.nome_regiao() if p_npc.acampamento != null else "Salão"
+	var onde := Jogo.nome_da_regiao(p_npc.acampamento.regiao) if p_npc.acampamento != null else "Salão"
 	return "Degrau %d  ·  %s  ·  %s" % [p_npc.posicao_escada, nivel, onde]
 
 

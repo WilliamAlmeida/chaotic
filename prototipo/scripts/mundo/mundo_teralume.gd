@@ -450,7 +450,7 @@ func _anunciar(b: BiomaDados) -> void:
 	if b.faccao != null:
 		sub = b.faccao.nome if b.faccao.nome != b.nome else "Território da facção"
 	# Sem o clima no subtítulo (pedido de 2026-12-20): o ícone do canto superior direito já mostra o clima.
-	hud_exploracao.anunciar_regiao(b.nome, sub, b.cor_destaque)
+	hud_exploracao.anunciar_regiao(Jogo.nome_da_regiao(regiao_atual), sub, b.cor_destaque)
 
 
 ## Nó mais perto do Explorador (no plano): é para ele que o rastro de passos leva.
@@ -489,7 +489,7 @@ func _legenda_regiao(id: StringName) -> String:
 	var b := Dados.regiao(id)
 	if b == null or Jogo.estado == null:
 		return ""
-	return RegrasOrientacao.nome_na_bussola(id, b.nome, Jogo.estado.regioes_visitadas)
+	return RegrasOrientacao.nome_na_bussola(id, Jogo.nome_da_regiao(id), Jogo.estado.regioes_visitadas)
 
 
 func _atualizar_aviso() -> void:

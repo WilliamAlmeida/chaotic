@@ -13,6 +13,8 @@ const EVENTO_DESPERTAR: StringName = &"despertar"
 const EVENTO_ACENDER: StringName = &"acender"
 const EVENTO_VIGIA: StringName = &"vigia_na_luneta"
 const EVENTO_BRIGA: StringName = &"dar_as_costas"
+## A Costa aparece no projetor da Arena e perde as letras.
+const EVENTO_COSTA: StringName = &"costa_some"
 ## "gesto_<id>": o Guardião gesticula enquanto fala.
 const EVENTO_GESTO := "gesto_"
 ## Onde o Lume dorme no prólogo, em relação ao Núcleo (+Z = lado de quem chega).
@@ -31,6 +33,7 @@ var abertura: AberturaQuarto
 var luneta: CenaLuneta
 ## O Vigia ao lado da luneta grande, durante a cena.
 var _vigia: FiguraDuelista
+var _ilha: IlhaNaRede
 
 var _cena: CenaDados
 
@@ -170,8 +173,17 @@ func _ao_evento(nome: StringName) -> void:
 			salao.nucleo().acender(_degrau())
 		EVENTO_VIGIA:
 			_levar_vigia()
+		EVENTO_COSTA:
+			_ilha = IlhaNaRede.criar(salao, RegrasEsquecimento.REGIAO)
+			_ilha.global_position = _lugar_ilha()
+			_ilha.esquecer()
 		EVENTO_BRIGA:
 			_mostrar_briga(true, false)
+
+
+## Bem acima do projetor da Arena, contra o céu.
+func _lugar_ilha() -> Vector3:
+	return (salao.get_node(Salao.HOLOGRAMA) as Node3D).global_position + Vector3.UP * 3.2
 
 
 ## O Vigia aparece ao lado da luneta grande do Observatório.
@@ -214,6 +226,9 @@ func _ao_terminar(completa: bool) -> void:
 	if _vigia != null:
 		_vigia.queue_free()
 		_vigia = null
+	if _ilha != null:
+		_ilha.queue_free()
+		_ilha = null
 	var id := _cena.id
 	_cena = null
 	diretor = null
@@ -246,6 +261,7 @@ func _alvos() -> Dictionary:
 		r[StringName("guardiao_" + base.npc.id)] = func() -> Array: return [base.figura.global_position, base.global_rotation.y]
 	var est := salao.estacao(Salao.ESTACAO_TELESCOPIO)
 	r[&"luneta"] = func() -> Array: return [est.global_position, est.global_rotation.y]
+	r[&"ilha"] = func() -> Array: return [_lugar_ilha(), salao.bases_rivais.global_rotation.y + PI]
 	var d := _base("duelista")
 	var a := _base("andarilha")
 	if d != null and a != null:

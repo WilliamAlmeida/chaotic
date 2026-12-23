@@ -49,6 +49,15 @@ func test_primeiro_desafio_conversa_e_depois_pede_a_luta() -> void:
 	assert_bool(_salao.encontro.tentar(novato)).is_false()
 
 
+func test_campea_conta_o_que_viu_antes_da_ultima_luta_uma_vez() -> void:
+	var campea := Dados.npc(&"campeao")
+	assert_bool(_salao.encontro.tentar(campea)).is_true()
+	assert_str(String(_salao.encontro.diretor.cena.id)).is_equal("ultima_luta")
+	assert_array(_conversar(true)).is_equal([1, true])
+	assert_array(Jogo.estado.cenas_vistas).contains([&"ultima_luta"])
+	assert_bool(_salao.encontro.tentar(campea)).is_false()
+
+
 func test_sair_no_meio_nao_pede_a_luta() -> void:
 	_salao.encontro.tentar(Dados.npc(&"novato"))
 	assert_array(_conversar(false)).is_equal([1, false])
