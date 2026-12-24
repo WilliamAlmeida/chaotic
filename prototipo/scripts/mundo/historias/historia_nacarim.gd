@@ -15,6 +15,11 @@ func _vagar() -> void:
 	_comentar(&"nacarim_medo")
 
 
+## Perdido, foge do jogador como de todo o resto.
+func _nao_estranha() -> bool:
+	return fase() == RegrasPosto.Fase.VIDA_NOVA
+
+
 func _virar() -> void:
 	falas.dizer(&"nacarim_vai", true)
 	encenar([["gesto", &"espera_olhar", 1.4], ["ir", lugar.no_chao(0, 8.6), VELOCIDADE], ["reto", lugar.em(0, 0, 2.3), VELOCIDADE * 0.8],

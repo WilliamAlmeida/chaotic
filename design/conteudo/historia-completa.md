@@ -206,14 +206,20 @@ aqui". Tudo em `roteiro-bosque.md`.
 - **Depois da 3ª luz:** a Andarilha monta acampamento e acende esse fogo.
 
 ### O que mudou ao construir
-- **Costa:** o Nacarim muda de casa a cada período (a maré não é simulada). Com chuva, o Velamar corre atrás dele. A Abissarca não mudou: ela está na ilhota, e os outros não chegam lá.
+- **Costa:** o Nacarim muda de casa a cada período (a maré não é simulada). Com chuva, o Velamar corre atrás dele. Quem está dormindo quando o jogador chega
+  dorme ao lado do píer, à vista da Abissarca anciã.
 - **Encostas:** a fumaça da Fenda abre no rito e fica aberta até o período virar; depois, abre sozinha a cada entardecer. Até duas criaturas
-  acordadas por perto vêm ao fogo. O Fumarel persegue o Cindravil. O Cinzalar não espera os dois saírem para descer.
+  acordadas por perto vêm ao fogo. O Fumarel persegue o Cindravil. O Cinzalar fica no alto com um dos
+  dois acordado por perto, pousa quando está sozinho e, depois da perseguição, desce onde ela começou.
 - **Dunas:** ao entardecer, a caravana aparece no horizonte e some de perto. A Aerisca persegue o Sirocal a qualquer hora em que os dois
   estejam acordados. A Andarilha continua no acampamento
   dela; o que se acende é o fogo da caravana, e ela tem uma conversa nova.
-- **Colmeia:** um Craguil segue o Talhuno depois da virada, mas não come o que ele quebra. O Prismolito não mudou.
-- As perseguições (`RelacoesCriaturas`) duram 8 s, só acontecem com o jogador por perto, e ninguém se machuca.
+- **Colmeia:** um Craguil segue o Talhuno depois da virada e come as pedras que ele quebra. O sol bate num ponto
+  diferente a cada período, e o Prismolito vai atrás dele; parado ali, a luz se parte em cores.
+- **Sem ataque no lugar da história:** as quatro criaturas principais não atacam nem perseguem o jogador, só reagem a quem as provoca
+  (o Nacarim perdido continua fugindo). Nas Encostas, os pontos P2 e P3 das aparições saíram de perto da forja.
+- As perseguições (`RelacoesCriaturas`) duram 8 s, só acontecem com o jogador por perto, e ninguém se machuca. O caçador
+  longe demais surge perto da presa, fora da vista do jogador.
 - **Mestre e Campeã:** com as duas lembranças, ficam de frente um para o outro na Arena, e o Mestre conta a conversa no acampamento dele.
 
 ### A mesa

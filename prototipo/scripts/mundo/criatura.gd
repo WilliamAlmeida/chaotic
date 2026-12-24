@@ -85,6 +85,8 @@ var _indice_caminho := 0
 var mansa := false
 ## A história a conduz (PrimeiraLeitura, HistoriaCraguil): o cérebro e os sentidos esperam.
 var conduzida := false
+## Voadoras: metros a mais (ou a menos, para pousar) sobre a altura de voo.
+var altura_extra := 0.0
 var _reto := false
 var _alvo_reto := Vector3.ZERO
 ## Esqueceu quem é (RecaidaBosque): sem cor, sem sono e sem notar o explorador; a Provocação e o Scan funcionam.
@@ -414,7 +416,7 @@ func _physics_process(delta: float) -> void:
 				chao = global_position.y - ajustes.altura_voo
 			else:
 				chao = NavigationServer3D.map_get_closest_point(mapa, global_position).y
-		velocity.y = (chao + ajustes.altura_voo - global_position.y) * 4.0
+		velocity.y = (chao + ajustes.altura_voo + altura_extra - global_position.y) * 4.0
 	elif is_on_floor():
 		velocity.y = 0.0
 	else:

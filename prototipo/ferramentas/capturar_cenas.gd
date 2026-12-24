@@ -5,7 +5,8 @@ extends Node
 ##   godot --path prototipo res://ferramentas/capturar_cenas.tscn -- --cena=cinzas --saida=C:/pasta
 ## --cena: bosque (padrão), cinzas, mares, dunas, rocha, novato, abertura, prologo, despertar, recaida, ultima-luta, detalhes (colunas da Clareira e
 ## primeira leitura), nara (o cabide), posto (a casa por fora e por
-## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), lugar-<mares, cinzas, dunas ou rocha> (o lugar, a criatura, a virada, a lembrança e o que muda), pagamentos (a mesa do Posto, as ilhas da luneta e o Mestre com a Campeã), miragem (a caravana no horizonte e uma perseguição, nas Dunas), luz-<rival> ou uma parte do final: final-aetheris,
+## dentro), craguil (perdido, a virada e a noite), fumarel e velamar, lembranca (a do Posto e o que muda depois), momentos (a vida de todo dia), lugar-<mares, cinzas, dunas ou rocha> (o lugar, a criatura, a virada, a lembrança e o que muda), pagamentos (a mesa do Posto, as ilhas da luneta e o Mestre com a Campeã), miragem (a caravana no horizonte e uma perseguição, nas Dunas), conversa-<mestre, duelista ou andarilha>
+## (a que eles têm depois das lembranças), especies-<cinzas, mares ou rocha> (como as outras se dão entre si), luz-<rival> ou uma parte do final: final-aetheris,
 ## final-sinal, final-guardioes, final-quarto (com os créditos) e final-depois (Salão, luneta e revanche). As três do meio chegam pela passagem e a Colmeia
 ## chega andando, como no jogo.
 ## Vídeo com som (sem fotos, cada fala do rival espera a voz acabar):
@@ -72,6 +73,10 @@ func _ready() -> void:
 		await _lembranca()
 	elif _cena == "momentos":
 		await _momentos()
+	elif _cena.begins_with("conversa-"):
+		await _conversa_nova(_cena.trim_prefix("conversa-"))
+	elif _cena.begins_with("especies-"):
+		await _especies(StringName(_cena.trim_prefix("especies-")))
 	elif _cena == "miragem":
 		await _miragem()
 	elif _cena == "pagamentos":
@@ -163,6 +168,8 @@ func _salao() -> void:
 func _final(parte: String) -> void:
 	var partes: Array[StringName] = [RegrasCena.AETHERIS, RegrasCena.SINAL, RegrasCena.GUARDIOES, RegrasCena.QUARTO_FINAL]
 	var qual := {"aetheris": 0, "sinal": 1, "guardioes": 2, "quarto": 3, "depois": 4}[parte] as int
+	if OS.get_cmdline_user_args().has("--com-lembranca"):
+		Jogo.marcar_cena_vista(&"lembranca_bosque")
 	for id: StringName in [RegrasCena.PROLOGO, RegrasCena.DESPERTAR, RegrasCena.VIRADA, RegrasCena.ULTIMA_LUTA]:
 		Jogo.marcar_cena_vista(id)
 	for i in qual:
@@ -691,6 +698,88 @@ func _miragem() -> void:
 	print("especies: ", mundo.lista_criaturas().map(func(c: Criatura) -> String: return c.especie.id))
 
 
+## A conversa nova de um Guardião no acampamento dele, depois das lembranças.
+func _conversa_nova(quem: String) -> void:
+	var npc := Dados.npc(StringName(quem))
+	for id: StringName in [RegrasCena.PROLOGO, &"chegada_bosque", PrimeiraLeitura.VISTA, FalaDasColunas.VISTA, StringName("chegada_%s" % npc.acampamento.regiao), StringName("encontro_" + quem)] + npc.acampamento.marcas_depois:
+		Jogo.marcar_cena_vista(id)
+	Jogo.conhecer_rival(npc)
+	var lugar: Array = LUGARES[String(npc.acampamento.regiao)]
+	Fluxo.ir_para_regiao(lugar[0], lugar[1])
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var a := mundo.rivais.acampamento(npc)
+	_por(mundo, a.global_transform * Vector3(0, 0, -2.6), a.global_position)
+	await _segundos(1.0)
+	await _conversar(mundo.rivais.abrir_conversa(a), mundo.cenas, "conversa-" + quem)
+
+
+## Como as outras espécies se dão: Cinzalar (cinzas), quem dorme perto da anciã (mares), o Prismolito no sol e o Craguil
+## comendo atrás do Talhuno (rocha).
+func _especies(id: StringName) -> void:
+	Jogo.estado.periodo = RegrasTempo.AMANHECER if id == &"cinzas" else RegrasTempo.DIA
+	for v: StringName in [RegrasCena.PROLOGO, &"chegada_bosque", StringName("chegada_%s" % id), FalaDasColunas.VISTA, PrimeiraLeitura.VISTA, &"virada_talhuno"]:
+		Jogo.marcar_cena_vista(v)
+	Fluxo.ir_para_regiao(LUGARES[String(id)][0], LUGARES[String(id)][1])
+	await Fluxo.cena_trocada
+	var mundo := Fluxo.cena() as MundoTeralume
+	(mundo.get_node(^"Explorador/Controle") as Node).set_physics_process(false)
+	var r := mundo.get_node(^"RelacoesCriaturas") as RelacoesCriaturas
+	for c in mundo.lista_criaturas():
+		c.percepcao.alvo = null
+	await _segundos(0.6)
+	if id == &"cinzas":
+		var achadas := {}
+		for c in mundo.lista_criaturas():
+			achadas[c.especie.id] = c
+		print("achadas ", achadas.keys())
+		if not achadas.has("cinzalar"):
+			return
+		var z := achadas["cinzalar"] as Criatura
+		_por(mundo, z.global_position + Vector3(9, 0, 9), z.global_position)
+		z.cerebro._esperando = true
+		z.cerebro._espera = 30.0
+		await _segundos(2.0)
+		_olho(mundo, z.global_position + Vector3(3.5, 2.0, 4.0), z.global_position + Vector3.UP * 0.8)
+		await _foto("especies-cinzalar-1-pousado")
+		if achadas.has("cindravil"):
+			var f := achadas["cindravil"] as Criatura
+			f.global_position = z.global_position + Vector3(-7, 1, -3)
+			await _segundos(3.0)
+			_olho(mundo, z.global_position + Vector3(4.5, 0.5, 8.0), z.global_position + Vector3(-2, -0.5, 0))
+			await _foto("especies-cinzalar-2-alto")
+	elif id == &"mares":
+		print("dormem ", r.dormem.map(func(c: Criatura) -> String: return c.especie.id))
+		_por(mundo, Vector3(-52, 0, 76), Vector3(-50, 0, 60))
+		await _segundos(2.0)
+		_olho(mundo, Vector3(-40, 9.0, 76), Vector3(-54, 1.5, 58))
+		await _foto("especies-mares-1")
+		mundo.camera.camera.make_current()
+		await _segundos(1.0)
+		await _foto("especies-mares-2")
+	else:
+		var sol := mundo.get_node(^"Sol_Rocha_Prismolito1") as SolPrismolito
+		_por(mundo, sol.global_position + Vector3(7, 0, 5), sol.global_position)
+		await _segundos(2.0)
+		_olho(mundo, sol.global_position + Vector3(5.0, 3.2, 5.5), sol.global_position + Vector3.UP * 1.2)
+		await _segundos(0.4)
+		await _foto("especies-prismolito")
+		var h := mundo.historia_regiao
+		var c := mundo.criaturas.get_node(RelacoesCriaturas.SEGUIDOR) as Criatura
+		_por(mundo, h.criatura.global_position + Vector3(5, 0, 6), h.criatura.global_position)
+		await _segundos(1.0)
+		c.global_position = h.criatura.global_position + h.criatura.global_basis.z * 3.5 + Vector3.UP * 0.2
+		h._soltar()
+		h._descansos = 1
+		h._viver()
+		for i in 6:
+			await _segundos(1.4)
+			var p := h.criatura.global_position
+			_olho(mundo, p + Vector3(4.5, 3.4, 5.5), p + Vector3.UP * 0.6 - h.criatura.global_basis.z)
+			await _foto("especies-talhuno-%d" % i)
+
+
 func _por(mundo: MundoTeralume, p: Vector3, para: Vector3) -> void:
 	p.y = mundo.altura_chao(p.x, p.z) + 0.05
 	var rumo := OuvinteCenas.rumo(p, para)
@@ -770,6 +859,8 @@ func _recaida() -> void:
 
 ## A conversa da Campeã antes da última luta, com as cinco luzes acesas, e o mapa com a Costa perdendo letras.
 func _ultima_luta() -> void:
+	if OS.get_cmdline_user_args().has("--com-lembranca"):
+		Jogo.marcar_cena_vista(&"lembranca_bosque")
 	for id: StringName in [RegrasCena.PROLOGO, RegrasCena.DESPERTAR, RegrasCena.VIRADA]:
 		Jogo.marcar_cena_vista(id)
 	Jogo.estado.colecao.scans.append(ScanDados.new())

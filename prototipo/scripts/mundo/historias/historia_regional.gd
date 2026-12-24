@@ -68,6 +68,12 @@ func _no_passo(_delta: float) -> void:
 	pass
 
 
+## Absorta no que procura (ou já amiga), ela não persegue nem ataca o jogador: só reage a quem a provoca. Sem isto, as
+## territoriais não deixariam ninguém chegar perto do lugar da própria história.
+func _nao_estranha() -> bool:
+	return true
+
+
 # --- Comum ------------------------------------------------------------------------------------------------------------
 
 func especie() -> StringName:
@@ -132,6 +138,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(criatura) or criatura.fora_de_cena or not criatura.ativa or criatura.perdida:
 		return
 	_t += delta
+	if mundo.cenas == null or not is_instance_valid(mundo.cenas.diretor):
+		criatura.percepcao.suspensa = _nao_estranha()
 	if passo == ROTEIRO:
 		_seguir_roteiro()
 	elif passo != LIVRE or not criatura.conduzida:

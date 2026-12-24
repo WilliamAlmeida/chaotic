@@ -288,7 +288,7 @@ func _contar_regiao() -> void:
 	historia_regiao = HistoriaRegional.criar(self, lugar, falas)
 	if historia_regiao != null:
 		historias.append(historia_regiao)
-	RelacoesCriaturas.criar(self, lugar.regiao)
+	RelacoesCriaturas.criar(self, lugar.regiao, falas)
 	if lugar.regiao == &"dunas":
 		MiragemCaravana.criar(self, falas)
 

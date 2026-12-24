@@ -6,6 +6,8 @@ extends HistoriaRegional
 ## Onde ele fica (local), de cara para a parede, e os cantos (x, z) do cânion.
 const DIANTE := Vector3(0, 0, 2.1)
 const CANTOS: Array[Vector2] = [Vector2(-98, -5), Vector2(-104, -3), Vector2(-117, -8), Vector2(-122, -3), Vector2(-126, -6)]
+## De quantos em quantos descansos ele quebra uma pedra.
+const QUEBRA_A_CADA := 2
 ## Couro de pedra: quanto da cor falta.
 const PEDRA := 0.4
 
@@ -21,6 +23,9 @@ func _comecar() -> void:
 	criatura.olhar_para(lugar.global_position)
 	if fase() == RegrasPosto.Fase.PERDIDA:
 		criatura.desbotar(PEDRA)
+
+
+var _descansos := 0
 
 
 func _contar(delta: float) -> void:
@@ -48,6 +53,19 @@ func _arrumar_rotina(de_uma_vez: bool) -> void:
 	if de_uma_vez:
 		_por_em(canto)
 	criatura.cerebro.trocar_pontos(PackedVector3Array([canto]) if dormindo() else _pontos)
+
+
+## De tempos em tempos quebra uma pedra do cânion; o Craguil que o segue vem comer (RelacoesCriaturas).
+func _viver() -> void:
+	_descansos += 1
+	if _descansos % QUEBRA_A_CADA != 0:
+		return
+	var p := criatura.global_position - criatura.global_basis.z * 2.2
+	p.y = mundo.altura_chao(p.x, p.z)
+	var relacoes := mundo.get_node_or_null(^"RelacoesCriaturas") as RelacoesCriaturas
+	encenar([["gesto", &"espera_olhar", 0.9], ["gesto", &"atacar", 1.0], ["faz", func() -> void:
+		if relacoes != null:
+			relacoes.quebrou(p)], ["espera", 1.2]])
 
 
 ## A poeira de anos cai do corpo.
